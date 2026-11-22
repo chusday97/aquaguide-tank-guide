@@ -3387,3 +3387,7 @@ RSPCA两段真实原文（照明、淡水缸氮循环）以excerpt_checked/专�
 - 本地12文件源码及HEAD过渡候选按固定SHA备份前态并接入当前main工作树，真实业务API/Web/SEO管理构建成功；当前stage、commit及新HEAD回执只在实际执行并通过独立预检后才可记完成。
 - 146张引用图像保存在独立待审Git分支，图片视觉/许可仍HOLD；两项SQL迁移未获得独立数据库审批，严禁自动执行、提交为已批准迁移或发布。
 - GitHub/Vercel/Production没有批准远端写入；产品P0混养M1→M2、RAG G3/M0独立门禁不变。
+
+## 2026-11-22 · Git状态首条前导空格修正
+- 已证Git porcelain -z首条跟踪文件未暂存修改以空格开头，原Authority执行器的通用.trim()错误截掉XY列，虚构了ai/BRANCH_STATUS.md等无点路径。旧baseline中的无文件伪记录经精确证据范围纠正，绝非真实文件删除或并行会话写入。
+- 只修解析器对status -z的前导空格保留，其他Git命令的trim不变；独立真实Git状态解析9/9、已有HEAD转移22/22正反例通过。完整原baseline与receipt项目外SHA备份保留，纠正状态为待验收，不升级产品科学、视觉、RAG或Production授权。

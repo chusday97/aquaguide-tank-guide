@@ -6,6 +6,10 @@ Updated: 2026-10-26
 
 From the **canonical pinned root only**, run `node scripts/test-documentation-authority.mjs --preflight` before any source or Authority edit; on nonzero exit stay read-only and report the precise conflict. Registered Dirty is protected by `.ai/consolidation/AQUA_AUTHORITY_DIRTY_BASELINE.json` and its matching receipt, not automatically cleaned. Regenerate that snapshot only after approved in-scope changes, actual tests, and root Authority update; never silently accept changed files, other branches or historical worktrees. `--seal` is local handoff recording, not Git commit, product signoff or release.
 
+## Local-commit Authority HEAD transition (2026-11-22)
+
+After an independently reviewed local Git commit, ordinary --seal intentionally rejects HEAD_CHANGED. Do not reset/clean, initialize or reapprove arbitrary Dirty. Use node scripts/aqua-authority-preflight.mjs --seal-head-transition with the direct-parent old/new SHA, exact commit/Dirty allowlists, a repository-local test evidence path and evidence SHA-256, and --recovery-dir pointing outside the Aqua Git root. It retains private exact copies of the old baseline and receipt, rejects unrelated changes, records status 待验收 rather than product acceptance, and must end with node scripts/test-documentation-authority.mjs --preflight PASS. Image approval and database migrations remain separate gates.
+
 ## File authority index
 
 Read `docs/PROJECT_FILE_AUTHORITY_INDEX.md` first. It defines the single owner for every project-status question and explicitly demotes historical handoffs, progress snapshots and old stage contracts. Never reconcile conflicting snapshots by choosing the newest filename; follow the authority table.

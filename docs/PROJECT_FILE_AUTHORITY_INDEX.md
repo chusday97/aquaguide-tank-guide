@@ -9,6 +9,8 @@
 - 本轮产品P0与RAG门禁属于不同责任域：根BACKLOG顶部混养M1→M2为产品唯一优先级，`.ai/ACTIVE_STAGE_CONTRACT.md`的RAG M0仅保存独立FAILED机器门禁；被替代的全局P0语句不再驱动新任务。正式替代关系见DECISIONS.md顶部Decision-ID。
 
 
+> **2026-11-22 本地受控 Git HEAD 过渡：** 原有 --seal 仅逐路径登记同一HEAD内批准的Dirty；提交后HEAD_CHANGED要调用原Authority执行器的专用 --seal-head-transition，经真实Git单父关系、实际提交路径与Dirty变化精确白名单、根内测试证据SHA和项目外旧基线/回执备份校验，随后重新预检PASS。只是完整性回执，不能替代产品科学/图片许可/SQL迁移审核或远端发布授权。
+
 > 2026-11-21 当前用户指定 Aqua **混养 M1→M2 产品工作**优先于继续研究FishBase单书目。执行队列唯一以根`BACKLOG.md`顶部`CURRENT PRODUCT P0`为准、实况以`CURRENT_STATE.md`顶部为准、验收以`ACCEPTANCE.md`顶部为准。**RAG M0唯一机器Gate仍保留在 `.ai/ACTIVE_STAGE_CONTRACT.md` 的原标记块且继续BLOCKED**；无需新增第二份总项目进度或覆盖原RAG状态。下方2026-11-14/11-12条款是文件职责与历史事实，不得自动重选为本轮P0。
 
 

@@ -1,0 +1,21 @@
+{
+  "kind": "aqua_real_git_status_porcelain_first_space_correctness_regression",
+  "timeUTC": "2026-11-22T13:38:11.791078+00:00",
+  "scope": "single leading space in Git porcelain -z first XY field, not a product action",
+  "rootGitHead": "a428a02d63e4939cbdb89e684237dbfe136da01c",
+  "rawGitFirstEntry": " M .ai/BOOTSTRAP.md",
+  "historicalBaselineFalsePath": "ai/BRANCH_STATUS.md",
+  "historicalBaselineFalsePathWasDeletedPseudoRecord": true,
+  "actualChangedFirstPath": ".ai/BOOTSTRAP.md",
+  "firstPathExists": true,
+  "previousParserSHA256": "a25711c38a114c99a51f2e29f23c522492833a5f3695079f09a62f41281437e7",
+  "correctedParserSHA256": "03c36bff48508d2620bfcfed74526ca51889753343db1f415453241485f61798",
+  "realGitStatusRegressionCases": 9,
+  "realGitStatusRegressionLogSHA256": "ffd26ad3fe1ca8ed5b245dd305009d61ed34afa1e5b572de12ff30455d48bb21",
+  "directParentHeadFixtureCases": 22,
+  "headFixtureLogSHA256": "8f0d64bfcd8ab68a6babbc971e8930d2fa3a777927d78e605bd7ebaeddad1236",
+  "approvalType": "exact pathname/hash identity integrity migration only",
+  "productQualitySignoff": false,
+  "databaseWrite": false,
+  "githubPush": false
+}

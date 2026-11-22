@@ -12,7 +12,13 @@ export const RECEIPT = '.ai/consolidation/AQUA_AUTHORITY_TASK_RECEIPT.json';
 const OMIT = new Set([BASELINE, RECEIPT]);
 const FILES = ['AGENTS.md', '.ai/BOOTSTRAP.md', '.ai/WORK_PROTOCOL.md', '.ai/CROSS_SESSION_START.md', 'docs/PROJECT_FILE_AUTHORITY_INDEX.md', 'PRODUCT.md', 'RULES.md', 'CURRENT_STATE.md', 'BACKLOG.md', 'DECISIONS.md', 'ACCEPTANCE.md', 'CONSTRAINTS.yaml', 'FROZEN.yaml', '.ai/ACTIVE_STAGE_CONTRACT.md'];
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const git = (root, ...args) => execFileSync('git', args, { cwd: root, maxBuffer: 32 * 1024 * 1024 }).toString('utf8').trim();
+const git = (root, ...args) => {
+  const output = execFileSync('git', args, { cwd: root, maxBuffer: 32 * 1024 * 1024 }).toString('utf8');
+  // Git porcelain -z begins with a literal space for an unstaged tracked modification.
+  // .trim() destroys its XY status column, shifts the first path by one byte and
+  // creates a false dirty file (e.g. ai/BOOTSTRAP.md instead of .ai/BOOTSTRAP.md).
+  return args[0] === 'status' && args.includes('-z') ? output : output.trim();
+};
 const inside = (root, rel) => rel && !rel.startsWith('/') && !rel.split('/').includes('..') && resolve(root, rel).startsWith(root + sep);
 
 export function validateStatic(docs, workspace) {
