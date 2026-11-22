@@ -5,7 +5,7 @@ import type {
   TankCompatibilityRule,
   TankCompatibilityStatus,
 } from '../tankCompatibilityEngine';
-import { consolidateCompatibilityRules } from './rule-semantics';
+import { consolidateCompatibilityRules, getCompatibilityRuleSemanticKey } from './rule-semantics';
 
 const SOFT_CAPACITY_DISCLAIMER = '该数值只用于粗略筛查，不代表硬性安全上限。';
 
@@ -47,7 +47,7 @@ const DOMAIN_RULE_EVIDENCE: Record<string, TankCompatibilityRule> = {
     code: 'predation_risk', title: '捕食或吞食风险', evidence: '已审核资料显示组合存在捕食或吞食风险。', severity: 'high', basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
   predation_scope_uncertain: {
-    code: 'predation_scope_uncertain', title: '已确认食鱼，但猎物体型范围未确认', evidence: '已审核资料确认该物种会取食鱼类，但可靠来源没有给出猎物尺寸边界；因此不能直接判定所有鱼都不适合混养，也不能把明显更小的鱼当作已证实安全。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+    code: 'predation_scope_uncertain', title: '已确认食鱼，但当前猎物范围仍待核验', evidence: '已审核资料记录该物种可取食鱼类，但没有足够依据确认所选物种在当前体型和阶段下是否属于捕食对象；不能把粗粒度 Small 分类直接当作被证实猎物，也不能据此认为没有风险。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
   fry_predation_risk: {
     code: 'fry_predation_risk', title: '鱼苗阶段存在已知捕食风险', evidence: '已审核资料明确记录该物种会取食鱼卵或鱼苗；该风险只在对应幼体阶段触发，不外推为对成鱼的普遍捕食。', severity: 'high', basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
@@ -115,17 +115,32 @@ const DOMAIN_RULE_EVIDENCE: Record<string, TankCompatibilityRule> = {
   temperature_range_conflict: {
     code: 'temperature_range_conflict', title: '温度区间不重合', evidence: '组合中的物种没有共同的适宜温度区间，不能按同一温度规划加入。', severity: 'high', basis: 'tank_condition', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
+  temperature_contextual_overlap: {
+    code: 'temperature_contextual_overlap', title: '温度仅在较宽审核区间重合', evidence: '核心审核温度区间没有交集，但至少一个物种存在已裁决的较宽养护区间，并能找到共同温度；按谨慎条件处理，不作为硬性不兼容。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
   ph_range_conflict: {
     code: 'ph_range_conflict', title: 'pH 区间差异较大', evidence: '组合中的物种没有明确的共同 pH 区间，需先确认实际水质和物种敏感度。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
   ph_range_edge_overlap: {
     code: 'ph_range_edge_overlap', title: 'pH 适宜区间只在边界相接', evidence: '两个物种的已审核 pH 区间只在单一边界值相交，长期共同水质几乎没有调整余量，应先确认实际稳定水质再决定。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
+  tank_gh_outside_reviewed_range: {
+    code: 'tank_gh_outside_reviewed_range', title: '当前 GH 不在物种已审范围内', evidence: '鱼缸已记录的 GH 与至少一个参与物种的适宜范围不符，应先核对实测数据。', severity: 'medium', basis: 'tank_condition', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
+  gh_range_conflict: {
+    code: 'gh_range_conflict', title: 'GH 硬度要求不重合', evidence: '两种鱼已审核的 GH 适宜范围无交集，不建议作为同水质长期混养搭配。', severity: 'high', basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
+  gh_range_edge_overlap: {
+    code: 'gh_range_edge_overlap', title: 'GH 硬度仅在边界相接', evidence: '两种鱼已审核的 GH 范围仅在单一值接触，缺乏稳定水质调整余量。', severity: 'medium', basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
   tank_ph_conflict: {
     code: 'tank_ph_conflict', title: '当前 pH 超出适宜范围', evidence: '用户记录的鱼缸 pH 不在至少一个参与物种的已审核长期适宜范围内；先复测确认稳定值，不要按一次测量结果大幅调水。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
   tank_temperature_conflict: {
     code: 'tank_temperature_conflict', title: '鱼缸温度不匹配', evidence: '当前鱼缸目标温度不在候选物种的已审核适宜范围内。', severity: 'high', basis: 'tank_condition', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
+  tank_temperature_contextual_caution: {
+    code: 'tank_temperature_contextual_caution', title: '当前温度超出核心区间', evidence: '当前鱼缸温度超出核心审核区间，但仍在已裁决的较宽审核养护区间内；需要谨慎观察，不作为硬性阻断。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
   tank_volume_below_species_minimum: {
     code: 'tank_volume_below_species_minimum', title: '水体低于物种建议', evidence: '当前水体低于该物种的参考建议值。它用于提醒空间与长期维护压力，不单独作为“不能养”的硬阻断。', severity: 'medium', basis: 'tank_condition', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
@@ -248,8 +263,14 @@ const preserveExistingCanonicalProvenance = (
     ...result.missingData,
   ].filter(rule => rule.code === template.code && (rule.citations?.length || 0) > 0);
   if (!sameCodeRules.length) return { ...template, citations: [...template.citations] };
+  // Preserve exact reviewed GH ranges instead of generic domain copy.
+  const exactGhDetail = template.code.startsWith('gh_range_') ? sameCodeRules[0].evidence : null;
   return {
     ...template,
+    ...(template.code === 'tank_gh_outside_reviewed_range'
+      ? { evidence: sameCodeRules.map(rule => rule.evidence).join('；') }
+      : {}),
+    ...(exactGhDetail ? { evidence: exactGhDetail } : {}),
     affectedSpeciesIds: Array.from(new Set(sameCodeRules.flatMap(rule => rule.affectedSpeciesIds || []))),
     citations: dedupeRuleCitations(sameCodeRules),
   };
@@ -263,8 +284,9 @@ export const applyCanonicalCompatibilityDecision = (
     .map(code => DOMAIN_RULE_EVIDENCE[code])
     .filter((rule): rule is TankCompatibilityRule => Boolean(rule))
     .map(rule => preserveExistingCanonicalProvenance(rule, result));
-  const blockingCodes = new Set(['water_type_conflict', 'candidate_tank_water_type_conflict', 'temperature_range_conflict', 'tank_temperature_conflict', 'fry_predation_risk', 'predation_risk', 'species_tank_required', 'single_housing_required', 'observed_emergency']);
-  const warningCodes = new Set(['reviewed_pair_rule', 'ph_range_conflict', 'tank_ph_conflict', 'ph_range_edge_overlap', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_conflict', 'territorial_pressure_context', 'breeding_territory_active', 'juvenile_predation_risk', 'predation_scope_uncertain', 'observed_intervention', 'bioload_screening_high', 'bioload_screening_elevated', 'bioload_screening_high_stable_context', 'minimum_group_not_met', 'fin_nipping_group_pressure', 'fin_nipping_target_vulnerability', 'predation_vulnerability_context']);
+  const blockingCodes = new Set(['water_type_conflict', 'candidate_tank_water_type_conflict', 'temperature_range_conflict', 'gh_range_conflict', 'tank_temperature_conflict', 'fry_predation_risk', 'predation_risk', 'species_tank_required', 'single_housing_required', 'observed_emergency']);
+  const warningCodes = new Set(['reviewed_pair_rule', 'temperature_contextual_overlap', 'tank_temperature_contextual_caution', 'ph_range_conflict', 'gh_range_edge_overlap', 'tank_ph_conflict', 'ph_range_edge_overlap', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_conflict', 'territorial_pressure_context', 'breeding_territory_active', 'juvenile_predation_risk', 'predation_scope_uncertain', 'observed_intervention', 'bioload_screening_high', 'bioload_screening_elevated', 'bioload_screening_high_stable_context', 'minimum_group_not_met', 'fin_nipping_group_pressure', 'fin_nipping_target_vulnerability', 'predation_vulnerability_context']);
+  warningCodes.add('tank_gh_outside_reviewed_range');
   const domainBlockingRules = domainRules.filter(rule => blockingCodes.has(rule.code));
   const hasConcreteReviewedPairRule = [
     ...result.blockingRules,
@@ -300,11 +322,9 @@ export const applyCanonicalCompatibilityDecision = (
   // Domain does not hard-block, retain the exact reviewed threshold only as
   // warning detail so canonical status stays authoritative and the user does
   // not lose actionable values such as "至少 243L".
-  const legacyDowngradedSpaceThresholdWarnings = decision.status !== 'not_recommended'
-    ? result.blockingRules
-      .filter(rule => LEGACY_SPACE_THRESHOLD_DETAIL_CODES.has(rule.code))
-      .map(rule => ({ ...rule, severity: 'medium' as const }))
-    : [];
+  const legacyDowngradedSpaceThresholdWarnings = result.blockingRules
+    .filter(rule => LEGACY_SPACE_THRESHOLD_DETAIL_CODES.has(rule.code))
+    .map(rule => ({ ...rule, severity: 'medium' as const }));
   const legacyWarnings = result.warningRules.filter(rule => !LEGACY_SOFT_CAPACITY_CODES.has(rule.code));
   const reviewedStageHardBlocks = legacyHardBlocks.filter(rule => (
     rule.reviewStatus === 'reviewed' && CANONICAL_REVIEWED_STAGE_HARD_BLOCK_CODES.has(rule.code)
@@ -323,10 +343,23 @@ export const applyCanonicalCompatibilityDecision = (
     ? domainRules.filter(rule => rule.code === 'reviewed_pair_rule')
     : [];
   const domainBlockingWithoutGenericPair = domainBlockingRules.filter(rule => rule.code !== 'reviewed_pair_rule');
+  const domainBlockingSemanticKeys = new Set(
+    domainBlockingWithoutGenericPair.map(rule => getCompatibilityRuleSemanticKey(rule.code)),
+  );
+  // A Domain hard block must not act as a blanket permission for unrelated
+  // legacy hard blocks. Preserve legacy detail only when it supports the same
+  // canonical hard-risk semantic. Reviewed stage-risk and direct pair bridges
+  // are handled explicitly below because Domain does not yet carry their full
+  // scoped evidence.
+  const domainSupportedLegacyHardBlocks = legacyHardBlocks.filter(rule => (
+    !rule.code.startsWith('pair_rule_')
+    && domainBlockingSemanticKeys.has(getCompatibilityRuleSemanticKey(rule.code))
+  ));
   const domainBlockingPriority: Record<string, number> = {
     candidate_tank_water_type_conflict: 0,
     water_type_conflict: 1,
     temperature_range_conflict: 2,
+    gh_range_conflict: 3,
     tank_temperature_conflict: 3,
     fry_predation_risk: 4,
     predation_risk: 5,
@@ -369,7 +402,11 @@ export const applyCanonicalCompatibilityDecision = (
   // When Domain already exposes the canonical missing input, keep that single
   // source of truth and suppress duplicate legacy aliases for the same field.
   if (domainMissingRules.some(rule => rule.code === 'tank_volume_missing')) {
-    ['missing_volume', 'missing_tank_volume'].forEach(code => supersededLegacyMissingCodes.add(code));
+    // One input (long × wide × high) resolves volume and the derived length.
+    // Do not ask for the same dimensions again as a separate per-species
+    // 'missing_length' after the authoritative tank_volume_missing gap.
+    ['missing_volume', 'missing_tank_volume', 'missing_length', 'missing_tank_length']
+      .forEach(code => supersededLegacyMissingCodes.add(code));
   }
   if (domainMissingRules.some(rule => rule.code === 'tank_length_missing')) {
     ['missing_length', 'missing_tank_length'].forEach(code => supersededLegacyMissingCodes.add(code));
@@ -388,7 +425,9 @@ export const applyCanonicalCompatibilityDecision = (
   const blockingRules = effectiveStatus === 'not_recommended'
     ? consolidateCompatibilityRules([
       ...orderedDomainBlockingRules,
-      ...(decision.status === 'not_recommended' ? legacyHardBlocks : reviewedStageHardBlocks),
+      ...domainSupportedLegacyHardBlocks,
+      ...reviewedStageHardBlocks,
+      ...concreteReviewedPairBlocking,
       ...reviewedPairBlocking,
     ])
     : [];

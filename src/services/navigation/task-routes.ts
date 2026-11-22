@@ -31,6 +31,14 @@ const compatibilityWith = (options: { source?: string; speciesIds?: string[]; aq
   return suffix ? `/compatibility?${suffix}` : '/compatibility';
 };
 
+/** Local, same-tank, same-workflow return only. Never autorun stocking. */
+export const getCompatibilityReturnAfterTankSettings = (requested: string | null, savedAquariumId: string): string | null => {
+  if (!requested?.startsWith('/compatibility?')) return null;
+  const params = new URLSearchParams(requested.slice('/compatibility?'.length));
+  if (params.get('tank') !== savedAquariumId || params.get('source') !== 'tank-settings-return') return null;
+  return requested;
+};
+
 export const taskRoutes = {
   aquarium: {
     home: '/aquarium',
@@ -60,12 +68,26 @@ export const taskRoutes = {
     ),
     dailyCheck: '/aquarium?action=daily-check',
     dailyCheckFrom: (source?: string) => withSource('/aquarium?action=daily-check', source),
+    dailyCheckReview: (options: { problemType: string; reviewId?: string; source?: string }) => {
+      const query = new URLSearchParams({ action: 'daily-check', problem: options.problemType });
+      if (options.reviewId) query.set('review', options.reviewId);
+      if (options.source) query.set('source', options.source);
+      return `/aquarium?${query.toString()}`;
+    },
     livestock: '/aquarium?action=livestock',
     livestockFrom: (source?: string) => withSource('/aquarium?action=livestock', source),
     waterChange: '/aquarium?action=water-change',
     waterChangeFrom: (source?: string) => withSource('/aquarium?action=water-change', source),
     timeline: (aquariumId: string, source?: string) => withSource(`/aquarium?action=timeline&tank=${encodeURIComponent(aquariumId)}`, source),
     settings: (panel: 'size' | 'parameters' | 'equipment', source?: string) => withSource(`/aquarium#settings-${panel}`, source),
+    /** Return to the original combination after saving measurements, without authorizing stocking. */
+    settingsForCompatibility: (panel: 'size' | 'parameters' | 'equipment', aquariumId: string, speciesIds: string[]) => {
+      const query = new URLSearchParams({
+        tank: aquariumId,
+        returnTo: compatibilityWith({ aquariumId, speciesIds, source: 'tank-settings-return' }),
+      });
+      return `/aquarium?${query.toString()}#settings-${panel}`;
+    },
   },
   encyclopedia: {
     home: '/encyclopedia',
@@ -75,6 +97,12 @@ export const taskRoutes = {
     browse: '/encyclopedia?mode=browse',
     browseWith: (options: { source?: string; difficulty?: string } = {}) => encyclopediaBrowseWith(options),
     species: (speciesId: string, source?: string) => encyclopediaBrowseWith({ speciesId, source }),
+    /** Search selects the existing atlas cover, not a second species modal/card. */
+    focusSpecies: (speciesId: string, source?: string) => {
+      const params = new URLSearchParams({ mode: 'browse', focus: speciesId });
+      if (source) params.set('source', source);
+      return `/encyclopedia?${params.toString()}`;
+    },
   },
   compatibility: {
     home: '/compatibility',
@@ -92,11 +120,13 @@ export const taskRoutes = {
     home: '/collection',
     wishlist: '/collection/wishlist',
     care: '/collection/care',
+    history: '/collection/history',
+    speciesHistory: (speciesId: string) => `/collection/history/species/${encodeURIComponent(speciesId)}`,
     memorial: '/collection/memorial',
     memorialDetail: (recordId: string) => `/collection/memorial/${encodeURIComponent(recordId)}`,
   },
   identify: {
-    home: '/identify',
+    home: '/encyclopedia',
   },
   search: {
     home: '/search',

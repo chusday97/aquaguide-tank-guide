@@ -3,6 +3,7 @@ import type { KeepingHistorySnapshot } from '../src/modules/collection/collectio
 import type { DiagnosisRecord } from '../src/modules/diagnosis/diagnosis.types';
 import type { CareReminderRecord } from '../src/services/care/care-activity.service';
 import { buildCollectionHomeModel } from '../src/services/collection/collection-home.service';
+import { taskRoutes } from '../src/services/navigation/task-routes';
 import type { Aquarium } from '../src/types';
 
 const now = new Date('2026-10-23T12:00:00.000Z');
@@ -148,6 +149,20 @@ const followUp = build({
 });
 assert.equal(followUp.priority.kind, 'follow_up_due');
 assert.equal(followUp.priority.summary, '确认水体是否重新清澈');
+assert.equal(followUp.priority.sourceId, 'follow-up');
+assert.equal(followUp.priority.sourceTitle, '水体异常');
+
+const followUpRoute = taskRoutes.aquarium.dailyCheckReview({
+  problemType: followUp.priority.sourceTitle || '巡检',
+  reviewId: followUp.priority.sourceId,
+  source: 'collection-home',
+});
+const followUpRouteUrl = new URL(followUpRoute, 'https://local.aquaguide.test');
+assert.equal(followUpRouteUrl.pathname, '/aquarium');
+assert.equal(followUpRouteUrl.searchParams.get('action'), 'daily-check');
+assert.equal(followUpRouteUrl.searchParams.get('problem'), '水体异常');
+assert.equal(followUpRouteUrl.searchParams.get('review'), 'follow-up');
+assert.equal(followUpRouteUrl.searchParams.get('source'), 'collection-home');
 
 const overdueReminder = build({
   reminders: [makeReminder({
@@ -183,6 +198,24 @@ const ignoredReminders = build({
   ],
 });
 assert.equal(ignoredReminders.priority.kind, 'no_priority_task', 'completed or other-tank reminders must not leak into the current tank');
+
+const futureReminder = build({
+  reminders: [
+    makeReminder({
+      id: 'future-later',
+      title: '两周后换水',
+      scheduledFor: '2026-11-06T09:00:00.000Z',
+    }),
+    makeReminder({
+      id: 'future-next',
+      title: '三天后观察',
+      scheduledFor: '2026-10-26T09:00:00.000Z',
+    }),
+  ],
+});
+assert.equal(futureReminder.priority.kind, 'no_priority_task', 'future care must not be promoted into a today task');
+assert.equal(futureReminder.nextReminder?.id, 'future-next', 'home should expose only the nearest future care plan as context');
+assert.equal(futureReminder.nextReminder?.title, '三天后观察');
 
 const recentAddedHistory: KeepingHistorySnapshot = {
   ...emptyHistory,
@@ -240,6 +273,16 @@ const reminderWins = build({
 });
 assert.equal(reminderWins.priority.kind, 'care_reminder_overdue', 'due care reminder must outrank new-resident observation');
 
+const completedReminderYieldsNextPriority = build({
+  reminders: [{ ...orderingReminder, completedAt: '2026-10-23T12:05:00.000Z' }],
+  history: recentAddedHistory,
+});
+assert.equal(
+  completedReminderYieldsNextPriority.priority.kind,
+  'new_resident_observation',
+  'completing the current reminder must immediately expose the next evidence-backed priority',
+);
+
 const otherTank = makeTank({ id: 'tank-other', name: '其他缸' });
 const currentTank = makeTank({ id: 'tank-current', name: '当前缸' });
 const eventHistory: KeepingHistorySnapshot = {
@@ -277,4 +320,4 @@ const selected = build({
 assert.equal(selected.aquarium?.id, 'tank-current', 'current aquarium id must win over array order');
 assert.deepEqual(selected.recentEvents.map(event => event.id), ['current-1'], 'recent story must stay scoped to the current aquarium');
 
-console.log('collection home verified: one evidence-based priority, explicit follow-up/reminder/new-resident ordering, and no fabricated tank task');
+console.log('collection home verified: priority ordering, exact-problem review routing, reminder completion rollover, future-care context, and no fabricated tank task');

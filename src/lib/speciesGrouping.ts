@@ -8,6 +8,8 @@ export interface SpeciesGroup {
   representativeSpecies: Fish;
   variants: Fish[];
   variantCount: number;
+  /** All raw catalog IDs, including visually identical historical aliases. */
+  sourceSpeciesIds?: string[];
   tags: string[];
 }
 
@@ -117,6 +119,25 @@ const getGroupTags = (variants: Fish[], representative: Fish) => {
   return Array.from(new Set(tags)).slice(0, 3);
 };
 
+/** Only collapse catalog rows with the same visible name and exact taxon.
+ * Different named strains/colour morphs always remain separate variants.
+ * Keep original catalog IDs untouched for tank, favorites and audit references.
+ */
+export const distinctDisplaySpecies = (
+  records: Fish[], preferredIds?: ReadonlySet<string>,
+): Fish[] => {
+  const unique = new Map<string, Fish>();
+  for (const record of records) {
+    const name = record.name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+    const taxon = normalizeScientificName(record.scientificName);
+    const key = `${name}|${taxon}`;
+    const current = unique.get(key);
+    if (!current || (preferredIds?.has(record.id) && !preferredIds.has(current.id)))
+      unique.set(key, record);
+  }
+  return Array.from(unique.values());
+};
+
 export const deriveSpeciesGroups = (fishes: Fish[]): SpeciesGroup[] => {
   const buckets = new Map<string, Fish[]>();
 
@@ -130,7 +151,8 @@ export const deriveSpeciesGroups = (fishes: Fish[]): SpeciesGroup[] => {
 
   return Array.from(buckets.entries())
     .filter(([, variants]) => variants.length > 1)
-    .map(([baseScientificName, variants]) => {
+    .map(([baseScientificName, records]) => {
+      const variants = distinctDisplaySpecies(records);
       const representativeSpecies = getRepresentativeSpecies(baseScientificName, variants);
       return {
         groupId: getGroupId(baseScientificName),
@@ -139,16 +161,22 @@ export const deriveSpeciesGroups = (fishes: Fish[]): SpeciesGroup[] => {
         representativeSpecies,
         variants,
         variantCount: variants.length,
+        sourceSpeciesIds: records.map(record => record.id),
         tags: getGroupTags(variants, representativeSpecies),
       };
     });
 };
 
+/** Raw ID alias bridge; group.variants is intentionally display-only. */
+export const getGroupSourceSpeciesIds = (group: SpeciesGroup): string[] => (
+  group.sourceSpeciesIds || group.variants.map(variant => variant.id)
+);
+
 export const buildAtlasDisplayItems = (fishes: Fish[]): AtlasDisplayItem[] => {
   const groups = deriveSpeciesGroups(fishes);
   const groupByFishId = new Map<string, SpeciesGroup>();
   groups.forEach(group => {
-    group.variants.forEach(variant => groupByFishId.set(variant.id, group));
+    getGroupSourceSpeciesIds(group).forEach(id => groupByFishId.set(id, group));
   });
 
   const emittedGroups = new Set<string>();
@@ -169,7 +197,7 @@ export const buildAtlasDisplayItems = (fishes: Fish[]): AtlasDisplayItem[] => {
 };
 
 export const findGroupForSpecies = (speciesId: string, groups: SpeciesGroup[]) => (
-  groups.find(group => group.variants.some(variant => variant.id === speciesId)) || null
+  groups.find(group => getGroupSourceSpeciesIds(group).includes(speciesId)) || null
 );
 
 export const getVariantLabel = (fish: Fish, group: SpeciesGroup) => {

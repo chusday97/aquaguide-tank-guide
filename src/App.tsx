@@ -10,36 +10,32 @@ import { cn } from '@/lib/utils';
 import { hydrateOnboardingFromProfile, ONBOARDING_SYNC_FAILED_EVENT, shouldStartOnboarding, subscribeToOnboardingAuth } from './services/onboarding/onboarding.service';
 import {
   Activity,
+  ArrowLeftRight,
   BookHeart,
   BookOpenCheck,
   BookOpen,
   ChevronLeft,
-  Database,
   Droplets,
+  Fish,
+  FolderHeart,
+  HeartPulse,
   Library,
   Medal,
   Heart,
   Skull,
   Settings,
   Search as SearchIcon,
-  Camera,
   Plus,
 } from 'lucide-react';
 import { ToastProvider, useToast } from './components/common/ToastProvider';
 import { WorkspaceNavigationProvider, useWorkspaceNavigation } from './components/layout/WorkspaceNavigationProvider';
 import { LayoutModeProvider, useLayoutMode } from './components/layout/LayoutModeProvider';
-import { OnboardingTaskCard } from './components/onboarding/OnboardingTaskCard';
 import { DataRecoveryNotice, RouteErrorBoundary } from './components/common/RouteErrorBoundary';
 import { lazyWithRecovery } from './lib/lazyWithRecovery';
 import i18n from './i18n';
-import {
-  getAquariumNavigationSnapshot,
-  subscribeToAquariumNavigation,
-} from './services/aquarium/aquarium-navigation.service';
-import { SearchAutocomplete } from './components/search/SearchAutocomplete';
-import type { SearchSuggestion } from './services/search/search-suggestions.service';
 import { taskRoutes } from './services/navigation/task-routes';
 import { activateInteractivePreview, isInteractivePreviewActive, isInteractivePreviewSession } from './services/preview/preview-session.service';
+import { BackToTopButton } from './components/common/BackToTopButton';
 
 const loadAquarium = () => import('./pages/Aquarium');
 const loadEncyclopedia = () => import('./pages/Encyclopedia');
@@ -48,6 +44,7 @@ const loadCare = () => import('./pages/CareEncyclopedia');
 const loadCollection = () => import('./pages/Collection');
 const loadCollectionHub = () => import('./pages/CollectionHub');
 const loadCollectionHistory = () => import('./pages/CollectionHistory');
+const loadCollectionSpeciesHistory = () => import('./pages/CollectionSpeciesHistory');
 const loadMemorialDetail = () => import('./pages/MemorialDetail');
 const loadInteractivePreview = () => import('./pages/InteractivePreview');
 const loadLogin = () => import('./pages/Login');
@@ -57,11 +54,11 @@ const loadAdminContent = () => import('./pages/AdminContent');
 const loadCompatibilityAdmin = () => import('./pages/CompatibilityAdmin');
 const loadPublishCenter = () => import('./pages/PublishCenter');
 const loadSeoOperations = () => import('./pages/SeoOperations');
-const loadIdentify = () => import('./pages/Identify');
 const loadSearch = () => import('./pages/Search');
 const loadSettings = () => import('./pages/Settings');
 const loadWelcome = () => import('./pages/Welcome');
 const loadSharedReport = () => import('./pages/SharedReport');
+const loadCarePreview = () => import('./pages/CareGuidePreviewShowcase').then(m => ({ default: m.CareGuidePreviewShowcase }));
 
 const AquariumManager = lazyWithRecovery(loadAquarium, 'aquarium');
 const Encyclopedia = lazyWithRecovery(loadEncyclopedia, 'encyclopedia');
@@ -70,6 +67,7 @@ const CareEncyclopedia = lazyWithRecovery(loadCare, 'care');
 const Collection = lazyWithRecovery(loadCollection, 'collection-module');
 const CollectionHub = lazyWithRecovery(loadCollectionHub, 'collection-hub');
 const CollectionHistory = lazyWithRecovery(loadCollectionHistory, 'collection-history');
+const CollectionSpeciesHistory = lazyWithRecovery(loadCollectionSpeciesHistory, 'collection-species-history');
 const MemorialDetail = lazyWithRecovery(loadMemorialDetail, 'memorial-detail');
 const InteractivePreview = lazyWithRecovery(loadInteractivePreview, 'interactive-preview');
 const Login = lazyWithRecovery(loadLogin, 'login');
@@ -79,11 +77,11 @@ const AdminContent = lazyWithRecovery(loadAdminContent, 'admin-product-content')
 const CompatibilityAdmin = lazyWithRecovery(loadCompatibilityAdmin, 'admin-compatibility');
 const PublishCenter = lazyWithRecovery(loadPublishCenter, 'admin-publish-center');
 const SeoOperations = lazyWithRecovery(loadSeoOperations, 'admin-seo-operations');
-const Identify = lazyWithRecovery(loadIdentify, 'identify');
 const SearchPage = lazyWithRecovery(loadSearch, 'search');
 const SettingsPage = lazyWithRecovery(loadSettings, 'settings');
 const WelcomePage = lazyWithRecovery(loadWelcome, 'welcome');
 const SharedReportPage = lazyWithRecovery(loadSharedReport, 'shared-report');
+const CareGuidePreviewShowcase = lazyWithRecovery(loadCarePreview, 'care-preview');
 
 const preloadRoute = (path: string) => {
   const loader = path === '/aquarium'
@@ -92,8 +90,6 @@ const preloadRoute = (path: string) => {
       ? loadEncyclopedia
       : path === '/compatibility'
         ? loadCompatibility
-      : path === '/identify'
-        ? loadIdentify
       : path === '/search'
         ? loadSearch
       : path === '/settings'
@@ -102,6 +98,8 @@ const preloadRoute = (path: string) => {
         ? loadCare
         : path === '/collection'
           ? loadCollectionHub
+          : path.startsWith('/collection/history/species/')
+            ? loadCollectionSpeciesHistory
           : path === '/collection/history'
             ? loadCollectionHistory
           : path.startsWith('/collection/memorial/')
@@ -215,7 +213,12 @@ const navItems = [
   { path: '/collection', labelKey: 'nav.collection', descriptionKey: 'nav.collectionDescription', icon: BookHeart },
 ];
 
-const mobileNavItems = navItems.map(item => item.path === '/collection' ? { ...item, labelKey: 'nav.collectionMobile' } : item);
+const mobileNavItems = [
+  { path: '/aquarium', labelKey: 'nav.aquarium', icon: Fish },
+  { path: '/encyclopedia', labelKey: 'nav.encyclopedia', icon: BookOpen },
+  { path: '/care', labelKey: 'nav.care', icon: HeartPulse },
+  { path: '/collection', labelKey: 'nav.collectionMobile', icon: FolderHeart },
+];
 
 const desktopSubMenus: Record<string, Array<{
   id: string;
@@ -225,17 +228,9 @@ const desktopSubMenus: Record<string, Array<{
   hash?: string;
   path?: string;
 }>> = {
-  '/aquarium': [
-    { id: 'daily-check', labelKey: 'aquarium.dailyCheck', descriptionKey: 'aquarium.dailyCheckDesc', icon: BookOpenCheck, path: taskRoutes.aquarium.dailyCheck },
-  ],
   '/encyclopedia': [
     { id: 'browse', labelKey: 'nav.browse', descriptionKey: 'nav.browseDescription', icon: BookOpen, path: taskRoutes.encyclopedia.browse },
-    { id: 'compatibility', labelKey: 'nav.compatibility', descriptionKey: 'nav.compatibilityDescription', icon: Activity, path: taskRoutes.compatibility.home },
-  ],
-  '/collection': [
-    { id: 'wishlist', labelKey: 'nav.wishlist', descriptionKey: 'nav.wishlistDescription', icon: Heart, path: taskRoutes.collection.wishlist },
-    { id: 'care', labelKey: 'nav.careFavorites', descriptionKey: 'nav.careFavoritesDescription', icon: BookOpenCheck, path: taskRoutes.collection.care },
-    { id: 'memorial', labelKey: 'nav.memorial', descriptionKey: 'nav.memorialDescription', icon: Skull, path: taskRoutes.collection.memorial },
+    { id: 'compatibility', labelKey: 'nav.compatibility', descriptionKey: 'nav.compatibilityDescription', icon: ArrowLeftRight, path: taskRoutes.compatibility.home },
   ],
 };
 
@@ -243,6 +238,7 @@ function BottomNavigation() {
   const location = useLocation();
   const { navigateToRoute } = useWorkspaceNavigation();
   const { t, i18n } = useTranslation();
+  const isEn = Boolean(i18n.language?.startsWith('en'));
   const shortEnglishLabels: Record<string, string> = {
     '/aquarium': 'Tank',
     '/encyclopedia': 'Species',
@@ -251,43 +247,66 @@ function BottomNavigation() {
   };
 
   return (
-    <>
-      {/* ── 移动端：底部标签栏 ── */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border/80 bg-white/95 px-2 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_rgba(26,26,26,0.06)] backdrop-blur-md">
-        <div className="grid grid-cols-4 gap-1">
-          {mobileNavItems.map((item) => {
-            const isActive = item.path === '/collection'
-              ? location.pathname.startsWith('/collection')
-              : item.path === '/care'
-                ? location.pathname === '/care' || location.pathname.startsWith('/care/') || location.pathname.startsWith('/zh/care/')
-                : location.pathname === item.path;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.path}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                  onClick={() => navigateToRoute(item.path)}
-                  onMouseEnter={() => preloadRoute(item.path)}
-                  onFocus={() => preloadRoute(item.path)}
+    <nav
+      aria-label="移动端底部导航"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/80 bg-white/92 pb-[calc(8px+env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-4px_24px_rgba(15,23,42,0.06)] backdrop-blur-2xl transition-all"
+    >
+      <div className="mx-auto grid w-full max-w-xl grid-cols-4 gap-1 px-4">
+        {mobileNavItems.map((item) => {
+          const isActive = item.path === '/collection'
+            ? location.pathname.startsWith('/collection')
+            : item.path === '/care'
+              ? location.pathname === '/care' || location.pathname.startsWith('/care/') || location.pathname.startsWith('/zh/care/')
+              : location.pathname === item.path;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.path}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => navigateToRoute(item.path)}
+              onMouseEnter={() => preloadRoute(item.path)}
+              onFocus={() => preloadRoute(item.path)}
+              className={cn(
+                "group relative flex flex-col items-center justify-center py-0.5 rounded-2xl transition-all duration-200 cursor-pointer select-none active:scale-95 focus-visible:outline-none",
+                isActive ? "text-[#1E3F4B]" : "text-slate-400 hover:text-slate-600"
+              )}
+            >
+              {/* 高阶动效微胶囊 (Active Pill Capsule - 风格三深湖青) */}
+              <div
                 className={cn(
-                  "relative flex h-14 flex-col items-center justify-center rounded-2xl text-[11px] font-bold transition-all",
+                  "relative flex h-7.5 w-12 items-center justify-center rounded-full transition-all duration-200",
                   isActive
-                    ? "bg-accent text-white shadow-sm"
-                    : "text-ink/50 hover:bg-accent-light hover:text-accent"
+                    ? "bg-[#1E3F4B] text-white shadow-xs"
+                    : "bg-transparent text-slate-400 group-hover:bg-slate-100/60 group-hover:text-slate-600"
                 )}
               >
-                <Icon className={cn("mb-1 h-5 w-5", isActive ? "stroke-white" : "")} />
-                <span className="min-w-0 max-w-full leading-tight">
-                  {Boolean(i18n.language?.startsWith('en')) ? shortEnglishLabels[item.path] : t(item.labelKey)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                <Icon
+                  className={cn(
+                    "h-5 w-5 transition-transform duration-200",
+                    isActive
+                      ? "stroke-[2.1] scale-105 text-white"
+                      : "stroke-[1.7] text-slate-400 group-hover:text-slate-600"
+                  )}
+                />
+              </div>
 
-    </>
+              {/* 标签文字：字号统一、字重明确、呼吸感对齐 */}
+              <span
+                className={cn(
+                  "mt-0.5 text-[10.5px] leading-tight tracking-tight transition-colors duration-200",
+                  isActive
+                    ? "font-extrabold text-[#1E3F4B]"
+                    : "font-semibold text-slate-400 group-hover:text-slate-600"
+                )}
+              >
+                {isEn ? shortEnglishLabels[item.path] : t(item.labelKey)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -302,99 +321,56 @@ function DesktopSidebar({
 }) {
   const location = useLocation();
   const { navigateToRoute, navigateToView } = useWorkspaceNavigation();
-  const { showToast } = useToast();
   const { t } = useTranslation();
-  const [searchDraft, setSearchDraft] = useState('');
-  const [sidebarSuggestions, setSidebarSuggestions] = useState<SearchSuggestion[]>([]);
-  const [sidebarSpeciesTotal, setSidebarSpeciesTotal] = useState(0);
-  const [sidebarSuggestionsLoading, setSidebarSuggestionsLoading] = useState(false);
-  const [sidebarSuggestionsError, setSidebarSuggestionsError] = useState('');
-  const [selectedSidebarSpecies, setSelectedSidebarSpecies] = useState<SearchSuggestion | null>(null);
-  const [aquariumNavigation, setAquariumNavigation] = useState(getAquariumNavigationSnapshot);
   const activePath = location.pathname === '/wishlist'
     ? '/collection'
     : location.pathname === '/care-favorites'
       ? '/collection'
       : location.pathname.startsWith('/collection')
         ? '/collection'
-      : navItems.some(item => item.path === location.pathname) ? location.pathname : null;
-  const activeMenu = activePath ? desktopSubMenus[activePath] || [] : [];
+        : location.pathname === '/compatibility'
+          ? '/encyclopedia'
+          : location.pathname.startsWith('/care')
+            ? '/care'
+            : navItems.some(item => item.path === location.pathname) ? location.pathname : null;
   const isSubMenuPathActive = (target: string) => {
     const [targetPathname, targetQuery = ''] = target.split('?');
+    if (location.pathname === '/compatibility' && (target.includes('compatibility') || target === '/compatibility')) {
+      return true;
+    }
     if (location.pathname !== targetPathname) return false;
+    const currentMode = new URLSearchParams(location.search).get('mode');
+    if (targetQuery.includes('mode=browse') && (!currentMode || currentMode === 'browse')) {
+      return true;
+    }
+    if (targetQuery.includes('mode=compatibility') && currentMode === 'compatibility') {
+      return true;
+    }
     const required = new URLSearchParams(targetQuery);
     const current = new URLSearchParams(location.search);
     return Array.from(required.entries()).every(([key, value]) => current.get(key) === value);
   };
 
-  useEffect(() => subscribeToAquariumNavigation(setAquariumNavigation), []);
-
-  useEffect(() => {
-    if (collapsed) return;
-    let cancelled = false;
-    setSidebarSuggestionsLoading(true);
-    setSidebarSuggestionsError('');
-    void Promise.all([
-      import('./services/search/search-suggestions.service'),
-      import('./data/runtimeContentCatalog'),
-    ]).then(([searchModule, contentModule]) => {
-      if (cancelled) return;
-      const currentAquarium = aquariumNavigation.aquariums.find(item => item.id === aquariumNavigation.currentAquariumId)
-        || aquariumNavigation.aquariums[0]
-        || null;
-      const ownedQuantityBySpeciesId = new Map((currentAquarium?.fishes || []).map(item => [item.fishId, item.quantity]));
-      const result = searchModule.getSearchSuggestions({
-        query: searchDraft,
-        locale: Boolean(i18n.language?.startsWith('en')) ? 'en' : 'zh-CN',
-        scope: 'global',
-        species: contentModule.runtimeFishData,
-        careTopics: contentModule.runtimeCareTopicsData,
-        ownedQuantityBySpeciesId,
-      });
-      setSidebarSuggestions(result.suggestions);
-      setSidebarSpeciesTotal(result.totalSpeciesMatches);
-      setSidebarSuggestionsLoading(false);
-    }).catch(() => {
-      if (!cancelled) {
-        setSidebarSuggestions([]);
-        setSidebarSpeciesTotal(0);
-        setSidebarSuggestionsLoading(false);
-        setSidebarSuggestionsError(t('searchPage.suggestionsUnavailable'));
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [aquariumNavigation, collapsed, searchDraft, i18n.language, t]);
-
   const handlePrimaryNav = (path: string) => {
     navigateToRoute(path);
   };
 
-  const handleSubNav = (item: (typeof activeMenu)[number]) => {
+  const handleSubNav = (item: { id: string; labelKey: string; descriptionKey: string; path?: string; hash?: string }) => {
     if (item.path) navigateToRoute(item.path);
     else if (item.hash && activePath) navigateToView(activePath, item.hash);
-  };
-
-  const handleAquariumSwitch = (aquariumId: string) => {
-    if (!aquariumNavigation.aquariums.some(aquarium => aquarium.id === aquariumId)) {
-      showToast('没有找到要切换的鱼缸。', 'error');
-      return;
-    }
-    navigateToRoute(`/aquarium?tank=${encodeURIComponent(aquariumId)}`);
   };
 
   return (
     <aside
       aria-label="AquaGuide 桌面导航"
       className={cn(
-        'desktop-sidebar fixed inset-y-0 left-0 z-50 hidden border-r border-white/70 bg-[#F8FAF8]/95 shadow-[18px_0_48px_rgba(27,77,62,0.08)] backdrop-blur-xl md:flex',
+        'desktop-sidebar fixed inset-y-0 left-0 z-50 hidden border-r border-white/80 bg-white/80 shadow-[10px_0_30px_rgba(30,63,75,0.04)] backdrop-blur-xl md:flex',
         collapsed ? 'w-[76px]' : 'w-[280px]'
       )}
     >
       <div className="flex min-h-0 w-full flex-col">
         <div className={cn('flex shrink-0 items-center gap-3 px-4 pb-5 pt-5', collapsed && 'justify-center px-2')}>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-emerald-700 to-emerald-500 text-white shadow-[0_12px_26px_rgba(27,77,62,0.22)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#1E3F4B] text-white shadow-[0_10px_24px_rgba(30,63,75,0.22)]">
             <Droplets className="h-6 w-6" />
           </div>
           {!collapsed && (
@@ -417,203 +393,108 @@ function DesktopSidebar({
         )}
 
         <nav className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-          <div className={cn('mb-4 grid gap-2', collapsed ? 'justify-items-center' : 'grid-cols-[minmax(0,1fr)_44px]')}>
-            {collapsed ? (
-              <button type="button" onClick={() => navigateToRoute('/search')} title={t('searchPage.title')} aria-label={t('searchPage.title')} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink/55 shadow-sm hover:text-emerald-700"><SearchIcon className="h-5 w-5" /></button>
-            ) : (
-              <div className="min-w-0">
-                <SearchAutocomplete
-                  value={searchDraft}
-                  suggestions={sidebarSuggestions}
-                  selectedSpecies={selectedSidebarSpecies}
-                  placeholder={t('searchPage.shortPlaceholder')}
-                  inputLabel={t('searchPage.placeholder')}
-                  submitLabel={t('searchPage.submit')}
-                  viewDetailsLabel={t('searchPage.viewDetails')}
-                  reselectLabel={t('searchPage.chooseAgain')}
-                  speciesGroupLabel={t('searchPage.speciesCandidates')}
-                  careGroupLabel={t('searchPage.careCandidates')}
-                  relatedGroupLabel={t('searchPage.relatedSearches')}
-                  filterGroupLabel={t('searchPage.filterSuggestions')}
-                  ownedLabel={quantity => t('searchPage.ownedQuantity', { count: quantity })}
-                  totalSpeciesMatches={sidebarSpeciesTotal}
-                  viewAllSpeciesLabel={count => t('searchPage.viewAllSpecies', { count })}
-                  compact
-                  hideSubmit
-                  onValueChange={value => {
-                    setSearchDraft(value);
-                    setSelectedSidebarSpecies(null);
-                  }}
-                  onSelectSuggestion={suggestion => {
-                    if (suggestion.kind === 'species') {
-                      setSearchDraft(suggestion.query);
-                      setSelectedSidebarSpecies(suggestion);
-                      return;
-                    }
-                    if (suggestion.kind === 'care' && suggestion.targetId) {
-                      navigateToRoute(`/care?topic=${encodeURIComponent(suggestion.targetId)}&source=search`);
-                      return;
-                    }
-                    setSearchDraft(suggestion.query);
-                    navigateToRoute(`/search?q=${encodeURIComponent(suggestion.query)}`);
-                  }}
-                  onSubmit={value => navigateToRoute(value.trim() ? `/search?q=${encodeURIComponent(value.trim())}` : '/search')}
-                  onViewSelected={suggestion => suggestion.targetId && navigateToRoute(`/encyclopedia?species=${encodeURIComponent(suggestion.targetId)}&source=search`)}
-                  onReselect={() => setSelectedSidebarSpecies(null)}
-                  onViewAllSpecies={() => navigateToRoute(searchDraft.trim() ? `/search?q=${encodeURIComponent(searchDraft.trim())}` : '/search')}
-                />
-                {(sidebarSuggestionsLoading || sidebarSuggestionsError) && (
-                  <p
-                    className={cn('mt-1 px-1 text-[11px] leading-4', sidebarSuggestionsError ? 'text-rose-700' : 'text-ink/48')}
-                    role="status"
-                  >
-                    {sidebarSuggestionsError || t('searchPage.loadingSuggestions')}
-                  </p>
-                )}
-              </div>
-            )}
-            <button type="button" onClick={() => navigateToRoute('/identify')} title={t('identify.entry')} aria-label={t('identify.entry')} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink/55 shadow-sm hover:text-emerald-700"><Camera className="h-5 w-5" /></button>
-          </div>
           <div className="grid gap-2">
             {navItems.map((item) => {
               const isActive = activePath === item.path;
               const Icon = item.icon;
+              const subItems = desktopSubMenus[item.path] || [];
               return (
-                <button
-                  key={item.path}
-                  type="button"
-                  onClick={() => handlePrimaryNav(item.path)}
-                  onMouseEnter={() => preloadRoute(item.path)}
-                  onFocus={() => preloadRoute(item.path)}
-                  title={collapsed ? t(item.labelKey) : undefined}
-                  className={cn(
-                    'flex min-h-[58px] w-full items-center gap-3 rounded-[20px] px-3 text-left transition-colors',
-                    collapsed && 'justify-center px-2',
-                    isActive
-                      ? 'bg-accent text-white shadow-[0_14px_28px_rgba(27,77,62,0.18)]'
-                      : 'text-ink/58 hover:bg-white hover:text-accent'
-                  )}
-                >
-                  <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-[15px]', isActive ? 'bg-white/15 text-white' : 'bg-white text-ink/46')}>
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  {!collapsed && (
-                    <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-black leading-tight">{t(item.labelKey)}</span>
-                      <span className={cn('mt-1 block truncate text-[10px] font-bold leading-tight', isActive ? 'text-white/65' : 'text-ink/36')}>
-                        {t(item.descriptionKey)}
-                      </span>
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {activePath === '/aquarium' && (
-            <section className={cn('mt-4 border-t border-ink/6 pt-4', collapsed && 'pt-3')} aria-label="切换鱼缸">
-              {!collapsed && <div className="mb-2 px-2 text-[10px] font-black tracking-[0.12em] text-ink/35">我的鱼缸</div>}
-              {aquariumNavigation.aquariums.length > 0 && (
-                <div className="app-scrollbar-hidden grid max-h-[146px] gap-1.5 overflow-y-auto">
-                  {aquariumNavigation.aquariums.map(aquarium => {
-                    const isCurrent = aquarium.id === aquariumNavigation.currentAquariumId;
-                    const total = aquarium.fishes.reduce((sum, item) => sum + Math.max(0, item.quantity || 0), 0);
-                    return (
-                      <button
-                        key={aquarium.id}
-                        type="button"
-                        onClick={() => handleAquariumSwitch(aquarium.id)}
-                        aria-current={isCurrent ? 'true' : undefined}
-                        title={collapsed ? aquarium.name : undefined}
-                        className={cn(
-                          'flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[15px] px-2.5 text-left transition-colors',
-                          collapsed && 'justify-center px-0',
-                          isCurrent ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-100' : 'text-ink/52 hover:bg-white hover:text-accent'
-                        )}
-                      >
-                        <Droplets className="h-4 w-4 shrink-0" />
-                        {!collapsed && (
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[12px] font-black">{aquarium.name}</span>
-                            <span className="block text-[9px] font-bold opacity-55">{total} 只/条</span>
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => navigateToRoute(taskRoutes.aquarium.create())}
-                aria-label={t('aquarium.newTank')}
-                title={collapsed ? t('aquarium.newTank') : undefined}
-                className={cn(
-                  'mt-2 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[15px] border border-dashed border-emerald-200 px-2.5 text-left text-emerald-800 transition-colors hover:bg-emerald-50',
-                  collapsed && 'justify-center px-0'
-                )}
-              >
-                <Plus className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="text-[12px] font-black">{t('aquarium.newTank')}</span>}
-              </button>
-              {!collapsed && <OnboardingTaskCard variant="sidebar" />}
-            </section>
-          )}
-
-          {activeMenu.length > 0 && (
-          <div className={cn('mt-6 border-t border-ink/6 pt-4', collapsed && 'mt-4 pt-3')}>
-            <div className="grid gap-1.5">
-              {activeMenu.map((item) => {
-                const Icon = item.icon;
-                const isActive = item.path ? isSubMenuPathActive(item.path) : location.hash === item.hash;
-                return (
+                <div key={item.path} className="flex flex-col">
                   <button
-                    key={item.id}
                     type="button"
-                      title={collapsed ? t(item.labelKey) : undefined}
-                    onClick={() => handleSubNav(item)}
+                    onClick={() => handlePrimaryNav(item.path)}
+                    onMouseEnter={() => preloadRoute(item.path)}
+                    onFocus={() => preloadRoute(item.path)}
+                    title={collapsed ? t(item.labelKey) : undefined}
                     className={cn(
-                      'flex min-h-[50px] items-center gap-3 rounded-[16px] px-3 text-left transition-colors',
+                      'flex min-h-[56px] w-full items-center gap-3 rounded-[20px] px-3 text-left transition-colors',
                       collapsed && 'justify-center px-2',
                       isActive
-                        ? 'bg-white text-accent shadow-sm ring-1 ring-emerald-100'
-                        : 'text-ink/55 hover:bg-white/80 hover:text-accent'
+                        ? 'bg-[#1E3F4B] text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
                     )}
                   >
-                    <Icon className="h-[18px] w-[18px] shrink-0" />
+                    <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-[15px]', isActive ? 'bg-white/15 text-white' : 'bg-white text-slate-500 shadow-2xs')}>
+                      <Icon className="h-5 w-5" />
+                    </span>
                     {!collapsed && (
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-black leading-tight">{t(item.labelKey)}</span>
-                        <span className="mt-0.5 block truncate text-[9px] font-bold leading-tight text-ink/34">{t(item.descriptionKey)}</span>
+                        <span className="block truncate text-[15px] font-black leading-tight">{t(item.labelKey)}</span>
+                        <span className={cn('mt-1 block truncate text-[10px] font-bold leading-tight', isActive ? 'text-white/65' : 'text-slate-400')}>
+                          {t(item.descriptionKey)}
+                        </span>
                       </span>
                     )}
                   </button>
-                );
-              })}
-            </div>
+
+                  {/* 对应模块下直接展开子项 (仅图鉴拥有浏览与混养二级功能) */}
+                  {isActive && !collapsed && subItems.length > 0 && (
+                    <div className="ml-5 my-1.5 flex flex-col gap-1 border-l-2 border-slate-300 pl-2.5">
+                      {subItems.map((subItem) => {
+                        const SubIcon = subItem.icon;
+                        const isSubActive = subItem.path ? isSubMenuPathActive(subItem.path) : location.hash === subItem.hash;
+                        return (
+                          <button
+                            key={subItem.id}
+                            type="button"
+                            onClick={() => handleSubNav(subItem)}
+                            className={cn(
+                              'flex min-h-[44px] items-center gap-2.5 rounded-[14px] px-2.5 py-1.5 text-left transition-all',
+                              isSubActive
+                                ? 'bg-slate-800 text-white font-bold shadow-xs'
+                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
+                            )}
+                          >
+                            <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px]', isSubActive ? 'bg-white/20 text-white' : 'bg-white text-slate-700 shadow-2xs')}>
+                              <SubIcon className="h-3.5 w-3.5" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-[12.5px] leading-tight">{t(subItem.labelKey)}</span>
+                              <span className={cn('block truncate text-[9.5px] leading-tight mt-0.5', isSubActive ? 'text-white/70' : 'text-slate-400')}>
+                                {t(subItem.descriptionKey)}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          )}
         </nav>
 
-        <div className={cn('shrink-0 border-t border-ink/6 py-4', collapsed ? 'px-3' : 'px-5')}>
+        <div className={cn('shrink-0 border-t border-ink/6 py-3', collapsed ? 'px-2.5' : 'px-3.5')}>
           <button
             type="button"
             onClick={() => navigateToRoute('/settings')}
             title={collapsed ? t('common.settings') : undefined}
             aria-label={t('common.settings')}
-            className={cn('flex min-h-11 w-full items-center gap-3 rounded-[16px] bg-white px-3 text-left text-ink/58 shadow-sm transition-colors hover:text-emerald-700', collapsed && 'justify-center px-0')}
+            className={cn(
+              'flex min-h-11 w-full items-center gap-3 rounded-[18px] px-3 text-left transition-all',
+              collapsed && 'justify-center px-0',
+              location.pathname === '/settings'
+                ? 'bg-slate-900 text-white shadow-xs font-bold'
+                : 'text-slate-600 hover:bg-white hover:text-slate-900 font-medium'
+            )}
           >
-            <Settings className="h-5 w-5 shrink-0" />
-            {!collapsed && <span className="text-[13px] font-black">{t('common.settings')}</span>}
+            <span className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px]',
+              location.pathname === '/settings' ? 'bg-white/20 text-white' : 'bg-white text-slate-500 shadow-2xs'
+            )}>
+              <Settings className="h-4.5 w-4.5" />
+            </span>
+            {!collapsed && <span className="text-[13.5px] font-bold">{t('common.settings')}</span>}
           </button>
           {!collapsed && (
-            <>
-            <div className="flex items-start gap-2 rounded-[18px] bg-white/80 px-3 py-3 text-[11px] font-bold leading-relaxed text-ink/45 shadow-sm">
-              <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-              {t('common.localDataHint')}
+            <div className="mt-2.5 flex items-center justify-between px-2.5 text-[11px] font-medium text-ink/40">
+              <span className="flex items-center gap-1.5" title="数据实时保存在本地浏览器">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                <span>本地数据已就绪</span>
+              </span>
+              <span className="text-[10px] font-semibold text-ink/30 tabular-nums">v1.0</span>
             </div>
-            <div className="mt-3 text-[10px] font-black text-ink/28">AquaGuide v1.0</div>
-            </>
           )}
         </div>
       </div>
@@ -708,7 +589,16 @@ function AppShell() {
     };
   }, [isInteractivePreview, showToast, t]);
 
-  const effectiveSidebarCollapsed = isNarrowDesktop || isDesktopSidebarCollapsed;
+  const [isDetailDrawerActive, setIsDetailDrawerActive] = useState(false);
+  useEffect(() => {
+    const checkDrawer = () => setIsDetailDrawerActive(document.body.hasAttribute('data-detail-drawer-open'));
+    checkDrawer();
+    const observer = new MutationObserver(checkDrawer);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['data-detail-drawer-open'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const effectiveSidebarCollapsed = isNarrowDesktop || isDesktopSidebarCollapsed || isDetailDrawerActive;
   const desktopShellStyle = useMemo(() => ({
     '--desktop-sidebar-width': effectiveSidebarCollapsed ? '76px' : '280px',
   }) as CSSProperties, [effectiveSidebarCollapsed]);
@@ -871,7 +761,7 @@ function NotFoundPage() {
   return (
     <section className="workspace--standalone mx-auto flex min-h-[70dvh] w-full max-w-[720px] items-center justify-center px-4 py-10 text-center">
       <div className="w-full rounded-[28px] border border-white/80 bg-white p-7 shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-emerald-50 text-emerald-700">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] bg-slate-100 text-slate-700 border border-slate-200/60">
           <SearchIcon className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-2xl font-black text-ink">{isEn ? 'Page not found' : '没有找到这个页面'}</h1>
@@ -879,10 +769,10 @@ function NotFoundPage() {
           {isEn ? 'This page does not exist or has been removed.' : '页面不存在或已被移除。'}
         </p>
         <div className="mt-5 grid gap-2 sm:grid-cols-2">
-          <button type="button" onClick={() => navigateToRoute('/aquarium')} className="h-11 rounded-full bg-emerald-700 px-5 text-sm font-black text-white hover:bg-emerald-800">
+          <button type="button" onClick={() => navigateToRoute('/aquarium')} className="h-11 rounded-full bg-slate-900 px-5 text-sm font-black text-white hover:bg-slate-800 shadow-xs cursor-pointer">
             {isEn ? 'Back to My Tank' : '返回我的鱼缸'}
           </button>
-          <button type="button" onClick={() => navigateToRoute('/search')} className="h-11 rounded-full border border-emerald-200 bg-white px-5 text-sm font-black text-emerald-800 hover:bg-emerald-50">
+          <button type="button" onClick={() => navigateToRoute('/search')} className="h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-black text-slate-700 hover:bg-slate-50 shadow-xs cursor-pointer">
             {isEn ? 'Search' : '搜索内容'}
           </button>
         </div>
@@ -892,14 +782,13 @@ function NotFoundPage() {
 }
 
 function EncyclopediaEntry() {
-  const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  if (params.get('mode') === 'compatibility') {
-    params.delete('mode');
-    const search = params.toString();
-    return <Navigate to={`/compatibility${search ? `?${search}` : ''}`} replace />;
-  }
   return <Encyclopedia />;
+}
+
+function CompatibilityRedirect() {
+  const location = useLocation();
+  const search = location.search ? `${location.search}&mode=compatibility` : '?mode=compatibility';
+  return <Navigate to={`/encyclopedia${search}`} replace />;
 }
 
 function WorkspaceRoutes() {
@@ -913,16 +802,18 @@ function WorkspaceRoutes() {
           <Route path="/" element={<Navigate to={shouldStartOnboarding() ? '/welcome' : '/aquarium'} replace />} />
           <Route path="/login" element={page(<Login />, 'login')} />
           <Route path="/encyclopedia" element={page(<EncyclopediaEntry />, 'encyclopedia')} />
-          <Route path="/compatibility" element={page(<Compatibility />, 'compatibility')} />
-          <Route path="/identify" element={page(<Identify />, 'identify')} />
+          <Route path="/compatibility" element={<CompatibilityRedirect />} />
+          <Route path="/identify" element={<Navigate to="/encyclopedia" replace />} />
           <Route path="/search" element={page(<SearchPage />, 'search')} />
           <Route path="/settings" element={page(<SettingsPage />, 'settings')} />
           <Route path="/welcome" element={page(<WelcomePage />, 'welcome')} />
           <Route path="/care" element={page(<CareEncyclopedia />, 'care')} />
+          <Route path="/_preview/care-concepts" element={<CareGuidePreviewShowcase />} />
           <Route path="/care/:topicId" element={page(<CareEncyclopedia />, 'care-topic-en')} />
           <Route path="/zh/care/:topicId" element={page(<CareEncyclopedia />, 'care-topic-zh')} />
           <Route path="/collection" element={page(<CollectionEntry />, 'collection')} />
           <Route path="/collection/history" element={page(<CollectionHistory />, 'collection-history')} />
+          <Route path="/collection/history/species/:speciesId" element={page(<CollectionSpeciesHistory />, 'collection-species-history')} />
           <Route path="/collection/wishlist" element={page(<Collection module="wishlist" />, 'collection-wishlist')} />
           <Route path="/collection/care" element={page(<Collection module="care" />, 'collection-care')} />
           <Route path="/collection/memorial/:recordId" element={page(<MemorialDetail />, 'collection-memorial-detail')} />
@@ -966,7 +857,7 @@ function DesktopAppShell({
 }) {
   return (
     <div
-      className="aquaguide-app desktop-shell-active flex min-h-[100dvh] flex-col overflow-hidden bg-[#dfe8e5] text-ink"
+      className="aquaguide-app desktop-shell-active flex min-h-[100dvh] flex-col overflow-hidden bg-gradient-to-b from-[#F0F6F8] via-[#E3EDF1] to-[#D8E6EC] text-ink"
       style={style}
       data-layout-mode="desktop"
     >
@@ -984,37 +875,32 @@ function DesktopAppShell({
         </div>
       </div>
       <div className="app-main-shell flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-transparent">
-        <main className="app-scrollbar-hidden desktop-workspace-scroll min-h-0 flex-1 overflow-y-auto">
+        <main className="desktop-workspace-scroll min-h-0 flex-1 overflow-y-auto">
           <div className="desktop-canvas mx-auto w-full">
             <WorkspaceRoutes />
           </div>
         </main>
       </div>
+      <BackToTopButton />
     </div>
   );
 }
 
 function MobileAppShell() {
-  const { navigateToRoute } = useWorkspaceNavigation();
-  const { t } = useTranslation();
   return (
     <div
-      className="aquaguide-app phone-shell-active flex min-h-[100dvh] flex-col overflow-x-hidden bg-[#dfe8e5] text-ink"
+      className="aquaguide-app phone-shell-active flex min-h-[100dvh] flex-col overflow-x-clip bg-bg text-ink"
       data-layout-mode="phone"
     >
       <PreviewMetadataBadge />
-      <div className="app-main-shell mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col overflow-hidden bg-bg shadow-2xl">
-        <header className="flex shrink-0 items-center justify-end gap-1 border-b border-ink/5 bg-white/92 px-3 pb-2 pt-[calc(8px+env(safe-area-inset-top))] backdrop-blur-md">
-          <button type="button" onClick={() => navigateToRoute('/search')} aria-label={t('searchPage.title')} className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink/55 hover:bg-emerald-50 hover:text-emerald-700"><SearchIcon className="h-5 w-5" /></button>
-          <button type="button" onClick={() => navigateToRoute('/identify')} aria-label={t('identify.entry')} className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink/55 hover:bg-emerald-50 hover:text-emerald-700"><Camera className="h-5 w-5" /></button>
-          <button type="button" onClick={() => navigateToRoute('/settings')} aria-label={t('common.settings')} className="flex h-11 w-11 items-center justify-center rounded-2xl text-ink/55 hover:bg-emerald-50 hover:text-emerald-700"><Settings className="h-5 w-5" /></button>
-        </header>
-        <main className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-[calc(88px+env(safe-area-inset-bottom))] pt-3">
-          <div className="mx-auto w-full max-w-full min-w-0 overflow-x-hidden">
+      <div className="app-main-shell mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col overflow-x-clip bg-bg">
+        <main className="min-h-0 flex-1 overflow-x-clip px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-1">
+          <div className="mx-auto w-full max-w-full min-w-0 overflow-x-clip">
             <WorkspaceRoutes />
           </div>
         </main>
       </div>
+      <BackToTopButton />
       <BottomNavigation />
     </div>
   );

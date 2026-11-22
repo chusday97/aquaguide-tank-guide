@@ -55,6 +55,7 @@ import { variantEvidencePhase2_18Sources } from './catalogReviewBatches/variant-
 import { variantEvidencePhase2_19Sources } from './catalogReviewBatches/variant-evidence-phase2-19';
 import { variantEvidencePhase2_20Sources } from './catalogReviewBatches/variant-evidence-phase2-20';
 import { compatibilityAuthorityPatchSources, compatibilityProfileAuthorityPatches } from './compatibilityAuthorityPatches';
+import { compatibilitySourceControlledPendingProfileIds } from './compatibilityNextWaveBatch';
 import { catalogCanonicalIdentities, type CatalogCanonicalIdentity } from './catalogCanonicalIdentity';
 import { getApprovedCatalogFieldReviews, type CatalogFieldReview } from './catalogFieldReviews';
 import { getCatalogIdentityBoundary } from './catalogIdentityBoundaries';
@@ -91,6 +92,10 @@ export type ReviewedStageRiskProfile = CompatibilityEvidenceDto & {
   reason: string;
   mitigation: string[];
 };
+
+const neonTetraSeriouslyFish = getKnowledgeSource('seriouslyfish-paracheirodon-innesi')!;
+const cardinalTetraSeriouslyFish = getKnowledgeSource('seriouslyfish-paracheirodon-axelrodi')!;
+const whiteCloudSeriouslyFish = getKnowledgeSource('seriouslyfish-tanichthys-albonubes')!;
 
 
 const neocaridinaHusbandrySource: EvidenceSourceDto = {
@@ -1415,11 +1420,11 @@ const profiles: Record<string, ReviewedCompatibilityProfile> = {
     speciesId: 'sp_0439',
     waterType: 'freshwater',
     behaviorTraits: ['shoaling', 'interspecific_aggression', 'fin_nipping'],
-    minimumGroupSize: 6,
+    minimumGroupSize: 8,
     predationTargets: [],
     confidence: 'medium',
     reviewStatus: 'reviewed',
-    citations: [tigerBarbStudy],
+    citations: [tigerBarbStudy, tigerBarbSeriouslyFish],
     requiredFacts: ['water', 'temperature', 'social_behavior', 'territoriality'],
   },
   sp_0021: {
@@ -1456,33 +1461,33 @@ const profiles: Record<string, ReviewedCompatibilityProfile> = {
     speciesId: 'sp_0431',
     waterType: 'freshwater',
     behaviorTraits: ['shoaling'],
-    minimumGroupSize: 5,
+    minimumGroupSize: 8,
     predationTargets: [],
     confidence: 'medium',
     reviewStatus: 'reviewed',
-    citations: [neonTetraFishBase],
+    citations: [neonTetraFishBase, neonTetraSeriouslyFish],
     requiredFacts: ['water', 'temperature', 'ph', 'social_behavior'],
   },
   sp_0432: {
     speciesId: 'sp_0432',
     waterType: 'freshwater',
     behaviorTraits: ['shoaling'],
-    minimumGroupSize: 5,
+    minimumGroupSize: 8,
     predationTargets: [],
     confidence: 'medium',
     reviewStatus: 'reviewed',
-    citations: [cardinalTetraFishBase],
+    citations: [cardinalTetraFishBase, cardinalTetraSeriouslyFish],
     requiredFacts: ['water', 'temperature', 'ph', 'social_behavior'],
   },
   sp_0434: {
     speciesId: 'sp_0434',
     waterType: 'freshwater',
     behaviorTraits: ['shoaling'],
-    minimumGroupSize: 5,
+    minimumGroupSize: 10,
     predationTargets: [],
     confidence: 'medium',
     reviewStatus: 'reviewed',
-    citations: [whiteCloudFishBase, whiteCloudShoalingStudy],
+    citations: [whiteCloudFishBase, whiteCloudShoalingStudy, whiteCloudSeriouslyFish],
     requiredFacts: ['water', 'temperature', 'social_behavior'],
   },
   sp_0435: {
@@ -1683,11 +1688,13 @@ profiles.sp_0283 = wave04BridgeProfile('sp_0283', 'sp_0103', nextWaveUnified06So
 profiles.sp_0052 = {
   speciesId: 'sp_0052',
   waterType: 'freshwater',
-  behaviorTraits: ['shoaling', 'bottom_dwelling'],
+  // Exact-species husbandry documents predominantly midwater shoaling; the
+  // older FishBase 'demersal' descriptor is not a bottom-dwelling aquarium fact.
+  behaviorTraits: ['shoaling'],
   predationTargets: [],
   confidence: 'medium',
   reviewStatus: 'reviewed',
-  citations: [nextWaveUnified16Sources.corydorasHastatusFishBase],
+  citations: [nextWaveUnified16Sources.corydorasHastatusFishBase, getKnowledgeSource('seriouslyfish-gastrodermus-hastatus')!],
   requiredFacts: ['water', 'temperature', 'ph', 'adult_size', 'social_behavior'],
 };
 
@@ -2040,8 +2047,6 @@ const pairRules: ReviewedPairRule[] = [
   },
 ];
 
-export const getReviewedCompatibilityProfile = (speciesId: string) => profiles[speciesId];
-
 const requiredCatalogRuntimeFields = [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS];
 
 const latestApprovedReviewByField = (speciesId: string) => {
@@ -2151,6 +2156,26 @@ export const buildReviewedCompatibilityProfileFromCatalogFields = (
   };
 };
 
+export const getReviewedCompatibilityProfile = (speciesId: string) => {
+  if (getCatalogIdentityBoundary(speciesId)) return undefined;
+  const direct = profiles[speciesId];
+  if (direct) return direct;
+  if (!(compatibilitySourceControlledPendingProfileIds as readonly string[]).includes(speciesId)) return undefined;
+  return buildReviewedCompatibilityProfileFromCatalogFields(speciesId);
+};
+
+const getRepositoryReviewedCompatibilityProfiles = () => {
+  const repositoryProfiles = new Map(
+    Object.values(profiles).map(profile => [profile.speciesId, profile] as const),
+  );
+  for (const speciesId of compatibilitySourceControlledPendingProfileIds) {
+    if (repositoryProfiles.has(speciesId)) continue;
+    const catalogProfile = buildReviewedCompatibilityProfileFromCatalogFields(speciesId);
+    if (catalogProfile) repositoryProfiles.set(speciesId, catalogProfile);
+  }
+  return [...repositoryProfiles.values()];
+};
+
 export const getReviewedCompatibilityProfileForFish = (fish: Pick<Fish, 'id' | 'scientificName'>) => {
   // Identity is the outer runtime gate. A direct reviewed Profile cannot make
   // an unresolved commercial/hybrid object biologically identified.
@@ -2212,10 +2237,13 @@ export const getReviewedPairRule = (leftId: string, rightId: string) => pairRule
   rule.speciesIds.includes(leftId) && rule.speciesIds.includes(rightId)
 ));
 
-export const getCompatibilityEvidenceAudit = () => ({
-  reviewedSpeciesIds: Object.keys(profiles),
-  reviewedProfiles: Object.values(profiles),
-  reviewedStageRiskSpeciesIds: Object.keys(stageRiskProfiles),
-  reviewedStageRiskProfiles: Object.values(stageRiskProfiles),
-  reviewedPairRules: pairRules,
-});
+export const getCompatibilityEvidenceAudit = () => {
+  const reviewedProfiles = getRepositoryReviewedCompatibilityProfiles();
+  return {
+    reviewedSpeciesIds: reviewedProfiles.map(profile => profile.speciesId),
+    reviewedProfiles,
+    reviewedStageRiskSpeciesIds: Object.keys(stageRiskProfiles),
+    reviewedStageRiskProfiles: Object.values(stageRiskProfiles),
+    reviewedPairRules: pairRules,
+  };
+};

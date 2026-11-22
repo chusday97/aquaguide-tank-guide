@@ -52,8 +52,14 @@ export type DomainSpeciesFact = {
   waterTypes?: Array<'freshwater' | 'saltwater' | 'brackish'>;
   temperatureMinC?: number | null;
   temperatureMaxC?: number | null;
+  /** Reviewed wider context retained after an explicit source-conflict resolution. Outside core but inside this range is caution, not a hard block. */
+  temperatureContextualMinC?: number | null;
+  temperatureContextualMaxC?: number | null;
   phMin?: number | null;
   phMax?: number | null;
+  /** Species GH (degrees of general hardness), only from reviewed, exact-identity evidence. */
+  hardnessMinDgh?: number | null;
+  hardnessMaxDgh?: number | null;
   minTankLiters?: number | null;
   minTankLengthCm?: number | null;
   reviewed: boolean;
@@ -86,6 +92,7 @@ export type DomainTankFact = {
   lengthCm?: number | null;
   targetTemperatureC?: number | null;
   ph?: number | null;
+  hardnessDgh?: number | null;
   observedSignals?: ObservedCoexistenceSignals;
   stabilityContext?: TankStabilityContext;
 };
@@ -120,7 +127,7 @@ export type CompatibilityDecision = {
   evidenceIds: string[];
 };
 
-export const COMPATIBILITY_RULE_VERSION = 'compatibility-domain-v19-reviewed-field-authority';
+export const COMPATIBILITY_RULE_VERSION = 'compatibility-domain-v20-reviewed-gh-range';
 
 const statusRank: Record<CompatibilityDecisionStatus, number> = {
   compatible: 0,
@@ -220,6 +227,19 @@ const requiredFactAvailable = (species: DomainSpeciesFact, fact: CompatibilityRe
   return true;
 };
 
+const contextualTemperatureRange = (species: DomainSpeciesFact) => (
+  hasFiniteRange(species.temperatureContextualMinC, species.temperatureContextualMaxC)
+    ? { min: species.temperatureContextualMinC!, max: species.temperatureContextualMaxC! }
+    : null
+);
+
+const effectiveTemperatureRange = (species: DomainSpeciesFact) => (
+  contextualTemperatureRange(species)
+  ?? (hasFiniteRange(species.temperatureMinC, species.temperatureMaxC)
+    ? { min: species.temperatureMinC!, max: species.temperatureMaxC! }
+    : null)
+);
+
 export const getCompatibilityTraitReadiness = (species: DomainSpeciesFact): CompatibilityTraitReadiness => {
   const requiredFacts = [...new Set(species.compatibilityRequiredFacts || [])];
   const missingFacts = species.reviewed
@@ -254,11 +274,11 @@ const predationTargetMatch = (
     if (targets.includes('fish_fry') && prey.lifeType === 'fish' && preyContext?.lifeStage === 'fry') return 'fish_fry';
     if (targets.includes('fish_unspecified_size') && prey.lifeType === 'fish' && predator.id !== prey.id) return 'fish_unspecified_size';
     if (targets.includes('small_fish') && prey.lifeType === 'fish' && prey.size === 'Small') return 'small_fish';
-    // `fish_unspecified_size` records direct fish-prey evidence without inventing
-    // a prey-size threshold. It is handled as a caution below, not a hard block.
-    // `very_small_fish` intentionally has no generic size mapping yet: the
-    // reviewed evidence does not define a numeric threshold that Domain can
-    // safely infer from the coarse Small/Medium/Large catalogue class.
+    // A reviewed `very_small_fish` prey scope does not establish a numerical
+    // boundary for every catalog Small fish. Surface the scoped uncertainty
+    // as caution, never as a hard predation conclusion for every Small fish.
+    if (targets.includes('very_small_fish') && prey.lifeType === 'fish'
+      && prey.size === 'Small' && predator.id !== prey.id) return 'very_small_fish_scope_uncertain';
     return null;
   }
   // Backward-compatible fallback for older reviewed profiles that only carry
@@ -338,7 +358,11 @@ export const evaluateCompatibility = ({
         ? raise('caution', `evidence_ceiling_${fact}`)
         : raise('insufficient_data', `public_evidence_${fact}_insufficient`);
     }
-    if (dispositions.includes('research_pending')) return raise('caution', `review_pending_${fact}`);
+    if (dispositions.includes('research_pending')) {
+      return DECISION_CRITICAL_FACTS.includes(fact)
+        ? raise('insufficient_data', `review_pending_${fact}`)
+        : raise('caution', `review_pending_${fact}`);
+    }
     return raise('insufficient_data', legacyCode);
   };
   const participatingSpecies = [...existingSpecies, ...(candidateSpecies ? [candidateSpecies] : [])];
@@ -371,6 +395,20 @@ export const evaluateCompatibility = ({
   ));
   const hasUnreviewedResearchPending = decisionHeldSpecies.some(species => Object.values(species.compatibilityFactDispositions || {}).includes('research_pending'));
   const hasLegacyUnreviewedSpecies = decisionHeldSpecies.some(species => !hasCoverageMetadata(species));
+  const decisionCriticalAuthorityGaps = Array.from(new Set(decisionHeldSpecies.flatMap(species => {
+    const reviewedFacts = new Set(species.compatibilityReviewedFacts || []);
+    const hasCompleteDecisionDispositionMap = DECISION_CRITICAL_FACTS.every(fact => (
+      factDispositionFor(species, fact) !== undefined
+    ));
+    return DECISION_CRITICAL_FACTS.filter(fact => {
+      const disposition = factDispositionFor(species, fact);
+      return (
+        (hasCompleteDecisionDispositionMap && !reviewedFacts.has(fact))
+        || (disposition !== undefined && disposition !== 'ready')
+        || !requiredFactAvailable(species, fact)
+      );
+    });
+  })));
   const hasPartialRiskCoverage = participatingSpecies.some(species => (
     hasDecisionAuthority(species)
     && !species.reviewed
@@ -380,7 +418,12 @@ export const evaluateCompatibility = ({
     if (hasIdentityUnresolved) raise('insufficient_data', 'species_identity_unresolved');
     else if (hasUnreviewedHardEvidenceCeiling) raise('insufficient_data', 'species_public_evidence_insufficient');
     else if (hasLegacyUnreviewedSpecies) raise('insufficient_data', 'species_evidence_unreviewed');
-    else if (hasHeldSoftEvidenceCeiling || hasDecisionReadySoftEvidenceCeiling) raise('caution', 'species_evidence_ceiling');
+    else if (decisionCriticalAuthorityGaps.length > 0) {
+      for (const fact of decisionCriticalAuthorityGaps) {
+        const researchPending = decisionHeldSpecies.some(species => factDispositionFor(species, fact) === 'research_pending');
+        raise('insufficient_data', researchPending ? `review_pending_${fact}` : `required_fact_${fact}_missing`);
+      }
+    } else if (hasHeldSoftEvidenceCeiling || hasDecisionReadySoftEvidenceCeiling) raise('caution', 'species_evidence_ceiling');
     else if (hasUnreviewedResearchPending || !allSpeciesDecisionReady) raise('caution', 'species_review_pending');
   }
   const reviewedSpeciesReadiness = participatingSpecies.filter(species => species.reviewed).map(species => ({ species, readiness: getCompatibilityTraitReadiness(species) }));
@@ -417,7 +460,8 @@ export const evaluateCompatibility = ({
           : existingPreyContext;
         if (matchedTarget === 'fish_fry') {
           raise('not_recommended', 'fry_predation_risk');
-        } else if (matchedTarget === 'fish_unspecified_size') {
+        } else if (matchedTarget === 'fish_unspecified_size'
+          || matchedTarget === 'very_small_fish_scope_uncertain') {
           raise('caution', 'predation_scope_uncertain');
         } else {
           const juvenile = preyContext?.lifeStage === 'fry'
@@ -505,13 +549,30 @@ export const evaluateCompatibility = ({
         const missingTemperature = [existing, candidateSpecies].filter(species => !hasFiniteRange(species.temperatureMinC, species.temperatureMaxC));
         raiseFactGap(missingTemperature, 'temperature', 'temperature_range_missing');
       } else if (!temperatureOverlap) {
-        raise('not_recommended', 'temperature_range_conflict');
+        const existingEffectiveTemperature = effectiveTemperatureRange(existing);
+        const candidateEffectiveTemperature = effectiveTemperatureRange(candidateSpecies);
+        const contextualOverlap = existingEffectiveTemperature && candidateEffectiveTemperature
+          ? rangesOverlap(existingEffectiveTemperature.min, existingEffectiveTemperature.max, candidateEffectiveTemperature.min, candidateEffectiveTemperature.max)
+          : null;
+        const hasContextualResolution = Boolean(contextualTemperatureRange(existing) || contextualTemperatureRange(candidateSpecies));
+        if (hasContextualResolution && contextualOverlap === true) raise('caution', 'temperature_contextual_overlap');
+        else raise('not_recommended', 'temperature_range_conflict');
       }
       const phOverlap = rangesOverlap(existing.phMin, existing.phMax, candidateSpecies.phMin, candidateSpecies.phMax);
       if (phOverlap === false) {
         raise('caution', 'ph_range_conflict');
       } else if (phOverlap === true && rangesOnlyTouchAtBoundary(existing.phMin, existing.phMax, candidateSpecies.phMin, candidateSpecies.phMax)) {
         raise('caution', 'ph_range_edge_overlap');
+      }
+      // Unlike a missing GH measurement, two reviewed and disjoint species
+      // requirements are an objective incompatibility. A single-point touch
+      // is only a caution; neither state is a positive stocking permission.
+      if (hasFiniteRange(existing.hardnessMinDgh, existing.hardnessMaxDgh)
+        && hasFiniteRange(candidateSpecies.hardnessMinDgh, candidateSpecies.hardnessMaxDgh)) {
+        const commonMin = Math.max(existing.hardnessMinDgh!, candidateSpecies.hardnessMinDgh!);
+        const commonMax = Math.min(existing.hardnessMaxDgh!, candidateSpecies.hardnessMaxDgh!);
+        if (commonMin > commonMax) raise('not_recommended', 'gh_range_conflict');
+        else if (commonMin === commonMax) raise('caution', 'gh_range_edge_overlap');
       }
     }
   }
@@ -563,11 +624,23 @@ export const evaluateCompatibility = ({
       candidateSpecies.temperatureMaxC,
     );
     if (candidateTankTemperatureFit === null && tank.targetTemperatureC != null) raiseFactGap([candidateSpecies], 'temperature', 'temperature_range_missing');
-    if (candidateTankTemperatureFit === false) raise('not_recommended', 'tank_temperature_conflict');
+    if (candidateTankTemperatureFit === false) {
+      const contextual = contextualTemperatureRange(candidateSpecies);
+      const contextualFit = contextual ? rangeContains(tank.targetTemperatureC, contextual.min, contextual.max) : false;
+      if (contextualFit === true) raise('caution', 'tank_temperature_contextual_caution');
+      else raise('not_recommended', 'tank_temperature_conflict');
+    }
     if (tank.ph != null && Number.isFinite(tank.ph)) {
       const candidateTankPhFit = rangeContains(tank.ph, candidateSpecies.phMin, candidateSpecies.phMax);
       if (candidateTankPhFit === false) raise('caution', 'tank_ph_conflict');
     }
+    // A reported GH outside an exact reviewed species range warrants caution,
+    // not an instruction to change water chemistry.
+    if (tank.hardnessDgh != null && Number.isFinite(tank.hardnessDgh)
+      && participatingSpecies.some(species => (
+        hasFiniteRange(species.hardnessMinDgh, species.hardnessMaxDgh)
+        && rangeContains(tank.hardnessDgh, species.hardnessMinDgh, species.hardnessMaxDgh) === false
+      ))) raise('caution', 'tank_gh_outside_reviewed_range');
     if (candidateSpecies.minTankLiters != null && tank.volumeLiters != null && tank.volumeLiters < candidateSpecies.minTankLiters) {
       raise('caution', 'tank_volume_below_species_minimum');
     }
@@ -584,7 +657,12 @@ export const evaluateCompatibility = ({
         existing.temperatureMaxC,
       );
       if (existingTankTemperatureFit === null && tank.targetTemperatureC != null) raiseFactGap([existing], 'temperature', 'temperature_range_missing');
-      if (existingTankTemperatureFit === false) raise('not_recommended', 'tank_temperature_conflict');
+      if (existingTankTemperatureFit === false) {
+        const contextual = contextualTemperatureRange(existing);
+        const contextualFit = contextual ? rangeContains(tank.targetTemperatureC, contextual.min, contextual.max) : false;
+        if (contextualFit === true) raise('caution', 'tank_temperature_contextual_caution');
+        else raise('not_recommended', 'tank_temperature_conflict');
+      }
       if (tank.ph != null && Number.isFinite(tank.ph)) {
         const existingTankPhFit = rangeContains(tank.ph, existing.phMin, existing.phMax);
         if (existingTankPhFit === false) raise('caution', 'tank_ph_conflict');

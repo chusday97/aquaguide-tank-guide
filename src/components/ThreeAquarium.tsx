@@ -184,36 +184,94 @@ export function getAquariumCameraFrame({
   height,
   aspect,
   framing,
+  isMobile,
 }: {
   length: number;
   width: number;
   height: number;
   aspect: number;
   framing: 'contain' | 'stage-cover';
+  isMobile?: boolean;
 }) {
   const fov = 42 * (Math.PI / 180);
+
+  if (isMobile || aspect < 1.05) {
+    // 手机竖屏视口：默认展示缩放到可以露出全部画幅（左边框、右边框、顶框与底座完整展示，留出安全边距）
+    const halfHeight = height * 0.60;
+    const halfWidth = length * 0.60;
+    const fitHeight = halfHeight / Math.tan(fov / 2);
+    const fitWidth = halfWidth / (Math.tan(fov / 2) * aspect);
+    const distance = Math.max(fitHeight, fitWidth) * 1.06;
+    return new THREE.Vector3(0, height * 0.12, width * 0.52 + distance);
+  }
+
   const halfHeight = height * 0.58;
   const halfWidth = length * 0.56;
   const fitHeight = halfHeight / Math.tan(fov / 2);
   const fitWidth = halfWidth / Math.max(0.35, Math.tan(fov / 2) * aspect);
   const distance = framing === 'stage-cover'
-    ? Math.min(fitHeight, fitWidth) * 0.96
+    ? Math.max(fitHeight, fitWidth) * 0.98
     : Math.max(fitHeight, fitWidth) * 1.08;
-  return new THREE.Vector3(length * 0.08, height * 0.04, width * 0.52 + distance);
+  return new THREE.Vector3(length * 0.08, height * 0.02, width * 0.52 + distance);
 }
 
-function CameraFraming({ length, width, height, framing, targetPosition }: { length: number; width: number; height: number; framing: 'contain' | 'stage-cover'; targetPosition: THREE.Vector3 | null }) {
-  const { camera, size } = useThree();
+function CameraFraming({ length, width, height, framing, targetPosition, controlsRef }: { length: number; width: number; height: number; framing: 'contain' | 'stage-cover'; targetPosition: THREE.Vector3 | null; controlsRef: React.MutableRefObject<any> }) {
+  const { camera, size, invalidate } = useThree();
+
+  const resetCamera = React.useCallback(() => {
+    if (!camera || !(camera instanceof THREE.PerspectiveCamera)) return;
+    const aspect = Math.max(0.35, size.width / Math.max(1, size.height));
+    const isMobile = size.width < 768 || aspect < 1.05;
+    const position = getAquariumCameraFrame({
+      length,
+      width,
+      height,
+      aspect,
+      framing,
+      isMobile,
+    });
+    camera.position.copy(position);
+    const targetY = isMobile ? height * 0.06 : 0;
+    camera.lookAt(0, targetY, 0);
+    camera.updateProjectionMatrix();
+    if (controlsRef.current) {
+      controlsRef.current.target.set(0, targetY, 0);
+      controlsRef.current.update();
+    }
+    invalidate();
+  }, [camera, controlsRef, framing, height, invalidate, length, size.height, size.width, width]);
+
+  useEffect(() => {
+    if (controlsRef.current) {
+      controlsRef.current.resetCamera = resetCamera;
+    }
+  }, [resetCamera, controlsRef]);
 
   useEffect(() => {
     if (targetPosition || !(camera instanceof THREE.PerspectiveCamera)) return;
-    const position = getAquariumCameraFrame({ length, width, height, aspect: Math.max(0.35, size.width / Math.max(1, size.height)), framing });
-    camera.position.copy(position);
-    camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
-  }, [camera, framing, height, length, size.height, size.width, targetPosition, width]);
+    resetCamera();
+  }, [camera, framing, height, length, resetCamera, size.height, size.width, targetPosition, width]);
 
   return null;
+}
+
+function ControlsBridge({ controlsRef }: { controlsRef: React.MutableRefObject<any> }) {
+  const { invalidate } = useThree();
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enablePan={false}
+      enableZoom={true}
+      minDistance={1.6}
+      maxDistance={35}
+      maxPolarAngle={1.48}
+      minPolarAngle={0.3}
+      zoomSpeed={1.0}
+      rotateSpeed={0.6}
+      onChange={() => invalidate()}
+    />
+  );
 }
 
 function CameraRig({ targetPosition }: { targetPosition: THREE.Vector3 | null }) {
@@ -1077,6 +1135,32 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
     if (!activeSpecies) setTargetPos(null);
   }, [activeSpecies]);
 
+  const controlsRef = useRef<any>(null);
+
+  const handleZoomIn = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (controlsRef.current) {
+      controlsRef.current.dollyOut(1.25);
+      controlsRef.current.update();
+    }
+  };
+
+  const handleZoomOut = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (controlsRef.current) {
+      controlsRef.current.dollyIn(1.25);
+      controlsRef.current.update();
+    }
+  };
+
+  const handleResetCamera = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setTargetPos(null);
+    if (controlsRef.current?.resetCamera) {
+      controlsRef.current.resetCamera();
+    }
+  };
+
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-[#eef7f5]" style={{ touchAction: 'none' }}>
       <Canvas
@@ -1086,25 +1170,18 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
         camera={{ position: [length * 0.78, height * 0.42, width * 1.45], fov: 42 }}
         gl={{ antialias: true, alpha: true }}
         onPointerMissed={() => onSpeciesSelect?.(null)}
+        style={{ touchAction: 'none' }}
       >
         <CappedRenderLoop active={canRender} fps={renderFps} />
         <RendererLifecycle />
-        <fog attach="fog" args={[isSaltwater ? '#dff8ff' : '#e9f6f1', 7, 18]} />
+        <fog attach="fog" args={[isSaltwater ? '#dff8ff' : '#e9f6f1', 10, 36]} />
         <color attach="background" args={[isSaltwater ? '#eefcff' : '#f4fbf8']} />
 
         <SceneLights isSaltwater={isSaltwater} />
-        <CameraFraming length={length} width={width} height={height} framing={framing} targetPosition={targetPos} />
+        <CameraFraming length={length} width={width} height={height} framing={framing} targetPosition={targetPos} controlsRef={controlsRef} />
         <CameraRig targetPosition={targetPos} />
 
-        <OrbitControls
-          enablePan={false}
-          minDistance={Math.max(2.5, width * 0.75)}
-          maxDistance={length * 3.2}
-          maxPolarAngle={1.42}
-          minPolarAngle={0.45}
-          zoomSpeed={1.1}
-          rotateSpeed={0.55}
-        />
+        <ControlsBridge controlsRef={controlsRef} />
 
         <Backdrop length={length} width={width} height={height} isSaltwater={isSaltwater} />
         <TankFrame length={length} width={width} height={height} isSaltwater={isSaltwater} />
@@ -1142,16 +1219,38 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
         ))}
       </Canvas>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/45 to-transparent" />
-      {allSwimFishes.length === 0 && (
-        <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-[11px] font-bold text-ink/55 shadow-sm backdrop-blur-md">
-          添加生物后，它们会在这个 3D 鱼缸里游动
-        </div>
-      )}
-      <div className="pointer-events-none absolute inset-x-4 bottom-3 hidden justify-between text-[10px] font-bold text-ink/35 md:flex">
-        <span>{aquarium.waterType ? (isSaltwater ? '海水礁岩视图' : '淡水造景视图') : '水体类型未记录'}</span>
-        <span>{allSwimFishes.length > 0 ? `已显示 ${allSwimFishes.length} 个活体` : '空缸预览'}</span>
+      {/* 3D 缩放与视角微调按钮 */}
+      <div className="absolute bottom-3 right-3 z-20 flex flex-col items-center gap-1 rounded-xl bg-white/85 p-1 shadow-md backdrop-blur-md border border-white/70">
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          title="放大视角"
+          aria-label="放大视角"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+        >
+          +
+        </button>
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          title="缩小视角"
+          aria-label="缩小视角"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+        >
+          -
+        </button>
+        <button
+          type="button"
+          onClick={handleResetCamera}
+          title="视角复位"
+          aria-label="视角复位"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-[11px] font-black cursor-pointer shadow-2xs"
+        >
+          ⟲
+        </button>
       </div>
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/30 to-transparent" />
     </div>
   );
 }

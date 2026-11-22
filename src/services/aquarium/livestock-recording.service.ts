@@ -38,6 +38,10 @@ export const recordExistingLivestock = async (input: {
 
   for (const item of items) {
     try {
+      const preexistingBatchIds = new Set(
+        savedAquarium.fishes.filter(record => record.fishId === item.fishId)
+          .flatMap(record => (record.batches || []).map(batch => batch.id)),
+      );
       savedAquarium = await input.repository.addLivestock({
         aquariumId: savedAquarium.id,
         speciesCatalogKey: item.fishId,
@@ -45,7 +49,19 @@ export const recordExistingLivestock = async (input: {
         entryDate: item.entryDate || new Date().toISOString().slice(0, 10),
         operationId: `${input.operationId}:${item.fishId}`,
         intent: 'record_existing',
+        lifeStage: item.lifeStage ?? 'unknown',
       });
+      if (item.lifeStage && item.lifeStage !== 'unknown') {
+        const savedBatch = savedAquarium.fishes
+          .filter(record => record.fishId === item.fishId)
+          .flatMap(record => record.batches || [])
+          .find(batch => !preexistingBatchIds.has(batch.id)
+            && batch.lifeStage === item.lifeStage
+            && batch.quantity === item.quantity);
+        if (!savedBatch) {
+          throw new Error('生命阶段未能从保存结果中验证，请刷新鱼缸记录核对；不要重复创建。');
+        }
+      }
       savedItems.push(item);
     } catch {
       failedItems.push({

@@ -37,7 +37,7 @@ export function ResilientImage({
   const transparentFailure = loadingSurface === 'transparent' && failed;
 
   return (
-    <span className={`relative block h-full w-full overflow-hidden ${loadingSurface === 'transparent' ? 'resilient-image-transparent' : ''}`}>
+    <span className={`relative flex items-center justify-center h-full w-full overflow-hidden ${loadingSurface === 'transparent' ? 'resilient-image-transparent' : ''}`}>
       {!loaded && !transparentFailure && <span className={loadingSurface === 'transparent' ? 'resilient-image-transparent-loader' : 'absolute inset-0 animate-pulse bg-slate-100'} aria-hidden="true" />}
       {transparentFailure ? <span className="resilient-image-transparent-fallback" role="img" aria-label={alt || '图片暂不可用'}>◌</span> : <img
         {...props}
@@ -45,7 +45,7 @@ export function ResilientImage({
         alt={alt}
         loading={loading}
         decoding={decoding}
-        className={`${className} relative z-[1]`}
+        className={`${className} relative z-[1] mx-auto block`}
         onLoad={(event) => {
           setLoaded(true);
           onLoad?.(event);

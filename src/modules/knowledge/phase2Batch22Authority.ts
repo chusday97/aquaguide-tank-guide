@@ -3,7 +3,7 @@ import type { SpeciesKnowledgeProfile } from './knowledge.types';
 export type Phase2Batch22FieldAuthority = { status: 'reviewed_unknown'; citationIds: string[]; factEvidence: string };
 type Subject = { source: string; title: string };
 export const phase2Batch22Subjects: Record<string, Subject> = {
-  sp_0333: { source: 'batch24-worms-stichodactyla-haddoni-blue', title: 'Stichodactyla haddoni Blue variant review' },
+  sp_0333: { source: 'batch24-worms-stichodactyla-haddoni-blue', title: 'Stichodactyla haddoni species review; Blue is a trade color' },
   sp_0334: { source: 'batch24-worms-stichodactyla-gigantea', title: 'Stichodactyla gigantea species review' },
   sp_0365: { source: 'batch24-fishbase-lutjanus-kasmira-longfin', title: 'Lutjanus kasmira Longfin variant review' },
   sp_0368: { source: 'batch24-worms-catalaphyllia-jardinei-green', title: 'Catalaphyllia jardinei Green variant review' },

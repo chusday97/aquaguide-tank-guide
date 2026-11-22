@@ -1,6 +1,6 @@
 import type { SpeciesKnowledgeProfile } from './knowledge.types';
 
-export type Phase2Batch16FieldAuthority = { status: 'reviewed_supported' | 'reviewed_unknown'; citationIds: string[]; factEvidence: string };
+export type Phase2Batch16FieldAuthority = { status: 'reviewed_supported' | 'reviewed_unknown'; citationIds: string[]; factEvidence: string; waterChangeCycleDays?: number };
 type Subject = { source: string; title: string };
 export const phase2Batch16Subjects: Record<string, Subject> = {
   sp_0001: { source: 'batch18-fishbase-neocaridina-davidi-red', title: 'Neocaridina davidi Red variant review' },
@@ -256,5 +256,6 @@ Object.assign(phase2Batch16Authority.sp_0015!, {
     status: 'reviewed_supported',
     citationIds: ['seriouslyfish-helostoma-temminkii'],
     factEvidence: 'Seriously Fish provides direct long-term husbandry guidance: at least 150 × 45 cm (~304 L), efficient filtration without excessive flow, open swimming space, access to atmospheric air, and regular 30–50% weekly water changes. These are reviewed care requirements, not a generic template.',
+    waterChangeCycleDays: 7,
   },
 } satisfies Partial<Record<'feeding' | 'care', Phase2Batch16FieldAuthority>>);

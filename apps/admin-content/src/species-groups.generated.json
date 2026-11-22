@@ -1,9 +1,9 @@
 {
   "stats": {
     "catalog_count": 486,
-    "base_group_count": 275,
-    "grouped_member_count": 295,
-    "batch_candidate_groups": 84,
+    "base_group_count": 274,
+    "grouped_member_count": 297,
+    "batch_candidate_groups": 85,
     "explicit_variant_members": 223,
     "exact_duplicate_records": 28,
     "category_conflict_groups": 0,
@@ -3997,6 +3997,36 @@
       ]
     },
     {
+      "group_key": "base:briareum-violaceum",
+      "base_scientific_name": "Briareum violaceum",
+      "primary_category": "珊瑚/海水无脊椎",
+      "categories": [
+        "珊瑚/海水无脊椎"
+      ],
+      "category_conflict": false,
+      "member_count": 1,
+      "variant_count": 0,
+      "duplicate_count": 0,
+      "duplicate_sets": [],
+      "batch_candidate": false,
+      "seo_strategy": "single_species",
+      "members": [
+        {
+          "id": "sp_0321",
+          "catalog_key": "sp_0321",
+          "name": "草皮珊瑚",
+          "scientific_name": "Briareum violaceum",
+          "category": "珊瑚/海水无脊椎",
+          "status": "catalog",
+          "base_species_key": "base:briareum-violaceum",
+          "base_scientific_name": "Briareum violaceum",
+          "variant_label": null,
+          "relation_type": "exact_species",
+          "grouping_confidence": "high"
+        }
+      ]
+    },
+    {
       "group_key": "base:catalaphyllia-jardinei",
       "base_scientific_name": "Catalaphyllia jardinei",
       "primary_category": "珊瑚/海水无脊椎",
@@ -4139,36 +4169,6 @@
       ]
     },
     {
-      "group_key": "base:euphyllia-divisas",
-      "base_scientific_name": "Euphyllia divisas",
-      "primary_category": "珊瑚/海水无脊椎",
-      "categories": [
-        "珊瑚/海水无脊椎"
-      ],
-      "category_conflict": false,
-      "member_count": 1,
-      "variant_count": 0,
-      "duplicate_count": 0,
-      "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
-      "members": [
-        {
-          "id": "sp_0322",
-          "catalog_key": "sp_0322",
-          "name": "蛙卵珊瑚",
-          "scientific_name": "Euphyllia divisas",
-          "category": "珊瑚/海水无脊椎",
-          "status": "catalog",
-          "base_species_key": "base:euphyllia-divisas",
-          "base_scientific_name": "Euphyllia divisas",
-          "variant_label": null,
-          "relation_type": "exact_species",
-          "grouping_confidence": "high"
-        }
-      ]
-    },
-    {
       "group_key": "base:euphyllia-glabrescens",
       "base_scientific_name": "Euphyllia glabrescens",
       "primary_category": "珊瑚/海水无脊椎",
@@ -4192,6 +4192,36 @@
           "status": "catalog",
           "base_species_key": "base:euphyllia-glabrescens",
           "base_scientific_name": "Euphyllia glabrescens",
+          "variant_label": null,
+          "relation_type": "exact_species",
+          "grouping_confidence": "high"
+        }
+      ]
+    },
+    {
+      "group_key": "base:fimbriaphyllia-divisa",
+      "base_scientific_name": "Fimbriaphyllia divisa",
+      "primary_category": "珊瑚/海水无脊椎",
+      "categories": [
+        "珊瑚/海水无脊椎"
+      ],
+      "category_conflict": false,
+      "member_count": 1,
+      "variant_count": 0,
+      "duplicate_count": 0,
+      "duplicate_sets": [],
+      "batch_candidate": false,
+      "seo_strategy": "single_species",
+      "members": [
+        {
+          "id": "sp_0322",
+          "catalog_key": "sp_0322",
+          "name": "蛙卵珊瑚",
+          "scientific_name": "Fimbriaphyllia divisa",
+          "category": "珊瑚/海水无脊椎",
+          "status": "catalog",
+          "base_species_key": "base:fimbriaphyllia-divisa",
+          "base_scientific_name": "Fimbriaphyllia divisa",
           "variant_label": null,
           "relation_type": "exact_species",
           "grouping_confidence": "high"
@@ -4259,36 +4289,6 @@
       ]
     },
     {
-      "group_key": "base:heteractis-crispa",
-      "base_scientific_name": "Heteractis crispa",
-      "primary_category": "珊瑚/海水无脊椎",
-      "categories": [
-        "珊瑚/海水无脊椎"
-      ],
-      "category_conflict": false,
-      "member_count": 1,
-      "variant_count": 0,
-      "duplicate_count": 0,
-      "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
-      "members": [
-        {
-          "id": "sp_0325",
-          "catalog_key": "sp_0325",
-          "name": "紫点海葵",
-          "scientific_name": "Heteractis crispa",
-          "category": "珊瑚/海水无脊椎",
-          "status": "catalog",
-          "base_species_key": "base:heteractis-crispa",
-          "base_scientific_name": "Heteractis crispa",
-          "variant_label": null,
-          "relation_type": "exact_species",
-          "grouping_confidence": "high"
-        }
-      ]
-    },
-    {
       "group_key": "base:micromussa-lordhowensis",
       "base_scientific_name": "Micromussa lordhowensis",
       "primary_category": "珊瑚/海水无脊椎",
@@ -4312,36 +4312,6 @@
           "status": "catalog",
           "base_species_key": "base:micromussa-lordhowensis",
           "base_scientific_name": "Micromussa lordhowensis",
-          "variant_label": null,
-          "relation_type": "exact_species",
-          "grouping_confidence": "high"
-        }
-      ]
-    },
-    {
-      "group_key": "base:pachyclavularia-violacea",
-      "base_scientific_name": "Pachyclavularia violacea",
-      "primary_category": "珊瑚/海水无脊椎",
-      "categories": [
-        "珊瑚/海水无脊椎"
-      ],
-      "category_conflict": false,
-      "member_count": 1,
-      "variant_count": 0,
-      "duplicate_count": 0,
-      "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
-      "members": [
-        {
-          "id": "sp_0321",
-          "catalog_key": "sp_0321",
-          "name": "草皮珊瑚",
-          "scientific_name": "Pachyclavularia violacea",
-          "category": "珊瑚/海水无脊椎",
-          "status": "catalog",
-          "base_species_key": "base:pachyclavularia-violacea",
-          "base_scientific_name": "Pachyclavularia violacea",
           "variant_label": null,
           "relation_type": "exact_species",
           "grouping_confidence": "high"
@@ -4432,6 +4402,36 @@
           "status": "catalog",
           "base_species_key": "base:protula-bispiralis",
           "base_scientific_name": "Protula bispiralis",
+          "variant_label": null,
+          "relation_type": "exact_species",
+          "grouping_confidence": "high"
+        }
+      ]
+    },
+    {
+      "group_key": "base:radianthus-crispa",
+      "base_scientific_name": "Radianthus crispa",
+      "primary_category": "珊瑚/海水无脊椎",
+      "categories": [
+        "珊瑚/海水无脊椎"
+      ],
+      "category_conflict": false,
+      "member_count": 1,
+      "variant_count": 0,
+      "duplicate_count": 0,
+      "duplicate_sets": [],
+      "batch_candidate": false,
+      "seo_strategy": "single_species",
+      "members": [
+        {
+          "id": "sp_0325",
+          "catalog_key": "sp_0325",
+          "name": "紫点海葵",
+          "scientific_name": "Radianthus crispa",
+          "category": "珊瑚/海水无脊椎",
+          "status": "catalog",
+          "base_species_key": "base:radianthus-crispa",
+          "base_scientific_name": "Radianthus crispa",
           "variant_label": null,
           "relation_type": "exact_species",
           "grouping_confidence": "high"
@@ -4549,12 +4549,12 @@
         "珊瑚/海水无脊椎"
       ],
       "category_conflict": false,
-      "member_count": 1,
+      "member_count": 2,
       "variant_count": 0,
       "duplicate_count": 0,
       "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
+      "batch_candidate": true,
+      "seo_strategy": "shared_base_plus_variant_override",
       "members": [
         {
           "id": "sp_0193",
@@ -4568,33 +4568,16 @@
           "variant_label": null,
           "relation_type": "exact_species",
           "grouping_confidence": "high"
-        }
-      ]
-    },
-    {
-      "group_key": "base:stichodactyla-haddoni-blue",
-      "base_scientific_name": "Stichodactyla haddoni Blue",
-      "primary_category": "珊瑚/海水无脊椎",
-      "categories": [
-        "珊瑚/海水无脊椎"
-      ],
-      "category_conflict": false,
-      "member_count": 1,
-      "variant_count": 0,
-      "duplicate_count": 0,
-      "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
-      "members": [
+        },
         {
           "id": "sp_0333",
           "catalog_key": "sp_0333",
           "name": "蓝地毯海葵",
-          "scientific_name": "Stichodactyla haddoni Blue",
+          "scientific_name": "Stichodactyla haddoni",
           "category": "珊瑚/海水无脊椎",
           "status": "catalog",
-          "base_species_key": "base:stichodactyla-haddoni-blue",
-          "base_scientific_name": "Stichodactyla haddoni Blue",
+          "base_species_key": "base:stichodactyla-haddoni",
+          "base_scientific_name": "Stichodactyla haddoni",
           "variant_label": null,
           "relation_type": "exact_species",
           "grouping_confidence": "high"

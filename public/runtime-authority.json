@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "authority": "local-file-git",
-  "generatedAt": "2026-10-15T13:04:58.985Z",
+  "generatedAt": "2026-10-28T14:07:34.115Z",
   "source": {
     "businessUpdatedAt": null,
     "compatibilityUpdatedAt": null,
@@ -379,6 +379,15 @@
             "sourceType": "peer_reviewed",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave25-fishipedia-zacco-platypus",
+            "title": "Zacco platypus exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/zacco-platypus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
@@ -386,7 +395,8 @@
           "temperature",
           "adult_size",
           "social_behavior",
-          "predation"
+          "predation",
+          "territoriality"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -560,7 +570,9 @@
           "very_large_space_requirement",
           "not_reef_safe"
         ],
-        "predationTargets": [],
+        "predationTargets": [
+          "fish_unspecified_size"
+        ],
         "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
@@ -581,6 +593,24 @@
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave21-fishipedia-pomacanthus-annularis",
+            "title": "Pomacanthus annularis exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/pomacanthus-annularis",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "adw-pomacanthus-annularis-predation-wave24",
+            "title": "Pomacanthus annularis account",
+            "publisher": "Animal Diversity Web, University of Michigan",
+            "url": "https://animaldiversity.org/accounts/Pomacanthus_annularis",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
@@ -588,7 +618,9 @@
           "adult_size",
           "tank_size",
           "social_behavior",
-          "territoriality"
+          "territoriality",
+          "temperature",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -599,7 +631,9 @@
           "territorial",
           "aggressive_for_size"
         ],
-        "predationTargets": [],
+        "predationTargets": [
+          "fish_fry"
+        ],
         "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
@@ -620,12 +654,35 @@
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave21-fishipedia-chrysiptera-cyanea",
+            "title": "Chrysiptera cyanea exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/chrysiptera-cyanea",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "fishbase-chrysiptera-cyanea-diet-wave22",
+            "title": "Food and Feeding Habits Summary - Chrysiptera cyanea",
+            "publisher": "FishBase",
+            "url": "https://fishbase.se/TrophicEco/DietCompoSummary.php?dietcode=2494&genusname=Chrysiptera&speciesname=cyanea",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
           "water",
           "social_behavior",
-          "territoriality"
+          "territoriality",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -1015,6 +1072,170 @@
             "publisher": "Seriously Fish",
             "url": "https://www.seriouslyfish.com/species/andinoacara-pulcher",
             "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0112",
+        "behaviorTraits": [
+          "schooling",
+          "peaceful",
+          "non_territorial",
+          "upper_water"
+        ],
+        "minimumGroupSize": 6,
+        "predationTargets": [],
+        "confidence": "medium",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquaristatlas-poropanchax-normani-behavior-phase2-05",
+            "title": "Poropanchax normani — Norman’s lampeye aquarium behaviour and grouping",
+            "publisher": "Aquarist Atlas",
+            "url": "https://www.aquaristatlas.com/killifish/poropanchax-normani/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0115",
+        "behaviorTraits": [
+          "schooling",
+          "very_peaceful",
+          "non_territorial",
+          "community_fish"
+        ],
+        "minimumGroupSize": 8,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "seriouslyfish-hyphessobrycon-amapaensis-behavior-phase2-05",
+            "title": "Hyphessobrycon amapaensis — behaviour and compatibility",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/hyphessobrycon-amapaensis",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0362",
+        "behaviorTraits": [
+          "shoaling",
+          "very_peaceful",
+          "non_territorial",
+          "community_fish"
+        ],
+        "minimumGroupSize": 6,
+        "predationTargets": [],
+        "confidence": "medium",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "wave30-seriouslyfish-hemigrammus-rodwayi",
+            "title": "Hemigrammus rodwayi (Golden Tetra) — behaviour and compatibility",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/hemigrammus-rodwayi",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0120",
+        "behaviorTraits": [
+          "solitary",
+          "conspecific_territoriality",
+          "predatory",
+          "weakly_electric"
+        ],
+        "minimumGroupSize": 1,
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "fishbase-gymnotus-carapo-phase2-04",
+            "title": "Gymnotus carapo (Banded knifefish) species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Gymnotus-carapo.html",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-gymnotus-carapo-phase2-04",
+            "title": "Gymnotus carapo (Banded Knifefish)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/gymnotus-carapo",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "sinica-fishdb-gymnotus-carapo-phase2-04",
+            "title": "Gymnotus carapo — 圭亞那裸背電鰻",
+            "publisher": "Taiwan Fish Database, Academia Sinica",
+            "url": "https://fishdb.sinica.edu.tw/chi/chinesequer2.php?R1=&T1=&cn=&dere=&fm=&gc=&me=&orderby=science&page=69&pz=200&vn=",
+            "sourceType": "government",
             "reviewStatus": "reviewed",
             "version": 1
           }
@@ -1456,6 +1677,15 @@
         "reviewStatus": "reviewed",
         "citations": [
           {
+            "id": "batch-02-fishbase-mikrogeophagus-ramirezi",
+            "title": "Mikrogeophagus ramirezi species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Mikrogeophagus-ramirezi.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
             "id": "seriouslyfish-mikrogeophagus-ramirezi",
             "title": "Mikrogeophagus ramirezi (Ram)",
             "publisher": "Seriously Fish",
@@ -1479,8 +1709,10 @@
           "temperature",
           "ph",
           "adult_size",
+          "tank_size",
           "social_behavior",
-          "breeding_behavior"
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -2018,7 +2250,10 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior"
+          "social_behavior",
+          "tank_size",
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3229,12 +3464,25 @@
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave25-fishipedia-zebrasoma-flavescens",
+            "title": "Zebrasoma flavescens exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/zebrasoma-flavescens",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
           "water",
           "adult_size",
-          "social_behavior"
+          "social_behavior",
+          "temperature",
+          "ph",
+          "tank_size",
+          "territoriality"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3256,12 +3504,24 @@
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave25-fishipedia-paracanthurus-hepatus",
+            "title": "Paracanthurus hepatus exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/paracanthurus-hepatus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
           "water",
           "adult_size",
-          "social_behavior"
+          "social_behavior",
+          "temperature",
+          "tank_size",
+          "territoriality"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3346,7 +3606,7 @@
           "interspecific_aggression",
           "fin_nipping"
         ],
-        "minimumGroupSize": 6,
+        "minimumGroupSize": 8,
         "predationTargets": [],
         "confidence": "medium",
         "reviewStatus": "reviewed",
@@ -3357,6 +3617,15 @@
             "publisher": "Applied Animal Behaviour Science",
             "url": "https://www.sciencedirect.com/science/article/pii/S0168159110001292",
             "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-puntigrus-tetrazona",
+            "title": "Puntigrus tetrazona (Tiger Barb)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/puntigrus-tetrazona",
+            "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           }
@@ -3465,6 +3734,15 @@
             "sourceType": "government",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave21-fishipedia-channa-asiatica",
+            "title": "Channa asiatica exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/channa-asiatica",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
@@ -3472,7 +3750,10 @@
           "temperature",
           "adult_size",
           "predation",
-          "territoriality"
+          "territoriality",
+          "ph",
+          "tank_size",
+          "social_behavior"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3482,7 +3763,7 @@
         "behaviorTraits": [
           "shoaling"
         ],
-        "minimumGroupSize": 5,
+        "minimumGroupSize": 8,
         "predationTargets": [],
         "confidence": "medium",
         "reviewStatus": "reviewed",
@@ -3492,6 +3773,15 @@
             "title": "Paracheirodon innesi (Neon tetra) species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.org/summary/Paracheirodon-innesi.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-paracheirodon-innesi",
+            "title": "Paracheirodon innesi (Neon Tetra)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/paracheirodon-innesi",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
@@ -3511,7 +3801,7 @@
         "behaviorTraits": [
           "shoaling"
         ],
-        "minimumGroupSize": 5,
+        "minimumGroupSize": 8,
         "predationTargets": [],
         "confidence": "medium",
         "reviewStatus": "reviewed",
@@ -3521,6 +3811,15 @@
             "title": "Paracheirodon axelrodi (Cardinal tetra) species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.org/summary/Paracheirodon-axelrodi.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-paracheirodon-axelrodi",
+            "title": "Paracheirodon axelrodi (Cardinal Tetra)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/paracheirodon-axelrodi",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
@@ -3540,7 +3839,7 @@
         "behaviorTraits": [
           "shoaling"
         ],
-        "minimumGroupSize": 5,
+        "minimumGroupSize": 10,
         "predationTargets": [],
         "confidence": "medium",
         "reviewStatus": "reviewed",
@@ -3560,6 +3859,15 @@
             "publisher": "Animal Behaviour",
             "url": "https://www.sciencedirect.com/science/article/pii/S0003347284712917",
             "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-tanichthys-albonubes",
+            "title": "Tanichthys albonubes (White Cloud Mountain Minnow)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/tanichthys-albonubes",
+            "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           }
@@ -3596,7 +3904,11 @@
           "water",
           "temperature",
           "social_behavior",
-          "adult_size"
+          "adult_size",
+          "ph",
+          "tank_size",
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3706,13 +4018,25 @@
             "sourceType": "peer_reviewed",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave21-fishipedia-rhodeus-ocellatus",
+            "title": "Rhodeus ocellatus exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/rhodeus-ocellatus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
           "water",
           "temperature",
           "adult_size",
-          "social_behavior"
+          "social_behavior",
+          "ph",
+          "tank_size",
+          "territoriality"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3891,8 +4215,8 @@
           "adult_size",
           "tank_size",
           "social_behavior",
-          "predation",
-          "territoriality"
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -3955,8 +4279,8 @@
           "adult_size",
           "tank_size",
           "social_behavior",
-          "predation",
-          "territoriality"
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4004,9 +4328,8 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior",
-          "breeding_behavior",
           "tank_size",
+          "social_behavior",
           "territoriality",
           "predation"
         ],
@@ -4056,9 +4379,8 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior",
-          "breeding_behavior",
           "tank_size",
+          "social_behavior",
           "territoriality",
           "predation"
         ],
@@ -4073,9 +4395,7 @@
           "fin_nipping"
         ],
         "minimumGroupSize": 12,
-        "predationTargets": [
-          "fish_fry"
-        ],
+        "predationTargets": [],
         "confidence": "high",
         "reviewStatus": "reviewed",
         "citations": [
@@ -4105,15 +4425,6 @@
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
-          },
-          {
-            "id": "tfh-gymnocorymbus-ternetzi-fry-predation-wave16",
-            "title": "Gymnocorymbus ternetzi",
-            "publisher": "Tropical Fish Hobbyist Magazine",
-            "url": "https://www.tfhmagazine.com/articles/freshwater/gymnocorymbus-ternetzi",
-            "sourceType": "curated_husbandry",
-            "reviewStatus": "reviewed",
-            "version": 1
           }
         ],
         "requiredFacts": [
@@ -4121,8 +4432,8 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior",
           "tank_size",
+          "social_behavior",
           "territoriality",
           "predation"
         ],
@@ -4134,7 +4445,8 @@
         "behaviorTraits": [
           "pair_living",
           "anemone_association",
-          "male_egg_guarding"
+          "male_egg_guarding",
+          "territorial"
         ],
         "predationTargets": [],
         "confidence": "high",
@@ -4148,13 +4460,25 @@
             "sourceType": "professional_association",
             "reviewStatus": "reviewed",
             "version": 1
+          },
+          {
+            "id": "research-wave21-fishipedia-amphiprion-ocellaris",
+            "title": "Amphiprion ocellaris exact-taxon species profile",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/amphiprion-ocellaris",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
           }
         ],
         "requiredFacts": [
           "water",
           "adult_size",
           "social_behavior",
-          "breeding_behavior"
+          "breeding_behavior",
+          "temperature",
+          "tank_size",
+          "territoriality"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4421,7 +4745,10 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior"
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4471,7 +4798,10 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior"
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4534,8 +4864,8 @@
           "adult_size",
           "tank_size",
           "social_behavior",
-          "predation",
-          "territoriality"
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4543,8 +4873,7 @@
       {
         "catalogKey": "sp_0052",
         "behaviorTraits": [
-          "shoaling",
-          "bottom_dwelling"
+          "shoaling"
         ],
         "predationTargets": [
           "fish_fry"
@@ -4557,6 +4886,15 @@
             "title": "Gastrodermus hastatus species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.se/summary/Corydoras-hastatus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-gastrodermus-hastatus",
+            "title": "Gastrodermus hastatus (Tail-spot Pygmy Cory)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/gastrodermus-hastatus",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
@@ -4733,76 +5071,12 @@
         "requiredFacts": [
           "water",
           "temperature",
-          "adult_size",
-          "social_behavior",
-          "territoriality",
-          "predation",
-          "ph",
-          "tank_size"
-        ],
-        "stageRiskRules": [],
-        "version": 1
-      },
-      {
-        "catalogKey": "sp_0407",
-        "behaviorTraits": [
-          "predatory",
-          "very_large_space_requirement",
-          "jumper",
-          "territorial"
-        ],
-        "predationTargets": [
-          "small_fish"
-        ],
-        "confidence": "high",
-        "reviewStatus": "reviewed",
-        "citations": [
-          {
-            "id": "aquaculture-research-scleropages-blood-red-identity-wave22",
-            "title": "A strain-specific and a sex-associated STS marker for Asian arowana (Scleropages formosus, Osteoglossidae)",
-            "publisher": "Aquaculture Research",
-            "url": "https://doi.org/10.1046/j.1365-2109.2003.00949.x",
-            "sourceType": "peer_reviewed",
-            "reviewStatus": "reviewed",
-            "version": 1
-          },
-          {
-            "id": "batch19-fishbase-scleropages-formosus",
-            "title": "Scleropages formosus species review",
-            "publisher": "FishBase",
-            "url": "https://www.fishbase.se/summary/Scleropages-formosus",
-            "sourceType": "professional_association",
-            "reviewStatus": "reviewed",
-            "version": 1
-          },
-          {
-            "id": "seriouslyfish-scleropages-formosus",
-            "title": "Scleropages formosus (Asian Arowana)",
-            "publisher": "Seriously Fish",
-            "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
-            "sourceType": "curated_husbandry",
-            "reviewStatus": "reviewed",
-            "version": 1
-          },
-          {
-            "id": "myfish-scleropages-formosus-territoriality",
-            "title": "Scleropages formosus – Asiatischer Arowana",
-            "publisher": "my-fish / WZF",
-            "url": "https://my-fish.org/my-fishothek/scleropages-formosus-asiatischer-gabelbart/",
-            "sourceType": "curated_husbandry",
-            "reviewStatus": "reviewed",
-            "version": 1
-          }
-        ],
-        "requiredFacts": [
-          "water",
-          "temperature",
           "ph",
           "adult_size",
           "tank_size",
           "social_behavior",
-          "predation",
-          "territoriality"
+          "territoriality",
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -4824,6 +5098,15 @@
             "publisher": "Pigment Cell & Melanoma Research",
             "url": "https://doi.org/10.1111/pcmr.70113",
             "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "txstate-xgsc-xiphophorus-hellerii-albino-wave23",
+            "title": "Xiphophorus hellerii, Albino — Strain Protocol HeAlb",
+            "publisher": "Xiphophorus Genetic Stock Center / Texas State University",
+            "url": "https://gato-docs.its.txst.edu/jcr:09189664-929a-4f64-b0fb-220fa2ad7054/HeAlb.pdf",
+            "sourceType": "university",
             "reviewStatus": "reviewed",
             "version": 1
           },
@@ -4869,9 +5152,8 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior",
-          "breeding_behavior",
           "tank_size",
+          "social_behavior",
           "territoriality",
           "predation"
         ],
@@ -4890,10 +5172,704 @@
         "reviewStatus": "reviewed",
         "citations": [
           {
+            "id": "seriouslyfish-gyrinocheilus-aymonieri",
+            "title": "Gyrinocheilus aymonieri (Chinese Algae Eater)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
             "id": "tetra-gyrinocheilus-aymonieri-albino-wave24",
             "title": "Chinese Algae Eater – un pește fascinant, util în acvariu",
             "publisher": "Tetra Advanced Fishkeeper Blog",
             "url": "https://blog.tetra.net/ro-ro/chinese-algae-eater-un-peste-fascinant-util-in-acvariu/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch25-fishbase-gyrinocheilus-aymonieri",
+            "title": "Gyrinocheilus aymonieri species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Gyrinocheilus-aymonieri",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0177",
+        "behaviorTraits": [
+          "territorial",
+          "small_fish_predation"
+        ],
+        "predationTargets": [
+          "very_small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquatic-arts-pterophyllum-scalare-blue-diamond-wave26",
+            "title": "Blue Diamond Angelfish (Pterophyllum scalare) - Tank-Bred!",
+            "publisher": "Aquatic Arts",
+            "url": "https://aquaticarts.com/products/blue-diamond-angelfish",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "swelluk-pterophyllum-scalare-blue-diamond-wave26",
+            "title": "Blue Diamond Angelfish Pterophyllum Scalare",
+            "publisher": "Swell UK",
+            "url": "https://www.swelluk.com/blue-diamond-angelfish",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch-02-fishbase-pterophyllum-scalare",
+            "title": "Pterophyllum scalare species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-pterophyllum-scalare",
+            "title": "Pterophyllum scalare (Angelfish)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "tamu-pterophyllum-scalare-reproduction",
+            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
+            "publisher": "Texas A&M AgriLife Extension",
+            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0178",
+        "behaviorTraits": [
+          "territorial",
+          "small_fish_predation"
+        ],
+        "predationTargets": [
+          "very_small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquatic-arts-pterophyllum-scalare-panda-wave27",
+            "title": "Panda Angelfish (Pterophyllum scalare - variant), USA Bred",
+            "publisher": "Aquatic Arts",
+            "url": "https://aquaticarts.com/collections/locally-bred-fish/products/panda-angelfish-pterophyllum-scalare-variant-usa-bred",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "aquapets-pterophyllum-scalare-panda-wave27",
+            "title": "Panda Angel (Pterophyllum scalare)",
+            "publisher": "Aquapets (KowloonAquarium)",
+            "url": "https://www.aquapets.ca/products/panda-angel",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch-02-fishbase-pterophyllum-scalare",
+            "title": "Pterophyllum scalare species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-pterophyllum-scalare",
+            "title": "Pterophyllum scalare (Angelfish)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "tamu-pterophyllum-scalare-reproduction",
+            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
+            "publisher": "Texas A&M AgriLife Extension",
+            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0388",
+        "behaviorTraits": [
+          "territorial",
+          "small_fish_predation"
+        ],
+        "predationTargets": [
+          "very_small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquatic-arts-pterophyllum-scalare-red-devil-wave28",
+            "title": "Red Devil Angelfish (Pterophyllum scalare 'Red Devil') - Tank Bred",
+            "publisher": "Aquatic Arts",
+            "url": "https://aquaticarts.com/products/red-devil-angelfish-pterophyllum-scalare-red-devil-tank-bred",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "garage-aquatics-pterophyllum-scalare-super-red-wave28",
+            "title": "Red Devil Super Red Angelfish (Pterophyllum scalare)",
+            "publisher": "Garage Aquatics",
+            "url": "https://garageaquatics.com/products/live-freshwater-aquarium-red-devil-super-red-angelfish-for-sale-premium",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch-02-fishbase-pterophyllum-scalare",
+            "title": "Pterophyllum scalare species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-pterophyllum-scalare",
+            "title": "Pterophyllum scalare (Angelfish)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "tamu-pterophyllum-scalare-reproduction",
+            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
+            "publisher": "Texas A&M AgriLife Extension",
+            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0242",
+        "behaviorTraits": [
+          "predatory",
+          "very_large_space_requirement",
+          "jumper",
+          "territorial"
+        ],
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "konelayan-sabah-scleropages-formosus-albino-silver-phase2-01",
+            "title": "Ko-Nelayan Ornamental Fish Centre: Scleropages formosus Malaysian Gold & Albino Silver",
+            "publisher": "Ko-Nelayan Sabah",
+            "url": "https://konelayan.sabah.gov.my/3.%20program-inisiatif-tab/pihs-en.html",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus-green",
+            "title": "Scleropages formosus Green variant review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/Summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus",
+            "title": "Scleropages formosus species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-scleropages-formosus",
+            "title": "Scleropages formosus (Asian Arowana)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "myfish-scleropages-formosus-territoriality",
+            "title": "Scleropages formosus – Asiatischer Arowana",
+            "publisher": "my-fish / WZF",
+            "url": "https://my-fish.org/my-fishothek/scleropages-formosus-asiatischer-gabelbart/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0408",
+        "behaviorTraits": [
+          "predatory",
+          "very_large_space_requirement",
+          "jumper",
+          "territorial"
+        ],
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "sunbeam-scleropages-formosus-golden-head-phase2-01",
+            "title": "Golden Head Arowana — Scleropages formosus",
+            "publisher": "Sunbeam Aquarium Singapore",
+            "url": "https://sunbeamaquarium.com/fresh-marine-fish-crustaceans-coral-plants/fresh-water-fish/fresh-water-fish-arawana/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "ijms-scleropages-formosus-color-variants-phase2-01",
+            "title": "Cytotaxonomy and genomic relationships among color variants of Scleropages formosus",
+            "publisher": "International Journal of Molecular Sciences",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/37240350/",
+            "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus-green",
+            "title": "Scleropages formosus Green variant review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/Summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus",
+            "title": "Scleropages formosus species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-scleropages-formosus",
+            "title": "Scleropages formosus (Asian Arowana)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "myfish-scleropages-formosus-territoriality",
+            "title": "Scleropages formosus – Asiatischer Arowana",
+            "publisher": "my-fish / WZF",
+            "url": "https://my-fish.org/my-fishothek/scleropages-formosus-asiatischer-gabelbart/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0257",
+        "behaviorTraits": [
+          "bottom_dwelling",
+          "cave_territoriality",
+          "peaceful_to_dissimilar_fish"
+        ],
+        "predationTargets": [],
+        "confidence": "medium",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "suedamerikafans-peckoltia-compta-gold-phase2-02",
+            "title": "Hans-Georg Evers: Peckoltia compta “Gold” — Amazonas Jan/Feb 2016 review",
+            "publisher": "Südamerikafans / Welsfans",
+            "url": "https://www.suedamerikafans.de/es/amazonas-januarfebruar-2016-wels-presseschau/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch09-fishbase-peckoltia-compta",
+            "title": "Peckoltia compta species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Peckoltia-compta",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "aquaristatlas-peckoltia-compta",
+            "title": "Leopard Frog Pleco (Peckoltia compta) Care Guide",
+            "publisher": "Aquarist Atlas",
+            "url": "https://www.aquaristatlas.com/plecos/peckoltia-compta/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0284",
+        "behaviorTraits": [
+          "predatory",
+          "very_large_space_requirement",
+          "jumper",
+          "territorial"
+        ],
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "fishcollection-scleropages-formosus-platinum-phase2-02",
+            "title": "Platinum Arowana — Scleropages formosus leucistic variant",
+            "publisher": "The Fish Collection",
+            "url": "https://www.thefishcollection.com/en/species/platinum-arowana",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "ijms-scleropages-formosus-color-variants-phase2-01",
+            "title": "Cytotaxonomy and genomic relationships among color variants of Scleropages formosus",
+            "publisher": "International Journal of Molecular Sciences",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/37240350/",
+            "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus-green",
+            "title": "Scleropages formosus Green variant review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/Summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus",
+            "title": "Scleropages formosus species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-scleropages-formosus",
+            "title": "Scleropages formosus (Asian Arowana)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "myfish-scleropages-formosus-territoriality",
+            "title": "Scleropages formosus – Asiatischer Arowana",
+            "publisher": "my-fish / WZF",
+            "url": "https://my-fish.org/my-fishothek/scleropages-formosus-asiatischer-gabelbart/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0234",
+        "behaviorTraits": [
+          "slow_feeder",
+          "rival_male_aggression",
+          "vulnerable_to_aggressive_tankmates"
+        ],
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "liveaquaria-dario-dario-gold-red-phase2-03",
+            "title": "Scarlet Gem Badis (Dario dario) — color: Gold and Red",
+            "publisher": "LiveAquaria",
+            "url": "https://www.liveaquaria.com/products/scarlet-gem-badis",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "baybridge-dario-dario-gold-red-phase2-03",
+            "title": "Scarlet Gem Badis — Dario dario, Color Form: Gold, Red",
+            "publisher": "Bay Bridge Aquarium",
+            "url": "https://www.baybridgeaquarium.com/products/scarlet-gem-badis",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch22-fishbase-dario-dario",
+            "title": "Dario dario species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Dario-dario",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-dario-dario",
+            "title": "Dario dario (Scarlet Badis)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/dario-dario",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0231",
+        "behaviorTraits": [
+          "shoaling",
+          "bottom_dwelling"
+        ],
+        "minimumGroupSize": 6,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquagroup-hoplisoma-panda-albino-phase2-06",
+            "title": "Albino Panda Cory - Hoplisoma panda",
+            "publisher": "Aqua Group",
+            "url": "https://aquagroup.co.uk/products/albino-panda-cory-hoplisoma-panda",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "nicks-aquarium-hoplisoma-panda-albino-phase2-06",
+            "title": "Albino Panda Corydoras | Hoplisoma panda",
+            "publisher": "Nick's Aquarium Oceanarium Terrarium",
+            "url": "https://nicksaquariumoceanariumterrarium.com.au/products/albino-panda-corydoras-hoplisoma-panda",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "maidenhead-hoplisoma-panda-albino-phase2-06",
+            "title": "What's in store - April 2025 — albino Panda cory (Hoplisoma panda)",
+            "publisher": "Maidenhead Aquatics",
+            "url": "https://www.fishkeeper.co.uk/stories/Whats-in-store-April-2025",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch-02-fishbase-corydoras-panda",
+            "title": "Corydoras panda species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Corydoras-panda.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-corydoras-panda",
+            "title": "Corydoras panda (Panda Cory)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/corydoras-panda",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0442",
+        "behaviorTraits": [
+          "territorial",
+          "age_increasing_aggression",
+          "mucus_grazing_risk"
+        ],
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquariumfishsale-gyrinocheilus-aymonieri-chinese-phase2-08",
+            "title": "Chinese Algae Eater — Gyrinocheilus aymonieri",
+            "publisher": "AquariumFish.com",
+            "url": "https://aquariumfishsale.com/products/chinese-algae-eater-school-of-4",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "aquariumfishsale-gyrinocheilus-aymonieri-gold-phase2-08",
+            "title": "Gold Algae Eater — Gyrinocheilus aymonieri (gold variety)",
+            "publisher": "AquariumFish.com",
+            "url": "https://aquariumfishsale.com/products/gold-algae-eater-group-of-3",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
@@ -4931,12 +5907,426 @@
         "version": 1
       },
       {
-        "catalogKey": "sp_0221",
+        "catalogKey": "sp_0338",
         "behaviorTraits": [
-          "breeding_defense"
+          "pair_living",
+          "breeding_defense",
+          "pair_parental_care"
         ],
         "predationTargets": [],
         "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "wave05-seriouslyfish-pelvicachromis-pulcher",
+            "title": "Pelvicachromis pulcher (Kribensis)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/pelvicachromis-pulcher",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0216",
+        "behaviorTraits": [
+          "predatory",
+          "species_tank_required",
+          "intraspecific_aggression"
+        ],
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-13-seriouslyfish-channa-aurantimaculata-golden-cobra",
+            "title": "Channa aurantimaculata — Golden cobra snakehead trade name",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/channa-aurantimaculata",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "phase2-13-practical-fishkeeping-golden-cobra",
+            "title": "Quick guide to snakeheads — Golden cobra snakehead",
+            "publisher": "Practical Fishkeeping",
+            "url": "https://www.practicalfishkeeping.co.uk/features/quick-guide-to-snakeheads/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-channa-aurantimaculata",
+            "title": "Channa aurantimaculata species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Channa-aurantimaculata.html",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-channa-aurantimaculata",
+            "title": "Channa aurantimaculata (Orange-spotted Snakehead)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/channa-aurantimaculata",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0171",
+        "behaviorTraits": [
+          "shoaling"
+        ],
+        "minimumGroupSize": 10,
+        "predationTargets": [],
+        "confidence": "medium",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-21-seriouslyfish-tanichthys-albonubes-color-strains",
+            "title": "Tanichthys albonubes (White Cloud Mountain Minnow)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/tanichthys-albonubes/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "fishbase-tanichthys-albonubes",
+            "title": "Tanichthys albonubes (White cloud mountain minnow) species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Tanichthys-albonubes.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "white-cloud-shoaling-study",
+            "title": "Shoaling in White Cloud Mountain minnows, Tanichthys albonubes: effects of predation risk and prey hunger",
+            "publisher": "Animal Behaviour",
+            "url": "https://www.sciencedirect.com/science/article/pii/S0003347284712917",
+            "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-tanichthys-albonubes",
+            "title": "Tanichthys albonubes (White Cloud Mountain Minnow)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/tanichthys-albonubes",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0196",
+        "behaviorTraits": [
+          "shoaling",
+          "peaceful"
+        ],
+        "minimumGroupSize": 6,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-21-quality-marine-golden-roseline",
+            "title": "The Golden Roseline",
+            "publisher": "Quality Marine",
+            "url": "https://www.qualitymarine.com/news/the-golden-roseline/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-sahyadria-denisonii",
+            "title": "Sahyadria denisonii (Red-line Torpedo Barb)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/sahyadria-denisonii",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "fishbase-sahyadria-denisonii",
+            "title": "Dawkinsia denisonii (Denison barb) species summary",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Sahyadria-denisonii.html",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0289",
+        "behaviorTraits": [
+          "shoaling"
+        ],
+        "minimumGroupSize": 8,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-15-fda-glofish-danio-risk-reviewed-igas",
+            "title": "Intentional Genomic Alterations (IGAs) in Animals: Risk-Reviewed IGAs",
+            "publisher": "U.S. Food and Drug Administration",
+            "url": "https://www.fda.gov/animal-veterinary/intentional-genomic-alterations-igas-animals/intentional-genomic-alterations-igas-animals-risk-reviewed-igas",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "phase2-15-glofish-zebra-danio-single-color-collection",
+            "title": "GloFish Zebra Danio Single Color Set",
+            "publisher": "GloFish",
+            "url": "https://shop.glofish.com/products/danio-single-color-collection",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-danio-rerio",
+            "title": "Brachydanio rerio (Zebra 'Danio')",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/danio-rerio",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0290",
+        "behaviorTraits": [
+          "shoaling"
+        ],
+        "minimumGroupSize": 8,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-15-fda-glofish-danio-risk-reviewed-igas",
+            "title": "Intentional Genomic Alterations (IGAs) in Animals: Risk-Reviewed IGAs",
+            "publisher": "U.S. Food and Drug Administration",
+            "url": "https://www.fda.gov/animal-veterinary/intentional-genomic-alterations-igas-animals/intentional-genomic-alterations-igas-animals-risk-reviewed-igas",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "phase2-15-glofish-zebra-danio-single-color-collection",
+            "title": "GloFish Zebra Danio Single Color Set",
+            "publisher": "GloFish",
+            "url": "https://shop.glofish.com/products/danio-single-color-collection",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-danio-rerio",
+            "title": "Brachydanio rerio (Zebra 'Danio')",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/danio-rerio",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0291",
+        "behaviorTraits": [
+          "shoaling"
+        ],
+        "minimumGroupSize": 8,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-15-fda-glofish-danio-risk-reviewed-igas",
+            "title": "Intentional Genomic Alterations (IGAs) in Animals: Risk-Reviewed IGAs",
+            "publisher": "U.S. Food and Drug Administration",
+            "url": "https://www.fda.gov/animal-veterinary/intentional-genomic-alterations-igas-animals/intentional-genomic-alterations-igas-animals-risk-reviewed-igas",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "phase2-15-glofish-zebra-danio-single-color-collection",
+            "title": "GloFish Zebra Danio Single Color Set",
+            "publisher": "GloFish",
+            "url": "https://shop.glofish.com/products/danio-single-color-collection",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-danio-rerio",
+            "title": "Brachydanio rerio (Zebra 'Danio')",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/danio-rerio",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0363",
+        "behaviorTraits": [
+          "shoaling"
+        ],
+        "minimumGroupSize": 8,
+        "predationTargets": [],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "phase2-15-fda-glofish-danio-risk-reviewed-igas",
+            "title": "Intentional Genomic Alterations (IGAs) in Animals: Risk-Reviewed IGAs",
+            "publisher": "U.S. Food and Drug Administration",
+            "url": "https://www.fda.gov/animal-veterinary/intentional-genomic-alterations-igas-animals/intentional-genomic-alterations-igas-animals-risk-reviewed-igas",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "phase2-15-glofish-zebra-danio-single-color-collection",
+            "title": "GloFish Zebra Danio Single Color Set",
+            "publisher": "GloFish",
+            "url": "https://shop.glofish.com/products/danio-single-color-collection",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-danio-rerio",
+            "title": "Brachydanio rerio (Zebra 'Danio')",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/danio-rerio",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0221",
+        "behaviorTraits": [
+          "social_variable",
+          "breeding_defense"
+        ],
+        "predationTargets": [],
+        "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
           {
@@ -4949,7 +6339,16 @@
             "version": 1
           },
           {
-            "id": "seriouslyfish-apistogramma-agassizii",
+            "id": "aquarium-coop-apistogramma-fire-red-wave25",
+            "title": "Care Guide for Apistogramma Dwarf Cichlids — Housing, Breeding, & More",
+            "publisher": "Aquarium Co-Op",
+            "url": "https://www.aquariumcoop.com/blogs/aquarium/apistogramma-dwarf-cichlid",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "wave25-seriouslyfish-apistogramma-agassizii-husbandry",
             "title": "Apistogramma agassizii (Agassizi's Dwarf Cichlid)",
             "publisher": "Seriously Fish",
             "url": "https://www.seriouslyfish.com/species/apistogramma-agassizii/",
@@ -4958,7 +6357,7 @@
             "version": 1
           },
           {
-            "id": "fishbase-apistogramma-agassizii",
+            "id": "wave25-fishbase-apistogramma-agassizii-husbandry",
             "title": "Apistogramma agassizii (Agassiz's dwarf cichlid) species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=076&genusname=Apistogramma&speciesname=agassizii",
@@ -4972,9 +6371,8 @@
           "temperature",
           "ph",
           "adult_size",
-          "social_behavior",
-          "breeding_behavior",
           "tank_size",
+          "social_behavior",
           "territoriality",
           "predation"
         ],
@@ -4982,28 +6380,38 @@
         "version": 1
       },
       {
-        "catalogKey": "sp_0177",
+        "catalogKey": "sp_0240",
         "behaviorTraits": [
-          "territorial",
-          "small_fish_predation"
+          "group_living",
+          "breeding_male_territoriality"
         ],
+        "minimumGroupSize": 5,
         "predationTargets": [
-          "very_small_fish"
+          "small_fish"
         ],
-        "confidence": "high",
+        "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
           {
-            "id": "aquatic-arts-pterophyllum-scalare-blue-diamond-wave26",
-            "title": "Blue Diamond Angelfish (Pterophyllum scalare) - Tank-Bred!",
+            "id": "aquatic-arts-pterophyllum-scalare-platinum-veiltail-wave29",
+            "title": "Platinum Veiltail Angelfish (Pterophyllum scalare) – Tank-Bred",
             "publisher": "Aquatic Arts",
-            "url": "https://aquaticarts.com/products/blue-diamond-angelfish",
+            "url": "https://aquaticarts.com/collections/angelfish/products/platinum-veiltail-angelfish-pterophyllum-scalare-tank-bred",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           },
           {
-            "id": "batch-02-fishbase-pterophyllum-scalare",
+            "id": "quality-marine-pterophyllum-scalare-veil-catalog-wave29",
+            "title": "Veil Angelfish catalog: Black Veil and Platinum Veil (Pterophyllum scalare)",
+            "publisher": "Quality Marine / Aquatropic",
+            "url": "https://www.qualitymarine.com/aquatropic/fish/angelfish/veil/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "wave29-fishbase-pterophyllum-scalare-husbandry",
             "title": "Pterophyllum scalare species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
@@ -5012,20 +6420,11 @@
             "version": 1
           },
           {
-            "id": "seriouslyfish-pterophyllum-scalare",
+            "id": "wave29-seriouslyfish-pterophyllum-scalare-husbandry",
             "title": "Pterophyllum scalare (Angelfish)",
             "publisher": "Seriously Fish",
             "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
             "sourceType": "curated_husbandry",
-            "reviewStatus": "reviewed",
-            "version": 1
-          },
-          {
-            "id": "tamu-pterophyllum-scalare-reproduction",
-            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
-            "publisher": "Texas A&M AgriLife Extension",
-            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
-            "sourceType": "government",
             "reviewStatus": "reviewed",
             "version": 1
           }
@@ -5033,61 +6432,60 @@
         "requiredFacts": [
           "water",
           "temperature",
+          "ph",
           "adult_size",
+          "tank_size",
           "social_behavior",
           "territoriality",
-          "predation",
-          "ph",
-          "tank_size"
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
       },
       {
-        "catalogKey": "sp_0178",
+        "catalogKey": "sp_0266",
         "behaviorTraits": [
+          "social_variable",
           "territorial",
-          "small_fish_predation"
+          "intraspecific_aggression"
         ],
-        "predationTargets": [
-          "very_small_fish"
-        ],
-        "confidence": "high",
+        "predationTargets": [],
+        "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
           {
-            "id": "aquatic-arts-pterophyllum-scalare-panda-wave27",
-            "title": "Panda Angelfish (Pterophyllum scalare - variant), USA Bred",
-            "publisher": "Aquatic Arts",
-            "url": "https://aquaticarts.com/collections/locally-bred-fish/products/panda-angelfish-pterophyllum-scalare-variant-usa-bred",
+            "id": "france-cichlid-altolamprologus-calvus-gold-phase2-01",
+            "title": "Altolamprologus calvus — local Gold variety from Nkamba Bay",
+            "publisher": "Association France Cichlid",
+            "url": "https://www.francecichlid.com/altolamprologus/",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "destin-tanganyika-altolamprologus-calvus-gold-phase2-01",
+            "title": "Altolamprologus calvus colour varieties: Black, Gold and White",
+            "publisher": "Destination Tanganyika",
+            "url": "https://www.destin-tanganyika.com/speciation/",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           },
           {
-            "id": "batch-02-fishbase-pterophyllum-scalare",
-            "title": "Pterophyllum scalare species summary",
+            "id": "batch09-fishbase-altolamprologus-calvus",
+            "title": "Altolamprologus calvus species summary",
             "publisher": "FishBase",
-            "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
+            "url": "https://www.fishbase.se/summary/Altolamprologus-calvus.html",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           },
           {
-            "id": "seriouslyfish-pterophyllum-scalare",
-            "title": "Pterophyllum scalare (Angelfish)",
-            "publisher": "Seriously Fish",
-            "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+            "id": "fishipedia-altolamprologus-calvus",
+            "title": "Altolamprologus calvus fish sheet",
+            "publisher": "Fishipedia",
+            "url": "https://www.fishipedia.fr/fr/poissons/altolamprologus-calvus",
             "sourceType": "curated_husbandry",
-            "reviewStatus": "reviewed",
-            "version": 1
-          },
-          {
-            "id": "tamu-pterophyllum-scalare-reproduction",
-            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
-            "publisher": "Texas A&M AgriLife Extension",
-            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
-            "sourceType": "government",
             "reviewStatus": "reviewed",
             "version": 1
           }
@@ -5095,39 +6493,49 @@
         "requiredFacts": [
           "water",
           "temperature",
+          "ph",
           "adult_size",
+          "tank_size",
           "social_behavior",
           "territoriality",
-          "predation",
-          "ph",
-          "tank_size"
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
       },
       {
-        "catalogKey": "sp_0388",
+        "catalogKey": "sp_0272",
         "behaviorTraits": [
-          "territorial",
-          "small_fish_predation"
+          "group_living",
+          "breeding_male_territoriality"
         ],
+        "minimumGroupSize": 5,
         "predationTargets": [
-          "very_small_fish"
+          "small_fish"
         ],
-        "confidence": "high",
+        "confidence": "medium",
         "reviewStatus": "reviewed",
         "citations": [
           {
-            "id": "aquatic-arts-pterophyllum-scalare-red-devil-wave28",
-            "title": "Red Devil Angelfish (Pterophyllum scalare 'Red Devil') - Tank Bred",
-            "publisher": "Aquatic Arts",
-            "url": "https://aquaticarts.com/products/red-devil-angelfish-pterophyllum-scalare-red-devil-tank-bred",
+            "id": "aquaculture-pterophyllum-scalare-black-veil-wave29",
+            "title": "Use of eugenol for the anaesthesia and transportation of freshwater angelfish (Pterophyllum scalare)",
+            "publisher": "Aquaculture",
+            "url": "https://www.sciencedirect.com/science/article/pii/S0044848619304995",
+            "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "quality-marine-pterophyllum-scalare-veil-catalog-wave29",
+            "title": "Veil Angelfish catalog: Black Veil and Platinum Veil (Pterophyllum scalare)",
+            "publisher": "Quality Marine / Aquatropic",
+            "url": "https://www.qualitymarine.com/aquatropic/fish/angelfish/veil/",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
           },
           {
-            "id": "batch-02-fishbase-pterophyllum-scalare",
+            "id": "wave29-fishbase-pterophyllum-scalare-husbandry",
             "title": "Pterophyllum scalare species summary",
             "publisher": "FishBase",
             "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html",
@@ -5136,19 +6544,150 @@
             "version": 1
           },
           {
-            "id": "seriouslyfish-pterophyllum-scalare",
+            "id": "wave29-seriouslyfish-pterophyllum-scalare-husbandry",
             "title": "Pterophyllum scalare (Angelfish)",
             "publisher": "Seriously Fish",
             "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
             "sourceType": "curated_husbandry",
             "reviewStatus": "reviewed",
             "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0407",
+        "behaviorTraits": [
+          "social_variable",
+          "territorial"
+        ],
+        "predationTargets": [
+          "small_fish"
+        ],
+        "confidence": "high",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "aquaculture-research-scleropages-blood-red-identity-wave22",
+            "title": "A strain-specific and a sex-associated STS marker for Asian arowana (Scleropages formosus, Osteoglossidae)",
+            "publisher": "Aquaculture Research",
+            "url": "https://doi.org/10.1046/j.1365-2109.2003.00949.x",
+            "sourceType": "peer_reviewed",
+            "reviewStatus": "reviewed",
+            "version": 1
           },
           {
-            "id": "tamu-pterophyllum-scalare-reproduction",
-            "title": "Reproduction of Angelfish (Pterophyllum scalare)",
-            "publisher": "Texas A&M AgriLife Extension",
-            "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/Reproduction-of-Angelfish-Pterphyllum-scalare.pdf",
+            "id": "kkp-scleropages-blood-red-first-grade-wave22",
+            "title": "Peningkatan Total Karotenoid pada Ikan Arwana Super Red (Scleropages formosus) dengan Suplemen Astaxanthin dan Pencahayaan Tanning",
+            "publisher": "Buletin Jalanidhitah Sarva Jivitam / Kementerian Kelautan dan Perikanan",
+            "url": "https://doi.org/10.15578/bjsj.v4i2.11330",
+            "sourceType": "government",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch19-fishbase-scleropages-formosus",
+            "title": "Scleropages formosus species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Scleropages-formosus",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-scleropages-formosus",
+            "title": "Scleropages formosus (Asian Arowana)",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/scleropages-formosus",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "myfish-scleropages-formosus-territoriality",
+            "title": "Scleropages formosus – Asiatischer Arowana",
+            "publisher": "my-fish / WZF",
+            "url": "https://my-fish.org/my-fishothek/scleropages-formosus-asiatischer-gabelbart/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          }
+        ],
+        "requiredFacts": [
+          "water",
+          "temperature",
+          "ph",
+          "adult_size",
+          "tank_size",
+          "social_behavior",
+          "territoriality",
+          "predation"
+        ],
+        "stageRiskRules": [],
+        "version": 1
+      },
+      {
+        "catalogKey": "sp_0411",
+        "behaviorTraits": [
+          "social_variable",
+          "intraspecific_aggression"
+        ],
+        "predationTargets": [],
+        "confidence": "medium",
+        "reviewStatus": "reviewed",
+        "citations": [
+          {
+            "id": "fishbook-channa-stewartii-karbi-anglong-phase2-07",
+            "title": "Channa stewartii “Karbi Anglong” — Karbi Anglong locality",
+            "publisher": "FISHBOOK Taiwan",
+            "url": "https://fishbook.com.tw/2019%E5%B9%B4-1-%E6%9C%88%E6%96%B0%E9%AD%9A%E5%BF%AB%E8%A8%8A/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "golden-aquaria-channa-stewartii-karbi-anglong-phase2-07",
+            "title": "Channa Stewartii — Karbi Anglong",
+            "publisher": "Golden Aquaria",
+            "url": "https://goldenaquaria.lk/shop/channa-stewartii-arunachal-3-5-4-inch/",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "batch21-fishbase-channa-stewartii",
+            "title": "Channa stewartii species review",
+            "publisher": "FishBase",
+            "url": "https://www.fishbase.se/summary/Channa-stewartii",
+            "sourceType": "professional_association",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "seriouslyfish-channa-stewartii",
+            "title": "Channa genus review: Channa stewartii subsection",
+            "publisher": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/genus/channa",
+            "sourceType": "curated_husbandry",
+            "reviewStatus": "reviewed",
+            "version": 1
+          },
+          {
+            "id": "icar-cifa-channa-stewartii-live-fish",
+            "title": "ICAR-CIFA Annual Report 2019: stock development of indigenous ornamental Channa species",
+            "publisher": "ICAR-Central Institute of Freshwater Aquaculture",
+            "url": "https://cifa.nic.in/sites/default/files/Report_2019.pdf",
             "sourceType": "government",
             "reviewStatus": "reviewed",
             "version": 1
@@ -5157,12 +6696,12 @@
         "requiredFacts": [
           "water",
           "temperature",
+          "ph",
           "adult_size",
+          "tank_size",
           "social_behavior",
           "territoriality",
-          "predation",
-          "ph",
-          "tank_size"
+          "predation"
         ],
         "stageRiskRules": [],
         "version": 1
@@ -5948,7 +7487,7 @@
       }
     ],
     "counts": {
-      "profiles": 109,
+      "profiles": 132,
       "pairRules": 21
     }
   }

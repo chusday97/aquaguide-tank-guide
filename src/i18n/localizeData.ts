@@ -5,7 +5,6 @@ import {
   isRuntimeCarePublished,
 } from '../data/runtimeContentCatalog';
 import { autoTranslations } from './localizeDataAuto';
-import { careTranslations } from './localizeCareDataAuto';
 
 export const categoryTranslations: Record<string, string> = {
   "两栖/爬宠": "Amphibians/Reptiles",
@@ -302,11 +301,9 @@ export const applyLocalization = (lng: string) => {
           layer = layer.replace(/底层/g, "Bottom").replace(/中层/g, "Midwater").replace(/顶层/g, "Surface").replace(/缸壁/g, "Glass");
           fish.feedingProfile.feedingLayer = layer;
           
-          fish.feedingProfile.feedingType = fish.feedingProfile.dietType || "Omnivore";
-          fish.feedingProfile.feedingFrequency = "1-2 times daily";
-          fish.feedingProfile.portionRule = "Eat within 3 minutes";
-          fish.feedingProfile.avoidFoods = "Overfeeding; uneaten leftovers";
-          fish.feedingProfile.specialNotes = "Maintain clean, stable water conditions.";
+          if (fish.feedingProfile.dietType) fish.feedingProfile.feedingType = fish.feedingProfile.dietType;
+          // Missing frequency / portion / avoid-food fields stay missing. Language
+          // fallback must never manufacture husbandry facts that lack evidence.
         }
       }
     } else {
@@ -351,18 +348,17 @@ export const applyLocalization = (lng: string) => {
     if (isRuntimeCarePublished(topic.id)) return;
 
     if (isEn) {
-      const trans = careTranslations[topic.id];
-      topic.title = trans?.title || (topic as any)._originalTitle;
-      topic.category = trans?.category || (topic as any)._originalCategory;
-      topic.urgency = (trans?.urgency || (topic as any)._originalUrgency) as any;
-      topic.summary = trans?.summary || (topic as any)._originalSummary;
-      topic.symptoms = trans?.symptoms || (topic as any)._originalSymptoms;
-      topic.firstSteps = trans?.firstSteps || (topic as any)._originalFirstSteps;
-      topic.avoid = trans?.avoid || (topic as any)._originalAvoid;
-      topic.observe = trans?.observe || (topic as any)._originalObserve;
-      topic.diagnoseWhen = trans?.diagnoseWhen || (topic as any)._originalDiagnoseWhen;
-      topic.nextStep = trans?.nextStep || (topic as any)._originalNextStep;
-      topic.keywords = trans?.keywords || (topic as any)._originalKeywords;
+      topic.title = topic.titleEn || (topic as any)._originalTitle;
+      topic.category = topic.categoryEn || (topic as any)._originalCategory;
+      topic.urgency = (topic as any)._originalUrgency;
+      topic.summary = topic.summaryEn || (topic as any)._originalSummary;
+      topic.symptoms = topic.symptomsEn?.length ? topic.symptomsEn : (topic as any)._originalSymptoms;
+      topic.firstSteps = topic.firstStepsEn?.length ? topic.firstStepsEn : (topic as any)._originalFirstSteps;
+      topic.avoid = topic.avoidEn?.length ? topic.avoidEn : (topic as any)._originalAvoid;
+      topic.observe = topic.observeEn?.length ? topic.observeEn : (topic as any)._originalObserve;
+      topic.diagnoseWhen = topic.diagnoseWhenEn?.length ? topic.diagnoseWhenEn : (topic as any)._originalDiagnoseWhen;
+      topic.nextStep = topic.nextStepEn || (topic as any)._originalNextStep;
+      topic.keywords = topic.keywordsEn?.length ? topic.keywordsEn : (topic as any)._originalKeywords;
     } else {
       topic.title = (topic as any)._originalTitle;
       topic.category = (topic as any)._originalCategory;

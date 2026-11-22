@@ -173,6 +173,15 @@ export const getCompatibilityUnknownReason = (decision: CompatibilityUnknownReas
     : null
 );
 
+// A non-specific prey-size warning remains visible in evidence, but it must
+// not displace concrete, executable tank/territory/temperature actions.
+// When it is the ONLY warning, it still has its own cautious action.
+const actionableCautionRules = (rules: TankCompatibilityRule[]) => {
+  const sorted = prioritizeDistinctCompatibilityRules(rules);
+  const direct = sorted.filter(rule => rule.code !== 'predation_scope_uncertain');
+  return direct.length > 0 ? direct : sorted;
+};
+
 const sourceRulesForPlan = (
   decision: CompatibilityDecision,
   mode: CompatibilityAssessmentMode = 'planned_addition',
@@ -184,7 +193,7 @@ const sourceRulesForPlan = (
         prioritizeDistinctCompatibilityRules(decision.blockingRules),
       )
   ).slice(0, 2);
-  if (decision.status === 'caution') return prioritizeDistinctCompatibilityRules(decision.warningRules).slice(0, 2);
+  if (decision.status === 'caution') return actionableCautionRules(decision.warningRules).slice(0, 2);
   if (decision.status === 'insufficient_data') return prioritizeDistinctCompatibilityRules(decision.missingData).slice(0, 2);
   // A compatible decision has no remediation source rules. Feeding passed
   // rules into the action planner can turn a positive water/temperature
@@ -700,7 +709,7 @@ const actionSequenceRulesFor = (
     : orderedDistinctRules(decision.blockingRules);
   const blocking = blockingRules.map(rule => ({ rule, kind: 'blocking' as const }));
   const usedFamilies = new Set(blocking.map(item => getCompatibilityRuleFamily(item.rule.code)));
-  const warning = orderedDistinctRules(decision.warningRules)
+  const warning = orderedDistinctRules(actionableCautionRules(decision.warningRules))
     .filter(rule => !usedFamilies.has(getCompatibilityRuleFamily(rule.code)))
     .map(rule => ({ rule, kind: 'warning' as const }));
   warning.forEach(item => usedFamilies.add(getCompatibilityRuleFamily(item.rule.code)));

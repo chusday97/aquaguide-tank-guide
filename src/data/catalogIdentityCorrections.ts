@@ -102,6 +102,10 @@ import {
   catalogIdentityCorrectionBaseSpeciesIds as phase2_23BaseSpeciesIds,
   resolvedCatalogIdentityCorrectionSpeciesIds as phase2_23ResolvedSpeciesIds,
 } from './catalogReviewBatches/identity-corrections-phase2-23';
+import {
+  catalogIdentityCorrectionBaseSpeciesIds as phase2_25BaseSpeciesIds,
+  resolvedCatalogIdentityCorrectionSpeciesIds as phase2_25ResolvedSpeciesIds,
+} from './catalogReviewBatches/identity-corrections-phase2-25';
 
 export const resolvedCatalogIdentityCorrectionSpeciesIds = new Set([
   ...wave21ResolvedSpeciesIds,
@@ -130,6 +134,7 @@ export const resolvedCatalogIdentityCorrectionSpeciesIds = new Set([
   ...phase2_21ResolvedSpeciesIds,
   ...phase2_22ResolvedSpeciesIds,
   ...phase2_23ResolvedSpeciesIds,
+  ...phase2_25ResolvedSpeciesIds,
 ]);
 
 export const catalogIdentityCorrectionBaseSpeciesIds = {
@@ -159,4 +164,5 @@ export const catalogIdentityCorrectionBaseSpeciesIds = {
   ...phase2_21BaseSpeciesIds,
   ...phase2_22BaseSpeciesIds,
   ...phase2_23BaseSpeciesIds,
+  ...phase2_25BaseSpeciesIds,
 } as const;

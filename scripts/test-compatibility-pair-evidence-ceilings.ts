@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { compatibilityPairEvidenceCeilings, getCompatibilityPairEvidenceCeiling } from '../src/data/compatibilityPairEvidenceCeilings';
 import { selectCompatibilityLaunchCohort } from '../src/data/compatibility-launch-cohort';
-import { evaluateSpeciesCombination } from '../src/lib/tankCompatibilityEngine';
+import { evaluateSpeciesCombination } from '../src/services/compatibility/compatibility.service';
 
 assert.equal(compatibilityPairEvidenceCeilings.length, 3);
 

@@ -266,17 +266,26 @@ export function VisualResultMini({
   const meta = statusPresentation[status];
   const Icon = meta.icon;
   return (
-    <div className="grid min-w-0 gap-2 min-[560px]:grid-cols-[1fr_auto] min-[560px]:items-center">
-      <div className="min-w-0">
+    <div className="flex items-center justify-between gap-3 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9px] font-black ${meta.tone}`}><Icon className="h-3 w-3" />{t(`visualResult.status.${status}`)}</span>
-          <div className="flex -space-x-2" aria-label={subjects.map(subject => subject.name).join('、')}>
+          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-bold ${meta.tone}`}>
+            <Icon className="h-3 w-3" />
+            <span>{t(`visualResult.status.${status}`)}</span>
+          </span>
+          <div className="flex -space-x-1.5" aria-label={subjects.map(subject => subject.name).join('、')}>
             {subjects.slice(0, 4).map(subject => <MiniSubjectImage key={subject.id} subject={subject} />)}
           </div>
         </div>
-        <p className="mt-1.5 line-clamp-1 text-[11px] font-bold text-ink/62">{summary}</p>
+        <p className="mt-1 line-clamp-1 text-[10.5px] font-normal text-slate-600">{summary}</p>
       </div>
-      <button type="button" onClick={onOpen} className="min-h-10 rounded-full bg-emerald-700 px-4 text-[11px] font-black text-white">{t('visualResult.viewFull')}</button>
+      <button 
+        type="button" 
+        onClick={onOpen} 
+        className="shrink-0 h-8 rounded-full bg-emerald-700 hover:bg-emerald-800 px-3.5 text-[11px] font-semibold text-white shadow-2xs transition-colors cursor-pointer"
+      >
+        {t('visualResult.viewFull')}
+      </button>
     </div>
   );
 }

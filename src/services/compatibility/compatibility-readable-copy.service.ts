@@ -430,7 +430,8 @@ const deterministicActionsFor = (
       : '这不是你少填了信息；当前系统资料未完成可靠审核，先不要加入。'];
   }
 
-  if (decision.status === 'caution' && codes.has('predation_scope_uncertain')) {
+  if (decision.status === 'caution' && codes.has('predation_scope_uncertain')
+    && prioritizeDistinctCompatibilityRules(decision.warningRules)[0]?.code === 'predation_scope_uncertain') {
     return [assessmentMode === 'current_tank'
       ? '已确认存在食鱼行为，但猎物尺寸边界未明确；先避免明显体型悬殊，并准备出现追捕或吞咬时立即分隔。'
       : '先不要把明显更小、能入口的鱼直接加入；先核对双方成体体型和口裂，并准备可立即分隔的方案。'];

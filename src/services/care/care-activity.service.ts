@@ -21,6 +21,42 @@ export type CareReminderStatus = 'overdue' | 'today' | 'upcoming' | 'completed';
 export type CareCompletedOperation = { id: string; title: string; label: string; aquariumId?: string; completedAt: string };
 export type CareSavedChecklist = { id: string; title: string; savedAt: string; actions: string[] };
 
+export type CareChecklistResumeProgress = {
+  restoredActions: string[];
+  completedActionIndexes: number[];
+  activeStepIndex: number;
+};
+
+export const getCareChecklistResumeProgress = ({
+  actionDescriptions,
+  savedActions,
+  hasObservationStep,
+}: {
+  actionDescriptions: string[];
+  savedActions: string[];
+  hasObservationStep: boolean;
+}): CareChecklistResumeProgress => {
+  const restoredActions = actionDescriptions.filter(description => (
+    savedActions.some(saved => saved === description || saved.endsWith(`：${description}`))
+  ));
+  const restoredSet = new Set(restoredActions);
+  const completedActionIndexes = actionDescriptions.flatMap((description, index) => (
+    restoredSet.has(description) ? [index] : []
+  ));
+  const firstIncompleteIndex = actionDescriptions.findIndex(description => !restoredSet.has(description));
+  const activeStepIndex = firstIncompleteIndex >= 0
+    ? firstIncompleteIndex
+    : hasObservationStep && actionDescriptions.length > 0
+      ? actionDescriptions.length
+      : Math.max(actionDescriptions.length - 1, 0);
+
+  return {
+    restoredActions,
+    completedActionIndexes,
+    activeStepIndex,
+  };
+};
+
 type LegacyCareReminderRecord = Partial<CareReminderRecord> & {
   id: string;
   title: string;

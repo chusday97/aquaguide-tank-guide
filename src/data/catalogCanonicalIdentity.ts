@@ -184,6 +184,42 @@ const reviewedVariantFieldPolicyConfigs: Record<string, ReviewedVariantFieldPoli
     expectedVariantKey: 'Longfin',
     inheritedFacts: [],
   },
+  sp_0240: {
+    canonicalScientificName: 'Pterophyllum scalare',
+    relationshipType: 'longfin_variant',
+    expectedVariantKey: 'Platinum Veiltail / Longfin',
+    inheritedFacts: [],
+  },
+  sp_0272: {
+    canonicalScientificName: 'Pterophyllum scalare',
+    relationshipType: 'longfin_variant',
+    expectedVariantKey: 'Black Veil / Longfin',
+    inheritedFacts: [],
+  },
+  sp_0221: {
+    canonicalScientificName: 'Apistogramma agassizii',
+    relationshipType: 'selectively_bred_variant',
+    expectedVariantKey: 'Fire Red',
+    inheritedFacts: [],
+  },
+  sp_0266: {
+    canonicalScientificName: 'Altolamprologus calvus',
+    relationshipType: 'geographic_variant',
+    expectedVariantKey: 'Gold / Nkamba Bay',
+    inheritedFacts: [],
+  },
+  sp_0407: {
+    canonicalScientificName: 'Scleropages formosus',
+    relationshipType: 'trade_strain',
+    expectedVariantKey: 'Blood Red A',
+    inheritedFacts: [],
+  },
+  sp_0411: {
+    canonicalScientificName: 'Channa stewartii',
+    relationshipType: 'geographic_variant',
+    expectedVariantKey: 'Karbi Anglong',
+    inheritedFacts: [],
+  },
   sp_0258: {
     canonicalScientificName: 'Betta splendens',
     relationshipType: 'trade_strain',
@@ -476,6 +512,8 @@ export const reviewedColorTaxonPolicyCanonicalSpeciesIds = new Set(
 export const reviewedVariantFieldPolicySpeciesIds = new Set(
   reviewedVariantFieldPolicyEntries.map(([speciesId]) => speciesId),
 );
+
+export const isCatalogSpeciesId = (speciesId: string) => fishData.some(item => item.id === speciesId);
 
 export const getCatalogCanonicalIdentity = (speciesId: string) => catalogCanonicalIdentities[speciesId];
 

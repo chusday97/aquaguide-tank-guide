@@ -1,6 +1,6 @@
 import type { SpeciesKnowledgeProfile } from './knowledge.types';
 
-export type Phase2Batch41FieldAuthority = { status: 'reviewed_supported' | 'reviewed_unknown'; citationIds: string[]; factEvidence: string };
+export type Phase2Batch41FieldAuthority = { status: 'reviewed_supported' | 'reviewed_unknown'; citationIds: string[]; factEvidence: string; waterChangeCycleDays?: number };
 type Subject = { source: string; title: string };
 
 export const phase2Batch41Subjects: Record<string, Subject> = {
@@ -97,5 +97,6 @@ Object.assign(phase2Batch41Authority.sp_0451!, {
     status: 'reviewed_supported',
     citationIds: ['seriouslyfish-astronotus-ocellatus'],
     factEvidence: 'Seriously Fish provides direct Oscar husbandry guidance including a 150 × 60 cm base for a single adult, efficient filtration, weekly 30–50% water changes, 20–28°C water and a robust natural-style setup rather than a delicate aquascape.',
+    waterChangeCycleDays: 7,
   },
 } satisfies Record<'feeding' | 'care', Phase2Batch41FieldAuthority>);

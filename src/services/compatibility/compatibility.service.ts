@@ -13,6 +13,9 @@ import type { CompatibilityDecisionReadiness, CompatibilityIntent, StockingGuida
 import { getCompatibilityAddPolicy } from '../../../packages/domain-rules/src';
 import { applyCanonicalCompatibilityDecision } from '../../lib/compatibility/canonical-result.adapter';
 import { getCompatibilityStatusLabel } from './compatibility-status-label.service';
+import type { Fish } from '../../types';
+import { enforceReviewedSpeciesBoundary } from './compatibility-authority-guard';
+import { enforcePositiveCompatibilityProof } from './compatibility-positive-proof-gate';
 
 /**
  * Application boundary for compatibility decisions.
@@ -20,13 +23,23 @@ import { getCompatibilityStatusLabel } from './compatibility-status-label.servic
  * The legacy engine supplies the evidence-rich result shape, while the shared
  * adapter applies the Domain Rules decision and evidence to every caller.
  */
-export const evaluateTankCompatibility = (input: EvaluateTankCompatibilityInput): TankCompatibilityResult => (
-  normalizeCanonicalResult(evaluateLegacyTankCompatibility(input))
-);
+export const evaluateTankCompatibility = (input: EvaluateTankCompatibilityInput): TankCompatibilityResult => {
+  const existing = (input.existingSpecies || []).map(entry =>
+    'species' in entry ? entry.species : entry
+  ).filter((fish):fish is Fish=>Boolean(fish));
+  const involved = [...existing,...(input.candidateSpecies?[input.candidateSpecies]:[])];
+  const reviewed = enforceReviewedSpeciesBoundary(
+    normalizeCanonicalResult(evaluateLegacyTankCompatibility(input)),
+    involved,input.evidenceProvider
+  );
+  return enforcePositiveCompatibilityProof(reviewed,involved,input.evidenceProvider,input);
+};
 
-export const evaluateSpeciesCombination = (species: Parameters<typeof evaluateLegacySpeciesCombination>[0]): TankCompatibilityResult => (
-  normalizeCanonicalResult(evaluateLegacySpeciesCombination(species))
-);
+export const evaluateSpeciesCombination = (species: Parameters<typeof evaluateLegacySpeciesCombination>[0]): TankCompatibilityResult => {
+  const reviewed = enforceReviewedSpeciesBoundary(normalizeCanonicalResult(
+    evaluateLegacySpeciesCombination(species)),species);
+  return enforcePositiveCompatibilityProof(reviewed,species,undefined,{scope:'species_only'});
+};
 
 export const getTankCompatibilityAddPolicy = (status: TankCompatibilityStatus): TankCompatibilityAddPolicy => (
   getLegacyTankCompatibilityAddPolicy(status)

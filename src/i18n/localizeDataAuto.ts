@@ -5039,7 +5039,7 @@ export const autoTranslations: Record<string, {
     "_srcHash": "3376bd673d79dd3d4fb399bfaa2c7481a74d7fc0d963dafbb5e3d8080721faac"
   },
   "sp_0321": {
-    "name": "Pachyclavularia violacea",
+    "name": "Briareum violaceum",
     "description": "Care requirements: temperature 24-27°C, pH 8.1-8.4. Water changes: once every 7 days.",
     "diet": "Diet type: Photosynthesis. Standard food: light + particulate nutrition in water.",
     "housingReason": "Compatibility behavior: Caution Mix. Ensure compatible tank parameters.",
@@ -5055,7 +5055,7 @@ export const autoTranslations: Record<string, {
     "_srcHash": "b272db6683249bbbfbfbbac5c1628f4756ffb74dde2911e5c7bab96f14a60390"
   },
   "sp_0322": {
-    "name": "Euphyllia divisas",
+    "name": "Fimbriaphyllia divisa",
     "description": "Care requirements: temperature 23-26°C, pH 8.1-8.4. Water changes: once every 5 days.",
     "diet": "Diet type: Photosynthesis. Standard food: Light + a small amount of coral food/plankton.",
     "housingReason": "Compatibility behavior: Caution Mix. Ensure compatible tank parameters.",
@@ -5103,7 +5103,7 @@ export const autoTranslations: Record<string, {
     "_srcHash": "4dc218b3b3b5b2570a4452553653b72d2d404210b22e0ae2611690347c2481d2"
   },
   "sp_0325": {
-    "name": "Heteractis crispa",
+    "name": "Radianthus crispa",
     "description": "Care requirements: temperature 24-27°C, pH 8.1-8.4. Water changes: once every 5 days.",
     "diet": "Diet type: Carnivore. Standard food: strong light + small pieces of shrimp/fish.",
     "housingReason": "Compatibility behavior: Caution Mix. Ensure compatible tank parameters.",
@@ -5231,7 +5231,7 @@ export const autoTranslations: Record<string, {
     "_srcHash": "d87735507350a45e1ff5b69b651ca8414b6135c7a44d0fb7494e34e6189866b9"
   },
   "sp_0333": {
-    "name": "Stichodactyla haddoni Blue",
+    "name": "Stichodactyla haddoni",
     "description": "Care requirements: temperature 24-27°C, pH 8.1-8.4. Water changes: once every 5 days.",
     "diet": "Diet type: Carnivore. Standard food: strong light + small pieces of shrimp/fish.",
     "housingReason": "Compatibility behavior: Caution Mix. Ensure compatible tank parameters.",

@@ -7,35 +7,36 @@
   transition: outline-color 180ms ease;
 }
 
+:root {
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', STSong, Georgia, serif;
+  --font-sans: 'Geist Variable', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --aquaguide-font-sans: var(--font-sans);
+}
+
 @theme {
-  --color-bg: #FDFCF8;
-  --color-ink: #1A1A1A;
-  --color-accent: #1B4D3E;
-  --color-accent-light: #E8F0EE;
-  --color-border: rgba(26, 26, 26, 0.1);
+  --color-bg: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-accent: #1E3F4B;
+  --color-accent-light: #EFF6F8;
+  --color-border: rgba(15, 23, 42, 0.08);
   
-  --font-serif: 'Noto Serif SC', 'Songti SC', Georgia, serif;
-  --font-sans: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 
   --color-background: var(--color-bg);
   --color-foreground: var(--color-ink);
   --color-primary: var(--color-accent);
   --color-primary-foreground: #FFFFFF;
-  --color-muted: #F4F3EF;
-  --color-muted-foreground: rgba(26, 26, 26, 0.7);
+  --color-muted: #F8FAFC;
+  --color-muted-foreground: rgba(15, 23, 42, 0.6);
   --color-card: #FFFFFF;
   --color-card-foreground: var(--color-ink);
   
-  --radius-lg: 2px;
-  --radius-md: 2px;
-  --radius-sm: 2px;
-}
-
-/* Keep the visual baseline's explicit fallback stack. Tailwind's inline theme
-   later redefines --font-sans for utility classes, so the app shell uses this
-   dedicated token for stable cross-platform rendering. */
-:root {
-  --aquaguide-font-sans: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
 }
 
 html,
@@ -44,7 +45,28 @@ body,
   margin: 0;
   min-height: 100%;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* 坚固的弹窗底层防穿透与防滑动锁定 (iOS & Mobile Scroll Chaining Lock) */
+html.modal-open,
+body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+body.modal-open .aquaguide-app {
+  pointer-events: none !important;
+}
+
+[data-slot="dialog-portal"],
+[data-slot="dialog-portal"] *,
+[role="dialog"],
+[role="dialog"] * {
+  pointer-events: auto !important;
 }
 
 .aquaguide-app button {
@@ -52,31 +74,29 @@ body,
   overflow-wrap: anywhere;
 }
 
-/* Keep the confirmed 4317 editorial type hierarchy while the workspace shell
-   adapts to desktop widths. */
+/* 水族册经典人文典雅字阶：正文及通用控件采用清晰无衬线，特写与典藏标题采用 Songti / Noto Serif */
 .aquaguide-app {
   font-family: var(--aquaguide-font-sans);
 }
 
-.aquaguide-app h1,
-.aquaguide-app .font-serif {
-  font-family: var(--font-serif);
-  font-style: normal;
+.aquaguide-app .font-serif,
+.font-serif,
+h1.font-serif,
+h2.font-serif,
+h3.font-serif,
+h4.font-serif,
+span.font-serif,
+button.font-serif {
+  font-family: var(--font-serif) !important;
 }
 
-.aquaguide-app h1 {
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
-
-.aquaguide-app :is(button, input, textarea, select) {
+.aquaguide-app :is(button, input, textarea, select):not(.font-serif) {
   font-family: var(--aquaguide-font-sans);
 }
 
 .aquaguide-app .latin,
 .aquaguide-app [data-scientific-name] {
-  font-family: Georgia, serif;
+  font-family: Georgia, 'Noto Serif SC', serif;
   font-style: italic;
 }
 
@@ -139,19 +159,33 @@ body,
   overflow-y: auto !important;
   overflow-x: hidden !important;
   overscroll-behavior: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(27, 77, 62, 0.28) transparent;
 }
 
 .aquaguide-app.desktop-shell-active .desktop-workspace-scroll::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+  width: 8px;
+  height: 8px;
+}
+
+.aquaguide-app.desktop-shell-active .desktop-workspace-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.aquaguide-app.desktop-shell-active .desktop-workspace-scroll::-webkit-scrollbar-thumb {
+  background: rgba(27, 77, 62, 0.24);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.aquaguide-app.desktop-shell-active .desktop-workspace-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 77, 62, 0.48);
 }
 
 .aquaguide-app.desktop-shell-active .desktop-canvas {
-  width: min(100%, var(--desktop-canvas-width, 1280px)) !important;
-  max-width: var(--desktop-canvas-width, 1280px) !important;
+  width: min(100%, var(--desktop-canvas-width, 1440px)) !important;
+  max-width: var(--desktop-canvas-width, 1440px) !important;
   min-width: 0;
   min-height: 100%;
   margin-inline: auto;
@@ -332,15 +366,21 @@ body,
   }
 }
 
-@container encyclopedia-workspace (min-width: 760px) {
+@container encyclopedia-workspace (min-width: 660px) {
   .aquaguide-app.desktop-shell-active .encyclopedia-workspace #atlas-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@container encyclopedia-workspace (min-width: 1040px) {
+@container encyclopedia-workspace (min-width: 820px) {
   .aquaguide-app.desktop-shell-active .encyclopedia-workspace #atlas-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container encyclopedia-workspace (min-width: 960px) {
+  .aquaguide-app.desktop-shell-active .encyclopedia-workspace #atlas-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -418,6 +458,8 @@ body,
   min-width: 0;
 }
 
+
+
 /* Scene mode is one continuous task surface. The browse-only two-column grid
    must never capture its scene, toolbar, or dock. */
 .care-workspace-shell--scene .care-workspace-grid {
@@ -454,34 +496,90 @@ body,
   }
 }
 
-@container care-workspace (min-width: 760px) {
-  .care-workspace-shell:not(.care-workspace-shell--scene) .care-workspace-grid {
-    display: grid;
-    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .care-workspace-shell:not(.care-workspace-shell--scene) .care-left-panel {
-    grid-column: 1;
-  }
-
-  .care-workspace-shell:not(.care-workspace-shell--scene) #care-recommendations {
-    grid-row: 1;
-  }
-
-  .care-workspace-shell:not(.care-workspace-shell--scene) #care-search {
-    grid-row: 2;
-  }
-
-  .care-workspace-shell:not(.care-workspace-shell--scene) #care-categories {
-    grid-row: 3;
-  }
-
-  .care-workspace-shell:not(.care-workspace-shell--scene) .care-results-panel {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-  }
+/* Aquarium cross-section: care categories belong to real water layers. */
+.care-layer-guide { background:#f6faf7; border:1px solid #dbe9e3; border-radius:20px; padding:16px; }
+.care-layer-heading h2 {font-size:17px;font-weight:800;line-height:1.4;color:#183b33}
+.care-layer-heading p {font-size:12px;line-height:1.75;color:#627a72;margin-top:4px}
+.care-layer-tank {position:relative;margin-top:15px;overflow:hidden;border:2px solid #7caaa0;border-top:5px solid #5d9d94;border-radius:8px 8px 17px 17px;padding-right:84px;background:#e1f3f1;}
+.care-layer-band {position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 9px 10px;border-bottom:1px dashed #84b8ad;}
+.care-layer-surface {min-height:89px;background:#edf8f4;}
+.care-layer-middle {min-height:133px;background:#d4edea;}
+.care-layer-bottom {min-height:124px;background:#c3ded0;border-bottom:11px solid #947e65;}
+.care-layer-depth {font-size:10px;font-weight:700;color:#3e726b;letter-spacing:.01em;}
+.care-layer-points {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.care-layer-point {display:flex;min-width:0;min-height:56px;gap:5px;align-items:center;justify-content:flex-start;text-align:left;padding:7px 6px;border:1px solid rgba(47,102,89,.22);border-radius:10px;background:#ffffffdf;color:#23594f;cursor:pointer;transition:background .12s,border-color .12s;}
+.care-layer-point svg {flex-shrink:0;width:17px;height:17px}
+.care-layer-point strong {display:block;font-size:12px;line-height:1.45;}
+.care-layer-point small {display:block;margin-top:2px;font-size:10px;line-height:1.35;color:#607c73;}
+.care-layer-point:hover,.care-layer-point:focus-visible {background:#f3fff9;border-color:#15805f;outline:2px solid transparent}
+.care-layer-point.is-active {background:#dff5e8;border-color:#19795d;box-shadow:inset 0 0 0 1px #19795d}
+.care-layer-device {position:absolute;right:0;top:0;bottom:11px;width:82px;background:#8dada6;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:8px 6px;border-left:3px solid #668e85;}
+.care-layer-device-caption {text-align:center;font-size:10px;font-weight:700;color:#fff;}
+.care-layer-device .care-layer-point {flex-direction:column;text-align:center;justify-content:center;min-height:100px;}
+.care-layer-device .care-layer-point small {font-size:10px}
+.care-layer-guides {padding-top:14px}
+/* Care workspace is a vertical reading flow: a long guide catalog must not sit
+   beside a short Ask form and leave half of the viewport blank. */
+.care-workspace-shell:not(.care-workspace-shell--scene) .care-workspace-grid {
+  display:flex;
+  flex-direction:column;
+  gap:22px;
 }
+.care-workspace-shell:not(.care-workspace-shell--scene) [data-care-qa-panel] {
+  width:min(100%,1020px);
+  margin-inline:auto;
+  padding:24px 28px;
+  border:1px solid #e1ebe5;
+  border-radius:20px;
+  background:#f7faf8;
+}
+.care-workspace-shell:not(.care-workspace-shell--scene) [data-care-qa-result] {
+  border:1px solid #e1ebe5;
+  box-shadow:none;
+}
+.care-guide-catalog {width:100%;min-width:0;}
+.care-guide-list {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:14px;}
+/* Index card text must actually clamp; -webkit-line-clamp needs -webkit-box. */
+.care-guide-list .care-guide-card-title,
+.care-guide-list .care-guide-card-excerpt {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+
+.care-layer-guide {width:100%;}
+@media(min-width:768px){
+  .care-workspace-shell:not(.care-workspace-shell--scene) .care-layer-guide {
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);
+    gap:18px;
+    align-items:start;
+  }
+  .care-workspace-shell:not(.care-workspace-shell--scene) .care-layer-heading {grid-column:1/-1;}
+  .care-workspace-shell:not(.care-workspace-shell--scene) .care-layer-tank {grid-column:1;}
+  .care-workspace-shell:not(.care-workspace-shell--scene) .care-layer-guides {grid-column:2;padding-top:0;}
+}
+@media(min-width:1040px){.care-guide-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:767px){
+  .care-workspace-shell:not(.care-workspace-shell--scene) [data-care-qa-panel] {padding:16px;border-radius:16px;}
+}
+@media(max-width:480px){
+  .care-layer-guide {padding:12px}
+  .care-layer-tank {padding-right:71px;margin-top:10px}
+  .care-layer-band {gap:3px;padding:6px 6px 7px}
+  .care-layer-surface {min-height:72px}
+  .care-layer-middle {min-height:98px}
+  .care-layer-bottom {min-height:92px}
+  .care-layer-device {width:69px}
+  .care-layer-point {min-height:44px;gap:3px;padding:5px 4px}
+  .care-layer-point strong {font-size:11px}
+  .care-layer-point small {font-size:9px}
+  .care-layer-device .care-layer-point {min-height:78px}
+  .care-layer-guides [data-care-map-guide] {min-height:56px;padding-top:5px;padding-bottom:5px}
+  .care-layer-guides [data-care-map-guide] img {width:42px;height:42px}
+}
+
 
 .aquaguide-app.desktop-shell-active .md\:hidden {
   display: none !important;
@@ -606,7 +704,7 @@ body,
   }
 
   :root {
-    --desktop-canvas-width: 1280px;
+    --desktop-canvas-width: 100%;
     --desktop-gap: 18px;
     --desktop-sidebar-width: 280px;
     --desktop-content-gap: clamp(12px, 1.25vw, 18px);
@@ -626,11 +724,11 @@ body,
   }
 
   .desktop-canvas {
-    width: min(100%, var(--desktop-canvas-width)) !important;
+    width: 100% !important;
     min-width: 0;
-    max-width: var(--desktop-canvas-width) !important;
+    max-width: 100% !important;
     min-height: 100%;
-    margin-inline: auto;
+    margin-inline: 0 !important;
     overflow: visible !important;
     transform: none !important;
     transform-origin: initial;
@@ -652,11 +750,13 @@ body,
   }
 
   .page-frame {
-    max-width: 1180px;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .page-frame-wide {
-    max-width: var(--desktop-canvas-width);
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .desktop-workspace-scroll {
@@ -667,14 +767,28 @@ body,
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(27, 77, 62, 0.28) transparent;
   }
 
   .desktop-workspace-scroll::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
+    width: 8px;
+    height: 8px;
+  }
+
+  .desktop-workspace-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .desktop-workspace-scroll::-webkit-scrollbar-thumb {
+    background: rgba(27, 77, 62, 0.24);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .desktop-workspace-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(27, 77, 62, 0.48);
   }
 
   .desktop-card-grid {
@@ -716,12 +830,21 @@ body,
   }
 
   .atlas-sticky-toolbar::before {
-    content: "";
-    position: absolute;
-    inset: -96px -48px -22px -48px;
-    z-index: -1;
-    background: #dfe8e5;
-    box-shadow: 0 18px 30px rgba(27, 77, 62, 0.08);
+    display: none !important;
+  }
+
+  .atlas-sticky-toolbar[data-scrolled="true"] {
+    top: 8px !important;
+    padding: 8px 14px !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(14px) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1) !important;
+  }
+
+  .atlas-sticky-toolbar[data-scrolled="true"]::before {
+    display: none !important;
   }
 
   .atlas-result-summary {
@@ -921,7 +1044,7 @@ body {
   background-color: #dfe8e5;
   color: var(--color-ink);
   font-family: var(--aquaguide-font-sans);
-  overscroll-behavior: none;
+  overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -996,6 +1119,12 @@ body::-webkit-scrollbar {
   .aquarium-desktop-header { grid-area: header; }
   .aquarium-onboarding { grid-area: onboarding; padding: 14px 16px; }
   .aquarium-zone-observe { grid-area: observe-label; }
+  .aquarium-immersive-page .aquarium-tank {
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+  }
+
   .aquarium-tank { grid-area: tank; height: min(48dvh, 460px) !important; min-height: 320px !important; }
   .aquarium-status { grid-area: status; }
   .aquarium-zone-manage { grid-area: manage-label; }
@@ -1498,7 +1627,13 @@ body::-webkit-scrollbar {
 
 body.modal-open {
   overflow: hidden !important;
-  touch-action: none;
+}
+
+.modalBody,
+[data-slot="scroll-area-viewport"],
+[data-variant-sliding-rail] {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 [data-slot="dialog-content"],
@@ -1545,7 +1680,7 @@ select {
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -1593,18 +1728,18 @@ select {
     --card-foreground: #1A1A1A;
     --popover: #FFFFFF;
     --popover-foreground: #1A1A1A;
-    --primary: #1B4D3E;
+    --primary: #1E3F4B;
     --primary-foreground: #FFFFFF;
-    --secondary: #E8F0EE;
-    --secondary-foreground: #1B4D3E;
-    --muted: #F4F3EF;
+    --secondary: #EFF6F8;
+    --secondary-foreground: #1E3F4B;
+    --muted: #F4F7F6;
     --muted-foreground: #4A4A4A;
-    --accent: #1B4D3E;
+    --accent: #1E3F4B;
     --accent-foreground: #FFFFFF;
     --destructive: oklch(0.577 0.245 27.325);
     --border: rgba(26, 26, 26, 0.15);
     --input: rgba(26, 26, 26, 0.15);
-    --ring: #1B4D3E;
+    --ring: #1E3F4B;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -1613,12 +1748,12 @@ select {
     --radius: 0.125rem;
     --sidebar: #FDFCF8;
     --sidebar-foreground: #1A1A1A;
-    --sidebar-primary: #1B4D3E;
+    --sidebar-primary: #1E3F4B;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #E8F0EE;
-    --sidebar-accent-foreground: #1B4D3E;
+    --sidebar-accent: #EFF6F8;
+    --sidebar-accent-foreground: #1E3F4B;
     --sidebar-border: rgba(26, 26, 26, 0.1);
-    --sidebar-ring: #1B4D3E;
+    --sidebar-ring: #1E3F4B;
 }
 
 .dark {
@@ -1703,7 +1838,7 @@ select {
 .interactive-tank-copy h2 {
   margin: 8px 0 0;
   color: var(--color-ink);
-  font-family: var(--font-serif);
+  font-family: var(--aquaguide-font-sans);
   font-size: clamp(27px, 3vw, 46px);
   font-weight: 700;
   line-height: 1.08;
@@ -1734,23 +1869,29 @@ select {
 
 .interactive-tank-tool {
   display: inline-flex;
-  min-height: 44px;
+  height: 36px;
+  min-height: 36px;
   align-items: center;
-  gap: 7px;
-  border: 1px solid rgb(255 255 255 / 0.82);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.86);
-  padding: 0 14px;
-  color: rgb(6 95 70);
+  gap: 6px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0 13px;
+  color: rgb(51, 65, 85);
   font-size: 12px;
-  font-weight: 900;
-  box-shadow: 0 10px 24px rgb(15 74 60 / 0.12);
-  transition: transform 180ms ease, background-color 180ms ease;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .interactive-tank-tool:hover {
-  transform: translateY(-2px);
-  background: #fff;
+  transform: translateY(-1px);
+  border-color: rgba(16, 185, 129, 0.5);
+  background: #ffffff;
+  color: rgb(6, 78, 59);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
 }
 
 .interactive-tank-stage {
@@ -1859,11 +2000,12 @@ select {
 .interactive-tank-creature.is-selected {
   z-index: 8;
   transform: scale(1.14);
-  filter: drop-shadow(0 0 24px rgb(255 255 255 / 0.9));
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.95)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
 }
 
+/* Keep other swimming creatures crisp and natural — do NOT blur or fade them out */
 .has-selection .interactive-tank-creature:not(.is-selected):not(.interactive-tank-decorative) {
-  opacity: 0.42;
+  opacity: 1;
   filter: none;
 }
 
@@ -1962,7 +2104,7 @@ select {
 .interactive-tank-dock h3 {
   margin: 4px 0 0;
   color: var(--color-ink);
-  font-family: var(--font-serif);
+  font-family: var(--aquaguide-font-sans);
   font-size: 24px;
   line-height: 1.15;
 }
@@ -2128,3 +2270,721 @@ select {
   0% { scale: .72; opacity: 1; }
   100% { scale: 1.45; opacity: 0; }
 }
+
+/* Split Layout & Full-Bleed 顶格 Workbench for Immersive Scene & Detail Dossier */
+@media (min-width: 768px) {
+  body[data-detail-drawer-open="true"] {
+    --desktop-sidebar-width: 76px !important;
+  }
+
+  /* 1. Immersive Scene Full-Bleed (顶格铺满): Remove scroll container padding so stage touches top edge (top: 0) */
+  .aquaguide-app.desktop-shell-active .desktop-workspace-scroll:has(.encyclopedia-workspace[data-workspace-layout="immersive"]),
+  .aquaguide-app.desktop-shell-active .desktop-workspace-scroll:has(.care-workspace-shell[data-workspace-layout="immersive"]),
+  .aquaguide-app.desktop-shell-active .desktop-workspace-scroll:has(.aquarium-immersive-page) {
+    padding: 0 !important;
+    overflow-y: hidden !important;
+    overflow-x: hidden !important;
+  }
+
+  .encyclopedia-workspace[data-workspace-layout="immersive"],
+  .care-workspace-shell[data-workspace-layout="immersive"],
+  .aquarium-immersive-page {
+    height: 100dvh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .encyclopedia-workspace[data-workspace-layout="immersive"] .interactive-tank-shell,
+  .care-workspace-shell[data-workspace-layout="immersive"] .interactive-tank-shell,
+  .aquarium-immersive-page .interactive-tank-shell {
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .encyclopedia-workspace[data-workspace-layout="immersive"] .interactive-tank-stage,
+  .care-workspace-shell[data-workspace-layout="immersive"] .interactive-tank-stage,
+  .aquarium-immersive-page .interactive-tank-stage {
+    height: 100% !important;
+    min-height: 100dvh !important;
+  }
+
+  /* Care Editorial Centered Modal: High-end compact centered card (780px golden ratio) */
+  .care-editorial-modal,
+  [data-dialog-surface="detail"].care-editorial-modal {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(94vw, 860px) !important;
+    max-width: 860px !important;
+    min-width: 320px !important;
+    right: auto !important;
+    bottom: auto !important;
+    height: auto !important;
+    max-height: 88vh !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 25px 65px -12px rgba(15, 23, 42, 0.28) !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. When Detail Drawer is Open: 50/50 Split (Species Encyclopedia only) */
+  .encyclopedia-split-drawer,
+  [data-dialog-surface="detail"].encyclopedia-split-drawer {
+    width: min(50vw, 760px) !important;
+    max-width: 50vw !important;
+    min-width: 380px !important;
+    right: 0 !important;
+    left: auto !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    border-radius: 20px 0 0 20px !important;
+    border-left: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: -12px 0 40px rgba(15, 23, 42, 0.12) !important;
+  }
+
+  body[data-detail-drawer-open="true"] .desktop-workspace-scroll {
+    padding-left: 20px !important;
+    padding-right: 0 !important;
+    padding-top: 16px !important;
+    padding-bottom: 32px !important;
+    overflow-x: hidden !important;
+  }
+
+  body[data-detail-drawer-open="true"] .desktop-canvas {
+    max-width: 100% !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] {
+    width: calc(100vw - var(--desktop-sidebar-width, 76px) - min(50vw, 760px)) !important;
+    max-width: calc(100vw - var(--desktop-sidebar-width, 76px) - min(50vw, 760px)) !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding: 0 16px 80px 0 !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  .encyclopedia-workspace[data-workspace-layout="immersive"][data-drawer-open="true"] {
+    height: 100dvh !important;
+    padding: 0 !important;
+  }
+
+  /* Adaptive Traditional Browse when Drawer is Open */
+  .encyclopedia-workspace[data-workspace-layout="content"][data-drawer-open="true"] {
+    padding-left: 0 !important;
+    padding-right: 16px !important;
+    padding-bottom: 96px !important;
+    overflow-y: auto !important;
+  }
+
+  /* 分屏模式下：左侧吸顶折叠工具栏常驻置顶，搜索框永远完整展示在首行 */
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-sticky-toolbar {
+    position: sticky !important;
+    top: 0px !important;
+    z-index: 90 !important;
+    padding: 10px 12px !important;
+    margin-bottom: 12px !important;
+    background: rgba(223, 232, 229, 0.95) !important;
+    backdrop-filter: blur(16px) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-sticky-toolbar > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    margin: 0 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-sticky-toolbar section {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    margin: 0 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-sticky-toolbar section > div {
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 2px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-result-summary {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    max-width: 100% !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-result-summary > div:first-child {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .atlas-inline-pager {
+    display: none !important;
+  }
+
+  /* 分屏高密度网格：强制严格 2 列自适应，卡片绝不溢出或被左侧切断 */
+  .encyclopedia-workspace[data-drawer-open="true"] #atlas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 分屏紧凑卡片：确保宽度 100% 贴合，消除被挤向左侧的截断风险 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card],
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    border-radius: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 缩小的详情图展台 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card-image-area] {
+    min-height: 96px !important;
+    max-height: 120px !important;
+    aspect-ratio: 16 / 10 !important;
+    border-radius: 10px !important;
+    padding: 6px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-image] {
+    max-height: 95px !important;
+    padding: 2% !important;
+  }
+
+  /* 卡片标题与描述紧凑单行 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] h2,
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] h2 {
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] p,
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] p {
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .min-h-\[62px\],
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] .min-h-\[48px\] {
+    min-height: 32px !important;
+    max-height: 36px !important;
+  }
+
+  /* 变种品系微缩行 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .min-h-\[66px\] {
+    min-height: 34px !important;
+    gap: 3px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .h-11.w-11 {
+    height: 26px !important;
+    width: 26px !important;
+  }
+
+  /* 紧凑操作按钮 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .h-9,
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] .h-9 {
+    height: 30px !important;
+    font-size: 10px !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  /* 爱心收藏图标微型化 */
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .absolute.left-4.top-4,
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] .absolute.left-4.top-4 {
+    left: 8px !important;
+    top: 8px !important;
+    height: 28px !important;
+    width: 28px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-group-card] .absolute.left-4.top-4 svg,
+  .encyclopedia-workspace[data-drawer-open="true"] [data-species-card] .absolute.left-4.top-4 svg {
+    height: 14px !important;
+    width: 14px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-shell,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-shell {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-copy,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-copy {
+    max-width: calc(100% - 220px) !important;
+    top: 18px !important;
+    left: 18px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-copy h1,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-copy h2 {
+    font-size: clamp(17px, 1.6vw, 22px) !important;
+    line-height: 1.2 !important;
+    margin: 4px 0 0 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-copy p,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-copy p {
+    display: none !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-tools,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-tools {
+    top: 18px !important;
+    right: 18px !important;
+    gap: 6px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-tool,
+  .care-workspace-shell[data-drawer-open="true"] .interactive-tank-tool {
+    min-height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-dock {
+    right: 14px !important;
+    left: 14px !important;
+    bottom: 44px !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    min-height: 80px !important;
+  }
+
+  .care-workspace-shell[data-drawer-open="true"] .interactive-care-dock {
+    right: 14px !important;
+    left: 14px !important;
+    bottom: 24px !important;
+    padding: 12px 14px !important;
+    max-height: 52dvh !important;
+  }
+
+  .care-workspace-shell[data-drawer-open="true"] .interactive-care-hotspot-label {
+    display: none !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-dock-image {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 14px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-dock h2 {
+    font-size: 18px !important;
+    margin: 2px 0 0 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-dock p {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    margin: 3px 0 0 !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-primary {
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 11px !important;
+    border-radius: 12px !important;
+  }
+
+  .encyclopedia-workspace[data-drawer-open="true"] .interactive-tank-note {
+    padding: 8px 16px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+/* ==========================================================================
+   Aquarium HUD Layout V5 - 3D Tank Full Backdrop & Floating Control Deck
+   ========================================================================== */
+
+.interactive-tank-external-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 4px 4px 0;
+}
+
+.interactive-tank-external-header.hidden {
+  display: none !important;
+}
+
+.interactive-tank-external-header .interactive-tank-copy {
+  position: static;
+  max-width: min(560px, 100%);
+  pointer-events: auto;
+}
+
+.interactive-tank-external-header .interactive-tank-tools {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.interactive-tank-shell--full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(560px, 72dvh, 900px);
+}
+
+.aquarium-immersive-scene-container {
+  flex: 1;
+  width: 100%;
+  min-height: clamp(560px, 72dvh, 900px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #eef7f5;
+  border: 1px solid rgba(209, 236, 225, 0.85);
+  box-shadow: 0 20px 52px rgba(16, 94, 75, 0.12);
+}
+
+@media (max-width: 767px) {
+  /* 移动端 3D 鱼缸容器高度锁定：首屏紧凑黄金比例，确保底部 8 项日常操作 Dock 首屏直接可见且不拉伸 */
+  .interactive-tank-shell--full,
+  .aquarium-immersive-scene-container {
+    height: clamp(390px, 55dvh, 490px) !important;
+    min-height: clamp(390px, 55dvh, 490px) !important;
+    max-height: clamp(390px, 55dvh, 490px) !important;
+    border-radius: 22px !important;
+    overflow: hidden !important;
+  }
+
+  /* 移动端 StandardSubpageHeader 纵向流式解耦：大标题 100% 展开，工具栏第二行横滑，杜绝挤压竖排 */
+  .interactive-tank-external-header:not(.hidden) {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 0 4px 4px !important;
+  }
+
+  .interactive-tank-external-header.hidden {
+    display: none !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-copy {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-copy h1 {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-copy p {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    margin-top: 2px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-tools {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-tools.hidden {
+    display: none !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-tools .interactive-tank-tool {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 移动端图鉴传统浏览搜索条：自然流式排版，层级严格低于移动端常驻顶栏，杜绝滚动穿插重叠遮挡 */
+  .atlas-sticky-toolbar {
+    position: relative !important;
+    top: 0 !important;
+    margin-top: 0 !important;
+    z-index: 10 !important;
+  }
+
+  .atlas-sticky-toolbar[data-scrolled="true"] {
+    position: relative !important;
+    top: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .interactive-tank-external-header .interactive-tank-tools::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* 移动端图鉴互动物种鱼池解耦：标题与工具栏垂直分层，杜绝绝对定位字叠字碰撞 */
+  .interactive-tank-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    padding-top: 14px !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-copy {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 16px !important;
+    pointer-events: auto !important;
+    z-index: 20 !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-copy h1,
+  .interactive-tank-shell > .interactive-tank-copy h2 {
+    font-size: 21px !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-copy p {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    margin-top: 4px !important;
+    color: #475569 !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-tools {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    padding: 8px 16px 10px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    z-index: 20 !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-tools::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .interactive-tank-shell > .interactive-tank-tools .interactive-tank-tool {
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .interactive-tank-stage {
+    flex: 1 !important;
+    min-height: 380px !important;
+  }
+}
+
+/* 透视水族箱移动端安全居中与缩放支持 */
+.care-tank-stage-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+@media (max-width: 440px) {
+  .care-tank-stage-wrapper {
+    transform-origin: center center;
+    transform: scale(0.72);
+  }
+}
+
+@media (min-width: 441px) and (max-width: 490px) {
+  .care-tank-stage-wrapper {
+    transform-origin: center center;
+    transform: scale(0.90);
+  }
+}
+
+.aquarium-immersive-scene-container .aquarium-stage-3d-backdrop,
+.aquarium-immersive-scene-container #aquarium-tank,
+.aquarium-immersive-scene-container .aquarium-tank {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+.aquarium-actions-dock {
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 16px 42px rgba(15, 74, 60, 0.12), inset 0 1px 1.5px rgba(255, 255, 255, 0.8);
+}
+
+.aquarium-immersive-scene-container .aquarium-status {
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.aquarium-immersive-scene-container .aquarium-status > section {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: max-content !important;
+}
+
+/* ========================================================
+   AquaGuide Care Encyclopedia - Isometric Living Tank & Copilot Drawer
+   ======================================================== */
+@keyframes careRippleExpand {
+  0% {
+    r: 4px;
+    opacity: 0.85;
+    stroke-width: 1.8px;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    r: 38px;
+    opacity: 0;
+    stroke-width: 0.6px;
+  }
+}
+
+@keyframes careWaterfallShimmer {
+  0%, 100% { opacity: 0.7; transform: translateY(0); }
+  50% { opacity: 0.95; transform: translateY(1.5px); }
+}
+
+@keyframes careBubbleAscend {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(-70px) translateX(4px); opacity: 0; }
+}
+
+@keyframes careFishSwim1 {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(16px, -4px); }
+  50% { transform: translate(28px, 2px); }
+  75% { transform: translate(14px, 5px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes careFishSwim2 {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-14px, 4px); }
+  66% { transform: translate(-24px, -3px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes carePlantSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+.care-waterfall-stream {
+  animation: careWaterfallShimmer 1.8s ease-in-out infinite;
+}
+
+.care-surface-ripple-1 {
+  animation: careRippleExpand 3.2s cubic-bezier(0.1, 0.4, 0.3, 1) infinite;
+}
+.care-surface-ripple-2 {
+  animation: careRippleExpand 3.2s cubic-bezier(0.1, 0.4, 0.3, 1) infinite 1.1s;
+}
+.care-surface-ripple-3 {
+  animation: careRippleExpand 3.2s cubic-bezier(0.1, 0.4, 0.3, 1) infinite 2.2s;
+}
+
+.care-bubble-p1 { animation: careBubbleAscend 3.6s ease-in infinite; }
+.care-bubble-p2 { animation: careBubbleAscend 4.2s ease-in infinite 1.4s; }
+.care-bubble-p3 { animation: careBubbleAscend 3.8s ease-in infinite 2.2s; }
+
+.care-fish-tetra {
+  animation: careFishSwim1 8.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.care-fish-cichlid {
+  animation: careFishSwim2 10.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.care-plant-cluster {
+  animation: carePlantSway 5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* Copilot Slide-over Drawer transitions */
+.care-copilot-drawer-backdrop {
+  background: rgba(18, 30, 26, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.care-copilot-drawer {
+  background: #FAF9F6;
+  border-left: 1px solid rgba(220, 215, 205, 0.85);
+  box-shadow: -12px 0 36px rgba(18, 38, 32, 0.12);
+}
+
+

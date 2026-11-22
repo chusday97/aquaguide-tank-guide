@@ -29,6 +29,14 @@ const asIso = (value: string | undefined, fallback: string) => {
   return Number.isNaN(parsed.getTime()) ? fallback : parsed.toISOString();
 };
 
+const collectionReviewSourceId = (record: DiagnosisRecord) => {
+  const title = record.source?.type === 'home' ? record.source.title?.trim() : undefined;
+  const prefix = 'collection-review:';
+  if (!title?.startsWith(prefix)) return undefined;
+  const sourceId = title.slice(prefix.length).trim();
+  return sourceId || undefined;
+};
+
 export const recordCareTimelineEvent = (input: Omit<LocalCareEventRecord, 'id'>) => {
   if (Boolean(input.sourceType) !== Boolean(input.sourceId)) {
     throw new Error('鱼缸记录的来源类型和来源标识必须同时提供。');
@@ -117,15 +125,24 @@ export const buildAquariumTimeline = ({
     sourceId: item.id,
   }));
 
-  diagnosisRecords.filter(item => item.aquariumId === aquarium.id).forEach(item => addDerived({
-    eventType: 'daily_check',
-    title: item.problemType === '巡检' ? '完成每日检查' : `完成${item.problemType}`,
-    label: item.resultSummary,
-    payload: { riskLevel: item.riskLevel, problemType: item.problemType },
-    occurredAt: asIso(item.createdAt, fallbackDate),
-    sourceType: 'diagnosis_record',
-    sourceId: item.diagnosisId,
-  }));
+  diagnosisRecords.filter(item => item.aquariumId === aquarium.id).forEach(item => {
+    const reviewOfDiagnosisId = collectionReviewSourceId(item);
+    addDerived({
+      eventType: 'daily_check',
+      title: reviewOfDiagnosisId
+        ? `复查${item.problemType}`
+        : item.problemType === '巡检' ? '完成每日检查' : `完成${item.problemType}`,
+      label: item.resultSummary,
+      payload: {
+        riskLevel: item.riskLevel,
+        problemType: item.problemType,
+        ...(reviewOfDiagnosisId ? { reviewOfDiagnosisId } : {}),
+      },
+      occurredAt: asIso(item.createdAt, fallbackDate),
+      sourceType: 'diagnosis_record',
+      sourceId: item.diagnosisId,
+    });
+  });
 
   reminders.filter(item => item.aquariumId === aquarium.id && item.completedAt).forEach(item => addDerived({
     eventType: 'care_plan_completed',

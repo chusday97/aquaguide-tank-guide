@@ -53,6 +53,9 @@ export const businessCorsMiddleware: RequestHandler = (request, response, next) 
   response.setHeader('Vary', 'Origin');
   response.setHeader('Access-Control-Allow-Methods', CORS_ALLOW_METHODS);
   response.setHeader('Access-Control-Allow-Headers', CORS_ALLOW_HEADERS);
+  // The custom domain calls the Vercel API cross-origin. Without this,
+  // browsers cannot read the server's truthful quota retry timestamp.
+  response.setHeader('Access-Control-Expose-Headers','Retry-After, X-Request-Id');
   response.setHeader('Access-Control-Max-Age', '600');
 
   if (request.method === 'OPTIONS') return response.sendStatus(204);

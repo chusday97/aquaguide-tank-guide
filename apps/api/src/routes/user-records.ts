@@ -175,6 +175,48 @@ userRecordsRouter.post('/aquariums/:id/diagnosis-records/:localDate', asyncRoute
   return sendData(request, response, camelize(data), 201);
 }));
 
+userRecordsRouter.put('/aquariums/:id/diagnosis-records/:diagnosisKey', asyncRoute(async (request, response) => {
+  const aquariumId = parseId(request.params.id, '鱼缸标识');
+  const diagnosisKey = request.params.diagnosisKey;
+  const parsed = diagnosisSaveSchema.safeParse(request.body);
+  if (!parsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '诊断更新无效。', parsed.error.flatten());
+  if (parsed.data.problemType === '巡检') throw new ApiError(400, 'VALIDATION_ERROR', '每日巡检请使用 daily-checks 接口。');
+  if (parsed.data.diagnosisKey !== diagnosisKey) throw new ApiError(400, 'VALIDATION_ERROR', '诊断标识与更新路径不一致。');
+
+  const idempotency = await beginIdempotentWrite(request);
+  const client = userClientFor(request);
+  if (idempotency.replay?.resourceId) {
+    const { data } = await client.from('diagnosis_records').select('*').eq('id', idempotency.replay.resourceId).maybeSingle();
+    if (data) return sendData(request, response, camelize(data));
+  }
+
+  const { data: existing, error: existingError } = await client
+    .from('diagnosis_records')
+    .select('id,aquarium_id,version')
+    .eq('diagnosis_key', diagnosisKey)
+    .is('deleted_at', null)
+    .maybeSingle();
+  if (existingError) throwDatabaseError(existingError, '暂时无法核对诊断记录。');
+  if (!existing) throw new ApiError(404, 'NOT_FOUND', '诊断记录不存在。');
+  if (existing.aquarium_id !== aquariumId) throw new ApiError(409, 'DUPLICATE_RESOURCE', '诊断记录不属于当前鱼缸。');
+  const { version, ...body } = parsed.data;
+  if (!version || version !== existing.version) {
+    throw new ApiError(409, 'VERSION_CONFLICT', '诊断记录已更新，请刷新后重试。', { currentVersion: existing.version });
+  }
+
+  const { data, error } = await client
+    .from('diagnosis_records')
+    .update(snakeize(body))
+    .eq('id', existing.id)
+    .eq('version', version)
+    .select('*')
+    .maybeSingle();
+  if (error) throwDatabaseError(error, '诊断记录没有更新成功。');
+  if (!data) await throwMissingOrVersionConflict(client, 'diagnosis_records', existing.id);
+  await finishIdempotentWrite(request, idempotency, 'diagnosis_record', existing.id, 200);
+  return sendData(request, response, camelize(data));
+}));
+
 const registerFavoriteRoutes = (type: 'species' | 'care') => {
   const table = type === 'species' ? 'species_favorites' : 'care_favorites';
   const idColumn = type === 'species' ? 'species_id' : 'article_id';

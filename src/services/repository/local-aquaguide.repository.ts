@@ -146,8 +146,22 @@ export class LocalAquaGuideRepository implements AquaGuideRepository {
 
   async saveDiagnosis(record: DiagnosisRecord) {
     const current = loadAppStateFromStorage().diagnosisRecords as DiagnosisRecord[];
-    persistDiagnosisRecords(upsertDiagnosisRecord(current, record));
-    return record;
+    const existing = current.find(item => item.diagnosisId === record.diagnosisId);
+    const persisted = { ...record, version: record.version ?? existing?.version ?? 1 };
+    persistDiagnosisRecords(upsertDiagnosisRecord(current, persisted));
+    return persisted;
+  }
+
+  async updateDiagnosis(record: DiagnosisRecord) {
+    const current = loadAppStateFromStorage().diagnosisRecords as DiagnosisRecord[];
+    const existing = current.find(item => item.diagnosisId === record.diagnosisId && item.aquariumId === record.aquariumId);
+    if (!existing) throw new Error('找不到需要更新的诊断记录。');
+    const existingVersion = existing.version ?? 1;
+    const requestedVersion = record.version ?? existingVersion;
+    if (requestedVersion !== existingVersion) throw new Error('诊断记录已更新，请刷新后重试。');
+    const updated = { ...record, id: record.id ?? existing.id, version: existingVersion + 1 };
+    persistDiagnosisRecords(upsertDiagnosisRecord(current, updated));
+    return updated;
   }
 
   async getDiagnosisRecords(aquariumId: string, limit = 100) {

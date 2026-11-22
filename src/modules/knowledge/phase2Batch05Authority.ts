@@ -51,6 +51,21 @@ const rodwayiMultiWaterKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
       note: 'Exact-taxon husbandry authority supports peaceful shoaling behaviour and a minimum group of six. No generic territorial or fish-predation trait is promoted.',
     },
   },
+  spaceAndGrowth: {
+    adultLengthCm: { max: 5.5, measurement: 'SL' },
+    minVolumeLiters: 68,
+    minTankLengthCm: 60,
+    activityLevel: 'medium',
+    needsCover: true,
+    spaceNotes: ['小群长期规划按至少 60 × 38 cm 缸底、约 68 L；这是 exact-species husbandry minimum，不用更小的通用小型灯鱼模板覆盖。'],
+    evidence: {
+      confidence: 'verified',
+      reviewStatus: 'reviewed',
+      sourceIds: ['wave30-seriouslyfish-hemigrammus-rodwayi'],
+      reviewedAt: '2026-10-23',
+      note: 'Seriously Fish exact-species profile gives 55 mm SL and a small-group aquarium around 60 × 38 × 30 cm (~68 L).',
+    },
+  },
 };
 export const phase2Batch05Knowledge = Object.fromEntries(Object.entries(phase2Batch05Subjects).map(([id, s]) => [id, id === 'sp_0362' ? rodwayiMultiWaterKnowledge : make(s)])) as Record<string, SpeciesKnowledgeProfile['knowledge']>;
 export const phase2Batch05Authority: Record<string, Partial<Record<'feeding' | 'care', Phase2Batch05FieldAuthority>>> = Object.fromEntries(Object.entries(phase2Batch05Subjects).map(([id, s]) => [id, { feeding: { status: 'reviewed_unknown', citationIds: s.sourceIds, factEvidence: `${s.title} does not establish the object-specific feeding regime; ${s.note}.` }, care: { status: 'reviewed_unknown', citationIds: s.sourceIds, factEvidence: `${s.title} does not establish the object-specific care protocol; ${s.note}.` } }]));

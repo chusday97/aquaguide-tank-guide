@@ -343,7 +343,7 @@ const primaryMissingUserInputAction = (
     if (threshold?.includes('L 水体')) {
       return `先补齐鱼缸尺寸或实际水体容量；这次判断涉及已审核的 ${threshold} 条件，填写后再算一次。`;
     }
-    return '先补齐鱼缸尺寸或实际水体容量，再算一次。';
+    return '先补齐鱼缸长宽高（缸长）或实际水体容量，再算一次。';
   }
   if (family === 'temperature') return '先填写当前或目标水温，再算一次。';
   if (family === 'water_type') return '先确认当前鱼缸是淡水还是海水，再算一次。';
@@ -476,7 +476,7 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
         detailsLabel: '为什么现实问题优先？',
       };
     }
-    if (hasPredationScopeUncertain) {
+    if (hasPredationScopeUncertain && primaryWarningFamily === 'predation') {
       return {
         verdict: 'add_with_conditions',
         headline: '先核对体型差，再决定是否混养',

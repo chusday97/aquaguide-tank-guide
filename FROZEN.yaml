@@ -1,0 +1,53 @@
+schema_version: 1
+updated: "2026-10-25"
+status: "ACTIVE"
+
+frozen_by_default:
+  product:
+    - "Compatibility verdict semantics and canonical labels"
+    - "Deterministic authority owns Compatibility verdict"
+    - "Primary Compatibility hierarchy: one verdict + one reason + one immediate action"
+    - "Unknown/evidence ceilings remain explicit; no guessing"
+    - "My Aquarium = current state/actions"
+    - "My Collection = accumulated personal history/archive"
+  data:
+    - "Stable species catalog keys are identities; do not silently re-key"
+    - "Reviewed evidence may not be downgraded to template/search-result authority"
+    - "Hard biological conflicts cannot be overridden by anecdotal stability"
+  ui:
+    - "Decision/action first, explanation second"
+    - "No single compatibility percentage as primary decision"
+    - "No fabricated history, achievements, or fake user-action labels"
+    - "User-confirmed Gemini Aqua UI is the protected visual and interaction baseline; do not overwrite, downgrade or discard it because a source folder is called an old worktree"
+  operations:
+    - "Do not perform broad changes from an unproven root-cause hypothesis"
+    - "Fix the earliest proven divergence rather than the most visible downstream symptom"
+    - "Dirty worktree must be preserved"
+    - "Historical worktrees/branches are references unless explicitly selected"
+    - "Aqua Gemini/UI historical worktrees, branches, layout screenshots and pending UI sources must not be removed or reset before source-by-source UI parity is accepted and the user authorizes cleanup"
+    - "Production mutation requires explicit authorization"
+
+mutable_only_with_explicit_task_scope:
+  - "Global navigation"
+  - "Page-wide design-system refactors"
+  - "Admin / SEO / Publish Center"
+  - "Production environment configuration"
+  - "Database migrations"
+  - "Public indexing/noindex state"
+  - "Vision / image-recognition development and benchmark advancement (temporarily frozen by 2026-10-25 priority)"
+  - "UI implementation, redesign, polish, layout and visual-performance work (temporarily frozen by 2026-10-25 priority)"
+
+currently_active_surfaces:
+  - "Compatibility backend/data authority"
+  - "Species Knowledge evidence cleanup"
+  - "Care Guide interaction system"
+  - "My Collection usefulness"
+  - "Project Authority / governance"
+
+unfreeze_protocol:
+  requires:
+    - "explicit user task or approval"
+    - "reason recorded in DECISIONS.md or .ai/CHANGELOG.md when material"
+    - "relevant acceptance/regression coverage"
+  forbidden_shortcut:
+    - "change a frozen rule merely to make a test pass"

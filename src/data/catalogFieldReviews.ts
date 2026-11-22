@@ -46,6 +46,8 @@ import { identityCorrectionsPhase2_15FieldReviews, identityCorrectionsPhase2_15V
 import { identityCorrectionsPhase2_21FieldReviews, identityCorrectionsPhase2_21VerifiedSourceIds } from './catalogReviewBatches/identity-corrections-phase2-21';
 import { identityCorrectionsPhase2_22FieldReviews, identityCorrectionsPhase2_22VerifiedSourceIds } from './catalogReviewBatches/identity-corrections-phase2-22';
 import { identityCorrectionsPhase2_23FieldReviews, identityCorrectionsPhase2_23VerifiedSourceIds } from './catalogReviewBatches/identity-corrections-phase2-23';
+import { identityCorrectionsPhase2_25FieldReviews, identityCorrectionsPhase2_25VerifiedSourceIds } from './catalogReviewBatches/identity-corrections-phase2-25';
+import { identityHoldsPhase2_24FieldReviews, identityHoldsPhase2_24VerifiedSourceIds } from './catalogReviewBatches/identity-holds-phase2-24';
 import { variantEvidencePhase2_17FieldReviews, variantEvidencePhase2_17VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-17';
 import { variantEvidencePhase2_18FieldReviews, variantEvidencePhase2_18VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-18';
 import { variantEvidencePhase2_19FieldReviews, variantEvidencePhase2_19VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-19';
@@ -157,6 +159,8 @@ export const catalogFieldReviews: CatalogFieldReview[] = [
   ...identityCorrectionsPhase2_21FieldReviews,
   ...identityCorrectionsPhase2_22FieldReviews,
   ...identityCorrectionsPhase2_23FieldReviews,
+  ...identityCorrectionsPhase2_25FieldReviews,
+  ...identityHoldsPhase2_24FieldReviews,
   ...variantEvidencePhase2_17FieldReviews,
   ...variantEvidencePhase2_18FieldReviews,
   ...variantEvidencePhase2_19FieldReviews,
@@ -207,6 +211,8 @@ export const catalogContentVerifiedSourceIds = new Set([
   ...identityCorrectionsPhase2_21VerifiedSourceIds,
   ...identityCorrectionsPhase2_22VerifiedSourceIds,
   ...identityCorrectionsPhase2_23VerifiedSourceIds,
+  ...identityCorrectionsPhase2_25VerifiedSourceIds,
+  ...identityHoldsPhase2_24VerifiedSourceIds,
   ...variantEvidencePhase2_17VerifiedSourceIds,
   ...variantEvidencePhase2_18VerifiedSourceIds,
   ...variantEvidencePhase2_19VerifiedSourceIds,

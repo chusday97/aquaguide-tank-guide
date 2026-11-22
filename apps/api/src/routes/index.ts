@@ -10,6 +10,8 @@ import { speciesAiRouter } from './species-ai';
 import { feedbackRouter } from './feedback';
 import { shareReportsRouter } from './share-reports';
 import { catalogRouter } from './catalog';
+import { aquariumQaRouter } from './aquarium-qa';
+import { aquaPrivateReadRouter } from './aquarium-qa-private-read';
 
 export const v1Router = Router();
 
@@ -21,6 +23,8 @@ v1Router.get('/business-health', (request, response) => sendData(request, respon
 
 v1Router.use(contentRouter);
 v1Router.use(catalogRouter);
+v1Router.use(aquariumQaRouter);
+v1Router.use(aquaPrivateReadRouter);
 v1Router.use(profileRouter);
 v1Router.use(aquariumsRouter);
 v1Router.use(userRecordsRouter);

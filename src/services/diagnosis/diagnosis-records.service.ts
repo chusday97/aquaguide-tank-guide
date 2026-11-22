@@ -15,7 +15,13 @@ export const upsertDiagnosisRecord = (
   record: DiagnosisRecord,
   limit = 50,
 ) => {
-  if (record.problemType !== '巡检') return [record, ...records].slice(0, limit);
+  if (record.problemType !== '巡检') {
+    const existing = records.find(item => item.diagnosisId === record.diagnosisId);
+    const merged = existing
+      ? { ...record, id: record.id ?? existing.id }
+      : record;
+    return [merged, ...records.filter(item => item !== existing)].slice(0, limit);
+  }
   const dayKey = getLocalDayKey(record.createdAt);
   const existing = records.find(item => (
     item.problemType === '巡检'

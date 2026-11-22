@@ -85,31 +85,25 @@ export const fishData: Fish[] = [
     "waterTemperature": "26-30°C",
     "phLevel": "7.5-8.5",
     "waterChangeCycle": 5,
-    "description": "俗称白袜虾，需高温硬水，对水质波动零容忍，建议使用专用苏盐。",
-    "diet": "杂食性：藻类+煮熟蔬菜+虾粮。频率：每周2-3次少量补喂。",
+    "description": "苏拉威西马塔诺湖特有淡水虾。IUCN exact-species 资料记录其主要见于岩石与砾石，从浅水至约 10 米；受控培养研究直接比较了颗粒饲料与 biofilm。",
+    "diet": "受控培养中直接使用商业颗粒与 biofilm 作为饲料；现有证据不支持把“藻类+熟蔬菜+虾粮”或固定每周频率写成通用饲养标准。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "藻类+煮熟蔬菜+虾粮",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Caridina+dennerli+feeding+diet+aquarium",
+      "feedingType": "受控培养直接验证的颗粒饲料 / biofilm 摄食",
+      "recommendedFoods": "商业颗粒与 biofilm（exact-species 受控培养研究条件）",
+      "specialNotes": "2025 exact-species 培养研究比较了商业颗粒和 biofilm；实验中的 pH、温度、TDS 与最佳处理结果不自动等于通用水族最优值或唯一推荐食谱。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "IUCN Red List + Jurnal Ilmiah PLATAX",
+      "sourceUrl": "https://ejournal.unsrat.ac.id/v3/index.php/platax/article/view/61028",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Controlled feed types",
+        "Freshwater habitat",
+        "Rock/gravel habitat",
+        "Shelter experiment"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -125,31 +119,24 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
-    "description": "外壳平滑漂亮，移动速度较快，清理缸壁褐藻能力极强。",
-    "diet": "植食性：绿斑藻+褐藻。频率：以缸内藻类为主，藻少时每周2-3次补喂。",
+    "description": "外壳平滑漂亮，移动速度较快。Exact-species 研究记录其成体藻类摄食行为。",
+    "diet": "成体 exact-species 摄食实验直接观察到藻泥/藻类糊摄食；现有证据不足以支持固定投喂频率或更广泛菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "绿斑藻+褐藻",
-      "feedingFrequency": "以缸内藻类为主，藻少时每周2-3次补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Vittina+turrita+feeding+diet+aquarium",
+      "feedingType": "藻类刮食（实验直接观察）",
+      "recommendedFoods": "藻泥/藻类饲料（论文实验条件）",
+      "specialNotes": "受控摄食实验支持藻类摄食，但不建立通用投喂频率、份量、层位或完整食谱。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Scientific Reports",
+      "sourceUrl": "https://www.nature.com/articles/s41598-021-88953-7",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding experiment",
+        "Adult shell size",
+        "Habitat context"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -165,28 +152,29 @@ export const fishData: Fish[] = [
     "waterTemperature": "20-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
-    "description": "体型娇小，能进入细小缝隙除藻，外壳带刺需防范被翻过身来。",
-    "diet": "杂食/刮食性：藻类+虾粮/螺粮+焯熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "体型娇小、外壳具角刺；机构 exact-species 资料记录其在岩石等硬质表面刮食藻类。",
+    "diet": "藻食性/刮食：机构 exact-species 资料记录其刮取岩石表面藻类；现有证据不支持固定补喂频率或杂食菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
-      "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
-      "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "dietType": "Herbivore",
+      "feedingType": "藻食性/刮食",
+      "recommendedFoods": "岩石或其他硬质表面的附着藻类",
+      "specialNotes": "University of Guam 与中研院 exact-species 资料支持草食/刮藻，但不建立固定投喂频率、份量或补充菜单。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "University of Guam Marine Laboratory + Academia Sinica Taiwan Fish Database",
+      "sourceUrl": "https://fishdb.sinica.edu.tw/chi/import_already_pic.php?id=3224",
+      "sourceFields": [
+        "Biology",
+        "Habitat ecology",
+        "Algae grazing",
+        "Shell size"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     }
   },
   {
@@ -199,8 +187,8 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 5,
-    "description": "半陆生蟹类，必须提供水陆环境和躲避穴，颜色极度艳丽但性格胆小。",
-    "diet": "杂食性：沉底颗粒+蔬菜+少量肉食。频率：每周2-3次少量补喂。",
+    "description": "陆栖为主的溪流边缘蟹类；原始物种描述记录其生活在岩石与密集植被间并会在溪流边缘掘穴，机构饲养观察显示成体大部分时间在陆地活动。",
+    "diet": "混合食性但以动物性猎物证据最明确：原始物种描述记录主要摄食小型陆生昆虫，机构观察还记录植物物质与藻类摄食；现有证据不支持固定投喂频率。",
     "tankSize": "至少 40 升",
     "temperament": "Territorial",
     "size": "Small",
@@ -208,22 +196,17 @@ export const fishData: Fish[] = [
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+蔬菜+少量肉食",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "全层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Geosesarma+dennerle+feeding+diet+aquarium",
+      "feedingType": "杂食/清道夫；动物性猎物证据较强",
+      "recommendedFoods": "小型陆生昆虫（如蚱蜢/蟋蟀）+植物物质/藻类（exact-species 生态与机构观察）",
+      "specialNotes": "原始物种描述支持以小型陆生昆虫为主，并可能摄食摇蚊幼虫与植物碎屑；LA Zoo 记录动物性猎物、植物物质和藻类。未建立固定频率、份量或投喂层位。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Raffles Bulletin of Zoology + Los Angeles Zoo & Botanical Gardens",
+      "sourceUrl": "https://lazoo.org/explore-your-zoo/our-animals/invertebrates/vampire-crab/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Natural diet",
+        "Habitat ecology",
+        "Institutional husbandry observation",
+        "Terrestrial land use"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -248,7 +231,7 @@ export const fishData: Fish[] = [
     "housingReason": "两栖/爬宠与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（广谱动物性猎物）",
       "recommendedFoods": "沉底肉食颗粒+蚯蚓+冻红虫",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，残饵及时清理",
@@ -256,17 +239,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "鱼粮长期代替主食；带尖刺或过大的活饵；底砂误食",
       "specialNotes": "严禁与鱼混养（会互相伤害），需维持20度以下低温，视力差靠嗅觉觅食；视力弱，适合用镊子或沉底食物定点投喂",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+amphibian_care_template",
-      "sourceUrl": "https://www.google.com/search?q=Ambystoma+mexicanum+care+sheet+feeding",
+      "sourceName": "Animal Diversity Web (reviewed natural-diet authority)",
+      "sourceUrl": "https://animaldiversity.org/accounts/Ambystoma_mexicanum/",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "reviewReason": "Animal Diversity Web 已支持软体动物、鱼、节肢动物、昆虫、蠕虫和浮游动物等动物性猎物；人工饲料配方、频率、份量、底砂误食和定点投喂等旧模板说法仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -288,25 +268,23 @@ export const fishData: Fish[] = [
     "housingReason": "两栖/爬宠与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "冻红虫+水蚯蚓+小型沉底肉食颗粒",
+      "feedingType": "肉食性（小型无脊椎/两栖猎物）",
+      "recommendedFoods": "蚯蚓/切段夜行蚯蚓、玻璃虾、红虫等小型动物性活饵或冻饵；部分个体可能拒绝商业蝾螈颗粒",
       "feedingFrequency": "每周3-4次少量投喂",
       "portionRule": "10分钟内吃完，避免污染水质",
       "feedingLayer": "全层",
       "avoidFoods": "大型鱼粮；长期高脂活饵；水质污染残饵",
       "specialNotes": "两栖类对水质和药物敏感，喂食后注意清理残饵",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+amphibian_care_template",
-      "sourceUrl": "https://www.google.com/search?q=Cynops+orientalis+care+sheet+feeding",
+      "sourceName": "Caudata Culture (reviewed species husbandry)",
+      "sourceUrl": "https://www.caudata.org/cc/species/Cynops/C_orientalis.shtml",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "reviewReason": "物种级 husbandry 资料已支持野外可能摄食无脊椎动物及两栖幼体/卵，并列出多种人工饲养食物；每周固定次数、10分钟份量规则和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -328,7 +306,7 @@ export const fishData: Fish[] = [
     "housingReason": "两栖/爬宠与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（伏击型，脊椎猎物占重要位置）",
       "recommendedFoods": "蟋蟀+蚯蚓+杜比亚+偶尔小鱼虾",
       "feedingFrequency": "幼体每1-2天一次，成体每周1-2次",
       "portionRule": "食物不超过头宽，避免过度肥胖",
@@ -336,17 +314,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "野外昆虫；过大食物；长期只喂小鼠",
       "specialNotes": "著名“干饭王”，应单缸养殖以防同类吞食，注意水质清洁防止红腿病；角蛙不是水族鱼缸生物，建议在 App 中单独归为两栖爬宠",
       "confidence": "0.78",
-      "sourceName": "aquapedia_master_v2.csv+rules+amphibian_care_template",
-      "sourceUrl": "https://www.google.com/search?q=Ceratophrys+ornata+care+sheet+feeding",
+      "sourceName": "South American Journal of Herpetology (peer-reviewed natural diet)",
+      "sourceUrl": "https://doi.org/10.2994/SAJH-D-14-00008.1",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "reviewReason": "同行评审综述与胃内容研究支持角蛙为伏击型肉食者，Ceratophrys ornata 的自然食物以其他无尾两栖类最突出，并兼食其他脊椎和无脊椎动物；人工饲养食物、频率、份量及肥胖控制规则仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -369,24 +344,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "优质小颗粒/薄片饲料，搭配水蚤、红虫等活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Gymnocorymbus+ternetzi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -409,24 +382,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "薄片饲料+微颗粒",
+      "recommendedFoods": "优质薄片或小颗粒饲料，搭配多样的活饵与冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "上层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Xiphophorus+maculatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-maculatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -449,24 +420,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
+      "recommendedFoods": "优质薄片/小颗粒，搭配红虫、水蚤、丰年虾，并保留植物或藻类成分",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Puntius+titteya+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/puntius-titteya",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -487,26 +456,24 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "自然藻膜+沉底藻片+焯熟蔬菜",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（偏藻食）",
+      "recommendedFoods": "自然藻膜与软藻为基础，可补充藻片/片剂、薄片和少量小型冻饵",
       "feedingFrequency": "每天或隔天少量补充，成熟缸可降低频率",
       "portionRule": "夜间投喂少量，次日清理残饵",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂；无自然食物来源的新缸；无藻新缸长期饥饿",
       "specialNotes": "最强草缸除藻工，只吃藻不伤虾，但对水质和氧气要求高，新缸容易饿死；草缸除藻神技。对NO3极其敏感。严禁在新缸（无藻缸）放入，会饿死；著名的褐藻清理者。对硝酸盐零容忍。严禁在无藻的新缸中放入（会饿死）；新缸需确认已有可摄食藻膜或补充专用食物；工具鱼不等于不用喂，藻少时必须补充专用食物",
       "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+aquapedia_supplement+algae_grazer_template",
-      "sourceUrl": "https://www.google.com/search?q=Otocinclus+vittatus+feeding+diet+aquarium",
+      "sourceName": "ScotCat (reviewed diet authority)",
+      "sourceUrl": "https://www.scotcat.com/loricariidae/otocinclus_vittatus.htm",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "饮食类型与可接受食物已有 exact-species 来源；喂食频率、单次份量、摄食水层及部分水质敏感性描述仍待独立证据复核。"
     }
   },
   {
@@ -529,24 +496,23 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+残饵",
+      "recommendedFoods": "优质沉底颗粒或片剂为主，搭配红虫、Tubifex 等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
-      "avoidFoods": "过量投喂",
+      "avoidFoods": "不要依赖其他鱼的残饵维持；避免过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Corydoras+aeneus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/osteogaster-aenea",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食事实已有直接物种级来源；喂食频率、单次份量、摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -568,25 +534,23 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "feedingType": "杂食性/微粒滤食与刮食",
+      "recommendedFoods": "适口的小型干饲料、植物性食物，并搭配小型活饵或冻饵；可利用藻类与附着微生物",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Helostoma+temminkii+feeding+diet+aquarium",
+      "sourceName": "FishBase + Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/helostoma-temminkii",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Diet、滤食/刮食方式与推荐食物已有 exact-species reviewed authority；喂食频率、单次份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -604,8 +568,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 40 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -647,26 +611,24 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "阿卡西短鲷具有领地和繁殖护域行为；混养时需要足够底面积、洞穴和视线遮挡，并避免繁殖期空间过密。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "dietType": "Carnivore",
+      "feedingType": "肉食性（底栖无脊椎动物为主）",
+      "recommendedFoods": "丰年虾、水蚤、红虫等活饵或冻饵，稳定个体可搭配优质颗粒",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "需要洞穴和视线遮挡；繁殖期注意护域行为",
       "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+local_note_extraction",
-      "sourceUrl": "https://www.google.com/search?q=Apistogramma+agassizii+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/apistogramma-agassizii/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -684,29 +646,28 @@ export const fishData: Fish[] = [
     "tankSize": "至少 80 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "feedingType": "杂食性（植物性食物占较大比例）",
+      "recommendedFoods": "螺旋藻薄片、焯菠菜、海苔等植物性食物为主，少量搭配活饵或冻饵",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
-      "avoidFoods": "过量投喂",
+      "avoidFoods": "牛心等红肉；长期高比例动物性高脂食物",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Chindongo+socolofi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chindongo-socolofi",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Avoid_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -724,29 +685,25 @@ export const fishData: Fish[] = [
     "tankSize": "至少 200 升",
     "temperament": "Territorial",
     "size": "Large",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "recommendedFoods": "野生个体优先用活饵开口，稳定后逐步混入冻饵；人工繁殖个体可尝试优质干饲料",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "极致软水要求。GH超过5易引发融鳍。性格高傲，严禁与抢食过快的鱼类或爱啄鳍的虎皮鱼混养",
       "confidence": "0.91",
-      "sourceName": "aquapedia_master_v2.csv+aquapedia_supplement",
-      "sourceUrl": "https://www.google.com/search?q=Pterophyllum+altum+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pterophyllum-altum",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Recommended_Foods；Diet 分类、喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -769,24 +726,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "recommendedFoods": "优质干饲料为基础，搭配小型活饵或冻饵；活/冻饵应占有一定比例",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Phenacogrammus+interruptus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/phenacogrammus-interruptus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -804,8 +759,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -847,8 +802,8 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（强动物食倾向）",
       "recommendedFoods": "海水肉食颗粒+糠虾+切碎虾肉/鱼肉",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "腹部微鼓即可，避免长期活饵",
@@ -856,17 +811,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "来源不明活饵；长期单一高脂食物；可吞入口的小型同缸生物；可吞入口的小型鱼虾",
       "specialNotes": "食性猛，会吞食小型甲壳类；海水鱼。需要高盐度和高GH。性格较凶，会捕食小型虾类；海水生物投喂需同步观察氨氮、NO3和PO4",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+aquapedia_supplement+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Lutjanus+kasmira+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Lutjanus-kasmira",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "FishBase 已支持鱼、虾、蟹、头足类、浮游甲壳类及部分藻类的野外食性；水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -889,24 +841,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Herbivore",
       "feedingType": "植食性",
-      "recommendedFoods": "海藻+螺旋藻+虾肉；自然藻类",
+      "recommendedFoods": "以海藻、藻片和其他植物性海水饲料为主，维持可持续啃食的藻类来源",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "极其勤快的除藻能手；海水除藻能手。对白点病抵抗力弱。对GH和钙镁离子平衡要求严苛；海水除藻能手。对水质波动敏感。GH和钙镁离子平衡是维持其鲜黄色的关键",
       "confidence": "0.96",
-      "sourceName": "aquapedia_master_v2.csv+aquapedia_supplement",
-      "sourceUrl": "https://www.google.com/search?q=Zebrasoma+flavescens+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/6018",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "野外植食性和丝状藻取食已有 FishBase 支持；喂食频率、份量及补充配方仍待独立证据复核。"
     }
   },
   {
@@ -927,26 +877,23 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "海藻+螺旋藻+虾肉",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（动物性食物为主）",
+      "recommendedFoods": "以适口的浮游动物替代饵料和海水颗粒为主，可搭配藻类/海藻类食物",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Paracanthurus+hepatus+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Paracanthurus-hepatus.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 明确记录以浮游动物为主、偶尔摄食藻类；具体水族箱推荐配方、喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -967,26 +914,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "海水肉食颗粒+糠虾+切碎虾肉/鱼肉",
-      "feedingFrequency": "每天1次或隔天1次",
-      "portionRule": "腹部微鼓即可，避免长期活饵",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物；可吞入口的小型鱼虾",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pterapogon+kauderni+LiveAquaria+diet",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "feedingType": "小型甲壳类捕食",
+      "recommendedFoods": "自然食性以小型底栖与浮游甲壳类为主；不把通用海水肉食颗粒、虾肉/鱼肉或固定频率视为 exact-species 权威",
+      "specialNotes": "FishBase 记录其可能在夜间摄食小型底栖与浮游甲壳类；未据此发明每天/隔天的固定家庭投喂计划。",
+      "confidence": "reviewed",
+      "sourceName": "FishBase",
+      "sourceUrl": "https://www.fishbase.se/summary/15426",
+      "sourceFields": ["Natural diet", "Habitat", "Body size"],
+      "needsReview": false
     }
   },
   {
@@ -1008,25 +943,23 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底藻类片+木质纤维",
+      "feedingType": "杂食性（偏藻食）",
+      "recommendedFoods": "藻类与藻片为主，可搭配少量小型甲壳类或动物性沉底饵",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "生命力极强，但成年后除藻效率下降且排泄量巨大，严禁放生至野外自然水域",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hypostomus+plecostomus+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.fishbase.org/summary/3057",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "野外食性已由 FishBase 支持；喂食频率、份量、摄食水层及木质纤维需求仍待独立证据复核。"
     }
   },
   {
@@ -1113,31 +1046,25 @@ export const fishData: Fish[] = [
     "waterTemperature": "26-30°C",
     "phLevel": "7.5-8.5",
     "waterChangeCycle": 5,
-    "description": "俗称白袜虾，需高温硬水，对水质波动零容忍，建议使用专用苏盐调制水质。",
-    "diet": "杂食性：藻类+煮熟蔬菜+虾粮。频率：每周2-3次少量补喂。",
+    "description": "苏拉威西马塔诺湖特有淡水虾。IUCN exact-species 资料记录其主要见于岩石与砾石，从浅水至约 10 米；受控培养研究直接比较了颗粒饲料与 biofilm。",
+    "diet": "受控培养中直接使用商业颗粒与 biofilm 作为饲料；现有证据不支持把“藻类+熟蔬菜+虾粮”或固定每周频率写成通用饲养标准。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "藻类+煮熟蔬菜+虾粮",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Caridina+dennerli+feeding+diet+aquarium",
+      "feedingType": "受控培养直接验证的颗粒饲料 / biofilm 摄食",
+      "recommendedFoods": "商业颗粒与 biofilm（exact-species 受控培养研究条件）",
+      "specialNotes": "2025 exact-species 培养研究比较了商业颗粒和 biofilm；实验中的 pH、温度、TDS 与最佳处理结果不自动等于通用水族最优值或唯一推荐食谱。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "IUCN Red List + Jurnal Ilmiah PLATAX",
+      "sourceUrl": "https://ejournal.unsrat.ac.id/v3/index.php/platax/article/view/61028",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Controlled feed types",
+        "Freshwater habitat",
+        "Rock/gravel habitat",
+        "Shelter experiment"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1233,31 +1160,24 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
-    "description": "外壳平滑且带有条纹。移动速度快，清理缸壁效率极高，由于具有逃逸习性，建议加盖。",
-    "diet": "植食性：绿斑藻+褐藻。频率：以缸内藻类为主，藻少时每周2-3次补喂。",
+    "description": "外壳平滑且带有条纹。Exact-species 研究记录其成体藻类摄食行为。",
+    "diet": "成体 exact-species 摄食实验直接观察到藻泥/藻类糊摄食；现有证据不足以支持固定投喂频率或更广泛菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "绿斑藻+褐藻",
-      "feedingFrequency": "以缸内藻类为主，藻少时每周2-3次补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Vittina+turrita+feeding+diet+aquarium",
+      "feedingType": "藻类刮食（实验直接观察）",
+      "recommendedFoods": "藻泥/藻类饲料（论文实验条件）",
+      "specialNotes": "受控摄食实验支持藻类摄食，但不建立通用投喂频率、份量、层位或完整食谱。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Scientific Reports",
+      "sourceUrl": "https://www.nature.com/articles/s41598-021-88953-7",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding experiment",
+        "Adult shell size",
+        "Habitat context"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1273,28 +1193,29 @@ export const fishData: Fish[] = [
     "waterTemperature": "20-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
-    "description": "体型娇小带刺，能进入细小缝隙除藻。因翻身后难以自行翻正，需人工辅助以免死亡。",
-    "diet": "杂食/刮食性：藻类+虾粮/螺粮+焯熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "体型娇小、外壳具角刺；机构 exact-species 资料记录其在岩石等硬质表面刮食藻类。",
+    "diet": "藻食性/刮食：机构 exact-species 资料记录其刮取岩石表面藻类；现有证据不支持固定补喂频率或杂食菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
-      "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
-      "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "dietType": "Herbivore",
+      "feedingType": "藻食性/刮食",
+      "recommendedFoods": "岩石或其他硬质表面的附着藻类",
+      "specialNotes": "University of Guam 与中研院 exact-species 资料支持草食/刮藻，但不建立固定投喂频率、份量或补充菜单。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "University of Guam Marine Laboratory + Academia Sinica Taiwan Fish Database",
+      "sourceUrl": "https://fishdb.sinica.edu.tw/chi/import_already_pic.php?id=3224",
+      "sourceFields": [
+        "Biology",
+        "Habitat ecology",
+        "Algae grazing",
+        "Shell size"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     }
   },
   {
@@ -1347,8 +1268,8 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 5,
-    "description": "半陆生蟹类，必须提供水陆环境。颜色极艳丽但性格胆小，建议多设躲避物防止脱壳被袭。",
-    "diet": "杂食性：沉底颗粒+蔬菜+少量肉食。频率：每周2-3次少量补喂。",
+    "description": "陆栖为主的溪流边缘蟹类；原始物种描述记录其生活在岩石与密集植被间并会在溪流边缘掘穴，机构饲养观察显示成体大部分时间在陆地活动。",
+    "diet": "混合食性但以动物性猎物证据最明确：原始物种描述记录主要摄食小型陆生昆虫，机构观察还记录植物物质与藻类摄食；现有证据不支持固定投喂频率。",
     "tankSize": "至少 40 升",
     "temperament": "Territorial",
     "size": "Small",
@@ -1356,22 +1277,17 @@ export const fishData: Fish[] = [
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+蔬菜+少量肉食",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "全层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Geosesarma+dennerle+feeding+diet+aquarium",
+      "feedingType": "杂食/清道夫；动物性猎物证据较强",
+      "recommendedFoods": "小型陆生昆虫（如蚱蜢/蟋蟀）+植物物质/藻类（exact-species 生态与机构观察）",
+      "specialNotes": "原始物种描述支持以小型陆生昆虫为主，并可能摄食摇蚊幼虫与植物碎屑；LA Zoo 记录动物性猎物、植物物质和藻类。未建立固定频率、份量或投喂层位。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Raffles Bulletin of Zoology + Los Angeles Zoo & Botanical Gardens",
+      "sourceUrl": "https://lazoo.org/explore-your-zoo/our-animals/invertebrates/vampire-crab/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Natural diet",
+        "Habitat ecology",
+        "Institutional husbandry observation",
+        "Terrestrial land use"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1424,12 +1340,12 @@ export const fishData: Fish[] = [
     "category": "鱼类",
     "image": "/species-transparent/batch_004_species_sheet_09_大鳍鱊_Acheilognathus_macropterus.png?v=cutfix5_20260601",
     "difficulty": "Medium",
-    "waterTemperature": "10-26°C",
-    "phLevel": "7.0-8.0",
+    "waterTemperature": "14-22°C",
+    "phLevel": "6.0-8.0",
     "waterChangeCycle": 5,
     "description": "原生鱼中体型较大的鳑鲏类。发色期雄鱼非常壮观，需要较大的游动空间和充足的氧气。",
-    "diet": "杂食性：通用颗粒饲料+藻类。频率：每天1次。",
-    "tankSize": "至少 96 升",
+    "diet": "杂食性：自然食物包括昆虫及其幼虫、藻类和其他植物性食物；水族箱可用优质干粮并搭配小型活/冻饵。",
+    "tankSize": "至少约 648 升（底面积 180×60 cm 或等效）",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "适合混养",
@@ -1437,21 +1353,16 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
-      "feedingFrequency": "每天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
+      "recommendedFoods": "优质干粮+红虫/水蚤/丰年虾等小型活/冻饵+藻类/植物性食物",
+      "specialNotes": "来源支持食物类型，但不支持固定喂食频率、份量、水层或通用禁食清单。",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Acheilognathus+macropterus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish — Acheilognathus macropterus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/acheilognathus-macropterus",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Water_Conditions",
+        "Aquarium_Size"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1468,15 +1379,15 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "性格极其凶猛的原生鱼，游速快。会吞食小型鱼虾，建议单养或与大型鱼混养。",
-    "diet": "肉食/杂食性：高蛋白颗粒+冻虾+鱼肉/昆虫类饵料。频率：每天1次或隔天1次，视体型和消化速度调整。",
+    "diet": "动物食性：幼小个体以底栖大型无脊椎和浮游动物为主，中等个体偏底栖大型无脊椎，大型个体以鱼类为主要猎物。",
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
     "size": "Medium",
     "housingMode": "建议单养",
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "动物食性（随生长由无脊椎/浮游动物转向鱼类）",
       "recommendedFoods": "高蛋白颗粒+冻虾+鱼肉/昆虫类饵料",
       "feedingFrequency": "每天1次或隔天1次，视体型和消化速度调整",
       "portionRule": "腹部微鼓即可，避免一次喂太饱",
@@ -1484,11 +1395,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "长期喂活鱼；高脂肪肉类；过量投喂",
       "specialNotes": "大型或凶猛鱼污染量高，喂食后要观察残饵和水质变化。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Ichthyological Research - Opsariichthys bidens diet ontogeny",
+      "sourceUrl": "https://doi.org/10.1007/s10228-005-0316-0",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "同行评议研究已直接支持随生长变化的动物性食谱；现有水族箱推荐食物、固定频率、份量、avoidFoods 和水层仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -1498,34 +1412,29 @@ export const fishData: Fish[] = [
     "category": "鱼类",
     "image": "/species-transparent/batch_005_species_sheet_01_方氏拟腹吸鳅_Pseudogastromyzon_fangi.png?v=cutfix5_20260601",
     "difficulty": "Medium",
-    "waterTemperature": "18-24°C",
+    "waterTemperature": "20-23.8°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 5,
-    "description": "原生吸鳅，俗称“蝴蝶鱼”。对水温敏感，需保持高氧和强流环境，主要啃食石上藻类。",
-    "diet": "植食性：藻类+植物性薄片+煮熟蔬菜。频率：每天1-2次。",
+    "description": "原生吸鳅，俗称“蝴蝶鱼”。对水温敏感，需保持高氧和强流环境，并依赖成熟岩面上的藻类与附着微生物觅食。",
+    "diet": "底栖刮食型杂食：自然藻类与附着微生物为基础，可搭配藻片/沉底饲料、焯蔬菜及少量冻红虫或糠虾。",
     "tankSize": "至少 48 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "对水温敏感，需保持高氧和强流环境，主要啃食石上藻类",
+      "dietType": "Omnivore",
+      "feedingType": "底栖刮食/杂食",
+      "recommendedFoods": "自然藻类与附着微生物+藻片/沉底饲料+焯菠菜或羽衣甘蓝+少量冻红虫/糠虾",
+      "specialNotes": "Loaches Online 使用历史组合名 Pseudogastromyzon fangi；Eschmeyer 与同行评议修订已证明其对应现行 Labigastromyzon fangi。同一来源支持强水流、高溶氧与成熟岩面，但不支持固定喂食频率、份量、水层或通用禁食清单。",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pseudogastromyzon+fangi+feeding+diet+aquarium",
+      "sourceName": "Loaches Online — Pseudogastromyzon fangi (current Labigastromyzon fangi)",
+      "sourceUrl": "https://www.loaches.com/species-index/pseudogastromyzon-fangi",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Water_Conditions",
+        "Habitat"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1542,7 +1451,7 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
     "description": "体型修长带有斑点，喜欢钻砂。能清理底部的残饵，是非常优秀的底栖清理工。",
-    "diet": "杂食性：通用颗粒饲料+薄片饲料+冷冻饵料轮换。频率：每天1次。",
+    "diet": "底栖杂食：从砂泥中滤取植物碎屑、藻类及其他小型生物。",
     "tankSize": "至少 96 升",
     "temperament": "Peaceful",
     "size": "Medium",
@@ -1550,22 +1459,16 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
+      "feedingType": "底栖杂食/滤食",
+      "recommendedFoods": "植物碎屑、藻类及小型生物（来源记录的自然食谱）",
+      "specialNotes": "来源支持自然食性；不据此推导固定喂食频率、份量、人工饲料配方或摄食水层。",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Cobitis+sinensis+feeding+diet+aquarium",
+      "sourceName": "臺灣魚類資料庫 — Cobitis sinensis",
+      "sourceUrl": "https://fishdb.sinica.edu.tw/taxon/380994-fishdb",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Habitat",
+        "Adult_Size"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1578,34 +1481,29 @@ export const fishData: Fish[] = [
     "category": "鱼类",
     "image": "/species-transparent/batch_005_species_sheet_03_棒花鱼_Abbottina_rivularis.png?v=cutfix5_20260601",
     "difficulty": "Easy",
-    "waterTemperature": "10-26°C",
-    "phLevel": "7.0-8.0",
+    "waterTemperature": "16-24°C",
+    "phLevel": "6.0-8.0",
     "waterChangeCycle": 7,
     "description": "典型的底栖原生鱼，性格憨厚。常在沙底寻找食物，不具有攻击性，适合原生缸混养。",
-    "diet": "杂食性：通用颗粒饲料+藻类。频率：每天1次。",
-    "tankSize": "至少 80 升",
+    "diet": "杂食性偏动物食：野外主要摄食无脊椎动物，也会啃食藻类和生物膜；水族箱可用活/冻肉食饵与沉底干粮，并保留部分植物性成分。",
+    "tankSize": "至少约 304 升（底面积 150×45 cm 或等效）",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
-      "feedingFrequency": "每天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "常在沙底寻找食物，不具有攻击性，适合原生缸混养",
+      "feedingType": "杂食性偏动物食",
+      "recommendedFoods": "红虫/Tubifex/丰年虾/切碎虾等活冻饵+优质沉底干粮+含植物性成分或螺旋藻的饲料",
+      "specialNotes": "来源支持食物类型，但不支持固定喂食频率、份量、水层或通用禁食清单。",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Abbottina+rivularis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish — Abbottina rivularis",
+      "sourceUrl": "https://www.seriouslyfish.com/species/abbottina-rivularis",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Water_Conditions",
+        "Aquarium_Size"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -1630,7 +1528,7 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "feedingType": "杂食性（动物性食物占比较高）",
       "recommendedFoods": "通用颗粒饲料+藻类",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -1638,17 +1536,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Pseudorasbora+parva+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Pseudorasbora-parva.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 已支持小型昆虫、鱼、鱼卵及植物材料的野外食性；水族箱推荐食物、喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1670,25 +1565,23 @@ export const fishData: Fish[] = [
     "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "斗鱼颗粒+冻红虫+丰年虾",
+      "feedingType": "肉食性（昆虫幼体等小型动物性食物为主）",
+      "recommendedFoods": "水蚤、丰年虾、白虫、Grindal worm 等小型活饵或冻饵，可搭配优质干饲料",
       "feedingFrequency": "每天1-2次少量",
       "portionRule": "30-60秒内吃完，避免腹胀",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物；过量红虫",
       "specialNotes": "斗鱼胃容量小，少量多餐比一次大量更安全",
       "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+betta_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Macropodus+ocellatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/macropodus-ocellatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1710,25 +1603,23 @@ export const fishData: Fish[] = [
     "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "斗鱼颗粒+冻红虫+丰年虾",
+      "feedingType": "肉食性（昆虫幼体等小型动物性食物为主）",
+      "recommendedFoods": "水蚤、丰年虾、白虫、Grindal worm 等小型活饵或冻饵，可搭配优质干饲料",
       "feedingFrequency": "每天1-2次少量",
       "portionRule": "30-60秒内吃完，避免腹胀",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物；过量红虫",
       "specialNotes": "斗鱼胃容量小，少量多餐比一次大量更安全",
       "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+betta_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Macropodus+spechti+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/macropodus-spechti",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1749,26 +1640,24 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（藻膜与附着微生物为主）",
+      "recommendedFoods": "成熟缸中的藻膜/附着生物为基础，可补充藻片及富含蔬菜、螺旋藻的胶质饲料",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Sewellia+lineolata+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sewellia-lineolata",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1778,37 +1667,29 @@ export const fishData: Fish[] = [
     "category": "鱼类",
     "image": "/species-transparent/batch_005_species_sheet_08_中华细鲫_Aphyocypris_chinensis.png?v=cutfix5_20260601",
     "difficulty": "Easy",
-    "waterTemperature": "10-25°C",
+    "waterTemperature": "19-25°C",
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "小型原生鱼。性格温和，喜欢群游。发色后体侧有一条亮线，适合在小型原生缸养殖。",
-    "diet": "杂食性：通用颗粒饲料+藻类。频率：每天1-2次。",
+    "diet": "成鱼自然食性尚未明确；公开机构资料仅推测为杂食，现有仔稚鱼饵料研究不外推为成鱼日常食谱。",
     "tankSize": "至少 48 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
+      "feedingType": "成鱼自然食性未明确",
+      "recommendedFoods": "暂无直接证据支持具体成鱼日常食谱",
+      "specialNotes": "大阪府立研究机构明确记录其自然条件下食物尚未明确，仅推测为杂食；J-STAGE 饵料试验针对仔稚鱼，不能外推为成鱼日常配方、频率或份量。",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Aphyocypris+chinensis+feeding+diet+aquarium",
+      "sourceName": "Osaka Prefectural Research Institute — Aphyocypris chinensis",
+      "sourceUrl": "https://www.knsk-osaka.jp/zukan/zukan_database/tansui/2750b34e3c47c34/8350b5a6e13638c.html",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Diet_Evidence_Boundary",
+        "Habitat"
       ],
       "needsReview": false,
-      "reviewReason": ""
+      "reviewReason": "成鱼食性作为 reviewed_unknown / terminal_unknown_hold 保留；等待直接成鱼食性证据。"
     }
   },
   {
@@ -1822,7 +1703,7 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-8.0",
     "waterChangeCycle": 7,
     "description": "俗称昂刺鱼。肉食性底栖鱼，夜行性。会吞食小型鱼类，建议与大鱼混养并提供躲避。",
-    "diet": "肉食性：高蛋白肉食颗粒+冻虾+冻鱼肉。频率：幼体每天少量，成体每周2-4次。",
+    "diet": "肉食性：主要在底层摄食昆虫（尤其石蛾、摇蚊幼虫）、软体动物，也会偶尔捕食鱼类。",
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
     "size": "Medium",
@@ -1830,25 +1711,23 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（底栖动物食性）",
       "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
-      "feedingLayer": "全层",
+      "feedingLayer": "底层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "肉食性底栖鱼，夜行性；会吞食小型鱼类，建议与大鱼混养并提供躲避；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Pseudobagrus+fulvidraco+feeding+diet+aquarium",
+      "sourceName": "FishBase - Tachysurus fulvidraco",
+      "sourceUrl": "https://www.fishbase.se/summary/Pseudobagrus_fulvidraco.html",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Layer"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "FishBase 已直接支持底层摄食昆虫、软体动物并偶尔捕食鱼类；现有水族箱推荐配方、固定喂食频率、份量和 avoidFoods 仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -1870,25 +1749,23 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性/捕食性",
+      "recommendedFoods": "适口的活饵或冻饵为主，大型个体需提供尺寸和总量足够的动物性食物",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "具有一定的领地意识，会捕食小型鱼类；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Mastacembelus+armatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mastacembelus-armatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1911,24 +1788,23 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "recommendedFoods": "虾、蚯蚓、河虾、贝肉等适口肉食，按个体大小选择完整或切块食物",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "哺乳动物或禽类肉；长期使用饲料鱼；来源不明活饵",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+asiatica+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-asiatica",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -1950,25 +1826,24 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（强捕食）",
+      "recommendedFoods": "幼体可用红虫、小蚯蚓、切碎虾等；成体可用鱼肉条、整虾/河虾、贝肉和较大蚯蚓",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "哺乳动物或禽类肉；长期使用饲料鱼；来源不明活饵",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+barca+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-barca",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "Seriously Fish 已支持捕食性和具体水族箱食物/禁忌；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -1990,7 +1865,7 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "feedingType": "杂食性（藻类/碎屑 + 小型动物）",
       "recommendedFoods": "通用颗粒饲料+藻类",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -1998,17 +1873,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Acrossocheilus+fasciatus+feeding+diet+aquarium",
+      "sourceName": "Journal of Dalian Ocean University (peer-reviewed diet/ecology)",
+      "sourceUrl": "https://xuebao.dlou.edu.cn/article/2026/2095-1388/202603-1.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "同行评审资料明确幼鱼摄食浮游生物，成鱼摄食附着藻、水生昆虫幼虫和有机碎屑；具体水族箱配方、频率、份量和摄食水层仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -2030,25 +1902,25 @@ export const fishData: Fish[] = [
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+残饵",
+      "feedingType": "杂食性（兼具中层浮游摄食）",
+      "recommendedFoods": "优质沉底干饲料，重点搭配水蚤、丰年虾等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "底层",
-      "avoidFoods": "过量投喂",
+      "feedingLayer": "中下层/中层",
+      "avoidFoods": "不能依赖其他鱼的残饵维持；避免长期只投沉底单一饲料",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Corydoras+hastatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/gastrodermus-hastatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods",
+        "Feeding_Layer"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Avoid_Foods、Feeding_Layer；喂食频率、单次份量仍待独立证据复核。"
     }
   },
   {
@@ -2071,24 +1943,21 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+残饵",
+      "recommendedFoods": "细小干饲料或研碎颗粒，搭配筛过的水蚤、丰年虾无节幼体等小型活饵/冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "底层",
+      "feedingLayer": "中层/中下层",
       "avoidFoods": "过量投喂",
       "specialNotes": "除了在底部寻找食物，也会在中层悬停",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Corydoras+pygmaeus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Feeding_Layer"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Recommended_Foods、Feeding_Layer；Diet 分类、喂食频率、单次份量仍待独立证据复核。"
     }
   },
   {
@@ -2110,25 +1979,22 @@ export const fishData: Fish[] = [
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "feedingType": "杂食性（需保留植物性成分）",
+      "recommendedFoods": "优质干饲料为基础，搭配活饵/冻饵；同时补充螺旋藻薄片或焯水菠菜等植物性食物",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hemichromis+bimaculatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed captive-feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/rubricatochromis-bimaculatus",
       "sourceFields": [
-        "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持广泛接受食物、活饵有助体色且应补充植物性食物；精确野外 diet composition、喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -2146,8 +2012,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -2186,8 +2052,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 160 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -2230,7 +2096,7 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（捕食型）",
       "recommendedFoods": "高蛋白颗粒+冻红虫",
       "feedingFrequency": "成体每周2-4次，幼体可少量每日喂",
       "portionRule": "腹部微鼓即可，避免一次塞食过多",
@@ -2238,17 +2104,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "身型极窄，方便进入石缝中捕食",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Altolamprologus+calvus+LiveAquaria+diet",
+      "sourceName": "Seriously Fish (reviewed predatory ecology)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/altolamprologus-calvus",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持其捕食鱼卵、鱼苗和小型鱼的自然食性；水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -2271,24 +2134,20 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "recommendedFoods": "活饵和冻饵应占主要比例，干饲料可作为补充",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Neolamprologus+multifasciatus+LiveAquaria+diet",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Recommended_Foods；Diet 分类、喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -2310,25 +2169,23 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "小型颗粒+冻红虫+丰年虾+水蚤",
+      "feedingType": "肉食性（昆虫幼体等小型动物性食物为主）",
+      "recommendedFoods": "水蚤、丰年虾、白虫、Grindal worm 等小型活饵或冻饵，可搭配优质干饲料",
       "feedingFrequency": "每天1次或少量每天2次",
       "portionRule": "2分钟内吃完，胆小鱼需确认吃到食物",
       "feedingLayer": "全层",
       "avoidFoods": "长期只喂活饵；大颗粒饲料",
       "specialNotes": "偏爱小型动物性饵料，可逐步训食人工颗粒",
       "confidence": "0.83",
-      "sourceName": "aquapedia_master_v2.csv+rules+small_carnivore_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Macropodus+opercularis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/macropodus-opercularis",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -2342,33 +2199,27 @@ export const fishData: Fish[] = [
     "phLevel": "4.0-6.0",
     "waterChangeCycle": 5,
     "description": "极为挑剔的鱼种。需要极酸的软水和非常稳定的环境。游动缓慢，气质优雅，新手慎入。",
-    "diet": "杂食性：通用颗粒饲料+薄片饲料+冷冻饵料轮换。频率：每天1-2次。",
+    "diet": "小型捕食性：主要摄食小型甲壳类、蠕虫、昆虫幼虫和浮游动物。",
     "tankSize": "至少 48 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
+      "dietType": "Carnivore",
+      "feedingType": "小型捕食性（小型甲壳类/蠕虫/昆虫幼虫/浮游动物）",
+      "recommendedFoods": "丰年虾无节幼体+水蚤+格林达尔虫+微虫",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Sphaerichthys+osphromenoides+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Sphaerichthys osphromenoides",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -2382,27 +2233,27 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 5,
     "description": "大型工具鱼。能不停清理石头和缸壁上的褐藻。但在食物不足时可能会吸吮其他鱼的体表。",
-    "diet": "肉食/杂食性：高蛋白颗粒+冻虾+鱼肉/昆虫类饵料。频率：每天1次或隔天1次，视体型和消化速度调整。",
+    "diet": "偏植食的杂食性：以植物性食物和有机碎屑为主，也会摄食少量动物性食物。",
     "tankSize": "至少 280 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "谨慎混养",
     "housingReason": "体型较大，可能压迫或误食小型鱼虾；适合与体型接近、游层错开的温和鱼混养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻虾+鱼肉/昆虫类饵料",
-      "feedingFrequency": "每天1次或隔天1次，视体型和消化速度调整",
-      "portionRule": "腹部微鼓即可，避免一次喂太饱",
-      "feedingLayer": "中上层/底层视物种而定",
-      "avoidFoods": "长期喂活鱼；高脂肪肉类；过量投喂",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（植物性为主）",
+      "recommendedFoods": "焯菠菜+生菜+黄瓜+西葫芦+藻片+优质干粮+少量小型冻饵",
       "specialNotes": "大型或凶猛鱼污染量高，喂食后要观察残饵和水质变化。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Semaprochilodus insignis",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -2425,24 +2276,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "优质薄片或颗粒，搭配红虫、水蚤、丰年虾等小型活饵/冻饵，并补充适量植物性食物",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Moenkhausia+sanctaefilomenae+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/bario-sanctaefilomenae",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4046,7 +3895,7 @@ export const fishData: Fish[] = [
     "housingReason": "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（随生长阶段变化）",
       "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
@@ -4054,17 +3903,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Scleropages+formosus+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/Summary/Scleropages-formosus",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "FishBase 已支持幼鱼摄食水面昆虫、成鱼捕食鱼类和较小脊椎动物；水族箱喂食频率、份量、具体安全饵料仍待独立证据复核。"
     }
   },
   {
@@ -4127,24 +3973,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "recommendedFoods": "虾、蚯蚓、贝肉、小型鱼肉等适口活饵或冻饵；部分个体可接受颗粒但不应依赖干饲料",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "视力差，靠嗅觉觅食，皮肤厚实；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Polypterus+ornatipinnis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/polypterus-ornatipinnis",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4158,7 +4002,7 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 5,
     "description": "身型极细长如草绳。性格温和但会寻找任何缝隙逃逸。需要柔软的沙床防止磨损其脆弱的腹部皮肤。",
-    "diet": "肉食性：高蛋白肉食颗粒+冻虾+冻鱼肉。频率：幼体每天少量，成体每周2-4次。",
+    "diet": "肉食性捕食者：夜间捕食无脊椎动物和可吞入口的小鱼。",
     "tankSize": "至少 320 升",
     "temperament": "Peaceful",
     "size": "Large",
@@ -4166,25 +4010,19 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，但体型细长且有肉食倾向，可能吞食小型鱼虾；需要加盖、防逃，并与体型接近的温和鱼谨慎混养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
-      "feedingFrequency": "幼体每天少量，成体每周2-4次",
-      "portionRule": "腹部微鼓即可，避免长期撑食",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "feedingType": "肉食性（夜行捕食）",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Erpetoichthys+calabaricus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Erpetoichthys calabaricus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。",
+      "recommendedFoods": "虾类+蚯蚓+贻贝+红虫等肉食性活/冻饵；部分个体可接受颗粒"
     }
   },
   {
@@ -4205,26 +4043,20 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "体型较大，可能压迫或误食小型鱼虾；适合与体型接近、游层错开的温和鱼混养。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
-      "feedingFrequency": "每天1次或隔天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "能舔食鱼缸壁上的藻类，但在饥饿时会舔食其他鱼的体表",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（植物性食物为主）",
+      "recommendedFoods": "大量植物性食物+优质干粮+少量小型冻饵",
+      "specialNotes": "来源明确描述其为杂食但以植物性为主；本批不推定固定喂食频率、份量或摄食层位。",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Semaprochilodus+taeniurus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Semaprochilodus taeniurus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -4246,25 +4078,24 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性/专性捕食者",
+      "recommendedFoods": "红虫、小蚯蚓、虾肉等适口动物性食物；成体可用鱼肉条、整虾、贝肉和较大蚯蚓",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "牛心、鸡肉等哺乳/禽类肉；长期使用饲料鱼；干饲料不应作为主食",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+bleheri+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-bleheri",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Avoid_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4286,25 +4117,24 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性/专性捕食者",
+      "recommendedFoods": "红虫、小蚯蚓、虾肉等适口动物性食物；成体可用鱼肉条、整虾、贝肉和较大蚯蚓",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "牛心、鸡肉等哺乳/禽类肉；长期使用饲料鱼；干饲料不应作为主食",
       "specialNotes": "冬季需要经历一个低温停食的过程；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+aurantimaculata+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-aurantimaculata",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Avoid_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4358,33 +4188,27 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 5,
     "description": "雄鱼头部和尾尖鲜红，全身银蓝。喜欢弱碱性硬水，不适合典型的南美软水草缸。",
-    "diet": "杂食性：通用颗粒饲料+藻类。频率：每天1-2次。",
+    "diet": "小型捕食性：自然界主要摄食小型无脊椎动物和其他浮游动物。",
     "tankSize": "至少 32 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
+      "dietType": "Carnivore",
+      "feedingType": "小型捕食性（微型无脊椎/浮游动物）",
+      "recommendedFoods": "适口小粒干粮+水蚤+丰年虾",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Sawbwa+resplendens+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Sawbwa resplendens",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sawbwa-resplendens",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -4405,8 +4229,8 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "动物性食物为主（小型捕食）",
       "recommendedFoods": "薄片饲料+微颗粒",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -4414,17 +4238,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Poropanchax+normani+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed ecology authority)",
+      "sourceUrl": "https://www.fishbase.se/Ecology/Poropanchax_normani",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase Ecology 已将其列为主要摄食动物、捕猎大型无脊椎动物；具体水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4438,7 +4259,7 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.0",
     "waterChangeCycle": 5,
     "description": "黑黄条纹相间，尾鳍带红蓝彩虹色。属于浮水鱼，对水面油膜和微型昆虫敏感，需要温和的水流。",
-    "diet": "肉食性：小型颗粒+冻红虫+丰年虾+水蚤。频率：每天1次或少量每天2次。",
+    "diet": "小型捕食性：自然界主要摄食陆生/水生小型无脊椎动物和浮游动物。",
     "tankSize": "至少 32 升",
     "temperament": "Peaceful",
     "size": "Small",
@@ -4446,25 +4267,19 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "小型颗粒+冻红虫+丰年虾+水蚤",
-      "feedingFrequency": "每天1次或少量每天2次",
-      "portionRule": "2分钟内吃完，胆小鱼需确认吃到食物",
-      "feedingLayer": "全层",
-      "avoidFoods": "长期只喂活饵；大颗粒饲料",
+      "feedingType": "小型捕食性（微型无脊椎/浮游动物）",
+      "recommendedFoods": "适口小粒干粮+丰年虾无节幼体+水蚤+Moina",
       "specialNotes": "偏爱小型动物性饵料，可逐步训食人工颗粒",
       "confidence": "0.83",
-      "sourceName": "aquapedia_master_v2.csv+rules+small_carnivore_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Epiplatys+annulatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Epiplatys annulatus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/epiplatys-annulatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -4485,26 +4300,25 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
-      "feedingFrequency": "每天1-2次",
+      "dietType": "Carnivore",
+      "feedingType": "微型捕食性",
+      "recommendedFoods": "适口细小干饲料，并规律搭配丰年虾无节幼体、Moina、Grindal worm 等小型活饵或冻饵",
+      "feedingFrequency": "每天提供小型食物，并让小型活/冻饵成为规律组成",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hyphessobrycon+amandae+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-amandae",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Feeding_Frequency"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Feeding_Frequency；单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4527,24 +4341,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "优质细颗粒或薄片，搭配红虫、蚊幼虫、水蚤、Moina 等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hyphessobrycon+amapaensis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-amapaensis",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持杂食性及具体水族箱食物类型；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4605,26 +4417,25 @@ export const fishData: Fish[] = [
     "housingMode": "建议单养",
     "housingReason": "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（强烈偏捕食性）",
+      "recommendedFoods": "虾、鱼肉、贝肉、蚯蚓和适口昆虫为主，可少量使用漂浮干饲料；野外亦摄食落果和坚果",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "牛心、鸡肉等哺乳/禽类肉；长期使用饲料鱼",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Osteoglossum+bicirrhosum+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/osteoglossum-bicirrhosum",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Avoid_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4645,26 +4456,23 @@ export const fishData: Fish[] = [
     "housingMode": "建议单养",
     "housingReason": "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（动物性食物占重要位置）",
+      "recommendedFoods": "以昆虫、甲壳类、软体动物和鱼类等动物性食物为主线设计，植物性摄食作为机会性补充；具体人工配方仍需独立 husbandry 证据",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Osteoglossum+ferreirai+feeding+diet+aquarium",
+      "sourceName": "Genes 2019 (peer-reviewed Osteoglossum diet review)",
+      "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6771150/",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "同行评审资料明确两种 Osteoglossum 均为杂食，主要摄食昆虫、甲壳类、软体动物和鱼；FishBase 单条“果实与种子”记录不足以支撑植食分类。人工饲料配方、频率、份量和禁忌仍待独立证据复核。"
     }
   },
   {
@@ -4686,25 +4494,24 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（以昆虫为主）",
+      "recommendedFoods": "红虫、丰年虾、虾、小面包虫及适口昆虫等活饵或冻饵；薄片只能作为补充",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
-      "feedingLayer": "全层",
+      "feedingLayer": "水面",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "典型的水面掠食者，只能在水面捕食；严禁与抢食凶猛的鱼混养；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Pantodon+buchholzi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pantodon-buchholzi",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Feeding_Layer"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods、Feeding_Layer；喂食频率、单次份量仍待独立证据复核。"
     }
   },
   {
@@ -4725,26 +4532,25 @@ export const fishData: Fish[] = [
     "housingMode": "建议单养",
     "housingReason": "会吞食小型鱼；可在足够大的水体中与体型接近的稳健鱼类谨慎混养，但同种间领地性很强，默认单只饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "红虫、虾、蚯蚓、Tubifex 等活饵或冻饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（强烈偏动物性、具捕食性）",
+      "recommendedFoods": "红虫、虾、蚯蚓、Tubifex 等活饵或冻饵；小型鱼也属于其自然猎物范围",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "通常不接受干饲料；避免来源不明活饵及长期单一高脂食物",
       "specialNotes": "多数个体不接受干饲料；避免与可吞入口的小型鱼混养，同种默认单养",
       "confidence": "0.95",
-      "sourceName": "Seriously Fish + FishBase",
+      "sourceName": "FishBase + Seriously Fish (reviewed exact-species feeding authority)",
       "sourceUrl": "https://www.seriouslyfish.com/species/gymnotus-carapo",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食组成与水族箱可接受食物已有 exact-species 来源；喂食频率、单次份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4767,24 +4573,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "沉底藻类片+木质纤维",
+      "recommendedFoods": "沉底片/颗粒为基础，可搭配活饵和冻饵；不再把木质纤维或单纯藻片视为唯一主线",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "属于杂食性异型，不仅吃藻也会抢食沉底饲料",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Peckoltia+compta+feeding+diet+aquarium",
+      "sourceName": "ScotCat (reviewed species husbandry)",
+      "sourceUrl": "https://www.scotcat.com/loricariidae/peckoltia_compta.htm",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Peckoltia compta 物种资料明确为杂食，并接受活/冻饵、tablet 和 flake food；每天固定一次、2-3分钟份量、木质纤维必需等旧模板仍待独立证据复核。"
     }
   },
   {
@@ -4807,24 +4611,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Herbivore",
       "feedingType": "植食性",
-      "recommendedFoods": "沉底藻类片+木质纤维",
+      "recommendedFoods": "以植物性沉底食物为主，并提供可啃食的根/木质结构作为自然取食环境",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "以啃食木头为食；必须在缸内放置沉木供其磨牙和辅助消化",
       "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+local_note_extraction",
-      "sourceUrl": "https://www.google.com/search?q=Panaque+nigrolineatus+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed aquarium diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/12216",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 明确记录水族饲养中摄食植物和根；喂食频率、份量、摄食水层及“必须木头辅助消化”等更强说法仍待独立证据复核。"
     }
   },
   {
@@ -4846,7 +4648,7 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Herbivore",
-      "feedingType": "植食性",
+      "feedingType": "植食性（藻食）",
       "recommendedFoods": "沉底藻类片+木质纤维",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -4854,17 +4656,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "生命力极强，除藻效率高",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Pterygoplichthys+gibbiceps+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Pterygoplichthys-gibbiceps.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 明确记录夜行、摄食藻类；水族箱推荐食物、喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4926,25 +4725,23 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底藻类片+木质纤维",
+      "feedingType": "杂食性（偏动物性）",
+      "recommendedFoods": "沉底干饲料搭配冻水蚤、蚊幼虫、红虫、虾，并补充少量水果、熟马铃薯或含蔬菜/螺旋藻的食物",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hypancistrus+inspector+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed exact-species feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hypancistrus-inspector",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Diet、Feeding_Type、Recommended_Foods；喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -4966,25 +4763,23 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "feedingType": "杂食性（偏肉食）",
+      "recommendedFoods": "优质沉底干饲料，搭配红虫、Tubifex、丰年虾等活饵/冻饵，并可补充黄瓜、菠菜、西葫芦等植物性食物",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Chromobotia+macracanthus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chromobotia-macracanthus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持偏肉食但会摄食植物、并给出具体食物类型；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -5045,26 +4840,20 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（以藻膜和附着微生物为主）",
+      "recommendedFoods": "成熟藻膜/附着生物+优质干粮+少量红虫等活/冻饵",
+      "specialNotes": "成熟、覆盖藻类和附着微生物的表面是重要取食资源。",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Beaufortia+kweichowensis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Beaufortia kweichowensis",
+      "sourceUrl": "https://www.seriouslyfish.com/species/beaufortia-kweichowensis/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5086,25 +4875,22 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
+      "feedingType": "杂食性（植物/碎屑 + 动物性食物）",
+      "recommendedFoods": "可用兼具植物性成分的优质颗粒/薄片，并搭配小型甲壳类或其他动物性饵料；具体配比仍需 husbandry 证据",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Zacco+platypus+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed ecology authority)",
+      "sourceUrl": "https://www.fishbase.se/Ecology/Zacco_platypus",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 已支持浮游动物、小型甲壳类、大型藻类、小鱼和碎屑并存的食性；具体水族箱推荐配方、频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -5118,15 +4904,15 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "原生溪流掠食者。嘴部有明显的切迹。会疯狂捕食小型鱼虾，适合单养或原生巨型缸。",
-    "diet": "肉食/杂食性：高蛋白颗粒+冻虾+鱼肉/昆虫类饵料。频率：每天1次或隔天1次，视体型和消化速度调整。",
+    "diet": "动物食性：幼小个体以底栖大型无脊椎和浮游动物为主，中等个体偏底栖大型无脊椎，大型个体以鱼类为主要猎物。",
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
     "size": "Medium",
     "housingMode": "建议单养",
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "动物食性（随生长由无脊椎/浮游动物转向鱼类）",
       "recommendedFoods": "高蛋白颗粒+冻虾+鱼肉/昆虫类饵料",
       "feedingFrequency": "每天1次或隔天1次，视体型和消化速度调整",
       "portionRule": "腹部微鼓即可，避免一次喂太饱",
@@ -5134,11 +4920,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "长期喂活鱼；高脂肪肉类；过量投喂",
       "specialNotes": "大型或凶猛鱼污染量高，喂食后要观察残饵和水质变化。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Ichthyological Research - Opsariichthys bidens diet ontogeny",
+      "sourceUrl": "https://doi.org/10.1007/s10228-005-0316-0",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "同行评议研究已直接支持随生长变化的动物性食谱；现有水族箱推荐食物、固定频率、份量、avoidFoods 和水层仍待独立 husbandry 证据复核。"
     }
   },
   {
@@ -5160,25 +4949,23 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（捕食型）",
+      "recommendedFoods": "虾、磷虾、lancefish 等肉食，搭配适量活饵或冻饵",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "喜欢钻沙，会捕食小型底栖鱼类；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Mastacembelus+armatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mastacembelus-armatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "Seriously Fish 已支持野外捕食活鱼及水族箱肉食类型；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -5200,25 +4987,19 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "小型颗粒+冻红虫+丰年虾+水蚤",
-      "feedingFrequency": "每天1次或少量每天2次",
-      "portionRule": "2分钟内吃完，胆小鱼需确认吃到食物",
-      "feedingLayer": "全层",
-      "avoidFoods": "长期只喂活饵；大颗粒饲料",
-      "specialNotes": "偏爱小型动物性饵料，可逐步训食人工颗粒",
+      "feedingType": "偏动物性食物",
+      "recommendedFoods": "红虫、丰年虾、水蚤等活/冻饵+适口干粮",
+      "specialNotes": "来源支持活饵、冻饵和干粮，但本批不推定固定喂食频率或份量。",
       "confidence": "0.83",
-      "sourceName": "aquapedia_master_v2.csv+rules+small_carnivore_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Parambassis+ranga+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Chanda ranga (formerly Parambassis ranga)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chanda-ranga",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5240,25 +5021,21 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "feedingType": "广食性（人工饲养）",
+      "recommendedFoods": "优质干饲料为基础，搭配冻饵与活饵；定期补充冻/活饵有助于维持体色",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Glossolepis+incisus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed captive-feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/glossolepis-incisus",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持干、冻、活饵均可接受及冻/活饵有助体色，但未给出明确野外 trophic class；dietType 仍保留旧分类，喂食频率、份量和摄食水层继续待复核。"
     }
   },
   {
@@ -5272,7 +5049,7 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.0",
     "waterChangeCycle": 5,
     "description": "鳍条极长且优雅。嘴部极小，必须喂食细微颗粒或活体丰年虾。性格及其胆小，忌混养凶猛鱼。",
-    "diet": "杂食性：通用颗粒饲料+薄片饲料+冷冻饵料轮换。频率：每天1-2次。",
+    "diet": "杂食性：自然食物包含浮游植物、硅藻和浮游动物；食物颗粒需要非常细小。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",
     "size": "Small",
@@ -5280,25 +5057,19 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
+      "feedingType": "杂食性（浮游植物/硅藻/浮游动物）",
+      "recommendedFoods": "水蚤+Moina+丰年虾无节幼体+微虫+细碎浮性干粮",
       "specialNotes": "嘴部极小，必须喂食细微颗粒或活体丰年虾",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Iriatherina+werneri+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Iriatherina werneri",
+      "sourceUrl": "https://www.seriouslyfish.com/species/iriatherina-werneri",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5312,7 +5083,7 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 5,
     "description": "眼睛呈亮蓝色，鳍部鲜黄。公鱼间会展开鳍条夸示，不伤鱼。具有很高的观赏和互动价值。",
-    "diet": "杂食性：通用颗粒饲料+薄片饲料+冷冻饵料轮换。频率：每天1-2次。",
+    "diet": "杂食性：自然食物包含浮游动物、浮游植物和小型无脊椎动物。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",
     "size": "Small",
@@ -5320,25 +5091,19 @@ export const fishData: Fish[] = [
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
+      "feedingType": "杂食性（浮游生物+小型无脊椎）",
+      "recommendedFoods": "水蚤+Moina+丰年虾无节幼体+微虫+细碎浮性干粮",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pseudomugil+furcatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Pseudomugil furcatus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pseudomugil-furcatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5352,33 +5117,27 @@ export const fishData: Fish[] = [
     "phLevel": "4.0-6.0",
     "waterChangeCycle": 5,
     "description": "极为挑剔。需要极酸且稳定的软水环境。游动及其缓慢，对新水和大规模换水反应极其敏感。",
-    "diet": "杂食性：通用颗粒饲料+薄片饲料+冷冻饵料轮换。频率：每天1-2次。",
+    "diet": "小型捕食性：主要摄食小型甲壳类、蠕虫、昆虫幼虫和浮游动物。",
     "tankSize": "至少 48 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
+      "dietType": "Carnivore",
+      "feedingType": "小型捕食性（小型甲壳类/蠕虫/昆虫幼虫/浮游动物）",
+      "recommendedFoods": "丰年虾无节幼体+水蚤+格林达尔虫+微虫",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Sphaerichthys+osphromenoides+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Sphaerichthys osphromenoides",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5392,27 +5151,27 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 5,
     "description": "大型工具鱼，尾鳍有横向条纹。清理缸壁效率极高。饥饿时会吸吮其他鱼的体表，需注意投喂。",
-    "diet": "肉食/杂食性：高蛋白颗粒+冻虾+鱼肉/昆虫类饵料。频率：每天1次或隔天1次，视体型和消化速度调整。",
+    "diet": "偏植食的杂食性：以植物性食物和有机碎屑为主，也会摄食少量动物性食物。",
     "tankSize": "至少 280 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "谨慎混养",
     "housingReason": "体型较大，可能压迫或误食小型鱼虾；适合与体型接近、游层错开的温和鱼混养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻虾+鱼肉/昆虫类饵料",
-      "feedingFrequency": "每天1次或隔天1次，视体型和消化速度调整",
-      "portionRule": "腹部微鼓即可，避免一次喂太饱",
-      "feedingLayer": "中上层/底层视物种而定",
-      "avoidFoods": "长期喂活鱼；高脂肪肉类；过量投喂",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（植物性为主）",
+      "recommendedFoods": "焯菠菜+生菜+黄瓜+西葫芦+藻片+优质干粮+少量小型冻饵",
       "specialNotes": "大型或凶猛鱼污染量高，喂食后要观察残饵和水质变化。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Semaprochilodus insignis",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -5433,26 +5192,24 @@ export const fishData: Fish[] = [
     "housingMode": "建议单养",
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（底栖取食）",
+      "recommendedFoods": "藻片/植物性食物为基础，搭配适量其他杂食性饵料；避免长期高蛋白配方",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "非常有活力，但会啃食鱼缸内的水草，且性格较猛，会欺负体型小的鱼",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Leporinus+fasciatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish + FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/leporinus-fasciatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 与 Seriously Fish 均支持虫、甲壳类、植物和鱼等杂食性；Seriously Fish 另明确建议藻片并避免高蛋白食物。喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -5474,7 +5231,7 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "feedingType": "杂食性（植物/果实为主）",
       "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -5482,17 +5239,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "幼鱼酷似食人鱼但其实是杂食性；生长速度极其惊人，需要巨大的过滤和生存空间，食量大",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Piaractus+brachypomus+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed ecology authority)",
+      "sourceUrl": "https://www.fishbase.se/Ecology/Piaractus_brachypomus",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase Ecology 已支持主要摄食果实/植物残体并兼食昆虫；具体水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -5514,25 +5268,24 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（机会型捕食）",
+      "recommendedFoods": "幼鱼可用丰年虾、切碎虾等；成鱼用贝肉、虾、鱿鱼、白鱼、蚯蚓等适口肉食",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "大量哺乳动物/禽类肉；长期使用饲料鱼；来源不明活饵",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Serrasalmus+rhombeus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish + FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/serrasalmus-rhombeus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "FishBase 与 Seriously Fish 均支持强肉食/机会型捕食，后者给出水族箱食物和禁忌；频率与份量按生命周期仍需独立规则，不在本次字段晋级。"
     }
   },
   {
@@ -5633,26 +5386,14 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；孔雀鱼繁殖快，需控制密度。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "薄片饲料+微颗粒",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "上层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Poecilia+reticulata+var.+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "杂食 / 偏昆虫摄食",
+      "recommendedFoods": "沿用已审核 Poecilia reticulata 食性；野生个体偏昆虫摄食，现代水族品系通常接受多种适口饲料；不为 Red Grass 另设固定频率",
+      "specialNotes": "Red Grass 品系身份已有 reviewed 来源；本条仅处理 feeding，不自动继承其他 husbandry 字段。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Red Grass identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "sourceFields": ["Parent feeding ecology", "Exact trade-strain identity"],
+      "needsReview": false
     }
   },
   {
@@ -5673,26 +5414,14 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；孔雀鱼繁殖快，需控制密度。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "薄片饲料+微颗粒",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "上层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Poecilia+reticulata+var.+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "杂食 / 偏昆虫摄食",
+      "recommendedFoods": "沿用已审核 Poecilia reticulata 食性；野生个体偏昆虫摄食，现代水族品系通常接受多种适口饲料；不为 Blue Grass 另设固定频率",
+      "specialNotes": "Blue Grass 品系身份已有 reviewed 来源；本条仅处理 feeding，不自动继承其他 husbandry 字段。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Blue Grass identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "sourceFields": ["Parent feeding ecology", "Exact trade-strain identity"],
+      "needsReview": false
     }
   },
   {
@@ -5750,8 +5479,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 40 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -5790,8 +5519,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -5830,8 +5559,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 48 升",
     "temperament": "Aggressive",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -6107,26 +5836,14 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Paracheirodon+innesi+var.+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "杂食 / 小型无脊椎摄食",
+      "recommendedFoods": "沿用已审核 Paracheirodon innesi 食性：适口的小型干饵，并搭配小型活饵或冷冻饵；不因长鳍形态另设固定菜单",
+      "specialNotes": "Longfin 对象与 Paracheirodon innesi 的身份桥已有 reviewed 证据；本条仅处理 feeding，不推导长鳍的空间、群游或被啄鳍风险。",
+      "confidence": "reviewed",
+      "sourceName": "FishBase + Seriously Fish + reviewed Longfin identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/paracheirodon-innesi/",
+      "sourceFields": ["Parent feeding ecology", "Exact longfin identity"],
+      "needsReview": false
     }
   },
   {
@@ -6904,8 +6621,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -7148,25 +6865,22 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "冻红虫+沉底肉食颗粒+水蚯蚓",
+      "feedingType": "肉食性（夜行底层觅食）",
+      "recommendedFoods": "以蠕虫、昆虫幼体等小型动物性食物为主；人工饲养可优先选择能下沉、便于夜间觅食的动物性饵料",
       "feedingFrequency": "每天1次，关灯前后投喂更容易吃到",
       "portionRule": "少量沉底，避免被抢食",
       "feedingLayer": "全层",
       "avoidFoods": "金属污染；强竞争同缸鱼抢食",
       "specialNotes": "象鼻鱼夜行且觅食慢，需确保食物能到达底层",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+elephantnose_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Gnathonemus+petersii+feeding+diet+aquarium",
+      "sourceName": "FishBase (reviewed ecology authority)",
+      "sourceUrl": "https://www.fishbase.se/Ecology/Gnathonemus_petersii",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "FishBase 已支持夜间摄食蠕虫和昆虫、靠近底层觅食；具体人工饲料配方、频率、份量与投喂时机仍待独立证据复核。"
     }
   },
   {
@@ -7228,7 +6942,7 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "浮游动物食性",
       "recommendedFoods": "海水肉食颗粒+糠虾+切碎虾肉/鱼肉",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "腹部微鼓即可，避免长期活饵",
@@ -7236,17 +6950,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "来源不明活饵；长期单一高脂食物；可吞入口的小型鱼虾",
       "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Xanthichthys+mento+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Xanthichthys-mento.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "FishBase 明确记录摄食浮游动物；具体水族箱推荐食物、投喂频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7267,8 +6978,8 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "dietType": "Herbivore",
+      "feedingType": "植食性",
       "recommendedFoods": "海藻片+海水鱼颗粒+冷冻丰年虾/糠虾",
       "feedingFrequency": "每天1-2次少量投喂",
       "portionRule": "少量多餐，保持持续啃食来源",
@@ -7276,17 +6987,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂；长期缺少植物性饲料",
       "specialNotes": "在珊瑚缸中养殖需注意，有时会啄食LPS（大水螅体珊瑚）；海水生物投喂需同步观察氨氮、NO3和PO4",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Centropyge+heraldi+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Centropyge-heraldi.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "reviewReason": "FishBase 明确记载 Centropyge heraldi 为植食性；具体水族箱推荐食物、喂食频率、份量以及珊瑚风险仍需独立证据复核。"
     }
   },
   {
@@ -7307,8 +7015,8 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "动物性食物为主（海绵/被囊类）",
       "recommendedFoods": "海藻片+海水鱼颗粒+冷冻丰年虾/糠虾",
       "feedingFrequency": "每天1-2次少量投喂",
       "portionRule": "少量多餐，保持持续啃食来源",
@@ -7316,17 +7024,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂；长期缺少植物性饲料",
       "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pomacanthus+annularis+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed wild-diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/Pomacanthus_annularis.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "reviewReason": "FishBase 明确记录摄食海绵和被囊类，并将 feeding type 列为 mainly animals；完整水族箱配方、频率与份量仍待独立证据复核。"
     }
   },
   {
@@ -7347,26 +7052,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "海藻片+海水鱼颗粒+冷冻丰年虾/糠虾",
-      "feedingFrequency": "每天1-2次少量投喂",
-      "portionRule": "少量多餐，保持持续啃食来源",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；长期缺少植物性饲料",
-      "specialNotes": "对人工饲料接受度较高，但会啄食大部分珊瑚；海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Chaetodon+auriga+LiveAquaria+diet",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "feedingType": "杂食性底栖觅食",
+      "recommendedFoods": "成鱼自然食性包括多毛类、海葵、珊瑚水螅和藻类；不把通用海藻片/颗粒/丰年虾菜单视为 exact-species 权威",
+      "specialNotes": "FishBase 的成鱼食性直接支持广谱底栖摄食；未建立统一家庭水族箱投喂频率或人工饲料接受度。",
+      "confidence": "reviewed",
+      "sourceName": "FishBase",
+      "sourceUrl": "https://www.fishbase.se/summary/5557",
+      "sourceFields": ["Adult diet", "Habitat", "Body size"],
+      "needsReview": false
     }
   },
   {
@@ -7389,24 +7082,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "海水薄片+丰年虾",
+      "recommendedFoods": "海水小颗粒/薄片，搭配桡足类、丰年虾等小型动物性饵料，并保留藻类成分",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Chrysiptera+cyanea+LiveAquaria+diet",
+      "sourceName": "FishBase (reviewed diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/chrysiptera-cyanea",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "野外食性已由 FishBase 支持；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7419,31 +7110,25 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-27°C",
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
-    "description": "海水缸功能性生物。能清理鱼体表的寄生虫。非常活泼，会主动爬到手心觅食。对盐度波动敏感。",
-    "diet": "杂食性：藻类+煮熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "海水珊瑚礁清洁虾。exact-species 机构资料记录其在岩缝/洞穴附近建立清洁站，为鱼类清除寄生虫、老化或受损组织。",
+    "diet": "清洁/动物性摄食：直接记录摄食鱼体寄生虫、老化/受损组织，并可摄食小型甲壳类和蠕虫；现有资料不支持固定投喂频率。",
     "tankSize": "至少 48 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "藻类+煮熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "非常活泼，会主动爬到手心觅食",
-      "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Lysmata+amboinensis+feeding+diet+aquarium",
+      "feedingType": "清洁摄食/动物性食物",
+      "recommendedFoods": "鱼体寄生虫、老化/受损组织；机构资料另记录小型甲壳类与蠕虫",
+      "specialNotes": "exact-species 机构资料支持清洁摄食，但不建立固定投喂频率、份量、层位或完整人工菜单。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Taiwan Ocean Conservation Administration + Georgia Aquarium",
+      "sourceUrl": "https://www.georgiaaquarium.org/animal/pacific-cleaner-shrimp/",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Cleaner behavior",
+        "Habitat",
+        "Adult size"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -7459,31 +7144,25 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-27°C",
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
-    "description": "海水微型虾。尾部常向上翘起并左右摇摆。适合在微型珊瑚缸中养殖，常与海葵或珊瑚共生。",
-    "diet": "杂食性：藻类+煮熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "海水共生虾。同行评审 exact-species 研究记录其与多种海葵宿主关联，也可在石下或石缝自由生活；自然环境中可在宿主上形成群聚。",
+    "diet": "宿主关联摄食：直接观察到剪食海葵触手，并有摄食宿主触手/黏液的记录；现有证据不支持旧“藻类+熟蔬菜”菜单或固定每周频率。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "藻类+煮熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Thor+amboinensis+feeding+diet+aquarium",
+      "feedingType": "海葵宿主关联摄食",
+      "recommendedFoods": "海葵触手组织与宿主黏液相关食物（exact-species 野外/行为研究直接观察）",
+      "specialNotes": "JMBA 与后续同行评审生态资料直接支持剪食海葵触手及宿主黏液摄食；不据此建立固定频率、份量、层位或完整人工菜单。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Journal of the Marine Biological Association of the UK + Papéis Avulsos de Zoologia",
+      "sourceUrl": "https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/abs/spatial-distribution-of-symbiotic-shrimps-periclimenes-holthuisi-p-brevicarpalis-thor-amboinensis-on-the-sea-anemone-stichodactyla-haddoni/AD3E6DD2FD8E1AF5EAE8C0135A4BAAA3",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Host feeding",
+        "Marine host association",
+        "Rock/crevice habitat",
+        "Natural group-living context"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -7499,31 +7178,25 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-27°C",
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
-    "description": "海水工具虾。著名的垃圾海葵（Aiptasia）克星。但在垃圾海葵吃光后，有时会骚扰珊瑚。",
-    "diet": "杂食性：藻类+煮熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "西佛罗里达/Florida Bay 的海水薄荷虾。accepted spelling 为 Lysmata boggessi；原始物种描述记录其见于浅海海草床、海绵/柳珊瑚覆盖的硬底及岩架下。catalog scientificName 暂保留 legacy 拼写，不在本批次静默改 key。",
+    "diet": "exact-species 成体培养研究直接使用贻贝性腺、鱿鱼、多毛类、强化丰年虾、小型糠虾和红虫等动物性饲料；现有证据不支持旧“藻类+熟蔬菜”菜单或固定投喂频率。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "藻类+煮熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Lysmata+boggesi+feeding+diet+aquarium",
+      "feedingType": "受控成体培养直接验证的动物性混合饲料",
+      "recommendedFoods": "贻贝性腺、鱿鱼、多毛类、强化丰年虾、小型糠虾、红虫（exact-species 培养研究条件）",
+      "specialNotes": "2016 exact-species 培养研究证明上述食物可用于成体培养；其中 ad libitum、每日三次等实验协议不自动等于通用水族投喂标准。本批次不把 Aiptasia 控制宣传或 L. wurdemanni 资料外推为 reviewed authority。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Journal of the World Aquaculture Society",
+      "sourceUrl": "https://doi.org/10.1111/jwas.12314",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Accepted identity spelling",
+        "Adult culture foods",
+        "Marine field habitat",
+        "Structural habitat"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -7539,8 +7212,8 @@ export const fishData: Fish[] = [
     "waterTemperature": "23-27°C",
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
-    "description": "海水缸底栖清理工。能清理残饵和丝状藻。必须提供大小不一的空螺壳供其更换，防止其为了抢壳攻击螺类。",
-    "diet": "杂食性：沉底颗粒+蔬菜+少量肉食。频率：每周2-3次少量补喂。",
+    "description": "加勒比浅海/珊瑚礁寄居蟹。exact-species 机构资料记录其使用空软体动物壳作为保护性住所，并在礁区海床摄食动植物碎屑。",
+    "diet": "碎屑食/杂食性：exact-species 机构资料记录摄食海床的植物与动物碎屑；现有证据不支持固定投喂频率或人工颗粒/蔬菜菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
@@ -7548,22 +7221,17 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+蔬菜+少量肉食",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "全层",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Paguristes+cadenati+feeding+diet+aquarium",
+      "feedingType": "碎屑食/杂食性清道夫",
+      "recommendedFoods": "海床动植物碎屑与有机残屑（exact-species 机构资料）",
+      "specialNotes": "Universidad Nacional de Colombia 与 Oregon Coast Aquarium 都记录其碎屑食性；现有资料不建立固定频率、份量、层位或人工补充菜单。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "Universidad Nacional de Colombia Natural History Museum + Oregon Coast Aquarium",
+      "sourceUrl": "https://aquarium.org/animals/red-reef-hermit-crab/",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Habitat",
+        "Shell dependence",
+        "Natural history"
       ],
       "needsReview": false,
       "reviewReason": ""
@@ -7587,26 +7255,19 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "强光+小块虾肉/鱼肉",
-      "feedingFrequency": "每1-2周少量目标投喂",
-      "portionRule": "食物块不超过口盘小部分，避免消化失败",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；来源不明活饵；长期单一高脂食物；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Entacmaea+quadricolor+coral+care+feeding",
+      "feedingType": "光合共生 + 异养营养",
+      "recommendedFoods": "虫黄藻光合营养为重要来源，同时可通过直接摄食等异养途径获得营养；不把实验性投喂条件改写成固定家庭菜单",
+      "specialNotes": "exact-species 机构资料支持虫黄藻共生，Aquaculture Research 支持直接投喂/溶解营养等额外营养路径且结果依情境而变；因此不设固定1–2周频率、虾肉/鱼肉菜单、份量、feeding layer 或 avoid-food 模板。",
+      "confidence": "reviewed",
+      "sourceName": "Oregon Coast Aquarium + Aquaculture Research",
+      "sourceUrl": "https://doi.org/10.1111/are.15786",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Zooxanthellate nutrition",
+        "Heterotrophic/direct feeding",
+        "Feeding-regime context",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -7627,26 +7288,18 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "强光+小块虾肉/鱼肉",
-      "feedingFrequency": "每1-2周少量目标投喂",
-      "portionRule": "食物块不超过口盘小部分，避免消化失败",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；来源不明活饵；长期单一高脂食物；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Stichodactyla+haddoni+coral+care+feeding",
+      "feedingType": "光合共生 + 捕食小型动物",
+      "recommendedFoods": "体内虫黄藻提供光合营养；自然生态记录会捕食小型无脊椎动物、蟹和幼鱼/小鱼",
+      "specialNotes": "exact-species 来源支持营养方式，但不支持固定每1-2周投喂、虾肉/鱼肉菜单、固定份量、feeding layer 或通用极强光模板。",
+      "confidence": "reviewed",
+      "sourceName": "NParks BiodiversitySG + Oregon Coast Aquarium",
+      "sourceUrl": "https://biodiversitysg.nparks.gov.sg/our-biodiversity/marine-invertebrates/corals-sea-anemones/haddons-carpet-anemone/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Photosymbiosis",
+        "Natural prey",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -7667,26 +7320,19 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Planktivore",
-      "feedingType": "滤食性",
-      "recommendedFoods": "光照+少量珊瑚粮/浮游生物",
-      "feedingFrequency": "每周1-2次少量补充",
-      "portionRule": "少量多次，避免营养盐升高",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "海水滤食性生物；投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Protula+bispiralis+coral+care+feeding",
+      "feedingType": "纤毛悬浮摄食 / 滤食",
+      "recommendedFoods": "水中可悬浮并能被羽冠纤毛捕获的微小颗粒；本批不把光照当作营养来源，也不指定固定商品粮或粒径",
+      "specialNotes": "AFCD 对 Serpulidae 的羽冠机制明确为纤毛悬浮摄食，SeaLifeBase 对 Protula bispiralis 记录为 filter feeder；因此删除通用珊瑚模板中的光照、固定1–2周频率、份量、feeding layer 与 avoid-food 规则。",
+      "confidence": "reviewed",
+      "sourceName": "Hong Kong AFCD + SeaLifeBase",
+      "sourceUrl": "https://www.afcd.gov.hk/english/conservation/con_mar/con_mar_cor/con_mar_cor_hkcaml/corals_platy.html",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Ciliary suspension feeding",
+        "Filter feeding",
+        "Calcareous tube",
+        "Solitary occurrence"
       ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；特殊类群需复核；存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -7707,26 +7353,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "海水鱼颗粒+冷冻糠虾/丰年虾",
-      "feedingFrequency": "每天1次少量投喂",
-      "portionRule": "2-3分钟内吃完",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Astropecten+polyacanthus+LiveAquaria+diet",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "feedingType": "沙地底栖捕食",
+      "recommendedFoods": "自然食性以沙中双壳类、腹足类及其他小型无脊椎动物为主；不指定固定商品粮",
+      "specialNotes": "SeaLifeBase 记录白天埋沙、夜间在沙面觅食；删除海水鱼颗粒/糠虾模板和每天一次的固定频率。",
+      "confidence": "reviewed",
+      "sourceName": "SeaLifeBase",
+      "sourceUrl": "https://www.sealifebase.ca/summary/Astropecten-polyacanthus",
+      "sourceFields": ["Natural diet", "Sand-burying ecology", "Maximum size"],
+      "needsReview": false
     }
   },
   {
@@ -7788,25 +7422,23 @@ export const fishData: Fish[] = [
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（捕食型）",
+      "recommendedFoods": "蚯蚓、虾和鱼肉等动物性活饵或冻饵",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
       "avoidFoods": "来源不明活饵；长期单一高脂食物",
       "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+stewartii+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-stewartii/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "Seriously Fish 已支持捕食性及蚯蚓、虾、鱼肉等活冻饵，并提示有记录显示不接受干饲料；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7828,25 +7460,24 @@ export const fishData: Fish[] = [
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
+      "feedingType": "肉食性（专性捕食）",
+      "recommendedFoods": "幼鱼可用红虫、小蚯蚓、切碎虾；成鱼可用鱼肉条、整虾/河虾、贝肉等",
       "feedingFrequency": "幼体每天少量，成体每周2-4次",
       "portionRule": "腹部微鼓即可，避免长期撑食",
       "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "哺乳动物或禽类肉；长期使用饲料鱼；来源不明活饵",
       "specialNotes": "体型巨大且凶猛。GH不宜过高。是典型的掠食者，严禁与任何小型鱼类混养；肉食鱼需避免与可吞入口的小型鱼虾混养",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+aquapedia_supplement+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+diplogramma+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-diplogramma",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "Seriously Fish 已明确专性捕食、野外可能摄食小鱼/两栖类/昆虫，并给出水族箱食物与禁忌；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7868,25 +7499,24 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "活/冻丰年虾+水蚤+红虫+微型肉食颗粒",
+      "feedingType": "微型捕食性",
+      "recommendedFoods": "丰年虾、水蚤、glassworm 等小型活饵或冻饵",
       "feedingFrequency": "每天1次少量，适应期可用活饵开口",
       "portionRule": "少量多次，观察个体是否成功摄食",
       "feedingLayer": "全层",
-      "avoidFoods": "大颗粒饲料；长期未检疫活饵",
+      "avoidFoods": "红虫和 Tubifex 不作为常规食物；避免长期依赖未检疫活饵",
       "specialNotes": "行动缓慢，喜欢躲避在石缝或沉木下；对人工饲料接受度低，需喂食活饵；这类小型鱼常对人工饲料接受度低，建议保留开口饵提醒",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+aquapedia_supplement+micro_predator_template",
-      "sourceUrl": "https://www.google.com/search?q=Badis+badis+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/badis-badis",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "Seriously Fish 已明确微型捕食性、活冻饵偏好和血虫/Tubifex 风险；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7908,25 +7538,24 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "活/冻丰年虾+水蚤+红虫+微型肉食颗粒",
+      "feedingType": "微型捕食性",
+      "recommendedFoods": "丰年虾无节幼体、水蚤、grindal/micro/banana worm 等小型活饵或冻饵",
       "feedingFrequency": "每天1次少量，适应期可用活饵开口",
       "portionRule": "少量多次，观察个体是否成功摄食",
       "feedingLayer": "全层",
-      "avoidFoods": "大颗粒饲料；长期未检疫活饵",
+      "avoidFoods": "红虫和 Tubifex 不作为常规食物；避免长期依赖未检疫活饵",
       "specialNotes": "这类小型鱼常对人工饲料接受度低，建议保留开口饵提醒",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+micro_predator_template",
-      "sourceUrl": "https://www.google.com/search?q=Dario+dario+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/dario-dario/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "Seriously Fish 已明确微型捕食性和具体活冻饵，并警示血虫/Tubifex；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -7988,25 +7617,23 @@ export const fishData: Fish[] = [
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "沉底藻类片+木质纤维",
+      "feedingType": "杂食性（动物性食物偏好明显）",
+      "recommendedFoods": "沉底颗粒、冻红虫等为基础；较大个体可摄食虾、贻贝、蜗牛，也可补充南瓜等植物性食物",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Scobinancistrus+aureatus+feeding+diet+aquarium",
+      "sourceName": "PlanetCatfish (reviewed species husbandry)",
+      "sourceUrl": "https://www.planetcatfish.com/common/species.php?species_id=161",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "PlanetCatfish 物种资料明确为杂食并列出偏肉食的沉底食物，同时可摄食植物性食物；原“藻片+木质纤维”模板已撤销。固定频率与份量仍待独立证据复核。"
     }
   },
   {
@@ -8344,8 +7971,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -8464,8 +8091,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -8584,8 +8211,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 144 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -8628,25 +8255,23 @@ export const fishData: Fish[] = [
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "feedingType": "机会型杂食性",
+      "recommendedFoods": "优质细颗粒/薄片，搭配红虫、水蚤、丰年虾等小型活饵或冻饵，并保留植物/藻类成分",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hyphessobrycon+erythrostigma+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-erythrostigma",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已支持机会型杂食、野外摄食果实/植物与水生昆虫幼虫，并给出人工饲养食物类型；喂食频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -8664,8 +8289,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 32 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -8704,8 +8329,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 32 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -8747,26 +8372,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "阿卡西短鲷具有领地和繁殖护域行为；混养时需要足够底面积、洞穴和视线遮挡，并避免繁殖期空间过密。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中底层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "Fire Red 为人工选育色系；提供洞穴和视线遮挡，繁殖期注意护域行为",
-      "confidence": "0.84",
-      "sourceName": "aquapedia_master_v2.csv+rules+local_note_extraction",
-      "sourceUrl": "https://www.google.com/search?q=Apistogramma+agassizii+var.+Fire+Red+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "肉食 / 底栖无脊椎摄食",
+      "recommendedFoods": "沿用已审核 Apistogramma agassizii 食性：小型活饵或冷冻无脊椎饵，并可接受适口颗粒；不因 Fire Red 品系另设固定菜单",
+      "specialNotes": "Fire Red 对象身份已有 reviewed 来源；本条仅处理 feeding，不把繁殖期护域、空间或社交语义从母种自动继承。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Fire Red identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/apistogramma-agassizii/",
+      "sourceFields": ["Parent feeding ecology", "Exact strain identity"],
+      "needsReview": false
     }
   },
   {
@@ -8784,8 +8397,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 40 升",
     "temperament": "Aggressive",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -9504,29 +9117,17 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
-      "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
-      "feedingFrequency": "每天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中底层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "需要较高的水体空间和充足的蛋白质食物支持生长",
-      "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Pterophyllum+scalare+var.+Platinum+Longfin+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "recommendedFoods": "沿用已审核 Pterophyllum scalare 食性：可接受适口颗粒/薄片，并搭配小型活饵或冷冻饵；不因长鳍形态额外指定高蛋白固定菜单",
+      "specialNotes": "Platinum Veiltail/Longfin 对象身份已有 reviewed 来源；本条仅继承母种食性，不推导固定投喂频率、份量、层位或长鳍空间需求。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Platinum Veiltail identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+      "sourceFields": ["Parent feeding ecology", "Exact longfin identity"],
+      "needsReview": false
     }
   },
   {
@@ -9624,8 +9225,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -9784,8 +9385,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 80 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -10424,8 +10025,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 96 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -10464,8 +10065,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性",
@@ -10504,8 +10105,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 200 升",
     "temperament": "Aggressive",
     "size": "Large",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性",
@@ -10547,26 +10148,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
-      "feedingFrequency": "成体每周2-4次，幼体可少量每日喂",
-      "portionRule": "腹部微鼓即可，避免一次塞食过多",
-      "feedingLayer": "中底层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Altolamprologus+calvus+var.+Gold+LiveAquaria+diet",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "捕食性肉食",
+      "recommendedFoods": "沿用已审核 Altolamprologus calvus 捕食生态；自然会捕食卵、幼鱼及小型鱼类，本批不指定固定商品饵或周频率",
+      "specialNotes": "Gold / Nkamba Bay 身份已有 reviewed 来源；feeding bridge 不等于地理型的空间、社交或领地字段自动继承。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Gold/Nkamba Bay identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/altolamprologus-calvus/",
+      "sourceFields": ["Parent feeding ecology", "Exact geographic identity"],
+      "needsReview": false
     }
   },
   {
@@ -10704,8 +10293,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 160 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -10784,29 +10373,17 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
-      "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
-      "feedingFrequency": "每天1次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中底层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Pterophyllum+scalare+var.+Black+Longfin+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "recommendedFoods": "沿用已审核 Pterophyllum scalare 食性：可接受适口颗粒/薄片，并搭配小型活饵或冷冻饵；不因长鳍形态额外指定高蛋白固定菜单",
+      "specialNotes": "Black Veil/Longfin 对象身份已有 reviewed 来源；本条仅继承母种食性，不推导固定投喂频率、份量、层位或长鳍空间需求。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Black Veil identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
+      "sourceFields": ["Parent feeding ecology", "Exact longfin identity"],
+      "needsReview": false
     }
   },
   {
@@ -10824,8 +10401,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -12602,33 +12179,27 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "海水LPS珊瑚。具有像气泡一样的肉质体。白天膨胀进行光合作用。需要适中的光照和温和的间歇水流。",
-    "diet": "未知：珊瑚颗粒+糠虾+切碎虾肉。频率：每周1-3次目标投喂。",
+    "diet": "光合共生 + 异养摄食：Plerogyra 属可通过共生藻光合作用获取能量，也会捕获猎物、过滤微粒并吸收溶解有机物；培养研究使用合适大小的加工海鲜补充。",
     "tankSize": "至少 160 升",
     "temperament": "Territorial",
     "size": "Medium",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "珊瑚颗粒+糠虾+切碎虾肉",
-      "feedingFrequency": "每周1-3次目标投喂",
-      "portionRule": "触手伸展时少量喂，避免残饵堆积",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
+      "dietType": "Photosymbiotic omnivore",
+      "feedingType": "光合共生 + 异养摄食",
+      "recommendedFoods": "合适大小的加工海鲜（培养研究补充食物）",
+      "specialNotes": "Plerogyra 属同时具有光合自养和异养摄食；是否补充目标投喂应结合水质和个体状态，本轮不生成固定频率。",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Plerogyra+sinuosa+coral+care+feeding",
+      "sourceName": "Vietnam Journal of Marine Science and Technology - Plerogyra culture evidence",
+      "sourceUrl": "https://doi.org/10.15625/1859-3097/13/3/3537",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "reviewReason": "营养模式和培养补充食物已有 peer-reviewed 证据；固定频率、份量、摄食层和 avoidFoods 不由本来源建立。"
     }
   },
   {
@@ -12642,33 +12213,27 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "触手修长且有荧光尖端。在水流中飘动极美。攻击性强，扫帚触手会刺伤周围珊瑚，需留足空间。",
-    "diet": "未知：光照+少量珊瑚粮/浮游生物。频率：每周1-2次少量补充。",
+    "diet": "光合共生 + 异养摄食：Euphyllia 属具有共生藻光合作用并可异养摄食；E. glabrescens 的繁殖实验在恢复期后使用商业 SPS 珊瑚饲料。",
     "tankSize": "至少 240 升",
     "temperament": "Aggressive",
     "size": "Large",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "光照+少量珊瑚粮/浮游生物",
-      "feedingFrequency": "每周1-2次少量补充",
-      "portionRule": "少量多次，避免营养盐升高",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
+      "dietType": "Photosymbiotic omnivore",
+      "feedingType": "光合共生 + 异养摄食",
+      "recommendedFoods": "商业 SPS 珊瑚饲料（exact-species 实验使用）",
+      "specialNotes": "E. glabrescens 的 exact-species 培养研究支持补充颗粒/珊瑚饲料可被接受；实验中的每日投喂只属于实验条件，不作为通用频率。",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Euphyllia+glabrescens+coral+care+feeding",
+      "sourceName": "Nha Trang University - Euphyllia glabrescens propagation study",
+      "sourceUrl": "https://doi.org/10.53818/jfst.02.2023.51",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "reviewReason": "营养模式及 exact-species 实验补充饲料已验证；固定频率、份量、摄食层和 avoidFoods 不作通用推广。"
     }
   },
   {
@@ -12714,7 +12279,7 @@ export const fishData: Fish[] = [
   {
     "id": "sp_0321",
     "name": "草皮珊瑚",
-    "scientificName": "Pachyclavularia violacea",
+    "scientificName": "Briareum violaceum",
     "category": "珊瑚/海水无脊椎",
     "image": "/species-transparent/base_missing_005_sheet_05_草皮珊瑚_Pachyclavularia_violacea.png?v=cutfix5_20260601",
     "difficulty": "Easy",
@@ -12729,32 +12294,24 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "光照+水中微粒营养",
-      "feedingFrequency": "通常不需定期目标投喂",
-      "portionRule": "保持水质稳定，避免过量珊瑚粮",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pachyclavularia+violacea+coral+care+feeding",
+      "feedingType": "光合共生 + 悬浮摄食",
+      "recommendedFoods": "共生藻供能；同时可吸收海水中的溶解有机物并捕捉微小浮游生物",
+      "specialNotes": "来源支持的是摄食途径，不把生态记录换算为固定投喂频率、份量或通用珊瑚粮配方。",
+      "confidence": "reviewed",
+      "sourceName": "Taichung Aquarium - Briareum violaceum",
+      "sourceUrl": "https://tcaqua.com.tw/bio/biological-data/coral-exhibition/zipishanhu/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding",
+        "Habitat",
+        "Growth"
       ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "needsReview": false
     }
   },
   {
     "id": "sp_0322",
     "name": "蛙卵珊瑚",
-    "scientificName": "Euphyllia divisas",
+    "scientificName": "Fimbriaphyllia divisa",
     "category": "珊瑚/海水无脊椎",
     "image": "/species-transparent/base_missing_003_sheet_07_蛙卵珊瑚_Euphyllia_divisas.png?v=cutfix5_20260601",
     "difficulty": "Medium",
@@ -12769,26 +12326,18 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "光照+少量珊瑚粮/浮游生物",
-      "feedingFrequency": "每周1-2次少量补充",
-      "portionRule": "少量多次，避免营养盐升高",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Euphyllia+divisas+coral+care+feeding",
+      "feedingType": "光合共生 + 异养摄食",
+      "recommendedFoods": "exact-species 资料确认共生藻光合；历史 Euphyllia 属级培养证据支持同时进行颗粒捕食、黏液过滤和溶解有机物利用",
+      "specialNotes": "属级培养证据只用于摄食模式，不换算为固定投喂频率、份量、通用珊瑚粮菜单或数值光照目标。",
+      "confidence": "reviewed",
+      "sourceName": "Coral Trait Database + reviewed Euphyllia/Fimbriaphyllia evidence",
+      "sourceUrl": "https://www.coraltraits.org/species/637",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Zooxanthellate",
+        "Feeding mode context",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "needsReview": false
     }
   },
   {
@@ -12809,26 +12358,18 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "珊瑚颗粒+糠虾+切碎虾肉",
-      "feedingFrequency": "每周1-3次目标投喂",
-      "portionRule": "触手伸展时少量喂，避免残饵堆积",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Catalaphyllia+jardinei+coral+care+feeding",
+      "feedingType": "光合共生 + 触手捕捉小型猎物",
+      "recommendedFoods": "共生虫黄藻通过光合作用提供主要能量；物种也会用触手捕捉小型猎物",
+      "specialNotes": "exact-species 来源支持营养途径，但不支持固定每周投喂次数、目标投喂份量、通用珊瑚颗粒/糠虾/虾肉菜单或 feeding layer 模板。",
+      "confidence": "reviewed",
+      "sourceName": "London Zoo - Catalaphyllia jardinei",
+      "sourceUrl": "https://www.londonzoo.org/whats-here/animals/elegance-coral",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding",
+        "Photosymbiosis",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "needsReview": false
     }
   },
   {
@@ -12874,7 +12415,7 @@ export const fishData: Fish[] = [
   {
     "id": "sp_0325",
     "name": "紫点海葵",
-    "scientificName": "Heteractis crispa",
+    "scientificName": "Radianthus crispa",
     "category": "珊瑚/海水无脊椎",
     "image": "/species-transparent/base_missing_004_sheet_01_紫点海葵_Heteractis_crispa.png?v=cutfix5_20260601",
     "difficulty": "Medium",
@@ -12889,26 +12430,18 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "强光+小块虾肉/鱼肉",
-      "feedingFrequency": "每1-2周少量目标投喂",
-      "portionRule": "食物块不超过口盘小部分，避免消化失败",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；来源不明活饵；长期单一高脂食物；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Heteractis+crispa+coral+care+feeding",
+      "feedingType": "光合共生 + 补充异养摄食",
+      "recommendedFoods": "体内虫黄藻提供光合营养；exact-species 幼体实验表明补充异养摄食可促进生长",
+      "specialNotes": "历史 Heteractis crispa 来源通过 accepted Radianthus crispa taxonomy bridge 使用。幼体实验不能外推成成年个体固定菜单、每1-2周频率、固定份量或 feeding layer。",
+      "confidence": "reviewed",
+      "sourceName": "Okinawa Churaumi Aquarium + Bulletin of Marine Science",
+      "sourceUrl": "https://www.oki-churaumi.jp/fishbook/00000363/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Photosymbiosis",
+        "Supplemental heterotrophic feeding",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -12929,26 +12462,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "珊瑚颗粒+糠虾+切碎虾肉",
-      "feedingFrequency": "每周1-3次目标投喂",
-      "portionRule": "触手伸展时少量喂，避免残饵堆积",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "建议放置在底层沙地，夜间会伸出触手捕食；投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Trachyphyllia+geoffroyi+coral+care+feeding",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "feedingType": "光合共生",
+      "recommendedFoods": "exact-species 资料确认含共生藻并具有光合营养；不指定固定虾肉/糠虾/珊瑚颗粒菜单或每周目标投喂频率",
+      "specialNotes": "Coral Trait Database 直接记录 zooxanthellate；补充异养摄食可能存在，但当前 promoted evidence 不足以建立统一家庭投喂协议。",
+      "confidence": "reviewed",
+      "sourceName": "Coral Trait Database",
+      "sourceUrl": "https://www.coraltraits.org/species/1465",
+      "sourceFields": ["Zooxanthellate", "Substrate attachment", "Colony size"],
+      "needsReview": false
     }
   },
   {
@@ -13009,26 +12530,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "海水鱼颗粒+冷冻糠虾/丰年虾",
-      "feedingFrequency": "每天1次少量投喂",
-      "portionRule": "2-3分钟内吃完",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Fromia+milleporella+LiveAquaria+diet",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "feedingType": "底质膜 / 沉积物摄食",
+      "recommendedFoods": "自然资料支持摄食底质表面生物膜、沉积物及部分岩面附着生物；不把海水鱼颗粒、糠虾/丰年虾作为 exact-species 固定菜单",
+      "specialNotes": "SeaLifeBase 将 Fromia milleporella 记录为 deposit feeder，并给出 substrate film-feeding 类群背景；固定替代饲料和频率仍无统一权威。",
+      "confidence": "reviewed",
+      "sourceName": "SeaLifeBase",
+      "sourceUrl": "https://www.sealifebase.ca/FieldGuide/FieldGuideSummary.php?c_code=392&genusname=Fromia&speciesname=milleporella",
+      "sourceFields": ["Deposit feeding", "Substrate film feeding", "Benthic habitat"],
+      "needsReview": false
     }
   },
   {
@@ -13129,26 +12638,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "冷冻丰年虾+糠虾+珊瑚颗粒",
-      "feedingFrequency": "每周3-5次目标投喂",
-      "portionRule": "每个水螅少量定点喂，关闭强水流后投喂",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；来源不明活饵；长期单一高脂食物；过量投喂导致营养盐升高",
-      "specialNotes": "必须手动喂食虾肉或浮游生物，否则会饿死；投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Tubastraea+faulkneri+coral+care+feeding",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "feedingType": "非光合 / 动物浮游生物捕食",
+      "recommendedFoods": "自然食性由触手捕捉动物浮游生物；不指定固定虾肉、糠虾、珊瑚颗粒菜单或每周3-5次频率",
+      "specialNotes": "Okinawa Churaumi Aquarium 明确记录其不含褐虫藻，并以触手捕食动物浮游生物；当前 exact-species 证据不支持固定家庭投喂频率或份量。",
+      "confidence": "reviewed",
+      "sourceName": "Okinawa Churaumi Aquarium",
+      "sourceUrl": "https://ns.oki-churaumi.jp/fishbook/00000334/",
+      "sourceFields": ["Azooxanthellate", "Zooplankton capture", "Rock/shade habitat"],
+      "needsReview": false
     }
   },
   {
@@ -13194,7 +12691,7 @@ export const fishData: Fish[] = [
   {
     "id": "sp_0333",
     "name": "蓝地毯海葵",
-    "scientificName": "Stichodactyla haddoni Blue",
+    "scientificName": "Stichodactyla haddoni",
     "category": "珊瑚/海水无脊椎",
     "image": "/species-transparent/morph_batch_026_sheet_03_蓝地毯海葵_Stichodactyla_haddoni_Blue.png?v=cutfix5_20260601",
     "difficulty": "Hard",
@@ -13209,26 +12706,18 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "强光+小块虾肉/鱼肉",
-      "feedingFrequency": "每1-2周少量目标投喂",
-      "portionRule": "食物块不超过口盘小部分，避免消化失败",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；来源不明活饵；长期单一高脂食物；过量投喂导致营养盐升高",
-      "specialNotes": "投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Stichodactyla+haddoni+Blue+coral+care+feeding",
+      "feedingType": "光合共生 + 捕食小型动物",
+      "recommendedFoods": "体内虫黄藻提供光合营养；自然生态记录会捕食小型无脊椎动物、蟹和幼鱼/小鱼",
+      "specialNotes": "exact-species 来源支持营养方式，但不支持固定每1-2周投喂、虾肉/鱼肉菜单、固定份量、feeding layer 或通用极强光模板。",
+      "confidence": "reviewed",
+      "sourceName": "NParks BiodiversitySG + Oregon Coast Aquarium",
+      "sourceUrl": "https://biodiversitysg.nparks.gov.sg/our-biodiversity/marine-invertebrates/corals-sea-anemones/haddons-carpet-anemone/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Photosymbiosis",
+        "Natural prey",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "特殊类群需复核；存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -13249,26 +12738,19 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "海水鱼颗粒+冷冻糠虾/丰年虾",
-      "feedingFrequency": "每天1次少量投喂",
-      "portionRule": "2-3分钟内吃完",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Stichodactyla+gigantea+LiveAquaria+diet",
+      "feedingType": "光合共生 + 肉食捕食",
+      "recommendedFoods": "虫黄藻光合营养为重要来源，并可捕食海洋小型动物；补充性海洋动物组织仅作为来源支持的喂养上下文，不设固定菜单",
+      "specialNotes": "exact-species 来源支持光合共生与肉食捕食；CMFRI 同时记录补充投喂情境和无直接投喂生长案例，因此不把固定频率、份量、feeding layer 或旧颗粒/糠虾/丰年虾菜单升级为通用规则。",
+      "confidence": "reviewed",
+      "sourceName": "ICAR-CMFRI + Okinawa Churaumi Aquarium",
+      "sourceUrl": "https://eprints.cmfri.org.in/14998/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Photosymbiosis",
+        "Natural prey",
+        "Supplemental feeding context",
+        "Habitat"
       ],
-      "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "needsReview": false
     }
   },
   {
@@ -13321,34 +12803,28 @@ export const fishData: Fish[] = [
     "waterTemperature": "23-26°C",
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
-    "description": "亮橘色的非光合珊瑚。由于不需要光，可以放在山洞下方增加层次。必须定期喂食碎虾肉。",
-    "diet": "肉食性：海水鱼颗粒+冷冻糠虾/丰年虾。频率：每天1次少量投喂。",
+    "description": "橙黄色的非共生藻石珊瑚。政府 exact-species 资料记录其常附着于浅海岩岸、礁壁、洞穴顶和岩石背面，并依赖异养摄食而非共生藻光合供能。",
+    "diet": "异养摄食：USGS 记录摄食水柱浮游生物和有机物；exact-species 培养研究直接使用 50–200 μm 新鲜浮游动物维持亲体。现有证据不支持固定每日投喂频率或通用颗粒/糠虾/丰年虾菜单。",
     "tankSize": "至少 120 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "海水鱼颗粒+冷冻糠虾/丰年虾",
-      "feedingFrequency": "每天1次少量投喂",
-      "portionRule": "2-3分钟内吃完",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
-      "specialNotes": "必须定期喂食碎虾肉；海水生物投喂需同步观察氨氮、NO3和PO4",
-      "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Tubastraea+coccinea+LiveAquaria+diet",
+      "feedingType": "异养浮游/颗粒摄食",
+      "recommendedFoods": "浮游动物与水柱有机颗粒（exact-species 生态与培养证据）",
+      "specialNotes": "该种不具共生藻；USGS 记录浮游生物和水柱有机物摄食，同行评审培养研究以 50–200 μm 新鲜浮游动物维持亲体。实验投喂频率不作为通用家庭饲养规则。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "USGS NAS + Taiwan Ocean Conservation Administration + peer-reviewed life-history study",
+      "sourceUrl": "https://nas.er.usgs.gov/queries/FactSheet.aspx?speciesID=2586",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding ecology",
+        "Azooxanthellate biology",
+        "Marine habitat",
+        "Colony growth"
       ],
-      "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "needsReview": false,
+      "reviewReason": ""
     }
   },
   {
@@ -13406,8 +12882,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -14329,26 +13805,14 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂",
-      "specialNotes": "",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Tanichthys+albonubes+var.+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": false,
-      "reviewReason": ""
+      "feedingType": "微型捕食 / 杂食",
+      "recommendedFoods": "沿用已审核 Tanichthys albonubes 食性：小型昆虫、蠕虫、甲壳类和浮游动物，并可搭配适口干饵；不因长鳍形态另设固定菜单",
+      "specialNotes": "Longfin 对象与 Tanichthys albonubes 的身份桥已有 reviewed 证据；本条仅处理 feeding，不推导空间、社交或领地字段。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Longfin identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/tanichthys-albonubes/",
+      "sourceFields": ["Parent feeding ecology", "Exact longfin identity"],
+      "needsReview": false
     }
   },
   {
@@ -14371,24 +13835,20 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "优质薄片或细颗粒，搭配红虫、水蚤、丰年虾等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hemigrammus+rodwayi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed feeding authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hemigrammus-rodwayi",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "已用 exact-species 来源覆盖：Recommended_Foods；Diet 分类、喂食频率、单次份量、摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -14649,26 +14109,14 @@ export const fishData: Fish[] = [
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "珊瑚颗粒+糠虾+切碎虾肉",
-      "feedingFrequency": "每周1-3次目标投喂",
-      "portionRule": "触手伸展时少量喂，避免残饵堆积",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；污染水质的粉末饲料；过量投喂导致营养盐升高",
-      "specialNotes": "需要中等光照，定期喂食微小颗粒能显著加快其生长速度；投喂需结合水质营养盐控制；珊瑚喂食需结合光照、水流和NO3/PO4控制",
-      "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+coral_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Micromussa+lordhowensis+coral+care+feeding",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知；特殊类群需复核"
+      "feedingType": "光合共生",
+      "recommendedFoods": "exact-species 资料确认含共生藻并具有光合营养；不指定固定珊瑚颗粒、糠虾、虾肉菜单或每周目标投喂频率",
+      "specialNotes": "Coral Trait Database 记录 Micromussa lordhowensis 为 zooxanthellate；没有把 hobby 模板中的“定期喂微粒可显著加速生长”升级为 reviewed fact。",
+      "confidence": "reviewed",
+      "sourceName": "Coral Trait Database",
+      "sourceUrl": "https://www.coraltraits.org/species/9",
+      "sourceFields": ["Zooxanthellate", "Attached", "Coloniality", "Protected reef"],
+      "needsReview": false
     }
   },
   {
@@ -14846,8 +14294,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性",
@@ -14962,7 +14410,7 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "最经典的入门水母。透明伞状体在LED灯光下极美。需搭配圆形水母缸，每天喂食两次新鲜丰年虾或人工水母液。",
-    "diet": "滤食性：丰年虾无节幼体+水母专用液体饲料。频率：每天1-2次少量分散投喂。",
+    "diet": "浮游动物捕食性：已验证培养使用丰年虾无节幼体作为主要动物性饵料。",
     "tankSize": "至少 160 升",
     "temperament": "Peaceful",
     "size": "Medium",
@@ -14970,25 +14418,19 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Planktivore",
-      "feedingType": "滤食性",
-      "recommendedFoods": "丰年虾无节幼体+水母专用液体饲料",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，保持专用水母缸水质",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；普通鱼缸水流和过滤",
-      "specialNotes": "需搭配圆形水母缸，每天喂食两次新鲜丰年虾或人工水母液；海水生物投喂需同步观察氨氮、NO3和PO4",
+      "feedingType": "浮游动物捕食性",
+      "recommendedFoods": "丰年虾无节幼体",
+      "specialNotes": "Aurelia aurita 的已发表培养使用 Artemia；本轮不把实验投喂频率扩展成通用日程。",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Aurelia+aurita+LiveAquaria+diet",
+      "sourceName": "Marine Life Science & Technology - Aurelia aurita culture",
+      "sourceUrl": "https://link.springer.com/article/10.1007/s42995-025-00329-2",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "reviewReason": "食物类型已由 exact-species 研究支持；固定频率、单次份量和 avoidFoods 仍无通用物种级证据。"
     }
   },
   {
@@ -15002,7 +14444,7 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "体色微红，生命力比海月水母稍强。喜欢略低的水温。在蓝色灯光下会呈现出迷幻的紫色效果。",
-    "diet": "滤食性：丰年虾无节幼体+水母专用液体饲料。频率：每天1-2次少量分散投喂。",
+    "diet": "浮游动物捕食性：不同生命阶段培养均使用丰年虾，幼小水母使用营养强化 Artemia。",
     "tankSize": "至少 120 升",
     "temperament": "Peaceful",
     "size": "Medium",
@@ -15010,25 +14452,19 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Planktivore",
-      "feedingType": "滤食性",
-      "recommendedFoods": "丰年虾无节幼体+水母专用液体饲料",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，保持专用水母缸水质",
-      "feedingLayer": "全层",
-      "avoidFoods": "过量投喂；普通鱼缸水流和过滤",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
+      "feedingType": "浮游动物捕食性",
+      "recommendedFoods": "丰年虾无节幼体；幼小 medusa 可使用营养强化 Artemia",
+      "specialNotes": "exact-species 培养研究还使用 Kreisel 系统；研究中的每日投喂不自动变成所有饲养场景的固定频率。",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Aurelia+coerulea+LiveAquaria+diet",
+      "sourceName": "Aurelia coerulea metagenesis culture study",
+      "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11844373/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐"
+      "reviewReason": "食物类型已验证；实验投喂频率和清洁周期不作为通用规则。"
     }
   },
   {
@@ -15042,7 +14478,7 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "具有华丽的长触手。属于掠食性水母，会捕食其他水母。对水质和水流控制要求极高，具有一定毒性。",
-    "diet": "肉食性：丰年虾无节幼体+水母专用液体饲料。频率：每天1-2次少量分散投喂。",
+    "diet": "肉食性：AZA 物种附录推荐强化丰年虾、胶质浮游动物以及切碎/搅碎海鲜。",
     "tankSize": "至少 200 升",
     "temperament": "Aggressive",
     "size": "Large",
@@ -15050,25 +14486,19 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "丰年虾无节幼体+水母专用液体饲料",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，保持专用水母缸水质",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物；普通鱼缸水流和过滤",
-      "specialNotes": "属于掠食性水母，会捕食其他水母；海水生物投喂需同步观察氨氮、NO3和PO4",
+      "feedingType": "肉食性（浮游动物/水母等动物性猎物）",
+      "recommendedFoods": "强化丰年虾无节幼体+胶质浮游动物+切碎/搅碎海鲜",
+      "specialNotes": "AZA 2025 East Coast Nettle 附录为 C. quinquecirrha 提供直接养护参数；本轮仍不把单一公共水族馆日程强制成所有家庭场景的频率。",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Chrysaora+quinquecirrha+LiveAquaria+diet",
+      "sourceName": "AZA Jellyfish Care Manual 2025 - East Coast Nettle Group",
+      "sourceUrl": "https://assets.speakcdn.com/assets/2332/aza_jellyfish_care_manual.pdf",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "食物类型已由 AZA exact-species 附录支持；固定频率与单次份量保持情境化。"
     }
   },
   {
@@ -15082,33 +14512,27 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "伞盖上有白色斑点。体内有共生藻，需强光。性格温和，是海水造景缸中极具动感的点缀。",
-    "diet": "未知：丰年虾无节幼体+水母液体饲料+充足光照。频率：每天1-2次少量分散投喂。",
+    "diet": "共生藻辅助的浮游动物摄食：培养中按生命阶段使用轮虫和丰年虾；共生藻使光照成为必要环境条件。",
     "tankSize": "至少 240 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "丰年虾无节幼体+水母液体饲料+充足光照",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，专用水母缸中保持水质稳定",
-      "feedingLayer": "全层",
-      "avoidFoods": "普通鱼缸强吸力过滤；大颗粒食物；过量投喂",
-      "specialNotes": "展示为养护需求而非喂食需求；部分水母依赖共生藻和光照，同时仍需微型浮游饵料",
+      "dietType": "Photosymbiotic planktivore",
+      "feedingType": "共生藻辅助的浮游动物摄食",
+      "recommendedFoods": "轮虫+丰年虾（按生命阶段调整）",
+      "specialNotes": "Phyllorhiza punctata 为含共生藻物种，已发表 rearing system 明确要求所有生命阶段提供光照；光照是环境条件，不等同于饵料。",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+jellyfish_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Phyllorhiza+punctata+Tropica+aquarium+plant+care",
+      "sourceName": "Frontiers in Marine Science - jellyfish rearing system",
+      "sourceUrl": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2022.942094/full",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知"
+      "reviewReason": "食物类型与共生光照需求已验证；固定投喂频率、份量和 avoidFoods 不作通用推广。"
     }
   },
   {
@@ -15122,33 +14546,27 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
     "description": "最独特的水母，常年倒立在底沙上。依赖光合作用生存，养护难度最低，适合作为海水缸的底层生物。",
-    "diet": "未知：丰年虾无节幼体+水母液体饲料+充足光照。频率：每天1-2次少量分散投喂。",
+    "diet": "共生藻辅助的动物性摄食：exact rearing 使用新鲜丰年虾无节幼体，共生藻贡献重要营养并需要合适光照。",
     "tankSize": "至少 120 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "丰年虾无节幼体+水母液体饲料+充足光照",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，专用水母缸中保持水质稳定",
-      "feedingLayer": "全层",
-      "avoidFoods": "普通鱼缸强吸力过滤；大颗粒食物；过量投喂",
-      "specialNotes": "展示为养护需求而非喂食需求；部分水母依赖共生藻和光照，同时仍需微型浮游饵料",
+      "dietType": "Photosymbiotic planktivore",
+      "feedingType": "共生藻辅助的动物性摄食",
+      "recommendedFoods": "新鲜丰年虾无节幼体",
+      "specialNotes": "Cassiopea andromeda 具有共生藻；光照是核心环境条件。研究中的每日 Artemia 投喂仅作为培养背景。",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+jellyfish_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Cassiopea+andromeda+Tropica+aquarium+plant+care",
+      "sourceName": "Marine Drugs / PMC - Cassiopea andromeda rearing",
+      "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11767235/",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知"
+      "reviewReason": "exact rearing 已支持 Artemia 与光照需求；固定频率、份量不自动推广。"
     }
   },
   {
@@ -15162,7 +14580,7 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "冷水性大型水母。伞部有星状黑纹。需要强大的制冷机（冷水机）维持低温，是极高阶玩家的选择。",
-    "diet": "肉食性：丰年虾无节幼体+水母专用液体饲料。频率：每天1-2次少量分散投喂。",
+    "diet": "肉食性：幼体实验直接比较丰年虾、混合桡足类和海月水母组织等动物性饵料。",
     "tankSize": "至少 320 升",
     "temperament": "Aggressive",
     "size": "Large",
@@ -15170,25 +14588,19 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "丰年虾无节幼体+水母专用液体饲料",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，保持专用水母缸水质",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物；普通鱼缸水流和过滤",
-      "specialNotes": "海水生物投喂需同步观察氨氮、NO3和PO4",
+      "feedingType": "肉食性（浮游甲壳类/水母猎物）",
+      "recommendedFoods": "丰年虾无节幼体+混合桡足类+海月水母组织（研究饵料）",
+      "specialNotes": "本轮仅使用标题明确为 Chrysaora melanaster 的 exact study，不用 C. pacifica 资料替代。",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Chrysaora+melanaster+LiveAquaria+diet",
+      "sourceName": "Dalian Ocean University Journal - Chrysaora melanaster study",
+      "sourceUrl": "https://xuebao.dlou.edu.cn/article/2011/2095-1388/201103006.html",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "reviewReason": "饵料种类已由 exact study 支持；固定投喂频率、份量和家庭配方仍未建立。"
     }
   },
   {
@@ -15202,33 +14614,27 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "外形极像一个煎蛋。非常可爱且具有喜感。需要开阔的空间和充足的光照，属于稀有的高端品种。",
-    "diet": "未知：丰年虾无节幼体+水母液体饲料+充足光照。频率：每天1-2次少量分散投喂。",
+    "diet": "共生藻辅助的浮游动物摄食：培养中按生命阶段使用轮虫和丰年虾；所有生命阶段需要光照。",
     "tankSize": "至少 280 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
-      "dietType": "Photosynthesis",
-      "feedingType": "未知",
-      "recommendedFoods": "丰年虾无节幼体+水母液体饲料+充足光照",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，专用水母缸中保持水质稳定",
-      "feedingLayer": "全层",
-      "avoidFoods": "普通鱼缸强吸力过滤；大颗粒食物；过量投喂",
-      "specialNotes": "展示为养护需求而非喂食需求；部分水母依赖共生藻和光照，同时仍需微型浮游饵料",
+      "dietType": "Photosymbiotic planktivore",
+      "feedingType": "共生藻辅助的浮游动物摄食",
+      "recommendedFoods": "轮虫+丰年虾（按生命阶段调整）",
+      "specialNotes": "Cotylorhiza tuberculata 为含共生藻物种，已发表 rearing system 明确要求所有生命阶段提供光照。",
       "confidence": "0.80",
-      "sourceName": "aquapedia_master_v2.csv+rules+jellyfish_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Cotylorhiza+tuberculata+Tropica+aquarium+plant+care",
+      "sourceName": "Frontiers in Marine Science - jellyfish rearing system",
+      "sourceUrl": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2022.942094/full",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "Dietary_Needs缺失，使用规则补齐；食性未知"
+      "reviewReason": "食物类型与光照需求已验证；固定频率、份量和 avoidFoods 不作通用推广。"
     }
   },
   {
@@ -15242,7 +14648,7 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "体型优雅，触手纤细。属于中型捕食者。在黑色背景的鱼缸中配合侧光灯，视觉效果极佳。",
-    "diet": "肉食性：丰年虾无节幼体+水母专用液体饲料。频率：每天1-2次少量分散投喂。",
+    "diet": "动物性浮游捕食：已发表培养按生命阶段使用轮虫和丰年虾。",
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
@@ -15250,25 +14656,19 @@ export const fishData: Fish[] = [
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "丰年虾无节幼体+水母专用液体饲料",
-      "feedingFrequency": "每天1-2次少量分散投喂",
-      "portionRule": "少量多次，保持专用水母缸水质",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物；普通鱼缸水流和过滤",
-      "specialNotes": "属于中型捕食者；海水生物投喂需同步观察氨氮、NO3和PO4",
+      "feedingType": "动物性浮游捕食",
+      "recommendedFoods": "轮虫+丰年虾（按生命阶段调整）",
+      "specialNotes": "Sanderia malayensis 的 exact rearing system 支持上述动物性浮游饵料；不把实验频率扩展成通用日程。",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Sanderia+malayensis+LiveAquaria+diet",
+      "sourceName": "Frontiers in Marine Science - jellyfish rearing system",
+      "sourceUrl": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2022.942094/full",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "食物类型已验证；固定投喂频率、份量和 avoidFoods 仍未建立。"
     }
   },
   {
@@ -16169,26 +15569,14 @@ export const fishData: Fish[] = [
     "housingMode": "建议单养",
     "housingReason": "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
-      "feedingFrequency": "幼体每天少量，成体每周2-4次",
-      "portionRule": "腹部微鼓即可，避免长期撑食",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
-      "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Scleropages+formosus+var.+Blood+Red+A+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "feedingType": "捕食性肉食",
+      "recommendedFoods": "沿用已审核 Scleropages formosus 自然食性：幼鱼偏表层昆虫，成鱼可摄食鱼类及较小脊椎动物；不把通用肉食颗粒/冻虾模板当成固定协议",
+      "specialNotes": "Blood Red A trade strain 身份已有 reviewed 来源；仅继承 feeding ecology，不从母种自动导入空间、领地或混养结论。",
+      "confidence": "reviewed",
+      "sourceName": "FishBase + reviewed Blood Red A identity",
+      "sourceUrl": "https://www.fishbase.se/summary/Scleropages-formosus.html",
+      "sourceFields": ["Parent feeding ecology", "Exact trade-strain identity"],
+      "needsReview": false
     }
   },
   {
@@ -16329,26 +15717,14 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白肉食颗粒+冻虾+冻鱼肉",
-      "feedingFrequency": "幼体每天少量，成体每周2-4次",
-      "portionRule": "腹部微鼓即可，避免长期撑食",
-      "feedingLayer": "全层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
-      "specialNotes": "肉食鱼需避免与可吞入口的小型鱼虾混养",
-      "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+predatory_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Channa+stewartii+var.+Karbi+Anglong+feeding+diet+aquarium",
-      "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
-      ],
-      "needsReview": true,
-      "reviewReason": "存在特殊喂养关键词"
+      "feedingType": "捕食性肉食",
+      "recommendedFoods": "沿用已审核 Channa stewartii 食性：蚯蚓、虾类及鱼肉等肉质活饵/冷冻饵；现有来源不支持把干饲料写成默认方案",
+      "specialNotes": "Karbi Anglong 对象身份已有 reviewed 来源；feeding bridge 不自动导入地理型的空间、社交或领地字段。",
+      "confidence": "reviewed",
+      "sourceName": "Seriously Fish + reviewed Karbi Anglong identity",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-stewartii/",
+      "sourceFields": ["Parent feeding ecology", "Exact geographic identity"],
+      "needsReview": false
     }
   },
   {
@@ -16446,8 +15822,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 144 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -16566,8 +15942,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 32 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。",
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -16962,25 +16338,19 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "除藻冠军，体型较大，不会在淡水中繁殖，饥饿时可能骚扰小型鱼。",
-    "diet": "光合作用：充足光照+根肥/液肥+稳定二氧化碳。频率：按水草状态每周少量补肥。",
+    "diet": "杂食 / 藻膜与碎屑摄食：会取食藻类、生物膜、残饵和有机碎屑；本批不设固定商品饵、频率或份量。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",
     "size": "Small",
     "feedingProfile": {
-      "dietType": "Autotroph",
-      "feedingType": "光合作用",
-      "recommendedFoods": "充足光照+根肥/液肥+稳定二氧化碳",
-      "feedingFrequency": "按水草状态每周少量补肥",
-      "portionRule": "少量多次，避免一次性过量导致藻类爆发",
-      "feedingLayer": "造景/底床",
-      "avoidFoods": "过量肥料；长时间弱光；底床贫瘠",
-      "specialNotes": "水草不是投喂对象，核心是光照、底床、肥料和二氧化碳平衡。",
-      "confidence": "0.75",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "feedingType": "杂食 / 藻膜与碎屑摄食",
+      "recommendedFoods": "藻类、生物膜、残饵与有机碎屑；以缸内自然附着物为基础，本批不设固定商品饵、频率或份量",
+      "specialNotes": "成虾食性由 exact-species 水族记录支持；幼体盐水阶段和仔体饵料研究仅作为生命周期边界，不外推成成虾固定菜单。",
+      "confidence": "reviewed",
+      "sourceName": "ADA Aqua Journal — Caridina multidentata",
+      "sourceUrl": "https://www.adana.co.jp/jp/aquajournal/small_talk_15/",
+      "sourceFields": ["Adult_Diet","Adult_Ecology"],
+      "needsReview": false
     },
     "housingMode": "适合混养",
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。"
@@ -17070,25 +16440,26 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
     "description": "肉食性，专门清理缸内泛滥的杂螺（如扁螺），不吃鱼但会吃死鱼。",
-    "diet": "杂食/刮食性：藻类+虾粮/螺粮+焯熟蔬菜。频率：每周2-3次少量补喂。",
+    "diet": "肉食/捕食性：直接捕食其他淡水螺类；受控研究也记录摄食冻红虫。",
     "tankSize": "至少 30 升",
     "temperament": "Territorial",
     "size": "Small",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
-      "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
-      "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "dietType": "Carnivore",
+      "feedingType": "捕食/肉食性",
+      "recommendedFoods": "其他小型淡水螺类；研究条件下也记录摄食冻红虫",
+      "specialNotes": "同行评议研究直接支持捕食淡水螺类；本轮不推导固定喂食频率、份量、摄食水层或通用禁食清单。",
+      "confidence": "0.9",
+      "sourceName": "Journal of Environmental Biology — Anentome helena predation",
+      "sourceUrl": "https://www.jeb.co.in/journal_issues/202203_mar22/paper_15.pdf",
+      "sourceFields": [
+        "Diet",
+        "Predation",
+        "Adult_Size",
+        "Freshwater_Habitat"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     },
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。"
@@ -17112,24 +16483,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "细小颗粒/薄片，搭配红虫、蚊幼虫、水蚤、Moina 等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "酸性软水。严禁与三湖慈鲷或大型掠食鱼混养",
       "confidence": "0.91",
-      "sourceName": "aquapedia_master_v2.csv+aquapedia_supplement",
-      "sourceUrl": "https://www.google.com/search?q=Paracheirodon+innesi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/paracheirodon-innesi",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17153,24 +16522,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "细小颗粒/薄片，搭配水蚤、红虫等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Paracheirodon+axelrodi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/paracheirodon-axelrodi",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17193,24 +16560,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "recommendedFoods": "适口的小型薄片或细颗粒，搭配小型活饵与冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hemigrammus+rhodostomus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/petitella-rhodostoma",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食事实已有直接物种级来源；喂食频率、单次份量、摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17233,24 +16598,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "recommendedFoods": "优质薄片/小颗粒，搭配红虫、水蚤、丰年虾，并保留少量植物或藻类成分",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Tanichthys+albonubes+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/tanichthys-albonubes",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型与推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。"
@@ -17273,24 +16636,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+薄片饲料+冷冻饵料轮换",
+      "recommendedFoods": "优质薄片/小颗粒，搭配水蚤、丰年虾、红虫等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Danio+rerio+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/danio-rerio",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17320,17 +16681,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Poecilia+reticulata+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17353,24 +16711,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "薄片饲料+微颗粒",
+      "recommendedFoods": "优质干饲料为基础，并保证较高比例的植物性食物，如植物薄片、藻片或适量焯烫蔬菜",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "上层",
       "avoidFoods": "过量投喂",
       "specialNotes": "食性杂，喜欢啃食水面油膜和藻类",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Poecilia+sphenops+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-sphenops",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。"
@@ -17393,24 +16749,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "薄片饲料+微颗粒",
+      "recommendedFoods": "优质干饲料，搭配水蚤、丰年虾、红虫等小型活饵或冻饵",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "上层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Xiphophorus+hellerii+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。"
@@ -17433,24 +16787,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
+      "recommendedFoods": "优质薄片/颗粒，搭配红虫、水蚤、丰年虾，并保留一定植物性成分",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Puntigrus+tetrazona+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/puntigrus-tetrazona",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "建议单养",
     "housingReason": "性情偏凶或捕食倾向明显，和温和小型鱼混养容易造成追咬、压迫或吞食。"
@@ -17466,31 +16818,29 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.8",
     "waterChangeCycle": 5,
     "description": "群游效果震撼，游速极快且容易撞缸，需要高含氧量的环境和较大的游动空间。",
-    "diet": "杂食性：通用颗粒饲料+藻类。频率：每天1次。",
+    "diet": "杂食性：自然食物包含蠕虫、昆虫、甲壳类、植物材料和有机碎屑；水族箱可搭配小型活/冻饵与优质沉底干粮。",
     "tankSize": "至少 120 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "通用颗粒饲料+藻类",
+      "recommendedFoods": "优质沉底干粮+红虫+水蚤+丰年虾",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Sahyadria+denisonii+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Sahyadria denisonii",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sahyadria-denisonii",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已直接支持混合自然食谱和水族箱食物类型；固定频率、份量和摄食水层仍待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。"
@@ -17506,31 +16856,29 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-8.0",
     "waterChangeCycle": 7,
     "description": "幼年除藻勤快，成年后性格变粗暴，有时会吸附在平滑体表的鱼类身上。",
-    "diet": "植食性：藻类+植物性薄片+煮熟蔬菜。频率：每天1次。",
+    "diet": "偏植食的杂食性：以藻类、附着生物和浮游植物为主，也摄食昆虫幼虫和浮游动物。",
     "tankSize": "至少 120 升",
     "temperament": "Territorial",
     "size": "Medium",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "藻类+植物性薄片+煮熟蔬菜",
+      "dietType": "Omnivore",
+      "feedingType": "偏植食的杂食性",
+      "recommendedFoods": "藻类+植物性饲料",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "全层",
       "avoidFoods": "过量投喂",
       "specialNotes": "幼年除藻勤快，成年后性格变粗暴，有时会吸附在平滑体表的鱼类身上",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Gyrinocheilus+aymonieri+feeding+diet+aquarium",
+      "sourceName": "FishBase - Gyrinocheilus aymonieri",
+      "sourceUrl": "https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=344&genusname=Gyrinocheilus&speciesname=aymonieri",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 已支持以藻类/附着生物/浮游植物为主并兼食动物性小型食物，且注明水族饲养需要植物性饲料；具体频率、份量和水层仍待独立证据复核。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。"
@@ -17593,24 +16941,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "沉底颗粒+残饵",
+      "recommendedFoods": "优质沉底颗粒或片剂为主，搭配水蚤、丰年虾、红虫等活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Corydoras+pandas+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/corydoras-panda",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情通常温和，适合与体型接近、水温和 pH 区间重叠的温和鱼群混养；群游鱼建议成群饲养。"
@@ -17640,17 +16986,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.82",
-      "sourceName": "aquapedia_master_v2.csv+rules+category_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Trichopodus+leerii+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-leerii",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。"
@@ -17713,24 +17056,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "慈鲷颗粒+薄片+冻红虫+丰年虾",
+      "recommendedFoods": "优质薄片或颗粒为基础，搭配活饵或冻饵",
       "feedingFrequency": "每天1-2次少量",
       "portionRule": "2-3分钟内吃完，避免抢食过量",
       "feedingLayer": "中底层",
       "avoidFoods": "长期单一红虫；过量高蛋白饲料",
       "specialNotes": "适合高缸养殖以充分舒展鱼鳍，性格略显孤傲，会吞食极小型的灯鱼；神仙鱼适合多样化饲料，繁殖期可适当提高蛋白比例",
       "confidence": "0.85",
-      "sourceName": "aquapedia_master_v2.csv+rules+angelfish_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pterophyllum+scalare+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pterophyllum-scalare",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "饮食类型、推荐食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "建议单养",
     "housingReason": "有一定领地意识，繁殖期护卵行为明显，可能吞食极小型灯鱼；更适合与体型接近、性情温和且不咬鳍的鱼谨慎混养。"
@@ -17751,8 +17092,8 @@ export const fishData: Fish[] = [
     "temperament": "Peaceful",
     "size": "Medium",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "动物性食物为主（野外）",
       "recommendedFoods": "高蛋白颗粒+冻红虫",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -17760,17 +17101,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "极致软水。GH>6影响鳍条舒展。忌与抢食凶猛鱼类混养",
       "confidence": "0.91",
-      "sourceName": "aquapedia_master_v2.csv+aquapedia_supplement",
-      "sourceUrl": "https://www.google.com/search?q=Symphysodon+aequifasciatus+feeding+diet+aquarium",
+      "sourceName": "FishBase + Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.fishbase.se/summary/11185",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食事实已有直接物种级来源；水族箱推荐食物、喂食频率、单次份量、摄食水层仍为旧版经验字段，待独立证据复核。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "七彩神仙对水温、水质和抢食压力非常敏感，适合与同样偏高温软酸水、性情温和且不抢食的鱼谨慎混养；不应按普通神仙鱼条件饲养。"
@@ -17786,34 +17124,31 @@ export const fishData: Fish[] = [
     "phLevel": "5.0-6.5",
     "waterChangeCycle": 5,
     "description": "美丽的短鲷，色彩丰富。对氨氮耐受度极低，建议缸体成熟后再放入。",
-    "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1-2次。",
+    "diet": "底栖觅食型：可提供红虫、丰年虾、水蚤、格林达尔虫等活/冻饵，并搭配优质小型沉底干粮。",
     "tankSize": "至少 48 升",
     "temperament": "Territorial",
     "size": "Small",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "feedingType": "底栖觅食型杂食性",
+      "recommendedFoods": "红虫+丰年虾+水蚤+格林达尔虫+优质小型沉底干粮",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Mikrogeophagus+ramirezi+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Mikrogeophagus ramirezi",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi",
       "sourceFields": [
-        "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已直接支持底栖觅食行为及推荐食物；旧版固定频率、份量和摄食水层仍待独立证据复核。"
     },
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。"
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。"
   },
   {
     "id": "sp_0449",
@@ -17826,34 +17161,32 @@ export const fishData: Fish[] = [
     "phLevel": "7.5-8.5",
     "waterChangeCycle": 7,
     "description": "鲜艳的黄色非常夺目。领地意识极强，严禁与南美软水鱼混养。",
-    "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次。",
+    "diet": "杂食性（植物性占较大比例）：以螺旋藻薄片、焯菠菜等植物性食物为主，可补充活饵和冻饵。",
     "tankSize": "至少 80 升",
     "temperament": "Aggressive",
     "size": "Medium",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "feedingType": "杂食性（植物性占较大比例）",
+      "recommendedFoods": "螺旋藻薄片+焯菠菜等植物性食物+活/冻饵",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中底层",
       "avoidFoods": "过量投喂；嫩叶水草",
       "specialNotes": "高硬度要求。严禁入草缸，会挖掘底泥并啃食水草",
       "confidence": "0.91",
-      "sourceName": "aquapedia_master_v2.csv+aquapedia_supplement",
-      "sourceUrl": "https://www.google.com/search?q=Labidochromis+caeruleus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Labidochromis caeruleus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/labidochromis-caeruleus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已直接支持植物性食物应占较大比例并可补充活/冻饵；固定频率、份量和摄食水层仍待独立证据复核。"
     },
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。"
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。"
   },
   {
     "id": "sp_0450",
@@ -17866,13 +17199,13 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-8.0",
     "waterChangeCycle": 7,
     "description": "体色湛蓝带有金属光泽，性格较强悍，会挖掘底砂。建议与体型相仿的慈鲷混养。",
-    "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次。",
+    "diet": "肉食性：自然食物以蠕虫、甲壳类和昆虫等动物性食物为主。",
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "dietType": "Carnivore",
+      "feedingType": "肉食性（蠕虫/甲壳类/昆虫）",
       "recommendedFoods": "高蛋白颗粒+冻红虫",
       "feedingFrequency": "每天1次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -17880,17 +17213,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Andinoacara+pulcher+feeding+diet+aquarium",
+      "sourceName": "FishBase - Andinoacara pulcher",
+      "sourceUrl": "https://www.fishbase.se/Fieldguide/FieldGuideSummary.php?c_code=862&genusname=Andinoacara&speciesname=pulcher",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 已直接支持自然动物性食谱；现有水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     },
     "housingMode": "适合混养",
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。"
@@ -17911,29 +17241,28 @@ export const fishData: Fish[] = [
     "temperament": "Aggressive",
     "size": "Large",
     "feedingProfile": {
-      "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "高蛋白颗粒+冻红虫",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（偏高蛋白）",
+      "recommendedFoods": "优质慈鲷颗粒为主，搭配蚯蚓、虾、河虾、白鱼等活饵或冻饵",
       "feedingFrequency": "成体每周2-4次，幼体可少量每日喂",
       "portionRule": "腹部微鼓即可，避免一次塞食过多",
       "feedingLayer": "中底层",
-      "avoidFoods": "来源不明活饵；长期单一高脂食物",
+      "avoidFoods": "哺乳动物或禽类肉；长期使用饲料鱼；来源不明活饵",
       "specialNotes": "俗称“水里的猪”，食量惊人，排泄量极大",
       "confidence": "0.92",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Astronotus+ocellatus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/astronotus-ocellatus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods",
+        "Avoid_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "饮食类型、推荐食物、避免食物已有直接物种级来源；喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     },
-    "housingMode": "建议单养",
-    "housingReason": "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。"
+    "housingMode": "谨慎混养",
+    "housingReason": "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。"
   },
   {
     "id": "sp_0452",
@@ -17946,13 +17275,13 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 7,
     "description": "海水缸入门首选。最好能配对饲养，如果缸内有海葵，它会表现出共生行为。",
-    "diet": "杂食性：海水薄片+丰年虾。频率：每天1-2次。",
+    "diet": "杂食性：自然食物包含丝状/底栖藻类，也摄食桡足类、鱼卵/仔鱼和虾类等小型动物性食物。",
     "tankSize": "至少 64 升",
     "temperament": "Territorial",
     "size": "Medium",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "feedingType": "杂食性（藻类 + 小型动物性食物）",
       "recommendedFoods": "海水薄片+丰年虾",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
@@ -17960,17 +17289,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Amphiprion+ocellaris+LiveAquaria+diet",
+      "sourceName": "FishBase - Amphiprion ocellaris food and feeding habits",
+      "sourceUrl": "https://fishbase.se/TrophicEco/DietCompoSummary.php?dietcode=2645&genusname=Amphiprion&speciesname=ocellaris",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "FishBase 已直接支持杂食性食物组成；现有水族箱推荐食物、喂食频率、份量和摄食水层仍待独立 husbandry 证据复核。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "海水生物需要稳定盐度和成熟系统；鱼、珊瑚、海葵之间存在捕食、蛰伤或领地风险，需要按珊瑚缸兼容性搭配。"
@@ -17986,13 +17312,13 @@ export const fishData: Fish[] = [
     "phLevel": "8.1-8.4",
     "waterChangeCycle": 5,
     "description": "极具观赏性但背鳍有剧毒。纯肉食性，会吞食任何能塞进嘴里的活物。",
-    "diet": "肉食性：海水肉食颗粒+糠虾+切碎虾肉/鱼肉。频率：每天1次或隔天1次。",
+    "diet": "肉食性捕食者：夜间捕食小鱼、虾和蟹类。",
     "tankSize": "至少 280 升",
     "temperament": "Aggressive",
     "size": "Large",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
+      "feedingType": "肉食性（夜行性捕食者）",
       "recommendedFoods": "海水肉食颗粒+糠虾+切碎虾肉/鱼肉",
       "feedingFrequency": "每天1次或隔天1次",
       "portionRule": "腹部微鼓即可，避免长期活饵",
@@ -18000,17 +17326,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "来源不明活饵；长期单一高脂食物；可吞入口的小型鱼虾",
       "specialNotes": "纯肉食性，会吞食任何能塞进嘴里的活物；极具观赏性但背鳍带毒。纯肉食性。GH需维持在30左右；海水生物投喂需同步观察氨氮、NO3和PO4",
       "confidence": "0.81",
-      "sourceName": "aquapedia_master_v2.csv+rules+aquapedia_supplement+marine_feeding_template",
-      "sourceUrl": "https://www.google.com/search?q=Pterois+volitans+LiveAquaria+diet",
+      "sourceName": "FishBase - Pterois volitans",
+      "sourceUrl": "https://www.fishbase.se/summary/Pterois-volitans.html",
       "sourceFields": [
         "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Feeding_Type"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "FishBase 已直接支持夜间捕食小鱼、虾和蟹类；现有水族箱配方、频率、份量、avoidFoods 和水层仍需独立 husbandry 证据复核。"
     },
     "housingMode": "建议单养",
     "housingReason": "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。"
@@ -18026,25 +17349,19 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "除藻冠军，体型较大，不会在淡水中繁殖，饥饿时可能会骚扰小型鱼或刚脱壳的小虾。",
-    "diet": "光合作用：充足光照+根肥/液肥+稳定二氧化碳。频率：按水草状态每周少量补肥。",
+    "diet": "杂食 / 藻膜与碎屑摄食：会取食藻类、生物膜、残饵和有机碎屑；本批不设固定商品饵、频率或份量。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",
     "size": "Small",
     "feedingProfile": {
-      "dietType": "Autotroph",
-      "feedingType": "光合作用",
-      "recommendedFoods": "充足光照+根肥/液肥+稳定二氧化碳",
-      "feedingFrequency": "按水草状态每周少量补肥",
-      "portionRule": "少量多次，避免一次性过量导致藻类爆发",
-      "feedingLayer": "造景/底床",
-      "avoidFoods": "过量肥料；长时间弱光；底床贫瘠",
-      "specialNotes": "水草不是投喂对象，核心是光照、底床、肥料和二氧化碳平衡。",
-      "confidence": "0.75",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "feedingType": "杂食 / 藻膜与碎屑摄食",
+      "recommendedFoods": "藻类、生物膜、残饵与有机碎屑；以缸内自然附着物为基础，本批不设固定商品饵、频率或份量",
+      "specialNotes": "成虾食性由 exact-species 水族记录支持；幼体盐水阶段和仔体饵料研究仅作为生命周期边界，不外推成成虾固定菜单。",
+      "confidence": "reviewed",
+      "sourceName": "ADA Aqua Journal — Caridina multidentata",
+      "sourceUrl": "https://www.adana.co.jp/jp/aquajournal/small_talk_15/",
+      "sourceFields": ["Adult_Diet","Adult_Ecology"],
+      "needsReview": false
     },
     "housingMode": "适合混养",
     "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。"
@@ -18059,32 +17376,26 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-26°C",
     "phLevel": "7.0-8.5",
     "waterChangeCycle": 7,
-    "description": "强效除绿斑藻工具，不会在淡水中爆缸。pH低于7.0时容易发生溶壳，需注意补钙。",
-    "diet": "植食性：绿斑藻+褐藻。频率：以缸内藻类为主，藻少时每周2-3次补喂。",
+    "description": "东非蜑螺。MolluscaBase 将旧组合名 Neritina natalensis 明确接受为 Vittina natalensis；同行评审记录其见于红树林及河口芦苇茎，并记录最大壳高约 20 mm。",
+    "diet": "成体具体食性在本批次检索到的 exact-species 权威资料中未直接建立；不把 Vittina turrita 的藻类摄食实验或旧绿斑藻/褐藻模板外推到本种。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "feedingProfile": {
-      "dietType": "Herbivore",
-      "feedingType": "植食性",
-      "recommendedFoods": "绿斑藻+褐藻",
-      "feedingFrequency": "以缸内藻类为主，藻少时每周2-3次补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵",
-      "specialNotes": "",
-      "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Neritina+natalensis+feeding+diet+aquarium",
+      "feedingType": "成体具体食性未由本批次 exact-species 权威资料直接建立",
+      "recommendedFoods": "暂无直接 exact-species 权威证据支持具体日常食谱",
+      "specialNotes": "MolluscaBase/WoRMS 明确桥接 Neritina natalensis → Vittina natalensis；ZooKeys exact-species 调查支持河口/红树林环境和壳高，但不直接建立成体菜单。严禁借用 Vittina turrita 的 feeding evidence。",
+      "confidence": "reviewed_unknown",
+      "sourceName": "MolluscaBase + ZooKeys",
+      "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4196252/",
       "sourceFields": [
-        "Diet",
-        "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Taxonomy bridge",
+        "Habitat",
+        "Shell height",
+        "Adult diet evidence boundary"
       ],
       "needsReview": false,
-      "reviewReason": ""
+      "reviewReason": "成体食性保留 reviewed_unknown / terminal_unknown_hold；等待直接 exact-species feeding evidence。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。"
@@ -18134,25 +17445,26 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
     "description": "肉食性，专门清理缸内泛滥的杂螺（如扁螺）。不伤鱼，但在没有食物时会捕食沉底饲料。",
-    "diet": "杂食/刮食性：藻类+虾粮/螺粮+焯熟蔬菜。频率：每周2-3次少量补喂。",
+    "diet": "肉食/捕食性：直接捕食其他淡水螺类；受控研究也记录摄食冻红虫。",
     "tankSize": "至少 30 升",
     "temperament": "Territorial",
     "size": "Small",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
-      "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
-      "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "dietType": "Carnivore",
+      "feedingType": "捕食/肉食性",
+      "recommendedFoods": "其他小型淡水螺类；研究条件下也记录摄食冻红虫",
+      "specialNotes": "同行评议研究直接支持捕食淡水螺类；本轮不推导固定喂食频率、份量、摄食水层或通用禁食清单。",
+      "confidence": "0.9",
+      "sourceName": "Journal of Environmental Biology — Anentome helena predation",
+      "sourceUrl": "https://www.jeb.co.in/journal_issues/202203_mar22/paper_15.pdf",
+      "sourceFields": [
+        "Diet",
+        "Predation",
+        "Adult_Size",
+        "Freshwater_Habitat"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     },
     "housingMode": "谨慎混养",
     "housingReason": "虾螺蟹通常性情温和，但可能被中大型鱼或肉食鱼捕食；也要避免铜药和会夹鱼的蟹类。"
@@ -18168,31 +17480,25 @@ export const fishData: Fish[] = [
     "phLevel": "6.0-7.0",
     "waterChangeCycle": 5,
     "description": "真正的全透明鱼。性格极度胆小，必须成群养殖且光照不宜太强，否则会导致其长期躲藏不食。",
-    "diet": "肉食性：小型颗粒+冻红虫+丰年虾+水蚤。频率：每天1次或少量每天2次。",
+    "diet": "小型捕食性：主要摄食小型无脊椎动物和浮游动物。",
     "tankSize": "至少 64 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "feedingProfile": {
       "dietType": "Carnivore",
-      "feedingType": "肉食性",
-      "recommendedFoods": "小型颗粒+冻红虫+丰年虾+水蚤",
-      "feedingFrequency": "每天1次或少量每天2次",
-      "portionRule": "2分钟内吃完，胆小鱼需确认吃到食物",
-      "feedingLayer": "全层",
-      "avoidFoods": "长期只喂活饵；大颗粒饲料",
+      "feedingType": "小型捕食性（微型无脊椎/浮游动物）",
+      "recommendedFoods": "适口小粒干粮+丰年虾无节幼体+Moina+格林达尔虫",
       "specialNotes": "性格极度胆小，必须成群养殖且光照不宜太强，否则会导致其长期躲藏不食；偏爱小型动物性饵料，可逐步训食人工颗粒",
       "confidence": "0.83",
-      "sourceName": "aquapedia_master_v2.csv+rules+small_carnivore_fish_template",
-      "sourceUrl": "https://www.google.com/search?q=Kryptopterus+vitreolus+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Kryptopterus vitreolus",
+      "sourceUrl": "https://www.seriouslyfish.com/species/kryptopterus-vitreolus",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
       "needsReview": true,
-      "reviewReason": "特殊喂养关键词已抽取为提示，建议抽查"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     },
     "housingMode": "适合混养",
     "housingReason": "性情相对温和，可与体型接近、水质需求相同的温和物种混养；仍需避免过密饲养和体型差异过大。"
@@ -18217,18 +17523,22 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
+      "recommendedFoods": "自然藻膜、生物膜、落叶碎屑及腐解植物/动物有机物；成熟缸内自然食物来源很重要",
       "feedingFrequency": "每周2-3次少量补喂",
       "portionRule": "2小时内吃完，残饵及时取出",
       "feedingLayer": "底层/缸壁",
       "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
       "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
       "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "UF/IFAS + FishBase (reviewed wild-type feeding authority)",
+      "sourceUrl": "https://ask.ifas.ufl.edu/publication/IN1301",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "野生型 Neocaridina davidi 的食性已有 reviewed direct authority；人工补喂频率、单次份量、摄食水层和药物禁忌仍需独立来源，不由该食性资料自动背书。"
     }
   },
   {
@@ -18242,27 +17552,26 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-8.0",
     "waterChangeCycle": 7,
     "description": "常见水龟，适应力强但成体体型较大，排泄量高，需要足够水体、强过滤和晒背区域；不建议与观赏鱼混养。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "杂食性（植物性为主）：Merck 将红耳龟食性标为以植食为主，同时摄食昆虫及少量动物性食物。",
     "tankSize": "至少 200 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（植物性为主）",
+      "recommendedFoods": "植物性食物为主，辅以昆虫及少量动物性食物",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Merck Veterinary Manual - Red-eared slider",
+      "sourceUrl": "https://www.merckvetmanual.com/multimedia/table/important-husbandry-requirements-for-selected-reptiles",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "自然/饲养食性方向已验证；本轮不声称固定喂食频率、单次份量或通用配方。"
     }
   },
   {
@@ -18276,27 +17585,26 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
     "description": "中国常见水龟，性格相对稳定，适合有晒背区的水陆环境。成体仍需要较大空间和稳定过滤，不适合作为普通鱼缸混养生物。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "杂食性：会摄食水草、水生昆虫、甲壳类、蚯蚓、蛙类和鱼类。",
     "tankSize": "至少 200 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性",
+      "recommendedFoods": "水草+水生昆虫+甲壳类+蚯蚓等（自然食谱参考）",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "National Institute for Environmental Studies - Chinemys reevesii",
+      "sourceUrl": "https://www.nies.go.jp/biodiversity/invasive/DB/detail/30030.html",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "自然食谱已验证；固定喂食频率、份量和完整人工饲养配方仍未由本来源建立。"
     }
   },
   {
@@ -18310,27 +17618,26 @@ export const fishData: Fish[] = [
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
     "description": "又称中华花龟，背甲和颈部纹路明显。偏暖水环境，需要晒背区、强过滤和足够活动空间。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "杂食性：会摄食鱼、虾和水生植物；幼体偏肉食，成体偏草食。",
     "tankSize": "至少 200 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（随年龄由偏肉食转向偏草食）",
+      "recommendedFoods": "鱼虾等动物性食物+水生植物（按年龄调整比例）",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "NPUST Wildlife Rescue Center - Mauremys sinensis",
+      "sourceUrl": "https://ptrc.npust.edu.tw/animal_shelter/%E6%96%91%E9%BE%9C/",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "物种食性与年龄变化已验证；固定喂食频率、份量仍未由本来源建立。"
     }
   },
   {
@@ -18344,27 +17651,28 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "小型蛋龟代表，背甲棱线明显，适合单养或专门龟缸。虽然体型较小，但仍会捕食小鱼小虾。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "底栖杂食性：自然食物包括昆虫、螯虾、腹足类/双壳类和种子等，部分地区明显偏软体动物食性。",
     "tankSize": "至少 100 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "底栖杂食性（偏软体动物/无脊椎）",
+      "recommendedFoods": "昆虫+螯虾+螺/贝类等底栖无脊椎，兼有少量植物性食物",
+      "feedingLayer": "底层",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Herpetological Conservation and Biology - Sternotherus carinatus diet",
+      "sourceUrl": "https://www.herpconbio.org/Volume_8/Issue_3/Atkinson_2013.pdf",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Feeding_Layer"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "同行评议研究已验证自然食谱和底栖取食；固定喂食频率、份量与人工饲养配方仍未建立。"
     }
   },
   {
@@ -18378,27 +17686,26 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "体型较大的蛋龟，食性偏肉，咬合力和捕食风险更高。需要大空间、强过滤和专门饲养规划。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "肉食性：摄食水生无脊椎动物，也会捕食鱼、两栖动物并取食腐肉。",
     "tankSize": "至少 200 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Carnivore",
+      "feedingType": "肉食性",
+      "recommendedFoods": "水生无脊椎动物+鱼类等动物性食物（自然食谱参考）",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "USGS - Staurotypus salvinii",
+      "sourceUrl": "https://nas.er.usgs.gov/queries/FactSheet.aspx?SpeciesID=2853",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "自然肉食性已验证；固定喂食频率、份量和完整人工饲养配方仍未建立。"
     }
   },
   {
@@ -18412,27 +17719,26 @@ export const fishData: Fish[] = [
     "phLevel": "7.5-8.5",
     "waterChangeCycle": 7,
     "description": "高度水栖的大型龟，外形独特但饲养门槛高。对水质、空间和稳定环境要求高，容易啃咬鱼类或造景。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "杂食性但植物性占主导：主要取食河岸植物的果实、叶、茎和水生植物，也摄食软体动物、甲壳类、昆虫、鱼类及腐肉。",
     "tankSize": "至少 200 升",
     "temperament": "Peaceful",
     "size": "Large",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性（植物性为主）",
+      "recommendedFoods": "果实/叶/茎及水生植物为主，辅以软体动物、甲壳类和昆虫等",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "IUCN Red List - Carettochelys insculpta",
+      "sourceUrl": "https://doi.org/10.2305/IUCN.UK.2018-2.RLTS.T3898A2884984.en",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "自然食谱与植物性主导已验证；固定喂食频率、份量及人工配方仍未由本来源建立。"
     }
   },
   {
@@ -18446,27 +17752,26 @@ export const fishData: Fish[] = [
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 7,
     "description": "常见小型蛋龟，体型相对小，适合专门龟缸饲养。会捕食小鱼小虾，鱼缸混养风险较高。",
-    "diet": "肉食/杂食性：专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫。频率：幼体每天少量，成体每周3-5次。",
+    "diet": "杂食性：自然食物包括螯虾、小鱼、蝌蚪、鱼卵、藻类、水生昆虫和腐肉。",
     "tankSize": "至少 100 升",
     "temperament": "Peaceful",
     "size": "Medium",
     "housingMode": "建议单养",
     "housingReason": "龟类与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。",
     "feedingProfile": {
-      "dietType": "Carnivore/Omnivore",
-      "feedingType": "肉食/杂食性",
-      "recommendedFoods": "专用龟粮/两栖饲料+冻红虫+蚯蚓+小型水生昆虫",
-      "feedingFrequency": "幼体每天少量，成体每周3-5次",
-      "portionRule": "以短时间吃完为准，残饵及时取出，避免污染水质",
-      "feedingLayer": "底层/水陆交界",
-      "avoidFoods": "长期只喂单一肉类；高盐高油人类食物；过量活饵",
+      "dietType": "Omnivore",
+      "feedingType": "杂食性",
+      "recommendedFoods": "螯虾+小鱼/鱼卵+水生昆虫+藻类等（自然食谱参考）",
       "specialNotes": "两栖/爬宠类与鱼类喂养逻辑不同，需要单独关注钙质、晒背或水陆环境。",
       "confidence": "0.72",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Tennessee Wildlife Resources Agency - Sternotherus odoratus",
+      "sourceUrl": "https://www.tn.gov/twra/wildlife/reptiles/turtle/eastern-musk-turtle.html",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "自然食谱已验证；固定喂食频率、份量和完整人工饲养配方仍未由本来源建立。"
     }
   },
   {
@@ -18489,18 +17794,18 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "每次2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
-      "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
+      "recommendedFoods": "优质干粮+小型活/冻饵",
+      "specialNotes": "野外食物包括小型无脊椎、甲壳类、藻类和果实；水族环境可搭配干粮与活/冻饵。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Megalamphodus megalopterus (formerly Hyphessobrycon megalopterus)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/megalamphodus-megalopterus",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -18521,20 +17826,24 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "温和群游鱼，适合与小型灯鱼、鼠鱼、米虾等低攻击性生物谨慎混养；建议保持稳定弱酸到中性水质。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
+      "dietType": "Carnivore",
+      "feedingType": "微型捕食性",
+      "recommendedFoods": "优质细颗粒或薄片，搭配红虫、水蚤、丰年虾等小型活饵或冻饵",
       "feedingFrequency": "每天1-2次",
       "portionRule": "每次2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
       "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish (reviewed diet authority)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "饮食事实已有直接物种级来源；喂食频率、单次份量、摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -18548,33 +17857,31 @@ export const fishData: Fish[] = [
     "phLevel": "5.5-7.0",
     "waterChangeCycle": 7,
     "description": "小型橙红色灯鱼，常见于草缸和桌面缸。体型很小，适合密植草缸群养，不适合与大鱼同缸。",
-    "diet": "杂食性：细颗粒饲料+丰年虾。频率：每天1-2次。",
+    "diet": "小型捕食性：自然界主要摄食微小无脊椎动物和浮游动物；水族箱可用适口小粒干粮并搭配丰年虾无节幼体、Moina、格林达尔虫等。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "性情温和但体型很小，适合与同体型灯鱼、米虾和小型鼠鱼混养；避免天使鱼、虎皮鱼等可能追咬或吞食的对象。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "细颗粒饲料+丰年虾",
+      "dietType": "Carnivore",
+      "feedingType": "小型捕食性（微型无脊椎/浮游动物）",
+      "recommendedFoods": "适口小粒干粮+丰年虾无节幼体+Moina+格林达尔虫",
       "feedingFrequency": "每天1-2次",
       "portionRule": "2-3分钟内吃完，宁少勿多",
       "feedingLayer": "中层",
       "avoidFoods": "过量投喂",
       "specialNotes": "",
       "confidence": "0.87",
-      "sourceName": "aquapedia_master_v2.csv",
-      "sourceUrl": "https://www.google.com/search?q=Hyphessobrycon+amandae+feeding+diet+aquarium",
+      "sourceName": "Seriously Fish - Hyphessobrycon amandae",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-amandae",
       "sourceFields": [
         "Diet",
         "Feeding_Type",
-        "Dietary_Needs",
-        "Feeding_Layer",
-        "Care_Guide"
+        "Recommended_Foods"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "Seriously Fish 已直接支持小型捕食食性和水族箱食物类型；旧版固定频率、份量和摄食水层仍待独立证据复核。"
     }
   },
   {
@@ -18597,18 +17904,18 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "每次2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
-      "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
+      "recommendedFoods": "优质干粮+小型活/冻饵",
+      "specialNotes": "野外食物包括小型无脊椎、甲壳类、藻类和果实；水族环境可搭配干粮与活/冻饵。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Hyphessobrycon herbertaxelrodi",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-herbertaxelrodi",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -18631,18 +17938,18 @@ export const fishData: Fish[] = [
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "每次2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
-      "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
+      "recommendedFoods": "薄片/颗粒干粮+小型活/冻饵",
+      "specialNotes": "来源建议保持食物多样性，并加入小型活/冻饵。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Makunaima pittieri (formerly Moenkhausia pittieri)",
+      "sourceUrl": "https://www.seriouslyfish.com/species/makunaima-pittieri",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -18663,20 +17970,20 @@ export const fishData: Fish[] = [
     "housingMode": "适合混养",
     "housingReason": "性情温和，适合与灯鱼、鼠鱼、小型异型等混养；建议 6 条以上成群。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "每次2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
-      "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
+      "dietType": "Carnivore",
+      "feedingType": "微型捕食性",
+      "recommendedFoods": "小型活/冻饵+适口薄片/颗粒干粮",
+      "specialNotes": "来源描述其捕食昆虫、蠕虫、甲壳类及其他小型无脊椎。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Seriously Fish - Thayeria boehlkei",
+      "sourceUrl": "https://www.seriouslyfish.com/species/thayeria-boehlkei",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type",
+        "Recommended_Foods"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "本批已验证食性与食物类型；固定喂食频率、份量、摄食层位和通用禁忌仍未建立物种级权威，不展示为已验证事实。"
     }
   },
   {
@@ -18686,31 +17993,30 @@ export const fishData: Fish[] = [
     "category": "灯科鱼",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Nannostomus-beckfordi.jpg",
     "difficulty": "Medium",
-    "waterTemperature": "24-28°C",
-    "phLevel": "5.5-7.0",
+    "waterTemperature": "24-26°C",
+    "phLevel": "6.0-6.8",
     "waterChangeCycle": 7,
     "description": "细长体型的小型鱼，雄鱼发色后腹部和体侧更鲜明。适合水草密植、弱酸软水环境。",
-    "diet": "杂食性：优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配。频率：每天1-2次。",
-    "tankSize": "至少 40 升",
+    "diet": "微型掠食/肉食性：以小型无脊椎、浮游动物等为基础，水族箱可搭配适口干粮和丰年虾、水蚤、冻红虫等小型活冻饵。",
+    "tankSize": "至少 80 升（按群养维护建议）",
     "temperament": "Peaceful",
     "size": "Small",
     "housingMode": "适合混养",
     "housingReason": "温和小型鱼，适合与小型灯鱼、鼠鱼、米虾谨慎混养；避免与大型或抢食过猛的鱼同缸。",
     "feedingProfile": {
-      "dietType": "Omnivore",
-      "feedingType": "杂食性",
-      "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
-      "feedingFrequency": "每天1-2次",
-      "portionRule": "每次2-3分钟内吃完，宁少勿多",
-      "feedingLayer": "中层",
-      "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
-      "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
-      "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "dietType": "Carnivore",
+      "feedingType": "微型掠食/肉食性",
+      "recommendedFoods": "适口干粮+丰年虾/水蚤/冻红虫等小型活冻饵",
+      "specialNotes": "Seriously Fish 与 FishBase 支持小型无脊椎/浮游动物等食性；本轮不推导固定喂食频率、份量、水层或通用禁食清单。",
+      "confidence": "0.9",
+      "sourceName": "Seriously Fish — Nannostomus beckfordi",
+      "sourceUrl": "https://www.seriouslyfish.com/species/nannostomus-beckfordi",
+      "sourceFields": [
+        "Diet",
+        "Recommended_Foods"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     }
   },
   {
@@ -18766,7 +18072,7 @@ export const fishData: Fish[] = [
     "housingReason": "性情温和，适合与白云金丝、鳅类、吸鳅等冷水或广温原生鱼混养；繁殖期可能有轻微追逐。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食性",
+      "feedingType": "杂食性（偏藻食）",
       "recommendedFoods": "优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配",
       "feedingFrequency": "每天1-2次",
       "portionRule": "每次2-3分钟内吃完，宁少勿多",
@@ -18774,11 +18080,14 @@ export const fishData: Fish[] = [
       "avoidFoods": "过量投喂；长期单一饲料；变质饲料",
       "specialNotes": "小型温和鱼更适合少量多次，群游鱼抢食弱的个体要单独观察。",
       "confidence": "0.74",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
+      "sourceName": "Nippon Suisan Gakkaishi (peer-reviewed wild diet)",
+      "sourceUrl": "https://doi.org/10.2331/suisan.51.711",
+      "sourceFields": [
+        "Diet",
+        "Feeding_Type"
+      ],
       "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "reviewReason": "野外食性已有同种肠内容研究支持；水族箱推荐食物、喂食频率、单次份量和摄食水层仍为旧版经验字段，待独立证据复核。"
     }
   },
   {
@@ -18791,8 +18100,8 @@ export const fishData: Fish[] = [
     "waterTemperature": "20-28°C",
     "phLevel": "7.0-8.0",
     "waterChangeCycle": 7,
-    "description": "电商常见工具螺和观赏螺，能清理部分残饵和软藻。需要补钙和稳定水质，避免含铜药物。",
-    "diet": "杂食/刮食性：藻类+虾粮/螺粮+焯熟蔬菜。频率：每周2-3次少量补喂。",
+    "description": "淡水苹果螺。政府 exact-species 资料记录其生活于河流、溪流、池塘和湿地，壳高可达约 6 cm；历史上常因分类关系被误标为 P. bridgesii。",
+    "diet": "植物为主的杂食/清道夫：USGS 记录主要摄食植物，也会摄食死亡水生动物尸体；现有证据不支持固定投喂频率或通用人工菜单。",
     "tankSize": "至少 30 升",
     "temperament": "Peaceful",
     "size": "Small",
@@ -18800,19 +18109,21 @@ export const fishData: Fish[] = [
     "housingReason": "性情温和，但可能被巧克力娃娃、部分慈鲷、龟类和大型肉食鱼啃咬；含铜药物对螺类风险很高。",
     "feedingProfile": {
       "dietType": "Omnivore",
-      "feedingType": "杂食/刮食性",
-      "recommendedFoods": "藻类+虾粮/螺粮+焯熟蔬菜",
-      "feedingFrequency": "每周2-3次少量补喂",
-      "portionRule": "2小时内吃完，残饵及时取出",
-      "feedingLayer": "底层/缸壁",
-      "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
-      "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
-      "confidence": "0.78",
-      "sourceName": "rule_fallback",
-      "sourceUrl": "",
-      "sourceFields": [],
-      "needsReview": true,
-      "reviewReason": "未匹配到物种专属喂养资料，当前仅提供类别通用参考"
+      "feedingType": "植物为主的杂食/清道夫",
+      "recommendedFoods": "植物性食物与水生植物；也会摄食死亡水生动物有机物（exact-species USGS 生态记录）",
+      "specialNotes": "USGS 直接记录植物为主并会摄食动物尸体；本批次不建立固定投喂频率、份量、层位或完整人工菜单，也不把 P. diffusa 资料投影到 P. bridgesii。",
+      "confidence": "reviewed_exact_species",
+      "sourceName": "USGS Nonindigenous Aquatic Species + U.S. Fish & Wildlife Service",
+      "sourceUrl": "https://nas.er.usgs.gov/queries/FactSheet.aspx?SpeciesID=2662",
+      "sourceFields": [
+        "Ecology",
+        "Diet",
+        "Freshwater habitat",
+        "Shell size",
+        "Taxonomic identity boundary"
+      ],
+      "needsReview": false,
+      "reviewReason": ""
     }
   },
   {

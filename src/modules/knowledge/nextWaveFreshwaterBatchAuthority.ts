@@ -72,11 +72,11 @@ export const nextWaveFreshwaterBatchKnowledge: Record<string, SpeciesKnowledgePr
     spaceAndGrowth: {
       adultLengthCm: { max: 34.5, measurement: 'TL' },
       activityLevel: 'unknown',
-      swimmingZone: 'bottom',
+      // Demersal ecology and bottom-feeding evidence do not prove principal swimming zone.
       spaceNotes: ['最大记录 34.5 cm TL。', '没有经过审核的家庭水族箱最小体积或缸长，不从体长反推最低缸体。'],
       evidence: reviewedEvidence(
         ['batch18-fishbase-tachysurus-fulvidraco', 'fws-tachysurus-fulvidraco-erss'],
-        'Maximum total length is reviewed-supported; household minimum tank dimensions remain unknown.',
+        'Maximum total length is reviewed-supported. FishBase demersal and bottom-feeding observations do not establish a principal aquarium swimming zone; household minimum tank dimensions remain unknown.',
       ),
     },
   },

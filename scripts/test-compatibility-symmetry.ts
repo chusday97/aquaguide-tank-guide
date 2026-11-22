@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { selectCompatibilityLaunchCohort } from '../src/data/compatibility-launch-cohort';
-import { evaluateSpeciesCombination } from '../src/lib/tankCompatibilityEngine';
+import { evaluateSpeciesCombination } from '../src/services/compatibility/compatibility.service';
 
 const launchFish = selectCompatibilityLaunchCohort();
 const codes = (rules: Array<{ code: string }>) => Array.from(new Set(rules.map(rule => rule.code))).sort();

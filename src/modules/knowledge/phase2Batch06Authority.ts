@@ -43,7 +43,7 @@ const altumAngelfishKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
   spaceAndGrowth: {
     adultLengthCm: { max: 18, measurement: 'TL' },
     activityLevel: 'medium',
-    swimmingZone: 'middle',
+    // FishBase adult-size authority does not establish a principal aquarium swimming zone.
     spaceNotes: [
       'FishBase reports a maximum length of 18 cm TL.',
       'No reviewed minimum aquarium footprint is asserted because the selected source does not provide one.',
@@ -53,7 +53,7 @@ const altumAngelfishKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
       reviewStatus: 'reviewed',
       sourceIds: ['batch08-fishbase-pterophyllum-altum'],
       reviewedAt: '2026-10-10',
-      note: 'Adult-size authority is reviewed; minimum tank volume remains intentionally unspecified.',
+      note: 'Adult-size authority is reviewed; no exact-species water-column placement is established by these sources. Minimum tank volume remains intentionally unspecified.',
     },
   },
 };
@@ -78,7 +78,7 @@ const commonPlecoKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
   },
   socialBehavior: {
     mode: 'unknown',
-    swimmingZone: 'bottom',
+    // FishBase 'demersal' does not prove the dominant aquarium water-column layer.
     territoriality: 'unknown',
     predationRisk: 'unknown',
     summary: 'FishBase establishes demersal ecology but does not establish a species-specific aquarium social rule. General pleco territoriality is not promoted as Hypostomus plecostomus authority.',
@@ -93,7 +93,7 @@ const commonPlecoKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
   spaceAndGrowth: {
     adultLengthCm: { max: 25, measurement: 'SL' },
     activityLevel: 'medium',
-    swimmingZone: 'bottom',
+    // Bottom-associated ecology alone is not field-specific swimming-zone evidence.
     needsHidingPlaces: true,
     spaceNotes: [
       'FishBase reports a maximum of 25 cm SL and a common length around 28 cm TL.',
@@ -104,7 +104,7 @@ const commonPlecoKnowledge: SpeciesKnowledgeProfile['knowledge'] = {
       reviewStatus: 'reviewed',
       sourceIds: ['batch08-fishbase-hypostomus-plecostomus'],
       reviewedAt: '2026-10-10',
-      note: 'Reviewed adult-size and demersal ecology authority; tank-volume formula remains intentionally unspecified.',
+      note: 'Reviewed adult-size and demersal ecology authority only. The principal aquarium water-column position remains unverified; tank-volume formula remains intentionally unspecified.',
     },
   },
 };

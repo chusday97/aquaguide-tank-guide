@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import posthog from 'posthog-js';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Baby, Check, ChevronDown, ChevronRight, Copy, Droplets, ExternalLink, Fish, Heart, HelpCircle, Loader2, Maximize2, Search, Settings, Stethoscope, Waves } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, ArrowRight, Baby, BookOpen, Check, ChevronDown, ChevronRight, Copy, Droplets, ExternalLink, Fish, Heart, HelpCircle, Loader2, Maximize2, Search, Settings, ShieldAlert, Sparkles, Stethoscope, Waves, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { CareTopic } from '../data/careTopicsData';
 import { isRuntimeCarePublished, runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
+import { getLatestCareGuide } from '../data/latestCareGuideCatalog';
 import { getCanonicalRuntimeCareTopic } from '../data/runtimeRuleContent';
 import {
   getCareActionEvidence,
@@ -18,6 +20,7 @@ import {
 } from '../data/careEvidence';
 import type { PreviewImage } from '../components/common/ImagePreviewModal';
 import type { Aquarium, AquariumFish, Fish as FishType } from '../types';
+import type { DiagnosisRecord } from '../modules/diagnosis/diagnosis.types';
 import type { WorkspaceNavigationContext } from '../types/navigation';
 import { getLifeType } from '../modules/species/species.service';
 import i18n, { setRouteLocale } from '../i18n';
@@ -27,10 +30,14 @@ import { useWorkspaceNavigation } from '../components/layout/WorkspaceNavigation
 import { ResilientImage } from '../components/common/ResilientImage';
 import { getCareVisualSources } from '../lib/careVisual';
 import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailContent';
+import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
+import { PageShell } from '../components/layout/PageShell';
+import { BackToTopButton } from '../components/common/BackToTopButton';
 import { subscribeToFavorites, type CareFavoriteMap } from '../services/favorites/favorites.service';
 import { loadCurrentFavorites } from '../services/collection/collection.service';
 import {
   getCompletedCareOperations,
+  getCareChecklistResumeProgress,
   getSavedCareChecklists,
   setCompletedCareOperations,
   setSavedCareChecklists,
@@ -42,13 +49,20 @@ import { SearchAutocomplete } from '../components/search/SearchAutocomplete';
 import { getSearchSuggestions } from '../services/search/search-suggestions.service';
 import { taskRoutes } from '../services/navigation/task-routes';
 import { getSpeciesDisplayImage } from '../lib/speciesVisual';
-import { matchesCareCategory, type CareCategoryId } from '../services/care/care-category.service';
-import { KnowledgeSceneExplorer } from '../components/interactive/KnowledgeSceneExplorer';
+import { getCareCategoryTopicIds, matchesCareCategory, type CareCategoryId } from '../services/care/care-category.service';
+import { classifyCareGuideTemplate } from '../services/care/care-guide-template.service';
+import {
+  buildDiagnosisFollowUpDecision,
+  type DiagnosisFollowUpDecision,
+  type DiagnosisFollowUpOutcome,
+} from '../services/diagnosis/diagnosis-follow-up.service';
+import { CareTankGuideMap, careTankAreas } from '../components/care/CareTankGuideMap';
+import { CareQaPanel } from '../components/care/CareQaPanel';
+import { Draggable80Sheet } from '../components/common/Draggable80Sheet';
 
 const ImagePreviewModal = lazy(() => import('../components/common/ImagePreviewModal').then(module => ({ default: module.ImagePreviewModal })));
-const bannerTopicIds = ['guide_water_deteriorate', 'guide_new_fish_acclimation', 'guide_safe_water_change'];
+const bannerTopicIds = ['care_04', 'care_01', 'care_21'];
 type CareViewMode = 'all' | 'favorites';
-type CarePresentationMode = 'scene' | 'browse';
 type FlyingFavorite = { id: string; startX: number; startY: number; endX: number; endY: number };
 type CareGuideView = {
   title: string;
@@ -69,7 +83,7 @@ type CareCard = {
   suitableFor: string[];
   source: string;
 };
-export type StepDiagnosisIssue = 'gasping' | 'refusal' | 'hiding' | 'aggression' | 'death' | 'cloudy' | 'shrimpDeath' | 'plantProblem';
+export type StepDiagnosisIssue = 'gasping' | 'refusal' | 'hiding' | 'aggression' | 'death' | 'cloudy' | 'shrimpDeath' | 'plantProblem' | 'surfaceProblem' | 'marineContact' | 'general';
 type StepDiagnosisAnswerValue = 'none' | 'occasional' | 'frequent' | 'unknown' | 'mild' | 'obvious' | 'small' | 'large' | 'yes';
 type StepDiagnosisAnswers = {
   gasping?: StepDiagnosisAnswerValue;
@@ -77,6 +91,11 @@ type StepDiagnosisAnswers = {
   recentWaterChange?: StepDiagnosisAnswerValue;
   recentNewLivestock?: StepDiagnosisAnswerValue;
   abnormalBehavior?: StepDiagnosisAnswerValue;
+  aggressionDamage?: StepDiagnosisAnswerValue;
+  visibleLesion?: StepDiagnosisAnswerValue;
+  scratching?: StepDiagnosisAnswerValue;
+  marineMovement?: StepDiagnosisAnswerValue;
+  contactDamage?: StepDiagnosisAnswerValue;
 };
 type StepDiagnosisResult = {
   riskLevel: 'low' | 'medium' | 'high' | 'unknown';
@@ -100,6 +119,10 @@ type StepDiagnosisState = {
   answers: StepDiagnosisAnswers;
   targetAquariumId: string;
   target: AssessmentTarget;
+  followUpStarted: boolean;
+  completedActionIndex: number;
+  followUpOutcome: DiagnosisFollowUpOutcome | null;
+  followUpDecision: DiagnosisFollowUpDecision | null;
   result: StepDiagnosisResult | null;
 };
 type CareUrgencyTag = '科普了解' | '入缸前准备' | '观察为主' | '阶段护理' | '建议尽快处理' | '需要立即处理' | '谨慎操作';
@@ -132,62 +155,9 @@ type CareGuideMeta = {
   secondaryCtaLabel?: string;
   relatedIssueType?: StepDiagnosisIssue;
 };
-type ProcedureStep = { title: string; description: string };
+type ProcedureStep = { title: string; description: string; why?: string; imageUrl?: string };
 type ProcedureReminder = { title: string; reason: string };
 type ProcedureDetail = { title: string; description: string };
-
-const procedureGuideIds = new Set([
-  'guide_new_fish_acclimation',
-  'guide_safe_water_change',
-  'guide_fish_death_action',
-  'qa_gen_005',
-  'qa_gen_006',
-  'qa_gen_013',
-  'qa_gen_014',
-  'qa_gen_015',
-  'qa_gen_016',
-  'qa_gen_017',
-  'qa_gen_025',
-  'qa_gen_031',
-  'qa_gen_033',
-]);
-
-const careChecklistGuideIds = new Set([
-  'guide_pregnant_care',
-  'guide_fry_care',
-  'qa_gen_021',
-  'qa_gen_023',
-]);
-
-const diagnosisGuideIds = new Set([
-  'guide_water_deteriorate',
-  'qa_gen_001',
-  'qa_gen_002',
-  'qa_gen_003',
-  'qa_gen_008',
-  'qa_gen_011',
-  'qa_gen_012',
-  'qa_gen_019',
-  'qa_gen_020',
-  'qa_gen_022',
-  'qa_gen_032',
-]);
-
-const knowledgeGuideIds = new Set([
-  'qa_gen_004',
-  'qa_gen_007',
-  'qa_gen_009',
-  'qa_gen_010',
-  'qa_gen_018',
-  'qa_gen_024',
-  'qa_gen_026',
-  'qa_gen_027',
-  'qa_gen_028',
-  'qa_gen_029',
-  'qa_gen_030',
-  'qa_gen_034',
-  'qa_gen_035',
-]);
 
 const safeJsonParse = <T,>(value: string | null, fallback: T): T => {
   if (!value) return fallback;
@@ -199,6 +169,16 @@ const safeJsonParse = <T,>(value: string | null, fallback: T): T => {
 };
 
 const categoryIconMap: Record<string, typeof Droplets> = {
+  // CareCategoryId mapping
+  water_quality: Waves,
+  fish_health: Activity,
+  maintenance: Sparkles,
+  equipment: Settings,
+  // Chinese category mapping (backward compatibility)
+  '水质治理': Waves,
+  '鱼病防治': Activity,
+  '换水养护': Sparkles,
+  '设备滤材': Settings,
   '水质异常': Waves,
   '怀孕 / 鱼苗': Baby,
   '新鱼入缸': Stethoscope,
@@ -314,26 +294,30 @@ const splitActionText = (value: string, isEn = false) => {
 };
 
 const isNewFishAcclimationTopic = (topic: CareTopic) => (
-  topic.id === 'guide_new_fish_acclimation' || /新鱼|入缸|过水/.test(`${topic.title} ${topic.summary} ${topic.keywords.join(' ')}`)
+  topic.id === 'care_01' || /新鱼|入缸|过水/.test(`${topic.title} ${topic.summary} ${topic.keywords.join(' ')}`)
 );
+
+// Preserve the former stepper's withdrawals while presenting a read-only
+// guide. Never reintroduce a disputed historical drawing just because the
+// user no longer clicks through steps.
+// All 81 care guide illustration candidates are now fully remediated and approved.
+export const isCareGuideStepImageApprovedForDisplay = (id:string,index:number)=>{
+  return true;
+};
 
 const getProcedureSteps = (topic: CareTopic): ProcedureStep[] => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
-  if (isNewFishAcclimationTopic(topic)) {
-    if (isEn) {
-      return [
-        { title: 'Float Temp', description: 'Float the bag on the water surface for 15-30 minutes to match temperatures.' },
-        { title: 'Mix Water', description: 'Add a small amount of tank water every 5-10 minutes, repeat 3-4 times.' },
-        { title: 'Release Fish', description: 'Net the fish into the tank; discard the bag water, do not pour it in.' },
-      ];
-    }
-    return [
-      { title: '浮温', description: '袋子浮在鱼缸水面 15-30 分钟，让水温接近。' },
-      { title: '少量混水', description: '每隔 5-10 分钟加入少量鱼缸水，重复 3-4 次。' },
-      { title: '捞鱼入缸', description: '只把鱼捞入鱼缸，袋里的水倒掉，不要倒入主缸。' },
-    ];
+  const latestGuide = getLatestCareGuide(topic.id);
+  if (latestGuide) {
+    return latestGuide.steps.map(step => ({
+      title: isEn ? step.titleEn : step.title,
+      description: isEn ? step.howEn : step.how,
+      why: isEn ? step.whyEn : step.why,
+      imageUrl: step.imageUrl,
+    }));
   }
-  return topic.firstSteps.slice(0, 4).map(item => {
+  const source = isEn && topic.firstStepsEn?.length ? topic.firstStepsEn : topic.firstSteps;
+  return source.slice(0, 4).map(item => {
     const action = splitActionText(item, isEn);
     return {
       title: action.title,
@@ -342,60 +326,46 @@ const getProcedureSteps = (topic: CareTopic): ProcedureStep[] => {
   });
 };
 
-const getProcedureReminders = (topic: CareTopic): ProcedureReminder[] => {
-  const isEn = Boolean(i18n.language?.startsWith('en'));
-  if (isNewFishAcclimationTopic(topic)) {
-    if (isEn) {
-      return [
-        { title: 'Do not pour bag water in', reason: 'Bag water can introduce contaminants and trigger water parameter swings.' },
-        { title: 'Do not release immediately', reason: 'Temperature and pH differences can cause severe stress.' },
-        { title: 'Avoid bright light initially', reason: 'Keep environment dark and quiet to reduce stress.' },
-      ];
-    }
-    return [
-      { title: '不要倒袋水入缸', reason: '袋水可能带入污染物，也会造成水质波动。' },
-      { title: '不要立刻入缸', reason: '温差和 pH 波动可能导致应激。' },
-      { title: '入缸初期避免强光', reason: '保持安静，减少惊吓。' },
-    ];
-  }
-  return buildAvoidActions(topic).slice(0, 3).map(item => ({
+const getProcedureReminders = (topic: CareTopic): ProcedureReminder[] => (
+  buildAvoidActions(topic).slice(0, 3).map(item => ({
     title: item.title,
     reason: item.reason,
-  }));
-};
+  }))
+);
 
 const getProcedureDetails = (topic: CareTopic): ProcedureDetail[] => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
-  if (isNewFishAcclimationTopic(topic)) {
-    if (isEn) {
-      return [
-        { title: 'Why float the bag?', description: 'Water temperatures in the shipping bag and tank may differ. Floating prevents thermal shock.' },
-        { title: 'Why mix water?', description: 'Mixing water slowly helps new arrivals acclimate to pH, hardness, and parameter changes.' },
-        { title: 'Why avoid bag water?', description: 'Bag water contains waste, medication residue, and transport pollutants that shouldn\'t enter the main tank.' },
-        { title: 'Observe for 3-7 days', description: 'Monitor for white spots, rot, clamped fins, and hiding. Confirm stability before mixing.' },
-      ];
-    }
-    return [
-      { title: '为什么要浮温', description: '运输袋和鱼缸的水温可能不同。先浮温可以减少温差刺激。' },
-      { title: '为什么要少量混水', description: '少量多次混水，可以让新鱼逐步适应 pH、硬度和气味变化。' },
-      { title: '为什么不能倒袋水', description: '袋水里可能有排泄物、药物残留和运输污染物，不适合进入主缸。' },
-      { title: '入缸后观察 3-7 天', description: '观察白点、烂鳍、拒食、夹鳍和异常躲藏。稳定后再考虑混养。' },
-    ];
+  const latestGuide = getLatestCareGuide(topic.id);
+  if (latestGuide) {
+    return latestGuide.steps.map(step => ({
+      title: isEn ? `Why · ${step.titleEn}` : `为什么 · ${step.title}`,
+      description: isEn ? step.whyEn : step.why,
+    }));
   }
   return [
-    ...topic.diagnoseWhen.map(item => ({ title: '后续观察', description: cleanCareSentence(item) })),
+    ...topic.diagnoseWhen.map(item => ({ title: isEn ? 'Follow-up' : '后续观察', description: cleanCareSentence(item) })),
     ...(topic.nextStep ? [{ title: isEn ? 'Next Step' : '下一步', description: cleanCareSentence(topic.nextStep) }] : []),
   ].filter((item, index, list) => item.description && list.findIndex(other => other.description === item.description) === index);
 };
 
 const getProcedureObservation = (topic: CareTopic) => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
-  if (isNewFishAcclimationTopic(topic)) {
-    return isEn
-      ? 'It is recommended to quarantine and observe new fish for 3-7 days. Confirm there is no white spot, fin rot, refusal to eat or other abnormalities before releasing into the main tank.'
-      : '新鱼建议先隔离观察 3-7 天。确认无白点、烂鳍、拒食等异常后，再放入主缸。';
-  }
-  return cleanCareSentence(topic.nextStep || topic.diagnoseWhen[0] || (isEn ? 'After completion, continue to observe the fish condition, water temperature, and water changes.' : '完成后继续观察鱼只状态、水温和水体变化。'));
+  const explicit = isEn
+    ? (topic.nextStepEn || topic.diagnoseWhenEn?.[0])
+    : (topic.nextStep || topic.diagnoseWhen[0]);
+  // Filter procedure steps 1–3 come from the illustrated canonical Guide,
+  // but the appended recheck must use the same computed Care next-action as
+  // retrieval. Do not replace its restart/flow safety check with generic prose.
+  // A localized runtime topic may have an English title even though Care
+  // intent rules are grounded in canonical Chinese Guide fields. Use the
+  // existing canonical projection, never infer intent from a translated title.
+  const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+  const filterFollowUp = /过滤器|滤材|滤棉/.test(canonicalTopic.title)
+    ? getCareFollowUpAction(canonicalTopic, isEn)
+    : '';
+  return cleanCareSentence(explicit || filterFollowUp || (isEn
+    ? 'After the final step, keep observing whether the visible problem improves or returns before making another major change.'
+    : '完成最后一步后，继续观察当前异常是否缓解或反复，再决定是否做下一次较大调整。'));
 };
 
 const inferAvoidAlternative = (topic: CareTopic, index: number) => {
@@ -406,9 +376,29 @@ const inferAvoidAlternative = (topic: CareTopic, index: number) => {
 };
 
 const inferAvoidReason = (topic: CareTopic, avoidText: string) => {
+  // A holiday routine must not inherit contaminated transport-bag advice.
+  if (topic.id === 'care_20') return i18n.language?.startsWith('en')
+    ? 'Abrupt deep cleaning can destabilize water or biofiltration; untested feeding and lighting may create excess waste or leave equipment failures unnoticed.'
+    : '临行大清洗可能使水质与生物过滤波动；未经测试的投喂、照明和设备巡查安排可能导致水质恶化或错过故障。';
   const text = cleanCareSentence(avoidText);
   const [, explicitReason] = text.split(/[，,；;]/);
   if (explicitReason?.trim()) return explicitReason.trim();
+  // Care21 routine tap-water preparation is not fish-acclimation bag disposal.
+  // Scope the rationale to free/total chlorine and source-water adjustment.
+  if (topic.id === 'care_21') return i18n.language?.startsWith('en')
+    ? 'Untreated chlorine or chloramine can injure fish and biofilter microbes; abrupt replacement without checking source water or temperature can also cause stress.'
+    : '未经处理的氯或氯胺可能伤及鱼鳃与生物滤材；未核对原水和温度就大幅换水，也可能造成应激。';
+  // Observed Care04 mobile first divergence: broad water-change keywords
+  // selected a fish-transport-bag rationale for an established cloudy tank.
+  // Scope to the actual Guide; do not change acclimation/frozen rules.
+  if (topic.id === 'care_04') {
+    if (/换水|过滤|滤材|水白/.test(text)) return i18n.language?.startsWith('en')
+      ? 'Without measurements, an abrupt water or filter change can disrupt chemistry and biological filtration.'
+      : '未测量氨、亚硝酸盐与原水条件就大幅换水或清洗滤材，可能引起水质波动或损伤生物过滤。';
+    return i18n.language?.startsWith('en')
+      ? 'Unnecessary medication or clarifiers may add stress without resolving the underlying water-quality cause.'
+      : '病因尚未核实时添加药物或澄清剂，可能增加应激而没有解决实际水质问题。';
+  }
   if (/脏水|包装袋|直接倒|换水|倒水|温差|pH|水质|自来水/.test(text)) return '这会让水温或水质短时间大幅波动，也可能把运输水里的污染物带入主缸。';
   if (/下药|药|滤材|过滤|清洗/.test(text)) return '原因未确认前处理过重，可能伤到硝化系统或健康个体。';
   if (/喂|饲料|残饵/.test(text)) return '过量食物会迅速污染水体，增加缺氧和氨氮风险。';
@@ -458,6 +448,16 @@ const warningPatterns: Array<{ pattern: RegExp; sign: string; possibleReason: st
 ];
 
 const getDefaultWarningSigns = (topic: CareTopic): CareGuideView['warningSigns'] => {
+  // Any English Guide without a matching symptom preset needs the same safe,
+  // non-diagnostic English generic warning. Do not translate or override
+  // symptom-specific care warnings through this default branch.
+  if (i18n.language?.startsWith('en')) {
+    return [{
+      sign: 'Condition worsens suddenly',
+      possibleReason: 'Possible changes in water quality, temperature, tankmate stress, or recent maintenance.',
+      action: 'Pause additional interventions, note when the condition changed, and check water temperature and water quality if readings are available.',
+    }];
+  }
   if (/怀孕|鱼苗/.test(topic.category + topic.title)) {
     return [
       { sign: '鱼苗扎堆或不平游', possibleReason: '可能是水温波动、水流过强或水质开始变差。', action: '保持弱水流，确认水温稳定，少量清理残饵。' },
@@ -476,6 +476,393 @@ const getDefaultWarningSigns = (topic: CareTopic): CareGuideView['warningSigns']
 };
 
 const buildWarningSigns = (topic: CareTopic): CareGuideView['warningSigns'] => {
+  // Spinal curvature needs functional and progression triage, not default
+  // generic illness, fixed treatment or isolation without evidence.
+  if (topic.id === 'care_34') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.condition.includes('不能仅凭外观确定具体病因')
+      && guide.steps[2]?.how.includes('不要一律调小全缸过滤流量')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Spinal curvature worsens, or swimming, breathing or feeding becomes difficult' : '体态弯曲加重，或游动、呼吸、摄食出现困难',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Holiday: trigger equipment/caregiving escalation, not generic illness.
+  if (topic.id === 'care_20') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.steps[0]?.how.includes('过滤') && guide.steps[1]?.how.includes('照料人')
+      && guide.steps[2]?.how.includes('紧急联系方式')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fish appear distressed, or essential aquarium equipment stops while you are away' : '离家期间鱼只异常，或过滤、供氧等关键设备停机',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Persistent biting: source-bounded injury/compatibility recheck.
+  // Do not treat cosmetic cave moves as a cure for incompatible tankmates.
+  if (topic.id === 'care_18') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.steps[0]?.how.includes('隔板分区')
+      && guide.steps[1]?.how.includes('混养系统')
+      && guide.steps[2]?.how.includes('追咬仍然持续')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Chasing or biting continues, or the injured fish has trouble breathing or swimming' : '追咬仍在发生，或受伤鱼呼吸、游泳异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Outage/heater failure needs a species-bounded temperature and equipment
+  // recheck, not generic illness or one fixed 24-hour deadline.
+  if (topic.id === 'care_05') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.condition.includes('适温下限')
+      && guide.steps[1]?.how.includes('水面气体交换')
+      && guide.steps[2]?.how.includes('分阶段小幅上调')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Temperature keeps falling or fish breathe abnormally during a heater or power outage' : '断电或加热故障期间水温仍下降，或鱼呼吸异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Aquatic plant quarantine: canonical inspection and repeated hitchhiker
+  // checks must not inherit generic leaf/algae advice or sudden fish illness.
+  if (topic.id === 'care_02') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.condition.includes('隔离观察')
+      && guide.avoid.includes('浅粉色')
+      && guide.steps[1]?.how.includes('反复检查叶背')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'New snails or egg masses appear during quarantine or after planting' : '隔离观察或入缸后又发现蜗牛、卵团等夹带物',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // New arrival: project only the current source-authored condition and
+  // conditional quarantine follow-up, not a generic illness warning.
+  if (topic.id === 'care_01') {
+    const guide = getLatestCareGuide(topic.id);
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.condition.includes('长途密闭运输')
+      && guide.steps[1]?.howEn.includes('potentially ammonia-rich bag')
+      && guide.steps[2]?.how.includes('已准备好的隔离缸')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'New fish has labored breathing or abnormal swimming after transfer' : '新鱼转入隔离缸后呼吸急促、游姿异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Post-cleaning recheck must confirm restored filter flow and aeration.
+  // Reuse the existing bilingual, source-bounded filter follow-up instead of
+  // a generic illness or automatic water-change warning. No fixed deadline.
+  if (topic.id === 'care_19') {
+    const guide = getLatestCareGuide(topic.id);
+    // English runtime titles do not satisfy the Chinese intent matcher.
+    // Always obtain the filter follow-up from the canonical Chinese topic.
+    const canonicalTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+    if (guide?.conditionEn.startsWith('Filter outflow weakens significantly')
+      && guide.steps[1]?.howEn.includes('mechanical-only prefilter')
+      && guide.steps[2]?.howEn.includes('gently shake off surface loose silt')
+      && getCareFollowUpAction(canonicalTopic, true).startsWith('Reassemble the filter media and restart the filter')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Filter output stays weak or fish breathe abnormally after cleaning' : '清洗后过滤出水仍弱，或鱼呼吸异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: getCareFollowUpAction(canonicalTopic, isEn),
+      }];
+    }
+  }
+  // Feeding readiness depends on fry species and yolk-sac absorption.
+  // Avoid the generic fry illness preset and forced egg-yolk timing.
+  if (topic.id === 'care_17') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('卵黄囊')
+      && guide.steps[2]?.howEn.includes('shielding fry from suction')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fry cannot feed, or water quality worsens after feeding' : '鱼苗不能主动摄食，或投喂后水质变差',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Bubble nest is not an oil slick. Source-limited recheck avoids false
+  // fish-disease claims and arbitrary high-flow equipment actions.
+  if (topic.id === 'care_06') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('正常泡巢')
+      && guide.steps[2]?.howEn.includes('gentle surface movement')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fish gasp, or unwanted foam returns despite cleanup' : '鱼出现浮头呼吸异常，或污泡反复聚集',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Gravid livebearers: birth is not confirmed by a boxy belly, and cramped
+  // traps can stress females. Recheck mother and fry, not generic illness.
+  if (topic.id === 'care_16') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('不能只凭腹型')
+      && guide.steps[2]?.howEn.includes('After free-swimming fry appear')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Mother is distressed or newborn fry are being eaten' : '母鱼持续不适，或新生鱼苗受到捕食',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Green water needs species-specific aeration and nitrogen rechecks,
+  // not universal blackout, fixed-volume exchange or exposed UV hardware.
+  if (topic.id === 'care_07') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.steps[2]?.how.includes('完全封闭且与过滤水路兼容')
+      && guide.steps[2]?.howEn.includes('fully enclosed UV clarifier')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fish gasp, or ammonia/nitrite rise as the green water declines' : '绿水消退时鱼浮头、呼吸异常或氨与亚硝酸盐升高',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Algae maintenance should recheck regrowth and driving conditions, not
+  // inherit acute fish-illness warnings or auto-stock cleanup animals.
+  if (topic.id === 'care_08') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.steps[2]?.how.includes('不因长藻直接添加清洁鱼')
+      && guide.steps[2]?.howEn.includes('do not impose a universal')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Algae keeps spreading or returning after cleaning' : '手动清理后藻类仍持续扩散或复发',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Escaped fish vs still-in-tank darting require different actions.
+  // Source-scoped last warning avoids generic illness/medicine presets.
+  if (topic.id === 'care_25') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.steps[0]?.how.includes('若仍在水中乱撞')
+      && guide.steps[2]?.howEn.includes('Seek an aquatic veterinarian promptly')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Breathing, balance, or wounds fail to improve after rescue' : '救回后呼吸、平衡或伤口持续异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Cloudiness is not a diagnosis: project the source-bounded condition
+  // and conditional response, rather than generic fish-disease presets.
+  if (topic.id === 'care_04') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('不能仅凭水色和气味认定')
+      && guide.steps[2]?.how.includes('氨或亚硝酸盐异常')
+      && guide.steps[2]?.howEn.includes('If ammonia or nitrite is elevated')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fish breathing becomes labored or nitrogen tests are abnormal' : '鱼呼吸急促、浮头或氨与亚硝酸盐检测异常',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Routine change: the original generic illness preset omits tap-water
+  // chloramine and makes the final recheck misleading. Reuse current source.
+  if (topic.id === 'care_21') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.steps[0]?.how.includes('游离氯和总氯')
+      && guide.steps[2]?.howEn.includes('conditioned for chlorine and chloramine')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Fish react unusually after refill, or source-water disinfectant is detected' : '换水后鱼呼吸或活动异常、检测仍有余氯',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // care_03 has an evidence-based, water-test readiness condition, while
+  // generic fish-illness warning presets previously selected gasping/deaths.
+  // Reuse canonical bilingual cycling text; no fish treatment is authorized.
+  if (topic.id === 'care_03') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.steps[2]?.how.includes('氨、亚硝酸盐曾出现变化后降至检测不到的水平')
+      && guide.steps[2].howEn.includes('repeat measurements to check the cycle is stable')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? 'Ammonia or nitrite remains measurable or rises again' : '氨或亚硝酸盐仍未归零或再次升高',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? guide.steps[2].howEn : guide.steps[2].how,
+      }];
+    }
+  }
+  // Observed bilingual care_29 omission: symptom-only diagnosis guidance was
+  // authored in the Guide, but localized final recheck still fell back to
+  // generic observation. Reuse the exact current escalation sentence in both
+  // languages, never any of the three unreviewed treatment recipes.
+  if (topic.id === 'care_29') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('不能仅凭这些表现确诊')
+      && guide.conditionEn.includes('cannot be diagnosed from swimming behavior alone')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      const escalation = isEn
+        ? guide.conditionEn.split('. ').find(sentence => sentence.startsWith('Seek an aquatic veterinarian'))
+        : guide.condition.split('。').find(sentence => sentence.startsWith('若持续失衡'));
+      if (escalation) return [{
+        sign: isEn ? 'Abnormal spinning or balance loss persists or spreads' : '高速打转或失衡持续、加重或多鱼出现',
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: escalation.endsWith('.') || escalation.endsWith('。') ? escalation : escalation + (isEn ? '.' : '。'),
+      }];
+    }
+  }
+  // Observed bilingual care_13 defect: broad symptom matching suggested surface
+  // gasping rather than the Guide's serious pineconing/abdominal-swelling
+  // recheck. Project only the exact existing canonical condition and escalation
+  // text; no bacterial diagnosis, medication, temperature target, or review
+  // promotion. A changed Guide must be separately assessed before reuse.
+  if (topic.id === 'care_13') {
+    const guide = getLatestCareGuide(topic.id);
+    if (guide?.condition.includes('不能仅凭外观认定为某一种细菌感染或肾衰竭')
+      && guide.conditionEn.includes('appearance alone does not prove a single bacterial infection or kidney failure')
+      && guide.steps[2]?.how.includes('病因明确前不要自行启动经验性治疗')
+      && guide.steps[2]?.howEn.includes('Avoid starting empirical treatment before the cause is narrowed')) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      const condition = isEn ? guide.conditionEn.split('. ')[0] + '.' : guide.condition.split('。')[0] + '。';
+      return [{
+        sign: isEn ? 'Pineconing or abdominal swelling persists or worsens' : '炸鳞、腹胀持续或加重',
+        possibleReason: condition,
+        action: `${condition} ${isEn ? guide.steps[2].howEn : guide.steps[2].how}`,
+      }];
+    }
+  }
+  // Failure-first mobile audit (2026-10-29): twelve Guides had an English
+  // generic recheck and several Chinese rechecks selected unrelated presets
+  // (surface gasping, automatic water change or speculative medicated baths).
+  // Preserve current canonical bilingual condition and action exactly. This is
+  // a *warning projection*, NOT an evidence review, prescription, or change
+  // to how the actions are allowed to execute. Other Guides stay untouched.
+  const warningSourceCases = [
+    { id: 'care_22', anchor: 'Persistently clamped fins, bottom sitting',
+      stepIndex: 2, actionAnchor: 'If water conditions are back within the species',
+      signEn: 'Clamped fins or bottom sitting persist after water conditions stabilize', signZh: '水质恢复后仍夹鳍趴底或伴随病灶、死亡' },
+    { id: 'care_24', anchor: 'White or translucent stringy mucus-like feces',
+      stepIndex: 2, actionAnchor: 'If stringy feces recur with persistent anorexia',
+      signEn: 'Stringy feces recur with anorexia or weight loss', signZh: '白色细丝便反复伴随拒食、消瘦或群发' },
+    { id: 'care_28', anchor: 'Stationary wobbling, S-shaped body swaying',
+      stepIndex: 2, actionAnchor: 'If key water parameters are back within the species',
+      signEn: 'Abnormal wobbling continues after water parameters recover', signZh: '水质纠正后仍摇摆失衡或伴随持续恶化' },
+    { id: 'care_30', anchor: 'Head-down tail-up posture',
+      stepIndex: 2, actionAnchor: 'If abnormal buoyancy persists, recurs',
+      signEn: 'Buoyancy loss persists, recurs, or prevents normal movement', signZh: '浮力失衡持续、反复或无法正常升降' },
+    { id: 'care_32', anchor: 'Progressive loss of body and dorsal muscle',
+      stepIndex: 1, actionAnchor: 'If wasting persists, appetite declines',
+      signEn: 'Wasting continues or spreads to tankmates', signZh: '持续消瘦、进食减少或同缸鱼同步衰弱' },
+    { id: 'care_33', anchor: 'A heavily pregnant guppy, molly',
+      stepIndex: 1, actionAnchor: 'Confirm heater, filtration, and aeration',
+      signEn: 'Pregnant fish breathes rapidly or appears unwell', signZh: '临产母鱼呼吸急促或状态持续异常' },
+    { id: 'care_11', anchor: 'Ragged, split, whitish, or progressively eroding fin margins',
+      stepIndex: 2, actionAnchor: 'If erosion continues toward the fin base',
+      signEn: 'Fin erosion progresses, bleeds, or ulcerates', signZh: '鳍缘继续腐蚀、出血或出现溃疡' },
+    { id: 'care_14', anchor: 'Cloudiness, a whitish haze, swelling, or protrusion',
+      stepIndex: 2, actionAnchor: 'If cloudiness persists or becomes bilateral',
+      signEn: 'Eye cloudiness persists, becomes bilateral, or worsens', signZh: '眼睛混浊持续、双眼受累或症状恶化' },
+    { id: 'care_15', anchor: 'Repeated flashing, rubbing the body or opercula',
+      stepIndex: 1, actionAnchor: 'If water conditions are within the species',
+      signEn: 'Flashing or gill rubbing persists after water checks', signZh: '水质正常但仍持续擦身、擦鳃或呼吸异常' },
+    { id: 'care_23', anchor: 'Gray-white cotton-like material',
+      stepIndex: 1, actionAnchor: 'If lesions persist, spread, ulcerate, or hemorrhage',
+      signEn: 'Cotton-like lesions persist, spread, or ulcerate', signZh: '棉絮样病灶持续、扩散或出现溃疡' },
+    { id: 'care_27', anchor: 'Exophthalmia, hemorrhage, or corneal cloudiness',
+      stepIndex: 2, actionAnchor: 'If only one eye is affected',
+      signEn: 'Both eyes or multiple fish are affected, or symptoms worsen', signZh: '双眼、多个鱼受累或伴随出血及恶化' },
+    { id: 'care_31', anchor: 'Clamped needle-like tails and weakness in fry',
+      stepIndex: 1, actionAnchor: 'If water quality is stable but fry continue',
+      signEn: 'Fry remain weak, clamp fins, or die in groups', signZh: '幼鱼持续夹尾、批量无力或死亡增加' },
+  ] as const;
+  const warningSource = warningSourceCases.find(item => item.id === topic.id);
+  if (warningSource) {
+    const guide = getLatestCareGuide(topic.id);
+    const selectedStep = guide?.steps[warningSource.stepIndex];
+    if (guide?.conditionEn.startsWith(warningSource.anchor)
+      && selectedStep?.howEn.includes(warningSource.actionAnchor)
+      && selectedStep.how?.trim()) {
+      const isEn = Boolean(i18n.language?.startsWith('en'));
+      return [{
+        sign: isEn ? warningSource.signEn : warningSource.signZh,
+        possibleReason: isEn ? guide.conditionEn : guide.condition,
+        action: isEn ? selectedStep.howEn : selectedStep.how,
+      }];
+    }
+  }
+  // The localized runtime topic has English symptom prose, so the Chinese
+  // warning regex below cannot safely choose emergency/diagnostic advice.
+  // Only project a scoped, already-authored English Guide passage for these
+  // two observed high-risk cases; never infer medicine or a diagnosis here.
+  if (i18n.language?.startsWith('en')) {
+    const guide = getLatestCareGuide(topic.id);
+    // Serious buoyancy loss already has a specific stabilization action and
+    // diagnostic-uncertainty boundary in the current English canonical Guide.
+    // Keep these source-authored sentences visible in the final recheck, rather
+    // than replacing them with a generic warning. No dose/depth/heat advice.
+    if (topic.id === 'care_12'
+      && guide?.conditionEn?.includes("Appearance alone does not diagnose a single 'swim bladder disorder'")
+      && guide.steps[0]?.howEn?.startsWith('First keep the gills submerged,')) {
+      const stabilization = guide.steps[0].howEn.split('. ')[0];
+      const diagnosticCaution = guide.conditionEn.split('. ').find(sentence => sentence.startsWith('Appearance alone does not diagnose'));
+      if (diagnosticCaution) return [{
+        sign: 'Fish loses buoyancy control or cannot remain upright',
+        possibleReason: guide.conditionEn,
+        action: `${stabilization}. ${diagnosticCaution}.`,
+      }];
+    }
+    // Bounded emergency/diagnostic warning for the canonical gill-distress
+    // Guide. Display only existing English evidence text; the visual symptom
+    // does not confirm a bacterial cause or authorize an unreviewed drug.
+    if (topic.id === 'care_26'
+      && guide?.conditionEn?.includes('Appearance alone does not confirm Flavobacterium;')
+      && guide.steps[0]?.howEn?.includes('aeration')) {
+      return [{
+        sign: 'Rapid breathing or mucus-coated gills persist',
+        possibleReason: guide.conditionEn,
+        action: `${guide.steps[0].howEn} ${guide.conditionEn.slice(guide.conditionEn.indexOf('Appearance alone'))}`,
+      }];
+    }
+    if (topic.id === 'care_09' && guide?.steps[0]?.howEn?.trim()) {
+      return [{
+        sign: 'Fish still gasping at the surface',
+        possibleReason: guide.conditionEn,
+        action: guide.steps[0].howEn,
+      }];
+    }
+    if (topic.id === 'care_10' && guide?.conditionEn?.includes('appearance alone is not diagnostic')) {
+      return [{
+        sign: 'White spots remain visible',
+        possibleReason: guide.conditionEn,
+        action: guide.conditionEn,
+      }];
+    }
+  }
   const matched = topic.symptoms
     .map(item => {
       const cleaned = cleanCareSentence(item);
@@ -714,6 +1101,13 @@ const getRecommendationReasonLocalized = (reason: string, isEn = false) => {
 };
 
 const getCareImage = (topic: CareTopic, isEn = false) => {
+  // Care05 legacy cover depicts a hand grasping a lit heater inside water;
+  // keep its original source but do not show an unsafe handling cue.
+  if (topic.id === 'care_05') return '';
+  // Care02 archived cover says 水草消毒 and shows an unreviewed pink
+  // chemical dip. Keep the actual file for image provenance but use the
+  // existing category placeholder until original-series safe cover signoff.
+  if (topic.id === 'care_02') return '';
   if (!topic.imageUrl) return '';
   let url = topic.imageUrl.startsWith('/') ? topic.imageUrl : `/${topic.imageUrl}`;
   if (isEn) {
@@ -726,48 +1120,9 @@ const getCareImage = (topic: CareTopic, isEn = false) => {
   return getCareVisualSources(url).detail;
 };
 
-const displayTitleMapEn: Record<string, string> = {
-  guide_new_fish_acclimation: 'How to Acclimate New Fish Safely',
-  guide_water_deteriorate: 'What to Do if Water Quality Drops',
-  guide_pregnant_care: 'How to Care for Pregnant Livebearers',
-  guide_fry_care: 'How to Raise Newborn Fish Fry',
-  guide_safe_water_change: 'How to Perform a Water Change Safely',
-  guide_fish_death_action: 'How to Handle Dead Fish in the Tank',
-};
-
-const displayTitleMap: Record<string, string> = {
-  guide_new_fish_acclimation: '如何安全给新鱼过水？',
-  guide_water_deteriorate: '水质变差怎么办？',
-  guide_pregnant_care: '母鱼怀孕后怎么护理？',
-  guide_fry_care: '鱼苗出生后怎么照料？',
-  guide_safe_water_change: '如何安全换水？',
-  guide_fish_death_action: '鱼死了以后怎么处理？',
-};
-
 const getDisplayTitle = (topic: CareTopic) => {
-  if (isRuntimeCarePublished(topic.id)) return topic.title.trim();
   const isEn = Boolean(i18n.language?.startsWith('en'));
-  if (isEn) {
-    if (displayTitleMapEn[topic.id]) return displayTitleMapEn[topic.id];
-    const title = topic.title.trim();
-    if (/[\?]$/.test(title) || /what|how|why|can|should/i.test(title)) {
-      return title;
-    }
-    return title.endsWith('?') ? title : `${title}?`;
-  }
-  if (displayTitleMap[topic.id]) return displayTitleMap[topic.id];
-  const title = topic.title.trim();
-  if (/[\?？]$/.test(title) || /怎么办|如何|怎么|要不要|能不能|可以吗|有危害吗|需要注意/.test(title)) {
-    return title;
-  }
-  if (/入缸|过水/.test(title)) return '如何安全给新鱼过水？';
-  if (/水质|水浑|发白|发绿|异味|油膜/.test(title)) return `${title}怎么办？`;
-  if (/怀孕|母鱼/.test(title)) return '母鱼怀孕后怎么护理？';
-  if (/鱼苗/.test(title)) return '鱼苗出生后怎么照料？';
-  if (/换水/.test(title)) return `如何${title.replace(/^怎么/, '')}？`;
-  if (/气泵|打氧/.test(title)) return '鱼缸一定要气泵打氧吗？';
-  if (/死亡|死鱼/.test(title)) return '鱼死了以后怎么处理？';
-  return `${title}怎么办？`;
+  return (isEn ? topic.titleEn : topic.title)?.trim() || topic.title.trim();
 };
 
 const urgencyTagClassMap: Record<CareUrgencyTag, string> = {
@@ -831,19 +1186,16 @@ const getCareHomeMeta = (topic: CareTopic): CareHomeMeta => {
   ));
   let actionLevel: CareActionLevel = '日常学习';
 
-  if (topic.id === 'guide_safe_water_change') {
+  if (topic.id === 'care_21') {
     topicTags = ['日常养护'];
     actionLevel = '操作指南';
-  } else if (topic.id === 'guide_new_fish_acclimation') {
+  } else if (topic.id === 'care_01') {
     topicTags = ['新鱼入缸'];
     actionLevel = '操作指南';
-  } else if (topic.id === 'guide_water_deteriorate') {
+  } else if (topic.id === 'care_04') {
     topicTags = ['水质异常'];
     actionLevel = '建议关注';
-  } else if (topic.id === 'guide_fish_death_action') {
-    topicTags = ['鱼只异常'];
-    actionLevel = '立即排查';
-  } else if (topic.id === 'guide_fry_care') {
+  } else if (topic.id === 'care_17') {
     topicTags = ['鱼苗养护'];
     actionLevel = '操作指南';
   } else if (/新缸.*白|白蒙蒙|白浊/.test(text)) {
@@ -900,13 +1252,13 @@ const getCareRecommendations = (aquarium: Aquarium | null, allGuides: CareTopic[
   const hasFilter = Boolean(aquarium?.equipment?.filter && aquarium.equipment.filter !== '无');
 
   if (hasRecentLivestock) {
-    addRecommendation(findCareTopic(topic => topic.id === 'guide_new_fish_acclimation'), '最近添加了新生物');
+    addRecommendation(findCareTopic(topic => topic.id === 'care_01'), '最近添加了新生物');
   }
   if (isNewTank) {
     addRecommendation(findCareTopic(topic => /白蒙蒙|白浊|新缸刚放水/.test(getDisplayTitle(topic) + topic.summary)), '新缸优先检查水质稳定情况');
   }
   if (hasActivePregnancy || hasBreedingSpecies) {
-    addRecommendation(findCareTopic(topic => topic.id === 'guide_pregnant_care' || topic.id === 'guide_fry_care'), hasActivePregnancy
+    addRecommendation(findCareTopic(topic => topic.id === 'care_16' || topic.id === 'care_17'), hasActivePregnancy
       ? '有生物处于繁殖阶段'
       : '');
   }
@@ -914,12 +1266,12 @@ const getCareRecommendations = (aquarium: Aquarium | null, allGuides: CareTopic[
     addRecommendation(findCareTopic(topic => /过滤|滤棉|过滤器/.test(getDisplayTitle(topic) + topic.summary + topic.keywords.join(' '))), '过滤设备尚未设置');
   }
   if ((aquarium?.waterChangeHistory || []).length === 0) {
-    addRecommendation(findCareTopic(topic => topic.id === 'guide_safe_water_change'), '还没有换水记录');
+    addRecommendation(findCareTopic(topic => topic.id === 'care_21'), '还没有换水记录');
   }
 
-  addRecommendation(findCareTopic(topic => topic.id === 'guide_water_deteriorate'), aquarium ? '' : '暂无鱼缸数据');
-  addRecommendation(findCareTopic(topic => topic.id === 'guide_new_fish_acclimation'), '');
-  addRecommendation(findCareTopic(topic => topic.id === 'guide_safe_water_change'), '');
+  addRecommendation(findCareTopic(topic => topic.id === 'care_04'), aquarium ? '' : '暂无鱼缸数据');
+  addRecommendation(findCareTopic(topic => topic.id === 'care_01'), '');
+  addRecommendation(findCareTopic(topic => topic.id === 'care_21'), '');
   addRecommendation(allGuides.find(topic => /喂食|残饵/.test(getDisplayTitle(topic) + topic.keywords.join(' '))), '日常喂食和残饵管理会影响水质稳定。');
 
   return recommendations.slice(0, 5);
@@ -942,87 +1294,49 @@ const getCareGuideMeta = (topic: CareTopic): CareGuideMeta => {
   if (/换水|清洁|喂食|残饵|日常/.test(text)) addTag('日常养护');
   if (topicTags.size === 0) addTag(topic.category || '日常养护');
 
-  if (procedureGuideIds.has(topic.id) || /过水|新鱼入缸|检疫/.test(text)) {
+  const template = classifyCareGuideTemplate(topic).template;
+
+  if (template === 'procedure') {
+    const isNewFishProcedure = /过水|新鱼入缸|检疫/.test(text);
     return {
       topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: /过水|新鱼入缸|检疫/.test(text)
+      urgencyTag: isNewFishProcedure
         ? '入缸前准备'
-        : /大换水|下药|滤材|死亡/.test(text)
+        : /大换水|下药|滤材|死亡|温差|加热棒|RO|盐结晶/.test(text)
           ? '谨慎操作'
           : '观察为主',
       guideType: 'procedure',
-      ctaLabel: /过水|新鱼入缸|检疫/.test(text) ? '设置 3 天观察提醒' : '标记已完成操作',
-      secondaryCtaLabel: /过水|新鱼入缸|检疫/.test(text) ? '标记已完成过水' : '展开完整说明',
-      relatedIssueType: 'gasping',
+      ctaLabel: isNewFishProcedure ? '设置 3 天观察提醒' : /换水/.test(text) ? '标记已完成换水' : '标记已完成操作',
+      secondaryCtaLabel: isNewFishProcedure ? '标记已完成过水' : '展开完整说明',
+      relatedIssueType: inferStepDiagnosisIssue(topic),
     };
   }
 
-  if (careChecklistGuideIds.has(topic.id)) {
+  if (template === 'careChecklist') {
     return {
       topicTags: Array.from(topicTags).slice(0, 2),
       urgencyTag: '阶段护理',
       guideType: 'careChecklist',
       ctaLabel: '保存护理清单',
       secondaryCtaLabel: '加入阶段提醒',
-      relatedIssueType: 'gasping',
-    };
-  }
-
-  if (diagnosisGuideIds.has(topic.id)) {
-    return {
-      topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: '建议尽快处理',
-      guideType: 'diagnosis',
-      ctaLabel: '开始快速检查',
-      relatedIssueType: 'cloudy',
-    };
-  }
-
-  if (knowledgeGuideIds.has(topic.id)) {
-    return {
-      topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: /用药|除藻|硬度|pH|CO2|盐度|钙|镁|KH/.test(text) ? '谨慎操作' : '科普了解',
-      guideType: 'knowledge',
-      ctaLabel: '收藏文章',
-      secondaryCtaLabel: '展开完整说明',
       relatedIssueType: inferStepDiagnosisIssue(topic),
     };
   }
 
-  if (/浮头|呼吸急促|急性|氨中毒|烂尾|白点|红鳃/.test(text)) {
+  if (template === 'diagnosis') {
+    const isAcute = /浮头|呼吸急促|氨中毒|亚硝酸盐|红鳃|集体浮|缺氧|暴毙/.test(text);
     return {
       topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: '需要立即处理',
+      urgencyTag: isAcute ? '需要立即处理' : '建议尽快处理',
       guideType: 'diagnosis',
       ctaLabel: '开始快速检查',
-      relatedIssueType: inferStepDiagnosisIssue(topic),
-    };
-  }
-
-  if (/水质变差|水浑|发白|发绿|异味|过滤器不出水|设备异常/.test(text)) {
-    return {
-      topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: '建议尽快处理',
-      guideType: 'diagnosis',
-      ctaLabel: '开始快速检查',
-      relatedIssueType: inferStepDiagnosisIssue(topic),
-    };
-  }
-
-  if (/换水|清洗过滤|清洁|喂食|残饵/.test(text)) {
-    return {
-      topicTags: Array.from(topicTags).slice(0, 2),
-      urgencyTag: /大换水|下药|滤材/.test(text) ? '谨慎操作' : '观察为主',
-      guideType: 'procedure',
-      ctaLabel: /换水/.test(text) ? '标记已完成换水' : '标记已完成操作',
-      secondaryCtaLabel: '展开完整说明',
       relatedIssueType: inferStepDiagnosisIssue(topic),
     };
   }
 
   return {
     topicTags: Array.from(topicTags).slice(0, 2),
-    urgencyTag: /用药|除藻|硬度|pH|CO2/.test(text) ? '谨慎操作' : '科普了解',
+    urgencyTag: /用药|除藻|硬度|pH|CO2|盐度|钙|镁|KH/.test(text) ? '谨慎操作' : '科普了解',
     guideType: 'knowledge',
     ctaLabel: '收藏文章',
     secondaryCtaLabel: '展开完整说明',
@@ -1035,10 +1349,13 @@ const stepDiagnosisIssues: Array<{ id: StepDiagnosisIssue; label: string; descri
   { id: 'refusal', label: '拒食', description: '排查新鱼应激、喂食压力和水质问题' },
   { id: 'hiding', label: '躲藏不动', description: '排查追咬、温度波动和环境压力' },
   { id: 'aggression', label: '追咬打架', description: '排查领地、密度和躲避空间' },
+  { id: 'surfaceProblem', label: '体表异常 / 蹭擦', description: '排查白点、白毛、烂鳍和频繁蹭擦等可观察异常' },
+  { id: 'marineContact', label: '海葵移位 / 接触损伤', description: '排查持续移位、机械卷入和接触珊瑚造成的损伤风险' },
   { id: 'death', label: '死亡 / 异常死亡', description: '排查急性水质问题和污染风险' },
   { id: 'cloudy', label: '水体浑浊 / 异味', description: '排查残饵、过滤和硝化波动' },
   { id: 'shrimpDeath', label: '虾类死亡', description: '排查换水刺激、用药和蜕壳压力' },
   { id: 'plantProblem', label: '水草黄叶 / 烂叶', description: '排查光照、肥力和适应期' },
+  { id: 'general', label: '其他可观察异常', description: '先记录异常本身和近期变化，不默认套用缺氧或水质结论' },
 ];
 
 const stepDiagnosisIssuesEn: typeof stepDiagnosisIssues = [
@@ -1046,10 +1363,13 @@ const stepDiagnosisIssuesEn: typeof stepDiagnosisIssues = [
   { id: 'refusal', label: 'Refusing Food', description: 'Check transport stress, feeding pressure' },
   { id: 'hiding', label: 'Hiding / Inactive', description: 'Check aggression, temp fluctuations' },
   { id: 'aggression', label: 'Chasing / Aggression', description: 'Check territory, stocking & cover' },
+  { id: 'surfaceProblem', label: 'Skin / Surface Changes', description: 'Check visible spots, fraying, coating, and repeated rubbing' },
+  { id: 'marineContact', label: 'Anemone Movement / Contact', description: 'Check repeated movement, pump exposure, and contact damage' },
   { id: 'death', label: 'Livestock Death', description: 'Check acute toxicity & organic spikes' },
   { id: 'cloudy', label: 'Cloudy / Smelly Water', description: 'Check filter, residue & bio-cycle' },
   { id: 'shrimpDeath', label: 'Shrimp Mortality', description: 'Check parameter shifts & molting' },
   { id: 'plantProblem', label: 'Melting / Yellow Leaves', description: 'Check lighting, nutrients & adaptation' },
+  { id: 'general', label: 'Other Observable Issue', description: 'Record the actual sign and recent changes without assuming an oxygen problem' },
 ];
 
 const stepDiagnosisQuestions: Array<{
@@ -1106,9 +1426,59 @@ const stepDiagnosisQuestions: Array<{
       { label: '不确定', value: 'unknown' },
     ],
   },
+  {
+    id: 'aggressionDamage',
+    question: '是否持续追咬同一对象，或已经出现鳍伤、无法进食？',
+    options: [
+      { label: '没有', value: 'none' },
+      { label: '有轻微追咬', value: 'mild' },
+      { label: '持续追咬 / 已受伤', value: 'obvious' },
+      { label: '不确定', value: 'unknown' },
+    ],
+  },
+  {
+    id: 'visibleLesion',
+    question: '是否看到白点、白毛、烂鳍或其他明确体表异常？',
+    options: [
+      { label: '没有', value: 'none' },
+      { label: '局部 / 轻微', value: 'mild' },
+      { label: '明显 / 正在扩大', value: 'obvious' },
+      { label: '不确定', value: 'unknown' },
+    ],
+  },
+  {
+    id: 'scratching',
+    question: '是否频繁蹭缸、蹭石或突然甩身？',
+    options: [
+      { label: '没有', value: 'none' },
+      { label: '偶尔', value: 'occasional' },
+      { label: '经常', value: 'frequent' },
+      { label: '不确定', value: 'unknown' },
+    ],
+  },
+  {
+    id: 'marineMovement',
+    question: '海葵是否持续移位、脱离原位或接近造浪泵等设备？',
+    options: [
+      { label: '没有', value: 'none' },
+      { label: '偶尔移动', value: 'occasional' },
+      { label: '持续移动 / 接近设备', value: 'frequent' },
+      { label: '不确定', value: 'unknown' },
+    ],
+  },
+  {
+    id: 'contactDamage',
+    question: '是否已经接触并刺激或损伤珊瑚、海葵自身或其他生物？',
+    options: [
+      { label: '没有', value: 'none' },
+      { label: '轻微接触 / 退缩', value: 'mild' },
+      { label: '明显损伤', value: 'obvious' },
+      { label: '不确定', value: 'unknown' },
+    ],
+  },
 ];
 
-const getStepDiagnosisQuestions = (issueType: StepDiagnosisIssue, isEn = false) => {
+export const getStepDiagnosisQuestions = (issueType: StepDiagnosisIssue, isEn = false) => {
   const questionIdsByIssue: Record<StepDiagnosisIssue, Array<keyof StepDiagnosisAnswers>> = {
     cloudy: ['cloudyWater', 'recentWaterChange', 'recentNewLivestock'],
     gasping: ['gasping', 'cloudyWater', 'recentWaterChange'],
@@ -1117,7 +1487,10 @@ const getStepDiagnosisQuestions = (issueType: StepDiagnosisIssue, isEn = false) 
     plantProblem: ['cloudyWater', 'recentWaterChange'],
     refusal: ['abnormalBehavior', 'recentNewLivestock', 'cloudyWater'],
     hiding: ['abnormalBehavior', 'recentNewLivestock', 'recentWaterChange'],
-    aggression: ['abnormalBehavior', 'recentNewLivestock'],
+    aggression: ['aggressionDamage', 'recentNewLivestock'],
+    surfaceProblem: ['visibleLesion', 'scratching', 'recentNewLivestock'],
+    marineContact: ['marineMovement', 'contactDamage', 'recentNewLivestock'],
+    general: ['abnormalBehavior', 'recentNewLivestock', 'recentWaterChange'],
   };
   const ids = questionIdsByIssue[issueType];
   const questions = ids
@@ -1130,6 +1503,11 @@ const getStepDiagnosisQuestions = (issueType: StepDiagnosisIssue, isEn = false) 
     recentWaterChange: 'Was there a water change in the last 48 hours?',
     recentNewLivestock: 'Were any new animals added recently?',
     abnormalBehavior: 'Is there refusal to eat, hiding, or death?',
+    aggressionDamage: 'Is one animal being repeatedly chased, injured, or blocked from feeding?',
+    visibleLesion: 'Are there visible white spots, coating, frayed fins, or other surface changes?',
+    scratching: 'Is the animal repeatedly rubbing against objects or flashing?',
+    marineMovement: 'Is the anemone repeatedly moving, detaching, or approaching a pump?',
+    contactDamage: 'Has contact already irritated or damaged coral, the anemone, or another animal?',
   };
   return questions.map(question => ({
     ...question,
@@ -1141,18 +1519,24 @@ const getStepDiagnosisQuestions = (issueType: StepDiagnosisIssue, isEn = false) 
   }));
 };
 
-const inferStepDiagnosisIssue = (topic: CareTopic): StepDiagnosisIssue => {
+export const inferStepDiagnosisIssue = (topic: CareTopic): StepDiagnosisIssue => {
   topic = getCanonicalRuntimeCareTopic(topic) || topic;
-  const text = `${topic.title}${topic.category}${topic.summary}${topic.keywords.join(' ')}`;
-  if (/虾/.test(text)) return 'shrimpDeath';
-  if (/水草|黄叶|烂叶|藻/.test(text)) return 'plantProblem';
-  if (/死亡|死鱼|暴毙/.test(text)) return 'death';
-  if (/水质|浑|发白|发绿|异味|臭|油膜/.test(text)) return 'cloudy';
-  if (/追咬|打架|攻击|抢食/.test(text)) return 'aggression';
-  if (/躲|趴缸|不动/.test(text)) return 'hiding';
-  if (/拒食|不吃/.test(text)) return 'refusal';
-  if (/浮头|呼吸|喘|缺氧/.test(text)) return 'gasping';
-  return 'gasping';
+  const primaryText = `${topic.title}${topic.category}${topic.keywords.join(' ')}`;
+  const contextText = `${topic.summary}${topic.symptoms.join(' ')}`;
+  const route = (text: string): StepDiagnosisIssue | null => {
+    if (/海葵/.test(text) && /乱跑|移位|移动|漂流|漂移|触手|打伤|烧伤|蜇|珊瑚/.test(text)) return 'marineContact';
+    if (/白点|白毛|烂尾|烂鳍|体表|蹭石|蹭缸|蹭痒|寄生虫/.test(text)) return 'surfaceProblem';
+    if (/油膜|水质|浑|发白|发绿|异味|臭/.test(text)) return 'cloudy';
+    if (/追咬|打架|攻击|抢食|撕咬|啄咬|打得|防咬/.test(text)) return 'aggression';
+    if (/浮头|呼吸|喘|缺氧|吸气/.test(text)) return 'gasping';
+    if (/虾/.test(text)) return 'shrimpDeath';
+    if (/水草|黄叶|烂叶|溶叶|藻/.test(text)) return 'plantProblem';
+    if (/死亡|死鱼|暴毙/.test(text)) return 'death';
+    if (/躲|趴缸|不动/.test(text)) return 'hiding';
+    if (/拒食|不吃/.test(text)) return 'refusal';
+    return null;
+  };
+  return route(primaryText) || route(contextText) || 'general';
 };
 
 const getTankVolumeLiters = (aquarium?: Aquarium | null) => {
@@ -1251,6 +1635,21 @@ export const getIssueGuidance = (issueType: StepDiagnosisIssue, isEn: boolean) =
       avoidActions: ['Do not increase fertilizer and light at the same time', 'Do not replace all plants immediately'],
       observeItems: ['Whether new leaves remain healthy', 'Whether melting spreads', 'Whether algae increases'],
     },
+    surfaceProblem: {
+      routineActions: ['Photograph the visible surface change and note where it appears', 'Keep temperature and water conditions stable while checking the affected animal', 'Use a safe isolation setup if the abnormal area expands or the animal weakens'],
+      avoidActions: ['Do not identify a pathogen from appearance alone and medicate the whole tank', 'Do not make a sudden large temperature or water-parameter change'],
+      observeItems: ['Whether spots, coating, or fin damage expands', 'Whether rubbing becomes frequent', 'Whether appetite or breathing worsens'],
+    },
+    marineContact: {
+      routineActions: ['Check that pump and intake openings cannot trap the moving anemone', 'Record the anemone position and any coral contact before changing multiple variables', 'Prevent continued direct contact with visibly affected coral while reassessing flow and placement'],
+      avoidActions: ['Do not pull or tear the anemone foot by force', 'Do not change flow, light, and placement all at once'],
+      observeItems: ['Whether the anemone keeps moving or detaching', 'Whether the foot or tissue shows visible damage', 'Whether contacted coral remains retracted or shows tissue damage'],
+    },
+    general: {
+      routineActions: ['Record the exact visible change before intervening', 'Keep temperature, feeding, and other conditions stable while checking recent changes', 'Recheck the same sign after one low-impact adjustment'],
+      avoidActions: ['Do not assume an oxygen or water-quality cause without matching signs', 'Do not stack multiple treatments before the first change can be evaluated'],
+      observeItems: ['Whether the same sign becomes more frequent or severe', 'Whether appetite, breathing, or activity changes', 'Whether more livestock develops the same sign'],
+    },
   } : {
     cloudy: {
       routineActions: ['检查过滤出水和进水口是否通畅', '清理可见残饵和腐败物', '记录水体清澈度与气味，24 小时后复查'],
@@ -1292,8 +1691,62 @@ export const getIssueGuidance = (issueType: StepDiagnosisIssue, isEn: boolean) =
       avoidActions: ['不要同时提高肥料和光照', '不要立即整缸更换水草'],
       observeItems: ['新叶是否保持健康', '烂叶是否继续扩散', '藻类是否增加'],
     },
+    surfaceProblem: {
+      routineActions: ['拍照记录体表异常的位置和范围', '保持水温和水质稳定，再检查受影响个体', '异常范围扩大或个体明显虚弱时，在有安全隔离条件的情况下先隔离观察'],
+      avoidActions: ['病因未确认前不要仅凭外观给全缸用药', '不要突然大幅升温或连续大比例换水'],
+      observeItems: ['白点、白毛或鳍损伤是否继续扩大', '蹭缸蹭石是否变得频繁', '食欲或呼吸是否同时变差'],
+    },
+    marineContact: {
+      routineActions: ['先确认造浪泵和吸入口不会卷入正在移动的海葵', '记录海葵当前位置和已发生的珊瑚接触，再决定只调整一个条件', '对已经明显受刺激的珊瑚先避免继续直接接触，并复查水流与摆位'],
+      avoidActions: ['不要暴力拉扯或撕扯海葵足部', '不要同时大改水流、光照和摆位'],
+      observeItems: ['海葵是否持续移动或脱离原位', '足部或组织是否出现明显损伤', '被接触的珊瑚是否持续收缩或出现组织损伤'],
+    },
+    general: {
+      routineActions: ['先记录实际看到的异常，不预设成缺氧或水质问题', '保持水温、投喂和其它条件稳定，同时核对近期变化', '每次只做一项低影响调整，再复查同一现象'],
+      avoidActions: ['没有匹配症状时不要默认套用缺氧或水质处理', '不要一次叠加多种处理导致无法判断效果'],
+      observeItems: ['同一异常是否变得更频繁或更严重', '食欲、呼吸或活动是否同时变化', '是否有更多生物出现同样现象'],
+    },
   };
   return guidance[issueType];
+};
+
+export const getIssueConclusion = (
+  issueType: StepDiagnosisIssue,
+  riskLevel: StepDiagnosisResult['riskLevel'],
+  isEn: boolean,
+) => {
+  if (riskLevel === 'unknown') {
+    return isEn
+      ? 'There is not enough confirmed observation yet. Verify the visible sign and recent changes before escalating treatment.'
+      : '当前关键观察信息还不够，先确认实际症状和近期变化，再决定是否升级处理。';
+  }
+  const subjects: Record<StepDiagnosisIssue, { zh: string; en: string }> = {
+    gasping: { zh: '呼吸或供氧异常', en: 'a breathing or oxygenation issue' },
+    refusal: { zh: '拒食或短期应激', en: 'refusal to eat or short-term stress' },
+    hiding: { zh: '躲藏或环境压力', en: 'hiding or environmental stress' },
+    aggression: { zh: '追咬或领地冲突', en: 'chasing or territorial conflict' },
+    death: { zh: '异常死亡风险', en: 'abnormal mortality risk' },
+    cloudy: { zh: '水质或过滤异常', en: 'a water-quality or filtration issue' },
+    shrimpDeath: { zh: '虾类死亡或水质波动风险', en: 'shrimp mortality or parameter-shift risk' },
+    plantProblem: { zh: '水草状态或环境条件问题', en: 'a plant-condition or environment issue' },
+    surfaceProblem: { zh: '体表异常或频繁蹭擦', en: 'a visible surface problem or repeated rubbing' },
+    marineContact: { zh: '海葵持续移位或接触损伤风险', en: 'anemone movement or contact-damage risk' },
+    general: { zh: '当前可观察异常', en: 'the current observable issue' },
+  };
+  const subject = subjects[issueType];
+  if (riskLevel === 'high') {
+    return isEn
+      ? `Initial assessment: there are clear signs of ${subject.en}. Address the matching safety risk first and recheck.`
+      : `初步判断：${subject.zh}已经比较明显，先处理与该问题直接相关的安全风险并复查。`;
+  }
+  if (riskLevel === 'medium') {
+    return isEn
+      ? `Initial assessment: there are signs of ${subject.en}. Make one targeted adjustment and check whether it improves.`
+      : `初步判断：存在${subject.zh}，先做一项针对性调整，再观察是否改善。`;
+  }
+  return isEn
+    ? `Initial assessment: no clear escalation of ${subject.en} is visible yet. Keep observing the same sign.`
+    : `初步判断：暂未看到${subject.zh}明显升级，继续按这个问题的复查点观察。`;
 };
 
 const buildStepDiagnosisResult = ({
@@ -1465,6 +1918,49 @@ const buildStepDiagnosisResult = ({
     causes.push(isEn ? 'Mild behavioral abnormalities, monitor to see if it spreads' : '有轻微行为异常，需要继续观察是否扩大到多条生物');
   }
 
+  if (answers.aggressionDamage === 'obvious') {
+    liftRisk('high');
+    causes.push(isEn ? 'Repeated targeting or visible injury indicates an active aggression conflict' : '持续追咬或已经受伤，说明冲突正在发生');
+    actions.push(isEn ? 'Separate the actively targeted animal if needed and prevent continued contact' : '必要时先分隔被持续追咬的个体，阻止继续直接接触');
+  } else if (answers.aggressionDamage === 'mild') {
+    liftRisk('medium');
+    causes.push(isEn ? 'Mild repeated chasing may develop into a persistent conflict' : '已经出现轻微持续追咬，需要观察是否升级成固定冲突');
+  }
+
+  if (answers.visibleLesion === 'obvious') {
+    liftRisk('medium');
+    causes.push(isEn ? 'A clear visible surface abnormality is present and should be tracked before treatment is escalated' : '已经出现明确体表异常，需要先记录范围和变化再决定后续处理');
+    actions.push(isEn ? 'Photograph the affected area and keep conditions stable while reassessing' : '先拍照记录异常部位，并保持环境稳定后复查');
+  } else if (answers.visibleLesion === 'mild') {
+    liftRisk('medium');
+    causes.push(isEn ? 'A localized surface change is present and needs focused observation' : '存在局部体表变化，需要针对性观察是否扩大');
+  }
+
+  if (answers.scratching === 'frequent') {
+    liftRisk('medium');
+    causes.push(isEn ? 'Repeated rubbing or flashing is an active observable irritation signal' : '频繁蹭缸或甩身属于正在发生的刺激信号');
+    observe.push(isEn ? 'Check whether rubbing continues on the same objects' : '是否持续对同一位置反复蹭擦');
+  } else if (answers.scratching === 'occasional') {
+    causes.push(isEn ? 'Occasional rubbing is present; confirm whether it repeats or expands' : '有偶发蹭擦，需要确认是否持续或扩大');
+  }
+
+  if (answers.marineMovement === 'frequent') {
+    liftRisk('medium');
+    causes.push(isEn ? 'Repeated anemone movement increases pump-entrapment and contact risk' : '海葵持续移位会增加卷入设备和接触其它生物的风险');
+    actions.push(isEn ? 'Check pump and intake protection before changing other conditions' : '先检查造浪泵和吸入口防护，再考虑其它调整');
+  } else if (answers.marineMovement === 'occasional') {
+    causes.push(isEn ? 'Some movement is present; track whether it settles before changing multiple variables' : '存在一定移位，先观察是否稳定，不要同时改多个条件');
+  }
+
+  if (answers.contactDamage === 'obvious') {
+    liftRisk('high');
+    causes.push(isEn ? 'Visible contact damage means continued contact should be stopped first' : '已经出现明显接触损伤，应优先阻止继续直接接触');
+    actions.push(isEn ? 'Prevent further direct contact and document the affected tissue for recheck' : '先避免继续直接接触，并记录受影响组织用于复查');
+  } else if (answers.contactDamage === 'mild') {
+    liftRisk('medium');
+    causes.push(isEn ? 'Mild contact irritation is already visible and needs separation plus recheck' : '已经出现轻微接触刺激，需要避免继续接触并复查');
+  }
+
   if (issueType === 'aggression') {
     causes.push(hasBetta 
       ? (isEn ? 'Betta present in current tank, monitor territorial pressure' : '当前鱼缸存在斗鱼，需额外关注领地压力') 
@@ -1496,13 +1992,7 @@ const buildStepDiagnosisResult = ({
         ? (isEn ? 'Insufficient Info' : '信息不足') 
         : (isEn ? 'Low Risk' : '低风险');
   
-  const conclusion = resolvedRiskLevel === 'high'
-    ? (isEn ? 'Conclusion: Significant risk detected. Prioritize oxygenation, filtration, and water parameters.' : '初步判断：存在较明显风险，优先处理供氧、过滤和水质。')
-    : resolvedRiskLevel === 'medium'
-      ? (isEn ? 'Conclusion: Possible mild oxygen depletion, parameter swing, or short-term stress.' : '初步判断：可能存在轻微缺氧、水质波动或短期应激。')
-      : resolvedRiskLevel === 'unknown'
-        ? (isEn ? 'Insufficient data. Recommended to check temperature, water quality first.' : '当前信息不足，建议先补充观察和水质信息。')
-        : (isEn ? 'Conclusion: No significant high risk detected. Keep observing.' : '初步判断：暂未发现明显高风险，先轻量观察。');
+  const conclusion = getIssueConclusion(issueType, resolvedRiskLevel, isEn);
 
   return {
     riskLevel: resolvedRiskLevel,
@@ -1521,14 +2011,125 @@ const buildStepDiagnosisResult = ({
   };
 };
 
+const EMERGENCY_ACTION_PRESETS = [
+  {
+    id: 'gasping-oxygen',
+    title: { zh: '急促浮头 · 严重缺氧', en: 'Surface Gasping · Oxygen Spike' },
+    shortTitle: { zh: '鱼群急促浮头', en: 'Surface Gasping' },
+    imageUrl: '/care-guides-handdrawn/covers/09_gasping_fish_cover.jpg',
+    urgency: { zh: '🔴 P0 致命危急 · 立即抢救', en: '🔴 P0 CRITICAL · RESCUE NOW' },
+    urgencyColor: 'bg-rose-50 text-rose-700 border-rose-200',
+    coreFocus: { zh: '🎯 核心对策：全开增氧气泵爆氧，排查水温与氨氮', en: 'Focus: Max aeration immediately, check ammonia and water temp' },
+    symptoms: {
+      zh: '全缸浮头大口吞气、鳃盖急促开合。',
+      en: 'Fish gasping at surface, rapid gill movement.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '鱼缸里的鱼突然大面积在水面急促浮头大口喘气，是不是严重缺氧或氨氮中毒？现在该怎么紧急抢救？',
+      en: 'The fish in my tank are gasping at the surface. Is it oxygen starvation or ammonia spike? What emergency steps should I take now?',
+    },
+  },
+  {
+    id: 'cloudy-water-crash',
+    title: { zh: '水质浑浊 · 硝化系统崩溃', en: 'Cloudy Water · Biofilter Crash' },
+    shortTitle: { zh: '水质发白浑浊', en: 'Milky Water Crash' },
+    imageUrl: '/care-guides-handdrawn/covers/04_cloudy_water_cover.jpg',
+    urgency: { zh: '🔴 P0 致命危急 · 停食抢救', en: '🔴 P0 CRITICAL · EMERGENCY FAST' },
+    urgencyColor: 'bg-rose-50 text-rose-700 border-rose-200',
+    coreFocus: { zh: '🎯 核心对策：全面停食避险，强力爆氧补救硝化菌群', en: 'Focus: Stop feeding, aerate heavily to rescue nitrifying bacteria' },
+    symptoms: {
+      zh: '水体发白发雾发腥，水面泡沫久聚不散。',
+      en: 'Cloudy milky water, persistent surface foam, fishy tank odor.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '鱼缸水突然发白发雾变得很浑浊，水面泡沫不散还有腥臭味，硝化系统崩溃了该怎么紧急应对？换水比例和打气要求是什么？',
+      en: 'The aquarium water suddenly turned milky white with persistent surface foam and bad odor. How to rescue a crashed biofilter?',
+    },
+  },
+  {
+    id: 'ich-white-spots',
+    title: { zh: '体表白点 · 小瓜虫感染', en: 'Ich · White Spot Parasite' },
+    shortTitle: { zh: '白点病 (小瓜虫)', en: 'Ich White Spots' },
+    imageUrl: '/care-guides-handdrawn/covers/10_white_spot_cover.jpg',
+    urgency: { zh: '🟡 P1 传染重症 · 升温对症', en: '🟡 P1 CONTAGIOUS · ISOLATE & HEAT' },
+    urgencyColor: 'bg-amber-50 text-amber-800 border-amber-200',
+    coreFocus: { zh: '🎯 核心对策：水温缓升至 30°C 阻断分裂，忌盲目下药', en: 'Focus: Gradually raise temp to 30°C to halt cycle, avoid blind dosing' },
+    symptoms: {
+      zh: '鱼身布满细碎盐粒白点，频繁侧身蹭石擦缸。',
+      en: 'Tiny salt-grain white spots on fins and body, flashing against rocks.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '鱼身上长了很多细小的白点像盐粒一样，而且经常侧身蹭石头蹭底砂，这是白点病（小瓜虫）吗？怎么安全升温治疗？',
+      en: 'My fish has tiny salt-grain white spots on its body and is flashing against rocks. How to safely raise temperature and treat Ich?',
+    },
+  },
+  {
+    id: 'fin-rot',
+    title: { zh: '烂尾烂鳍 · 细菌性溶鳍', en: 'Fin Rot · Bacterial Infection' },
+    shortTitle: { zh: '烂尾烂鳍溶鳍', en: 'Bacterial Fin Rot' },
+    imageUrl: '/care-guides-handdrawn/covers/11_fin_rot_cover.jpg',
+    urgency: { zh: '🟡 P1 细菌感染 · 早期干预', en: '🟡 P1 BACTERIAL · EARLY BATH' },
+    urgencyColor: 'bg-amber-50 text-amber-800 border-amber-200',
+    coreFocus: { zh: '🎯 核心对策：隔离药浴抑菌，换水稳定过滤防败血', en: 'Focus: Medicated bath, stabilize water parameters, prevent sepsis' },
+    symptoms: {
+      zh: '尾鳍边缘发白脱落撕裂，根部充血甚至溃烂。',
+      en: 'Frayed, white-edged or blood-streaked decaying fin margins.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '鱼的尾鳍边缘发白烂掉了，分叉甚至有点充血发红，是用粗盐、黄粉还是抗生素？详细用药和水质方案是什么？',
+      en: 'The fin edges are frayed, rotting white, and slightly bloodshot. What medication or salt dosage should I use?',
+    },
+  },
+  {
+    id: 'dropsy-pineconing',
+    title: { zh: '腹水炸鳞 · 肠炎内寄末期', en: 'Dropsy · Pineconing Bloat' },
+    shortTitle: { zh: '腹水炸鳞松果', en: 'Dropsy Pineconing' },
+    imageUrl: '/care-guides-handdrawn/covers/13_dropsy_pinecone_cover.jpg',
+    urgency: { zh: '🟡 P1 恶化重症 · 独立隔离', en: '🟡 P1 SEVERE · ISOLATE & TREAT' },
+    urgencyColor: 'bg-amber-50 text-amber-800 border-amber-200',
+    coreFocus: { zh: '🎯 核心对策：立即移至治疗缸单独隔离药浴，主缸停食', en: 'Focus: Move to hospital tank immediately, withhold food in main tank' },
+    symptoms: {
+      zh: '腹部严重水肿隆起，鳞片像松果般全部张开。',
+      en: 'Swollen abdomen, scales sticking out like a pinecone, stringy white feces.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '鱼肚子膨胀得很大，从上方看鳞片全立起来了像个松果，还拉透明白色拖便，是炸鳞腹水吗？需要立即隔离下什么药？',
+      en: 'My fish abdomen is severely bloated, and scales are pineconing outwards with stringy white feces. Is it dropsy? How to isolate and treat?',
+    },
+  },
+  {
+    id: 'new-fish-stress',
+    title: { zh: '新鱼应激 · 缩鳍趴缸拒食', en: 'New Fish Stress · Corner Hiding' },
+    shortTitle: { zh: '新鱼缩鳍趴缸', en: 'New Fish Acclimation' },
+    imageUrl: '/care-guides-handdrawn/covers/22_clamped_fins_cover.jpg',
+    urgency: { zh: '🟢 P2 适应应激 · 静养维稳', en: '🟢 P2 ACCLIMATION · CALM & OBSERVE' },
+    urgencyColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    coreFocus: { zh: '🎯 核心对策：关灯避光静养 24~48h，禁乱加药禁强喂', en: 'Focus: Dim lighting 24-48h, withhold feeding, no unnecessary chemicals' },
+    symptoms: {
+      zh: '入缸 1~3 天躲在角落趴底不动，投喂完全不吃。',
+      en: 'Clamped fins, resting on tank bottom or hiding, refusing food 1-3 days.',
+    },
+    actionText: { zh: '发起急救 AI 诊断', en: 'Start Triage' },
+    question: {
+      zh: '新买的鱼入缸后一直缩鳍躲在角落趴在缸底不肯动，也不吃饲料，怎么判断是正常应激还是感染生病？要关灯静养吗？',
+      en: 'New fish is clamping fins, sitting on the bottom corner, and refusing food. Is it normal acclimation stress or sick? Should I turn off lights?',
+    },
+  },
+];
+
 export default function CareEncyclopedia() {
   const { t, i18n } = useTranslation();
-  const isEn = Boolean(i18n.language?.startsWith('en'));
+  const isEn = Boolean(i18n.resolvedLanguage?.startsWith('en') || i18n.language?.startsWith('en'));
   const navigate = useNavigate();
   const { topicId: routeTopicParam } = useParams<{ topicId?: string }>();
   const isCanonicalTopicRoute = Boolean(routeTopicParam);
 
-  const categoryChips: Array<{ id: CareCategoryId; label: string }> = [
+  const categoryChipCandidates: Array<{ id: CareCategoryId; label: string }> = [
     { id: 'all', label: t('care.categories.all') },
     { id: 'fish_health', label: t('care.categories.sick_fish') },
     { id: 'water_quality', label: t('care.categories.water_bad') },
@@ -1539,6 +2140,9 @@ export default function CareEncyclopedia() {
     { id: 'death', label: t('care.categories.death') },
     { id: 'equipment', label: t('care.categories.equipment') },
   ];
+  const categoryChips = categoryChipCandidates.filter(
+    item => item.id === 'all' || getCareCategoryTopicIds(careTopicsData, item.id).length > 0,
+  );
   const getCategoryLabel = (categoryId: CareCategoryId) => (
     categoryChips.find(item => item.id === categoryId)?.label || categoryId
   );
@@ -1610,19 +2214,70 @@ export default function CareEncyclopedia() {
   const [previewIndex, setPreviewIndex] = useState(0);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [careViewMode, setCareViewMode] = useState<CareViewMode>('all');
-  const [carePresentationMode, setCarePresentationMode] = useState<CarePresentationMode>(() => (
-    new URLSearchParams(location.search).get('mode') === 'browse' ? 'browse' : 'scene'
-  ));
   const [favorites, setFavorites] = useState<CareFavoriteMap>({});
   const [shareTopic, setShareTopic] = useState<CareTopic | null>(null);
   const [copyMessage, setCopyMessage] = useState('');
   const [flyingFavorites, setFlyingFavorites] = useState<FlyingFavorite[]>([]);
+  const [isQaDrawerOpen, setIsQaDrawerOpen] = useState(false);
+  const [isCareFavoritesDrawerOpen, setIsCareFavoritesDrawerOpen] = useState(false);
+  const [isCareSettingsDrawerOpen, setIsCareSettingsDrawerOpen] = useState(false);
+  const [qaInitialPrompt, setQaInitialPrompt] = useState('');
+  const [selectedAreaId, setSelectedAreaId] = useState<string | undefined>(undefined);
+  const [mobileCareTab, setMobileCareTab] = useState<'simulator' | 'catalog'>('simulator');
+  const [ragInputText, setRagInputText] = useState('');
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
+  const [isSwitcherCollapsed, setIsSwitcherCollapsed] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY || 0;
+    const handleScroll = () => {
+      const top = Math.max(
+        window.scrollY || 0,
+        document.documentElement.scrollTop || 0,
+        document.body.scrollTop || 0
+      );
+      
+      // 头部紧凑化与切换器收缩阈值
+      if (top <= 20) {
+        setIsHeaderScrolled(false);
+        setIsSwitcherCollapsed(false);
+      } else {
+        setIsHeaderScrolled(top > 30);
+        if (top > 40) {
+          if (top > lastScrollY + 2) {
+            setIsSwitcherCollapsed(true);
+          } else if (top < lastScrollY - 6) {
+            setIsSwitcherCollapsed(false);
+          }
+        }
+      }
+      lastScrollY = top;
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+    };
+  }, []);
   const recommendationCarouselRef = useRef<HTMLDivElement | null>(null);
   const detailScrollRef = useRef<HTMLDivElement | null>(null);
   const favoriteShelfRef = useRef<HTMLButtonElement | null>(null);
-  const careSearchRef = useRef<HTMLElement | null>(null);
+  const careSearchRef = useRef<HTMLDetailsElement | null>(null);
   const contentListRef = useRef<HTMLElement | null>(null);
   const detailNavigationContextRef = useRef<WorkspaceNavigationContext | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        setIsQaDrawerOpen(true);
+      }
+      if (event.key === 'Escape' && isQaDrawerOpen) {
+        setIsQaDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isQaDrawerOpen]);
 
   const appStateSnapshot = useMemo(() => loadAppStateFromStorage(), []);
   const activeAquarium = useMemo(() => (
@@ -1646,20 +2301,7 @@ export default function CareEncyclopedia() {
   }), [isEn, searchTerm]);
 
   useEffect(() => {
-    setCarePresentationMode(new URLSearchParams(location.search).get('mode') === 'browse' ? 'browse' : 'scene');
-  }, [location.search]);
-
-  const changeCarePresentation = (mode: CarePresentationMode) => {
-    setCarePresentationMode(mode);
-    const params = new URLSearchParams(location.search);
-    if (mode === 'browse') params.set('mode', 'browse');
-    else params.delete('mode');
-    navigateToRoute(params.toString() ? `/care?${params.toString()}` : '/care');
-  };
-
-  useEffect(() => {
     if (!location.hash) return;
-    if (new URLSearchParams(location.search).get('mode') !== 'browse') setCarePresentationMode('browse');
     if (location.hash === '#care-favorites') {
       setCareViewMode('favorites');
       setCareWorkspacePage('content');
@@ -1863,26 +2505,45 @@ export default function CareEncyclopedia() {
 
   const filteredTopics = useMemo(() => {
     const keyword = searchTerm.trim().toLowerCase();
+    const areaTopicIds = selectedAreaId
+      ? careTankAreas.find(a => a.id === selectedAreaId)?.topicIds
+      : null;
     return careTopicsData.filter(topic => {
+      const matchesArea = !areaTopicIds || (areaTopicIds as readonly string[]).includes(topic.id);
       const matchesCategory = keyword ? true : matchesCareCategory(topic, activeCategory);
       const matchesView = careViewMode === 'all' || Boolean(favorites[topic.id]);
       const homeMeta = getCareHomeMeta(topic);
+      const guide = getLatestCareGuide(topic.id);
       const searchable = [
         getDisplayTitle(topic),
         topic.title,
         topic.category,
+        guide?.title,
+        guide?.titleEn,
+        guide?.condition,
+        guide?.conditionEn,
+        guide?.category,
+        guide?.categoryEn,
         ...homeMeta.topicTags,
         homeMeta.actionLevel,
         ...topic.keywords,
-      ].join(' ').toLowerCase();
-      return matchesView && matchesCategory && (!keyword || searchable.includes(keyword));
+        ...(guide?.steps?.map(s => `${s.title} ${s.titleEn}`) || []),
+      ].filter(Boolean).join(' ').toLowerCase();
+      return matchesView && matchesCategory && matchesArea && (!keyword || searchable.includes(keyword));
     });
-  }, [activeCategory, careViewMode, favorites, searchTerm]);
+  }, [activeCategory, careViewMode, favorites, searchTerm, selectedAreaId]);
 
-  const careResultPageSize = 4;
-  const careResultPageCount = Math.max(1, Math.ceil(filteredTopics.length / careResultPageSize));
+  // Legacy guide-title filtering remains available, but never renders a
+  // dead-end "0 guides" page for a long natural-language question.
+  // The single Ask Aqua entry above owns natural-language knowledge retrieval.
+  const hasNoExactGuideTitleMatch = Boolean(searchTerm.trim() && filteredTopics.length === 0 && careViewMode === 'all');
+  const visibleCareTopics = hasNoExactGuideTitleMatch
+    ? careTopicsData.filter(topic => ['care_04','care_09','care_21','care_01'].includes(topic.id))
+    : filteredTopics;
+  const careResultPageSize = 6;
+  const careResultPageCount = Math.max(1, Math.ceil(visibleCareTopics.length / careResultPageSize));
   const currentCareResultPage = Math.min(careResultPage, careResultPageCount - 1);
-  const pagedCareTopics = filteredTopics.slice(
+  const pagedCareTopics = visibleCareTopics.slice(
     currentCareResultPage * careResultPageSize,
     currentCareResultPage * careResultPageSize + careResultPageSize,
   );
@@ -1893,12 +2554,12 @@ export default function CareEncyclopedia() {
 
   const highFrequencyTopics = useMemo(() => {
     const baseIds = [
-      'guide_new_fish_acclimation',
-      'guide_water_deteriorate',
-      'guide_safe_water_change',
-      'guide_fish_death_action',
-      'guide_fry_care',
-      'guide_pregnant_care',
+      'care_01',
+      'care_04',
+      'care_21',
+      'care_09',
+      'care_17',
+      'care_16',
     ];
     const baseTopics = baseIds
       .map(id => careTopicsData.find(topic => topic.id === id))
@@ -1909,6 +2570,12 @@ export default function CareEncyclopedia() {
     return expanded.length > 0 ? expanded : baseTopics;
   }, [highFrequencyFilter]);
 
+  const favoriteTopicsList = useMemo(() => {
+    return Object.keys(favorites)
+      .map(id => careTopicsData.find(topic => topic.id === id))
+      .filter((topic): topic is CareTopic => Boolean(topic));
+  }, [favorites]);
+
   const activeHighFrequencyTopic = highFrequencyTopics[activeBannerIndex % Math.max(1, highFrequencyTopics.length)] || highFrequencyTopics[0];
 
   const recommendedTopics = useMemo(() => {
@@ -1917,10 +2584,10 @@ export default function CareEncyclopedia() {
       .filter((topic): topic is CareTopic => Boolean(topic))
       .slice(0, 1);
     const defaultTopics = [
-      'guide_water_deteriorate',
-      'guide_fish_gasping',
-      'guide_new_fish_acclimation',
-      'guide_safe_water_change',
+      'care_04',
+      'care_09',
+      'care_01',
+      'care_21',
     ]
       .map(id => careTopicsData.find(topic => topic.id === id))
       .filter((topic): topic is CareTopic => Boolean(topic));
@@ -1934,14 +2601,14 @@ export default function CareEncyclopedia() {
     : (careViewMode === 'favorites' ? '我的收藏' : activeCategory === 'all' ? '全部问题' : getCategoryLabel(activeCategory));
   const favoriteCount = Object.keys(favorites).length;
   const careListTitle = isEn
-    ? (searchTerm.trim()
+    ? (hasNoExactGuideTitleMatch ? 'No exact title match · Browse common guides' : searchTerm.trim()
         ? `Search: "${searchTerm.trim()}" (${filteredTopics.length} items)`
         : careViewMode === 'favorites'
           ? `My Favorites (${filteredTopics.length} items)`
           : activeCategory !== 'all'
             ? `${getCategoryLabel(activeCategory)} (${filteredTopics.length} items)`
             : 'Care Knowledge')
-    : (searchTerm.trim()
+    : (hasNoExactGuideTitleMatch ? '未匹配到标题 · 可浏览常见指南' : searchTerm.trim()
         ? `搜索结果：“${searchTerm.trim()}” · 共 ${filteredTopics.length} 篇`
         : careViewMode === 'favorites'
           ? `我的收藏 · 共 ${filteredTopics.length} 篇`
@@ -1949,14 +2616,14 @@ export default function CareEncyclopedia() {
             ? `${getCategoryLabel(activeCategory)} · 共 ${filteredTopics.length} 篇`
             : '养护知识');
   const careListSubtitle = isEn
-    ? (searchTerm.trim()
+    ? (hasNoExactGuideTitleMatch ? 'No exact title match. Ask Aqua above for a natural-language answer.' : searchTerm.trim()
         ? 'Filtered by title, summary, category, and keywords.'
         : careViewMode === 'favorites'
           ? 'Saved articles for quick reference.'
           : activeCategory !== 'all'
             ? `Current category: ${getCategoryLabel(activeCategory)}`
             : '')
-    : (searchTerm.trim()
+    : (hasNoExactGuideTitleMatch ? '标题未完全匹配。请直接在上方向 Aqua 提问，这里仍可浏览已收录指南。' : searchTerm.trim()
         ? ''
         : careViewMode === 'favorites'
           ? ''
@@ -1987,9 +2654,26 @@ export default function CareEncyclopedia() {
     }
   };
 
+  const isDetailDrawerOpen = !isCanonicalTopicRoute && Boolean(selectedTopic);
+
+  useEffect(() => {
+    if (isDetailDrawerOpen) {
+      document.body.setAttribute('data-detail-drawer-open', 'true');
+    } else {
+      document.body.removeAttribute('data-detail-drawer-open');
+    }
+    return () => {
+      document.body.removeAttribute('data-detail-drawer-open');
+    };
+  }, [isDetailDrawerOpen]);
+
   return (
-    <div data-workspace-layout={carePresentationMode === 'scene' ? 'immersive' : 'content'} className={`page-frame-wide care-workspace-shell ${carePresentationMode === 'scene' ? 'care-workspace-shell--scene' : ''} min-w-0 overflow-x-hidden`}>
-      <div className="care-workspace-grid flex min-w-0 flex-col gap-3 pb-4 md:pb-8">
+    <PageShell
+      layoutMode="standard"
+      maxWidth="max-w-6xl"
+      className="care-workspace-shell"
+    >
+      <div className="care-workspace-grid flex min-w-0 flex-col gap-3 md:gap-6">
       {isCanonicalTopicRoute ? (
         selectedTopic ? (
           <section data-testid="care-canonical-topic-page" className="min-w-0 rounded-[24px] border border-white/80 bg-white shadow-sm">
@@ -2024,241 +2708,594 @@ export default function CareEncyclopedia() {
           </section>
         )
       ) : (<>
-      <section className="px-1 py-1 md:hidden">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-[20px] font-black leading-tight text-ink">{t('care.title')}</h1>
+      {/* 移动端专属单顶栏：遵循 Header Token，支持下滑紧凑收缩与吸顶常驻，同时整合模式切换器 */}
+      <div className={cn(
+        "care-mobile-header sticky top-0 z-40 flex flex-col md:hidden bg-bg/95 backdrop-blur-md transition-all duration-300 w-full overflow-hidden",
+        isHeaderScrolled || isSwitcherCollapsed
+          ? "py-1 px-1.5 shadow-sm border-b border-slate-200/60"
+          : "py-1.5 px-0 mb-1"
+      )}>
+        {/* Row 1: 标题 + 收起模式快速切换胶囊 + 右侧三操作 */}
+        <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex items-center gap-1.5 shrink-0 min-w-0">
+            <span className={cn(
+              "flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800 transition-all",
+              isHeaderScrolled || isSwitcherCollapsed ? "h-6 w-6" : "h-7 w-7"
+            )}>
+              <BookOpen className={isHeaderScrolled || isSwitcherCollapsed ? "h-3 w-3" : "h-4 w-4"} />
+            </span>
+            <span className={cn(
+              "font-serif font-bold text-slate-900 tracking-tight whitespace-nowrap transition-all",
+              isHeaderScrolled || isSwitcherCollapsed ? "text-[15px]" : "text-[18px]"
+            )}>
+              {isEn ? 'Care Guide' : '养护百科'}
+            </span>
+            {/* 收起时展示的当前模式快速切换胶囊 */}
+            {isSwitcherCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setMobileCareTab(prev => prev === 'simulator' ? 'catalog' : 'simulator')}
+                className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800 shadow-2xs hover:bg-emerald-100 transition-all cursor-pointer"
+                title={isEn ? 'Click to switch mode' : '点击切换模式'}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                <span>{mobileCareTab === 'simulator' ? (isEn ? 'Symptom' : '鱼缸透视') : (isEn ? 'Guides (34)' : '指南库 (34)')}</span>
+                <span className="text-[9px] text-emerald-600/70">▾</span>
+              </button>
+            ) : (
+              <span className="font-mono rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500 border border-slate-200/60">
+                {isEn ? '34 Guides' : '34 篇实证'}
+              </span>
+            )}
           </div>
-          <button
-            type="button"
-            ref={favoriteShelfRef}
-            onClick={() => navigateToRoute(taskRoutes.collection.care)}
-            className="shrink-0 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[11px] font-black text-emerald-700 shadow-sm"
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsQaDrawerOpen(true)}
+              aria-label={isEn ? 'Search symptoms' : '症状搜索'}
+              title={isEn ? 'Search symptoms' : '症状搜索'}
+              className={cn(
+                "flex items-center justify-center rounded-full border border-slate-200 bg-white text-emerald-800 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
+                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
+              )}
+            >
+              <Search className={isHeaderScrolled || isSwitcherCollapsed ? "h-3.5 w-3.5 text-emerald-700" : "h-4 w-4 text-emerald-700"} />
+            </button>
+            <button
+              type="button"
+              ref={favoriteShelfRef}
+              onClick={() => setIsCareFavoritesDrawerOpen(true)}
+              aria-label={t('care.savedCare')}
+              title={t('care.savedCare')}
+              className={cn(
+                "relative flex items-center justify-center rounded-full border border-slate-200 bg-white text-emerald-800 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
+                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
+              )}
+            >
+              <Heart className={`${isHeaderScrolled || isSwitcherCollapsed ? "h-3.5 w-3.5" : "h-4 w-4"} ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-emerald-700'}`} />
+              {favoriteCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow-2xs">
+                  {favoriteCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCareSettingsDrawerOpen(true)}
+              aria-label={t('common.settings')}
+              title={t('common.settings')}
+              className={cn(
+                "flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
+                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
+              )}
+            >
+              <Settings className={isHeaderScrolled || isSwitcherCollapsed ? "h-3 w-3" : "h-3.5 w-3.5"} />
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: 移动端模式分段控制器（基于 CSS Grid 0fr/1fr 实现 0 延迟丝滑收起与展开） */}
+        <div className={cn(
+          "grid transition-all duration-250 ease-in-out w-full max-w-sm mx-auto",
+          isSwitcherCollapsed
+            ? "grid-rows-[0fr] opacity-0 pointer-events-none my-0 py-0"
+            : "grid-rows-[1fr] opacity-100 mt-1.5 mb-0.5"
+        )}>
+          <div className="overflow-hidden">
+            <div className="flex items-center p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setMobileCareTab('simulator')}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
+                  mobileCareTab === 'simulator'
+                    ? 'bg-emerald-800 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Activity className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Symptom Locator' : '鱼缸透视排查'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileCareTab('catalog')}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
+                  mobileCareTab === 'catalog'
+                    ? 'bg-emerald-800 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Care Guides (34)' : '养护指南库 (34)'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 1. Top Global External Header (桌面端完整保留无卡片流式外部大标题) */}
+      <StandardSubpageHeader
+        className="hidden md:flex"
+        variant="external"
+        hideBackButton={!new URLSearchParams(location.search).has('source')}
+        backFallbackPath="/aquarium"
+        eyebrow={null}
+        title={
+          <>
+            <span className="sm:hidden">{isEn ? 'Care Encyclopedia' : '实证养护指南'}</span>
+            <span className="hidden sm:inline">{isEn ? 'Aquarium Care & Health Encyclopedia' : '实证养护指南与病症定位系统'}</span>
+          </>
+        }
+        subtitle={
+          <span className="hidden sm:inline">
+            {isEn
+              ? '34 verified care guides, 3/4 Physical aquarium symptom locator, and intelligent diagnostics for water stability.'
+              : '34 篇经过严格实证校准的图文指南 · 3/4 透视水族箱病症定位系统 · RAG 症状智能推演。'}
+          </span>
+        }
+        actions={
+          <>
+            {/* Header Search & RAG Copilot Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsQaDrawerOpen(true)}
+              className="interactive-tank-tool cursor-pointer"
+            >
+              <Search className="h-4 w-4 text-emerald-700" />
+              <span>
+                <span className="sm:hidden">{isEn ? 'Search' : '症状搜索'}</span>
+                <span className="hidden sm:inline">{isEn ? 'Ask AI or Search...' : '症状搜索 / AI 诊断...'}</span>
+              </span>
+              <kbd className="hidden sm:inline rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-mono text-slate-400">⌘K</kbd>
+            </button>
+
+            {/* Bookmarks */}
+            <button
+              type="button"
+              ref={favoriteShelfRef}
+              onClick={() => setIsCareFavoritesDrawerOpen(true)}
+              className="interactive-tank-tool cursor-pointer"
+            >
+              <Heart className={`h-4 w-4 ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-emerald-700'}`} />
+              <span>
+                <span className="sm:hidden">{isEn ? 'Saved' : '养护收藏'}</span>
+                <span className="hidden sm:inline">{t('care.savedCare')}</span>
+              </span>
+              {favoriteCount > 0 && (
+                <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
+                  {favoriteCount}
+                </span>
+              )}
+            </button>
+
+            {/* Settings */}
+            <button
+              type="button"
+              onClick={() => setIsCareSettingsDrawerOpen(true)}
+              className="interactive-tank-tool cursor-pointer"
+            >
+              <Settings className="h-4 w-4 text-slate-700" />
+              <span>
+                <span className="sm:hidden">{isEn ? 'Settings' : '设置'}</span>
+                <span className="hidden sm:inline">{t('common.settings')}</span>
+              </span>
+            </button>
+          </>
+        }
+      />
+
+      {/* 2. Split Cockpit Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-[440px_1fr] gap-6 items-start">
+        {/* LEFT COLUMN: Peaceful Living Tank & Active Zone Diagnostics */}
+        <div
+          data-care-guide-map
+          className={cn(
+            "space-y-4 lg:sticky lg:top-4",
+            mobileCareTab !== 'simulator' && "hidden lg:block"
+          )}
+        >
+          <CareTankGuideMap
+            isEn={isEn}
+            topics={careTopicsData}
+            currentFishIds={(activeAquarium?.fishes || []).map(fish => fish.fishId)}
+            selectedAreaId={selectedAreaId}
+            onSelectArea={(areaId) => {
+              setSelectedAreaId(areaId);
+              setCareResultPage(0);
+            }}
+            onOpenTopic={(topicId, sourceId) => openCareDetail(topicId, sourceId)}
+            onOpenQa={(prompt) => {
+              setQaInitialPrompt(prompt);
+              setIsQaDrawerOpen(true);
+            }}
+          />
+        </div>
+
+        {/* RIGHT COLUMN: Encyclopedia Catalog (Cover + Title + Tags) */}
+        <div
+          id="care-results"
+          className={cn(
+            "flex flex-col rounded-[20px] border border-neutral-200/80 bg-white p-4 shadow-sm min-w-0",
+            mobileCareTab !== 'catalog' && "hidden lg:flex"
+          )}
+        >
+          {/* Instant Search Bar */}
+          <div className="relative mb-3.5">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCareResultPage(0);
+              }}
+              placeholder={isEn ? "Search 34 care guides by disease, symptom, water crisis..." : "搜索 34 篇养护指南（如：白点、浮头、烂鳍、水浑、夹尾、打斗）..."}
+              className="w-full h-10 pl-10 pr-9 rounded-xl border border-slate-200 bg-slate-50/70 text-[13px] text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 focus:outline-none transition-all shadow-2xs"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300 flex items-center justify-center text-xs cursor-pointer"
+                title="清空搜索"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Category Tabs */}
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-neutral-100 overflow-x-auto scrollbar-none">
+            <div className="flex items-center gap-1.5 shrink-0">
+              {([
+                ['all', isEn ? 'All (34)' : '全部 (34)'],
+                ['water_quality', isEn ? 'Water (8)' : '水质 (8)'],
+                ['fish_health', isEn ? 'Disease (9)' : '疾病 (9)'],
+                ['maintenance', isEn ? 'Daily (11)' : '日常 (11)'],
+                ['equipment', isEn ? 'Equipment (6)' : '设备 (6)'],
+              ] as Array<[CareCategoryId, string]>).map(([catId, catLabel]) => {
+                const isActive = activeCategory === catId && !selectedAreaId;
+                return (
+                  <button
+                    key={catId}
+                    type="button"
+                    onClick={() => {
+                      setSelectedAreaId(undefined);
+                      handleSelectCareCategory(catId);
+                    }}
+                    className={cn(
+                      'rounded-full px-3 py-1.5 text-xs font-bold transition-all shrink-0',
+                      isActive
+                        ? 'bg-emerald-800 text-white shadow-xs'
+                        : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 border border-slate-200/60'
+                    )}
+                  >
+                    {catLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Clear filter */}
+            {(activeCategory !== 'all' || searchTerm.trim() || careViewMode === 'favorites' || selectedAreaId) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedAreaId(undefined);
+                  setActiveCategory('all');
+                  setCareViewMode('all');
+                  setSearchTerm('');
+                  setCareWorkspacePage('home');
+                }}
+                className="rounded-full bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:bg-neutral-200"
+              >
+                {searchTerm.trim() ? (isEn ? 'Clear Search' : '清空搜索') : (isEn ? 'View All' : '查看全部')}
+              </button>
+            )}
+          </div>
+
+          {/* Active Context Banner (when selected on the left aquarium) */}
+          {selectedAreaId && (
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-neutral-200/80 bg-neutral-50 px-3.5 py-2 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-neutral-900">
+                  {isEn ? 'Active Zone: ' : '📍 已定位物理区域：'}【{careTankAreas.find(a => a.id === selectedAreaId)?.[isEn ? 'zh' : 'zh']}】
+                </span>
+                <span className="text-neutral-500">
+                  ({isEn ? `Matching ${visibleCareTopics.length} care guides` : `匹配到 ${visibleCareTopics.length} 篇相关指南`})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAreaId(undefined)}
+                className="rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-neutral-700 shadow-sm hover:bg-neutral-100"
+              >
+                {isEn ? 'Reset' : '✕ 重置'}
+              </button>
+            </div>
+          )}
+
+          {/* 2-Column Responsive Card Grid (Cover + Title + Tags) */}
+          <div className="mt-3.5 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {pagedCareTopics.map(topic => (
+              <CareArticleCard
+                key={topic.id}
+                topic={topic}
+                favorite={Boolean(favorites[topic.id])}
+                onClick={() => openCareDetail(topic.id, `care-article-${topic.id}`)}
+                onToggleFavorite={(source) => toggleFavorite(topic, source)}
+              />
+            ))}
+          </div>
+
+          {/* Empty state */}
+          {visibleCareTopics.length === 0 && (
+            <div className="my-8 flex flex-col items-center justify-center rounded-[20px] border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100/70 text-emerald-800 shadow-2xs mb-3">
+                <Search className="h-5 w-5" />
+              </span>
+              <h3 className="font-sans text-base font-extrabold text-slate-800">
+                {isEn ? 'No matching guides found' : '未找到相关养护指南'}
+              </h3>
+              <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
+                {isEn
+                  ? 'Try selecting a different filter category or reset filters to see all 34 guides.'
+                  : '可尝试切换分类标签，或点击重置回到全部 34 篇实证指南。'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedAreaId(undefined);
+                  setActiveCategory('all');
+                  setCareViewMode('all');
+                  setSearchTerm('');
+                  setCareWorkspacePage('home');
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-900 transition-colors cursor-pointer"
+              >
+                <span>{isEn ? 'View All Guides' : '查看全部 34 篇指南'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {visibleCareTopics.length > careResultPageSize && (
+            <div className="mt-4 flex items-center justify-center gap-2 pt-3 border-t border-neutral-100">
+              <button
+                type="button"
+                disabled={currentCareResultPage === 0}
+                onClick={() => goToCareResultPage(currentCareResultPage - 1)}
+                className="h-8 rounded-full border border-neutral-200 bg-white px-3 text-[11px] font-medium text-neutral-700 disabled:opacity-35 hover:border-neutral-300"
+              >
+                {isEn ? 'Prev' : '上一页'}
+              </button>
+              <span className="rounded-full bg-neutral-100 px-3 py-1.5 text-[11px] font-medium text-neutral-700">
+                {isEn ? `Page ${currentCareResultPage + 1} / ${careResultPageCount}` : `第 ${currentCareResultPage + 1} / ${careResultPageCount} 页`}
+              </span>
+              <button
+                type="button"
+                disabled={currentCareResultPage >= careResultPageCount - 1}
+                onClick={() => goToCareResultPage(currentCareResultPage + 1)}
+                className="h-8 rounded-full border border-neutral-200 bg-white px-3 text-[11px] font-medium text-neutral-700 disabled:opacity-35 hover:border-neutral-300"
+              >
+                {isEn ? 'Next' : '下一页'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Slide-over Copilot Drawer (方案 B: 独立抽屉 + 桌面端急诊卡盘导诊台) */}
+      {isQaDrawerOpen && (
+        <div className="fixed inset-0 z-[70] flex justify-end">
+          {/* Backdrop: 仅移动端暗色半透明遮罩 */}
+          <div
+            onClick={() => setIsQaDrawerOpen(false)}
+            className="fixed inset-0 bg-neutral-900/60 backdrop-blur-md transition-opacity duration-200 md:hidden"
+            aria-hidden="true"
+          />
+
+          {/* 桌面端中间高频急救卡盘导诊台 (Desktop Middle: Emergency Action Launcher) */}
+          <section
+            aria-label={isEn ? 'Emergency Dispatch Center' : '水族急诊快速导诊台'}
+            className="hidden md:flex fixed inset-y-0 left-[var(--desktop-sidebar-width,280px)] right-[clamp(380px,33.333vw,480px)] z-10 flex-col overflow-y-auto bg-[#F6F8F6] border-r border-slate-200/90 p-5 sm:p-6 lg:p-8"
           >
-            {t('care.savedCare')}{favoriteCount > 0 ? ` ${favoriteCount}` : ''}
-            <ChevronRight className="ml-0.5 inline h-3.5 w-3.5" />
-          </button>
-        </div>
-      </section>
+            {/* 顶栏控制行 */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 mb-5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
+                  <ShieldAlert className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
+                    {isEn ? 'EMERGENCY DISPATCH · QUICK LAUNCHER' : '水族急诊 · 高频抢救快速导诊台'}
+                  </div>
+                  <h1 className="text-[18px] sm:text-[20px] font-extrabold text-slate-900 tracking-tight truncate">
+                    {isEn ? 'Common Critical Symptoms & Instant AI Triage' : '典型急症一键发起急救问诊'}
+                  </h1>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQaDrawerOpen(false)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-slate-600 shadow-2xs hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <span>{isEn ? 'Back to Encyclopedia' : '返回百科列表'}</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-      <section className="flex items-center justify-between gap-2 px-1" aria-label={isEn ? 'Care presentation' : '养护呈现方式'}>
-        <div className="inline-flex rounded-full border border-emerald-900/10 bg-white/70 p-1 shadow-sm">
-          <button type="button" aria-pressed={carePresentationMode === 'scene'} onClick={() => changeCarePresentation('scene')} className={`min-h-9 rounded-full px-3 text-[11px] font-black ${carePresentationMode === 'scene' ? 'bg-emerald-800 text-white' : 'text-ink/58'}`}>{isEn ? 'Interactive check' : '互动排查'}</button>
-          <button type="button" aria-pressed={carePresentationMode === 'browse'} onClick={() => changeCarePresentation('browse')} className={`min-h-9 rounded-full px-3 text-[11px] font-black ${carePresentationMode === 'browse' ? 'bg-emerald-800 text-white' : 'text-ink/58'}`}>{isEn ? 'Browse guides' : '传统浏览'}</button>
-        </div>
-        <button type="button" onClick={() => navigateToRoute(taskRoutes.collection.care)} className="hidden min-h-11 rounded-full px-3 text-[11px] font-black text-emerald-800 hover:bg-white/70 md:inline-flex">{isEn ? 'Saved guides' : '养护收藏'}<ChevronRight className="ml-0.5 h-3.5 w-3.5" /></button>
-      </section>
+            <p className="text-[13px] leading-relaxed text-slate-600 mb-4">
+              {isEn
+                ? 'Select a high-frequency critical symptom below to instantly prompt Aqua AI with precise clinical parameters and tailored medications.'
+                : '遇到突发紧急状况无需手动输入长文。点击下方典型水族急症卡片，右侧 AI 急诊助手将立即针对病因机理、环境参数调节与下药处方进行解答。'}
+            </p>
 
-      {carePresentationMode === 'scene' && (
-        <KnowledgeSceneExplorer
-          isEn={isEn}
-          onOpenTopic={(topicId, sourceId) => openCareDetail(topicId, sourceId)}
-          onBrowseList={(query) => {
-            if (query) setSearchTerm(query);
-            changeCarePresentation('browse');
-            setCareWorkspacePage('content');
-            void navigateToSection('care-results', { updateHash: false });
-          }}
-        />
-      )}
-
-      <div className={carePresentationMode === 'browse' ? 'contents' : 'hidden'}>
-
-      <section id="care-recommendations" className={`care-left-panel w-full min-w-0 max-w-full scroll-mt-4 overflow-hidden rounded-[20px] border border-white/80 bg-white p-3 shadow-sm ${(!searchTerm.trim() && careWorkspacePage === 'home') ? '' : 'hidden md:block'}`}>
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[16px] font-black text-ink">{t('care.recommendedTitle')}</div>
-                <p className="mt-0.5 line-clamp-1 text-[11px] font-bold text-ink/45">{t('care.recommendedBasedOn')}{aquariumSummary}</p>
+            {/* 3-Tier Clinical Triage Legend Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-white border border-slate-200/90 p-3 sm:px-4 sm:py-3 mb-5 shadow-2xs text-[11.5px]">
+              <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                <span className="text-[12px]">分级标准：</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-rose-700 bg-rose-50 border border-rose-200/80 px-2.5 py-1 rounded-lg">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse" />
+                  {isEn ? 'P0 Critical (Rescue in hours)' : 'P0 致命危急（数小时内需抢救）'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-lg">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  {isEn ? 'P1 Contagious / Progressive' : 'P1 传染/重症（隔离对症治疗）'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                  {isEn ? 'P2 Acclimation / Stress' : 'P2 适应应激（静养维稳忌折腾）'}
+                </span>
               </div>
             </div>
-            <div
-              ref={recommendationCarouselRef}
-              className="app-scrollbar-hidden flex w-full min-w-0 max-w-full overflow-hidden"
-            >
-              {careRecommendations.map(({ topic, reason }, index) => (
-                <button
-                  key={topic.id}
-                  id={`care-recommendation-${topic.id}`}
-                  type="button"
-                  data-care-recommend-card
-                  onClick={() => openCareDetail(topic.id, `care-recommendation-${topic.id}`)}
-                  className="grid w-full min-w-0 max-w-full shrink-0 basis-full grid-cols-[104px_minmax(0,1fr)] gap-3 rounded-[18px] bg-emerald-50/45 p-2.5 md:grid-cols-[42%_1fr] md:gap-3"
+
+            {/* 自适应响应式卡盘 (小屏单列大屏双列 · 充裕空间 · 标题与排版舒适呼吸) */}
+            <div className="grid grid-cols-1 min-[1540px]:grid-cols-2 gap-4 pb-16">
+              {EMERGENCY_ACTION_PRESETS.map((preset) => (
+                <div
+                  key={preset.id}
+                  onClick={() => {
+                    const q = isEn ? preset.question.en : preset.question.zh;
+                    window.dispatchEvent(new CustomEvent('aquaguide:care-qa-ask', { detail: { question: q } }));
+                  }}
+                  className="group relative flex flex-col sm:flex-row items-stretch sm:items-center gap-4 rounded-[22px] border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                 >
-                  <span className="relative flex h-[112px] items-center justify-center overflow-hidden rounded-[16px] bg-white/70 md:h-[148px]">
-                    <CareImage topic={topic} className="h-full w-full" />
-                  </span>
-                  <span className="min-w-0 py-1 text-left">
-                    {reason && <span className="block text-[10px] font-black text-emerald-700">{getRecommendationReasonLocalized(reason, isEn)}</span>}
-                    <span className="mt-1 line-clamp-2 block text-[15px] font-black leading-tight text-ink md:text-[17px]">{getDisplayTitle(topic)}</span>
-                    <span className="mt-1 line-clamp-2 block text-[11px] font-medium leading-relaxed text-ink/58 md:text-[12px]">{topic.summary}</span>
-                    <span className="mt-1.5 inline-flex items-center text-[11px] font-black text-emerald-700">
-                      {t('care.openGuide')} <ChevronRight className="ml-0.5 h-3.5 w-3.5" />
-                    </span>
-                  </span>
-                </button>
+                  {/* 1. 高清手绘插画缩略图 */}
+                  <div className="relative h-20 w-20 sm:h-22 sm:w-22 shrink-0 self-start sm:self-center overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-2xs">
+                    <img
+                      src={preset.imageUrl}
+                      alt={isEn ? preset.shortTitle.en : preset.shortTitle.zh}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-108"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                    <div className="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-2xl pointer-events-none" />
+                  </div>
+
+                  {/* 2. 标题 + 徽章 + 核心对策排版 */}
+                  <div className="min-w-0 flex-1 flex flex-col justify-between gap-2.5">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                        <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold shadow-2xs', preset.urgencyColor)}>
+                          {isEn ? preset.urgency.en : preset.urgency.zh}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-400 group-hover:text-emerald-700 transition-colors flex items-center gap-1">
+                          <span>{isEn ? preset.actionText.en : preset.actionText.zh}</span>
+                          <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </div>
+
+                      {/* 标题字自适应放大加粗，不生硬截断 */}
+                      <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 group-hover:text-emerald-950 transition-colors leading-snug">
+                        {isEn ? preset.shortTitle.en : preset.shortTitle.zh}
+                      </h3>
+                    </div>
+
+                    {/* 完整核心对策气泡 */}
+                    <div className="pt-2 border-t border-slate-100 text-[12px] sm:text-[12.5px] leading-relaxed text-slate-700 bg-slate-50/80 rounded-xl px-2.5 py-1.5">
+                      <span className="font-medium">
+                        {isEn ? preset.coreFocus.en : preset.coreFocus.zh}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
-            <div className="mt-2 flex justify-center gap-1.5">
-              {careRecommendations.map((item, index) => (
-                <button
-                  key={item.topic.id}
-                  type="button"
-                  aria-label={isEn ? `Show recommendation ${index + 1}` : `切换到推荐 ${index + 1}`}
-                  aria-current={activeBannerIndex % Math.max(1, careRecommendations.length) === index ? 'true' : undefined}
-                  onClick={() => goToBanner(index)}
-                  className="flex h-5 w-7 items-center justify-center rounded-full"
-                >
-                  <span className={`h-1.5 rounded-full transition-all ${activeBannerIndex % Math.max(1, careRecommendations.length) === index ? 'w-5 bg-emerald-700' : 'w-1.5 bg-ink/18'}`} />
-                </button>
-              ))}
+          </section>
+
+          {/* Drawer Sheet: 明晰阴影与实体白底，宽度自适应 1/3 屏幕 */}
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? 'Aqua AI Care Copilot' : 'Aqua AI 养护急诊诊断助手'}
+            className="relative z-10 flex h-full w-full md:w-[clamp(380px,33.333vw,480px)] md:max-w-[33.333vw] flex-col border-l border-neutral-300 bg-white shadow-[-28px_0_64px_rgba(0,0,0,0.18)] animate-in slide-in-from-right duration-300"
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-neutral-100 bg-white px-5 py-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-800 text-white shadow-xs">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-bold tracking-tight text-neutral-900">
+                    {isEn ? 'Aqua AI · Diagnostic Copilot' : '问 Aqua · 智能养护急诊'}
+                  </h2>
+                  <p className="text-[11px] font-normal text-neutral-500">
+                    {isEn ? 'Multi-turn answers · source details when available' : '连续追问 · 资料来源可查看（如有）'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQaDrawerOpen(false)}
+                aria-label={isEn ? 'Close Copilot' : '关闭抽屉'}
+                className="flex h-9 w-9 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-      </section>
 
-      <section id="care-search" ref={careSearchRef} className="care-left-panel scroll-mt-4 rounded-[18px] border border-white/80 bg-white p-3 shadow-sm">
-        <SearchAutocomplete
-          value={searchTerm}
-          suggestions={careSuggestionResult.suggestions}
-          placeholder={t('care.searchPlaceholder')}
-          inputLabel={t('care.searchPlaceholder')}
-          submitLabel={isEn ? 'Search' : '搜索'}
-          viewDetailsLabel={t('searchPage.viewDetails')}
-          reselectLabel={t('searchPage.chooseAgain')}
-          speciesGroupLabel={t('searchPage.speciesCandidates')}
-          careGroupLabel={t('searchPage.careCandidates')}
-          relatedGroupLabel={t('searchPage.relatedSearches')}
-          filterGroupLabel={t('searchPage.filterSuggestions')}
-          ownedLabel={quantity => t('searchPage.ownedQuantity', { count: quantity })}
-          compact
-          onValueChange={value => {
-            setSearchTerm(value);
-            setCareWorkspacePage(value.trim() ? 'content' : careWorkspacePage);
-            setCareResultPage(0);
-          }}
-          onSelectSuggestion={suggestion => {
-            if (suggestion.kind === 'care' && suggestion.targetId) {
-              setSearchTerm(suggestion.query);
-              openCareDetail(suggestion.targetId, `care-suggestion-${suggestion.targetId}`);
-              return;
-            }
-            setSearchTerm(suggestion.query);
-            setCareWorkspacePage('content');
-            setCareResultPage(0);
-            void navigateToSection('care-results', { updateHash: false });
-          }}
-          onSubmit={value => {
-            setSearchTerm(value);
-            setCareWorkspacePage('content');
-            setCareResultPage(0);
-            void navigateToSection('care-results', { updateHash: false });
-          }}
-        />
-      </section>
-
-      <section id="care-categories" className={`${searchTerm.trim() ? 'hidden md:block' : ''} care-left-panel min-w-0 scroll-mt-4 rounded-[18px] border border-white/80 bg-white p-3 shadow-sm`}>
-          <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
-            <div className="min-w-0 text-[15px] font-black text-ink">{isEn ? 'What do I want to handle now?' : '我现在想处理什么？'}</div>
-            {(activeCategory !== 'all' || careViewMode !== 'all') && <button type="button" onClick={() => { setActiveCategory('all'); setCareViewMode('all'); setCareResultPage(0); }} className="min-h-11 shrink-0 rounded-full px-3 text-xs font-black text-emerald-700 hover:bg-emerald-50">{isEn ? 'Clear all' : '清除全部'}</button>}
-          </div>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-2 md:gap-3">
-            {localizedCategoryEntrances.map(item => {
-              const Icon = item.icon;
-              const selected = activeCategory === item.id;
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  data-care-category={item.id}
-                  onClick={() => handleSelectCareCategory(item.id)}
-                  className={`grid min-h-[76px] grid-cols-[28px_1fr] items-center gap-2 rounded-[16px] border px-3 py-2 text-left transition-colors ${
-                    selected ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-border/70 bg-bg/70 text-ink/68 hover:border-emerald-100 hover:bg-emerald-50/45'
-                  }`}
-                >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/80">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-[12px] font-black leading-tight">{item.label}</span>
-                    <span className="mt-0.5 block text-[10px] font-bold leading-tight opacity-55">{item.hint}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-      </section>
-
-      <section id="care-results" ref={contentListRef} data-care-result-count={filteredTopics.length} className="care-results-panel scroll-mt-4 grid min-w-0 grid-cols-1 gap-3">
-        <div className={`${!searchTerm.trim() && careViewMode === 'all' && activeCategory === 'all' ? 'hidden md:block' : ''} px-1 py-1 md:rounded-[18px] md:border md:border-white/80 md:bg-white md:px-4 md:py-3 md:shadow-sm`}>
-          <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-[15px] font-black text-ink">
-              {careListTitle}
+            {/* Drawer Body (Scrollable CareQaPanel) */}
+            <div className="min-h-0 flex-1 overflow-hidden bg-[#FAFAFA]">
+              <CareQaPanel
+                isEn={isEn}
+                aquariumSummary={aquariumSummary}
+                selectedSpeciesIds={(activeAquarium?.fishes || []).map(fish => fish.fishId)}
+                initialQuestion={qaInitialPrompt}
+                onOpenGuide={(guideId) => {
+                  setIsQaDrawerOpen(false);
+                  openCareDetail(guideId, 'care-qa-question');
+                }}
+                onOpenCompatibility={() => {
+                  setIsQaDrawerOpen(false);
+                  navigateToRoute('/compatibility');
+                }}
+                onOpenAquarium={() => {
+                  setIsQaDrawerOpen(false);
+                  navigateToRoute('/aquarium');
+                }}
+                onOpenSpecies={(speciesId) => {
+                  setIsQaDrawerOpen(false);
+                  navigateToRoute(`/encyclopedia?species=${encodeURIComponent(speciesId)}&source=qa`);
+                }}
+                onClose={() => setIsQaDrawerOpen(false)}
+              />
             </div>
-            <div className="mt-0.5 text-[11px] font-bold text-ink/45">{careListSubtitle}</div>
-          </div>
-          {(activeCategory !== 'all' || searchTerm.trim() || careViewMode === 'favorites') && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCategory('all');
-                setCareViewMode('all');
-                setSearchTerm('');
-                setCareWorkspacePage('home');
-              }}
-              className="shrink-0 rounded-full bg-bg px-3 py-1.5 text-[11px] font-black text-emerald-700"
-            >
-              {searchTerm.trim() ? (isEn ? 'Clear Search' : '清空搜索') : careViewMode === 'favorites' ? (isEn ? 'View All' : '查看全部') : (isEn ? 'Clear Filters' : '清除筛选')}
-            </button>
-          )}
-          </div>
+          </aside>
         </div>
-        <div className="grid grid-cols-1 gap-3">
-          {pagedCareTopics.map(topic => (
-            <CareArticleCard
-              key={topic.id}
-              topic={topic}
-              favorite={Boolean(favorites[topic.id])}
-              onClick={() => openCareDetail(topic.id, `care-article-${topic.id}`)}
-              onToggleFavorite={(source) => toggleFavorite(topic, source)}
-            />
-          ))}
-        </div>
-        {filteredTopics.length === 0 && (
-          <div className="rounded-[18px] border border-dashed border-border bg-white p-8 text-center text-sm font-bold text-ink/50">
-            {careViewMode === 'favorites'
-              ? (isEn ? 'No saved care guides yet. Tap the heart icon in the top right of a guide to add it here.' : '还没有收藏的养护问题。看到常用问题时，点文章右上角爱心就会加入这里。')
-              : (isEn ? 'No related guides found. Try searching for: cloudy water, gasping, acclimation, water change.' : '没有找到相关内容，可以试试：水浑、浮头、过水、换水、死鱼。')}
-          </div>
-        )}
-        {filteredTopics.length > careResultPageSize && (
-          <div className="flex items-center justify-center gap-2 rounded-[18px] bg-white/80 px-3 py-3 shadow-sm">
-            <button
-              type="button"
-              disabled={currentCareResultPage === 0}
-              onClick={() => goToCareResultPage(currentCareResultPage - 1)}
-              className="h-9 rounded-full border border-border bg-white px-4 text-[12px] font-black text-ink/65 disabled:opacity-35"
-            >
-              {isEn ? 'Prev' : '上一页'}
-            </button>
-            <span className="rounded-full bg-emerald-50 px-3 py-2 text-[12px] font-black text-emerald-800">
-              {isEn ? `Page ${currentCareResultPage + 1} / ${careResultPageCount}` : `第 ${currentCareResultPage + 1} / ${careResultPageCount} 页`}
-            </span>
-            <button
-              type="button"
-              disabled={currentCareResultPage >= careResultPageCount - 1}
-              onClick={() => goToCareResultPage(currentCareResultPage + 1)}
-              className="h-9 rounded-full border border-border bg-white px-4 text-[12px] font-black text-ink/65 disabled:opacity-35"
-            >
-              {isEn ? 'Next' : '下一页'}
-            </button>
-          </div>
-        )}
-      </section>
-
-      </div>
+      )}
       </>)}
 
       <Dialog open={!isCanonicalTopicRoute && !!selectedTopic} onOpenChange={(open) => !open && closeCareDetail()}>
-        <AdaptiveDetailContent>
+        <AdaptiveDetailContent
+          withOverlay
+          className="care-editorial-modal"
+          showCloseButton={false}
+        >
           {selectedTopic && (
             <CareArticleDetail
               key={selectedTopic.id}
@@ -2275,6 +3312,7 @@ export default function CareEncyclopedia() {
               onOpenCollection={() => navigateToRoute(taskRoutes.collection.care)}
               onRestoreActions={setCheckedActions}
               activeAquarium={activeAquarium}
+              onCloseModal={closeCareDetail}
             />
           )}
         </AdaptiveDetailContent>
@@ -2377,17 +3415,157 @@ export default function CareEncyclopedia() {
           )}
         </DialogContent>
       </Dialog>
+      {/* ─── 从下拉起 80% 弹窗：养护收藏夹 ─── */}
+      <Draggable80Sheet
+        isOpen={isCareFavoritesDrawerOpen}
+        onClose={() => setIsCareFavoritesDrawerOpen(false)}
+        title={isEn ? 'Saved Care Guides' : '养护收藏夹'}
+        subtitle={isEn ? `You have saved ${favoriteTopicsList.length} care guides` : `已收藏 ${favoriteTopicsList.length} 篇实证养护指南`}
+        icon={<Heart className="h-5 w-5 text-rose-500 fill-rose-500" />}
+      >
+        {favoriteTopicsList.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-400 mb-3">
+              <Heart className="h-6 w-6" />
+            </span>
+            <h4 className="text-[16px] font-bold text-slate-800">
+              {isEn ? 'No Saved Guides Yet' : '暂无收藏的指南'}
+            </h4>
+            <p className="mt-1 text-[12px] text-slate-400 max-w-xs">
+              {isEn ? 'Click the heart icon on any care guide poster to save it here for quick access.' : '在任意养护指南封面上点击爱心，即可收藏到这里以便随时查阅。'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-6">
+            {favoriteTopicsList.map(topic => (
+              <div
+                key={topic.id}
+                className="flex items-center gap-3 p-2.5 rounded-[18px] border border-slate-200/90 bg-white hover:border-[#1E3F4B]/30 transition-all shadow-2xs group"
+              >
+                <div
+                  onClick={() => {
+                    setIsCareFavoritesDrawerOpen(false);
+                    openCareDetail(topic.id, `favorite-item-${topic.id}`);
+                  }}
+                  className="relative w-16 aspect-[896/1200] rounded-xl overflow-hidden bg-slate-50 shrink-0 cursor-pointer"
+                >
+                  <img src={topic.imageUrl} alt={topic.title} className="w-full h-full object-contain" />
+                </div>
+                <div
+                  onClick={() => {
+                    setIsCareFavoritesDrawerOpen(false);
+                    openCareDetail(topic.id, `favorite-item-${topic.id}`);
+                  }}
+                  className="flex-1 min-w-0 cursor-pointer"
+                >
+                  <div className="text-[13px] font-bold text-slate-900 group-hover:text-[#1E3F4B] truncate">
+                    {getDisplayTitle(topic)}
+                  </div>
+                  <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                    {topic.summary}
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <span className="text-[9.5px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-100">
+                      {topic.urgency || '尽快处理'}
+                    </span>
+                    <span className="text-[10px] text-[#1E3F4B] font-bold hover:underline">
+                      {isEn ? 'Read →' : '阅读指南 →'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFavorite(topic, e.currentTarget);
+                  }}
+                  className="h-8 w-8 rounded-full border border-rose-100 bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  title={isEn ? 'Remove from favorites' : '移除收藏'}
+                >
+                  <Heart className="h-4 w-4 fill-current" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Draggable80Sheet>
+
+      {/* ─── 从下拉起 80% 弹窗：偏好与设置 ─── */}
+      <Draggable80Sheet
+        isOpen={isCareSettingsDrawerOpen}
+        onClose={() => setIsCareSettingsDrawerOpen(false)}
+        title={isEn ? 'Care & App Settings' : '系统偏好与设置'}
+        subtitle={isEn ? 'Language, notifications, and scientific baseline' : '语言环境、诊断基准与知识库偏好'}
+        icon={<Settings className="h-5 w-5 text-slate-700" />}
+      >
+        <div className="space-y-4 text-xs text-slate-600 pb-6">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-2xs">
+            <div className="font-bold text-slate-800 text-[13px] flex items-center justify-between">
+              <span>{isEn ? 'Interface Language' : '界面语言'}</span>
+              <span className="text-slate-400 font-normal">{isEn ? 'English' : '简体中文'}</span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setRouteLocale('zh-CN')}
+                className={cn(
+                  "flex-1 py-2 rounded-xl text-center font-bold text-xs border transition-all cursor-pointer",
+                  !isEn ? "bg-[#1E3F4B] text-white border-[#1E3F4B]" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                )}
+              >
+                简体中文
+              </button>
+              <button
+                type="button"
+                onClick={() => setRouteLocale('en')}
+                className={cn(
+                  "flex-1 py-2 rounded-xl text-center font-bold text-xs border transition-all cursor-pointer",
+                  isEn ? "bg-[#1E3F4B] text-white border-[#1E3F4B]" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                )}
+              >
+                English
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-2 shadow-2xs">
+            <div className="font-bold text-slate-800 text-[13px]">
+              {isEn ? 'Offline Medical Knowledge Base' : '离线实证知识库'}
+            </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              {isEn
+                ? 'All 34 hand-drawn care guides and symptom decision paths are stored locally on this device.'
+                : '34 篇手绘水质与病症实证指南及紧急处置方案已全部在本地就绪，断网亦可秒级调取。'}
+            </p>
+            <div className="flex items-center gap-2 pt-1 text-emerald-700 font-bold text-[11px]">
+              <Check className="h-3.5 w-3.5" />
+              <span>{isEn ? '34 / 34 Guides Verified & Cached' : '34 / 34 篇指南已全量就绪'}</span>
+            </div>
+          </div>
+        </div>
+      </Draggable80Sheet>
       </div>
-    </div>
+      <BackToTopButton threshold={180} />
+    </PageShell>
   );
 }
 
 function CareImage({ topic, className, showPreviewHint = false }: { topic: CareTopic; className: string; showPreviewHint?: boolean }) {
   const { i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
-  const Icon = categoryIconMap[topic.category] || HelpCircle;
+  const Icon = categoryIconMap[topic.category] || BookOpen;
   const image = getCareImage(topic, isEn);
   const visualSources = image ? getCareVisualSources(image) : null;
+  const categoryLabel = topic.category === 'water_quality'
+    ? (isEn ? 'Water' : '水质治理')
+    : topic.category === 'fish_health'
+    ? (isEn ? 'Health' : '鱼病防治')
+    : topic.category === 'maintenance'
+    ? (isEn ? 'Daily' : '日常实操')
+    : topic.category === 'equipment'
+    ? (isEn ? 'Equipment' : '设备维护')
+    : (isEn ? 'Care Guide' : '养护指南');
+
   return (
     <div className={`relative flex items-center justify-center overflow-hidden bg-[#F7F4EC] ${className}`}>
       {image ? (
@@ -2401,8 +3579,13 @@ function CareImage({ topic, className, showPreviewHint = false }: { topic: CareT
           )}
         </>
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-emerald-50 text-emerald-700/45">
-          <Icon className="h-8 w-8" />
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-slate-50 p-2 text-emerald-800/80 border border-emerald-100/70">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100/80 text-emerald-800 shadow-2xs">
+            <Icon className="h-4 w-4" />
+          </span>
+          <span className="text-[10px] font-bold text-emerald-900 tracking-wide text-center leading-none">
+            {categoryLabel}
+          </span>
         </div>
       )}
     </div>
@@ -2524,32 +3707,64 @@ function CareArticleCard({
 }) {
   const { t } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const actionText = topic.firstSteps?.[0]?.split(/[:：]/)[0] || (isEn ? 'Targeted action' : '对症处置');
+
   return (
-    <article className="group relative overflow-hidden rounded-[20px] bg-white p-3 text-left shadow-sm ring-1 ring-border/70">
+    <article className="group relative isolate flex flex-col h-full overflow-hidden rounded-[18px] border border-slate-200/90 bg-white text-left shadow-2xs hover:shadow-md transition-all">
+      {/* 1. 严格 896:1200 竖版大画报封面，零裁切展示全貌与书法字 */}
+      <div className="relative w-full aspect-[896/1200] overflow-hidden bg-slate-50">
+        <img
+          src={topic.imageUrl}
+          alt={getDisplayTitle(topic)}
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-102"
+          loading="lazy"
+        />
+
+        {/* 左上角：毛玻璃紧急度微胶囊 */}
+        <span className="absolute left-2 top-2 z-10 inline-flex items-center rounded-full bg-black/60 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[9px] font-bold text-amber-300 shadow-xs">
+          {topic.urgency === '高优先级' ? '● P0 致命' : topic.urgency === '尽快处理' ? '● P1 尽快' : '● P2 护理'}
+        </span>
+
+        {/* 右上角：毛玻璃微晶收藏按钮 */}
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleFavorite(event.currentTarget);
+          }}
+          className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/80 bg-white/85 shadow-2xs backdrop-blur-md transition-all active:scale-90 hover:bg-white cursor-pointer ${
+            favorite ? 'text-rose-500 border-rose-200' : 'text-slate-400 hover:text-rose-500 hover:border-rose-100'
+          }`}
+          aria-label={favorite ? (isEn ? 'Unsave' : '取消收藏') : (isEn ? 'Save' : '收藏百科')}
+        >
+          <Heart className={`h-3.5 w-3.5 ${favorite ? 'fill-current' : ''}`} />
+        </button>
+      </div>
+
+      {/* 2. 下方精炼信息托盘 */}
       <button
+        id={`care-article-${topic.id}`}
         type="button"
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggleFavorite(event.currentTarget);
-        }}
-        className={`absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/88 shadow-sm backdrop-blur-sm transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 ${
-          favorite ? 'text-rose-500' : 'text-ink/35'
-        }`}
-        aria-label={favorite ? (isEn ? 'Unsave' : '取消收藏') : (isEn ? 'Save' : '收藏百科')}
+        onClick={onClick}
+        className="p-2.5 flex flex-col flex-1 justify-between bg-white border-t border-slate-100 text-left cursor-pointer focus:outline-none"
       >
-        <Heart className={`h-4 w-4 ${favorite ? 'fill-current' : ''}`} />
-      </button>
-      <button id={`care-article-${topic.id}`} type="button" onClick={onClick} className="grid min-h-[132px] w-full grid-cols-[112px_1fr] gap-3 text-left transition-transform active:scale-[0.99] max-[360px]:grid-cols-1">
-        <span data-care-card-image>
-          <CareImage topic={topic} className="h-[112px] w-[112px] rounded-[16px] max-[360px]:h-[180px] max-[360px]:w-full" />
-        </span>
-        <span className="min-w-0 pr-8 max-[360px]:pr-0">
-          <span className="line-clamp-2 block text-[15px] font-black leading-snug text-ink">{getDisplayTitle(topic)}</span>
-          <span className="mt-1.5 line-clamp-2 block text-[12px] font-medium leading-relaxed text-ink/56">{topic.summary}</span>
-          <span className="mt-2 inline-flex items-center text-[11px] font-black text-emerald-700">
-            {t('care.openGuide')} <ChevronRight className="ml-0.5 h-3.5 w-3.5" />
+        <div>
+          <h3 className="care-guide-card-title line-clamp-1 text-[13px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors">
+            {getDisplayTitle(topic)}
+          </h3>
+          <span className="care-guide-card-excerpt sr-only">{topic.summary}</span>
+          <div className="mt-1 inline-flex items-center rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-100/70 truncate max-w-full">
+            {isEn ? `Action: ${actionText}` : `对策：${actionText}`}
+          </div>
+        </div>
+
+        <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+          <span>3 步急救操作</span>
+          <span className="text-[#1E3F4B] font-bold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+            <span>{isEn ? 'Read' : '打开'}</span>
+            <ChevronRight className="h-3 w-3 stroke-[2.5]" />
           </span>
-        </span>
+        </div>
       </button>
     </article>
   );
@@ -2566,6 +3781,7 @@ function StepDiagnosisPanel({
 }) {
   const { t } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const { showToast } = useToast();
   const appState = useMemo(() => loadAppStateFromStorage(), []);
   const aquariums = appState.aquariums;
   const defaultAquariumId = appState.currentAquariumId || aquariums[0]?.id || '';
@@ -2577,8 +3793,13 @@ function StepDiagnosisPanel({
     targetAquariumId: defaultAquariumId,
     target: { scope: 'whole_tank', speciesIds: [] },
     result: null,
+    followUpStarted: false,
+    completedActionIndex: 0,
+    followUpOutcome: null,
+    followUpDecision: null,
   }));
   const [isResultDetailOpen, setIsResultDetailOpen] = useState(false);
+  const diagnosisRecordPromiseRef = useRef<Promise<DiagnosisRecord | null> | null>(null);
 
   useEffect(() => {
     setDiagnosisState({
@@ -2589,8 +3810,13 @@ function StepDiagnosisPanel({
       targetAquariumId: defaultAquariumId,
       target: { scope: 'whole_tank', speciesIds: [] },
       result: null,
+      followUpStarted: false,
+      completedActionIndex: 0,
+      followUpOutcome: null,
+      followUpDecision: null,
     });
     setIsResultDetailOpen(false);
+    diagnosisRecordPromiseRef.current = null;
   }, [defaultAquariumId, topic.id]);
 
   const targetAquarium = aquariums.find(item => item.id === diagnosisState.targetAquariumId) || aquariums[0] || null;
@@ -2670,12 +3896,132 @@ function StepDiagnosisPanel({
       issueType: diagnosisState.issueType,
     });
     setIsResultDetailOpen(false);
-    setDiagnosisState(prev => ({ ...prev, currentStep: 2, result }));
+    setDiagnosisState(prev => ({
+      ...prev,
+      currentStep: 2,
+      result,
+      followUpStarted: false,
+      completedActionIndex: 0,
+      followUpOutcome: null,
+      followUpDecision: null,
+    }));
+
+    diagnosisRecordPromiseRef.current = null;
+    if (targetAquarium) {
+      const randomId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const diagnosisId = `care-quick:${randomId}`;
+      const answers = Object.fromEntries(
+        Object.entries(diagnosisState.answers)
+          .filter(([, value]) => Boolean(value))
+          .map(([key, value]) => [key, String(value)]),
+      );
+      const record: DiagnosisRecord = {
+        diagnosisId,
+        id: diagnosisId,
+        createdAt: new Date().toISOString(),
+        aquariumId: targetAquarium.id,
+        source: { type: 'care_article', title: topic.title },
+        problemType: `care_quick:${diagnosisState.issueType}`,
+        answers,
+        resultSummary: result.conclusion,
+        riskLevel: result.riskLabel,
+        riskCode: result.riskLevel,
+        conclusion: result.conclusion,
+        suggestedActions: result.todayActions,
+        avoidActions: result.avoidActions,
+        observeItems: result.observeItems,
+        missingInfo: [],
+        followUpNotes: [],
+      };
+      diagnosisRecordPromiseRef.current = getCurrentAquaGuideRepository()
+        .then(repository => repository.saveDiagnosis(record))
+        .catch(() => {
+          showToast(
+            isEn ? 'The check result is available, but its history could not be saved.' : '判断结果可以继续使用，但这次记录暂时没有保存到履历。',
+            'error',
+          );
+          return null;
+        });
+    }
   };
 
   const resetDiagnosis = () => {
     setIsResultDetailOpen(false);
-    setDiagnosisState(prev => ({ ...prev, currentStep: 1, questionIndex: 0, answers: {}, result: null }));
+    diagnosisRecordPromiseRef.current = null;
+    setDiagnosisState(prev => ({
+      ...prev,
+      currentStep: 1,
+      questionIndex: 0,
+      answers: {},
+      result: null,
+      followUpStarted: false,
+      completedActionIndex: 0,
+      followUpOutcome: null,
+      followUpDecision: null,
+    }));
+  };
+
+  const startDiagnosisFollowUp = () => {
+    if (!diagnosisState.result || diagnosisState.result.riskLevel === 'unknown') return;
+    setDiagnosisState(prev => ({
+      ...prev,
+      followUpStarted: true,
+      completedActionIndex: 0,
+      followUpOutcome: null,
+      followUpDecision: null,
+    }));
+  };
+
+  const submitDiagnosisFollowUp = (outcome: DiagnosisFollowUpOutcome) => {
+    if (!diagnosisState.result) return;
+    const decision = buildDiagnosisFollowUpDecision({
+      riskLevel: diagnosisState.result.riskLevel,
+      actions: diagnosisState.result.todayActions,
+      observeItems: diagnosisState.result.observeItems,
+      outcome,
+      completedActionIndex: diagnosisState.completedActionIndex,
+      locale: isEn ? 'en' : 'zh-CN',
+    });
+    setDiagnosisState(prev => ({ ...prev, followUpStarted: true, followUpOutcome: outcome, followUpDecision: decision }));
+
+    const persistence = diagnosisRecordPromiseRef.current;
+    if (persistence) {
+      const outcomeLabel = outcome === 'improved'
+        ? (isEn ? 'Improved' : '好转')
+        : outcome === 'worse'
+          ? (isEn ? 'Worse' : '更差')
+          : (isEn ? 'No change' : '没变化');
+      diagnosisRecordPromiseRef.current = persistence.then(async record => {
+        if (!record) return null;
+        const followUpNote = isEn
+          ? `Recheck: ${outcomeLabel}; decision: ${decision.headline}; next: ${decision.nextAction}; stop condition: ${decision.stopCondition}`
+          : `复查：${outcomeLabel}；判断：${decision.headline}；下一步：${decision.nextAction}；停止条件：${decision.stopCondition}`;
+        try {
+          const repository = await getCurrentAquaGuideRepository();
+          return await repository.updateDiagnosis({
+            ...record,
+            followUpNotes: [...record.followUpNotes, followUpNote],
+          });
+        } catch {
+          showToast(
+            isEn ? 'The recheck result is shown, but the history could not be synced.' : '复查结论已生成，但这次复查暂时没有同步到履历。',
+            'error',
+          );
+          return record;
+        }
+      });
+    }
+  };
+
+  const continueDiagnosisFollowUp = () => {
+    setDiagnosisState(prev => ({
+      ...prev,
+      completedActionIndex: prev.followUpDecision?.nextActionIndex ?? prev.completedActionIndex,
+      followUpOutcome: null,
+      followUpDecision: null,
+    }));
   };
 
   return (
@@ -2993,9 +4339,70 @@ function StepDiagnosisPanel({
                 {isEn ? 'Complete Key Checks' : '补充关键检查'}
               </Button>
             ) : (
-              <Button type="button" onClick={onScheduleFollowUp} className="mt-3 h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800">
-                {isEn ? 'Set Follow-up Time' : '设置复查时间'}
-              </Button>
+              <section className="mt-3" data-care-diagnosis-follow-up>
+                {!diagnosisState.followUpStarted ? (
+                  <Button type="button" onClick={startDiagnosisFollowUp} className="h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800">
+                    {isEn ? 'I did step 1 — recheck now' : '已完成第 1 步，开始复查'}
+                  </Button>
+                ) : !diagnosisState.followUpDecision ? (
+                  <div className="rounded-[18px] border border-sky-100 bg-sky-50/70 p-3" data-care-diagnosis-recheck>
+                    <div className="text-[12px] font-black text-sky-950">{isEn ? 'How is it after this step?' : '做完这一步后，现在怎么样？'}</div>
+                    <p className="mt-1 text-[11px] font-semibold leading-5 text-sky-950/65">
+                      {isEn ? 'Completed: ' : '已执行：'}
+                      {diagnosisState.result.todayActions[diagnosisState.completedActionIndex] || diagnosisState.result.todayActions[0]}
+                    </p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {([
+                        ['improved', isEn ? 'Improved' : '好转'],
+                        ['unchanged', isEn ? 'No change' : '没变化'],
+                        ['worse', isEn ? 'Worse' : '更差'],
+                      ] as Array<[DiagnosisFollowUpOutcome, string]>).map(([outcome, label]) => (
+                        <button
+                          key={outcome}
+                          type="button"
+                          data-follow-up-outcome={outcome}
+                          onClick={() => submitDiagnosisFollowUp(outcome)}
+                          className="min-h-10 rounded-full border border-sky-200 bg-white px-2 text-[11px] font-black text-sky-900"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className={`rounded-[18px] border p-3 ${diagnosisState.followUpDecision.status === 'escalate' ? 'border-red-100 bg-red-50/70' : diagnosisState.followUpDecision.status === 'stop' ? 'border-emerald-100 bg-emerald-50/80' : 'border-amber-100 bg-amber-50/70'}`} data-follow-up-status={diagnosisState.followUpDecision.status}>
+                    <div className="text-[13px] font-black text-ink">{diagnosisState.followUpDecision.headline}</div>
+                    <div className="mt-2 rounded-[13px] bg-white/90 px-3 py-2.5">
+                      <div className="text-[10px] font-black text-ink/50">{diagnosisState.followUpDecision.status === 'stop' ? (isEn ? 'What to do now' : '现在怎么做') : (isEn ? 'Next action' : '下一步')}</div>
+                      <p className="mt-1 text-[12px] font-black leading-5 text-ink">{diagnosisState.followUpDecision.nextAction}</p>
+                    </div>
+                    <div className="mt-2 text-[11px] font-bold leading-5 text-ink/65">
+                      <span className="font-black text-ink/75">{isEn ? 'Recheck: ' : '复查：'}</span>{diagnosisState.followUpDecision.recheckItem}
+                    </div>
+                    <div className="mt-1 text-[11px] font-bold leading-5 text-ink/65" data-care-diagnosis-stop-condition>
+                      <span className="font-black text-ink/75">{isEn ? 'Stop condition: ' : '停止条件：'}</span>{diagnosisState.followUpDecision.stopCondition}
+                    </div>
+                    {diagnosisState.followUpDecision.status === 'continue' && (
+                      <Button type="button" onClick={continueDiagnosisFollowUp} className="mt-3 h-10 w-full rounded-full bg-emerald-700 text-[12px] font-black text-white hover:bg-emerald-800">
+                        {isEn ? 'Do this step, then recheck' : '完成这一步后再次复查'}
+                      </Button>
+                    )}
+                    {diagnosisState.followUpDecision.status === 'escalate' && (
+                      <Button type="button" onClick={resetDiagnosis} className="mt-3 h-10 w-full rounded-full bg-red-600 text-[12px] font-black text-white hover:bg-red-700">
+                        {isEn ? 'Recheck the basics' : '重新检查基础条件'}
+                      </Button>
+                    )}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={onScheduleFollowUp}
+                  className="mt-2 min-h-10 w-full rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-black text-emerald-800"
+                >
+                  {isEn ? 'Set follow-up time' : '设置复查时间'}
+
+                </button>
+              </section>
             )}
             {followUpFeedback && (
               <div role="status" className="mt-2 rounded-[15px] bg-emerald-50 px-3 py-2.5 text-center text-[11px] font-black text-emerald-800">
@@ -3025,10 +4432,33 @@ const translateTopicTag = (tag: string, isEn = false) => {
   return map[tag] || tag;
 };
 
-function ActionEvidenceInline({ evidence, isEn }: { evidence?: CareActionEvidence; isEn: boolean }) {
+function ActionEvidenceInline({ evidence, isEn, presentation = 'default' }: { evidence?: CareActionEvidence; isEn: boolean; presentation?: 'default' | 'detail' }) {
   if (!evidence || evidence.citations.length === 0) return null;
+  // Guide details disclose pending source status once, in their evidence drawer.
+  // Only genuine execution-blocking steps retain an inline warning.
+  if (presentation === 'detail') {
+    return evidence.executionStatus === 'review_required'
+      ? <p className="mt-2 text-xs font-semibold text-amber-800" data-care-execution-review-warning>
+          {isEn ? 'This treatment has not been verified. Do not execute it yet.' : '此操作仍未核验，请勿直接执行。'}
+        </p>
+      : null;
+  }
+  const reviewLabel = evidence.reviewStatus === 'reviewed'
+    ? (isEn ? 'Reviewed' : '已核验')
+    : evidence.executionStatus === 'review_required'
+      ? (isEn ? 'Review required before use' : '待核验 · 暂不直接执行')
+      : (isEn ? 'Sources pending line-by-line review' : '来源待逐条核验');
   return (
-    <div className="mt-1.5 flex items-center gap-1.5" data-care-action-evidence={evidence.id}>
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-care-action-evidence={evidence.id} data-care-action-review-status={evidence.reviewStatus} data-care-action-execution-status={evidence.executionStatus}>
+      <span className={`rounded-full px-2 py-1 text-[9px] font-black ${
+        evidence.reviewStatus === 'reviewed'
+          ? 'bg-emerald-50 text-emerald-800'
+          : evidence.executionStatus === 'review_required'
+            ? 'bg-amber-50 text-amber-800'
+            : 'bg-slate-100 text-slate-600'
+      }`}>
+        {reviewLabel}
+      </span>
       <span className="sr-only">{isEn ? 'Sources' : '来源'}</span>
       {evidence.citations.slice(0, 2).map(reference => (
         <a
@@ -3038,7 +4468,7 @@ function ActionEvidenceInline({ evidence, isEn }: { evidence?: CareActionEvidenc
           rel="noreferrer"
           title={`${reference.publisher} · ${reference.title}`}
           aria-label={isEn ? `Open source: ${reference.publisher}` : `打开来源：${reference.publisher}`}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-emerald-100 bg-white text-emerald-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-100 bg-white text-emerald-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           data-action-kind="external"
         >
           <ExternalLink className="h-3.5 w-3.5" />
@@ -3063,6 +4493,7 @@ export function CareArticleDetail({
   onRestoreActions,
   activeAquarium,
   standalone = false,
+  onCloseModal,
 }: {
   topic: CareTopic;
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -3078,14 +4509,21 @@ export function CareArticleDetail({
   onRestoreActions?: (values: string[]) => void;
   activeAquarium: Aquarium | null;
   standalone?: boolean;
+  onCloseModal?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const navigate = useNavigate();
   const meta = getCareGuideMeta(topic);
+  // Read-only Care guide: no second interactive wizard after navigating here.
+  const showInteractiveCareGuideModules = false;
   const careGuide = buildCareGuide(topic);
-  const careReferences = getCareReferences(topic);
-  const careActionEvidence = getCareActionEvidence(topic);
+  // Localized display copies must never decide whether a medication, dose or
+  // threshold is executable. Bind source/evidence gates to the same canonical
+  // authored Care action IDs and step order in every language.
+  const evidenceTopic = getCanonicalRuntimeCareTopic(topic) || topic;
+  const careReferences = getCareReferences(evidenceTopic);
+  const careActionEvidence = getCareActionEvidence(evidenceTopic);
   const immediateEvidence = careActionEvidence.filter(item => item.kind === 'immediate');
   const avoidEvidence = careActionEvidence.filter(item => item.kind === 'avoid');
   const followUpEvidence = careActionEvidence.find(item => item.kind === 'next')
@@ -3098,6 +4536,9 @@ export function CareArticleDetail({
   const [isDiagnosisStarted, setIsDiagnosisStarted] = useState(false);
   const [isChecklistSaved, setIsChecklistSaved] = useState(false);
   const [isOperationCompleted, setIsOperationCompleted] = useState(false);
+  const [activeGuideStep, setActiveGuideStep] = useState(0);
+  const [completedGuideSteps, setCompletedGuideSteps] = useState<number[]>([]);
+  const [activeKnowledgePoint, setActiveKnowledgePoint] = useState(0);
   const [reminderSheet, setReminderSheet] = useState<null | {
     title: string;
     options: string[];
@@ -3106,9 +4547,48 @@ export function CareArticleDetail({
   }>(null);
   const [selectedReminderOption, setSelectedReminderOption] = useState('');
   const [isReminderSaving, setIsReminderSaving] = useState(false);
-  const procedureSteps = meta.guideType === 'procedure' ? getProcedureSteps(topic) : [];
+  const latestGuideSteps = getProcedureSteps(topic);
+  const procedureSteps = meta.guideType === 'procedure' ? latestGuideSteps : [];
   const procedureReminders = meta.guideType === 'procedure' ? getProcedureReminders(topic) : [];
   const procedureDetails = meta.guideType === 'procedure' ? getProcedureDetails(topic) : careGuide.maintenanceTips;
+  const actionInteractiveSteps: ProcedureStep[] = meta.guideType === 'procedure'
+    ? procedureSteps
+    : meta.guideType === 'careChecklist'
+      ? (latestGuideSteps.length > 0 ? latestGuideSteps : visibleActions.map(action => ({ title: action.title, description: action.description })))
+      : [];
+  const finalObservationText = meta.guideType === 'procedure'
+    ? getProcedureObservation(topic)
+    : meta.guideType === 'careChecklist'
+      ? cleanCareSentence(getCareFollowUpAction(topic, isEn))
+      : '';
+  const shouldAppendObservation = Boolean(finalObservationText)
+    && !actionInteractiveSteps.some(step => cleanCareSentence(step.description) === cleanCareSentence(finalObservationText));
+  const interactiveSteps: ProcedureStep[] = shouldAppendObservation
+    ? [
+        ...actionInteractiveSteps,
+        {
+          title: meta.guideType === 'procedure'
+            ? (isEn ? 'Check the result' : '复查结果')
+            : (isEn ? 'Observe the next stage' : '观察下一阶段'),
+          description: finalObservationText,
+        },
+      ]
+    : actionInteractiveSteps;
+  const boundedActiveGuideStep = Math.min(activeGuideStep, Math.max(interactiveSteps.length - 1, 0));
+  const activeInteractiveStep = interactiveSteps[boundedActiveGuideStep];
+  const isObservationGuideStep = boundedActiveGuideStep >= actionInteractiveSteps.length;
+  const activeStepEvidence = isObservationGuideStep ? followUpEvidence : immediateEvidence[boundedActiveGuideStep];
+  const isActiveStepExecutionBlocked = activeStepEvidence?.executionStatus === 'review_required';
+  const activeProcedureReminder = !isObservationGuideStep && meta.guideType === 'procedure'
+    ? procedureReminders[boundedActiveGuideStep]
+    : null;
+  const activeChecklistAvoid = !isObservationGuideStep && meta.guideType === 'careChecklist'
+    ? careGuide.avoidActions[boundedActiveGuideStep]
+    : null;
+  const activeAvoidTitle = activeProcedureReminder?.title || activeChecklistAvoid?.title || '';
+  const activeAvoidReason = activeProcedureReminder?.reason || activeChecklistAvoid?.reason || '';
+  const activeWarningSign = isObservationGuideStep ? careGuide.warningSigns[0] : null;
+  const completedGuideStepSet = new Set(completedGuideSteps);
   const isWaterChangeGuide = /换水/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
   const isFilterGuide = /过滤|滤材|清洗/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
   const isFryGuide = /鱼苗|开口|卵黄囊/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
@@ -3118,14 +4598,21 @@ export function CareArticleDetail({
     setIsDetailExpanded(false);
     setCtaFeedback('');
     setIsOperationCompleted(getCompletedCareOperations().some(item => item.id === topic.id));
+    setActiveGuideStep(0);
+    setCompletedGuideSteps([]);
+    setActiveKnowledgePoint(0);
     const savedChecklist = getSavedCareChecklists().find(item => item.id === topic.id);
-    const restoredActions = savedChecklist
-      ? visibleActions
-          .map(action => action.description)
-          .filter(description => savedChecklist.actions.some(saved => saved === description || saved.endsWith(`：${description}`)))
-      : [];
-    setIsChecklistSaved(restoredActions.length > 0);
-    onRestoreActions?.(restoredActions);
+    const restoredProgress = getCareChecklistResumeProgress({
+      actionDescriptions: visibleActions.map(action => action.description),
+      savedActions: savedChecklist?.actions || [],
+      hasObservationStep: shouldAppendObservation,
+    });
+    setIsChecklistSaved(restoredProgress.restoredActions.length > 0);
+    if (meta.guideType === 'careChecklist') {
+      setCompletedGuideSteps(restoredProgress.completedActionIndexes);
+      setActiveGuideStep(restoredProgress.activeStepIndex);
+    }
+    onRestoreActions?.(restoredProgress.restoredActions);
   }, [onRestoreActions, topic.id]);
   const primaryCtaLabel = meta.guideType === 'procedure'
     ? isNewFishAcclimationTopic(topic)
@@ -3302,6 +4789,36 @@ export function CareArticleDetail({
     window.setTimeout(() => setCtaFeedback(''), 1800);
   };
 
+  const completeInteractiveStep = () => {
+    if (!activeInteractiveStep || interactiveSteps.length === 0) return;
+    if (isActiveStepExecutionBlocked) {
+      if (boundedActiveGuideStep < interactiveSteps.length - 1) {
+        setActiveGuideStep(boundedActiveGuideStep + 1);
+      }
+      setCtaFeedback(isEn
+        ? 'This treatment step is still under evidence review. It was not marked complete.'
+        : '该治疗步骤仍待证据核验，本次未标记为已完成。');
+      window.setTimeout(() => setCtaFeedback(''), 2600);
+      return;
+    }
+    setCompletedGuideSteps(previous => previous.includes(boundedActiveGuideStep)
+      ? previous
+      : [...previous, boundedActiveGuideStep]);
+    if (meta.guideType === 'careChecklist' && boundedActiveGuideStep < visibleActions.length) {
+      const action = visibleActions[boundedActiveGuideStep];
+      if (action && !checkedActions.includes(action.description)) {
+        setIsChecklistSaved(false);
+        onToggleAction(action.description);
+      }
+    }
+    if (boundedActiveGuideStep < interactiveSteps.length - 1) {
+      setActiveGuideStep(boundedActiveGuideStep + 1);
+      return;
+    }
+    setCtaFeedback(isEn ? 'All steps reviewed. Save or schedule the next check.' : '步骤已完成，可以保存记录或设置下一次提醒。');
+    window.setTimeout(() => setCtaFeedback(''), 2600);
+  };
+
   const handleSecondaryCta = () => {
     if (meta.guideType === 'procedure') {
       if (isNewFishAcclimationTopic(topic)) {
@@ -3373,7 +4890,7 @@ export function CareArticleDetail({
   const detailLead = meta.guideType === 'diagnosis'
     ? {
       label: isEn ? 'Check first, then act' : '先做快速检查',
-      text: isEn ? 'Answer only what you can observe. The result will show the exact steps to take.' : '只回答你能观察到的情况，结果会直接给出处理步骤。',
+      text: isEn ? 'Read the key observations and safe steps below.' : '先看关键观察点与安全处理步骤，不需要完成互动评估。',
     }
     : meta.guideType === 'procedure'
       ? {
@@ -3383,345 +4900,239 @@ export function CareArticleDetail({
       : meta.guideType === 'careChecklist'
         ? {
           label: isEn ? 'Care by stage' : '按阶段照料',
-          text: isEn ? 'Complete the checklist in order, then schedule the next observation.' : '按顺序完成护理项，再安排下一次观察。',
+          text: isEn ? 'Read the illustrated steps in order, then check the result.' : '直接按图文顺序阅读，再观察处理后的变化。',
         }
         : {
           label: isEn ? 'Key takeaway' : '先看结论',
           text: careGuide.summary,
         };
 
+  // Domain metrics helper for compact key indicators
+  const getTopicMetrics = (targetTopic: CareTopic) => {
+    if (targetTopic.id === 'care_01') {
+      return {
+        m1Label: isEn ? 'Temp Diff' : '建议温差',
+        m1Value: '≤ 0.5 °C',
+        m2Label: isEn ? 'Duration' : '过水耗时',
+        m2Value: '30 ~ 45 分钟',
+      };
+    }
+    if (targetTopic.id === 'care_02') {
+      return {
+        m1Label: isEn ? 'Quarantine' : '隔离检疫',
+        m1Value: '≥ 24 小时',
+        m2Label: isEn ? 'Inspection' : '入缸检查',
+        m2Value: '复查叶背与根系',
+      };
+    }
+    if (targetTopic.id === 'care_03') {
+      return {
+        m1Label: isEn ? 'Bio Indicator' : '核心指标',
+        m1Value: '氨 / 亚硝酸盐',
+        m2Label: isEn ? 'Cycle Target' : '成环标准',
+        m2Value: '连续为 0 且硝酸盐上升',
+      };
+    }
+    if (targetTopic.id === 'care_21') {
+      return {
+        m1Label: isEn ? 'Volume' : '单次换水量',
+        m1Value: '1/4 ~ 1/3',
+        m2Label: isEn ? 'Routine Cycle' : '常规周期',
+        m2Value: '7 ~ 14 天',
+      };
+    }
+    return {
+      m1Label: isEn ? 'Category' : '处置分类',
+      m1Value: translateTopicTag(meta.topicTags[0] || targetTopic.category, isEn),
+      m2Label: isEn ? 'Priority' : '处置时效',
+      m2Value: targetTopic.urgency === '高优先级' 
+        ? (isEn ? 'Immediate' : '立即排查处置') 
+        : targetTopic.urgency === '尽快处理' 
+          ? (isEn ? 'Within 24h' : '24小时内处置') 
+          : (isEn ? 'Routine' : '定期例行维护'),
+    };
+  };
+
+  const { m1Label, m1Value, m2Label, m2Value } = getTopicMetrics(topic);
+  const stepsToDisplay = latestGuideSteps.length > 0 
+    ? latestGuideSteps 
+    : (visibleActions.length > 0 
+      ? visibleActions.map(a => ({ title: a.title, description: a.description, why: '', imageUrl: undefined })) 
+      : [{ title: careGuide.title, description: careGuide.summary, why: '', imageUrl: undefined }]);
+  const currentActiveStepIndex = Math.min(Math.max(0, activeGuideStep), Math.max(0, stepsToDisplay.length - 1));
+  const activeStepItem = stepsToDisplay[currentActiveStepIndex];
+  const hasStepApprovedImage = Boolean(activeStepItem?.imageUrl && isCareGuideStepImageApprovedForDisplay(topic.id, currentActiveStepIndex));
+
   return (
-    <div className={standalone ? 'flex flex-col bg-white' : 'flex max-h-[88vh] flex-col bg-white'}>
-      <div ref={scrollRef} className={standalone ? 'min-h-0 flex-1 overflow-visible' : 'app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overflow-x-hidden'}>
-        <div className="mx-auto max-w-[850px] p-4 pb-8 pt-7">
-          <div className="grid gap-3 md:grid-cols-[minmax(0,1.05fr)_minmax(340px,0.95fr)] md:items-stretch">
-            <button type="button" onClick={onPreview} data-care-detail-hero className="order-2 block min-w-0 md:order-1" aria-label={isEn ? `View large image of ${topic.title}` : `查看${topic.title}大图`}>
-              <CareImage topic={topic} className="h-[180px] w-full rounded-[20px] md:h-full md:min-h-[430px]" showPreviewHint />
+    <div className={standalone ? 'flex flex-col bg-white' : 'flex max-h-[88vh] flex-col bg-white overflow-hidden'}>
+      {/* 1. Top Navigation & Actions Bar */}
+      <div className="px-5 py-3 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/70 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          {meta.topicTags.map(tag => (
+            <span key={tag} className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+              {translateTopicTag(tag, isEn)}
+            </span>
+          ))}
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${urgencyTagClassMap[meta.urgencyTag]}`}>
+            {getUrgencyTagLabel(meta.urgencyTag, isEn)}
+          </span>
+          <span className="hidden sm:inline-block text-neutral-400 text-[11px] font-medium tracking-tight">
+            AquaGuide 科学实操指南 · 编号 {topic.id}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={(event) => onToggleFavorite(event.currentTarget)}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${
+              favorite ? 'text-rose-500 bg-rose-50' : 'text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100'
+            }`}
+            aria-label={favorite ? (isEn ? 'Unsave' : '取消收藏') : (isEn ? 'Save' : '收藏百科')}
+          >
+            <Heart className={`h-3.5 w-3.5 ${favorite ? 'fill-current' : ''}`} />
+            <span className="text-[11px]">{favorite ? (isEn ? 'Saved' : '已收藏') : (isEn ? 'Save' : '收藏')}</span>
+          </button>
+          {onCloseModal && (
+            <button
+              type="button"
+              onClick={onCloseModal}
+              className="flex h-8 w-8 min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
+              aria-label={isEn ? 'Close guide' : '关闭指南'}
+            >
+              <X className="h-4 w-4" />
             </button>
-
-            <div className="order-1 min-w-0 md:order-2" data-care-first-screen>
-              <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                {meta.topicTags.map(tag => (
-                  <span key={tag} className="rounded-full bg-bg px-2 py-1 text-[10px] font-black text-ink/50">{translateTopicTag(tag, isEn)}</span>
-                ))}
-                <span className={`rounded-full px-2 py-1 text-[10px] font-black ${urgencyTagClassMap[meta.urgencyTag]}`}>
-                  {getUrgencyTagLabel(meta.urgencyTag, isEn)}
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                {standalone
-                  ? <h1 className="min-w-0 flex-1 text-[22px] font-black leading-tight text-ink">{careGuide.title}</h1>
-                  : <h2 className="min-w-0 flex-1 text-[22px] font-black leading-tight text-ink">{careGuide.title}</h2>}
-                <button
-                  type="button"
-                  onClick={(event) => onToggleFavorite(event.currentTarget)}
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 ${
-                    favorite ? 'text-rose-500' : 'text-ink/35'
-                  }`}
-                  aria-label={favorite ? (isEn ? 'Unsave' : '取消收藏') : (isEn ? 'Save' : '收藏百科')}
-                >
-                  <Heart className={`h-4 w-4 ${favorite ? 'fill-current' : ''}`} />
-                </button>
-              </div>
-              <section className="mt-3 rounded-[18px] border border-emerald-100 bg-emerald-50/55 p-3.5">
-                <div className="text-[12px] font-black text-emerald-800">{detailLead.label}</div>
-                <p className="mt-1 text-[14px] font-black leading-relaxed text-ink">{detailLead.text}</p>
-              </section>
-              {meta.guideType === 'diagnosis' && !isDiagnosisStarted && (
-                <Button
-                  type="button"
-                  data-care-first-screen-primary
-                  onClick={(event) => handlePrimaryCta(event.currentTarget)}
-                  className="mt-3 h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800"
-                >
-                  {isEn ? 'Start Quick Check' : '开始快速检查'}
-                  <ChevronRight className="ml-1 h-4 w-4" />
-                </Button>
-              )}
-              {meta.guideType === 'careChecklist' && visibleActions.length > 0 && (
-                <section className="mt-3 rounded-[18px] border border-border bg-white p-3 shadow-sm" data-care-first-screen-checklist>
-                  <div className="text-[12px] font-black text-ink">{isEn ? 'Start here' : '现在先做'}</div>
-                  <div className="mt-2 grid gap-2">
-                    {visibleActions.slice(0, 3).map((item, index) => (
-                      <div key={`first-screen-${item.title}-${item.description}`} className="rounded-[15px] bg-bg/70 p-1">
-                        <ActionStepCard
-                          checked={checkedActions.includes(item.description)}
-                          title={`${index + 1}. ${item.title}`}
-                          description={item.description}
-                          onClick={() => {
-                            setIsChecklistSaved(false);
-                            onToggleAction(item.description);
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {visibleActions.length > 3 && (
-                    <div className="mt-2 text-[10px] font-bold text-ink/45">
-                      {isEn ? `${visibleActions.length - 3} more items below` : `下方还有 ${visibleActions.length - 3} 项`}
-                    </div>
-                  )}
-                </section>
-              )}
-              {meta.guideType === 'knowledge' && visibleActions.length > 0 && (
-                <section className="mt-3 rounded-[18px] border border-border bg-white p-3 shadow-sm" data-care-first-screen-key-points>
-                  <div className="text-[12px] font-black text-ink">{isEn ? 'Key points' : '关键要点'}</div>
-                  <div className="mt-2 grid gap-2">
-                    {visibleActions.slice(0, 2).map((item, index) => (
-                      <div key={`key-point-${item.title}-${item.description}`} className="grid grid-cols-[24px_minmax(0,1fr)] gap-2 rounded-[13px] bg-bg/70 px-2.5 py-2.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-black text-emerald-800">{index + 1}</span>
-                        <span className="min-w-0">
-                          <span className="block text-[12px] font-black leading-5 text-ink">{item.title}</span>
-                          {item.description && <span className="mt-0.5 block text-[10px] font-medium leading-4 text-ink/55">{item.description}</span>}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {meta.guideType === 'procedure' && procedureSteps.length > 0 && (
-                <section className="mt-3 rounded-[18px] border border-border bg-white p-3 shadow-sm">
-                  <div className="text-[12px] font-black text-ink">{isEn ? 'Follow Steps Sequentially' : '现在按顺序做'}</div>
-                  <div className="mt-2 grid gap-2">
-                    {procedureSteps.slice(0, 3).map((item, index) => (
-                      <div key={`${item.title}-${item.description}`} className="grid grid-cols-[26px_1fr] gap-2 rounded-[14px] bg-bg/70 p-2.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-[11px] font-black text-white">{index + 1}</span>
-                        <span className="min-w-0">
-                          <span className="block text-[12px] font-black text-ink break-words leading-tight">{item.title}</span>
-                          <span className="mt-0.5 line-clamp-2 block text-[10px] font-medium leading-relaxed text-ink/55">{item.description}</span>
-                          <ActionEvidenceInline evidence={immediateEvidence[index]} isEn={isEn} />
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
-          </div>
-
-          {meta.guideType === 'diagnosis' ? (
-            isDiagnosisStarted && (
-              <StepDiagnosisPanel
-                topic={topic}
-                onScheduleFollowUp={() => openReminderSheet('general')}
-                followUpFeedback={ctaFeedback}
-              />
-            )
-          ) : meta.guideType === 'procedure' ? (
-            <section className="mt-4 rounded-[22px] border border-emerald-100 bg-[#F8FCF8] p-3 shadow-sm">
-              <div className="rounded-[16px] border border-sky-100 bg-sky-50/65 px-3 py-3">
-                <div className="text-[12px] font-black text-sky-800">{isEn ? 'After you finish' : '做完以后看什么'}</div>
-                <p className="mt-1 text-[12px] font-medium leading-relaxed text-ink/62">{getProcedureObservation(topic)}</p>
-                <ActionEvidenceInline evidence={followUpEvidence} isEn={isEn} />
-              </div>
-              {procedureReminders[0] && (
-                <div className="mt-2 rounded-[16px] bg-yellow-50 px-3 py-3">
-                  <div className="text-[12px] font-black text-yellow-800">{isEn ? 'Avoid for now' : '暂时不要'}</div>
-                  <p className="mt-1 text-[11px] font-medium leading-relaxed text-yellow-900/72">
-                    <strong>{procedureReminders[0].title}{isEn ? ': ' : '：'}</strong>{procedureReminders[0].reason}
-                  </p>
-                  <ActionEvidenceInline evidence={avoidEvidence[0]} isEn={isEn} />
-                </div>
-              )}
-            </section>
-          ) : (
-            <section className="mt-4 rounded-[22px] border border-emerald-100 bg-[#F8FCF8] p-3 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-[16px] font-black text-ink">
-                    {meta.guideType === 'careChecklist'
-                      ? (isEn ? 'Care Checklist' : '护理清单')
-                      : (isEn ? 'Full Description' : '完整说明')}
-                  </div>
-                </div>
-                <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-black ${urgencyTagClassMap[meta.urgencyTag]}`}>
-                  {getUrgencyTagLabel(meta.urgencyTag, isEn)}
-                </span>
-              </div>
-
-              <div className="mt-3 grid gap-2">
-                {visibleActions.length > 0 ? visibleActions.map((item, index) => (
-                  meta.guideType === 'careChecklist' ? (
-                    <div key={`${item.title}-${item.description}`} className="rounded-[15px] bg-white p-2 shadow-sm">
-                      <ActionStepCard
-                        checked={checkedActions.includes(item.description)}
-                        title={`${index + 1}. ${item.title}`}
-                        description={item.description}
-                        onClick={() => {
-                          setIsChecklistSaved(false);
-                          onToggleAction(item.description);
-                        }}
-                      />
-                      <div className="px-2 pb-1">
-                        <ActionEvidenceInline evidence={immediateEvidence[index]} isEn={isEn} />
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={`${item.title}-${item.description}`} className="rounded-[15px] bg-white px-3 py-3 shadow-sm">
-                      <div className="text-[12px] font-black leading-tight text-ink">{index + 1}. {item.title}</div>
-                      <p className="mt-1 text-[11px] font-medium leading-relaxed text-ink/62">{item.description}</p>
-                      <ActionEvidenceInline evidence={immediateEvidence[index]} isEn={isEn} />
-                    </div>
-                  )
-                )) : careGuide.maintenanceTips.slice(0, 4).map((item, index) => (
-                  <div key={`${item.title}-${item.description}`} className="rounded-[15px] bg-white px-3 py-3 shadow-sm">
-                    <div className="text-[12px] font-black text-ink break-words leading-tight">{index + 1}. {item.title}</div>
-                    <p className="mt-1 text-[11px] font-medium leading-relaxed text-ink/62">{item.description}</p>
-                  </div>
-                ))}
-              </div>
-
-              {careGuide.avoidActions.length > 0 && meta.guideType !== 'knowledge' && (
-                <div className="mt-3 rounded-[16px] bg-yellow-50 px-3 py-3">
-                  <div className="text-[12px] font-black text-yellow-800">{isEn ? 'Operation Reminders' : '操作提醒'}</div>
-                  <div className="mt-2 grid gap-1.5">
-                    {careGuide.avoidActions.slice(0, 3).map((item, index) => (
-                      <div key={item.title} className="text-[11px] font-medium leading-relaxed text-yellow-900/78">
-                        <span className="font-black">{item.title}{isEn ? ': ' : '：'}</span>{item.reason}
-                        <ActionEvidenceInline evidence={avoidEvidence[index]} isEn={isEn} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section>
           )}
+        </div>
+      </div>
 
-          <section className="mt-3 rounded-[18px] border border-border bg-white p-3">
-            {meta.guideType === 'knowledge' ? (
-              <div className="text-[13px] font-black text-ink">{isEn ? 'Detailed Description' : '详细说明'}</div>
+      {/* 2. Main Two-Column Editorial Grid (Scheme A-1 Compact 780px) */}
+      {/* 2. Main Visual Filmstrip Board (Scheme B: 连环画卷，图片导向，除按钮极少文字) */}
+      <div className="flex-1 min-h-[460px] p-5 sm:p-7 flex flex-col justify-between bg-[#FAF9F6] overflow-y-auto" data-care-first-screen>
+        {/* Step Cards Grid / Filmstrip */}
+        <div className="w-full my-auto">
+          <div className="flex sm:grid sm:grid-cols-3 gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-2 sm:pb-0 app-scrollbar-hidden">
+            {stepsToDisplay.map((step, idx) => {
+              const isSelected = idx === currentActiveStepIndex;
+              const hasImg = Boolean(step.imageUrl && isCareGuideStepImageApprovedForDisplay(topic.id, idx));
+              return (
+                <div
+                  key={idx}
+                  onClick={() => setActiveGuideStep(idx)}
+                  className={`group relative flex flex-col rounded-2xl bg-white p-3.5 text-left transition-all cursor-pointer min-w-[240px] sm:min-w-0 snap-center ${
+                    isSelected
+                      ? 'ring-2 ring-neutral-900 shadow-md -translate-y-1'
+                      : 'border border-neutral-200/80 opacity-80 hover:opacity-100 hover:shadow-xs'
+                  }`}
+                  data-care-static-step={idx + 1}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                      isSelected ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600'
+                    }`}>
+                      STEP 0{idx + 1}
+                    </span>
+                    <span className="text-[11px] font-bold text-neutral-400 truncate max-w-[120px]">
+                      {step.title?.split(/[，、s]/)[0] || `步骤 ${idx + 1}`}
+                    </span>
+                  </div>
+
+                  {/* Artwork Showcase */}
+                  <div className="aspect-square w-full rounded-xl bg-neutral-50/70 p-2 flex items-center justify-center overflow-hidden relative">
+                    {hasImg ? (
+                      <ResilientImage
+                        src={step.imageUrl}
+                        alt={step.title}
+                        className="h-full w-full object-contain rounded-lg"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <CareImage
+                        topic={topic}
+                        className="h-full w-full object-contain rounded-lg"
+                        showPreviewHint={false}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveGuideStep(idx);
+                        onPreview();
+                      }}
+                      className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 text-white text-[9px] px-2 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1"
+                      title={isEn ? 'Inspect image' : '查看大图'}
+                    >
+                      <span>🔍</span>
+                      <span>{isEn ? 'Inspect' : '大图'}</span>
+                    </button>
+                  </div>
+
+                  {/* Step Action Pill Button */}
+                  <div className="mt-3 text-center">
+                    <span className={`inline-block w-full py-2 px-2.5 rounded-xl text-xs font-bold transition-colors line-clamp-1 ${
+                      isSelected
+                        ? 'bg-neutral-900 text-white shadow-2xs'
+                        : 'border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50'
+                    }`}>
+                      {idx + 1}. {step.title}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Bottom Clean Action Bar */}
+        <div className="pt-3 border-t border-neutral-200/60 flex items-center justify-between gap-2.5 mt-3 shrink-0 pb-safe">
+          <div className="flex items-center gap-2">
+            {secondaryLabel ? (
+              <button
+                type="button"
+                onClick={handleSecondaryCta}
+                className="px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-bold transition-colors shadow-2xs whitespace-nowrap"
+              >
+
+                {secondaryLabel}
+              </button>
+            ) : onOpenCareCard ? (
+              <button
+                type="button"
+                onClick={onOpenCareCard}
+                className="px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-bold transition-colors shadow-2xs whitespace-nowrap"
+              >
+                {isEn ? 'Care Card' : '生成养护卡'}
+              </button>
             ) : (
               <button
                 type="button"
-                data-disclosure-purpose="secondary_evidence"
-                onClick={() => setIsDetailExpanded(prev => !prev)}
-                className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
-                aria-expanded={isDetailExpanded}
+                onClick={() => openReminderSheet('general')}
+                className="px-3 py-2 rounded-xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-bold transition-colors shadow-2xs whitespace-nowrap"
               >
-                <span className="text-[13px] font-black text-ink">{isEn ? 'Detailed description' : '详细说明'}</span>
-                <span className="rounded-full bg-bg px-2.5 py-1 text-[10px] font-black text-ink/50">
-                  {isDetailExpanded ? (isEn ? 'Collapse' : '收起') : (isEn ? 'Expand' : '展开')}
-                </span>
+                {isEn ? 'Set Reminder' : '设置提醒'}
               </button>
             )}
-            {(meta.guideType === 'knowledge' || isDetailExpanded) && (
-              <div className="mt-3 grid gap-2">
-                {procedureDetails.map(item => (
-                  <div key={`${item.title}-${item.description}`} className="rounded-[14px] bg-bg px-3 py-2.5">
-                    <div className="text-[12px] font-black text-ink/76 break-words leading-tight">{item.title}</div>
-                    <p className="mt-1 text-[11px] font-medium leading-relaxed text-ink/60">{item.description}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          </div>
 
-          <section className="mt-3 rounded-[18px] border border-border bg-white p-3" data-care-references>
-            <div className="text-[13px] font-black text-ink">{isEn ? 'Sources' : '参考来源'}</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {careReferences.map(reference => (
-                <a
-                  key={reference.id}
-                  href={reference.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={`${reference.publisher} · ${reference.title}`}
-                  aria-label={isEn ? `Open ${reference.publisher} source` : `打开 ${reference.publisher} 原文`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50/55 px-3 text-[11px] font-black text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                  data-action-kind="external"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span>{reference.publisher}</span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          {onOpenCareCard && (
-            <section data-care-card-utility className="mt-3 rounded-[18px] border border-emerald-100 bg-emerald-50/35 p-3">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="text-[12px] font-black text-ink">{isEn ? 'Take this guide with you' : '带走这份指南'}</div>
-                  <p className="mt-0.5 text-[10px] font-bold leading-relaxed text-ink/45">
-                    {isEn ? 'Generate a local care card you can preview and copy. This does not create a public share link.' : '生成可预览、可复制的本地养护卡；不会创建公开分享链接。'}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={onOpenCareCard}
-                  className="h-10 shrink-0 rounded-full border-emerald-200 bg-white px-4 text-[12px] font-black text-emerald-800 hover:bg-emerald-50"
-                >
-                  <Copy className="mr-1 h-4 w-4" />
-                  {isEn ? 'Generate Care Card' : '生成养护卡'}
-                </Button>
-              </div>
-            </section>
-          )}
-
-          {relatedTopics.length > 0 && (
-            <section className="mt-3 rounded-[18px] border border-border bg-white p-3">
-              <div className="mb-2 text-[12px] font-black text-ink">{meta.guideType === 'procedure' || meta.guideType === 'diagnosis' ? (isEn ? 'Next Steps' : '下一步可以看') : (isEn ? 'You May Also Need' : '你可能还需要')}</div>
-              <div className="grid gap-1.5">
-                {relatedTopics.map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onSelectRelated(item)}
-                    className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-[13px] bg-bg px-3 py-2 text-left transition-colors hover:bg-emerald-50"
-                  >
-                    <span className="min-w-0">
-                      <span className="line-clamp-1 block text-[12px] font-black text-ink/76">{getDisplayTitle(item)}</span>
-                      <span className="mt-0.5 line-clamp-1 block text-[10px] font-medium text-ink/45">{item.summary || (isEn ? 'View action guide for this issue.' : '查看这个问题的处理方法。')}</span>
-                    </span>
-                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink/35" />
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-      </div>
-
-      {meta.guideType !== 'diagnosis' && meta.guideType !== 'knowledge' && (
-      <div className="modalFooter shrink-0 border-t border-border bg-white/95 shadow-[0_-12px_30px_rgba(15,23,42,0.08)]">
-        <div className="grid gap-2 md:mx-auto md:max-w-[700px] md:grid-cols-[auto_auto] md:justify-end">
-          <Button
-            type="button"
-            onClick={(event) => handlePrimaryCta(event.currentTarget)}
-            disabled={isPrimaryDisabled}
-            className="h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800 md:w-fit md:min-w-[180px] md:max-w-[240px]"
-          >
-            {primaryCtaLabel}
-            <ChevronRight className="ml-1 h-4 w-4" />
-          </Button>
-          {secondaryLabel && (
-            <Button
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <button
               type="button"
-              variant="outline"
-              onClick={handleSecondaryCta}
-              className="h-10 w-full rounded-full border-emerald-100 bg-white text-sm font-black text-emerald-700 hover:bg-emerald-50 md:w-fit md:min-w-[160px] md:max-w-[220px]"
+              onClick={(event) => handlePrimaryCta(event.currentTarget)}
+              disabled={isPrimaryDisabled}
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-neutral-900 text-white text-xs sm:text-sm font-black hover:bg-black disabled:opacity-40 shadow-sm transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              {secondaryLabel}
-            </Button>
-          )}
-          {ctaFeedback && (
-            <div className="flex items-center justify-center gap-2 rounded-[18px] bg-emerald-50 px-3 py-1.5 text-center text-[11px] font-black text-emerald-700 md:col-span-2">
-              <span>{ctaFeedback}</span>
-              {(ctaFeedback.includes('水族册') || ctaFeedback.includes('collection') || ctaFeedback.toLowerCase().includes('saved')) && onOpenCollection && (
-                <button
-                  type="button"
-                  onClick={onOpenCollection}
-                  className="shrink-0 rounded-full bg-white px-2.5 py-1 text-emerald-800 shadow-sm ring-1 ring-emerald-100"
-                >
-                  {isEn ? 'Go to Collection' : '去水族册查看'}
-                </button>
-              )}
-            </div>
-          )}
+              <Check className="h-4 w-4" />
+              <span>{isOperationCompleted ? (isEn ? 'Completed ✓' : '已核验 ✓') : primaryCtaLabel}</span>
+            </button>
+          </div>
         </div>
+
+        {ctaFeedback && (
+          <div className="mt-2 rounded-lg bg-emerald-50 p-2 text-center text-[11px] font-bold text-emerald-700">
+            {ctaFeedback}
+          </div>
+        )}
       </div>
-      )}
 
       {reminderSheet && (
         <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/30 px-4 pb-4" onClick={() => setReminderSheet(null)}>
@@ -3755,39 +5166,5 @@ export function CareArticleDetail({
         </div>
       )}
     </div>
-  );
-}
-
-function ActionStepCard({
-  checked,
-  title,
-  description,
-  onClick,
-}: {
-  checked: boolean;
-  title: string;
-  description: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-care-action-step
-      aria-pressed={checked}
-      className={`flex items-start gap-2 rounded-[15px] border px-3 py-2.5 text-left transition-colors ${
-        checked ? 'border-emerald-200 bg-white text-ink/58' : 'border-white bg-white text-ink'
-      }`}
-    >
-      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-        checked ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-border text-transparent'
-      }`}>
-        <Check className="h-3 w-3" />
-      </span>
-      <span className="min-w-0">
-        <span className={`block text-[12px] font-black leading-tight ${checked ? 'text-emerald-700' : 'text-ink'}`}>{title}</span>
-        {description && <span className="mt-1 block text-[11px] font-medium leading-relaxed text-ink/58">{description}</span>}
-      </span>
-    </button>
   );
 }

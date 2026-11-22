@@ -26,7 +26,8 @@ const detectExistingSeoAdmin = async () => {
 
 const reuseSeoAdmin = await detectExistingSeoAdmin();
 const children = [
-  spawn(tsxBin, ['apps/api/src/index.ts'], {
+  // Reload API routes and services when their imported files change, just like Vite reloads the web app.
+  spawn(tsxBin, ['watch', 'apps/api/src/index.ts'], {
     cwd: rootDir,
     stdio: 'inherit',
     env: { ...process.env, API_PORT: process.env.API_PORT || '8787' },

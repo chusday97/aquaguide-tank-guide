@@ -1,4 +1,6 @@
 import type { Fish } from '../../types';
+import { resolveSpeciesFeedingPresentation } from './speciesFeedingPresentation';
+import { getReviewedSpeciesKnowledgeForFish } from './speciesKnowledge';
 
 export type CareSourceStatus = 'verified' | 'derived' | 'generic' | 'pending';
 
@@ -19,6 +21,15 @@ export type SpeciesCarePresentation = {
 const clean = (value?: string) => value?.trim() || '';
 
 const getSourcePresentation = (fish: Fish) => {
+  const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
+  if (reviewedFeeding) {
+    return {
+      sourceStatus: 'verified' as const,
+      sourceLabel: reviewedFeeding.sourceLabel,
+      sourceDetail: reviewedFeeding.sourceDetail,
+    };
+  }
+
   const profile = fish.feedingProfile;
   if (!profile) {
     return {
@@ -67,10 +78,23 @@ const pushIfPresent = (items: CarePresentationItem[], label: string, value?: str
 
 export const buildSpeciesCarePresentation = (fish: Fish): SpeciesCarePresentation => {
   const profile = fish.feedingProfile;
+  const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
+  const reviewedKnowledge = getReviewedSpeciesKnowledgeForFish(fish);
+  const reviewedEnvironment = reviewedKnowledge?.environment?.evidence.reviewStatus === 'reviewed'
+    ? reviewedKnowledge.environment
+    : undefined;
   const feedingItems: CarePresentationItem[] = [];
   const environmentItems: CarePresentationItem[] = [];
 
-  if (profile) {
+  if (reviewedFeeding) {
+    pushIfPresent(feedingItems, '食性', reviewedFeeding.feedingType);
+    pushIfPresent(feedingItems, '推荐食物', reviewedFeeding.recommendedFoods);
+    pushIfPresent(feedingItems, '投喂频率', reviewedFeeding.feedingFrequency);
+    pushIfPresent(feedingItems, '单次份量', reviewedFeeding.portionRule);
+    pushIfPresent(feedingItems, '投喂水层', reviewedFeeding.feedingLayer);
+    pushIfPresent(feedingItems, '避免食物', reviewedFeeding.avoidFoods);
+    pushIfPresent(feedingItems, '特别提醒', reviewedFeeding.specialNotes);
+  } else if (profile) {
     pushIfPresent(feedingItems, '推荐食物', profile.recommendedFoods);
     pushIfPresent(feedingItems, '投喂频率', profile.feedingFrequency);
     pushIfPresent(feedingItems, '单次份量', profile.portionRule);
@@ -81,15 +105,21 @@ export const buildSpeciesCarePresentation = (fish: Fish): SpeciesCarePresentatio
     pushIfPresent(feedingItems, '基础资料', fish.diet);
   }
 
+  const reviewedTemperature = reviewedEnvironment?.temperatureRangeC;
   environmentItems.push(
     { label: '换水周期', value: `约 ${fish.waterChangeCycle} 天，根据实际水质稳定调整。` },
-    { label: '温度范围', value: fish.waterTemperature },
+    {
+      label: '温度范围',
+      value: reviewedTemperature
+        ? `${reviewedTemperature.min}–${reviewedTemperature.max}°C`
+        : fish.waterTemperature,
+    },
   );
 
   return {
     ...getSourcePresentation(fish),
     feedingItems,
     environmentItems,
-    hasStructuredProfile: Boolean(profile),
+    hasStructuredProfile: Boolean(reviewedFeeding || profile),
   };
 };

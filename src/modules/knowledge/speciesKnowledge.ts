@@ -1,7 +1,10 @@
 import type { Fish } from '../../types';
 import type { KnowledgeFieldEvidence, SpeciesKnowledgeProfile } from './knowledge.types';
+import { applyExactSpeciesSwimmingZoneEvidence } from './exactSpeciesSwimmingZoneEvidence';
 import { getBaseSpeciesScientificName } from '../species/speciesTaxonomy';
-import { getCatalogCanonicalIdentity, hasFullGenericCompatibilityInheritance } from '../../data/catalogCanonicalIdentity';
+import { getCatalogCanonicalIdentity, hasFullGenericCompatibilityInheritance, isCatalogSpeciesId } from '../../data/catalogCanonicalIdentity';
+import { buildSpeciesKnowledgeVariantEnvironmentBridge } from './speciesKnowledgeVariantEnvironmentBridge';
+import { applySpeciesKnowledgeCatalogFieldProjection } from './speciesKnowledgeCatalogFieldProjection';
 import { phase2Batch02Knowledge } from './phase2Batch02Authority';
 import { phase2Batch03Knowledge } from './phase2Batch03Authority';
 import { phase2Batch04Knowledge } from './phase2Batch04Authority';
@@ -48,6 +51,36 @@ import { phase2Batch44Knowledge } from './phase2Batch44Authority';
 import { phase2Batch45Knowledge } from './phase2Batch45Authority';
 import { phase2Batch46Knowledge } from './phase2Batch46Authority';
 import { phase2Batch47Knowledge } from './phase2Batch47Authority';
+import { phase2Batch68Knowledge, phase2Batch68ProfileIds } from './phase2Batch68Authority';
+import { phase2Batch69Knowledge, phase2Batch69ProfileIds } from './phase2Batch69Authority';
+import { phase2Batch70Knowledge, phase2Batch70ProfileIds } from './phase2Batch70Authority';
+import { phase2Batch71Knowledge, phase2Batch71ProfileIds } from './phase2Batch71Authority';
+import { phase2Batch72Knowledge, phase2Batch72ProfileIds } from './phase2Batch72Authority';
+import { phase2Batch73Knowledge, phase2Batch73ProfileIds } from './phase2Batch73Authority';
+import { phase2Batch74Knowledge, phase2Batch74ProfileIds } from './phase2Batch74Authority';
+import { phase2Batch75Knowledge, phase2Batch75ProfileIds } from './phase2Batch75Authority';
+import { phase2Batch76Knowledge, phase2Batch76ProfileIds } from './phase2Batch76Authority';
+import { phase2Batch77Knowledge, phase2Batch77ProfileIds } from './phase2Batch77Authority';
+import { phase2Batch78Knowledge, phase2Batch78ProfileIds } from './phase2Batch78Authority';
+import { phase2Batch79Knowledge, phase2Batch79ProfileIds } from './phase2Batch79Authority';
+import { phase2Batch80Knowledge, phase2Batch80ProfileIds } from './phase2Batch80Authority';
+import { phase2Batch81Knowledge, phase2Batch81ProfileIds } from './phase2Batch81Authority';
+import { phase2Batch82Knowledge, phase2Batch82ProfileIds } from './phase2Batch82Authority';
+import { phase2Batch83Knowledge, phase2Batch83ProfileIds } from './phase2Batch83Authority';
+import { phase2Batch84Knowledge, phase2Batch84ProfileIds } from './phase2Batch84Authority';
+import { phase2Batch85Knowledge, phase2Batch85ProfileIds } from './phase2Batch85Authority';
+import { phase2Batch86Knowledge, phase2Batch86ProfileIds } from './phase2Batch86Authority';
+import { phase2Batch87Knowledge, phase2Batch87ProfileIds } from './phase2Batch87Authority';
+import { phase2Batch88Knowledge, phase2Batch88ProfileIds } from './phase2Batch88Authority';
+import { phase2Batch89Knowledge, phase2Batch89ProfileIds } from './phase2Batch89Authority';
+import { phase2Batch90Knowledge, phase2Batch90ProfileIds } from './phase2Batch90Authority';
+import { phase2Batch91Knowledge, phase2Batch91ProfileIds } from './phase2Batch91Authority';
+import { phase2Batch92Knowledge, phase2Batch92ProfileIds } from './phase2Batch92Authority';
+import { phase2Batch93Knowledge, phase2Batch93ProfileIds } from './phase2Batch93Authority';
+import { phase2Batch94Knowledge, phase2Batch94ProfileIds } from './phase2Batch94Authority';
+import { phase2Batch95Knowledge, phase2Batch95ProfileIds } from './phase2Batch95Authority';
+import { phase2Batch96Knowledge, phase2Batch96ProfileIds } from './phase2Batch96Authority';
+import { phase2Batch100KnowledgeOverrides, phase2Batch100ProfileIds } from './phase2Batch100Authority';
 import { marineReleaseGateKnowledge } from './marineReleaseGateAuthority';
 import { freshwaterReleaseGateKnowledge } from './freshwaterReleaseGateAuthority';
 import { opsariichthysBidensKnowledge } from './opsariichthysBidensAuthority';
@@ -909,6 +942,35 @@ const reviewedKnowledgeBySpeciesId: Partial<Record<string, SpeciesKnowledgeProfi
   ...phase2Batch45Knowledge,
   ...phase2Batch46Knowledge,
   ...phase2Batch47Knowledge,
+  ...phase2Batch68Knowledge,
+  ...phase2Batch69Knowledge,
+  ...phase2Batch70Knowledge,
+  ...phase2Batch71Knowledge,
+  ...phase2Batch72Knowledge,
+  ...phase2Batch73Knowledge,
+  ...phase2Batch74Knowledge,
+  ...phase2Batch75Knowledge,
+  ...phase2Batch76Knowledge,
+  ...phase2Batch77Knowledge,
+  ...phase2Batch78Knowledge,
+  ...phase2Batch79Knowledge,
+  ...phase2Batch80Knowledge,
+  ...phase2Batch81Knowledge,
+  ...phase2Batch82Knowledge,
+  ...phase2Batch83Knowledge,
+  ...phase2Batch84Knowledge,
+  ...phase2Batch85Knowledge,
+  ...phase2Batch86Knowledge,
+  ...phase2Batch87Knowledge,
+  ...phase2Batch88Knowledge,
+  ...phase2Batch89Knowledge,
+  ...phase2Batch90Knowledge,
+  ...phase2Batch91Knowledge,
+  ...phase2Batch92Knowledge,
+  ...phase2Batch93Knowledge,
+  ...phase2Batch94Knowledge,
+  ...phase2Batch95Knowledge,
+  ...phase2Batch96Knowledge,
   ...marineReleaseGateKnowledge,
   ...freshwaterReleaseGateKnowledge,
   ...opsariichthysBidensKnowledge,
@@ -1563,11 +1625,13 @@ const reviewedKnowledgeBySpeciesId: Partial<Record<string, SpeciesKnowledgeProfi
     socialBehavior: {
       mode: 'group', minimumGroupSize: 8, recommendedGroupSize: { min: 8, max: 10 }, swimmingZone: 'middle', territoriality: 'low', finNipping: 'medium', predationRisk: 'low',
       summary: '群体内会形成松散等级并互相追逐；至少 8–10 条更能把注意力留在同类之间，减少骚扰同缸鱼。',
+      swimmingZoneEvidence: { confidence: 'verified', reviewStatus: 'reviewed', sourceIds: ['foraquarium-puntigrus-tetrazona-swimming-layer'], reviewedAt: '2026-10-28', note: 'Exact-species source explicitly says Swimming Level: Middle water column. Zone-only citation must not become predation, territoriality, or other behavior authority.' },
       evidence: { confidence: 'verified', reviewStatus: 'reviewed', sourceIds: ['seriouslyfish-puntigrus-tetrazona'], reviewedAt: '2026-09-11' },
     },
     spaceAndGrowth: {
       adultLengthCm: { max: 6, measurement: 'SL' }, minVolumeLiters: 72, minTankLengthCm: 80, activityLevel: 'high', swimmingZone: 'middle', needsCover: true,
       spaceNotes: ['按至少 80 × 30 cm 缸底规划，并为群体追逐和等级互动留出水平空间。'],
+      swimmingZoneEvidence: { confidence: 'verified', reviewStatus: 'reviewed', sourceIds: ['foraquarium-puntigrus-tetrazona-swimming-layer'], reviewedAt: '2026-10-28', note: 'Only this middle-zone value is reviewed against the data sheet; adult size and tank dimensions remain sourced to Seriously Fish.' },
       evidence: { confidence: 'verified', reviewStatus: 'reviewed', sourceIds: ['seriouslyfish-puntigrus-tetrazona'], reviewedAt: '2026-09-11' },
     },
   },
@@ -1604,8 +1668,138 @@ const reviewedKnowledgeBySpeciesId: Partial<Record<string, SpeciesKnowledgeProfi
   },
 };
 
+for (const speciesId of phase2Batch100ProfileIds) {
+  const existing = reviewedKnowledgeBySpeciesId[speciesId];
+  const override = phase2Batch100KnowledgeOverrides[speciesId];
+  if (existing && override) reviewedKnowledgeBySpeciesId[speciesId] = { ...existing, ...override };
+}
+
 const reviewedKnowledgeByBaseSpeciesKey: Partial<Record<string, SpeciesKnowledgeProfile['knowledge']>> = {
 
+  'Carassius auratus': {
+    sexIdentification: {
+      title: '品系差异较大，不用单一外观特征做日常公母硬判断',
+      summary: '金鱼可在繁殖期结合追星等特征辅助辨别，但不同观赏品系体型与鳍形差异很大，本轮不把单一外观线索提升为通用性别规则。',
+      points: ['如需要繁殖配组，优先结合成熟季节特征与可靠繁育记录。'],
+      confidence: 'unknown',
+      source: { type: 'unknown', label: '性别辨别不是本批 parent-field authority 目标', confidence: 'unknown' },
+      reliableFromLifeStage: 'adult',
+    },
+    environment: {
+      waterType: 'freshwater',
+      notes: [
+        '金鱼属于温带淡水鱼；日常饲养重点是稳定、洁净、充分过滤的淡水环境。',
+        '生态资料显示该物种耐受范围很宽，但宽耐受不等于家庭水族箱的推荐目标；本层不把野外耐受极值直接写成养护上下限。',
+        'fancy 与 common 品系的流速和温度舒适区可能不同，因此具体品系仍需保留对象级复查。',
+      ],
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['usgs-carassius-auratus-ecology', 'rspca-goldfish-care', 'oata-common-goldfish-care', 'oata-fancy-goldfish-care'],
+        reviewedAt: '2026-10-25',
+        note: 'Parent-taxon environment core only. Broad ecological tolerance is not promoted as a universal aquarium target.',
+      },
+    },
+    socialBehavior: {
+      mode: 'shoal',
+      territoriality: 'unknown',
+      finNipping: 'unknown',
+      swimmingPace: 'unknown',
+      predationRisk: 'unknown',
+      summary: '金鱼存在明确的同类社交与群游行为；但不同品系的游速、体型和鳍形差异会影响同缸竞争，因此本层不设置硬性最小群体数量，也不把“同种”直接等同于所有品系互相适配。',
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['rspca-goldfish-care', 'goldfish-shoaling-physbeh-2004'],
+        reviewedAt: '2026-10-25',
+        note: 'Shoaling/sociality is directly supported; no hard minimum group size is inferred from these sources.',
+      },
+    },
+    spaceAndGrowth: {
+      activityLevel: 'unknown',
+      spaceNotes: [
+        '空间应按成年体型、数量与品系游动能力规划；更修长、活动性更高的类型通常需要更长、更大的游动空间。',
+        'common 与 fancy 金鱼的成年体型和游泳能力不同，不能用一个母种固定升数覆盖所有观赏品系。',
+        'RSPCA 与 OATA 对最低水体量给出不同指导，因此本层不写统一 minVolumeLiters 或 minTankLengthCm；具体品系继续走对象级空间审查。',
+      ],
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['rspca-goldfish-care', 'oata-common-goldfish-care', 'oata-fancy-goldfish-care', 'usgs-carassius-auratus-ecology'],
+        reviewedAt: '2026-10-25',
+        note: 'Parent-taxon space core is qualitative because reviewed husbandry sources disagree on a universal minimum volume and selectively bred varieties differ materially in body shape and swimming ability.',
+      },
+    },
+  },
+  // Reuse already-reviewed exact parent profiles as taxon-root authority for
+  // field-scoped variant review. This does not widen partial variant runtime
+  // inheritance; reviewed_variant_field_policy objects remain allowlist-gated.
+  'Poecilia reticulata': reviewedKnowledgeBySpeciesId['sp_0436'],
+  'Pterophyllum scalare': reviewedKnowledgeBySpeciesId['sp_0446'],
+  'Altolamprologus calvus': reviewedKnowledgeBySpeciesId['sp_0057'],
+  'Apistogramma agassizii': reviewedKnowledgeBySpeciesId['sp_0017'],
+  'Channa stewartii': reviewedKnowledgeBySpeciesId['sp_0197'],
+  'Paracheirodon innesi': reviewedKnowledgeBySpeciesId['sp_0431'],
+  'Scleropages formosus': reviewedKnowledgeBySpeciesId['sp_0103'],
+  'Tanichthys albonubes': reviewedKnowledgeBySpeciesId['sp_0434'],
+  'Trichopodus trichopterus': {
+    sexIdentification: {
+      title: '成体可结合背鳍与体型辅助判断',
+      summary: 'Seriously Fish 记录雄鱼通常更大且背鳍更尖，雌鱼腹部更圆；本批只保留为物种级辅助特征，不把商业色系外观当作额外性别规则。',
+      points: ['雄鱼通常体型更大、背鳍更尖。', '雌鱼通常较小，腹部更圆。'],
+      confidence: 'verified',
+      source: { type: 'species_data', label: 'Seriously Fish', confidence: 'verified' },
+      reliableFromLifeStage: 'adult',
+      evidence: { confidence: 'verified', reviewStatus: 'reviewed', sourceIds: ['seriouslyfish-trichopodus-trichopterus'], reviewedAt: '2026-10-25' },
+    },
+    environment: {
+      waterType: 'freshwater',
+      notes: [
+        '自然栖息于低地湿地、沼泽、沟渠及植被丰富的缓流或静水环境。',
+        'FishBase 与 Seriously Fish 对温度、pH、硬度给出的区间并不完全相同，因此本层不合并成一个看似精确的通用家庭饲养阈值。',
+        '保留浮水植物、遮蔽和开放游动区比直接套用旧版模板数值更符合现有物种级资料。',
+      ],
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['fishbase-trichopodus-trichopterus', 'seriouslyfish-trichopodus-trichopterus'],
+        reviewedAt: '2026-10-25',
+        note: 'Freshwater/habitat authority is consistent; numeric aquarium ranges are intentionally not collapsed where reviewed sources differ.',
+      },
+    },
+    socialBehavior: {
+      mode: 'variable',
+      territoriality: 'medium',
+      finNipping: 'unknown',
+      swimmingPace: 'unknown',
+      predationRisk: 'unknown',
+      summary: '个体性格差异明显；部分成鱼可较温和，另一些会变得强势。雄鱼具有领地性并会互相争斗，繁殖期攻击性会明显增强，因此不把本种简单标成“温和群游鱼”。',
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['seriouslyfish-trichopodus-trichopterus'],
+        reviewedAt: '2026-10-25',
+        note: 'Exact-species husbandry source supports male territoriality and stronger breeding aggression; no universal group-size rule is inferred.',
+      },
+    },
+    spaceAndGrowth: {
+      adultLengthCm: { max: 15, measurement: 'SL' },
+      activityLevel: 'unknown',
+      needsCover: true,
+      spaceNotes: [
+        'FishBase 与 Seriously Fish 都记录成体最大约 15 cm SL。',
+        'Seriously Fish 给出约 90 × 30 cm 水族箱基底，而 FishBase 引用的水族饲养资料给出 100 cm 最小缸长；本层因此不设置单一 minTankLengthCm 或 minVolumeLiters。',
+        '建议同时保留植被/浮水遮蔽与开放游动区域。',
+      ],
+      evidence: {
+        confidence: 'verified',
+        reviewStatus: 'reviewed',
+        sourceIds: ['fishbase-trichopodus-trichopterus', 'seriouslyfish-trichopodus-trichopterus'],
+        reviewedAt: '2026-10-25',
+        note: 'Adult size and qualitative space structure are supported; conflicting 90 cm versus 100 cm aquarium guidance is not collapsed into one hard threshold.',
+      },
+    },
+  },
   'Neocaridina davidi': {
     sexIdentification: {
       title: '成体公母可结合体型与腹部形态判断',
@@ -1778,10 +1972,14 @@ export const getReviewedSpeciesKnowledgeByBaseScientificName = (scientificName: 
   reviewedKnowledgeByBaseSpeciesKey[scientificName.trim()]
 );
 
+const hasSupportedReviewedEvidence = (evidence?: KnowledgeFieldEvidence) => (
+  evidence?.reviewStatus === 'reviewed' && evidence.confidence !== 'unknown'
+);
+
 const hasDirectReviewedCompatibilityKnowledge = (knowledge?: SpeciesKnowledgeProfile['knowledge']) => (
-  knowledge?.environment?.evidence.reviewStatus === 'reviewed'
-  && knowledge.socialBehavior?.evidence.reviewStatus === 'reviewed'
-  && knowledge.spaceAndGrowth?.evidence.reviewStatus === 'reviewed'
+  hasSupportedReviewedEvidence(knowledge?.environment?.evidence)
+  && hasSupportedReviewedEvidence(knowledge?.socialBehavior?.evidence)
+  && hasSupportedReviewedEvidence(knowledge?.spaceAndGrowth?.evidence)
 );
 
 const mergeCanonicalColorMorphKnowledge = (
@@ -1793,16 +1991,19 @@ const mergeCanonicalColorMorphKnowledge = (
     baseEvidence?: KnowledgeFieldEvidence,
     directEvidence?: KnowledgeFieldEvidence,
   ): KnowledgeFieldEvidence | undefined => {
-    const authority = directEvidence ?? baseEvidence;
+    const directCanOverride = hasSupportedReviewedEvidence(directEvidence);
+    const authority = directCanOverride ? directEvidence : (baseEvidence ?? directEvidence);
     if (!authority) return undefined;
     return {
-      ...baseEvidence,
-      ...directEvidence,
+      ...authority,
       sourceIds: Array.from(new Set([
         ...(baseEvidence?.sourceIds || []),
         ...(directEvidence?.sourceIds || []),
         ...identityEvidenceSourceIds,
       ])),
+      note: directEvidence?.confidence === 'unknown' && baseEvidence
+        ? [baseEvidence.note, 'Earlier object-level reviewed-unknown evidence is retained as provenance only; the later reviewed canonical color policy authorizes the verified base facts.'].filter(Boolean).join(' ')
+        : authority.note,
     };
   };
 
@@ -1811,11 +2012,12 @@ const mergeCanonicalColorMorphKnowledge = (
     directBlock?: T,
   ): T | undefined => {
     if (!baseBlock && !directBlock) return undefined;
+    const directCanOverride = hasSupportedReviewedEvidence(directBlock?.evidence);
     const evidence = mergeEvidence(baseBlock?.evidence, directBlock?.evidence);
     if (!evidence) return undefined;
     return {
       ...(baseBlock || {}),
-      ...(directBlock || {}),
+      ...(directCanOverride ? (directBlock || {}) : {}),
       evidence,
     } as T;
   };
@@ -1845,7 +2047,10 @@ export const getReviewedSpeciesKnowledgeForFish = (fish: Pick<Fish, 'id' | 'scie
     // Partial policies stay fail-closed here; field-specific completion is
     // handled by direct variant authority instead of leaking the whole base.
     if (hasFullGenericCompatibilityInheritance(fish.id)) {
-      const directKnowledge = reviewedKnowledgeBySpeciesId[fish.id];
+      const directKnowledge = applySpeciesKnowledgeCatalogFieldProjection(
+        fish.id,
+        reviewedKnowledgeBySpeciesId[fish.id],
+      ).knowledge;
       const baseKnowledge = canonicalIdentity.canonicalRootKind === 'catalog_species'
         ? canonicalIdentity.canonicalSpeciesId
           ? reviewedKnowledgeBySpeciesId[canonicalIdentity.canonicalSpeciesId]
@@ -1873,7 +2078,28 @@ export const getReviewedSpeciesKnowledgeForFish = (fish: Pick<Fish, 'id' | 'scie
 
       return baseKnowledge;
     }
-    return reviewedKnowledgeBySpeciesId[fish.id];
+
+    const directKnowledge = applySpeciesKnowledgeCatalogFieldProjection(
+      fish.id,
+      reviewedKnowledgeBySpeciesId[fish.id],
+    ).knowledge;
+    const baseKnowledge = canonicalIdentity.canonicalRootKind === 'catalog_species'
+      ? canonicalIdentity.canonicalSpeciesId
+        ? reviewedKnowledgeBySpeciesId[canonicalIdentity.canonicalSpeciesId]
+        : undefined
+      : reviewedKnowledgeByBaseSpeciesKey[canonicalIdentity.canonicalScientificName];
+    const bridgedEnvironment = buildSpeciesKnowledgeVariantEnvironmentBridge({
+      identity: canonicalIdentity,
+      directEnvironment: directKnowledge?.environment,
+      baseEnvironment: baseKnowledge?.environment,
+    });
+    if (directKnowledge && bridgedEnvironment) {
+      return {
+        ...directKnowledge,
+        environment: bridgedEnvironment,
+      };
+    }
+    return directKnowledge;
   }
   // Gold ram (sp_0016) is intentionally not included in the legacy special
   // cases below: reviewed canonical color policy now handles exact variant
@@ -1991,11 +2217,11 @@ export const getReviewedSpeciesKnowledgeForFish = (fish: Pick<Fish, 'id' | 'scie
     const baseKey = getBaseSpeciesScientificName(fish.scientificName);
     return baseKey ? reviewedKnowledgeByBaseSpeciesKey[baseKey] : undefined;
   }
-  // The duplicate zebra-nerite catalog object retains the established
-  // Neritina natalensis runtime boundary; its completion record stays direct.
+  // Batch83 supersedes the legacy AquariumHQ scientific-name runtime profile for
+  // sp_0455 with direct species-ID authority. The old base profile remains available
+  // for historical context but must not shadow the reviewed natalensis taxonomy/ecology bridge.
   if (fish.id === 'sp_0455') {
-    const baseKey = getBaseSpeciesScientificName(fish.scientificName);
-    return baseKey ? reviewedKnowledgeByBaseSpeciesKey[baseKey] : undefined;
+    return reviewedKnowledgeBySpeciesId[fish.id];
   }
   // Preserve established Species Detail runtime profiles for catalog objects
   // that are also part of the reviewed compatibility surface.
@@ -2079,19 +2305,178 @@ export const getReviewedSpeciesKnowledgeForFish = (fish: Pick<Fish, 'id' | 'scie
   ) {
     return reviewedKnowledgeBySpeciesId[fish.id];
   }
+  // Turtle Wave A promotes exact-species ecology plus guarded Merck group baselines
+  // into direct reviewed runtime Knowledge. Each catalog object remains explicit;
+  // no implicit category-wide inheritance is performed at runtime.
+  if (phase2Batch68ProfileIds.includes(fish.id as (typeof phase2Batch68ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Jellyfish Wave B keeps AZA class-level social/space semantics explicit per
+  // catalog object and overlays exact rearing/ecology evidence. No generic
+  // minimum-liter or universal temperature/salinity projection is inferred.
+  if (phase2Batch69ProfileIds.includes(fish.id as (typeof phase2Batch69ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C LPS subwave: shared peer-reviewed genus culture evidence is
+  // attached explicitly to each catalog object and supplemented with exact-
+  // species morphology/habitat evidence. No fixed liters or culture-condition
+  // optimum is inferred from experimental systems.
+  if (phase2Batch70ProfileIds.includes(fish.id as (typeof phase2Batch70ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Freshwater multi-field Wave E1: exact-species Seriously Fish profiles close
+  // environment + space while feeding authority stays field-scoped in the registry.
+  if (phase2Batch71ProfileIds.includes(fish.id as (typeof phase2Batch71ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Freshwater multi-field Wave E2: exact-species husbandry closes only fields
+  // that align with reviewed Compatibility authority; unresolved source conflicts stay held.
+  if (phase2Batch72ProfileIds.includes(fish.id as (typeof phase2Batch72ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Freshwater professional-ecology Wave E3: promote only evidence-safe fields;
+  // unsupported aquarium thresholds remain absent instead of falling back to legacy values.
+  if (phase2Batch73ProfileIds.includes(fish.id as (typeof phase2Batch73ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Freshwater evidence-resolution Wave E4: one reviewed taxonomy bridge plus one
+  // explicit terminal-unknown adult feeding boundary; no unsupported fields backfill.
+  if (phase2Batch74ProfileIds.includes(fish.id as (typeof phase2Batch74ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Freshwater conflict-adjudication Wave E5: keep core maintenance authority and
+  // retain broader husbandry context without globally widening pH/tank semantics.
+  if (phase2Batch75ProfileIds.includes(fish.id as (typeof phase2Batch75ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F1: exact assassin-snail ecology/feeding facts with fish-style
+  // social semantics kept terminal-unknown; no generic invertebrate tank minimums.
+  if (phase2Batch76ProfileIds.includes(fish.id as (typeof phase2Batch76ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F2: exact-species Vittina feeding/habitat/body-size evidence.
+  // Experimental freshwater maintenance and shell size are not converted into
+  // numeric water optima or a fish-style minimum aquarium volume.
+  if (phase2Batch77ProfileIds.includes(fish.id as (typeof phase2Batch77ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F3: exact Clithon corona ecology/grazing/body-size evidence.
+  // Natural habitat and shell size do not create numeric aquarium water optima,
+  // minimum liters, or fish-style social semantics.
+  if (phase2Batch78ProfileIds.includes(fish.id as (typeof phase2Batch78ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F4: exact Geosesarma dennerle terrestrial ecology + zoo husbandry observations.
+  // Land-water geometry and burrowing structure are reviewed; legacy aquarium liters/water chemistry stay unpromoted.
+  if (phase2Batch79ProfileIds.includes(fish.id as (typeof phase2Batch79ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F5: exact Lysmata amboinensis marine cleaner ecology.
+  // Reef habitat, cleaner feeding and adult size are reviewed; legacy numeric water chemistry and liters stay unpromoted.
+  if (phase2Batch80ProfileIds.includes(fish.id as (typeof phase2Batch80ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F6: exact Paguristes cadenati marine detritivore ecology.
+  // Reef habitat and shell dependence are reviewed; legacy numeric water chemistry, liters and stocking rules stay unpromoted.
+  if (phase2Batch81ProfileIds.includes(fish.id as (typeof phase2Batch81ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F7: exact Pomacea diffusa government ecology with an explicit identity firewall from P. bridgesii.
+  if (phase2Batch82ProfileIds.includes(fish.id as (typeof phase2Batch82ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F8: Neritina natalensis -> accepted Vittina natalensis taxonomy bridge plus exact ecology.
+  // Adult feeding remains terminal-unknown and must not borrow Vittina turrita evidence.
+  if (phase2Batch83ProfileIds.includes(fish.id as (typeof phase2Batch83ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F9: duplicate Caridina dennerli exact-species field ecology + controlled feeding study.
+  // Experimental water chemistry is study context only; non-fish Compatibility holds remain frozen.
+  if (phase2Batch84ProfileIds.includes(fish.id as (typeof phase2Batch84ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F10: exact Thor amboinensis host feeding + marine host/crevice ecology.
+  // Natural aggregation is retained as ecology, not translated into an aquarium stocking prescription.
+  if (phase2Batch85ProfileIds.includes(fish.id as (typeof phase2Batch85ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Invertebrate Wave F11: legacy Lysmata boggesi catalog spelling bridged to accepted Lysmata boggessi.
+  // Only exact-species field ecology and adult culture evidence are promoted; trade-name/Aiptasia claims stay outside reviewed authority.
+  if (phase2Batch86ProfileIds.includes(fish.id as (typeof phase2Batch86ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C2: exact Tubastraea coccinea heterotrophic feeding, marine habitat and colonial space semantics.
+  // Culture feeding frequency and legacy aquarium liters/water chemistry remain contextual/unpromoted.
+  if (phase2Batch87ProfileIds.includes(fish.id as (typeof phase2Batch87ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C3: accepted Briareum violaceum exact-species feeding, reef habitat and creeping colony-growth evidence.
+  // Genus photosymbiosis/light ecology remains contextual; legacy liters/water chemistry and fish-style social semantics stay unpromoted.
+  if (phase2Batch88ProfileIds.includes(fish.id as (typeof phase2Batch88ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C4: Fimbriaphyllia divisa accepted-name bridge + exact zooxanthellate/habitat traits + bounded historical Euphyllia/Fimbriaphyllia field evidence.
+  // Genus culture values remain contextual; legacy liters/water chemistry and fish-style territorial semantics stay unpromoted.
+  if (phase2Batch89ProfileIds.includes(fish.id as (typeof phase2Batch89ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C5: Catalaphyllia jardinei exact feeding/habitat/space evidence; social remains an explicit evidence ceiling.
+  // Legacy liters/water chemistry, fixed feeding schedules and unsupported coral-aggression distances stay unpromoted.
+  if (phase2Batch90ProfileIds.includes(fish.id as (typeof phase2Batch90ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C6: accepted Radianthus crispa with an explicit historical Heteractis crispa evidence bridge.
+  // Exact photosymbiosis/juvenile feeding and microhabitat evidence are retained; legacy numeric husbandry and fish-style territoriality stay unpromoted.
+  if (phase2Batch91ProfileIds.includes(fish.id as (typeof phase2Batch91ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C7: both Stichodactyla haddoni catalog objects share one proven exact species identity; the blue label is intraspecific color variation, not a separate taxon.
+  // Runtime authority remains species-id explicit; legacy numeric husbandry, fixed feeding templates and fish-style temperament stay unpromoted.
+  if (phase2Batch92ProfileIds.includes(fish.id as (typeof phase2Batch92ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C8: direct Stichodactyla gigantea authority supersedes its Google/template feeding surface while the historical catalog type mismatch remains audit-only.
+  // Do not project this runtime profile into the unresolved Green trade variant (sp_0402); its completion-only firewall stays in force.
+  if (phase2Batch93ProfileIds.includes(fish.id as (typeof phase2Batch93ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C9: direct nominal Entacmaea quadricolor authority closes the base object only.
+  // Red/Rose trade variants stay behind the existing completion-only variant firewall, reinforced by recent cryptic-lineage evidence.
+  if (phase2Batch94ProfileIds.includes(fish.id as (typeof phase2Batch94ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Coral Wave C10: direct Protula bispiralis authority replaces the Google/coral feeding template while Compatibility remains on the marine-invertebrate domain hold.
+  if (phase2Batch95ProfileIds.includes(fish.id as (typeof phase2Batch95ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Batch96 bulk source-replacement closeout: seven exact identities share one workflow, never one cross-species fact source.
+  // Five marine invertebrates keep their Compatibility domain holds; the two marine fish remain ordinary fish-domain objects.
+  if (phase2Batch96ProfileIds.includes(fish.id as (typeof phase2Batch96ProfileIds)[number])) {
+    return reviewedKnowledgeBySpeciesId[fish.id];
+  }
+  // Batch100 direct-field closeout: exact-object amphibian, pleco, damsel and Caridina evidence.
+  if (phase2Batch100ProfileIds.includes(fish.id as (typeof phase2Batch100ProfileIds)[number])) return reviewedKnowledgeBySpeciesId[fish.id];
   // Phase 2 completion records are direct evidence for the matrix and
   // Species Detail, but do not become Compatibility authority by existence.
   if (completionOnlyDirectKnowledgeIds.has(fish.id)) return undefined;
   const direct = reviewedKnowledgeBySpeciesId[fish.id];
   if (direct) return direct;
+  // Final scientific-name fallback is catalog-only. Unknown/synthetic IDs must
+  // never acquire reviewed base-species authority merely by presenting a
+  // plausible `Genus species var.` string; variant inheritance requires an
+  // explicit reviewed catalog identity/policy above.
+  if (!isCatalogSpeciesId(fish.id)) return undefined;
   const baseKey = getBaseSpeciesScientificName(fish.scientificName);
   return baseKey ? reviewedKnowledgeByBaseSpeciesKey[baseKey] : undefined;
 };
 
 export const buildSpeciesKnowledgeProfile = (fish: Fish): SpeciesKnowledgeProfile => {
-  const reviewedKnowledge = getReviewedSpeciesKnowledgeForFish(fish);
+  const reviewedKnowledge = applyExactSpeciesSwimmingZoneEvidence(fish, getReviewedSpeciesKnowledgeForFish(fish));
   const reviewedEnvironment = reviewedKnowledge?.environment?.evidence.reviewStatus === 'reviewed'
     ? reviewedKnowledge.environment
+    : undefined;
+  const reviewedSpace = reviewedKnowledge?.spaceAndGrowth?.evidence.reviewStatus === 'reviewed'
+    ? reviewedKnowledge.spaceAndGrowth
     : undefined;
   const topTags = [
     fish.category,
@@ -2106,11 +2491,19 @@ export const buildSpeciesKnowledgeProfile = (fish: Fish): SpeciesKnowledgeProfil
     category: fish.category,
     topTags,
     facts: {
-      waterType: reviewedEnvironment?.waterType ?? getWaterType(fish),
+      waterType: reviewedEnvironment
+        ? (reviewedEnvironment.waterType ?? 'unknown')
+        : getWaterType(fish),
       waterTypes: reviewedEnvironment?.waterTypes,
-      temperatureRange: reviewedEnvironment?.temperatureRangeC ?? parseRange(fish.waterTemperature),
-      phRange: reviewedEnvironment?.phRange ?? parseRange(fish.phLevel),
-      minVolumeLiters: parseMinLiters(fish.tankSize),
+      temperatureRange: reviewedEnvironment
+        ? reviewedEnvironment.temperatureRangeC
+        : parseRange(fish.waterTemperature),
+      phRange: reviewedEnvironment
+        ? reviewedEnvironment.phRange
+        : parseRange(fish.phLevel),
+      minVolumeLiters: reviewedSpace
+        ? reviewedSpace.minVolumeLiters
+        : parseMinLiters(fish.tankSize),
       temperament: fish.temperament || 'unknown',
       housingMode: fish.housingMode || 'unknown',
       difficulty: fish.difficulty || 'unknown',

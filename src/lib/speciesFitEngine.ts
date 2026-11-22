@@ -6,6 +6,7 @@ import { getReviewedSpeciesKnowledgeForFish } from '../modules/knowledge/species
 import { speciesProfileFromFish } from '../services/catalog/species-profile.adapter';
 import { applyApprovedCatalogFieldReviews } from '../data/catalogFieldReviews';
 import { getCanonicalRuntimeFish } from '../data/runtimeRuleContent';
+import { getReviewedTemperatureAuthorityResolution } from '../data/reviewedEnvironmentConflictResolutions';
 
 export type SpeciesFitStatus = 'suitable' | 'adjustable' | 'unsuitable' | 'unknown';
 
@@ -32,15 +33,16 @@ type SpeciesWaterType = 'freshwater' | 'saltwater' | 'brackish' | 'unknown';
 
 const textOf = (species: Fish) => {
   const canonical = getCanonicalRuntimeFish(species) || species;
+  // Non-feeding fit heuristics must not consume diet/feeding copy. Free-form feeding
+  // text can contain words such as "marine", "high oxygen" or measurements that are
+  // evidence about food/culture context rather than water type, tank length or equipment.
   return [
     canonical.name,
     canonical.scientificName,
     canonical.category,
     canonical.description,
-    canonical.diet,
     canonical.housingMode,
     canonical.housingReason,
-    canonical.feedingProfile?.specialNotes,
   ].filter(Boolean).join(' ');
 };
 
@@ -53,7 +55,6 @@ const identityTextOf = (species: Fish) => {
     canonical.description,
     canonical.housingMode,
     canonical.housingReason,
-    canonical.feedingProfile?.specialNotes,
   ].filter(Boolean).join(' ');
 };
 
@@ -301,6 +302,9 @@ export const evaluateSpeciesForAquarium = (
   const reviewedSpace = reviewedKnowledge?.spaceAndGrowth?.evidence.reviewStatus === 'reviewed'
     ? reviewedKnowledge.spaceAndGrowth
     : undefined;
+  const reviewedSocial = reviewedKnowledge?.socialBehavior?.evidence.reviewStatus === 'reviewed'
+    ? reviewedKnowledge.socialBehavior
+    : undefined;
 
   const catalogProfile = applyApprovedCatalogFieldReviews(speciesProfileFromFish(species));
 
@@ -321,10 +325,16 @@ export const evaluateSpeciesForAquarium = (
 
   const aquariumLength = getAquariumLengthCm(aquarium);
   const minLength = reviewedSpace?.minTankLengthCm ?? catalogProfile.minTankLengthCm ?? getSpeciesMinLengthCm(species);
-  if (minLength && (!aquariumLength || aquariumLength < minLength)) {
-    warnings.push({ type: 'length_too_short', title: '鱼缸长度不足', detail: `该物种建议至少 ${minLength}cm 缸长，当前缸长未满足。`, severity: 'medium' });
+  if (minLength && aquariumLength === null) {
+    // Missing measurements are NOT evidence of a short tank. The canonical
+    // decision engine must decide whether the absent input is blocking;
+    // this fit summary only reports that a measurement is still needed.
+    confirmations.push({ type: 'missing_length', title: '待确认鱼缸长度', detail: `该物种的参考最低缸长为 ${minLength}cm，但当前尚未记录缸长，无法判定是否满足。` });
+    score -= 8;
+  } else if (minLength && aquariumLength !== null && aquariumLength < minLength) {
+    warnings.push({ type: 'length_too_short', title: '鱼缸长度不足', detail: `该物种建议至少 ${minLength}cm 缸长，当前实际记录约 ${aquariumLength}cm，低于参考要求。`, severity: 'medium' });
     score -= 12;
-  } else if (minLength && aquariumLength) {
+  } else if (minLength && aquariumLength !== null) {
     matchedItems.push({ type: 'length', title: '鱼缸长度匹配', detail: `当前缸长约 ${aquariumLength}cm。` });
     score += 6;
   }
@@ -333,17 +343,27 @@ export const evaluateSpeciesForAquarium = (
     ? { min: catalogProfile.waterTemperatureMinC, max: catalogProfile.waterTemperatureMaxC }
     : null;
   const tempRange = reviewedEnvironment?.temperatureRangeC ?? catalogTempRange ?? parseRange(species.waterTemperature);
+  const temperatureResolution = getReviewedTemperatureAuthorityResolution(species.id);
+  const contextualTempRange = temperatureResolution?.contextualRangeC;
   const currentTemp = aquarium.targetTemperature ? Number(aquarium.targetTemperature) : null;
   if (!tempRange || !currentTemp || !Number.isFinite(currentTemp)) {
     confirmations.push({ type: 'missing_temperature', title: '需要确认温度', detail: '当前鱼缸或物种缺少可靠温度数据。' });
     score -= 8;
   } else if (currentTemp < tempRange.min || currentTemp > tempRange.max) {
-    const delta = currentTemp < tempRange.min ? tempRange.min - currentTemp : currentTemp - tempRange.max;
-    if (delta <= 1) {
-      warnings.push({ type: 'temperature_adjustable', title: '温度轻微偏差', detail: `当前 ${currentTemp}℃，需求 ${tempRange.min}-${tempRange.max}℃。`, severity: 'low' });
-      score -= 8;
+    const withinReviewedContext = Boolean(contextualTempRange && currentTemp >= contextualTempRange.min && currentTemp <= contextualTempRange.max);
+    if (withinReviewedContext) {
+      warnings.push({ type: 'temperature_contextual_caution', title: '温度超出核心区间', detail: `当前 ${currentTemp}℃ 超出核心审核区间 ${tempRange.min}-${tempRange.max}℃，但仍在已审核的较宽养护区间 ${contextualTempRange!.min}-${contextualTempRange!.max}℃ 内；按谨慎条件处理，不作为硬性不匹配。`, severity: 'medium' });
+      score -= 10;
+    } else if (contextualTempRange) {
+      hardBlocks.push({ type: 'temperature_mismatch', title: '温度明显不匹配', detail: `当前 ${currentTemp}℃，已超出核心区间 ${tempRange.min}-${tempRange.max}℃ 和已审核上下文区间 ${contextualTempRange.min}-${contextualTempRange.max}℃。`, severity: 'high' });
     } else {
-      hardBlocks.push({ type: 'temperature_mismatch', title: '温度明显不匹配', detail: `当前 ${currentTemp}℃，需求 ${tempRange.min}-${tempRange.max}℃。`, severity: 'high' });
+      const delta = currentTemp < tempRange.min ? tempRange.min - currentTemp : currentTemp - tempRange.max;
+      if (delta <= 1) {
+        warnings.push({ type: 'temperature_adjustable', title: '温度轻微偏差', detail: `当前 ${currentTemp}℃，需求 ${tempRange.min}-${tempRange.max}℃。`, severity: 'low' });
+        score -= 8;
+      } else {
+        hardBlocks.push({ type: 'temperature_mismatch', title: '温度明显不匹配', detail: `当前 ${currentTemp}℃，需求 ${tempRange.min}-${tempRange.max}℃。`, severity: 'high' });
+      }
     }
   } else {
     matchedItems.push({ type: 'temperature', title: '温度匹配', detail: `当前 ${currentTemp}℃，需求 ${tempRange.min}-${tempRange.max}℃。` });
@@ -456,9 +476,10 @@ export const evaluateSpeciesForAquarium = (
   if (species.temperament === 'Peaceful') score += 5;
   const reviewedHousing = getReviewedCompatibilityProfileForFish(species);
   const canonicalSpecies = getCanonicalRuntimeFish(species) || species;
-  const solitaryRequired = reviewedHousing
-    ? reviewedHousing.behaviorTraits.includes('solitary_required')
-    : canonicalSpecies.housingMode === '建议单养';
+  const solitaryRequired = reviewedSocial?.mode === 'solitary'
+    || (reviewedHousing
+      ? reviewedHousing.behaviorTraits.includes('solitary_required')
+      : canonicalSpecies.housingMode === '建议单养');
   if (solitaryRequired && otherLivestock.length > 0) {
     warnings.push({ type: 'single_housing', title: '更适合单养', detail: '该物种更适合单独规划缸位。', severity: 'medium' });
     score -= 15;

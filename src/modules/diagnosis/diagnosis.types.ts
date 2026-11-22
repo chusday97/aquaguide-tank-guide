@@ -72,6 +72,7 @@ export interface TankDailyCheckInterpretation {
 export type DiagnosisRecord = {
   diagnosisId: string;
   id?: string;
+  version?: number;
   createdAt: string;
   aquariumId: string;
   source?: { type: 'manual' | 'care_article' | 'home'; title?: string };

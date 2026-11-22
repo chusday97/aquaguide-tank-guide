@@ -1,14 +1,17 @@
-import type { Aquarium, Fish } from '../../types';
+import type { Aquarium, Fish, AquariumSpeciesBatch, CompatibilityLifeStage } from '../../types';
 import { evaluateTankCompatibility, type CompatibilityEvidenceProvider, type TankCompatibilityResult, type TankCompatibilityRule, type TankCompatibilityStatus } from '../../services/compatibility/compatibility.service';
 import type { CompatibilityDecisionReadiness } from '../../../packages/domain-rules/src';
 import { getReviewedCompatibilityProfileForFish, getReviewedPairRule } from '../../data/compatibilityEvidence';
 import { consolidateCompatibilityRules } from '../../lib/compatibility/rule-semantics';
 import type { CompatibilityDecision, CompatibilityRelationship, CompatibilityRiskType, PairCompatibilityResult } from './knowledge.types';
-
 export type CompatibilityItem = {
   species: Fish;
   quantity?: number;
   origin?: 'candidate' | 'existing';
+  /** Only genuinely recorded tank stages; never infer ages from species data. */
+  existingBatches?: AquariumSpeciesBatch[];
+  /** Explicit candidate stage selected for this evaluation; not persisted. */
+  candidateLifeStage?: CompatibilityLifeStage;
 };
 
 export type EvaluateCompatibilityDecisionInput = {
@@ -40,7 +43,8 @@ const normalizeCompatibilityItems = (items: CompatibilityItem[]) => {
         : current.origin || item.origin,
     });
   });
-  return Array.from(bySpeciesId.values());
+  return Array.from(bySpeciesId.values())
+    .sort((left, right) => left.species.id.localeCompare(right.species.id, 'en'));
 };
 
 const uniqueRules = (rules: TankCompatibilityRule[]) => {
@@ -209,23 +213,23 @@ const buildPairResult = (
   const quantityB = getQuantity(itemB.quantity);
   const forwardResult = evaluateTankCompatibility({
     tank,
-    existingSpecies: [{ species: itemA.species, record: { quantity: quantityA } }],
+    existingSpecies: [{ species: itemA.species, record: { quantity: quantityA, batches: itemA.existingBatches } }],
     candidateSpecies: itemB.species,
     candidateQuantity: quantityB,
+    candidateLifeStage: itemB.candidateLifeStage,
     evidenceProvider,
   });
   const reverseResult = evaluateTankCompatibility({
     tank,
-    existingSpecies: [{ species: itemB.species, record: { quantity: quantityB } }],
+    existingSpecies: [{ species: itemB.species, record: { quantity: quantityB, batches: itemB.existingBatches } }],
     candidateSpecies: itemA.species,
     candidateQuantity: quantityA,
+    candidateLifeStage: itemA.candidateLifeStage,
     evidenceProvider,
   });
   const rawResult = annotatePairInference(
     mergeDirectionalResults([forwardResult, reverseResult]),
-    itemA,
-    itemB,
-    evidenceProvider,
+    itemA,itemB,evidenceProvider,
   );
 
   const blocking = rawResult.blockingRules.map(rule => toRelationship(rule, 'not_recommended', rawResult.suggestions));
@@ -263,10 +267,11 @@ const buildWholeTankResult = (
       .filter((_, index) => index !== candidateIndex)
       .map(item => ({
         species: item.species,
-        record: { quantity: getQuantity(item.quantity) },
+        record: { quantity: getQuantity(item.quantity), batches: item.existingBatches },
       })),
     candidateSpecies: candidate.species,
     candidateQuantity: getQuantity(candidate.quantity),
+    candidateLifeStage: candidate.candidateLifeStage,
     evidenceProvider,
   }));
 
@@ -293,7 +298,14 @@ const buildAggregateResult = (
     : merged.status === 'caution'
       ? wholeTankOnlyWarning?.evidence || merged.warningRules[0]?.evidence || '当前组合可以尝试，但需要谨慎观察。'
       : merged.status === 'insufficient_data'
-        ? wholeTankOnlyMissing?.evidence || merged.missingData[0]?.evidence || '当前组合缺少关键资料。'
+        // One previously green pair may lack positive evidence while another
+        // pair has a REAL reviewed caution. Preserve that warning in the
+        // user-visible verdict; do not turn the unknown pair into permission.
+        ? (merged.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+          && merged.warningRules.length > 0
+          ? '已有谨慎风险：' + (merged.warningRules[0]?.evidence || merged.warningRules[0]?.title)
+            + '；其他配对的直接兼容证据仍不足，暂不能批准加入。'
+          : wholeTankOnlyMissing?.evidence || merged.missingData[0]?.evidence || '当前组合缺少关键资料。')
         : '当前组合未发现明确阻断风险。';
 
   return {
@@ -301,6 +313,65 @@ const buildAggregateResult = (
     summary,
   };
 };
+
+/** Additional same-species batch check: ordinary pair evaluation deduplicates IDs,
+ * so recorded adult guppies vs planned fry must be evaluated separately.
+ * The candidate stage must be explicitly selected and resident batches must
+ * contain a genuinely recorded non-unknown life stage.
+ */
+const buildRecordedLifeStageResults = (
+  tank: Aquarium | null | undefined,
+  items: CompatibilityItem[],
+  evidenceProvider?: CompatibilityEvidenceProvider,
+): TankCompatibilityResult[] => items.flatMap(item => {
+  const stage = item.candidateLifeStage;
+  // Undefined means no recorded resident of this species. An empty or
+  // unknown-stage array means there IS a resident but its age is not known.
+  if (!stage || stage === 'unknown' || item.existingBatches === undefined) return [];
+  const batches = item.existingBatches.filter(batch =>
+    batch.quantity > 0 && batch.lifeStage !== 'unknown',
+  );
+  if (!batches.length) {
+    const baseline = evaluateTankCompatibility({
+      tank,
+      existingSpecies: [{ species: item.species, record: {
+        quantity: getQuantity(item.quantity), batches: item.existingBatches,
+      }}],
+      candidateSpecies: item.species,
+      candidateQuantity: 1,
+      candidateLifeStage: stage,
+      evidenceProvider,
+    });
+    const missingStage: TankCompatibilityRule = {
+      code: 'recorded_life_stage_missing',
+      title: '原住生物生命阶段尚未记录',
+      evidence: `鱼缸中已有 ${item.species.name}，但没有确认其生命阶段；本次拟加入阶段已选择，不能推断原住鱼一定是成鱼或鱼苗。`,
+      severity: 'medium', basis: 'tank_condition', confidence: 'unknown',
+      reviewStatus: 'draft', affectedSpeciesIds: [item.species.id], citations: [],
+    };
+    const status: TankCompatibilityStatus = baseline.status === 'not_recommended'
+      ? 'not_recommended' : 'insufficient_data';
+    return [{
+      ...baseline,
+      status,
+      riskLevel: status === 'not_recommended' ? 'high' : 'unknown',
+      missingData: [...baseline.missingData, missingStage],
+      summary: status === 'not_recommended' ? baseline.summary : missingStage.evidence,
+      metadata: { ...baseline.metadata, domainStatus: status, decisionReadiness: 'unknown' },
+    }];
+  }
+  return [evaluateTankCompatibility({
+    tank,
+    existingSpecies: [{ species: item.species, record: {
+      quantity: batches.reduce((total, batch) => total + batch.quantity, 0),
+      batches,
+    } }],
+    candidateSpecies: item.species,
+    candidateQuantity: 1,
+    candidateLifeStage: stage,
+    evidenceProvider,
+  })];
+});
 
 export const evaluateCompatibilityDecision = ({
   tank,
@@ -317,9 +388,15 @@ export const evaluateCompatibilityDecision = ({
   }
 
   const tankAggregateResult = buildWholeTankResult(tank, normalized, evidenceProvider);
+  const stageResults = buildRecordedLifeStageResults(tank, normalized, evidenceProvider);
   const aggregateResult = pairResults.length > 0
-    ? buildAggregateResult(pairResults, tankAggregateResult)
-    : evaluateTankCompatibility({ tank, candidateSpecies: normalized[0]?.species || null, candidateQuantity: normalized[0]?.quantity, evidenceProvider });
+    ? (() => {
+      const pairs = buildAggregateResult(pairResults, tankAggregateResult);
+      return stageResults.length ? mergeDirectionalResults([pairs, ...stageResults]) : pairs;
+    })()
+    : stageResults.length
+      ? mergeDirectionalResults(stageResults)
+      : evaluateTankCompatibility({ tank, candidateSpecies: normalized[0]?.species || null, candidateQuantity: normalized[0]?.quantity, evidenceProvider });
   const primaryConflict = pairResults
     .filter(pair => pair.primaryReason)
     .sort((a, b) => severityRank(b.primaryReason!) - severityRank(a.primaryReason!))[0];

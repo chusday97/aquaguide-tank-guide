@@ -45,8 +45,12 @@ const reviewedDecision = evaluateTankCompatibility({
   candidateSpecies: reviewedB,
   intent: 'planned_addition',
 });
-assert.equal(reviewedDecision.status, 'caution');
-assert.equal(getCompatibilityDecision(reviewedDecision).addPolicy, 'confirm');
+// GH reviewed ranges for sp_0431 (1–2 dGH) and sp_0432 (5–12 dGH) are disjoint.
+// Preserve the substantive conflict; a historic pair caution cannot override it.
+assert.equal(reviewedDecision.status, 'not_recommended');
+assert.equal(getCompatibilityDecision(reviewedDecision).addPolicy, 'block');
+assert.ok(reviewedDecision.blockingRules.some(rule => rule.code === 'gh_range_conflict'
+  && rule.citations.some(citation => citation.id === 'batch33-fishbase-paracheirodon-innesi')));
 assert.equal(getCompatibilityDecision(reviewedDecision).decisionReadiness, 'reviewed');
 assert.equal(reviewedDecision.metadata.domainStatus, reviewedDecision.status);
 assert.equal(reviewedDecision.metadata.ruleVersion, COMPATIBILITY_RULE_VERSION);
@@ -80,13 +84,18 @@ const canonicalCompatible = evaluateTankCompatibility({
   candidateQuantity: 6,
   intent: 'planned_addition',
 });
-assert.equal(canonicalCompatible.status, 'compatible');
-assert.equal(getCompatibilityDecision(canonicalCompatible).decisionReadiness, 'reviewed');
-assert.equal(getCompatibilityDecision(canonicalCompatible).addPolicy, 'allow');
+// Science correction (2026-11-21): two individually reviewed fish do NOT
+// amount to a reviewed direct affirmative pair. The old positive fixture
+// had no matching pair rule; preserve its reviewed source fields while
+// refusing the previously green add authorization.
+assert.equal(canonicalCompatible.status, 'insufficient_data');
+assert.equal(getCompatibilityDecision(canonicalCompatible).decisionReadiness, 'unknown');
+assert.equal(getCompatibilityDecision(canonicalCompatible).addPolicy, 'complete_information');
 assert.equal(canonicalCompatible.warningRules.length, 0);
-assert.equal(canonicalCompatible.missingData.length, 0);
-assert.match(canonicalCompatible.summary, /没有发现明确.*阻断|未发现明确.*阻断/);
-assert.doesNotMatch(canonicalCompatible.summary, /需要先处理风险项/);
+assert.ok(canonicalCompatible.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'
+  && rule.reviewStatus === 'draft' && rule.citations.length === 0));
+assert.doesNotMatch(canonicalCompatible.summary, /没有发现明确.*阻断|未发现明确.*阻断/);
+assert.ok(!canonicalCompatible.passedRules.some(rule => rule.code === 'compatibility_clear'));
 
 const domainOnlyWaterConflict = evaluateTankCompatibility({
   tank,
@@ -103,18 +112,19 @@ const legacyCompatibleDomainInsufficient = evaluateTankCompatibility({
   candidateSpecies: makeFish('unreviewed-candidate'),
   intent: 'planned_addition',
 });
-assert.equal(legacyCompatibleDomainInsufficient.metadata.domainStatus, 'caution');
-assert.equal(legacyCompatibleDomainInsufficient.status, 'caution');
-assert.equal(getCompatibilityDecision(legacyCompatibleDomainInsufficient).addPolicy, 'confirm');
-assert.equal(getCompatibilityDecision(legacyCompatibleDomainInsufficient).decisionReadiness, 'partial');
-assert.ok(legacyCompatibleDomainInsufficient.metadata.domainRuleCodes.includes('species_review_pending'));
+assert.equal(legacyCompatibleDomainInsufficient.metadata.domainStatus, 'insufficient_data');
+assert.equal(legacyCompatibleDomainInsufficient.status, 'insufficient_data');
+assert.equal(getCompatibilityDecision(legacyCompatibleDomainInsufficient).addPolicy, 'complete_information');
+assert.equal(getCompatibilityDecision(legacyCompatibleDomainInsufficient).decisionReadiness, 'unknown');
+assert.ok(legacyCompatibleDomainInsufficient.metadata.domainRuleCodes.includes('species_identity_unresolved'));
+assert.ok(legacyCompatibleDomainInsufficient.metadata.domainRuleCodes.includes('identity_water_unresolved'));
 const legacyEntryDecision = evaluateLegacyEntry({
   tank,
   existingSpecies: [],
   candidateSpecies: makeFish('unreviewed-candidate'),
   intent: 'planned_addition',
 });
-assert.equal(legacyEntryDecision.status, 'caution');
+assert.equal(legacyEntryDecision.status, 'insufficient_data', 'legacy entry must not soften an unreviewed identity into caution');
 assert.equal(legacyEntryDecision.metadata.domainStatus, legacyEntryDecision.status);
 
 const recordExistingDecision = evaluateTankCompatibility({
@@ -123,21 +133,23 @@ const recordExistingDecision = evaluateTankCompatibility({
   candidateSpecies: makeFish('unreviewed-candidate'),
   intent: 'record_existing',
 });
-assert.equal(recordExistingDecision.status, 'caution');
-assert.equal(getCompatibilityDecision(recordExistingDecision, 'record_existing').addPolicy, 'allow');
+assert.equal(recordExistingDecision.status, 'insufficient_data');
+assert.equal(getCompatibilityDecision(recordExistingDecision, 'record_existing').addPolicy, 'allow', 'record-existing stays saveable even when identity authority is unknown');
+assert.equal(getCompatibilityDecision(recordExistingDecision, 'record_existing').decisionReadiness, 'unknown');
 const recordReview = reviewSpeciesAdditions({
   aquarium: tank,
   items: [{ fishId: 'unreviewed-candidate', quantity: 1 }],
   speciesCatalog: [makeFish('unreviewed-candidate')],
   intent: 'record_existing',
 });
-assert.equal(recordReview?.status, 'caution');
-assert.equal(recordReview?.policy, 'save_with_warning');
+assert.equal(recordReview?.status, 'insufficient_data');
+assert.equal(recordReview?.policy, 'save_with_unknown');
 
+// This fixture tests the missing-tank path, not the separately proven GH hard conflict.
 const plannedWithoutTank = evaluateTankCompatibility({
   existingSpecies: [{ species: reviewedA, record: { quantity: 1 } }],
-  candidateSpecies: reviewedB,
-  intent: 'planned_addition',
+  existingSpecies: [{ species: reviewedPlaty, record: { quantity: 6 } }],
+  candidateSpecies: reviewedCherryBarb,
 });
 assert.equal(plannedWithoutTank.status, 'insufficient_data');
 assert.equal(getCompatibilityDecision(plannedWithoutTank).addPolicy, 'complete_information');

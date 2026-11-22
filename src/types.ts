@@ -18,10 +18,10 @@ export interface Fish {
     dietType?: string;
     feedingType: string;
     recommendedFoods: string;
-    feedingFrequency: string;
-    portionRule: string;
+    feedingFrequency?: string;
+    portionRule?: string;
     feedingLayer?: string;
-    avoidFoods: string;
+    avoidFoods?: string;
     specialNotes?: string;
     confidence?: string;
     sourceName?: string;
@@ -47,13 +47,10 @@ export interface AquariumFish {
   batches?: AquariumSpeciesBatch[];
 }
 
-export type LifeStage = 'unknown' | 'juvenile' | 'adult';
+export type LifeStage = 'unknown' | 'fry' | 'juvenile' | 'subadult' | 'adult';
 
-/**
- * Compatibility inputs may describe unpersisted stages. Stored livestock batches
- * intentionally remain on the existing API/database LifeStage contract.
- */
-export type CompatibilityLifeStage = LifeStage | 'fry' | 'subadult';
+/** Life stages are recorded only when users explicitly confirm them. */
+export type CompatibilityLifeStage = LifeStage;
 
 export type ReproductiveState =
   | 'unknown'

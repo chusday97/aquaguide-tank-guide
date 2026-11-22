@@ -24,6 +24,13 @@ export type CollectionHomePriority = {
   scheduledFor?: string;
 };
 
+export type CollectionHomeNextReminder = {
+  id: string;
+  title: string;
+  scheduledFor: string;
+  label?: string;
+};
+
 export type CollectionHomeModel = {
   aquarium: Aquarium | null;
   speciesCount: number;
@@ -33,6 +40,7 @@ export type CollectionHomeModel = {
   residentSpeciesIds: string[];
   recentEvents: KeepingHistoryEvent[];
   priority: CollectionHomePriority;
+  nextReminder?: CollectionHomeNextReminder;
 };
 
 type BuildCollectionHomeInput = {
@@ -137,6 +145,24 @@ const dueReminderPriority = (reminders: CareReminderRecord[], aquariumId: string
   };
 };
 
+const nextUpcomingReminder = (
+  reminders: CareReminderRecord[],
+  aquariumId: string,
+  now: Date,
+): CollectionHomeNextReminder | undefined => reminders
+  .filter(reminder => (
+    reminder.aquariumId === aquariumId
+    && !reminder.completedAt
+    && getCareReminderStatus(reminder, now) === 'upcoming'
+  ))
+  .sort((a, b) => timeValue(a.scheduledFor) - timeValue(b.scheduledFor))
+  .map(reminder => ({
+    id: reminder.id,
+    title: reminder.title,
+    scheduledFor: reminder.scheduledFor,
+    label: reminder.label,
+  }))[0];
+
 const recentResidentPriority = (history: KeepingHistorySnapshot, aquariumId: string, now: Date): CollectionHomePriority | null => {
   const cutoff = now.getTime() - (72 * 60 * 60 * 1000);
   const event = history.events.find(item => (
@@ -199,6 +225,7 @@ export const buildCollectionHomeModel = ({
   }
 
   const todayCheck = findDailyPatrolRecord(diagnosisRecords, aquarium.id, now);
+  const nextReminder = nextUpcomingReminder(reminders, aquarium.id, now);
   const priority = unresolvedDiagnosisPriority(diagnosisRecords, aquarium.id)
     || dueFollowUpPriority(diagnosisRecords, aquarium.id, now)
     || dueReminderPriority(reminders, aquarium.id, now)
@@ -222,5 +249,6 @@ export const buildCollectionHomeModel = ({
     residentSpeciesIds,
     recentEvents,
     priority,
+    nextReminder,
   };
 };

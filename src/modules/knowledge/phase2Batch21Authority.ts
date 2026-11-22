@@ -9,10 +9,10 @@ export const phase2Batch21Subjects: Record<string, Subject> = {
   sp_0297: { source: 'batch23-fishbase-pseudochromis-sp-gold', title: 'Pseudochromis sp. Gold catalog variant review' },
   sp_0318: { source: 'batch23-worms-plerogyra-sinuosa', title: 'Plerogyra sinuosa species review' },
   sp_0319: { source: 'batch23-worms-euphyllia-glabrescens', title: 'Euphyllia glabrescens species review' },
-  sp_0321: { source: 'batch23-worms-pachyclavularia-violacea', title: 'Pachyclavularia violacea species review' },
-  sp_0322: { source: 'batch23-worms-euphyllia-divisa', title: 'Euphyllia divisa species review' },
+  sp_0321: { source: 'batch23-worms-pachyclavularia-violacea', title: 'Briareum violaceum species review (formerly Pachyclavularia violacea)' },
+  sp_0322: { source: 'batch23-worms-euphyllia-divisa', title: 'Fimbriaphyllia divisa species review (formerly Euphyllia divisa)' },
   sp_0323: { source: 'batch23-worms-catalaphyllia-jardinei', title: 'Catalaphyllia jardinei species review' },
-  sp_0325: { source: 'batch23-worms-heteractis-crispa', title: 'Heteractis crispa species review' },
+  sp_0325: { source: 'batch23-worms-heteractis-crispa', title: 'Radianthus crispa species review (formerly Heteractis crispa)' },
 };
 const reviewedAt = '2026-09-17';
 const evidence = (subject: Subject, field: string) => ({ confidence: 'unknown' as const, reviewStatus: 'reviewed' as const, sourceIds: [subject.source], reviewedAt, note: `${subject.title} was reviewed for ${field}; the available professional record does not establish complete object-specific authority for this catalog object. No template, name inference, or base-species inheritance is promoted.` });

@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import i18n from '../i18n';
 import {
+  ArrowLeft,
   BookHeart,
   BookOpenCheck,
   Check,
   ChevronRight,
+  Compass,
   Droplets,
   Heart,
   HeartOff,
@@ -23,6 +25,8 @@ import type { PreviewImage } from '../components/common/ImagePreviewModal';
 import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
 import { useToast } from '../components/common/ToastProvider';
 import { useWorkspaceNavigation } from '../components/layout/WorkspaceNavigationProvider';
+import { SmartBackButton } from '../components/common/SmartBackButton';
+import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { careTopicsData, type CareTopic } from '../data/careTopicsData';
 import { fishData } from '../data/fishData';
@@ -81,6 +85,7 @@ export default function Collection({ module }: { module: CollectionModule }) {
   const [snapshot, setSnapshot] = useState(() => getCollectionSnapshot());
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [careFavorites, setCareFavorites] = useState<CareFavoriteMap>({});
+  const [favoritesLoadState, setFavoritesLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedFish, setSelectedFish] = useState<Fish | null>(null);
   const [selectedTopic, setSelectedTopic] = useState<CareTopic | null>(null);
@@ -99,16 +104,19 @@ export default function Collection({ module }: { module: CollectionModule }) {
   useEffect(() => {
     let cancelled = false;
     const refresh = async () => {
+      setFavoritesLoadState('loading');
       setSnapshot(getCollectionSnapshot());
       try {
         const current = await loadCurrentFavorites();
         if (cancelled) return;
         setWishlistIds(current.wishlistIds);
         setCareFavorites(current.careFavorites);
+        setFavoritesLoadState('ready');
       } catch {
         if (!cancelled) {
           setWishlistIds([]);
           setCareFavorites({});
+          setFavoritesLoadState('error');
         }
       }
     };
@@ -159,6 +167,7 @@ export default function Collection({ module }: { module: CollectionModule }) {
   };
 
   useEffect(() => {
+    if (deepLink && (activeTab === 'wishlist' || activeTab === 'care') && favoritesLoadState === 'loading') return;
     if (!deepLink) {
       handledDeepLinkRef.current = '';
       setHighlightedAchievementId(null);
@@ -216,6 +225,7 @@ export default function Collection({ module }: { module: CollectionModule }) {
   }, [
     activeTab,
     careTopics,
+    favoritesLoadState,
     deepLink,
     isEn,
     location.pathname,
@@ -298,11 +308,13 @@ export default function Collection({ module }: { module: CollectionModule }) {
   const renderEmpty = (icon: typeof Heart, title: string, description: string, action: { label: string; route: string }) => {
     const Icon = icon;
     return (
-      <section className="rounded-[24px] border border-dashed border-emerald-200 bg-white/80 px-5 py-12 text-center">
-        <Icon className="mx-auto h-9 w-9 text-ink/20" />
-        <h2 className="mt-3 text-[17px] font-black text-ink">{title}</h2>
-        <p className="mx-auto mt-1 max-w-sm text-[12px] font-bold leading-5 text-ink/45">{description}</p>
-        <button type="button" onClick={() => navigate(action.route)} className="mt-5 h-10 rounded-full bg-emerald-700 px-5 text-[12px] font-black text-white shadow-sm">
+      <section className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6F8] text-[#1E3F4B] shadow-2xs mb-3">
+          <Icon className="h-6 w-6" />
+        </span>
+        <h2 className="font-sans text-[18px] font-extrabold text-slate-900 tracking-tight">{title}</h2>
+        <p className="mx-auto mt-1.5 max-w-sm text-[12px] font-medium leading-relaxed text-slate-500">{description}</p>
+        <button type="button" onClick={() => navigate(action.route)} className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-[#1E3F4B] px-5 text-[12px] font-bold text-white shadow-xs hover:bg-[#2A5B6C] transition-colors cursor-pointer">
           {action.label}
         </button>
       </section>
@@ -310,21 +322,41 @@ export default function Collection({ module }: { module: CollectionModule }) {
   };
 
   return (
-    <div className="collection-workspace page-frame mx-auto flex w-full min-w-0 max-w-[1180px] flex-col gap-4 pb-24">
-      <header className="overflow-hidden rounded-[28px] border border-white/80 bg-[linear-gradient(135deg,#ffffff_0%,#edf7f1_58%,#dfeee8_100%)] p-5 shadow-sm">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 id="collection-module-heading" tabIndex={-1} className="text-[24px] font-black tracking-tight text-ink focus-visible:outline-none">{tabConfig.find(item => item.id === activeTab)?.label}</h1>
-            <button type="button" onClick={() => navigate('/collection')} className="mt-2 inline-flex items-center gap-1 text-[11px] font-black text-emerald-800 hover:underline">
-              {Boolean(i18n.language?.startsWith('en')) ? 'Back to Collection' : '返回水族册首页'}
-            </button>
-          </div>
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-emerald-800 text-white shadow-[0_14px_30px_rgba(6,78,59,0.2)]">
-            <BookHeart className="h-6 w-6" />
-          </div>
-        </div>
-        {activeTab !== 'achievements' && <div className="mt-5 inline-flex rounded-full bg-white/75 px-3 py-1.5 text-[11px] font-black text-ink/55 shadow-sm">{Boolean(i18n.language?.startsWith('en')) ? `Total ${activeTab === 'wishlist' ? wishlistIds.length : activeTab === 'care' ? Object.keys(careFavorites).length : snapshot.counts[activeTab]} item(s)` : `共 ${activeTab === 'wishlist' ? wishlistIds.length : activeTab === 'care' ? Object.keys(careFavorites).length : snapshot.counts[activeTab]} 项`}</div>}
-      </header>
+    <div className="collection-workspace page-frame mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6 pb-24 px-3 sm:px-6">
+      {/* ─── Standard Subpage Header (方案 1: 统一中岛流式头部 - 二级页卡片规范) ─── */}
+      <StandardSubpageHeader
+        variant="card"
+        eyebrow={
+          activeTab === 'wishlist'
+            ? 'SPECIES WISHLIST · 意向种草'
+            : activeTab === 'care'
+            ? 'SAVED CARE · 养护收藏'
+            : activeTab === 'memorial'
+            ? 'MEMORIALS · 生命纪念'
+            : 'ACHIEVEMENTS · 水族成就'
+        }
+        title={tabConfig.find(item => item.id === activeTab)?.label || '我的收藏'}
+        subtitle={
+          activeTab === 'wishlist'
+            ? (Boolean(i18n.language?.startsWith('en')) ? 'Curated candidates you love. Ready for instant tank-fit verification.' : '记录心仪的意向物种，随时一键发起混养冲突校验。')
+            : activeTab === 'care'
+            ? (Boolean(i18n.language?.startsWith('en')) ? 'Essential water chemistry, feeding guides, and disease prevention dossiers.' : '深度收录水质调理、科学开缸与日常维护档案。')
+            : activeTab === 'memorial'
+            ? (Boolean(i18n.language?.startsWith('en')) ? 'A quiet monument to the aquatic companions who brought life and memory to your home.' : '铭刻每一段告别与生命守护履历，沉淀养护经验。')
+            : (Boolean(i18n.language?.startsWith('en')) ? 'Milestones and master medals achieved on your aquatic journey.' : '见证你在水族繁育、生态平衡与生态造景上的点滴荣誉。')
+        }
+        backFallbackPath="/collection"
+        actions={
+          <button
+            type="button"
+            onClick={() => navigate('/encyclopedia?mode=browse')}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-4 py-2 text-[12px] font-bold text-slate-700 shadow-2xs hover:border-emerald-300 hover:text-emerald-800 transition-all cursor-pointer"
+          >
+            <Compass className="h-4 w-4 text-emerald-700" />
+            <span>{Boolean(i18n.language?.startsWith('en')) ? 'Browse Species' : '浏览物种图鉴'}</span>
+          </button>
+        }
+      />
 
       {activeTab === 'wishlist' && (wishlistFishes.length ? (
         <section className="collection-wishlist-grid grid gap-3">

@@ -41,6 +41,7 @@ import { LOCAL_CATALOG_VERSION } from '../data/catalogVersion';
 import { getCompatibilityCoreFieldCoverageRow, type CompatibilityCoreField } from '../services/compatibility/compatibility-field-coverage.service';
 import { getCompatibilityPairEvidenceCeiling } from '../data/compatibilityPairEvidenceCeilings';
 import { getCatalogCanonicalIdentity } from '../data/catalogCanonicalIdentity';
+import { getReviewedTemperatureAuthorityResolution } from '../data/reviewedEnvironmentConflictResolutions';
 
 export type TankCompatibilityStatus = 'compatible' | 'caution' | 'not_recommended' | 'insufficient_data';
 export type TankCompatibilityRiskLevel = 'none' | 'low' | 'medium' | 'high' | 'unknown';
@@ -196,6 +197,8 @@ const CANONICAL_RULES_REQUIRING_REVIEWED_SPECIES_SOURCES = new Set([
   'candidate_tank_water_type_conflict',
   'temperature_range_conflict',
   'tank_temperature_conflict',
+  'temperature_contextual_overlap',
+  'tank_temperature_contextual_caution',
   'ph_range_conflict',
   'ph_range_edge_overlap',
   'tank_ph_conflict',
@@ -233,6 +236,8 @@ const CANONICAL_RULE_EVIDENCE_FIELDS: Partial<Record<string, CompatibilityCoreFi
   candidate_tank_water_type_conflict: ['water'],
   temperature_range_conflict: ['temperature'],
   tank_temperature_conflict: ['temperature'],
+  temperature_contextual_overlap: ['temperature'],
+  tank_temperature_contextual_caution: ['temperature'],
   ph_range_conflict: ['ph'],
   ph_range_edge_overlap: ['ph'],
   tank_ph_conflict: ['ph'],
@@ -445,6 +450,52 @@ const profileRange = (min: number | null, max: number | null) => (
   min != null && max != null ? { min, max } : null
 );
 
+/** Only exact-identity reviewed GH with resolvable sources enters comparison. */
+const getReviewedGhRange = (fish: Fish) => {
+  // GH is not yet part of the reviewed eight-field canonical inheritance
+  // allowlist. Even an approved colour variant cannot silently inherit it.
+  if (getCatalogCanonicalIdentity(fish.id)) return null;
+  const environment = getReviewedSpeciesKnowledgeForFish(fish)?.environment;
+  const range = environment?.hardnessDgh;
+  const evidence = environment?.evidence;
+  if (!range || evidence?.reviewStatus !== 'reviewed' || evidence.confidence === 'unknown'
+    || !evidence.sourceIds.length || !Number.isFinite(range.min)
+    || !Number.isFinite(range.max) || range.min < 0 || range.max < range.min) return null;
+  const citations = resolveKnowledgeSources(evidence.sourceIds)
+    .filter(source => source.reviewStatus === 'reviewed');
+  if (!citations.length) return null;
+  return { ...range, citations };
+};
+
+const appendReviewedGhComparison = (
+  left: Fish,
+  right: Fish,
+  passed: TankCompatibilityRule[],
+  warnings: TankCompatibilityRule[],
+  blocks: TankCompatibilityRule[],
+) => {
+  const [first, second] = left.id.localeCompare(right.id) <= 0
+    ? [left, right] : [right, left];
+  const a = getReviewedGhRange(first), b = getReviewedGhRange(second);
+  if (!a || !b) return; // Unknown is neither a proven conflict nor a green claim.
+  const evidence: CompatibilityEvidenceDto = {
+    basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed',
+    affectedSpeciesIds: [first.id, second.id],
+    citations: dedupeReviewedCitations([...a.citations, ...b.citations]),
+  };
+  const commonMin = Math.max(a.min, b.min), commonMax = Math.min(a.max, b.max);
+  const ranges = `${first.name} GH ${a.min}–${a.max} dGH；${second.name} GH ${b.min}–${b.max} dGH`;
+  if (commonMin > commonMax) blocks.push(asRule(
+    'gh_range_conflict', 'GH 硬度要求不重合',
+    `${ranges}。已审核适宜范围没有交集，不建议按相同水质长期混养。`, 'high', evidence));
+  else if (commonMin === commonMax) warnings.push(asRule(
+    'gh_range_edge_overlap', 'GH 硬度仅在边界相接',
+    `${ranges}。仅在 ${commonMin} dGH 相接，缺少稳定调整余量；不能视作充分匹配。`, 'medium', evidence));
+  else passed.push(asRule(
+    'gh_range_overlap', 'GH 硬度有实质交集',
+    `${ranges}。共同范围 ${commonMin}–${commonMax} dGH；这只证明此项水质可比较，不是整缸兼容许可。`, 'info', evidence));
+};
+
 const formatReviewedPairRuleEvidence = (rule: ReviewedPairRule) => (
   rule.basis === 'pair_rule' && rule.riskType.includes('predation')
     ? rule.reason + ' 该结论有直接捕食风险实验支持；实验条件不等于家庭水族箱长期同缸，因此不外推为“已观察到长期同缸捕食”。'
@@ -581,6 +632,7 @@ const evaluateLegacyTankCompatibility = ({
         passedRules.push(asRule('ph_range_overlap', 'pH 区间有交集', `${pairName} 可以找到共同 pH 区间。`, 'info', reviewedRuleEvidence));
       }
 
+      appendReviewedGhComparison(existing, candidateSpecies, passedRules, warningRules, blockingRules);
       const existingTargetsCandidate = reviewedProfileTargetsSpecies(existing, candidateSpecies, provider);
       const candidateTargetsExisting = reviewedProfileTargetsSpecies(candidateSpecies, existing, provider);
       const predator = existingTargetsCandidate ? existing : candidateTargetsExisting ? candidateSpecies : null;
@@ -715,6 +767,17 @@ const evaluateLegacyTankCompatibility = ({
   fit.hardBlocks.filter(item => !isPairRuleFitItem(item)).forEach(item => blockingRules.push(convertFitItem(item, item.severity || 'high', candidateFitScope)));
   fit.confirmations.forEach(item => missingData.push(convertFitItem(item, 'low', candidateFitScope)));
 
+  const measuredGh = tank.hardnessDgh?.trim() ? Number(tank.hardnessDgh) : NaN;
+  if (Number.isFinite(measuredGh) && measuredGh >= 0) {
+    for (const fish of [candidateSpecies, ...currentSpecies]) {
+      const reviewedGh = getReviewedGhRange(fish);
+      if (!reviewedGh || (measuredGh >= reviewedGh.min && measuredGh <= reviewedGh.max)) continue;
+      warningRules.push(asRule('tank_gh_outside_reviewed_range', '鱼缸 GH 与物种要求不符',
+        `${fish.name} 已审核 GH ${reviewedGh.min}–${reviewedGh.max} dGH，而鱼缸记录为 ${measuredGh} dGH。建议先核实实测数值；不能据此执行调水操作。`,
+        'medium', { basis: 'tank_condition', confidence: 'high', reviewStatus: 'reviewed',
+          affectedSpeciesIds: [fish.id], citations: reviewedGh.citations }));
+    }
+  }
   const tankVolume = getAquariumVolumeLiters(tank);
   if (tank.waterType !== 'Freshwater' && tank.waterType !== 'Saltwater') {
     missingData.push(asRule('missing_tank_water_type', '缺少水体类型', '当前鱼缸尚未确认淡水或海水类型，无法可靠判断物种适配。', 'medium'));
@@ -752,6 +815,7 @@ const evaluateLegacyTankCompatibility = ({
       ));
     }
 
+    appendReviewedGhComparison(existing, candidateSpecies, passedRules, warningRules, blockingRules);
     const pairRule = resolveReviewedPairRule(existing.id, candidateSpecies.id, provider);
     const existingProfile = resolveReviewedProfileForFish(existing, provider);
     const candidateProfile = resolveReviewedProfileForFish(candidateSpecies, provider);
@@ -943,7 +1007,11 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
   ))) as Partial<DomainSpeciesFact>;
   const compatibilityFactDispositions = Object.fromEntries(Object.entries(coverage.fields).map(([field, cell]) => {
     let disposition: CompatibilityFactDisposition;
-    if (cell.disposition === 'targeted_source_expansion') disposition = 'research_pending';
+    // A new object without reviewed identity is not merely a research-pending
+    // species. Carry the identity gate into Domain Rules so it cannot be
+    // downgraded to a soft caution even when its catalog text looks plausible.
+    if (coverage.identityReadiness === 'unreviewed_new_object') disposition = 'identity_unresolved';
+    else if (cell.disposition === 'targeted_source_expansion') disposition = 'research_pending';
     else if (cell.disposition === 'terminal_hold' && cell.authoritySource === 'identity_boundary') disposition = 'identity_unresolved';
     else if (cell.disposition === 'terminal_hold') disposition = reviewed?.requiredFacts?.includes(field as CompatibilityRequiredFact) ? 'ready' : 'public_evidence_insufficient';
     else if (cell.disposition === 'domain_extension_required') disposition = reviewed ? 'ready' : 'public_evidence_insufficient';
@@ -1022,8 +1090,10 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     ?? concreteReviewedEnum(reviewedSpace?.swimmingZone)
     ?? concreteReviewedEnum(canonicalSocialBehavior?.swimmingZone)
     ?? concreteReviewedEnum(canonicalTankSpace?.swimmingZone);
+  const temperatureResolution = getReviewedTemperatureAuthorityResolution(fish.id);
   const knowledgeEvidenceIds = [
     ...(reviewedEnvironment?.evidence.sourceIds || []),
+    ...(temperatureResolution?.sourceIds || []),
     ...(reviewedSocial?.evidence.sourceIds || []),
     ...(reviewedSpace?.evidence.sourceIds || []),
     ...(reviewedKnowledge?.reproduction?.evidence.reviewStatus === 'reviewed'
@@ -1040,14 +1110,19 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     ...(canonicalTankSpace?.evidence.sourceIds || []),
     ...(canonicalAdultSpace?.evidence.sourceIds || []),
   ];
+  const reviewedHardness = getReviewedGhRange(fish);
   return {
     id: profile.catalogKey,
     waterType: reviewedEnvironmentWaterType ?? canonicalEnvironmentWaterType ?? taxonPatch.waterType ?? staticReviewed?.waterType ?? profile.waterType,
     waterTypes: reviewedEnvironmentWaterTypes ?? canonicalEnvironmentWaterTypes ?? taxonPatch.waterTypes ?? reviewed?.waterTypes ?? staticReviewed?.waterTypes,
     temperatureMinC: reviewedEnvironment?.temperatureRangeC?.min ?? canonicalTemperatureEnvironment?.temperatureRangeC?.min ?? taxonPatch.temperatureMinC ?? profile.waterTemperatureMinC,
     temperatureMaxC: reviewedEnvironment?.temperatureRangeC?.max ?? canonicalTemperatureEnvironment?.temperatureRangeC?.max ?? taxonPatch.temperatureMaxC ?? profile.waterTemperatureMaxC,
+    temperatureContextualMinC: temperatureResolution?.contextualRangeC.min ?? null,
+    temperatureContextualMaxC: temperatureResolution?.contextualRangeC.max ?? null,
     phMin: reviewedEnvironment?.phRange?.min ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
     phMax: reviewedEnvironment?.phRange?.max ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
+    hardnessMinDgh: reviewedHardness?.min ?? null,
+    hardnessMaxDgh: reviewedHardness?.max ?? null,
     minTankLiters: reviewedSpace?.minVolumeLiters ?? canonicalTankSpace?.minVolumeLiters ?? taxonPatch.minTankLiters ?? profile.minTankLiters,
     minTankLengthCm: reviewedSpace?.minTankLengthCm ?? canonicalTankSpace?.minTankLengthCm ?? taxonPatch.minTankLengthCm ?? profile.minTankLengthCm ?? null,
     reviewed: Boolean(reviewed) || coverage.genericOnboardingReady,
@@ -1087,6 +1162,8 @@ const toDomainTankFact = (tank: Aquarium): DomainTankFact => ({
     ? Number(tank.targetTemperature)
     : null,
   ph: tank.ph !== undefined && tank.ph !== '' && Number.isFinite(Number(tank.ph)) ? Number(tank.ph) : null,
+  hardnessDgh: tank.hardnessDgh?.trim() && Number.isFinite(Number(tank.hardnessDgh))
+    && Number(tank.hardnessDgh) >= 0 ? Number(tank.hardnessDgh) : null,
   stabilityContext: tank.stabilityContext,
 });
 

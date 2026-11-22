@@ -516,6 +516,20 @@ export class ApiAquaGuideRepository implements AquaGuideRepository {
     return toDiagnosisRecord(saved);
   }
 
+  async updateDiagnosis(record: DiagnosisRecord) {
+    if (record.problemType === '巡检') throw new Error('每日巡检请使用 saveDiagnosis 更新。');
+    if (!record.version) throw new Error('诊断记录缺少版本信息，请刷新后重试。');
+    const saved = await apiRequest<ApiDiagnosis>(
+      `/aquariums/${record.aquariumId}/diagnosis-records/${encodeURIComponent(record.diagnosisId)}`,
+      {
+        method: 'PUT',
+        idempotencyKey: createIdempotencyKey('diagnosis-record-update'),
+        body: diagnosisSaveBody(record, record.version),
+      },
+    );
+    return toDiagnosisRecord(saved);
+  }
+
   async getMemorials() {
     const response = await apiRequest<{ items: ApiMemorial[] }>('/memorial-records?limit=200');
     return (response.items || []).map(record => ({

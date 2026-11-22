@@ -147,7 +147,7 @@ export function SearchAutocomplete({
           <button
             type="button"
             onClick={() => onSubmit(value)}
-            className={`shrink-0 rounded-2xl bg-emerald-700 font-black text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${compact ? 'h-9 px-3 text-[11px]' : 'h-11 px-4 text-sm'}`}
+            className={`shrink-0 rounded-full bg-[#1E3F4B] font-bold text-white hover:bg-[#2A5B6C] active:scale-95 transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30 ${compact ? 'h-8 px-3.5 text-xs' : 'h-9 px-4 text-xs'}`}
           >
             {submitLabel}
           </button>
@@ -160,7 +160,7 @@ export function SearchAutocomplete({
           data-search-suggestion-list="true"
           role="listbox"
           aria-label={inputLabel}
-          className={`absolute left-0 right-0 z-[120] mt-2 overflow-y-auto rounded-[20px] border border-emerald-100 bg-white p-2 shadow-[0_22px_60px_rgba(15,23,42,0.18)] ${compact ? 'max-h-[300px]' : 'max-h-[min(420px,62dvh)]'}`}
+          className={`absolute left-0 right-0 z-[120] mt-2 overflow-y-auto rounded-[20px] border border-slate-200 bg-white p-2 shadow-[0_20px_50px_rgba(15,23,42,0.12)] ${compact ? 'max-h-[300px]' : 'max-h-[min(420px,62dvh)]'}`}
         >
           {groupOrder.map(kind => {
             const group = suggestions.map((suggestion, index) => ({ suggestion, index })).filter(item => item.suggestion.kind === kind);
@@ -182,24 +182,24 @@ export function SearchAutocomplete({
                         onPointerDown={event => event.preventDefault()}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => choose(suggestion)}
-                        className={`flex min-h-14 w-full min-w-0 items-center gap-3 rounded-[14px] p-2 text-left outline-none ${active ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'hover:bg-bg'}`}
+                        className={`flex min-h-14 w-full min-w-0 items-center gap-3 rounded-[14px] p-2 text-left outline-none ${active ? 'bg-[#EFF6F8] ring-1 ring-[#1E3F4B]/20 text-[#1E3F4B]' : 'hover:bg-slate-50'}`}
                       >
                         {suggestion.image ? (
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-bg">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-slate-50">
                             <ResilientImage src={suggestion.image} alt="" className={`h-full w-full ${suggestion.kind === 'species' ? 'object-contain p-1' : 'object-cover'}`} />
                           </span>
                         ) : (
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-bg text-emerald-700"><Icon className="h-4 w-4" /></span>
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-slate-50 text-[#1E3F4B]"><Icon className="h-4 w-4" /></span>
                         )}
                         <span className="min-w-0 flex-1">
-                          <span className="block break-words text-xs font-black leading-5 text-ink">{suggestion.label}</span>
-                          {suggestion.scientificName && <span className="block truncate text-[10px] font-semibold italic text-ink/42">{suggestion.scientificName}</span>}
-                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10px] font-bold text-ink/42">
+                          <span className="block break-words text-xs font-black leading-5 text-slate-800">{suggestion.label}</span>
+                          {suggestion.scientificName && <span className="block truncate text-[10px] font-semibold italic text-slate-400">{suggestion.scientificName}</span>}
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10px] font-bold text-slate-400">
                             {suggestion.category && <span>{suggestion.category}</span>}
-                            {typeof suggestion.ownedQuantity === 'number' && suggestion.ownedQuantity > 0 && <span className="text-emerald-700">{ownedLabel(suggestion.ownedQuantity)}</span>}
+                            {typeof suggestion.ownedQuantity === 'number' && suggestion.ownedQuantity > 0 && <span className="text-[#1E3F4B]">{ownedLabel(suggestion.ownedQuantity)}</span>}
                           </span>
                         </span>
-                        <ChevronDown className="-rotate-90 h-4 w-4 shrink-0 text-ink/25" />
+                        <ChevronDown className="-rotate-90 h-4 w-4 shrink-0 text-slate-300" />
                       </button>
                     );
                   })}
@@ -208,28 +208,11 @@ export function SearchAutocomplete({
             );
           })}
           {totalSpeciesMatches > suggestions.filter(item => item.kind === 'species').length && viewAllSpeciesLabel && onViewAllSpecies && (
-            <button type="button" onClick={() => { setOpen(false); onViewAllSpecies(); }} className="mt-2 min-h-11 w-full rounded-[14px] border border-emerald-100 bg-emerald-50 px-3 text-xs font-black text-emerald-800">
+            <button type="button" onClick={() => { setOpen(false); onViewAllSpecies(); }} className="mt-2 min-h-11 w-full rounded-[14px] border border-slate-200 bg-[#EFF6F8] px-3 text-xs font-black text-[#1E3F4B] hover:bg-[#E3EDF1] transition-colors cursor-pointer">
               {viewAllSpeciesLabel(totalSpeciesMatches)}
             </button>
           )}
         </div>
-      )}
-
-      {selectedSpecies?.kind === 'species' && (
-        <section data-selected-species-summary="true" className={`mt-3 flex min-w-0 flex-col gap-3 rounded-[18px] border border-emerald-100 bg-emerald-50/65 p-3 ${compact ? '' : 'sm:flex-row sm:items-center'}`} aria-label={selectedSpecies.label}>
-          <span className={`flex shrink-0 items-center justify-center rounded-[14px] bg-white ${compact ? 'h-12 w-12' : 'h-16 w-16'}`}>
-            {selectedSpecies.image ? <ResilientImage src={selectedSpecies.image} alt="" className="h-full w-full object-contain p-1.5" /> : <Fish className="h-5 w-5 text-emerald-700" />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <strong className="block break-words text-sm font-black text-ink">{selectedSpecies.label}</strong>
-            <span className="block truncate text-[11px] font-semibold italic text-ink/45">{selectedSpecies.scientificName}</span>
-            <span className="mt-1 block text-[10px] font-bold text-ink/45">{selectedSpecies.category}</span>
-          </span>
-          <span className="grid shrink-0 grid-cols-1 gap-2 sm:w-auto">
-            <button type="button" onClick={() => onViewSelected?.(selectedSpecies)} className="min-h-11 rounded-full bg-emerald-700 px-4 text-xs font-black text-white">{viewDetailsLabel}</button>
-            <button type="button" onClick={() => { onReselect?.(); setOpen(true); window.requestAnimationFrame(() => inputRef.current?.focus()); }} className="inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-3 text-[10px] font-black text-ink/48"><RotateCcw className="h-3.5 w-3.5" />{reselectLabel}</button>
-          </span>
-        </section>
       )}
     </div>
   );

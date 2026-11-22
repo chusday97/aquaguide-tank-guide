@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
-import { evaluateTankCompatibility } from '../src/lib/tankCompatibilityEngine';
+// User-facing evidence and decisions must pass through the canonical service.
+import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { getCompatibilityPresentation } from '../src/services/compatibility/compatibility-presentation.service';
 import { buildBeginnerCompatibilityAction } from '../src/services/compatibility/compatibility-action.service';
@@ -138,7 +139,18 @@ assert.ok(
   'predation must remain available as a deferred blocker even when the stronger housing rule owns the primary slot',
 );
 assert.match(predationPlan.nextSteps[0] || '', /单养|普通混养/);
-assert.match(predationPlan.nextSteps[1] || '', /500L|空间/);
+assert.ok(
+  channaWithNeon.warningRules.some(rule => /500L/.test(rule.evidence || '')),
+  'reviewed 500L threshold remains available as secondary warning evidence',
+);
+assert.ok(
+  predationPlan.actionSequence.some(step => (
+    step.riskFamily === 'space'
+    && step.state === 'deferred'
+    && step.blockedByHardStop
+  )),
+  'space remediation remains deferred behind the hard single-housing/predation blockers',
+);
 
 const tigerGuppyDecision = evaluateCompatibilityDecision({
   tank: tank(100, 40, 30, 24),
@@ -188,41 +200,46 @@ const cumulativeLoadDecision = evaluateCompatibilityDecision({
   items: cumulativeLoadItems,
 });
 assert.equal(cumulativeLoadDecision.pairResults.length, 3);
-assert.equal(cumulativeLoadDecision.status, 'caution');
+assert.equal(cumulativeLoadDecision.status, 'insufficient_data',
+  'bioload caution cannot bypass missing directly reviewed pair and tank evidence');
 assert.equal(cumulativeLoadDecision.metadata.domainStatus, cumulativeLoadDecision.status);
 assert.ok(cumulativeLoadDecision.warningRules.some(rule => rule.code === 'bioload_screening_high'));
 assert.ok(cumulativeLoadDecision.adjustableReasons.some(reason => reason.riskType === 'bioload'));
+assert.ok(cumulativeLoadDecision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'));
 const cumulativeLoadLimitRule = cumulativeLoadDecision.warningRules.find(rule => rule.code === 'bioload_screening_high');
 assert.ok(cumulativeLoadLimitRule);
 assert.match(cumulativeLoadLimitRule.evidence, /粗粒度.*负荷偏高/);
 assert.match(cumulativeLoadLimitRule.evidence, /提醒.*不等于.*必须换缸/);
 const cumulativeLoadPresentation = getCompatibilityPresentation(cumulativeLoadDecision);
-assert.equal(cumulativeLoadPresentation.headline, '条件混养');
-assert.match(cumulativeLoadPresentation.primaryReason, /负荷|负载/);
-assert.match(cumulativeLoadPresentation.primaryActionText, /数量|过滤|加入/);
+assert.equal(cumulativeLoadPresentation.headline, '需要关键信息');
+assert.match(cumulativeLoadPresentation.primaryReason, /系统内部|资料审核/);
+assert.match(cumulativeLoadPresentation.primaryActionText, /先不要/);
 
 const cumulativeLoadPlan = buildCompatibilityDecisionPlan(cumulativeLoadDecision);
-assert.equal(cumulativeLoadPlan.judgment, '条件混养');
-assert.equal(cumulativeLoadPlan.verdict, 'add_with_conditions');
-assert.match(cumulativeLoadPlan.expectedAfterAdjustment, /重新评估/);
-assert.match(cumulativeLoadPlan.reviewCheckpoint, /观察|稳定/);
-assert.match(cumulativeLoadPlan.stopCondition, /持续追逐|受伤|拒食|呼吸异常/);
+assert.equal(cumulativeLoadPlan.judgment, '需要关键信息');
+assert.equal(cumulativeLoadPlan.verdict, 'need_information');
+assert.equal(cumulativeLoadPlan.unknownReason, 'system_gap');
+assert.match(cumulativeLoadPlan.expectedAfterAdjustment, /重新计算|重新评估/);
+assert.match(cumulativeLoadPlan.reviewCheckpoint, /资料审核/);
+assert.match(cumulativeLoadPlan.stopCondition, /不要新增/);
 
 const reducedLoadDecision = evaluateCompatibilityDecision({
   tank: tank(60, 30, 35, 24),
   items: cumulativeLoadItems.map(item => ({ ...item, quantity: 8 })),
 });
-assert.equal(reducedLoadDecision.status, 'compatible');
+assert.equal(reducedLoadDecision.status, 'insufficient_data',
+  'reducing modeled bioload is not a positive compatibility science review');
 assert.equal(reducedLoadDecision.metadata.domainStatus, reducedLoadDecision.status);
 assert.ok(reducedLoadDecision.warningRules.every(rule => !rule.code.includes('bioload')));
+assert.ok(reducedLoadDecision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'));
 const reducedLoadPresentation = getCompatibilityPresentation(reducedLoadDecision);
-assert.equal(reducedLoadPresentation.headline, '可以混养');
-assert.match(reducedLoadPresentation.primaryActionText, /可以按当前计划加入/);
+assert.equal(reducedLoadPresentation.headline, '需要关键信息');
+assert.match(reducedLoadPresentation.primaryActionText, /先不要/);
 
 const reducedLoadPlan = buildCompatibilityDecisionPlan(reducedLoadDecision);
-assert.equal(reducedLoadPlan.judgment, '可以混养');
-assert.equal(reducedLoadPlan.verdict, 'add');
-assert.equal(reducedLoadPlan.unknownReason, null);
+assert.equal(reducedLoadPlan.judgment, '需要关键信息');
+assert.equal(reducedLoadPlan.verdict, 'need_information');
+assert.equal(reducedLoadPlan.unknownReason, 'system_gap');
 assert.equal(reducedLoadPlan.fullyInformed, isCompatibilityDecisionFullyInformed(reducedLoadDecision));
 if (isCompatibilityDecisionFullyInformed(reducedLoadDecision)) {
   assert.notEqual(reducedLoadDecision.status, 'insufficient_data', 'fully informed compatibility decisions must never surface 暂时无法判断');
@@ -283,7 +300,10 @@ const splitDuplicateSpecies = evaluateCompatibilityDecision({
     { species: byId('sp_0443'), quantity: 6 },
   ],
 });
-assert.equal(mergedDuplicateSpecies.status, 'compatible');
+assert.equal(mergedDuplicateSpecies.status, 'caution');
+assert.ok(mergedDuplicateSpecies.warningRules.some(rule => rule.code === 'gh_range_edge_overlap'
+  && rule.reviewStatus === 'reviewed' && rule.citations.length >= 2),
+  'The exact boundary-only GH overlap remains a reviewed caution, never a green permission');
 assert.equal(splitDuplicateSpecies.status, mergedDuplicateSpecies.status);
 assert.deepEqual(
   splitDuplicateSpecies.pairResults.map(pair => pair.pairId),

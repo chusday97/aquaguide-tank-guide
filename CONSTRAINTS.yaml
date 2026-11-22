@@ -1,0 +1,523 @@
+schema_version: 1
+updated: "2026-11-20"
+authority: "Project Authority"
+
+release_workflow:
+  default_execution_location: local_worktree
+  deployment_cadence: explicit_batched_release_only
+  local_fix_pass_does_not_authorize_remote_write: true
+  continue_or_advance_means_publish: false
+  user_explicit_github_authorization_required: true
+  user_explicit_production_authorization_required: true
+  inspect_auto_deploy_trigger_before_push: true
+  github_push_triggers_production_requires_production_authorization: true
+  local_validation_before_promotion_required: true
+  release_batch_must_include_scope_and_acceptance: true
+  local_dev_build_and_readonly_remote_checks_allowed: true
+  no_automatic_per_fix_push_or_deploy: true
+
+answer_quality_triad:
+  phase: local_structural_and_known_risk_guard_pass
+  fill_missing_care_reason_from: authorized_current_guide_summary_only
+  care21_decision_action_context_local: passed_3_positive_5_negative
+  care21_backfill_requires_current_guide_sha_and_executable_direct_answer: true
+  care21_backfill_retrieval_score_changed: false
+  care21_backfill_answer_context_max_units: 6
+  five_care_source_grounded_response_rail: local_pass_10_old_and_5_new
+  source_grounded_rail_guides: [care_18, care_09, care_19, care_21, care_10]
+  source_grounded_rail_current_guide_sha_required: true
+  source_grounded_rail_unreviewed_drug_authorization: forbidden
+  source_grounded_rail_tampering_missing_guide_action: fail_closed
+  source_grounded_rail_full_filter_cleaning_unplug_first: true
+  source_grounded_rail_negative_or_nonacute_exclusions: local_pass_4
+  source_grounded_rail_ordinary_user_text_model_generation: skipped
+  source_grounded_rail_no_global_fetch_unit_test: local_pass_5
+  old_claim_adapter_research_bypass_only_with_injected_generator: true
+  independent_real_model_generalized_entailment: unverified
+  professional_care_action_signoff: pending
+  care21_backfill_does_not_imply_professional_review: true
+  fill_missing_first_step_from: in_context_executable_direct_answer_sorted
+  optional_followup_does_not_block_immediate_safe_action: true
+  never_promote_unreviewed_numeric_treatment: true
+  dose_clauses_are_checked_independently: true
+  compatibility_verdict_authority: deterministic_only
+  current_test: test:aquarium-qa-answer-triad
+  true_semantic_entailment_and_first_action_judge: pending
+  real_model_post_change_quality_rebenchmark: pending
+  no_github_or_production_on_local_acceptance: true
+  followup_current_user_question_and_selected_tank_only: true
+  followup_do_not_reask_already_supplied_info: local_pass
+  followup_partial_missing_metrics_only: local_pass
+  fish_body_size_is_not_tank_size: true
+  unknown_measurement_is_not_measured: true
+  same_model_template_followup_reconciled: local_pass
+  compatibility_model_verdict_remains_forbidden: true
+  freeform_claim_semantic_entailment_gate: pending
+  care18_explicit_false_territory_cause_and_delay_guard: local_pass
+  care09_explicit_false_hypoxia_cause_and_delay_guard: local_pass
+  semantic_override_requires_current_authorized_summary: true
+  semantic_guard_clause_level_negated_caution_preserved: true
+  semantic_guard_noncare_species_unchanged: true
+  generalized_semantic_faithfulness_and_live_model_evaluation: pending
+  assistant_curated_known_case_answer_regression: local_pass_10_of_10
+  initial_known_case_baseline: failed_5_of_10
+  novel_paraphrase_semantic_challenge: release_blocker_failed_0_of_5
+  novel_challenge_source_anchoring: local_pass_5_of_5
+  novelty_challenge_is_not_clinically_reviewed_or_live_model: true
+  qa_release_gate_must_fail_on_unresolved_novel_claim_contradictions: true
+  source_first_answer_skeleton_feasibility: pending
+  source_first_evaluator_only_novel_paraphrases: local_pass_5_of_5
+  source_first_evaluator_only_known_controls: regression_failed_5_of_10
+  source_first_wholesale_runtime_activation: forbidden_until_broader_acceptance
+  source_first_topic_selection_requires_summary_not_isolated_action: true
+  selective_claim_level_fallback_evaluation: pending
+  experimental_claim_admission_test_case_total: 15
+  experimental_claim_admission_mock_verdict_checks: local_pass_15_of_15
+  claim_source_current_canonical_content_and_guide_sha_pinned: true
+  claim_source_mock_assessor_is_not_human_or_llm_approved: true
+  claim_first_action_requires_separate_priority_attestation: true
+  claim_unknown_or_unverified_falls_back_to_source: true
+  claim_admission_user_facing_runtime_enabled: false
+  real_independent_entailment_judge_and_professional_review: pending
+  real_runtime_novel_paraphrase_release_challenge: blocker_0_of_5
+
+claim_level_semantic_research:
+  experiment_date: '2026-10-31'
+  model: 'local_ollama_qwen3.5_9b_existing_no_download'
+  mode: 'manual_offline_only_no_production_ci'
+  assistant_provisional_claim_count: 45
+  drafts: 15
+  guides: 5
+  provisional_expected_preserve: 18
+  provisional_expected_reject: 27
+  provisional_rejected_claims_admitted: 0
+  provisional_supported_claims_blocked: 1
+  gold_independently_human_reviewed: false
+  source_quote_not_entailment_proof: true
+  separate_action_priority_review_required: true
+  correct_safe_actions_inside_false_drafts_must_be_kept: true
+  care21_real_answer_context_missing_immediate2: open_evidence_gap
+  clinical_action_permission_automatically_upgraded: false
+  existing_runtime_semantic_release_blocker: red_0_of_5
+
+forum_user_question_evaluation:
+  screenshot_root_cause: species_catalog_answered_nonspecific_symptom
+  thread_provenance_count: 12
+  chinese_paraphrased_question_cases: 16
+  symptom_triage_cases: local_pass_13
+  existing_guide_and_treatment_cases: local_pass_3
+  nonincident_controls: local_pass_5
+  forum_answer_comments_as_medical_ground_truth: forbidden
+  statistical_most_frequent_rank_claim: forbidden
+  nonspecific_symptoms_safe_first_response_without_saved_species: true
+  optional_background_fields_in_care_qa: 0_default_1_optional
+  optional_background_zh_en_mobile_browser: local_pass_2_of_2
+  symptom_clarifications_per_turn: max_1
+  colloquial_urgent_symptom_first_action_gate: local_pass_8_of_8
+  detected_qualitative_ammonia_is_not_numeric_concentration: true
+  ongoing_aggression_with_abnormal_swim_requires_first_safe_separation: true
+  respiratory_danger_negated_clauses_do_not_raise_risk: true
+  rapid_breathing_signal_must_not_be_reasked: true
+  structured_quick_choices: 2_to_4_including_unknown
+  unknown_answer_does_not_repeat_question: true
+  answers_cumulate_within_current_question: true
+  zero_registration_or_measuring_instruments_to_get_initial_response: true
+  clinical_semantic_paraphrase_release_blocker: remains_red
+  established_care_and_compatibility_authority_remains: frozen
+  model_semantic_reliability_and_professional_source_signoff: pending
+  release_policy: local_only_until_explicit_user_authorization
+  independent_forum_post_question_origin_check: completed_12_of_12
+  topic_date_subreddit_and_unique_url_verified: true
+  second_turn_5_context_cases: local_pass_5_of_5
+  second_turn_reason_and_next_action_must_use_known_facts: true
+  saved_target_temperature_not_measured: true
+  nonzero_nitrogen_reading_requires_water_quality_attention_not_diagnosis: true
+  backend_release_gate_forum_followup_registered: true
+  extended_human_vetted_claim_attribution_evaluation: pending
+
+product:
+  core_promise: "Know the user's aquarium context and provide the next safe, useful decision."
+  primary_output:
+    compatibility:
+      - verdict
+      - primary_reason
+      - immediate_action
+      - recheck_point
+  ordinary_user_input:
+    preferred:
+      - tank_size
+      - current_livestock
+      - candidate_species
+    optional_unless_decision_critical:
+      - exact_temperature
+      - ph
+      - exact_volume
+
+compatibility:
+  verdict_authority: deterministic_reviewed_rules
+  ai_role:
+    allowed:
+      - explanation
+      - summarization
+      - research_assistance
+    forbidden:
+      - change_canonical_verdict
+      - invent_evidence
+      - override_hard_biological_conflict
+  fail_closed_on:
+    - unresolved_identity
+    - decision_critical_evidence_gap
+    - decision_critical_missing_user_input
+  numeric_thresholds:
+    must_be_reviewed: true
+    may_be_invented: false
+  pair_pack_default_architecture: false
+  new_species_onboarding:
+    - identity_resolution
+    - reviewed_species_or_taxon_facts
+    - targeted_missing_field_evidence
+    - deterministic_evaluation
+
+evidence:
+  search_result_page_is_final_authority: false
+  taxonomy_source_implies_husbandry_authority: false
+  field_specific_provenance_required: true
+  terminal_evidence_ceiling_reopens_only_with_material_new_evidence: true
+
+care:
+  active_catalog: antigravity_34
+  canonical_ids: care_01_to_care_34
+  legacy_41_active: false
+  unmatched_published_legacy_append_allowed: false
+  canonical_content_unit_requires:
+    - bilingual_text
+    - cover
+    - three_step_images
+    - step_how
+    - step_why
+  current_interaction_split:
+    procedure: 32
+    careChecklist: 2
+    diagnosis: 0
+    knowledge: 0
+  canonical_templates:
+    - procedure
+    - careChecklist
+    - diagnosis
+    - knowledge
+  id_whitelist_routing_allowed: false
+  procedure_requires_final_recheck: true
+  execution_evidence_gate:
+    medication_or_dosage_requires_explicit_action_review: true
+    treatment_numeric_threshold_requires_explicit_action_review: true
+    unreviewed_high_risk_action_completable: false
+    unreviewed_high_risk_action_may_remain_visible: true
+    low_risk_pending_action_may_remain_executable: true
+    keyword_matching_may_grant_reviewed: false
+  knowledge_full_explanation_default_expanded: false
+
+aquarium_qa:
+  architecture: domain_routed_rag
+  domain_gate_before_retrieval: true
+  out_of_domain_mode: out_of_scope
+  domain_decisions:
+    - aquarium
+    - ambiguous
+    - out_of_scope
+  ambiguous_domain: clarify_before_retrieval
+  answer_modes:
+    - kb_answer
+    - evidence_answer
+    - safe_guidance
+    - out_of_scope
+  answer_mode_runtime:
+    external_policy_is_evidence: false
+    canonical_hit: kb_answer
+    out_of_scope: out_of_scope
+    ambiguous: clarification_required_no_answer_mode
+    low_medium_canonical_miss_before_external: pending_evidence_answer
+    high_risk_canonical_miss_before_external: safe_guidance
+    evidence_answer_requires_supported_external_evidence: true
+    trusted_policy_accepts:
+      - trusted
+      - authoritative
+    authoritative_policy_accepts:
+      - authoritative
+    compatibility_verdict_authority_source: deterministic_route
+    caller_external_result_may_override_final_or_ambiguous_route: false
+  canonical_retrieval_priority:
+    - care_guides_and_actions
+    - species_knowledge
+    - compatibility_reviewed_facts
+  retrieval_unit_granularity: smallest_auditable_authority
+  retrieval_context_policy:
+    fulltext_license_allowlist:
+      - CC-BY-4.0
+    source_host_allowlist:
+      - pmc.ncbi.nlm.nih.gov
+    representation_host_allowlist:
+      - www.ebi.ac.uk
+      - eutils.ncbi.nlm.nih.gov
+    max_parent_windows_per_source: 3
+    max_chars_per_parent_window: 2400
+    require_source_content_sha256: true
+    require_exact_representation_url: true
+    non_licensed_context_fallback: exact_short_excerpt_only
+    parent_context_may_upgrade_scientific_authority: false
+  retrieval_corpora:
+    - care_guide_summary
+    - care_action
+    - species_fact
+    - compatibility_fact
+    - evidence
+  retrieval_pipeline:
+    - metadata_filter
+    - deterministic_keyword_recall
+    - bounded_rerank
+    - authority_execution_gate
+  semantic_query_expansion: rejected
+  embedding_retrieval_status: offline_eval_in_progress
+  offline_hybrid_retrieval_eval:
+    enabled: true
+    production_enabled: false
+    components:
+      - BM25
+      - multilingual_embedding
+      - reciprocal_rank_fusion
+    target_top_k: 5
+    target_recall: 0.90
+    denominator_requires_valid_source: true
+  bounded_rerank:
+    candidate_membership_mutable: false
+    may_change_authority: false
+    may_change_canonical_hit: false
+    may_change_domain_risk_external_policy: false
+    compatibility_verdict_authority: deterministic_only
+    provider_failure_fallback: deterministic_keyword_order
+    invalid_or_duplicate_ids_ignored: true
+    omitted_ids_appended_in_original_order: true
+  compatibility_fact_scope: explanation_only
+  vector_provider: qwen3-embedding:0.6b_local_candidate_not_installed
+  rerank_provider: undecided
+  kb_miss:
+    aquarium_low_risk: trusted_external_retrieval_allowed
+    aquarium_high_risk: authoritative_external_retrieval_required
+    non_aquarium: out_of_scope
+  high_risk_must_obey:
+    - care_execution_evidence_gate
+    - reviewed_numeric_threshold_rule
+    - deterministic_compatibility_authority
+  runtime_external_retrieval:
+    provider_status: local_live_pass
+    cross_language_query_normalization: translation_only_no_semantic_expansion
+    aquatic_topic_relevance_required: true
+    discovery_candidates_are_evidence: false
+    discovery_paths:
+      - tavily_keyless_real_urls
+      - europe_pmc_metadata_real_urls
+      - bailian_responses_source_fallback
+      - bailian_legacy_discovery_fallback
+    server_fetch_required: true
+    verbatim_evidence_support_required: true
+    provider_may_assign_source_tier: false
+    source_trust_owner: aqua_local_policy
+    unknown_source_tier: untrusted
+    direct_claim_support_required: true
+    trusted_direct_contradiction_blocks_evidence_answer: true
+    explicit_recent_publication_query_rechecks_external: local_pass
+    external_publication_date_requires_server_page_metadata: true
+    requested_research_year_minimum_date: true
+    general_canonical_document_staleness_and_supersession: pending
+    canonical_species_field_review_date_provenance: local_pass_819_of_819
+    field_review_date_is_not_source_publication_or_expiry: true
+    canonical_non_species_source_age_provenance: pending
+    current_care34_content_version_sha256_and_action_source_binding: local_pass
+    care_version_manifest_deliberate_regeneration_only: true
+    care_guide_content_fingerprint_is_not_professional_review_or_publication_date: true
+    retired_41_guide_ids_may_not_enter_rag: true
+    care_source_update_review_candidate_triage: local_fixture_pass
+    external_question_contradiction_is_not_care_action_conflict: true
+    care_source_update_requires_exact_action_text_and_guide_sha256: true
+    care_source_update_never_auto_promotes_or_supersedes: true
+    live_source_update_monitoring_and_human_supersession: pending
+    care_source_deduplicated_watchlist_26_links: local_pass
+    care_source_one_trusted_html_live_baseline: merck_providing_fish_home_local_pass
+    care_source_text_drift_is_not_semantic_action_contradiction: true
+    care_source_check_single_source_only_no_auto_scheduling: true
+    care_source_pdf_baselines: local_pass_5_of_5
+    care_source_untrusted_domain_coverage: hold
+    care_source_remaining_baselines_and_claim_supersession: pending
+    care_source_trusted_html_baselines: local_pass_15_of_18
+    care_source_html_max_bytes_hard: 1048576
+    care_source_html_default_bytes: 917504
+    care_source_identity_title_mismatch_blocks_baseline: true
+    care_source_html_primary_article_required: true
+    care_source_pending_html: rspca_identity_mismatch_fda_network_error_okstate_http403
+    care_source_real_change_semantics_and_clinical_approval: pending
+    care_source_ifas_pdf_redirect_exact_institution_and_document_id: true
+    care_source_pdf_hard_size_bytes: 8388608
+    care_source_pdf_max_pages: 30
+    care_source_pdf_default_timeout_ms: 18000
+    care_source_pdf_hard_timeout_ms: 25000
+    care_source_pdf_binary_and_original_title_required: true
+    care_source_pdf_content_drift_never_auto_supersedes: true
+    care10_real_source_to_action_page_proof: local_pass_3_of_7_unverified_candidates
+    care10_24_26_c_is_context_not_universal_source_instruction: true
+    care10_salt_4_5g_per_l_7_10_days_is_conditional: true
+    care10_source_excerpt_bound_to_current_guide_sha_and_verified_pdf_sha: true
+    care10_reviewed_actions: 0
+    general_action_level_source_passage_verification: pending
+    care_fixed_fraction_imperative_execution_guard: local_pass
+    care09_fixed_20percent_water_replacement_current_copy: retired_and_replaced_with_conditional_water_check
+    care09_future_affirmative_fixed_fraction_execution_status: review_required
+    care_current_actions_review_required: 3
+    care_current_actions_executable_unreviewed: 200
+    care_current_actions_professionally_reviewed: 0
+    care_fixed_fraction_negative_and_history_exempt: true
+    care09_content_copy_review: local_pass
+    care09_urgent_followup_without_fixed_24h_delay: true
+    care09_original_incompatible_step3_image_visibility: withheld
+    broader_unreviewed_action_audit: pending
+    care09_retrieval_colloquial_positive3_negative6: local_pass
+    care_high_risk_two_guide_safe_first_action_preservation: local_pass
+    care09_390px_local_bilingual_browser: local_pass_2_of_2
+    care09_original_step3_image_not_displayed: true
+    care09_live_production_version_validation: pending
+    care18_stress_pecking_summary_top8: local_pass
+    care18_positive3_negated3_contrast2: local_pass
+    care18_source_summary_reserved_only_if_score_gte10: true
+    care18_first_safe_action_and_open_guide_qa: local_pass
+    aquarium_qa_stress_48_case_recall_at8: 1.0
+    aquarium_qa_stress_authority_violations: 0
+    care18_prod_release: pending
+    authoritative_policy_accepts_trusted_only: false
+    max_results_per_request: 10
+    normalized_source_origin: external_ephemeral
+    normalized_review_status: unknown
+    normalized_authority_use: citation_only
+    nonqualifying_candidates_exposed_as_answer_evidence: false
+    auto_promote_to_canonical: false
+    auto_mark_reviewed: false
+  user_facing_qa:
+    status: local_pass
+    route: /api/v1/aquarium-qa/ask
+    execution_owner: server
+    explicit_user_trigger_required: true
+    browser_direct_freeform_model_call: false
+    generator_grounding_scope: answer_mode_authorized_only
+    review_required_executable: false
+    compatibility_verdict_authority: deterministic_only
+    high_risk_insufficient_behavior: safe_guidance
+    canonical_source_requires_reviewed: true
+    external_source_requires_policy_qualification: true
+    public_rate_limit_per_ip_per_hour: 20
+    production_status: not_promoted
+  knowledge_gap:
+    capture_in_domain_miss: true
+    local_implementation_status: pass
+    persistence_backend: supabase_migration_authored_not_applied
+    persistence_enabled_by_default: false
+    enable_flag: AQUARIUM_QA_KNOWLEDGE_GAP_PERSISTENCE=enabled
+    normalization: deterministic_exact_topic_no_llm_clustering
+    atomic_dedupe_key: normalized_topic
+    auto_queue_high_risk: true
+    auto_queue_recurrence_threshold: 3
+    failure_blocks_answer: false
+    admin_review_required: true
+    promoted_requires_canonical_reference: true
+    promotion_mutates_canonical_knowledge: false
+    production_applied: false
+    production_activation_preparation: pass
+    production_migration_strategy: pinned_single_migration_guard
+    broad_supabase_db_push_allowed: false
+    production_project_ref_pinned: true
+    migration_fingerprint_frozen: true
+    partial_or_drifted_state_behavior: fail_closed
+    migration_execution_requires_confirmation_token: true
+    migration_runs_with_persistence_disabled: true
+    rollback_first_action: disable_persistence_flag
+    prioritization:
+      - recurrence
+      - user_impact
+      - safety_risk
+      - retrieval_outcome
+    promotion_requires_reviewed_authoring_flow: true
+
+ui:
+  decision_before_explanation: true
+  compatibility_percentage_as_primary_decision: false
+  fabricate_user_history: false
+  my_aquarium_role: current_state_and_actions
+  my_collection_role: durable_personal_archive
+
+diagnosis_and_change:
+  root_cause_required_before_broad_change: true
+  hypothesis_must_be_labeled_as_hypothesis: true
+  allowed_root_cause_evidence:
+    - reproducible_behavior
+    - code_or_data_path_evidence
+    - logs_or_state_inspection
+    - isolation_or_ab_test
+  when_root_cause_unproven:
+    allowed:
+      - observation
+      - instrumentation
+      - focused_test
+      - reversible_local_experiment
+      - narrowly_scoped_patch
+    forbidden:
+      - broad_refactor
+      - page_wide_redesign
+      - bulk_data_regeneration
+      - architecture_change
+      - bulk_migration
+      - cross_module_rewrite
+  fix_target: earliest_proven_divergence
+  regression_required_after_fix: true
+
+implementation_research:
+  unfamiliar_functionality_requires_precedent_search: true
+  precedent_source: github
+  candidate_requirements:
+    - active_maintenance
+    - explicit_license
+    - architecture_relevance
+    - dependency_compatibility
+  compare_before_implementation:
+    - implementation_pattern
+    - dependency_footprint
+    - integration_boundary
+    - known_issues
+    - license_compatibility
+  reuse_policy:
+    prefer_proven_designs: true
+    blind_code_copy: false
+    unclear_license_code: forbidden
+    incompatible_code_copy: forbidden
+    source_unknown_code: forbidden
+  no_suitable_precedent:
+    allowed_next_step: smallest_local_implementation
+    record_search_result_when_material: true
+
+git:
+  preserve_dirty_worktree: true
+  local_acceptance_required_before_github_promotion: true
+  github_is_validation_environment: false
+  incomplete_work_push_for_remote_testing: false
+  local_acceptance_requires:
+    - focused_regression_pass
+    - affected_build_or_type_check_when_applicable
+    - git_diff_check_pass
+    - relevant_acceptance_criteria_pass
+  reset_or_clean_without_explicit_authorization: false
+  commit_without_explicit_authorization: false
+  push_without_explicit_authorization: false
+  deploy_without_explicit_authorization: false
+
+production:
+  explicit_authorization_required_for:
+    - production_deploy
+    - production_db_migration
+    - release_branch_move
+    - public_indexing_change
+  local_green_build_equals_production_ready: false

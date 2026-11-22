@@ -1,0 +1,22 @@
+{
+  "kind": "aqua_local_source_build_and_authority_integrity_evidence_v1",
+  "asOfUtc": "2026-11-22T13:24:50.459293+00:00",
+  "gitParentHead": "e446d9876714898e6aca72c83b09154abd9db3d2",
+  "scope": "12file candidate integration + exact nine Dirty integrity-only receipting",
+  "integrityOnly": true,
+  "productSignoff": false,
+  "nineAlreadyApprovedIntegrity": true,
+  "previousSealReceiptSHA256": "41bba4105c593b0ca4c12b678b433714cce4027b45673ea397ef303d7ef0a002",
+  "patchSHA256": "359984c97deda9c155d2c74f464f50644f944f98c7410aff6761a6ac556e8eca",
+  "fullBuildLogSHA256": "4680886de9917a044e2e4e18987c39b194ff5649b9ce34d3fee9e8722b29674c",
+  "fullBuildExitCode": 0,
+  "headTransitionFixtureLogSHA256": "4909a51dd858ea06eb49f227168a411eda10936b48b6aed4afd2ca7ea9039d2f",
+  "fixture22TestsPass": true,
+  "sourceActualShaParity": 315,
+  "backupDocs": "/Users/chuchu/Aqua-Recovery/2026-11-22-aqua-mainline-frozen-8/AQUA_MAIN_ROOT_AUTHORITY_DOC_PREIMAGES_20261122",
+  "assetReview": "HOLD; not merged to main",
+  "databaseMigrations": "HOLD; not staged or executed",
+  "science": "existing positive mixing scientific approvals unchanged",
+  "productionWrite": false,
+  "githubPush": false
+}

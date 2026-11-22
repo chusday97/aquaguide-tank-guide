@@ -19,14 +19,33 @@ type SurfaceAwareChildProps = {
 }
 
 let activeModalBodyLocks = 0
+let lockedScrollY = 0
 
 function acquireModalBodyLock() {
   if (typeof document === "undefined") return () => undefined
   activeModalBodyLocks += 1
-  document.body.classList.add("modal-open")
+  if (activeModalBodyLocks === 1) {
+    lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0
+    document.documentElement.classList.add("modal-open")
+    document.body.classList.add("modal-open")
+    document.body.style.position = "fixed"
+    document.body.style.top = `-${lockedScrollY}px`
+    document.body.style.left = "0"
+    document.body.style.right = "0"
+    document.body.style.width = "100%"
+  }
   return () => {
     activeModalBodyLocks = Math.max(0, activeModalBodyLocks - 1)
-    if (activeModalBodyLocks === 0) document.body.classList.remove("modal-open")
+    if (activeModalBodyLocks === 0) {
+      document.documentElement.classList.remove("modal-open")
+      document.body.classList.remove("modal-open")
+      document.body.style.position = ""
+      document.body.style.top = ""
+      document.body.style.left = ""
+      document.body.style.right = ""
+      document.body.style.width = ""
+      window.scrollTo(0, lockedScrollY)
+    }
   }
 }
 
@@ -101,8 +120,13 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
+      onTouchMove={(e) => {
+        if (e.target === e.currentTarget) {
+          e.preventDefault()
+        }
+      }}
       className={cn(
-        "fixed inset-0 isolate z-[160] bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-[160] bg-black/40 duration-150 touch-none overscroll-contain supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -134,12 +158,16 @@ function DialogContent({
       ? "top-1/2 left-1/2 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[28px]"
       : resolvedSurface === "detail"
         ? isPhoneViewport
-          ? "bottom-0 left-1/2 top-auto h-[68dvh] min-h-[52dvh] max-h-[82dvh] w-[min(100vw,430px)] max-w-[430px] -translate-x-1/2 translate-y-0 rounded-b-none rounded-t-[28px]"
-          : "bottom-0 left-auto right-0 top-0 h-[100dvh] max-h-[100dvh] w-[clamp(480px,42vw,600px)] max-w-[calc(100vw-280px)] translate-x-0 translate-y-0 rounded-l-[28px] rounded-r-none"
-        : "bottom-0 left-1/2 top-auto h-[82dvh] max-h-[92dvh] w-[min(100vw,430px)] max-w-[430px] -translate-x-1/2 translate-y-0 rounded-b-none rounded-t-[28px] md:left-auto md:right-0 md:top-0 md:h-[100dvh] md:max-h-[100dvh] md:w-[min(760px,calc(100vw-320px))] md:max-w-[760px] md:translate-x-0 md:rounded-l-[28px] md:rounded-r-none"
+          ? "inset-x-0 bottom-0 mx-auto top-auto h-[68dvh] min-h-[52dvh] max-h-[82dvh] w-full max-w-[430px] rounded-b-none rounded-t-[28px]"
+          : "bottom-0 left-auto right-0 top-0 h-[100dvh] max-h-[100dvh] w-[350px] min-[1400px]:w-[360px] max-w-[calc(100vw-300px)] translate-x-0 translate-y-0 rounded-l-[24px] rounded-r-none border-l border-slate-200/80 shadow-[-14px_0_40px_rgba(15,23,42,0.08)]"
+        : isPhoneViewport
+          ? "inset-x-0 bottom-0 mx-auto top-auto h-[88dvh] max-h-[92dvh] w-full max-w-[430px] rounded-b-none rounded-t-[28px]"
+          : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(580px,calc(100vw-48px))] max-w-[580px] h-auto max-h-[85vh] rounded-[28px] shadow-2xl border border-slate-200/80"
 
   const motionClass = resolvedSurface === "task"
-    ? "data-open:slide-in-from-bottom data-closed:slide-out-to-bottom md:data-open:slide-in-from-right md:data-closed:slide-out-to-right"
+    ? isPhoneViewport
+      ? "data-open:slide-in-from-bottom data-closed:slide-out-to-bottom"
+      : "data-open:zoom-in-95 data-closed:zoom-out-95"
     : resolvedSurface === "detail"
       ? isPhoneViewport
         ? "data-open:zoom-in-100 data-open:slide-in-from-bottom data-closed:zoom-out-100 data-closed:slide-out-to-bottom"
@@ -153,7 +181,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-dialog-surface={resolvedSurface}
         className={cn(
-          "modalCard fixed z-[161] gap-0 bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          "modalCard fixed z-[161] gap-0 bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none overscroll-contain touch-pan-y data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
           surfaceClass,
           motionClass,
           className,

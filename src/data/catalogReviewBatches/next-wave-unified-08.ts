@@ -121,7 +121,7 @@ export const nextWaveUnified08DomainOutcomes: readonly NextWaveUnified08DomainOu
     speciesId: 'sp_0333',
     lifeType: 'coral_or_anemone',
     sourceIds: ['batch24-worms-stichodactyla-haddoni-blue'],
-    note: 'Stichodactyla haddoni Blue is a sea-anemone trade object. The current fish Compatibility profile cannot represent nematocyst stings, wandering/placement, host relationships, light/flow or reef-space interactions, so it remains fail-closed until a reef/anemone compatibility domain exists.',
+    note: 'Stichodactyla haddoni is a sea-anemone species; Blue is a trade color for this catalog object, not part of the scientific name. The current fish Compatibility profile cannot represent nematocyst stings, wandering/placement, host relationships, light/flow or reef-space interactions, so it remains fail-closed until a reef/anemone compatibility domain exists.',
   },
 ] as const;
 

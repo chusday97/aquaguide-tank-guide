@@ -74,6 +74,8 @@ export type SpeciesSocialKnowledge = {
   recommendedGroupSize?: { min?: number; max?: number };
   sexRatioGuidance?: string;
   swimmingZone?: SpeciesSwimmingZone;
+  /** Field-specific reviewed evidence for swimming zone; not a citation for other social fields. */
+  swimmingZoneEvidence?: KnowledgeFieldEvidence;
   territoriality?: 'none' | 'low' | 'medium' | 'high' | 'unknown';
   finNipping?: 'none' | 'low' | 'medium' | 'high' | 'unknown';
   finNipVulnerability?: 'none' | 'low' | 'medium' | 'high' | 'unknown';
@@ -100,6 +102,8 @@ export type SpeciesSpaceKnowledge = {
   minTankLengthCm?: number;
   activityLevel?: 'low' | 'medium' | 'high' | 'unknown';
   swimmingZone?: SpeciesSwimmingZone;
+  /** Field-specific reviewed evidence for swimming zone; not a citation for size or tank capacity. */
+  swimmingZoneEvidence?: KnowledgeFieldEvidence;
   needsCover?: boolean;
   needsHidingPlaces?: boolean;
   substrateNotes?: string[];
@@ -124,8 +128,8 @@ export type SpeciesKnowledgeProfile = {
     difficulty: Fish['difficulty'] | 'unknown';
   };
   knowledge: {
-    sexIdentification: SpeciesSexIdentificationKnowledge;
-    /** V2 blocks are optional during staged migration; absence means unknown, never inferred. */
+    /** Knowledge blocks are optional during staged migration; absence means unknown, never inferred. */
+    sexIdentification?: SpeciesSexIdentificationKnowledge;
     reproduction?: SpeciesReproductionKnowledge;
     environment?: SpeciesEnvironmentKnowledge;
     socialBehavior?: SpeciesSocialKnowledge;

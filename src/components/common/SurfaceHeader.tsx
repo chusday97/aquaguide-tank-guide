@@ -14,7 +14,7 @@ type SurfaceHeaderProps = {
   className?: string;
 };
 
-const iconButtonClass = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg text-ink/60 transition-colors hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400';
+const iconButtonClass = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400';
 
 export function SurfaceHeader({
   title,
@@ -28,7 +28,7 @@ export function SurfaceHeader({
   className,
 }: SurfaceHeaderProps) {
   return (
-    <header className={cn('surface-header flex min-h-16 shrink-0 items-center gap-3 border-b border-border bg-white px-3 py-2.5 min-[760px]:px-4', className)}>
+    <header className={cn('surface-header flex min-h-14 shrink-0 items-center gap-3 border-b border-neutral-100/90 bg-white/95 px-4 py-3 backdrop-blur-xl', className)}>
       {onBack && (
         <button type="button" onClick={onBack} className={iconButtonClass} aria-label={backLabel} title={backLabel}>
           <ChevronLeft className="h-5 w-5" />

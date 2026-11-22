@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Check, ChevronRight, Languages, Link2, MessageSquareText, RotateCcw, Settings2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Languages, Link2, MessageSquareText, RotateCcw, Settings2, ShieldCheck } from 'lucide-react';
+import { SmartBackButton } from '../components/common/SmartBackButton';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { setLocale, type SupportedLocale } from '../i18n';
@@ -75,10 +76,13 @@ export default function SettingsPage() {
 
   return (
     <div className="workspace--content page-frame mx-auto w-full max-w-[1180px] pb-24">
-      <header className="flex items-start gap-3 border-b border-slate-200/80 px-1 pb-5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-emerald-800 text-white"><Settings2 className="h-5 w-5" /></span>
+      <div className="mb-2">
+        <SmartBackButton fallbackPath="/aquarium" currentPageTitle={t('settingsPage.title')} />
+      </div>
+      <header className="flex items-center gap-3 border-b border-slate-200/80 px-1 pb-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-800 text-white"><Settings2 className="h-5 w-5" /></span>
         <div className="min-w-0">
-          <h1 className="text-[25px] font-black tracking-tight text-ink">{t('settingsPage.title')}</h1>
+          <h1 className="text-[22px] md:text-[25px] font-black tracking-tight text-ink">{t('settingsPage.title')}</h1>
         </div>
       </header>
 
@@ -88,19 +92,9 @@ export default function SettingsPage() {
             {[
               { id: 'settings-general', label: isEn ? 'General' : '通用', icon: Languages },
               { id: 'settings-onboarding', label: isEn ? 'Getting started' : '新手引导', icon: RotateCcw },
-              { id: 'shared-reports', label: isEn ? 'Sharing & privacy' : '分享与隐私', icon: ShieldCheck },
               { id: 'feedback', label: isEn ? 'Feedback' : '意见反馈', icon: MessageSquareText },
             ].map(item => {
               const Icon = item.icon;
-              if (item.id === 'shared-reports') {
-                return (
-                  <div key={item.id} data-settings-building-nav="sharing" aria-disabled="true" className="flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-sm font-black text-slate-400">
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="min-w-0 flex-1">{item.label}</span>
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-black text-slate-400">{isEn ? 'BUILDING' : '建设中'}</span>
-                  </div>
-                );
-              }
               return (
                 <button key={item.id} type="button" onClick={() => focusSection(item.id)} className="flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-sm font-black text-ink/60 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                   <Icon className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{item.label}</span><ChevronRight className="h-4 w-4 text-ink/20" />
@@ -145,17 +139,6 @@ export default function SettingsPage() {
               </div>
               <button type="button" onClick={() => unsavedGuard.requestAction(() => { restartOnboarding(); navigate('/welcome'); })} className="min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-black text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">{t('settingsPage.replayOnboarding')}</button>
             </div>
-          </section>
-
-          <section id="shared-reports" data-feature-status="building" tabIndex={-1} className="scroll-mt-6 rounded-[18px] border border-slate-200 bg-slate-50 p-4 text-slate-500 shadow-none sm:p-5" aria-labelledby="settings-share-title">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-slate-100 text-slate-400"><Link2 className="h-5 w-5" /></span>
-              <div className="min-w-0 flex-1">
-                <div className="inline-flex rounded-full bg-slate-200/70 px-2.5 py-1 text-[10px] font-black text-slate-500">{isEn ? 'COMING SOON' : '功能建设中'}</div>
-                <h2 id="settings-share-title" className="mt-2 text-base font-black text-slate-600">{isEn ? 'Sharing & privacy' : '分享与隐私'}</h2>
-              </div>
-            </div>
-            <button type="button" data-building-action="learn" onClick={() => window.dispatchEvent(new CustomEvent('aquaguide:feature-preview', { detail: { feature: 'sharing' } }))} className="mt-4 min-h-11 rounded-full border border-slate-200 bg-slate-100 px-4 text-sm font-black text-slate-400 shadow-none">{isEn ? 'Learn about feature' : '了解功能'}</button>
           </section>
 
           <section id="feedback" tabIndex={-1} className="scroll-mt-6 rounded-[18px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="settings-feedback-title">

@@ -41,6 +41,7 @@ import { getAdminSupabase } from '../supabase';
 import { adminFeedbackRouter } from './feedback';
 import { adminCompatibilityRouter } from './admin-compatibility';
 import { adminReleasesRouter } from './admin-releases';
+import { adminAquariumQaRouter } from './admin-aquarium-qa';
 
 const auditedPublicationRpcUnavailable = (error: { code?: string; message?: string } | null) => (
   ['42883', 'PGRST202'].includes(String(error?.code || ''))
@@ -76,6 +77,7 @@ adminRouter.use((request, _response, next) => {
 adminRouter.use(adminFeedbackRouter);
 adminRouter.use('/compatibility', adminCompatibilityRouter);
 adminRouter.use('/releases', adminReleasesRouter);
+adminRouter.use('/aquarium-qa', adminAquariumQaRouter);
 
 adminRouter.get('/session', asyncRoute(async (request, response) => {
   const authenticated = request as AuthenticatedRequest;

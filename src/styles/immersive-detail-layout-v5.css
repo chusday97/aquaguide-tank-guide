@@ -58,16 +58,16 @@
   padding: 16px 18px 28px !important;
 }
 
-[data-detail-viewport="desktop-rail"] [data-species-detail-layout] > section:first-child > div {
+[data-detail-viewport="desktop-rail"] [data-species-detail-layout="single-screen-profile"] > section:first-child > div {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
-[data-detail-viewport="desktop-rail"] [data-species-detail-layout] > section:first-child > div > :first-child {
+[data-detail-viewport="desktop-rail"] [data-species-detail-layout="single-screen-profile"] > section:first-child > div > :first-child {
   padding: 8px 0 14px !important;
 }
 
-[data-detail-viewport="desktop-rail"] [data-species-detail-layout] > section:first-child > div > :nth-child(2) {
+[data-detail-viewport="desktop-rail"] [data-species-detail-layout="single-screen-profile"] > section:first-child > div > :nth-child(2) {
   border-left: 0 !important;
   padding: 4px 0 18px !important;
 }
@@ -105,24 +105,30 @@
     right: 0 !important;
     bottom: 0 !important;
     left: auto !important;
-    width: min(760px, calc(100vw - 320px)) !important;
-    min-width: min(520px, calc(100vw - 320px)) !important;
-    max-width: 760px !important;
+    width: min(33.333vw, calc(100vw - 320px)) !important;
+    min-width: min(340px, calc(100vw - 320px)) !important;
+    max-width: 33.333vw !important;
     height: 100dvh !important;
     min-height: 0 !important;
     max-height: 100dvh !important;
     margin: 0 !important;
     padding: 0 !important;
     transform: none !important;
+    /* Tailwind translate utilities use the individual translate property,
+       which transform:none does not cancel. Keep this right rail on-screen. */
+    translate: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
     border-top: 0 !important;
     border-right: 0 !important;
     border-bottom: 0 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.8) !important;
     border-radius: 28px 0 0 28px !important;
-    background: #fdfcf8 !important;
-    box-shadow: -22px 0 64px rgba(15, 23, 42, 0.16) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    box-shadow: -28px 0 60px rgba(0, 0, 0, 0.12) !important;
   }
 
   /* Migrated task surfaces own an explicit body scroller, so their chrome can
@@ -156,18 +162,18 @@
     display: flex !important;
     flex-direction: column !important;
     top: auto !important;
-    right: auto !important;
+    right: 0 !important;
     bottom: 0 !important;
-    left: 50% !important;
+    left: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
     width: min(100vw, 430px) !important;
     max-width: 430px !important;
     height: min(82dvh, calc(100dvh - 12px)) !important;
     min-height: min(58dvh, 480px) !important;
     max-height: 92dvh !important;
-    margin: 0 !important;
     padding: 0 !important;
-    /* DialogContent already owns horizontal centering via Tailwind translate.
-       A second transform here shifts the sheet another 50% off-screen. */
+    /* Centered via left: 0; right: 0; margin: auto - immune to transform conflicts */
     transform: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
@@ -175,6 +181,15 @@
     border-radius: 28px 28px 0 0 !important;
     background: #fdfcf8 !important;
     box-shadow: 0 -18px 56px rgba(15, 23, 42, 0.18) !important;
+  }
+
+  /* Aqua 3D scene-side task dialogs are partial-height on phones.
+     The global task surface 82dvh !important rule otherwise overrides component
+     classes/inline styles; scope this override so regular task flows stay intact. */
+  [data-dialog-surface="task"][data-scene-side-mobile="true"] {
+    height: 72dvh !important;
+    min-height: min(52dvh, 440px) !important;
+    max-height: 75dvh !important;
   }
 
   [data-dialog-surface="task"][data-surface="task-flow"],
@@ -328,6 +343,12 @@
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
+/* Tailwind's individual translate property must also be cleared. A
+   transform:none declaration alone leaves desktop centered at -50%/-50%. */
+[data-dialog-surface="detail"][data-scene-side="true"] {
+  translate: none !important;
+}
+
 @media (min-width: 768px) {
   [data-dialog-surface="detail"]:not([data-detail-viewport]) {
     top: 0 !important;
@@ -350,18 +371,41 @@
 @media (max-width: 767px) {
   [data-dialog-surface="detail"]:not([data-detail-viewport]) {
     top: auto !important;
-    right: auto !important;
+    right: 0 !important;
     bottom: 0 !important;
-    left: 50% !important;
+    left: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
     width: min(100vw, 430px) !important;
     max-width: 430px !important;
     height: min(68dvh, calc(100dvh - 12px)) !important;
     min-height: 52dvh !important;
     max-height: 82dvh !important;
-    /* DialogContent surface classes already apply -translate-x-1/2. */
+    /* Centered via left: 0; right: 0; margin: auto - immune to transform conflicts */
     transform: none !important;
     border-radius: 28px 28px 0 0 !important;
     box-shadow: 0 -18px 56px rgba(15, 23, 42, 0.18) !important;
+  }
+
+  /* Only the Aquarium scene-rail stays on the RIGHT on mobile.
+     Other detail dialogs retain the standard bottom-sheet behavior. */
+  [data-dialog-surface="detail"][data-scene-side="true"]:not([data-detail-viewport]) {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    margin: 0 !important;
+    width: min(95vw, 600px) !important;
+    max-width: 600px !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: none !important;
+    border-radius: 24px 0 0 24px !important;
+    box-shadow: -18px 0 46px rgba(15, 23, 42, 0.20) !important;
+  }
+  [data-dialog-surface="detail"][data-scene-side="true"]::before {
+    content: none !important;
   }
 
   [data-dialog-surface="detail"]:not([data-detail-viewport])::before {

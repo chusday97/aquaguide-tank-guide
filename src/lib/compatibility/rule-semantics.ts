@@ -15,12 +15,16 @@ const RULE_PRIORITY: Record<string, number> = {
   candidate_tank_water_type_conflict: 10,
   fry_predation_risk: 19,
   predation_risk: 20,
-  predation_scope_uncertain: 45,
+  // A prey-size boundary without a proved species-to-species match is a
+  // secondary caution. Concrete space, territory, group and pH actions lead.
+  predation_scope_uncertain: 119,
   species_tank_required: 22,
   single_housing_required: 25,
   temperature_range_conflict: 30,
   temperature_no_overlap: 30,
   tank_temperature_conflict: 32,
+  temperature_contextual_overlap: 34,
+  tank_temperature_contextual_caution: 34,
   reviewed_pair_rule: 35,
   observed_intervention: 40,
   predation_vulnerability_context: 50,
@@ -32,6 +36,8 @@ const RULE_PRIORITY: Record<string, number> = {
   fin_nipping_group_pressure: 80,
   group_requirement_gap: 89,
   minimum_group_not_met: 89,
+  gh_range_conflict: 31,
+  gh_range_edge_overlap: 104,
   ph_range_conflict: 100,
   tank_ph_conflict: 102,
   ph_range_edge_overlap: 105,
@@ -60,6 +66,7 @@ export const getCompatibilityRuleFamily = (code: string) => {
   if (normalized.includes('temperature')) return 'temperature';
   if (normalized.includes('fin_nipping') || normalized.includes('attack') || normalized.includes('aggression')) return 'aggression';
   if (normalized.includes('territor')) return 'territory';
+  if (normalized.startsWith('gh_range_')) return 'hardness';
   if (normalized.includes('ph_') || normalized === 'ph' || normalized.includes('ph_range')) return 'ph';
   if (normalized.includes('minimum_group') || normalized.includes('group_requirement') || normalized.includes('school')) return 'group_size';
   if (normalized.includes('volume') || normalized.includes('length') || normalized.includes('space')) return 'space';
@@ -113,6 +120,32 @@ export const prioritizeDistinctCompatibilityRules = <T extends PrioritizableRule
   });
 };
 
+/**
+ * A 3-line user-visible summary must not silently discard an already reviewed,
+ * source-cited prey-scope warning merely because more routine condition checks
+ * preceded it. Keep the shared decision priority unchanged: an unproven direct
+ * prey relationship stays a *caution*, never a hard stop.
+ *
+ * Only this presentation projection is affected; all source rules remain in
+ * the unabridged result.
+ */
+export const selectVisibleCompatibilityCautions = <
+  T extends PrioritizableRule & { reviewStatus?: string; citations?: readonly unknown[] }
+>(rules: T[], maxVisible = 3): T[] => {
+  if (maxVisible <= 0) return [];
+  const ranked = prioritizeDistinctCompatibilityRules(rules);
+  const visible = ranked.slice(0, maxVisible);
+  const scopedPrey = ranked.find(rule => (
+    rule.code === 'predation_scope_uncertain'
+    && rule.reviewStatus === 'reviewed'
+    && (rule.citations?.length ?? 0) > 0
+  ));
+  if (scopedPrey && visible.length === maxVisible && !visible.includes(scopedPrey)) {
+    visible[maxVisible - 1] = scopedPrey;
+  }
+  return visible;
+};
+
 export const getCompatibilityRuleSemanticKey = (code: string) => {
   const normalized = code.toLowerCase();
 
@@ -131,6 +164,9 @@ export const getCompatibilityRuleSemanticKey = (code: string) => {
     normalized === 'temperature_range_conflict'
     || normalized === 'temperature_no_overlap'
     || normalized === 'tank_temperature_conflict'
+    || normalized === 'temperature_contextual_overlap'
+    || normalized === 'tank_temperature_contextual_caution'
+    || normalized === 'temperature_contextual_caution'
     || normalized === 'temperature_mismatch'
   ) return 'temperature:conflict';
 
@@ -192,6 +228,8 @@ const CANONICAL_DOMAIN_RULE_CODES = new Set([
   'candidate_tank_water_type_conflict',
   'temperature_range_conflict',
   'tank_temperature_conflict',
+  'temperature_contextual_overlap',
+  'tank_temperature_contextual_caution',
   'ph_range_conflict',
   'ph_range_edge_overlap',
   'tank_ph_conflict',

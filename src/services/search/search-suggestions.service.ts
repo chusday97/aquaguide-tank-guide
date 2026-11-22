@@ -1,5 +1,4 @@
 import type { CareTopic } from '../../data/careTopicsData';
-import { careTranslations } from '../../i18n/localizeCareDataAuto';
 import { autoTranslations } from '../../i18n/localizeDataAuto';
 import { categoryTranslations, englishTranslations } from '../../i18n/localizeData';
 import { getCareVisualSources } from '../../lib/careVisual';
@@ -136,7 +135,7 @@ const ENCYCLOPEDIA_FILTERS = [
 ];
 
 const COMMON_SPECIES_NAMES = ['孔雀鱼', '红莲灯', '斑马鱼', '樱花虾', '苹果螺'];
-const COMMON_CARE_IDS = ['guide_water_deteriorate', 'guide_new_fish_acclimation', 'guide_fish_gasping'];
+const COMMON_CARE_IDS = ['care_04', 'care_01', 'care_09'];
 
 const buildSpeciesSuggestions = (
   input: SearchSuggestionInput,
@@ -172,17 +171,16 @@ const buildCareSuggestions = (input: SearchSuggestionInput, normalizedQuery: str
   const candidates = normalizedQuery
     ? input.careTopics
       .map((topic, index) => {
-        const translation = careTranslations[topic.id];
-        const names = [topic.title, translation?.title].map(normalize).filter(Boolean);
+        const names = [topic.title, topic.titleEn || ''].map(normalize).filter(Boolean);
         const searchable = normalize([
           topic.category,
           topic.summary,
           ...topic.keywords,
           ...topic.symptoms,
-          translation?.category,
-          translation?.summary,
-          ...(translation?.keywords || []),
-          ...(translation?.symptoms || []),
+          topic.categoryEn || '',
+          topic.summaryEn || '',
+          ...(topic.keywordsEn || []),
+          ...(topic.symptomsEn || []),
         ].join(' '));
         const rank = names.some(name => name === normalizedQuery)
           ? 0
@@ -203,14 +201,13 @@ const buildCareSuggestions = (input: SearchSuggestionInput, normalizedQuery: str
       .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return candidates.slice(0, 5).map(({ topic, rank }) => {
-    const translation = careTranslations[topic.id];
     const published = isRuntimeCarePublished(topic.id);
-    const label = !published && input.locale === 'en' && translation?.title ? translation.title : topic.title;
+    const label = !published && input.locale === 'en' && topic.titleEn ? topic.titleEn : topic.title;
     return {
       id: `care:${topic.id}`,
       kind: 'care' as const,
       label,
-      category: !published && input.locale === 'en' && translation?.category ? translation.category : topic.category,
+      category: !published && input.locale === 'en' && topic.categoryEn ? topic.categoryEn : topic.category,
       image: getCareVisualSources(topic.imageUrl).thumbnail,
       query: label,
       matchedBy: rank <= 1 ? 'prefix' as const : 'keyword' as const,

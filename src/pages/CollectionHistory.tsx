@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowLeft, ChevronRight, Fish, History as HistoryIcon, ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fishData } from '../data/fishData';
 import type { KeepingHistoryEvent, KeepingHistorySnapshot } from '../modules/collection/collection.types';
 import { loadCurrentKeepingHistory, subscribeToCollection } from '../services/collection/collection.service';
+import { taskRoutes } from '../services/navigation/task-routes';
 
 type HistoryPayload = {
   source: 'local' | 'cloud';
@@ -27,6 +28,15 @@ const eventLabels: Record<string, { zh: string; en: string }> = {
   compatibility_decision: { zh: '混养判断', en: 'Compatibility decision' },
 };
 
+const milestoneEventTypes = new Set<KeepingHistoryEvent['eventType']>([
+  'aquarium_created',
+  'aquarium_deleted',
+  'species_added',
+  'species_removed',
+  'life_stage_updated',
+  'memorial',
+]);
+
 const eventIcon = (event: KeepingHistoryEvent) => {
   if (event.eventType === 'compatibility_decision') return ShieldCheck;
   if (event.eventType === 'species_added' || event.eventType === 'species_removed' || event.eventType === 'life_stage_updated') return Fish;
@@ -34,12 +44,18 @@ const eventIcon = (event: KeepingHistoryEvent) => {
 };
 
 export default function CollectionHistory() {
+  const shouldRedirect = true;
+  if (shouldRedirect) {
+    return <Navigate to="/collection" replace />;
+  }
+
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const [data, setData] = useState<HistoryPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [historyView, setHistoryView] = useState<'milestones' | 'all'>('milestones');
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +101,15 @@ export default function CollectionHistory() {
   const currentCount = history?.currentSpeciesIds.length || 0;
   const everCount = history?.speciesEverKeptIds.length || 0;
   const eventCount = history?.events.length || 0;
+  const milestoneEvents = useMemo(() => history?.events.filter(event => milestoneEventTypes.has(event.eventType)) || [], [history]);
+  const routineEventCount = Math.max(0, eventCount - milestoneEvents.length);
+  const visibleEvents = historyView === 'milestones' ? milestoneEvents : (history?.events || []);
+
+  const recordedDays = (value: string) => {
+    const started = new Date(value).getTime();
+    if (Number.isNaN(started)) return null;
+    return Math.max(0, Math.floor((Date.now() - started) / 86_400_000));
+  };
 
   return (
     <div data-workspace-layout="standard" className="page-frame-wide mx-auto w-full pb-24">
@@ -141,7 +166,7 @@ export default function CollectionHistory() {
             {[
               [isEn ? 'Keeping now' : '当前在养', currentCount, isEn ? 'species' : '种'],
               [isEn ? 'Kept over time' : '曾经养过', everCount, isEn ? 'species' : '种'],
-              [isEn ? 'Recorded events' : '历史事件', eventCount, isEn ? 'events' : '条'],
+              [isEn ? 'Milestones' : '重要经历', milestoneEvents.length, isEn ? 'events' : '条'],
             ].map(([label, value, unit]) => (
               <div key={String(label)} className="rounded-[24px] border border-emerald-100/80 bg-white p-5 shadow-sm">
                 <div className="text-[11px] font-black uppercase tracking-[0.12em] text-ink/42">{label}</div>
@@ -156,16 +181,24 @@ export default function CollectionHistory() {
           <section className="rounded-[30px] border border-black/5 bg-white p-5 shadow-sm md:p-6">
             <div className="flex items-center gap-2">
               <Fish className="h-5 w-5 text-emerald-700" />
-              <h2 className="text-lg font-black text-ink">{isEn ? 'Currently keeping' : '当前在养'}</h2>
+              <h2 className="text-lg font-black text-ink">{isEn ? 'Current keeping archive' : '当前在养档案'}</h2>
             </div>
             {history.activeCohorts.length === 0 ? (
-              <p className="mt-5 rounded-[20px] bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-ink/45">
-                {isEn ? 'No current livestock records yet.' : '目前还没有在养生物记录。'}
-              </p>
+              <div className="mt-5 flex flex-col items-center justify-center rounded-[22px] border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100/70 text-emerald-800 shadow-2xs mb-2">
+                  <Fish className="h-5 w-5" />
+                </span>
+                <p className="text-sm font-bold text-slate-700">
+                  {isEn ? 'No current livestock records yet' : '目前还没有在养生物记录'}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {isEn ? 'Add livestock to your aquarium to see your active records.' : '在鱼缸中添加入缸生物后，档案将自动沉淀于此。'}
+                </p>
+              </div>
             ) : (
               <div className="mt-4 grid gap-3 md:grid-cols-2">
                 {history.activeCohorts.map(cohort => (
-                  <div key={cohort.id} className="rounded-[22px] border border-emerald-100/70 bg-emerald-50/45 p-4">
+                  <button key={cohort.id} type="button" onClick={() => navigate(taskRoutes.collection.speciesHistory(cohort.speciesId))} className="w-full rounded-[22px] border border-emerald-100/70 bg-emerald-50/45 p-4 text-left transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="text-[15px] font-black text-ink">{speciesLabel(cohort.speciesId)}</div>
@@ -173,30 +206,54 @@ export default function CollectionHistory() {
                       </div>
                       <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-emerald-800">{cohort.quantity} {isEn ? 'animals' : '只/条'}</span>
                     </div>
-                    <div className="mt-3 text-[11px] font-semibold text-ink/50">
-                      {isEn ? 'Since ' : '入缸于 '}{formatDate(cohort.entryDate)}
+                    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-ink/50">
+                      <span>{isEn ? 'Recorded since ' : '入缸于 '}{formatDate(cohort.entryDate)}</span>
+                      {recordedDays(cohort.entryDate) !== null && <span>· {isEn ? `${recordedDays(cohort.entryDate)} days recorded` : `已记录 ${recordedDays(cohort.entryDate)} 天`}</span>}
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
           </section>
 
           <section className="rounded-[30px] border border-black/5 bg-white p-5 shadow-sm md:p-6">
-            <div className="flex items-center gap-2">
-              <HistoryIcon className="h-5 w-5 text-emerald-700" />
-              <h2 className="text-lg font-black text-ink">{isEn ? 'Timeline' : '养殖时间线'}</h2>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+              <div>
+                <div className="flex items-center gap-2">
+                  <HistoryIcon className="h-5 w-5 text-emerald-700" />
+                  <h2 className="text-lg font-black text-ink">{isEn ? 'Keeping story' : '养鱼经历'}</h2>
+                </div>
+                <p className="mt-1 text-[11px] font-semibold leading-5 text-ink/45">{isEn ? 'Milestones come first. Routine care logs stay available without taking over your story.' : '默认只看真正构成经历的节点；喂食、换水、每日检查等日常记录仍保留，但不会淹没你的养鱼故事。'}</p>
+              </div>
+              <div className="inline-flex shrink-0 rounded-full bg-slate-100 p-1">
+                <button type="button" onClick={() => setHistoryView('milestones')} className={`rounded-full px-3 py-1.5 text-[10px] font-black transition ${historyView === 'milestones' ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink/45'}`}>{isEn ? `Milestones ${milestoneEvents.length}` : `重要经历 ${milestoneEvents.length}`}</button>
+                <button type="button" onClick={() => setHistoryView('all')} className={`rounded-full px-3 py-1.5 text-[10px] font-black transition ${historyView === 'all' ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink/45'}`}>{isEn ? `All ${eventCount}` : `全部记录 ${eventCount}`}</button>
+              </div>
             </div>
-            {history.events.length === 0 ? (
-              <p className="mt-5 rounded-[20px] bg-slate-50 px-4 py-6 text-center text-sm font-semibold text-ink/45">
-                {isEn ? 'Your real aquarium events will appear here as you use AquaGuide.' : '当你开始记录入缸、观察、养护和纪念后，真实事件会沉淀在这里。'}
-              </p>
+            {visibleEvents.length === 0 ? (
+              <div className="mt-5 flex flex-col items-center justify-center rounded-[22px] border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100/70 text-emerald-800 shadow-2xs mb-2">
+                  <HistoryIcon className="h-5 w-5" />
+                </span>
+                <p className="text-sm font-bold text-slate-700">
+                  {isEn ? 'No keeping stories recorded yet' : '暂无养鱼经历故事'}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {isEn ? 'Your real aquarium events will appear here as you use AquaGuide.' : '当你开始记录入缸、观察、养护和纪念后，真实事件会沉淀在这里。'}
+                </p>
+              </div>
             ) : (
               <div className="mt-5 space-y-2">
-                {history.events.map(event => {
+                {visibleEvents.map(event => {
                   const EventIcon = eventIcon(event);
                   const knownSpecies = event.speciesIds.map(speciesLabel);
                   const typeLabel = eventLabels[event.eventType]?.[isEn ? 'en' : 'zh'] || event.title;
+                  const reviewOfDiagnosisId = typeof event.payload.reviewOfDiagnosisId === 'string'
+                    ? event.payload.reviewOfDiagnosisId
+                    : '';
+                  const reviewProblemType = typeof event.payload.problemType === 'string'
+                    ? event.payload.problemType
+                    : '';
                   return (
                     <article key={event.id} className="flex gap-3 rounded-[22px] border border-black/5 bg-slate-50/70 p-4">
                       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700 shadow-sm">
@@ -204,7 +261,16 @@ export default function CollectionHistory() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                          <div className="text-[13px] font-black text-ink">{typeLabel}</div>
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <div className="text-[13px] font-black text-ink">{typeLabel}</div>
+                            {reviewOfDiagnosisId && (
+                              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-800 ring-1 ring-amber-100">
+                                {isEn
+                                  ? `Follow-up${reviewProblemType ? ` · ${reviewProblemType}` : ''}`
+                                  : `复查${reviewProblemType ? ` · ${reviewProblemType}` : ''}`}
+                              </span>
+                            )}
+                          </div>
                           <time className="text-[10px] font-bold text-ink/40">{formatDate(event.occurredAt, true)}</time>
                         </div>
                         {(event.label || event.aquariumName || knownSpecies.length > 0) && (
@@ -223,6 +289,12 @@ export default function CollectionHistory() {
                     </article>
                   );
                 })}
+                {historyView === 'milestones' && routineEventCount > 0 && (
+                  <button type="button" onClick={() => setHistoryView('all')} className="mt-3 flex w-full items-center justify-between rounded-[18px] border border-dashed border-slate-200 bg-white px-4 py-3 text-left text-[11px] font-bold text-ink/48 transition hover:bg-slate-50">
+                    <span>{isEn ? `${routineEventCount} routine care records are folded away` : `另有 ${routineEventCount} 条日常养护记录已折叠`}</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             )}
           </section>

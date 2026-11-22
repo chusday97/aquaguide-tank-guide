@@ -11,6 +11,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '../common/ToastProvider';
 import { featureRegistry, isBuildingFeature, isFeatureKey, type FeatureKey } from '../../config/features';
+import { recordNavigation } from '../../services/navigation/navigation-stack.service';
 
 
 import type {
@@ -93,7 +94,9 @@ const focusAndHighlight = (element: HTMLElement) => {
 const scrollElementIntoWorkspace = (element: HTMLElement, behavior: ScrollBehavior) => {
   const scroller = getWorkspaceScroller();
   if (!scroller) {
-    const top = window.scrollY + element.getBoundingClientRect().top - 20;
+    const fixedBar = document.querySelector<HTMLElement>('.atlas-mobile-toolbar, .aquarium-toolbar');
+    const fixedBarHeight = fixedBar ? fixedBar.getBoundingClientRect().height : 0;
+    const top = window.scrollY + element.getBoundingClientRect().top - Math.max(20, fixedBarHeight + 16);
     window.scrollTo({ top: Math.max(0, top), behavior });
     focusAndHighlight(element);
     return;
@@ -113,6 +116,10 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
   const sectionsRef = useRef(new Map<WorkspaceSectionId, HTMLElement>());
   const navigationGuardRef = useRef<((targetPath: string) => boolean) | null>(null);
   const [featurePreview, setFeaturePreview] = useState<FeaturePreviewState | null>(null);
+
+  useEffect(() => {
+    recordNavigation(location.pathname, location.search);
+  }, [location.pathname, location.search]);
 
   const showFeaturePreview = useCallback((kind: FeatureKey) => {
     setFeaturePreview(buildFeaturePreview(kind));
@@ -307,11 +314,21 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
     <WorkspaceNavigationContextValue.Provider value={value}>
       {children}
       {featurePreview && (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4" role="presentation">
-          <button type="button" aria-label={isEnglishUi() ? 'Close preview' : '关闭说明'} className="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" onClick={() => setFeaturePreview(null)} />
-          <section role="dialog" aria-modal="true" aria-labelledby="feature-preview-title" className="relative w-full max-w-[460px] rounded-[26px] border border-white/80 bg-white p-5 text-ink shadow-[0_30px_90px_rgba(15,23,42,0.24)]">
-            <div className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black text-slate-500">
-              {isEnglishUi() ? 'COMING SOON' : '功能建设中'}
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" role="presentation">
+          <button type="button" aria-label={isEnglishUi() ? 'Close preview' : '关闭说明'} className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" onClick={() => setFeaturePreview(null)} />
+          <section role="dialog" aria-modal="true" aria-labelledby="feature-preview-title" className="relative w-full max-w-[460px] rounded-[26px] border border-white/80 bg-white p-5 text-ink shadow-[0_30px_90px_rgba(15,23,42,0.28)]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black text-slate-500">
+                {isEnglishUi() ? 'COMING SOON' : '功能建设中'}
+              </div>
+              <button
+                type="button"
+                onClick={() => setFeaturePreview(null)}
+                aria-label={isEnglishUi() ? 'Close' : '关闭'}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                ✕
+              </button>
             </div>
             <h2 id="feature-preview-title" className="mt-3 text-[22px] font-black leading-tight">{featurePreview.title}</h2>
             <p className="mt-2 text-sm font-semibold leading-6 text-ink/58">{featurePreview.description}</p>

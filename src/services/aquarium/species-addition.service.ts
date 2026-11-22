@@ -1,4 +1,4 @@
-import type { Aquarium, Fish, SpeciesAdditionPolicy } from '../../types';
+import type { Aquarium, Fish, LifeStage, SpeciesAdditionPolicy } from '../../types';
 import { appendSpeciesBatch, createSpeciesBatch } from './species-batches.service';
 import {
   evaluateTankCompatibility,
@@ -16,6 +16,8 @@ export type SpeciesAdditionItem = {
   fishId: string;
   quantity: number;
   entryDate?: string;
+  /** Only user-confirmed already-in-tank stage; defaults to unknown. */
+  lifeStage?: LifeStage;
 };
 
 export type SpeciesAdditionEvaluation = {
@@ -72,10 +74,14 @@ export const normalizeSpeciesAdditionItems = (items: SpeciesAdditionItem[], spec
     if (!knownIds.has(item.fishId)) return;
     const quantity = Math.max(1, Math.round(Number(item.quantity) || 1));
     const existing = grouped.get(item.fishId);
+    if (existing?.lifeStage && item.lifeStage && existing.lifeStage !== item.lifeStage) {
+      throw new Error('同一物种的不同生命阶段必须分别记录批次，不能合并丢失阶段。');
+    }
     grouped.set(item.fishId, {
       fishId: item.fishId,
       quantity: (existing?.quantity || 0) + quantity,
       entryDate: item.entryDate || existing?.entryDate,
+      lifeStage: item.lifeStage ?? existing?.lifeStage,
     });
   });
 

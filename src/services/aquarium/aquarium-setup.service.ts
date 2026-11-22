@@ -35,6 +35,14 @@ export const normalizeAquariumRecord = (aquarium: Partial<Aquarium>, index = 0):
   targetTemperature: nonEmpty(aquarium.targetTemperature) && Number.isFinite(Number(aquarium.targetTemperature))
     ? aquarium.targetTemperature.trim()
     : undefined,
+  // Persist measured chemistry across reload. Omitting these fields here
+  // used to erase values when Aquarium.tsx re-saved the normalized record.
+  ph: nonEmpty(aquarium.ph) && Number.isFinite(Number(aquarium.ph))
+    && Number(aquarium.ph) >= 0 && Number(aquarium.ph) <= 14
+    ? aquarium.ph.trim() : undefined,
+  hardnessDgh: nonEmpty(aquarium.hardnessDgh) && Number.isFinite(Number(aquarium.hardnessDgh))
+    && Number(aquarium.hardnessDgh) >= 0 && Number(aquarium.hardnessDgh) <= 100
+    ? aquarium.hardnessDgh.trim() : undefined,
   substrate: nonEmpty(aquarium.substrate) ? aquarium.substrate : undefined,
   plants: Array.isArray(aquarium.plants) ? aquarium.plants : [],
   hardscape: Array.isArray(aquarium.hardscape) ? aquarium.hardscape : [],

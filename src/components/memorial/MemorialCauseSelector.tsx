@@ -53,7 +53,7 @@ export function MemorialCauseSelector({ value, onChange, disabled = false, isEn 
               aria-pressed={selected}
               disabled={disabled}
               onClick={() => toggle(option.code)}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-black transition-colors disabled:opacity-50 ${selected ? 'border-emerald-700 bg-emerald-800 text-white' : 'border-slate-200 bg-white text-ink/68 hover:border-emerald-300 hover:bg-emerald-50'}`}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-xs font-black transition-colors disabled:opacity-50 cursor-pointer ${selected ? 'border-slate-900 bg-slate-900 text-white shadow-2xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'}`}
             >
               {selected && <Check className="h-3.5 w-3.5" />}
               {isEn ? option.en : option.zh}

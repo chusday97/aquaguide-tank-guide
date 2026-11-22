@@ -168,15 +168,10 @@ const mergeSpecies = (published: SpeciesDetailDto[]) => {
 
 const mergeCare = (published: CareArticleDetailDto[]) => {
   const publishedByKey = new Map(published.map(item => [item.catalogKey, item]));
-  const seedKeys = new Set(seedCareTopicsData.map(item => item.id));
-  const merged = seedCareTopicsData.map(seed => {
+  return seedCareTopicsData.map(seed => {
     const detail = publishedByKey.get(seed.id);
     return detail ? toCareTopic(detail, seed) : cloneCareTopic(seed);
   });
-  for (const detail of published) {
-    if (!seedKeys.has(detail.catalogKey)) merged.push(toCareTopic(detail));
-  }
-  return merged;
 };
 
 const applyGitProductCareSnapshot = (snapshot: Awaited<ReturnType<typeof loadGitRuntimeAuthoritySnapshot>>) => {
@@ -195,20 +190,21 @@ const applyGitProductCareSnapshot = (snapshot: Awaited<ReturnType<typeof loadGit
     const item = careByKey.get(seed.id);
     return item ? toCareTopicFromGitSnapshot(item.input, item.assets, seed) : cloneCareTopic(seed);
   });
-  for (const item of snapshot.productCare.careArticles) if (!seedCareKeys.has(item.input.catalogKey)) care.push(toCareTopicFromGitSnapshot(item.input, item.assets));
   publishedSpeciesKeys.clear();
   publishedCareKeys.clear();
   snapshot.productCare.species.forEach(item => publishedSpeciesKeys.add(item.input.catalogKey));
-  snapshot.productCare.careArticles.forEach(item => publishedCareKeys.add(item.input.catalogKey));
+  snapshot.productCare.careArticles.forEach(item => {
+    if (seedCareKeys.has(item.input.catalogKey)) publishedCareKeys.add(item.input.catalogKey);
+  });
   runtimeFishData.splice(0, runtimeFishData.length, ...species);
   runtimeCareTopicsData.splice(0, runtimeCareTopicsData.length, ...care);
   replaceCanonicalRuntimeContent(species, care);
   runtimeContentStatus = {
     source: 'git-snapshot',
     speciesFromPublished: snapshot.productCare.species.length,
-    careFromPublished: snapshot.productCare.careArticles.length,
+    careFromPublished: publishedCareKeys.size,
     speciesFallback: Math.max(0, species.length - snapshot.productCare.species.length),
-    careFallback: Math.max(0, care.length - snapshot.productCare.careArticles.length),
+    careFallback: Math.max(0, care.length - publishedCareKeys.size),
   };
   return true;
 };
@@ -263,7 +259,10 @@ export const hydratePublishedContentCatalog = async (
     publishedSpeciesKeys.clear();
     publishedCareKeys.clear();
     payload.species.forEach(item => publishedSpeciesKeys.add(item.catalogKey));
-    payload.careArticles.forEach(item => publishedCareKeys.add(item.catalogKey));
+    const activeCareKeys = new Set(seedCareTopicsData.map(item => item.id));
+    payload.careArticles.forEach(item => {
+      if (activeCareKeys.has(item.catalogKey)) publishedCareKeys.add(item.catalogKey);
+    });
 
     const mergedSpecies = mergeSpecies(payload.species);
     const mergedCare = mergeCare(payload.careArticles);
@@ -275,9 +274,9 @@ export const hydratePublishedContentCatalog = async (
     runtimeContentStatus = {
       source: 'published-api',
       speciesFromPublished: payload.species.length,
-      careFromPublished: payload.careArticles.length,
+      careFromPublished: publishedCareKeys.size,
       speciesFallback: Math.max(0, mergedSpecies.length - payload.species.length),
-      careFallback: Math.max(0, mergedCare.length - payload.careArticles.length),
+      careFallback: Math.max(0, mergedCare.length - publishedCareKeys.size),
     };
   } catch {
     resetRuntimeContentCatalog();

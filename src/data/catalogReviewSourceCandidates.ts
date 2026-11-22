@@ -95,6 +95,40 @@ const firstBatchFishBaseSources: Record<string, CatalogEvidenceSource> = {
   },
 };
 
+/** P0 source leads, NOT fact approvals. These URLs were located in a
+ * publication/source-scope review. A base taxon or generic diet statement
+ * never authorizes a particular ornamental morph or live-prey verdict.
+ * Publisher original SHA, independent field reviewer and variant bridge
+ * approval are required before any candidate becomes reviewed. */
+const bettaVariantBridgeCandidate: CatalogEvidenceSource={
+ id:'risk-candidate-betta-splendens-morph-bridge-20261118',
+ title:'Betta splendens: ornamental strains, territory and habitat (base taxon; variant bridge HOLD)',
+ publisher:'Seriously Fish',
+ url:'https://www.seriouslyfish.com/species/betta-splendens',
+ sourceType:'curated_husbandry',reviewStatus:'draft',
+};
+const convictVariantBridgeCandidate: CatalogEvidenceSource={
+ id:'risk-candidate-convict-morph-life-stage-20261118',
+ title:'Convict cichlid ecological screening and juvenile vs adult territoriality (base taxon; morph HOLD)',
+ publisher:'U.S. Fish and Wildlife Service',
+ url:'https://www.fws.gov/sites/default/files/documents/2025-06/ecological-risk-screening-summary-convict-cichlid-june-2025.pdf',
+ sourceType:'government',reviewStatus:'draft',
+};
+const l240TerritorialityCandidate: CatalogEvidenceSource={
+ id:'risk-candidate-l240-samekind-territoriality-20261118',
+ title:'L240 exact-object specialist care: own-kind territory, size and juvenile differences',
+ publisher:'ScotCat',
+ url:'https://www.scotcat.com/loricariidae/leporacanthicus_sp_l240.htm',
+ sourceType:'curated_husbandry',reviewStatus:'draft',
+};
+const priorityRiskCandidates:Record<string,CatalogEvidenceSource[]>={
+ sp_0259:[bettaVariantBridgeCandidate],
+ sp_0260:[bettaVariantBridgeCandidate],
+ sp_0147:[convictVariantBridgeCandidate],
+ sp_0148:[convictVariantBridgeCandidate],
+ sp_0201:[l240TerritorialityCandidate],
+};
+
 const reviewedVariantSourcesBySpecies = new Map<string, CatalogEvidenceSource[]>();
 for (const speciesId of variantEvidencePhase2_17ProfileIds) {
   reviewedVariantSourcesBySpecies.set(speciesId, Object.values(variantEvidencePhase2_17Sources));
@@ -122,6 +156,7 @@ export const getCatalogReviewSourceCandidates = (speciesId: string): CatalogEvid
   const source = firstBatchFishBaseSources[speciesId];
   return [
     ...(source ? [source] : []),
+    ...(priorityRiskCandidates[speciesId] ?? []),
     ...(reviewedVariantSourcesBySpecies.get(speciesId) ?? []),
   ];
 };

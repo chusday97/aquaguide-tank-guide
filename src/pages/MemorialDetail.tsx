@@ -7,6 +7,7 @@ import { QuickDatePicker } from '../components/forms/QuickDatePicker';
 import { getMemorialCauseLabel, MemorialCauseSelector } from '../components/memorial/MemorialCauseSelector';
 import { useToast } from '../components/common/ToastProvider';
 import { useWorkspaceNavigation } from '../components/layout/WorkspaceNavigationProvider';
+import { SmartBackButton } from '../components/common/SmartBackButton';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fishData } from '../data/fishData';
 import { getSpeciesImageClass, getSpeciesVisualSources } from '../lib/speciesVisual';
@@ -211,11 +212,9 @@ export default function MemorialDetail() {
 
   if (!record) {
     return (
-      <main className="workspace--content page-frame mx-auto w-full max-w-[980px] pb-24">
-        <button type="button" onClick={() => navigateToRoute('/collection/memorial')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-black text-emerald-800 hover:bg-emerald-50">
-          <ArrowLeft className="h-4 w-4" />{isEn ? 'Back to Memorials' : '返回生命纪念'}
-        </button>
-        <section className="mt-4 rounded-[24px] border border-dashed border-slate-200 bg-white px-5 py-14 text-center">
+      <main className="workspace--content page-frame mx-auto w-full max-w-6xl px-3 sm:px-6 pb-24">
+        <SmartBackButton fallbackPath="/collection/memorial" />
+        <section className="mt-4 rounded-[28px] border border-dashed border-slate-200 bg-white/80 p-8 sm:p-14 text-center">
           <HeartHandshake className="mx-auto h-9 w-9 text-ink/20" />
           <h1 className="mt-4 text-xl font-black text-ink">{isEn ? 'This record is unavailable' : '没有找到这条生命纪念'}</h1>
           <p className="mx-auto mt-2 max-w-md text-sm font-semibold leading-6 text-ink/50">{isEn ? 'This record is no longer available.' : '这条记录已不可用。'}</p>
@@ -226,12 +225,12 @@ export default function MemorialDetail() {
 
   return (
     <>
-      <main className="workspace--content page-frame mx-auto w-full max-w-[1080px] pb-24">
-      <button type="button" onClick={() => navigateToRoute('/collection/memorial')} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-black text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-        <ArrowLeft className="h-4 w-4" />{isEn ? 'Back to Memorials' : '返回生命纪念'}
-      </button>
+      <main className="workspace--content page-frame mx-auto w-full max-w-6xl px-3 sm:px-6 pb-24 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <SmartBackButton fallbackPath="/collection/memorial" />
+        </div>
 
-      <article data-memorial-detail={record.id} className="mt-2 overflow-hidden rounded-[28px] border border-white/85 bg-white shadow-[0_18px_50px_rgba(42,58,51,0.09)]">
+        <article data-memorial-detail={record.id} className="overflow-hidden rounded-[30px] border border-white/85 bg-white shadow-[0_18px_50px_rgba(42,58,51,0.07)]">
         <div className="grid min-w-0 lg:grid-cols-[minmax(300px,0.88fr)_minmax(0,1.12fr)]">
           <section className="relative min-h-[300px] overflow-hidden bg-[radial-gradient(circle_at_50%_25%,#eff8f4_0%,#e4eee9_56%,#d8e3dd_100%)] p-5 sm:p-7 lg:min-h-[640px]">
             <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-3 sm:inset-x-7 sm:top-7">

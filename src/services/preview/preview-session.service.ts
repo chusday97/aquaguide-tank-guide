@@ -82,9 +82,9 @@ export const activateInteractivePreview = (module: PreviewModule) => {
 
   saveAppStateToStorage(buildPreviewState());
   window.localStorage.setItem('aqua_care_favorites', JSON.stringify({
-    guide_water_deteriorate: {
-      id: 'guide_water_deteriorate',
-      title: '水质变差怎么办',
+    care_04: {
+      id: 'care_04',
+      title: '水质突发发白变浑浊、发臭',
       favoritedAt: new Date().toISOString(),
     },
   }));

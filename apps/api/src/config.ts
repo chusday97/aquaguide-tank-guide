@@ -25,6 +25,7 @@ export const buildApiConfig = (env: NodeJS.ProcessEnv = process.env) => ({
   aiTimeoutMs: Number(env.AI_TIMEOUT_MS || 20_000),
   compatibilityAiModel: env.COMPATIBILITY_AI_MODEL || env.AI_MODEL || env.DEEPSEEK_MODEL || 'deepseek-v4-flash',
   compatibilityAiFallbackModels: parseModelList(env.COMPATIBILITY_AI_FALLBACK_MODELS),
+  aquariumQaKnowledgeGapPersistenceEnabled: env.AQUARIUM_QA_KNOWLEDGE_GAP_PERSISTENCE === 'enabled',
   // VISION_* is the AquaGuide contract. GLM_* remains accepted for older
   // deployments that configured the provider before the names were scoped.
   visionApiKey: env.VISION_API_KEY || env.GLM_API_KEY || '',

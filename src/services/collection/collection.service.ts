@@ -24,6 +24,7 @@ import { getCareReminders, subscribeToCareActivity } from '../care/care-activity
 import { buildKeepingHistory, loadKeepingHistoryFromRepository } from './keeping-history.service';
 import { getAquaGuideRepository, resolveRepositoryMode } from '../repository/repository-provider';
 import type { MemorialCauseCode } from '../../types';
+import type { AquaGuideRepository } from '../repository/aquaguide.repository';
 
 const memorialCauseCodes = new Set<MemorialCauseCode>([
   'water_quality_change', 'oxygen_shortage', 'temperature_stress', 'acclimation_stress',
@@ -86,7 +87,9 @@ const longestConsecutiveDays = (values: string[]) => {
   return longest;
 };
 
-const hasCompatibleCommunity = (appState: LocalAppState) => appState.aquariums.some(aquarium => {
+type AchievementState = Pick<LocalAppState, 'aquariums' | 'diagnosisRecords'>;
+
+const hasCompatibleCommunity = (appState: Pick<AchievementState, 'aquariums'>) => appState.aquariums.some(aquarium => {
   const uniqueRecords = aquarium.fishes.filter((record, index, records) => (
     record.quantity > 0 && records.findIndex(item => item.fishId === record.fishId) === index
   ));
@@ -131,7 +134,7 @@ const createProgress = (definition: AchievementDefinition): AchievementProgress 
 });
 
 export const evaluateAchievements = (
-  appState: LocalAppState,
+  appState: AchievementState,
   wishlistCount: number,
   careFavoriteCount: number,
   memorials: MemorialItem[],
@@ -189,9 +192,7 @@ export const getCollectionSnapshot = (): CollectionSnapshot => {
   };
 };
 
-export const loadCurrentFavorites = async () => {
-  const mode = await resolveRepositoryMode();
-  const repository = getAquaGuideRepository(mode);
+const loadFavoritesFromRepository = async (repository: AquaGuideRepository) => {
   const [speciesFavorites, careFavoriteRecords] = await Promise.all([
     repository.getFavorites('species'),
     repository.getFavorites('care'),
@@ -205,9 +206,61 @@ export const loadCurrentFavorites = async () => {
     },
   ]));
   return {
-    source: mode,
     wishlistIds: speciesFavorites.map(record => record.catalogKey),
     careFavorites,
+  };
+};
+
+export const loadCollectionOverviewFromRepository = async (
+  repository: AquaGuideRepository,
+  source: 'local' | 'cloud' = 'cloud',
+) => {
+  const [favorites, keeping] = await Promise.all([
+    loadFavoritesFromRepository(repository),
+    loadKeepingHistoryFromRepository(repository),
+  ]);
+  const achievements = evaluateAchievements(
+    { aquariums: keeping.aquariums, diagnosisRecords: keeping.diagnosisRecords },
+    favorites.wishlistIds.length,
+    Object.keys(favorites.careFavorites).length,
+    keeping.memorials,
+  );
+  return {
+    source,
+    ...favorites,
+    memorials: keeping.memorials,
+    achievements,
+    history: keeping.history,
+  };
+};
+
+export const loadCurrentFavorites = async () => {
+  const mode = await resolveRepositoryMode();
+  const favorites = await loadFavoritesFromRepository(getAquaGuideRepository(mode));
+  return { source: mode, ...favorites };
+};
+
+export const loadCurrentCollectionOverview = async () => {
+  const mode = await resolveRepositoryMode();
+  const repository = getAquaGuideRepository(mode);
+  if (mode === 'cloud') return loadCollectionOverviewFromRepository(repository, 'cloud');
+
+  const [favorites, snapshot] = await Promise.all([
+    loadFavoritesFromRepository(repository),
+    Promise.resolve(getCollectionSnapshot()),
+  ]);
+  const achievements = evaluateAchievements(
+    { aquariums: snapshot.appState.aquariums, diagnosisRecords: snapshot.appState.diagnosisRecords },
+    favorites.wishlistIds.length,
+    Object.keys(favorites.careFavorites).length,
+    snapshot.memorials,
+  );
+  return {
+    source: 'local' as const,
+    ...favorites,
+    memorials: snapshot.memorials,
+    achievements,
+    history: snapshot.history,
   };
 };
 

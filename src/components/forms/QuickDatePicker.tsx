@@ -32,7 +32,7 @@ export function QuickDatePicker({ value, onChange, disabled = false, isEn = fals
           { value: today, label: isEn ? 'Today' : '今天' },
           { value: yesterday, label: isEn ? 'Yesterday' : '昨天' },
         ].map(option => (
-          <button key={option.value} type="button" disabled={disabled} aria-pressed={value === option.value} onClick={() => onChange(option.value)} className={`min-h-11 rounded-2xl border px-3 text-xs font-black ${value === option.value ? 'border-emerald-700 bg-emerald-800 text-white' : 'border-slate-200 bg-white text-ink/65'}`}>
+          <button key={option.value} type="button" disabled={disabled} aria-pressed={value === option.value} onClick={() => onChange(option.value)} className={`min-h-11 rounded-2xl border px-3 text-xs font-black transition-all cursor-pointer ${value === option.value ? 'border-slate-900 bg-slate-900 text-white shadow-2xs' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
             {option.label}
           </button>
         ))}

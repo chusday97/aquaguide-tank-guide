@@ -39,7 +39,7 @@
     "water_temperature": "26-30°C",
     "ph_level": "7.5-8.5",
     "tank_size": "至少 30 升",
-    "product_description": "俗称白袜虾，需高温硬水，对水质波动零容忍，建议使用专用苏盐。"
+    "product_description": "苏拉威西马塔诺湖特有淡水虾。IUCN exact-species 资料记录其主要见于岩石与砾石，从浅水至约 10 米；受控培养研究直接比较了颗粒饲料与 biofilm。"
   },
   {
     "id": "sp_0004",
@@ -53,7 +53,7 @@
     "water_temperature": "22-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 30 升",
-    "product_description": "外壳平滑漂亮，移动速度较快，清理缸壁褐藻能力极强。"
+    "product_description": "外壳平滑漂亮，移动速度较快。Exact-species 研究记录其成体藻类摄食行为。"
   },
   {
     "id": "sp_0005",
@@ -67,7 +67,7 @@
     "water_temperature": "20-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 30 升",
-    "product_description": "体型娇小，能进入细小缝隙除藻，外壳带刺需防范被翻过身来。"
+    "product_description": "体型娇小、外壳具角刺；机构 exact-species 资料记录其在岩石等硬质表面刮食藻类。"
   },
   {
     "id": "sp_0006",
@@ -81,7 +81,7 @@
     "water_temperature": "24-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 40 升",
-    "product_description": "半陆生蟹类，必须提供水陆环境和躲避穴，颜色极度艳丽但性格胆小。"
+    "product_description": "陆栖为主的溪流边缘蟹类；原始物种描述记录其生活在岩石与密集植被间并会在溪流边缘掘穴，机构饲养观察显示成体大部分时间在陆地活动。"
   },
   {
     "id": "sp_0007",
@@ -403,7 +403,7 @@
     "water_temperature": "26-30°C",
     "ph_level": "7.5-8.5",
     "tank_size": "至少 30 升",
-    "product_description": "俗称白袜虾，需高温硬水，对水质波动零容忍，建议使用专用苏盐调制水质。"
+    "product_description": "苏拉威西马塔诺湖特有淡水虾。IUCN exact-species 资料记录其主要见于岩石与砾石，从浅水至约 10 米；受控培养研究直接比较了颗粒饲料与 biofilm。"
   },
   {
     "id": "sp_0030",
@@ -445,7 +445,7 @@
     "water_temperature": "22-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 30 升",
-    "product_description": "外壳平滑且带有条纹。移动速度快，清理缸壁效率极高，由于具有逃逸习性，建议加盖。"
+    "product_description": "外壳平滑且带有条纹。Exact-species 研究记录其成体藻类摄食行为。"
   },
   {
     "id": "sp_0033",
@@ -459,7 +459,7 @@
     "water_temperature": "20-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 30 升",
-    "product_description": "体型娇小带刺，能进入细小缝隙除藻。因翻身后难以自行翻正，需人工辅助以免死亡。"
+    "product_description": "体型娇小、外壳具角刺；机构 exact-species 资料记录其在岩石等硬质表面刮食藻类。"
   },
   {
     "id": "sp_0034",
@@ -487,7 +487,7 @@
     "water_temperature": "24-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 40 升",
-    "product_description": "半陆生蟹类，必须提供水陆环境。颜色极艳丽但性格胆小，建议多设躲避物防止脱壳被袭。"
+    "product_description": "陆栖为主的溪流边缘蟹类；原始物种描述记录其生活在岩石与密集植被间并会在溪流边缘掘穴，机构饲养观察显示成体大部分时间在陆地活动。"
   },
   {
     "id": "sp_0036",
@@ -512,9 +512,9 @@
     "status": "catalog",
     "image": "/responsive/species/sp_0037-768.webp",
     "difficulty": "Medium",
-    "water_temperature": "10-26°C",
-    "ph_level": "7.0-8.0",
-    "tank_size": "至少 96 升",
+    "water_temperature": "14-22°C",
+    "ph_level": "6.0-8.0",
+    "tank_size": "至少约 648 升（底面积 180×60 cm 或等效）",
     "product_description": "原生鱼中体型较大的鳑鲏类。发色期雄鱼非常壮观，需要较大的游动空间和充足的氧气。"
   },
   {
@@ -540,10 +540,10 @@
     "status": "catalog",
     "image": "/responsive/species/sp_0039-768.webp",
     "difficulty": "Medium",
-    "water_temperature": "18-24°C",
+    "water_temperature": "20-23.8°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 48 升",
-    "product_description": "原生吸鳅，俗称“蝴蝶鱼”。对水温敏感，需保持高氧和强流环境，主要啃食石上藻类。"
+    "product_description": "原生吸鳅，俗称“蝴蝶鱼”。对水温敏感，需保持高氧和强流环境，并依赖成熟岩面上的藻类与附着微生物觅食。"
   },
   {
     "id": "sp_0040",
@@ -568,9 +568,9 @@
     "status": "catalog",
     "image": "/responsive/species/sp_0041-768.webp",
     "difficulty": "Easy",
-    "water_temperature": "10-26°C",
-    "ph_level": "7.0-8.0",
-    "tank_size": "至少 80 升",
+    "water_temperature": "16-24°C",
+    "ph_level": "6.0-8.0",
+    "tank_size": "至少约 304 升（底面积 150×45 cm 或等效）",
     "product_description": "典型的底栖原生鱼，性格憨厚。常在沙底寻找食物，不具有攻击性，适合原生缸混养。"
   },
   {
@@ -638,7 +638,7 @@
     "status": "catalog",
     "image": "/responsive/species/sp_0046-768.webp",
     "difficulty": "Easy",
-    "water_temperature": "10-25°C",
+    "water_temperature": "19-25°C",
     "ph_level": "6.5-7.5",
     "tank_size": "至少 48 升",
     "product_description": "小型原生鱼。性格温和，喜欢群游。发色后体侧有一条亮线，适合在小型原生缸养殖。"
@@ -2629,7 +2629,7 @@
     "water_temperature": "24-27°C",
     "ph_level": "8.1-8.4",
     "tank_size": "至少 48 升",
-    "product_description": "海水缸功能性生物。能清理鱼体表的寄生虫。非常活泼，会主动爬到手心觅食。对盐度波动敏感。"
+    "product_description": "海水珊瑚礁清洁虾。exact-species 机构资料记录其在岩缝/洞穴附近建立清洁站，为鱼类清除寄生虫、老化或受损组织。"
   },
   {
     "id": "sp_0189",
@@ -2643,7 +2643,7 @@
     "water_temperature": "24-27°C",
     "ph_level": "8.1-8.4",
     "tank_size": "至少 30 升",
-    "product_description": "海水微型虾。尾部常向上翘起并左右摇摆。适合在微型珊瑚缸中养殖，常与海葵或珊瑚共生。"
+    "product_description": "海水共生虾。同行评审 exact-species 研究记录其与多种海葵宿主关联，也可在石下或石缝自由生活；自然环境中可在宿主上形成群聚。"
   },
   {
     "id": "sp_0190",
@@ -2657,7 +2657,7 @@
     "water_temperature": "24-27°C",
     "ph_level": "8.1-8.4",
     "tank_size": "至少 40 升",
-    "product_description": "海水工具虾。著名的垃圾海葵（Aiptasia）克星。但在垃圾海葵吃光后，有时会骚扰珊瑚。"
+    "product_description": "西佛罗里达/Florida Bay 的海水薄荷虾。accepted spelling 为 Lysmata boggessi；原始物种描述记录其见于浅海海草床、海绵/柳珊瑚覆盖的硬底及岩架下。catalog scientificName 暂保留 legacy 拼写，不在本批次静默改 key。"
   },
   {
     "id": "sp_0191",
@@ -2671,7 +2671,7 @@
     "water_temperature": "23-27°C",
     "ph_level": "8.1-8.4",
     "tank_size": "至少 30 升",
-    "product_description": "海水缸底栖清理工。能清理残饵和丝状藻。必须提供大小不一的空螺壳供其更换，防止其为了抢壳攻击螺类。"
+    "product_description": "加勒比浅海/珊瑚礁寄居蟹。exact-species 机构资料记录其使用空软体动物壳作为保护性住所，并在礁区海床摄食动植物碎屑。"
   },
   {
     "id": "sp_0192",
@@ -4483,7 +4483,7 @@
     "id": "sp_0321",
     "catalog_key": "sp_0321",
     "name": "草皮珊瑚",
-    "scientific_name": "Pachyclavularia violacea",
+    "scientific_name": "Briareum violaceum",
     "category": "珊瑚/海水无脊椎",
     "status": "catalog",
     "image": "/responsive/species/sp_0321-768.webp",
@@ -4497,7 +4497,7 @@
     "id": "sp_0322",
     "catalog_key": "sp_0322",
     "name": "蛙卵珊瑚",
-    "scientific_name": "Euphyllia divisas",
+    "scientific_name": "Fimbriaphyllia divisa",
     "category": "珊瑚/海水无脊椎",
     "status": "catalog",
     "image": "/responsive/species/sp_0322-768.webp",
@@ -4539,7 +4539,7 @@
     "id": "sp_0325",
     "catalog_key": "sp_0325",
     "name": "紫点海葵",
-    "scientific_name": "Heteractis crispa",
+    "scientific_name": "Radianthus crispa",
     "category": "珊瑚/海水无脊椎",
     "status": "catalog",
     "image": "/responsive/species/sp_0325-768.webp",
@@ -4651,7 +4651,7 @@
     "id": "sp_0333",
     "catalog_key": "sp_0333",
     "name": "蓝地毯海葵",
-    "scientific_name": "Stichodactyla haddoni Blue",
+    "scientific_name": "Stichodactyla haddoni",
     "category": "珊瑚/海水无脊椎",
     "status": "catalog",
     "image": "/responsive/species/sp_0333-768.webp",
@@ -4701,7 +4701,7 @@
     "water_temperature": "23-26°C",
     "ph_level": "8.1-8.4",
     "tank_size": "至少 120 升",
-    "product_description": "亮橘色的非光合珊瑚。由于不需要光，可以放在山洞下方增加层次。必须定期喂食碎虾肉。"
+    "product_description": "橙黄色的非共生藻石珊瑚。政府 exact-species 资料记录其常附着于浅海岩岸、礁壁、洞穴顶和岩石背面，并依赖异养摄食而非共生藻光合供能。"
   },
   {
     "id": "sp_0337",
@@ -6367,7 +6367,7 @@
     "water_temperature": "22-26°C",
     "ph_level": "7.0-8.5",
     "tank_size": "至少 30 升",
-    "product_description": "强效除绿斑藻工具，不会在淡水中爆缸。pH低于7.0时容易发生溶壳，需注意补钙。"
+    "product_description": "东非蜑螺。MolluscaBase 将旧组合名 Neritina natalensis 明确接受为 Vittina natalensis；同行评审记录其见于红树林及河口芦苇茎，并记录最大壳高约 20 mm。"
   },
   {
     "id": "sp_0456",
@@ -6616,9 +6616,9 @@
     "status": "catalog",
     "image": "/responsive/species/sp_0473-768.webp",
     "difficulty": "Medium",
-    "water_temperature": "24-28°C",
-    "ph_level": "5.5-7.0",
-    "tank_size": "至少 40 升",
+    "water_temperature": "24-26°C",
+    "ph_level": "6.0-6.8",
+    "tank_size": "至少 80 升（按群养维护建议）",
     "product_description": "细长体型的小型鱼，雄鱼发色后腹部和体侧更鲜明。适合水草密植、弱酸软水环境。"
   },
   {
@@ -6661,7 +6661,7 @@
     "water_temperature": "20-28°C",
     "ph_level": "7.0-8.0",
     "tank_size": "至少 30 升",
-    "product_description": "电商常见工具螺和观赏螺，能清理部分残饵和软藻。需要补钙和稳定水质，避免含铜药物。"
+    "product_description": "淡水苹果螺。政府 exact-species 资料记录其生活于河流、溪流、池塘和湿地，壳高可达约 6 cm；历史上常因分类关系被误标为 P. bridgesii。"
   },
   {
     "id": "sp_0477",

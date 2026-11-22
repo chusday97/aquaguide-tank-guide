@@ -158,15 +158,7 @@ export function LivestockRosterDialog({
               ? (isEn ? 'Update one batch at a time, then review and save.' : '按批次调整，确认修改摘要后再保存。')
               : `${aquariumName} · ${visibleRecords.length} ${isEn ? 'species' : '种'} · ${visibleRecords.reduce((sum, item) => sum + item.record.quantity, 0)} ${isEn ? 'animals' : '只/条'}`}
             onClose={() => requestRosterOpenChange(false)}
-            actions={(
-              editingRecordId ? undefined : (
-                <>
-                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('aquaguide:feature-preview', { detail: { feature: 'sharing' } }))} aria-label={isEn ? 'Sharing is coming' : '分享功能建设中'} title={isEn ? 'Sharing is coming' : '分享功能建设中'} className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300">
-                  <Share2 className="h-4 w-4" />
-                </button>
-                                </>
-              )
-            )}
+            actions={undefined}
           />
           <div className="app-scrollbar-hidden min-h-0 overflow-y-auto bg-[#FBFAF6] px-4 py-4 md:px-5">
             {!editingRecordId && <section className="mb-4 rounded-[20px] border border-emerald-100 bg-white p-4">
