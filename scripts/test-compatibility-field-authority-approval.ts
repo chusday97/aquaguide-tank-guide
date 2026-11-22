@@ -132,12 +132,14 @@ const review = reviewSpeciesAdditions({
   evidenceProvider: provider,
 });
 assert.ok(review);
-assert.notEqual(review.status, 'insufficient_data');
-assert.equal(review.decision.metadata.decisionReadiness, 'partial');
+assert.equal(review.status, 'insufficient_data', 'Partial field approval is not a full species/pair authorization');
+assert.equal(review.policy, 'complete_information');
+assert.equal(review.decision.metadata.decisionReadiness, 'unknown');
+assert.ok(review.decision.missingData.some(rule => rule.code === 'species_runtime_profile_missing'));
 assert.ok(review.decision.metadata.domainRuleCodes.includes('risk_coverage_partial'));
 assert.equal(review.decision.metadata.domainRuleCodes.includes('reviewed_pair_rule'), false);
 
 console.log('PASS research-pending assessment can approve supported fields independently');
 console.log('PASS water + temperature + adult_size reviewed field authority is decision-ready without a full profile');
-console.log('PASS unresolved soft fields remain research_pending and produce partial risk coverage');
+console.log('PASS partial reviewed field evidence remains available without pretending complete species/pair science');
 console.log('PASS field-authority runtime reaches compatibility judgment without pair rules');
