@@ -1,11 +1,33 @@
 import { compatibilityVariantEnvironmentCandidateEvidence } from '../../data/compatibilityVariantEnvironmentCandidateEvidence';
-import { buildCompatibilityTaxonResearchPlan } from './compatibility-field-coverage.service';
+import { buildCompatibilityTaxonResearchPlan, type CompatibilityTaxonResearchPlanItem } from './compatibility-field-coverage.service';
 
 const candidateFields = ['water', 'temperature', 'ph'] as const;
 const exactObjectFields = ['adult_size', 'tank_size', 'social_behavior', 'territoriality', 'predation'] as const;
 
+// Research groups may contain both exact-taxon and reviewed variant objects.
+// Candidate-only research must never grant inheritance or field authority.
+export const selectCompatibilityVariantEnvironmentResearchJobs = (
+  researchPlan: ReadonlyArray<CompatibilityTaxonResearchPlanItem>,
+): CompatibilityTaxonResearchPlanItem[] => researchPlan
+  .filter(job => (
+    job.researchDisposition === 'base_taxon_candidate_research_with_variant_bridge'
+    && job.requiresVariantBridgeReview
+    && job.unresolvedObjectCount === 0
+  ))
+  .map(job => {
+    const catalogObjects = job.catalogObjects.filter(item => item.isVariant && item.variantResearchPolicyApplied);
+    return {
+      ...job,
+      catalogObjects,
+      catalogObjectCount: catalogObjects.length,
+      exactObjectCount: 0,
+      variantObjectCount: catalogObjects.length,
+    };
+  })
+  .filter(job => job.variantObjectCount > 0);
+
 export const buildCompatibilityVariantEnvironmentCandidateReview = () => {
-  const plan = buildCompatibilityTaxonResearchPlan();
+  const plan = selectCompatibilityVariantEnvironmentResearchJobs(buildCompatibilityTaxonResearchPlan());
   const jobs = plan.map(job => {
     const evidence = compatibilityVariantEnvironmentCandidateEvidence
       .filter(item => item.researchKey === job.researchKey)
