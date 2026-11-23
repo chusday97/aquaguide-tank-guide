@@ -1111,20 +1111,29 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     ...(canonicalAdultSpace?.evidence.sourceIds || []),
   ];
   const reviewedHardness = getReviewedGhRange(fish);
+  // Catalog display strings are not decision-grade numeric facts.
+  // Pending/terminal fields and unresolved species identity stay unknown
+  // until the exact field has reviewed, resolvable source authority.
+  const mayUseReviewedNumericField = (field: 'temperature' | 'ph' | 'adult_size' | 'tank_size') => {
+    const cell = coverage.fields[field];
+    return cell.disposition === 'ready'
+      && cell.status === 'reviewed_supported'
+      && cell.evidenceIds.length > 0;
+  };
   return {
     id: profile.catalogKey,
     waterType: reviewedEnvironmentWaterType ?? canonicalEnvironmentWaterType ?? taxonPatch.waterType ?? staticReviewed?.waterType ?? profile.waterType,
     waterTypes: reviewedEnvironmentWaterTypes ?? canonicalEnvironmentWaterTypes ?? taxonPatch.waterTypes ?? reviewed?.waterTypes ?? staticReviewed?.waterTypes,
-    temperatureMinC: reviewedEnvironment?.temperatureRangeC?.min ?? canonicalTemperatureEnvironment?.temperatureRangeC?.min ?? taxonPatch.temperatureMinC ?? profile.waterTemperatureMinC,
-    temperatureMaxC: reviewedEnvironment?.temperatureRangeC?.max ?? canonicalTemperatureEnvironment?.temperatureRangeC?.max ?? taxonPatch.temperatureMaxC ?? profile.waterTemperatureMaxC,
+    temperatureMinC: mayUseReviewedNumericField('temperature') ? (reviewedEnvironment?.temperatureRangeC?.min ?? canonicalTemperatureEnvironment?.temperatureRangeC?.min ?? taxonPatch.temperatureMinC ?? profile.waterTemperatureMinC) : null,
+    temperatureMaxC: mayUseReviewedNumericField('temperature') ? (reviewedEnvironment?.temperatureRangeC?.max ?? canonicalTemperatureEnvironment?.temperatureRangeC?.max ?? taxonPatch.temperatureMaxC ?? profile.waterTemperatureMaxC) : null,
     temperatureContextualMinC: temperatureResolution?.contextualRangeC.min ?? null,
     temperatureContextualMaxC: temperatureResolution?.contextualRangeC.max ?? null,
-    phMin: reviewedEnvironment?.phRange?.min ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
-    phMax: reviewedEnvironment?.phRange?.max ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
+    phMin: mayUseReviewedNumericField('ph') ? (reviewedEnvironment?.phRange?.min ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin) : null,
+    phMax: mayUseReviewedNumericField('ph') ? (reviewedEnvironment?.phRange?.max ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax) : null,
     hardnessMinDgh: reviewedHardness?.min ?? null,
     hardnessMaxDgh: reviewedHardness?.max ?? null,
-    minTankLiters: reviewedSpace?.minVolumeLiters ?? canonicalTankSpace?.minVolumeLiters ?? taxonPatch.minTankLiters ?? profile.minTankLiters,
-    minTankLengthCm: reviewedSpace?.minTankLengthCm ?? canonicalTankSpace?.minTankLengthCm ?? taxonPatch.minTankLengthCm ?? profile.minTankLengthCm ?? null,
+    minTankLiters: mayUseReviewedNumericField('tank_size') ? (reviewedSpace?.minVolumeLiters ?? canonicalTankSpace?.minVolumeLiters ?? taxonPatch.minTankLiters ?? profile.minTankLiters) : null,
+    minTankLengthCm: mayUseReviewedNumericField('tank_size') ? (reviewedSpace?.minTankLengthCm ?? canonicalTankSpace?.minTankLengthCm ?? taxonPatch.minTankLengthCm ?? profile.minTankLengthCm ?? null) : null,
     reviewed: Boolean(reviewed) || coverage.genericOnboardingReady,
     compatibilityRequiredFacts: reviewed?.requiredFacts ?? (coverage.genericOnboardingReady ? [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS] : undefined),
     compatibilityFactDispositions,
@@ -1137,8 +1146,8 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
         : (reviewed?.minimumGroupSize ?? profile.minimumGroupSize ?? null)),
     stockingGuidance: reviewed?.stockingGuidance,
     evidenceIds: Array.from(new Set([...(reviewed?.citations.map(citation => citation.id) || []), ...(profile.evidenceSourceIds || []), ...knowledgeEvidenceIds, ...canonicalKnowledgeEvidenceIds, ...coverageEvidenceIds])),
-    adultLengthMinCm: reviewedSpace?.adultLengthCm?.min ?? canonicalAdultSpace?.adultLengthCm?.min ?? taxonPatch.adultLengthMinCm ?? profile.adultLengthMinCm,
-    adultLengthMaxCm: reviewedSpace?.adultLengthCm?.max ?? canonicalAdultSpace?.adultLengthCm?.max ?? taxonPatch.adultLengthMaxCm ?? profile.adultLengthMaxCm,
+    adultLengthMinCm: mayUseReviewedNumericField('adult_size') ? (reviewedSpace?.adultLengthCm?.min ?? canonicalAdultSpace?.adultLengthCm?.min ?? taxonPatch.adultLengthMinCm ?? profile.adultLengthMinCm) : null,
+    adultLengthMaxCm: mayUseReviewedNumericField('adult_size') ? (reviewedSpace?.adultLengthCm?.max ?? canonicalAdultSpace?.adultLengthCm?.max ?? taxonPatch.adultLengthMaxCm ?? profile.adultLengthMaxCm) : null,
     socialMode: reviewedSocialMode ?? concreteReviewedEnum(canonicalSocialBehavior?.mode) ?? taxonPatch.socialMode ?? profile.socialMode,
     swimmingZone: reviewedSwimmingZone ?? taxonPatch.swimmingZone ?? 'unknown',
     behaviorTraits: Array.from(new Set([...(reviewed?.behaviorTraits || []), ...(taxonPatch.behaviorTraits || [])])),

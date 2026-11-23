@@ -74,6 +74,41 @@ assert.equal(getCompatibilityDecision(identityUnresolvedSnail).addPolicy, 'compl
 assert.ok(identityUnresolvedSnail.missingData.length > 0);
 assert.doesNotMatch(identityUnresolvedSnail.summary, /没有发现明确.*阻断|未发现明确.*阻断/);
 
+// Existing real catalog IDs, but altered presentation-only strings.
+// An identity-held fish cannot gain a sourced hard temperature conflict.
+const identityHeldFish = fishData.find(item => item.id === 'sp_0021');
+const reviewedNeon = fishData.find(item => item.id === 'sp_0431');
+assert.ok(identityHeldFish && reviewedNeon);
+const displayOnlyTank: Aquarium = {
+  ...tank, id: 'display-text-authority-boundary',
+  dimensions: { length: '120', width: '45', height: '45' },
+  fishes: [{ id: 'neon-display', fishId: reviewedNeon.id, quantity: 10 }],
+};
+const baselineTextReview = reviewSpeciesAdditions({
+  aquarium: displayOnlyTank,
+  items: [{ fishId: identityHeldFish.id, quantity: 2 }],
+  speciesCatalog: fishData,
+});
+const alteredPresentationCatalog = fishData.map(fish =>
+  fish.id === identityHeldFish.id ? { ...fish, waterTemperature: '10-12°C', phLevel: '4-5', tankSize: '10000 L' }
+  : fish.id === reviewedNeon.id ? { ...fish, waterTemperature: '30-35°C', phLevel: '8-9', tankSize: '1 L' }
+  : fish,
+);
+const changedTextReview = reviewSpeciesAdditions({
+  aquarium: displayOnlyTank,
+  items: [{ fishId: identityHeldFish.id, quantity: 2 }],
+  speciesCatalog: alteredPresentationCatalog,
+});
+assert.ok(baselineTextReview && changedTextReview);
+assert.equal(baselineTextReview.status, 'insufficient_data');
+assert.equal(changedTextReview.status, 'insufficient_data',
+  'catalog display text must not gain reviewed hard incompatibility authority');
+assert.equal(changedTextReview.policy, 'complete_information');
+assert.ok(changedTextReview.decision.missingData.some(rule => rule.code === 'species_identity_unresolved'));
+assert.ok(!changedTextReview.decision.blockingRules.some(rule => rule.code === 'temperature_range_conflict'),
+  'unverified catalog temperature strings cannot turn into cited hard conflicts');
+
+
 const reviewedPlaty = fishData.find(item => item.id === 'sp_0011');
 const reviewedCherryBarb = fishData.find(item => item.id === 'sp_0012');
 assert.ok(reviewedPlaty && reviewedCherryBarb, 'positive summary fixture requires two fully reviewed identity-ready fish');
