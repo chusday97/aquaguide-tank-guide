@@ -28,6 +28,7 @@ import type { VisualResultSubject } from '../components/visual-results/visual-re
 import type { PreviewImage } from '../components/common/ImagePreviewModal';
 import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
 import { TaxonomyIdentityReferences } from '../components/encyclopedia/TaxonomyIdentityReferences';
+import { HouseholdIdentityDraftReferences, hasHouseholdIdentityDraftMatch } from '../components/encyclopedia/HouseholdIdentityDraftReferences';
 import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailContent';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
@@ -2148,6 +2149,12 @@ export default function Encyclopedia() {
         </div>
       )}
 
+      <HouseholdIdentityDraftReferences
+        query={activeFilters.keyword}
+        visible={viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing}
+        isEn={isEn}
+      />
+
       <TaxonomyIdentityReferences
         query={activeFilters.keyword}
         visible={viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing}
@@ -2156,6 +2163,7 @@ export default function Encyclopedia() {
       />
 
       {filteredFishes.length === 0
+        && !(viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing && hasHouseholdIdentityDraftMatch(activeFilters.keyword))
         && !(viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing
           && publicIdentityReferenceNames.some(name =>
             name.trim().toLocaleLowerCase().includes(activeFilters.keyword.trim().toLocaleLowerCase())))
