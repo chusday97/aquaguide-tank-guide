@@ -27,6 +27,7 @@ import { VisualResultMini } from '../components/visual-results/VisualResultCard'
 import type { VisualResultSubject } from '../components/visual-results/visual-result.types';
 import type { PreviewImage } from '../components/common/ImagePreviewModal';
 import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
+import { TaxonomyIdentityReferences } from '../components/encyclopedia/TaxonomyIdentityReferences';
 import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailContent';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
@@ -583,6 +584,7 @@ function AnimatedFishBackground() {
 
 export default function Encyclopedia() {
   const { t, i18n } = useTranslation();
+  const [publicIdentityReferenceNames, setPublicIdentityReferenceNames] = useState<string[]>([]);
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const filterLabelKeys: Record<string, string> = {
     '全部': 'all',
@@ -2146,7 +2148,18 @@ export default function Encyclopedia() {
         </div>
       )}
 
-      {filteredFishes.length === 0 && (
+      <TaxonomyIdentityReferences
+        query={activeFilters.keyword}
+        visible={viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing}
+        isEn={isEn}
+        onReferenceNames={setPublicIdentityReferenceNames}
+      />
+
+      {filteredFishes.length === 0
+        && !(viewMode === 'browse' && !showWishlistOnly && !activeFilters.functionTag && !activeFilters.environment && !activeFilters.difficulty && !activeFilters.housing
+          && publicIdentityReferenceNames.some(name =>
+            name.trim().toLocaleLowerCase().includes(activeFilters.keyword.trim().toLocaleLowerCase())))
+        && (
         <div className="rounded-[18px] border border-dashed border-border bg-bg px-5 py-12 text-center">
           <div className="text-[15px] font-black text-ink">{showWishlistOnly ? t('encyclopedia.emptyWishlist') : t('encyclopedia.noResultsFound')}</div>
           <div className="mx-auto mt-2 max-w-[260px] text-[12px] font-medium leading-relaxed text-ink/55">

@@ -98,6 +98,44 @@ contentRouter.get('/compatibility-bootstrap', asyncRoute(async (request, respons
   return sendData(request, response, authority);
 }));
 
+// Public taxonomy-name references are intentionally separate from published
+// fish care profiles and must never enter compatibility or tank stocking data.
+contentRouter.get('/species-identity-references', asyncRoute(async (request, response) => {
+  const client = getPublicSupabase();
+  const { data, error } = await client.from('species_identity_references')
+    .select('catalog_key,name,scientific_name,category,gbif_usage_key,source_url,source_publisher,source_license,identity_evidence_status,catalog_identity_review_status,household_care_review_status,compatibility_readiness,source_version')
+    .order('catalog_key')
+    .limit(50);
+  if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种身份参考暂时无法加载。');
+  const items = (data || []).filter(row =>
+    /^sp_[0-9]{4,}$/.test(row.catalog_key)
+    && row.identity_evidence_status === 'taxonomy_source_exact_not_catalog_identity_review'
+    && row.catalog_identity_review_status === 'not_reviewed'
+    && row.household_care_review_status === 'not_reviewed'
+    && row.compatibility_readiness === 'insufficient_data'
+    && typeof row.source_url === 'string'
+    && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.source_url)
+  ).map(row => ({
+    catalogKey: row.catalog_key,
+    name: row.name,
+    scientificName: row.scientific_name,
+    category: row.category,
+    gbifUsageKey: row.gbif_usage_key,
+    sourceUrl: row.source_url,
+    sourcePublisher: row.source_publisher,
+    sourceLicense: row.source_license,
+    sourceVersion: row.source_version,
+    identityEvidenceStatus: 'taxonomy_source_exact_not_catalog_identity_review' as const,
+    catalogIdentityReviewStatus: 'not_reviewed' as const,
+    householdCareReviewStatus: 'not_reviewed' as const,
+    compatibilityReadiness: 'insufficient_data' as const,
+    canAddToTank: false as const,
+    canRecommendCompatibility: false as const,
+  }));
+  response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
+  return sendData(request, response, { items, count: items.length });
+}));
+
 contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => {
   const localeParsed = supportedLocaleSchema.safeParse(request.query.locale || 'zh-CN');
   if (!localeParsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '语言参数无效。');
