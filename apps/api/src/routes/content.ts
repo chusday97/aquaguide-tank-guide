@@ -107,15 +107,18 @@ contentRouter.get('/species-identity-references', asyncRoute(async (request, res
     .order('catalog_key')
     .limit(50);
   if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种身份参考暂时无法加载。');
-  const items = (data || []).filter(row =>
-    /^sp_[0-9]{4,}$/.test(row.catalog_key)
-    && row.identity_evidence_status === 'taxonomy_source_exact_not_catalog_identity_review'
-    && row.catalog_identity_review_status === 'not_reviewed'
-    && row.household_care_review_status === 'not_reviewed'
-    && row.compatibility_readiness === 'insufficient_data'
-    && typeof row.source_url === 'string'
-    && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.source_url)
-  ).map(row => ({
+  const items = (data || []).filter(row => {
+    const sourceOnly = row.identity_evidence_status === 'taxonomy_source_exact_not_catalog_identity_review'
+      && row.catalog_identity_review_status === 'not_reviewed';
+    const identityPublished = row.identity_evidence_status === 'taxonomy_source_exact_catalog_identity_reviewed'
+      && row.catalog_identity_review_status === 'reviewed';
+    return /^sp_[0-9]{4,}$/.test(row.catalog_key)
+      && (sourceOnly || identityPublished)
+      && row.household_care_review_status === 'not_reviewed'
+      && row.compatibility_readiness === 'insufficient_data'
+      && typeof row.source_url === 'string'
+      && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.source_url);
+  }).map(row => ({
     catalogKey: row.catalog_key,
     name: row.name,
     scientificName: row.scientific_name,
@@ -125,8 +128,11 @@ contentRouter.get('/species-identity-references', asyncRoute(async (request, res
     sourcePublisher: row.source_publisher,
     sourceLicense: row.source_license,
     sourceVersion: row.source_version,
-    identityEvidenceStatus: 'taxonomy_source_exact_not_catalog_identity_review' as const,
-    catalogIdentityReviewStatus: 'not_reviewed' as const,
+    identityEvidenceStatus: row.identity_evidence_status as
+      | 'taxonomy_source_exact_not_catalog_identity_review'
+      | 'taxonomy_source_exact_catalog_identity_reviewed',
+    catalogIdentityReviewStatus: row.catalog_identity_review_status as 'not_reviewed' | 'reviewed',
+    identityOnlyPublished: row.catalog_identity_review_status === 'reviewed',
     householdCareReviewStatus: 'not_reviewed' as const,
     compatibilityReadiness: 'insufficient_data' as const,
     canAddToTank: false as const,
