@@ -14,6 +14,14 @@ type PublicTaxonomyReference = {
     | 'taxonomy_source_exact_catalog_identity_reviewed';
   catalogIdentityReviewStatus: 'not_reviewed' | 'reviewed';
   identityOnlyPublished: boolean;
+  reviewedTemperature: null | {
+    minC: number;
+    maxC: number;
+    sourceUrl: string;
+    sourcePublisher: 'FishBase';
+    sourceLicense: 'CC BY-NC 4.0';
+    confidence: 'medium';
+  };
   householdCareReviewStatus: 'not_reviewed';
   compatibilityReadiness: 'insufficient_data';
   canAddToTank: false;
@@ -57,7 +65,20 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
           && row.compatibilityReadiness === 'insufficient_data'
           && row.canAddToTank === false
           && row.canRecommendCompatibility === false
-          && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.sourceUrl);
+          && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.sourceUrl)
+          && (row.reviewedTemperature === null || (
+            reviewedIdentity
+            && Number.isFinite(row.reviewedTemperature?.minC)
+            && Number.isFinite(row.reviewedTemperature?.maxC)
+            && row.reviewedTemperature.minC >= 15
+            && row.reviewedTemperature.maxC <= 35
+            && row.reviewedTemperature.minC <= row.reviewedTemperature.maxC
+            && row.reviewedTemperature.sourcePublisher === 'FishBase'
+            && row.reviewedTemperature.sourceLicense === 'CC BY-NC 4.0'
+            && row.reviewedTemperature.confidence === 'medium'
+            && row.reviewedTemperature.sourceUrl === 'https://www.fishbase.se/summary/'
+              + row.scientificName.replace(/ /g, '-') + '.html'
+          ));
       });
       setItems(accepted);
       onReferenceNames(accepted.flatMap(row => [row.scientificName, row.name]));
@@ -91,8 +112,8 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
       </h3>
       <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
         {isEn
-          ? 'Reviewed identities are public name-only fish cards. Other names remain GBIF source leads. Temperature, pH, tank size and behavior are not approved for any of these entries; no stocking or compatibility.'
-          : '身份已审核的鱼先公开名称卡，其他为 GBIF 来源候选。所有这些记录的水温、pH、缸容和性格尚未批准，均不能直接入缸或用于混养判断。'}
+          ? 'Some identity-reviewed entries now show independently reviewed conservative temperature references, with FishBase attribution. Other care facts remain incomplete; none are eligible for tank stocking or compatibility.'
+          : '部分身份已审核鱼卡已补充经过独立审核的保守参考水温，并注明 FishBase 来源；其余养护资料尚未完整，所有这些记录暂不能直接入缸或用于混养判断。'}
       </p>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {visibleItems.map(item => (
@@ -118,9 +139,27 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
                   : (isEn ? 'Taxonomy lead · Pending review' : '身份待核对')}
               </span>
             </div>
+            {item.reviewedTemperature ? (
+              <div className="mt-2 rounded-lg bg-teal-50/70 px-2.5 py-2 text-[11px] text-slate-700" data-reviewed-home-temperature={item.catalogKey}>
+                <p className="font-semibold text-teal-800">
+                  {isEn ? 'Reviewed reference temperature' : '已审核参考水温'} · {item.reviewedTemperature.minC}–{item.reviewedTemperature.maxC}°C
+                </p>
+                <p className="mt-1 text-slate-600">
+                  {isEn ? 'Conservative household range, not a full tolerance or breeding recommendation.'
+                    : '家庭养护保守参考范围，不代表完整耐受区间或繁殖适温。'}
+                </p>
+                <a href={item.reviewedTemperature.sourceUrl} target="_blank" rel="noopener noreferrer"
+                  className="mt-1 inline-flex font-semibold text-teal-700 underline underline-offset-2">
+                  FishBase · CC BY-NC 4.0 · {isEn ? 'noncommercial' : '仅限非商业使用'}
+                </a>
+              </div>
+            ) : (
+              <p className="mt-2 text-[11px] text-slate-600">
+                {isEn ? 'Temperature: not yet reviewed' : '水温：尚无已审核范围'}
+              </p>
+            )}
             <p className="mt-2 text-[11px] text-slate-600">
-              {isEn ? 'Temperature · pH · GH · tank size · behavior: not reviewed'
-                : '水温 · pH · GH · 缸容 · 性格：尚无审核结论'}
+              {isEn ? 'pH · GH · tank size · behavior: not yet reviewed' : 'pH · GH · 缸容 · 性格：尚无审核结论'}
             </p>
             <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer"
               className="mt-2 inline-flex text-[11px] font-semibold text-teal-700 underline underline-offset-2">
