@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { HouseholdSourceReferencePanel } from './encyclopedia/HouseholdSourceReferencePanel';
 import type { EvidenceSourceDto } from '../../packages/contracts/src';
 import type { ReviewedCompatibilityProfile } from '../data/compatibilityEvidence';
 import {
@@ -47,10 +48,12 @@ export function ReviewedCompatibilityProfileSources({
     ),
     [speciesId, revision],
   );
-  if (citations.length === 0) return null;
 
+  if (citations.length === 0) return <HouseholdSourceReferencePanel speciesId={speciesId} isEn={locale === 'en'} />;
   const english = locale === 'en';
   return (
+    <>
+      <HouseholdSourceReferencePanel speciesId={speciesId} isEn={english} />
     <section
       data-aqua-reviewed-compatibility-profile-sources={speciesId}
       className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs"
@@ -79,5 +82,6 @@ export function ReviewedCompatibilityProfileSources({
         ))}
       </div>
     </section>
+    </>
   );
 }
