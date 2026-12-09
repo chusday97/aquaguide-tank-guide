@@ -103,8 +103,7 @@ contentRouter.get('/compatibility-bootstrap', asyncRoute(async (request, respons
 contentRouter.get('/species-identity-references', asyncRoute(async (request, response) => {
   const client = getPublicSupabase();
   const { data, error } = await client.from('species_identity_references')
-    .select('catalog_key,name,scientific_name,category,gbif_usage_key,source_url,source_publisher,source_license,identity_evidence_status,catalog_identity_review_status,household_care_review_status,compatibility_readiness,source_version,reviewed_temperature_min_c,reviewed_temperature_max_c,reviewed_temperature_source_url,reviewed_temperature_source_license,reviewed_temperature_confidence')
-    .order('catalog_key')
+    .select('catalog_key,name,scientific_name,category,gbif_usage_key,source_url,source_publisher,source_license,identity_evidence_status,catalog_identity_review_status,household_care_review_status,compatibility_readiness,source_version,reviewed_temperature_min_c,reviewed_temperature_max_c,reviewed_temperature_source_url,reviewed_temperature_source_license,reviewed_temperature_confidence,reviewed_ph_min,reviewed_ph_max,reviewed_ph_source_url,reviewed_ph_source_license,reviewed_ph_confidence')    .order('catalog_key')
     .limit(50);
   if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种身份参考暂时无法加载。');
   const items = (data || []).filter(row => {
@@ -137,6 +136,22 @@ contentRouter.get('/species-identity-references', asyncRoute(async (request, res
           confidence: 'medium' as const,
         }
       : null;
+    const phMin = row.reviewed_ph_min === null ? NaN : Number(row.reviewed_ph_min);
+    const phMax = row.reviewed_ph_max === null ? NaN : Number(row.reviewed_ph_max);
+    const reviewedPh = row.catalog_identity_review_status === 'reviewed'
+      && Number.isFinite(phMin) && Number.isFinite(phMax)
+      && phMin >= 3 && phMax <= 9 && phMin <= phMax
+      && row.reviewed_ph_confidence === 'medium'
+      && row.reviewed_ph_source_url === officialFishBaseUrl
+      && row.reviewed_ph_source_license === 'CC BY-NC 4.0 · noncommercial only'
+      ? {
+          min: phMin, max: phMax,
+          sourceUrl: officialFishBaseUrl,
+          sourcePublisher: 'FishBase' as const,
+          sourceLicense: 'CC BY-NC 4.0' as const,
+          confidence: 'medium' as const,
+        }
+      : null;
     return {
       catalogKey: row.catalog_key,
       name: row.name,
@@ -153,6 +168,7 @@ contentRouter.get('/species-identity-references', asyncRoute(async (request, res
       catalogIdentityReviewStatus: row.catalog_identity_review_status as 'not_reviewed' | 'reviewed',
       identityOnlyPublished: row.catalog_identity_review_status === 'reviewed',
       reviewedTemperature,
+      reviewedPh,
       householdCareReviewStatus: 'not_reviewed' as const,
       compatibilityReadiness: 'insufficient_data' as const,
       canAddToTank: false as const,

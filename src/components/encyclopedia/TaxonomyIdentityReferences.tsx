@@ -22,6 +22,14 @@ type PublicTaxonomyReference = {
     sourceLicense: 'CC BY-NC 4.0';
     confidence: 'medium';
   };
+  reviewedPh: null | {
+    min: number;
+    max: number;
+    sourceUrl: string;
+    sourcePublisher: 'FishBase';
+    sourceLicense: 'CC BY-NC 4.0';
+    confidence: 'medium';
+  };
   householdCareReviewStatus: 'not_reviewed';
   compatibilityReadiness: 'insufficient_data';
   canAddToTank: false;
@@ -78,6 +86,19 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
             && row.reviewedTemperature.confidence === 'medium'
             && row.reviewedTemperature.sourceUrl === 'https://www.fishbase.se/summary/'
               + row.scientificName.replace(/ /g, '-') + '.html'
+          ))
+          && (row.reviewedPh === null || (
+            reviewedIdentity
+            && Number.isFinite(row.reviewedPh?.min)
+            && Number.isFinite(row.reviewedPh?.max)
+            && row.reviewedPh.min >= 3
+            && row.reviewedPh.max <= 9
+            && row.reviewedPh.min <= row.reviewedPh.max
+            && row.reviewedPh.sourcePublisher === 'FishBase'
+            && row.reviewedPh.sourceLicense === 'CC BY-NC 4.0'
+            && row.reviewedPh.confidence === 'medium'
+            && row.reviewedPh.sourceUrl === 'https://www.fishbase.se/summary/'
+              + row.scientificName.replace(/ /g, '-') + '.html'
           ));
       });
       setItems(accepted);
@@ -112,8 +133,8 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
       </h3>
       <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
         {isEn
-          ? 'Some identity-reviewed entries now show independently reviewed conservative temperature references, with FishBase attribution. Other care facts remain incomplete; none are eligible for tank stocking or compatibility.'
-          : '部分身份已审核鱼卡已补充经过独立审核的保守参考水温，并注明 FishBase 来源；其余养护资料尚未完整，所有这些记录暂不能直接入缸或用于混养判断。'}
+          ? 'Some identity-reviewed entries show independently reviewed conservative temperature and pH references with FishBase attribution. The remaining care fields are incomplete; none are eligible for stocking or mixing.'
+          : '部分身份已审核鱼卡已补充独立审核的保守参考水温和 pH，附 FishBase 来源。其余养护资料尚未完整，暂不能直接入缸或用于混养判断。'}
       </p>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {visibleItems.map(item => (
@@ -158,8 +179,29 @@ export function TaxonomyIdentityReferences({ query, visible, isEn, onReferenceNa
                 {isEn ? 'Temperature: not yet reviewed' : '水温：尚无已审核范围'}
               </p>
             )}
+            {item.reviewedPh ? (
+              <div className="mt-2 rounded-lg bg-sky-50/80 px-2.5 py-2 text-[11px] text-slate-700"
+                data-reviewed-home-ph={item.catalogKey}>
+                <p className="font-semibold text-sky-800">
+                  {isEn ? 'Reviewed reference pH' : '已审核参考 pH'} · {item.reviewedPh.min}–{item.reviewedPh.max}
+                </p>
+                <p className="mt-1 text-slate-600">
+                  {isEn
+                    ? 'Conservative home operating reference, not the full pH tolerance or breeding range.'
+                    : '家庭养护保守参考区间，不代表完整耐受范围或繁殖适宜值。'}
+                </p>
+                <a href={item.reviewedPh.sourceUrl} target="_blank" rel="noopener noreferrer"
+                  className="mt-1 inline-flex font-semibold text-sky-700 underline underline-offset-2">
+                  FishBase · CC BY-NC 4.0 · {isEn ? 'noncommercial' : '仅限非商业使用'}
+                </a>
+              </div>
+            ) : (
+              <p className="mt-2 text-[11px] text-slate-600">
+                {isEn ? 'pH: not yet reviewed' : 'pH：尚无已审核范围'}
+              </p>
+            )}
             <p className="mt-2 text-[11px] text-slate-600">
-              {isEn ? 'pH · GH · tank size · behavior: not yet reviewed' : 'pH · GH · 缸容 · 性格：尚无审核结论'}
+              {isEn ? 'GH · tank size · behavior: not yet reviewed' : 'GH · 缸容 · 性格：尚无审核结论'}
             </p>
             <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer"
               className="mt-2 inline-flex text-[11px] font-semibold text-teal-700 underline underline-offset-2">
