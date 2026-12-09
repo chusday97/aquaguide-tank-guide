@@ -25,6 +25,7 @@ import { normalizeSpeciesBatches } from '../services/aquarium/species-batches.se
 import { deriveSpeciesGroups, findGroupForSpecies, getVariantLabel } from '../lib/speciesGrouping';
 import { QuickDatePicker } from './forms/QuickDatePicker';
 import { MemorialCauseSelector } from './memorial/MemorialCauseSelector';
+import { ReviewedCompatibilityProfileSources } from './ReviewedCompatibilityProfileSources';
 
 const ImagePreviewModal = lazy(() => import('./common/ImagePreviewModal').then(module => ({ default: module.ImagePreviewModal })));
 const Interactive3DFishWrapper = lazy(() => import('./Interactive3DFishWrapper'));
@@ -1230,6 +1231,7 @@ export function SpeciesDetailDialog({
                         )}
                       </details>
                     )}
+                    <ReviewedCompatibilityProfileSources speciesId={fish.id} locale={isEn ? 'en' : 'zh-CN'} />
                   </div>
 
                   {(detailFeedback || inlineFeedback) && (

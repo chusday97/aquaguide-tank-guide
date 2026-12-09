@@ -6,8 +6,9 @@ import {
   supportedLocaleSchema,
 } from '../../../../packages/contracts/src/index';
 import { loadReviewedCompatibilityAuthority } from '../compatibility-authority';
-import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary } from '../content-mappers';
+import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary, withLiveReviewedCompatibilityProfile } from '../content-mappers';
 import { getLocalizedPublication, type PublicationSnapshotPayload } from '../content-publications';
+import type { ReviewedCompatibilityProfileDto } from '../../../../packages/contracts/src/compatibility-runtime';
 import { ApiError, asyncRoute, sendData } from '../http';
 import { getPublicSupabase } from '../supabase';
 
@@ -103,7 +104,7 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
   const locale = localeParsed.data;
   const client = getPublicSupabase();
 
-  const [speciesPublications, carePublications, legacySpeciesResult, legacyCareResult] = await Promise.all([
+  const [speciesPublications, carePublications, legacySpeciesResult, legacyCareResult, reviewedAuthority] = await Promise.all([
     loadPublications('species'),
     loadPublications('care'),
     client
@@ -118,11 +119,17 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('catalog_key'),
+    // Snapshot versions do not track independent reviewed Compatibility edits.
+    // Keep catalog content available on authority outage, but fail closed on
+    // cached Compatibility claims until current reviewed sources are loaded.
+    loadReviewedCompatibilityAuthority(client).catch(() => null),
   ]);
-
   if (legacySpeciesResult.error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种内容暂时无法加载。');
   if (legacyCareResult.error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '养护内容暂时无法加载。');
 
+  const reviewedByKey = new Map<string, ReviewedCompatibilityProfileDto>(
+    (reviewedAuthority?.profiles || []).map(profile => [profile.catalogKey, profile]),
+  );
   const speciesPublicationKeys = new Set(speciesPublications.map(row => row.catalog_key));
   const carePublicationKeys = new Set(carePublications.map(row => row.catalog_key));
   const species = [
@@ -130,7 +137,8 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
     ...(legacySpeciesResult.data || [])
       .filter(row => !speciesPublicationKeys.has(row.catalog_key))
       .map(row => mapSpeciesDetail(row, locale)),
-  ].sort((left, right) => left.catalogKey.localeCompare(right.catalogKey));
+  ].map(detail => withLiveReviewedCompatibilityProfile(detail, reviewedByKey.get(detail.catalogKey)))
+    .sort((left, right) => left.catalogKey.localeCompare(right.catalogKey));
   const careArticles = [
     ...carePublications.map(row => getLocalizedPublication<any>(row.snapshot, locale)).filter(Boolean),
     ...(legacyCareResult.data || [])
@@ -193,10 +201,14 @@ contentRouter.get('/species/:catalogKey', asyncRoute(async (request, response) =
   if (!localeParsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '语言参数无效。');
   const client = getPublicSupabase();
 
-  const publication = await loadPublicationByCatalogKey('species', parsed.data);
+  const [publication, reviewedAuthority] = await Promise.all([
+    loadPublicationByCatalogKey('species', parsed.data),
+    loadReviewedCompatibilityAuthority(client).catch(() => null),
+  ]);
+  const reviewedProfile = reviewedAuthority?.profiles.find(profile => profile.catalogKey === parsed.data);
   if (publication) {
     const detail = getLocalizedPublication<any>(publication, localeParsed.data);
-    if (detail) return sendData(request, response, detail);
+    if (detail) return sendData(request, response, withLiveReviewedCompatibilityProfile(detail, reviewedProfile));
   }
 
   const { data, error } = await client
@@ -208,7 +220,7 @@ contentRouter.get('/species/:catalogKey', asyncRoute(async (request, response) =
     .maybeSingle();
   if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种详情暂时无法加载。');
   if (!data) throw new ApiError(404, 'NOT_FOUND', '没有找到这个物种。');
-  return sendData(request, response, mapSpeciesDetail(data, localeParsed.data));
+  return sendData(request, response, withLiveReviewedCompatibilityProfile(mapSpeciesDetail(data, localeParsed.data), reviewedProfile));
 }));
 
 contentRouter.get('/care-articles', asyncRoute(async (request, response) => {

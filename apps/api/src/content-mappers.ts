@@ -7,6 +7,7 @@ import type {
   SupportedLocale,
 } from '../../../packages/contracts/src/index';
 import { apiConfig } from './config';
+import type { ReviewedCompatibilityProfileDto } from '../../../packages/contracts/src/compatibility-runtime';
 
 type DbRow = Record<string, any>;
 
@@ -133,6 +134,33 @@ export const mapSpeciesDetail = (row: DbRow, requestedLocale: SupportedLocale = 
   };
 };
 
+// Snapshots and reviewed Compatibility authority have independent versions.
+// Replace embedded (potentially stale) profile only with exact reviewed-db facts.
+// Raw catalog care values remain references, not newly approved science.
+export const withLiveReviewedCompatibilityProfile = (
+  detail: SpeciesDetailDto,
+  profile: ReviewedCompatibilityProfileDto | null | undefined,
+): SpeciesDetailDto => {
+  const { compatibilityProfile: _snapshotProfile, ...base } = detail;
+  if (!profile || profile.catalogKey !== detail.catalogKey
+    || profile.reviewStatus !== 'reviewed'
+    || !Number.isInteger(profile.version) || profile.version < 1
+    || !profile.requiredFacts?.length || !profile.citations?.length
+    || profile.citations.some(source => source.reviewStatus !== 'reviewed')) return base;
+  return {
+    ...base,
+    compatibilityProfile: {
+      behaviorTraits: profile.behaviorTraits,
+      ...(profile.minimumGroupSize == null ? {} : { minimumGroupSize: profile.minimumGroupSize }),
+      predationTargets: profile.predationTargets,
+      confidence: profile.confidence,
+      reviewStatus: 'reviewed',
+      citations: profile.citations,
+      requiredFacts: profile.requiredFacts,
+      ...(profile.stockingGuidance ? { stockingGuidance: profile.stockingGuidance } : {}),
+    },
+  };
+};
 export const mapCareArticleSummary = (row: DbRow, requestedLocale: SupportedLocale = 'zh-CN'): CareArticleSummaryDto => {
   const assets = currentAssets(row.care_article_assets);
   const translation = resolveTranslation(row.care_article_translations, requestedLocale);
