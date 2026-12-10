@@ -26,6 +26,7 @@ import { deriveSpeciesGroups, findGroupForSpecies, getVariantLabel } from '../li
 import { QuickDatePicker } from './forms/QuickDatePicker';
 import { MemorialCauseSelector } from './memorial/MemorialCauseSelector';
 import { ReviewedCompatibilityProfileSources } from './ReviewedCompatibilityProfileSources';
+import { HouseholdSourceOnlyPreviewCard } from './HouseholdSourceOnlyPreviewCard';
 
 const ImagePreviewModal = lazy(() => import('./common/ImagePreviewModal').then(module => ({ default: module.ImagePreviewModal })));
 const Interactive3DFishWrapper = lazy(() => import('./Interactive3DFishWrapper'));
@@ -1232,6 +1233,7 @@ export function SpeciesDetailDialog({
                       </details>
                     )}
                     <ReviewedCompatibilityProfileSources speciesId={fish.id} locale={isEn ? 'en' : 'zh-CN'} />
+                    <HouseholdSourceOnlyPreviewCard speciesId={fish.id} catalogScientificName={fish.scientificName} isEn={isEn} />
                   </div>
 
                   {(detailFeedback || inlineFeedback) && (

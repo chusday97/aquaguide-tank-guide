@@ -3,6 +3,7 @@ import posthog from 'posthog-js';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
+import { HouseholdSourceOnlyPreviewCard } from '../components/HouseholdSourceOnlyPreviewCard';
 import { Fish, Aquarium } from '../types';
 import { runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
 import { encyclopediaService } from '../modules/encyclopedia/encyclopedia.service';
@@ -2367,6 +2368,7 @@ export default function Encyclopedia() {
                       </div>
                     </div>
 
+                    <HouseholdSourceOnlyPreviewCard speciesId={selectedGroupVariant.id} catalogScientificName={selectedGroupVariant.scientificName} isEn={isEn} />
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         [t('encyclopedia.tempShort'), selectedGroupVariant.waterTemperature],
