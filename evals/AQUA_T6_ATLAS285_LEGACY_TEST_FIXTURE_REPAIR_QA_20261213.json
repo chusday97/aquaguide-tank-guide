@@ -1,0 +1,52 @@
+{
+  "schema": "AQUA_T6_ATLAS285_LEGACY_TEST_FIXTURE_REPAIR_QA_V1",
+  "date": "2026-12-13",
+  "baseCandidate": "79fc7bd4d84e20e68d32955dc2886d27916d9ad0",
+  "editedExactFile": "scripts/test-published-content-isolation.ts",
+  "symptom": "Legacy content isolation script failed at seedFish && seedCare because the fixed guide_new_fish_acclimation ID has been retired.",
+  "correction": "Select careTopicsData[0] and derive its stable ID from the active current Care catalog before exercising the same mocked published hydration; assertion coverage preserved.",
+  "verified": {
+    "job": "wc_job_QhHuczazc6e3gdfG",
+    "publishedContentIsolation": "PASS",
+    "catalogReviewBatches": "PASS",
+    "catalogReleaseContract": "PASS",
+    "typescript": "PASS",
+    "gitDiffCheck": "PASS",
+    "runtimeContentDoesNotMutateStaticFishCare": "PASS"
+  },
+  "unresolved": {
+    "legacyCanonicalIdentity": {
+      "status": "FAIL_ORIGINAL_OWNER_DECISION_REQUIRED",
+      "originalExpectedVariantFields": 16,
+      "actualReviewedVariantFields": 22,
+      "oldTestExpectedUnionWithoutDedup": 63,
+      "actualUniqueReviewedCanonicalKeys": 57,
+      "additionalIds": [
+        "sp_0221",
+        "sp_0240",
+        "sp_0266",
+        "sp_0272",
+        "sp_0407",
+        "sp_0411"
+      ],
+      "verifiedIntersectionCount": 6,
+      "scientificMismatch": "Old test requires sp_0266 canonicalSpeciesId sp_0057, current reviewed_variant_field_policy returns canonicalSpeciesId null with no automatic inheritedFacts; test edits withdrawn pending original T1/T2 Owner adjudication."
+    },
+    "knowledgeFallbackMissingScript": {
+      "status": "NOT_TESTED_MISSING_FILE",
+      "path": "scripts/test-reviewed-knowledge-fallback-boundary.ts",
+      "action": "Original test Owner must restore or explicitly retire the missing command. No replacement script created."
+    }
+  },
+  "release": {
+    "sourceCandidateStillAFullApplicationChange": true,
+    "lastSealedSafari291": "PASS",
+    "lastSealedChrome291": "PASS",
+    "localAuthority": "PASS",
+    "releaseAuthorized": false,
+    "previewCreated": false,
+    "productionChanged": false,
+    "canonicalMainChanged": false,
+    "scope": "one existing test script + this evidence receipt only"
+  }
+}
