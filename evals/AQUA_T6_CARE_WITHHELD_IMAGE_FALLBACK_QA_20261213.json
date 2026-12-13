@@ -1,0 +1,53 @@
+{
+  "schema": "AQUA_T6_CARE_WITHHELD_IMAGE_FALLBACK_QA_V1",
+  "date": "2026-12-13",
+  "candidateBase": "f095be510241e7fc66638f9a40f961660e20ccdb",
+  "classification": "T5 UI nonapproved image fallback within T6 protected-preview technical scope; one ordinary unchanged source file touched",
+  "preciseSourcePath": "src/components/care/CareTankGuideMap.tsx",
+  "symptom": {
+    "route": "/care?topic=care_01",
+    "browser": "real Chrome 390px",
+    "brokenVisibleImageCount": 3,
+    "brokenImagePaths": [
+      "/care-guides-handdrawn/care_tank_isometric_base.png",
+      "/care-guides-handdrawn/covers/04_cloudy_water_cover.jpg",
+      "/care-guides-handdrawn/covers/07_green_water_cover.jpg"
+    ],
+    "reason": "Release guard correctly excludes all unsigned care-guides-handdrawn assets from built dist, while React still requests paths"
+  },
+  "correction": "Existing interactive tank base and matching guide thumbnail image onError now fallback to /image-placeholder.svg. If even local placeholder fails, hide img to avoid infinite broken loop. No source artwork reinstated.",
+  "technicalChecks": {
+    "typescript": "PASS",
+    "fullProductionBuild": "PASS",
+    "careReleaseGuard": "0 signed images copied, all unsigned remain excluded",
+    "chrome390": {
+      "result": "PASS",
+      "visibleImagesFallback": 3,
+      "brokenVisibleImages": 0,
+      "jsErrors": 0,
+      "limitations": "Lazy/offscreen Care illustrations not fully loaded or independently visually accepted"
+    },
+    "nativeSafari390": {
+      "result": "PASS",
+      "fallbackVisible": 3,
+      "brokenVisibleImages": 0,
+      "guideTextVisible": true,
+      "driverClosed": true
+    }
+  },
+  "sourceOwnership": {
+    "careTankGuideMapCanonicalMainDirty": false,
+    "careEncyclopediaCanonicalMainDirty": true,
+    "modifiedCareEncyclopedia": false,
+    "modifiedScientificRules": false,
+    "modifiedCareGuideData": false
+  },
+  "remaining": {
+    "entire Care route and 34 guides full visual acceptance": "NOT_TESTED",
+    "unapproved original Care illustration rights": "HOLD",
+    "T0/T5 owner integration": "PENDING",
+    "protected SSO Preview": "NOT_DEPLOYED",
+    "production": "UNCHANGED"
+  },
+  "technicalVerdict": "SPECIFIC_VISIBLE_BROKEN_IMAGES_FIXED__RELEASE_AUTHORITY_HOLD"
+}
