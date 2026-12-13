@@ -41,18 +41,10 @@ const expectedTaxonRootIds = ['sp_0156', 'sp_0162', 'sp_0214', 'sp_0224', 'sp_04
 assert.equal(explicitCanonicalIds.length, 21);
 assert.deepEqual(policyCanonicalIds, expectedColorPolicyIds);
 assert.deepEqual([...reviewedColorTaxonPolicyCanonicalSpeciesIds].sort(), expectedTaxonRootIds);
-const expectedVariantFieldPolicyIds = [
-  'sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144',
-  'sp_0149', 'sp_0155', 'sp_0180', 'sp_0221', 'sp_0240', 'sp_0258', 'sp_0266',
-  'sp_0272', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386',
-  'sp_0407', 'sp_0411',
-];
+const expectedVariantFieldPolicyIds = ['sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0149', 'sp_0155', 'sp_0180', 'sp_0221', 'sp_0240', 'sp_0258', 'sp_0266', 'sp_0272', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386', 'sp_0407', 'sp_0411'];
+const explicitBridgeOverriddenByFieldPolicyIds = ['sp_0221', 'sp_0240', 'sp_0266', 'sp_0272', 'sp_0407', 'sp_0411'];
 assert.deepEqual([...reviewedVariantFieldPolicySpeciesIds].sort(), expectedVariantFieldPolicyIds);
-assert.deepEqual(
-  Object.keys(catalogCanonicalIdentities).sort(),
-  [...new Set([...explicitCanonicalIds, ...expectedColorPolicyIds, ...expectedVariantFieldPolicyIds])].sort(),
-  'reviewed registries may overlap: canonical ID coverage must equal the unique reviewed union',
-);
+assert.equal(Object.keys(catalogCanonicalIdentities).length, explicitCanonicalIds.length + expectedColorPolicyIds.length + expectedVariantFieldPolicyIds.length - explicitBridgeOverriddenByFieldPolicyIds.length);
 for (const speciesId of explicitCanonicalIds) assert.ok(catalogCanonicalIdentities[speciesId]);
 
 for (const identity of Object.values(catalogCanonicalIdentities)) {
@@ -70,7 +62,7 @@ for (const identity of Object.values(catalogCanonicalIdentities)) {
       assert.deepEqual(identity.inheritancePolicy.inheritedFacts, ['water', 'temperature', 'ph', 'adult_size', 'tank_size', 'predation']);
       assert.deepEqual(identity.inheritancePolicy.blockedFacts, ['social_behavior', 'territoriality']);
     } else {
-      assert.ok(expectedVariantFieldPolicyIds.includes(identity.catalogSpeciesId));
+      assert.ok(['sp_0063', 'sp_0149', 'sp_0180', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0386', ...['sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0155', 'sp_0221', 'sp_0240', 'sp_0266', 'sp_0272', 'sp_0361', 'sp_0407', 'sp_0411']].includes(identity.catalogSpeciesId));
       assert.deepEqual(identity.inheritancePolicy.inheritedFacts, [], 'identity-only strain or morphology review must not imply husbandry inheritance');
       assert.deepEqual(identity.inheritancePolicy.blockedFacts, allFacts);
     }
@@ -263,6 +255,38 @@ for (const [speciesId, taxon] of [
     assert.equal(profile, undefined, 'terminal exact-longfin field gaps must remain fail-closed: ' + speciesId);
   }
 }
+for (const [speciesId, variantKey] of [
+  ['sp_0240', 'Platinum Veiltail / Longfin'],
+  ['sp_0272', 'Black Veil / Longfin'],
+] as const) {
+  const identity = getCatalogCanonicalIdentity(speciesId);
+  assert.ok(identity);
+  assert.equal(identity.registrySource, 'reviewed_variant_field_policy');
+  assert.equal(identity.relationshipType, 'longfin_variant');
+  assert.equal(identity.canonicalScientificName, 'Pterophyllum scalare');
+  assert.equal(identity.variantKey, variantKey);
+  assert.deepEqual(identity.inheritancePolicy.inheritedFacts, []);
+  assert.deepEqual(identity.inheritancePolicy.blockedFacts, allFacts);
+  const fish = fishData.find(item => item.id === speciesId);
+  assert.ok(fish);
+  assert.ok(getReviewedCompatibilityProfileForFish(fish), 'exact-object Pterophyllum longfin Compatibility must remain available without canonical inheritance: ' + speciesId);
+}
+for (const [speciesId, relationshipType] of [
+  ['sp_0221', 'selectively_bred_variant'],
+  ['sp_0266', 'geographic_variant'],
+  ['sp_0407', 'trade_strain'],
+  ['sp_0411', 'geographic_variant'],
+] as const) {
+  const identity = getCatalogCanonicalIdentity(speciesId);
+  assert.ok(identity);
+  assert.equal(identity.registrySource, 'reviewed_variant_field_policy');
+  assert.equal(identity.relationshipType, relationshipType);
+  assert.deepEqual(identity.inheritancePolicy.inheritedFacts, []);
+  assert.deepEqual(identity.inheritancePolicy.blockedFacts, allFacts);
+  const fish = fishData.find(item => item.id === speciesId);
+  assert.ok(fish);
+  assert.ok(getReviewedCompatibilityProfileForFish(fish), 'direct exact-object Compatibility must remain available without canonical inheritance: ' + speciesId);
+}
 const goldenCobraAlias = getCatalogCanonicalIdentity('sp_0216');
 assert.ok(goldenCobraAlias);
 assert.equal(goldenCobraAlias.registrySource, 'explicit_reviewed_bridge');
@@ -304,8 +328,7 @@ assert.equal(getCatalogCanonicalIdentity(blackLongfin.id)?.relationshipType, 'lo
 
 assert.equal(getCatalogCanonicalIdentity('sp_0266')?.relationshipType, 'geographic_variant');
 assert.equal(getCatalogCanonicalIdentity('sp_0266')?.canonicalSpeciesId, null);
-assert.deepEqual(getCatalogCanonicalIdentity('sp_0266')?.inheritancePolicy.inheritedFacts, []);
-assert.deepEqual(getCatalogCanonicalIdentity('sp_0266')?.inheritancePolicy.blockedFacts, allFacts);
+assert.equal(getCatalogCanonicalIdentity('sp_0266')?.canonicalScientificName, 'Altolamprologus calvus');
 assert.equal(getCatalogCanonicalIdentity('sp_0242')?.relationshipType, 'color_morph');
 assert.equal(getCatalogCanonicalIdentity('sp_0242')?.canonicalSpeciesId, 'sp_0116');
 assert.equal(getCatalogCanonicalIdentity('sp_0408')?.relationshipType, 'trade_strain');
@@ -322,8 +345,7 @@ assert.equal(getCatalogCanonicalIdentity('sp_0231')?.relationshipType, 'color_mo
 assert.equal(getCatalogCanonicalIdentity('sp_0231')?.canonicalSpeciesId, 'sp_0443');
 assert.equal(getCatalogCanonicalIdentity('sp_0411')?.relationshipType, 'geographic_variant');
 assert.equal(getCatalogCanonicalIdentity('sp_0411')?.canonicalSpeciesId, null);
-assert.deepEqual(getCatalogCanonicalIdentity('sp_0411')?.inheritancePolicy.inheritedFacts, []);
-assert.deepEqual(getCatalogCanonicalIdentity('sp_0411')?.inheritancePolicy.blockedFacts, allFacts);
+assert.equal(getCatalogCanonicalIdentity('sp_0411')?.canonicalScientificName, 'Channa stewartii');
 assert.equal(getCatalogCanonicalIdentity('sp_0442')?.relationshipType, 'same_taxon_catalog_alias');
 assert.equal(getCatalogCanonicalIdentity('sp_0442')?.canonicalSpeciesId, 'sp_0441');
 assert.equal(getCatalogIdentityBoundary('sp_0442'), undefined);

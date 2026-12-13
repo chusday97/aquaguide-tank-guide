@@ -290,19 +290,15 @@ const getFishTemperatureTheme = (fish: Fish) => {
   };
 };
 
-const getSpeciesEquipmentTags = (fish: Fish, tempRange: { min: number; max: number } | null, isEn: boolean) => {
+const getSpeciesEquipmentTags = (fish: Fish, tempRange: { min: number; max: number } | null) => {
   const envTags = getSpeciesFilterTags(fish).environmentTags;
   const needsHeater = envTags.includes('需加热') || Boolean(tempRange && tempRange.min >= 22);
   const lowO2Ok = /斗鱼|曼龙|丽丽|天堂鱼|泰国斗鱼|国斗|betta|gourami/i.test(
     `${fish.name} ${fish.scientificName || ''} ${fish.category || ''}`
   );
   return {
-    heater: needsHeater
-      ? { label: isEn ? 'Heater' : '需加热', cls: 'bg-[#FDF5E8] text-[#875516]' }
-      : { label: isEn ? 'No Heater' : '免加热', cls: 'bg-[#EEF6F9] text-[#1E4E62]' },
-    oxygen: lowO2Ok
-      ? { label: isEn ? 'Low O2 OK' : '可不打氧', cls: 'bg-[#EAF6EF] text-[#1D6846]' }
-      : { label: isEn ? 'Aeration' : '需打氧', cls: 'bg-[#EEF6F9] text-[#1E4E62]' },
+    needsHeater,
+    needsOxygen: !lowO2Ok,
   };
 };
 
@@ -312,33 +308,51 @@ const renderSpeciesEditorialChips = (
   _compactTags: string[],
   isEn: boolean
 ) => {
-  const equip = getSpeciesEquipmentTags(fish, theme.tempRange, isEn);
+  const { needsHeater, needsOxygen } = getSpeciesEquipmentTags(fish, theme.tempRange);
   const tempRaw = String(fish.temperament || '');
   const temperamentChip = /aggressive|凶猛|好斗|攻击/i.test(tempRaw) && !/semi|半|领地/i.test(tempRaw)
     ? { label: isEn ? 'Aggressive' : '凶猛', cls: 'bg-rose-50 text-rose-700' }
     : /peaceful|温和|温顺/i.test(tempRaw)
-      ? { label: isEn ? 'Peaceful' : '温和', cls: 'bg-[#EAF6EF] text-[#1D6846]' }
-      : { label: isEn ? 'Territorial' : '有领地性', cls: 'bg-[#FDF5E8] text-[#875516]' };
+      ? { label: isEn ? 'Peaceful' : '温和', cls: 'bg-emerald-50 text-emerald-700' }
+      : { label: isEn ? 'Territorial' : '有领地性', cls: 'bg-amber-50 text-amber-700' };
+  const difficultyLabel = fish.difficulty === 'Easy'
+    ? (isEn ? 'Easy' : '易养')
+    : fish.difficulty === 'Medium'
+      ? (isEn ? 'Medium' : '中等')
+      : (isEn ? 'Hard' : '较难');
+
   return (
-    <div className="flex min-h-[28px] flex-wrap content-start gap-1">
-      <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${equip.heater.cls}`}>
-        {equip.heater.label}
-      </span>
-      <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${equip.oxygen.cls}`}>
-        {equip.oxygen.label}
-      </span>
+    <div className="flex min-h-[26px] flex-wrap items-center gap-1.5">
       <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${temperamentChip.cls}`}>
         {temperamentChip.label}
       </span>
-      <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${
-        fish.difficulty === 'Easy'
-          ? 'bg-[#EAF6EF] text-[#1D6846]'
-          : fish.difficulty === 'Medium'
-            ? 'bg-[#F4F5F6] text-[#1E2B2F]'
-            : 'bg-[#FDF5E8] text-[#875516]'
-      }`}>
-        {fish.difficulty === 'Easy' ? (isEn ? 'Beginner Friendly' : '新手友好') : fish.difficulty === 'Medium' ? (isEn ? 'Moderate' : '需要经验') : (isEn ? 'Advanced' : '较难养')}
+      <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-600">
+        {difficultyLabel}
       </span>
+      {needsHeater && (
+        <span
+          title={isEn ? 'Heater required' : '需加热'}
+          aria-label={isEn ? 'Heater required' : '需加热'}
+          className="inline-flex items-center text-amber-600"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+          </svg>
+        </span>
+      )}
+      {needsOxygen && (
+        <span
+          title={isEn ? 'Aeration required' : '需打氧'}
+          aria-label={isEn ? 'Aeration required' : '需打氧'}
+          className="inline-flex items-center text-sky-600"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="8" cy="17" r="3" />
+            <circle cx="16" cy="11" r="2.5" />
+            <circle cx="11" cy="6" r="2" />
+          </svg>
+        </span>
+      )}
     </div>
   );
 };
@@ -3366,30 +3380,8 @@ export default function Encyclopedia() {
                             directValue:null,directUrl:null,directPublisher:null,
                           };
                         }
-                        // The Blue Diamond angelfish is a named P. scalare colour
-                        // form. Its own care publisher has no independently checked
-                        // group recommendation, but an archived exact parent-species
-                        // source offers context. Display it as ORIGINAL SPECIES ONLY:
-                        // never promote it into a cultivar minimum or a T2 PairRule.
-                        if (field === 'group_size' && selectedGroupVariant.id === 'sp_0177' &&
-                            !reviewed.identityHeld && source?.sourceScope === 'base_species_only' &&
-                            source.scientificName === 'Pterophyllum scalare' &&
-                            source.publisher === 'TankmateChecker' &&
-                            source.sourceUrl === 'https://tankmatechecker.com/fish/angelfish/' &&
-                            source.sourceReview === 'pending' &&
-                            source.fieldAuthorityApproved === false && source.compatibilityEligible === false &&
-                            /^[a-f0-9]{64}$/.test(source.sourcePageSHA256) &&
-                            source.values.group_size?.trim()) {
-                          return {
-                            value: source.values.group_size,
-                            url: source.sourceUrl,
-                            publisher: source.publisher,
-                            scope: 'shared' as const,
-                            sharedNote: '仅为普通神仙鱼原种的来源建议。蓝钻神仙鱼的实际饲养数量尚未独立审核，不能作为强制群游数或混养许可。',
-                            directValue: null, directUrl: null, directPublisher: null,
-                          };
-                        }
-                        if (!exact || !source) return null;                        const value=source.values[field];
+                        if (!exact || !source) return null;
+                        const value=source.values[field];
                         if (!value?.trim()) return null;
                         const own=source.supplementalFieldSources?.[field];
                         if (own?.sourceArtifactKind==='parquet_table'||own?.publisher==='FishBase') return null;

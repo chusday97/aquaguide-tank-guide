@@ -52,6 +52,18 @@ import { variantEvidencePhase2_17FieldReviews, variantEvidencePhase2_17VerifiedS
 import { variantEvidencePhase2_18FieldReviews, variantEvidencePhase2_18VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-18';
 import { variantEvidencePhase2_19FieldReviews, variantEvidencePhase2_19VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-19';
 import { variantEvidencePhase2_20FieldReviews, variantEvidencePhase2_20VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-20';
+import { longfinWhiteCloudFirstReviewCandidates } from './catalogReviewBatches/m2-longfin-white-cloud-first-review-20261123';
+import { l240ExactObjectTerritorialityCandidates } from './catalogReviewBatches/m2-l240-territoriality-exact-source-review-20261123';
+import { m2GlassCatfishSocialBehaviorDraft } from './catalogReviewBatches/m2-glasscatfish-social-behavior-20261123';
+import { m2BlackNeonShoalingDraft } from './catalogReviewBatches/m2-black-neon-herbertaxelrodi-shoaling-20261123';
+import { m2BanggaiTerritorialityDraft } from './catalogReviewBatches/m2-banggai-cardinalfish-territoriality-20261127';
+import { m2SemaprochilodusWildShoalDraft } from './catalogReviewBatches/m2-semaprochilodus-wild-shoal-20261128';
+import { m2SphaerichthysAquariumSocialReviewCandidate } from './catalogReviewBatches/m2-chocolate-gourami-aquarium-captive-social-20261128';
+import { m2BeckfordiCommercialCareGroupDraft } from './catalogReviewBatches/m2-beckfordi-ccby-care-group-20261128';
+import { m2HomeCardinalPhCareDraft } from './catalogReviewBatches/m2-home-cardinal-ph-20261202';
+import { m2HomeNeonRummyGhDrafts } from './catalogReviewBatches/m2-home-neon-rummy-gh-20261202';
+import { m2Existing48GhDrafts } from './catalogReviewBatches/m2-reviewed-household-gh-existing48-drafts-20261210';
+import { m2CommercialCc0AquariumHqCareGroupBatch } from './catalogReviewBatches/m2-open-cc0-husbandry-bulk-social-20261128';
 import { gbifProductionSp0487IdentityFieldReviews, gbifProductionSp0487IdentityVerifiedSourceIds } from './catalogReviewBatches/identity-gbif-production-sp0487-20261209';
 import { gbifProductionNext9IdentityFieldReviews, gbifProductionNext9VerifiedSourceIds } from './catalogReviewBatches/identity-gbif-production-next9-20261209';
 import { fishbaseFourCareTempFieldReviews, fishbaseFourCareTempVerifiedSourceIds } from './catalogReviewBatches/fishbase4-household-temperature-20261209';
@@ -215,6 +227,18 @@ export const catalogFieldReviews: CatalogFieldReview[] = [
   ...variantEvidencePhase2_18FieldReviews,
   ...variantEvidencePhase2_19FieldReviews,
   ...variantEvidencePhase2_20FieldReviews,
+  ...longfinWhiteCloudFirstReviewCandidates,
+  ...l240ExactObjectTerritorialityCandidates,
+  ...m2GlassCatfishSocialBehaviorDraft,
+  ...m2BlackNeonShoalingDraft,
+  ...m2BanggaiTerritorialityDraft,
+  ...m2SemaprochilodusWildShoalDraft,
+  ...m2SphaerichthysAquariumSocialReviewCandidate,
+  ...m2BeckfordiCommercialCareGroupDraft,
+  ...m2HomeCardinalPhCareDraft,
+  ...m2HomeNeonRummyGhDrafts,
+  ...m2Existing48GhDrafts,
+  ...m2CommercialCc0AquariumHqCareGroupBatch,
 ];
 
 /** Source content must be read and verified before any field can overlay runtime data. */

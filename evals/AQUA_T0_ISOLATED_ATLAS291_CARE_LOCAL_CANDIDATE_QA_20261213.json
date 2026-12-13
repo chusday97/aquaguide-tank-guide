@@ -1,0 +1,63 @@
+{
+  "schema": "AQUA_T0_ISOLATED_ATLAS291_CARE_LOCAL_CANDIDATE_QA_V1",
+  "createdDate": "2026-12-13",
+  "localCandidateParent": "696682835e55c902b7cb27a98c94d959405f1571",
+  "branch": "release/aqua-t6-atlas285-rights-hold-20261213",
+  "scope": "Exact reproducible local candidate, not a release grant",
+  "newChangesSource": {
+    "mainNewerVariantPaths": 19,
+    "mainBrowserTestScriptPaths": 2,
+    "explicitMissingDependencies": 13,
+    "sourceComparisonReceipt": "evals/AQUA_T0_LOCAL_RELEASE_CANDIDATE_MAIN_PARITY_HANDOFF_20261213.json",
+    "dependencyReceipt": "evals/AQUA_T0_LOCAL_RELEASE_MISSING_SOURCE_DEPENDENCY_CLOSURE_20261213.json",
+    "importantSourceSha256": {
+      "src/pages/CareEncyclopedia.tsx": "88ba6fc814d4b127299aef28e0f0fed10e636990a8a2901ac8e6a64dab7d147a",
+      "src/pages/Encyclopedia.tsx": "fc52d1c736d21dbbb25d828340b82d87200e6a370b1fef63a3140c1cd485daec",
+      "src/components/care/CareAnswerView.tsx": "012b211a78384390ca2a65c21b7e260e732db5fd01487e1e6f68270c8cc69a7b",
+      "src/components/care/CareQaPanel.tsx": "934c6d92b8b92093e4effd73b2000099c663c371caa1b8ce4ac5b532d9b6546b",
+      "src/components/care/GlobalAquaAssistant.tsx": "ce6115972bfa98e61ef4c2cbb56263f096ce20b3365021720319cb805c33bc17",
+      "scripts/verify-care-guide-types.mjs": "5cbf340a80fe11d8e4ebddb921ee89c6b5e4565fb0ba756ecd4654c17e7c09fa",
+      "scripts/verify-care-interactive-guide.mjs": "5220d850695125e97035d1a537a0f170a253cb8599a3bfd66bb0b3dc512e1a08",
+      "src/data/catalogFieldReviews.ts": "1898579c521e1b6c7d3d73eecd960a21989bd998d52b46f5807f08296527eff6",
+      "evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json": "a198092f374f0013b2ac92aad3848fc825e42a80b5f6bbd40d6e45a991fc1ab2"
+    }
+  },
+  "sourceOfTruth": {
+    "localMainBranchGitHead": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+    "canonicalMainDirtyChangesExcludedExceptExactListedPaths": true,
+    "originalCareImageReviewManifestRows": 81,
+    "approvedCareHanddrawnImageFilesPublished": 0,
+    "scienceRuleWasApprovedByThisIntegration": false
+  },
+  "tests": {
+    "typescript": "PASS",
+    "sixSafetyAndCatalogRegressions": "PASS 6/6",
+    "fullWebAndProjectBuild": "PASS",
+    "currentCareThreeStepBrowserScriptsChrome": "PASS 2/2",
+    "realChromeAtlas291": "PASS 291/291",
+    "nativeSafariAtlas291": "PASS 291/291 width390",
+    "safariCare21And16StaticAndControls": "PASS 2/2",
+    "completeSevenCareFieldsFishCount": 285,
+    "partiallyDocumentedFishCount": 6,
+    "fieldStatuses": {
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30
+    },
+    "realChromeCareSaveReloadRiskVerification": "PASS: three safe topics and care_10 first two blocked; third ordinary operation independently stored",
+    "browserReviewerNotesRedaction": "PASS 42/42",
+    "publishedUnsignedCareHanddrawn": "ZERO",
+    "buildOutputFileCount": 1164,
+    "buildBytes": 39109467
+  },
+  "releaseAuthorization": {
+    "formalT5OwnerAcceptance": false,
+    "mainSourceAuthorityStrictReleaseGate": "BLOCK",
+    "mediaRightsAndAttributionFinalSignoff": false,
+    "protectedSSOPreviewAuthorization": false,
+    "productionApproval": false,
+    "releaseAuthorized": false,
+    "remoteGitPushAuthorized": false
+  },
+  "next": "After local commit, build the exact commit and check build-info; only with formal owner/media/SSO release grant proceed to protected Preview. Production remains separate."
+}

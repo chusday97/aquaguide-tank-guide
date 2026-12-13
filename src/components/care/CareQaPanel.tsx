@@ -71,7 +71,7 @@ export function CareQaPanel({
   const [progressOutcome, setProgressOutcome] = useState<'idle'|'working'|'success'|'partial'|'failed'>('idle');
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const retryRef=useRef<{value:string;extraContext:string;supplemental:boolean;displayQuestion:string}|null>(null);
@@ -687,6 +687,7 @@ export function CareQaPanel({
                     />
                     <CareAnswerView
                       answer={turn.response.answer}
+                      currentQuestion={turn.question}
                       isEn={answerIsEn}
                       compact
                       concisePreview={conciseLocalPreview}
@@ -1085,15 +1086,56 @@ export function CareQaPanel({
           />
 
           <label className="sr-only" htmlFor="care-qa-question">{isEn ? 'Aquarium care question' : '养护问题'}</label>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 min-w-0 flex items-center rounded-full bg-white pl-2 pr-2.5 py-1.5 shadow-[0_6px_24px_rgba(30,63,75,0.08)] focus-within:ring-2 focus-within:ring-[#1E3F4B]/20 transition-all">
+          <div className="rounded-[22px] border border-slate-200/80 bg-white px-3.5 pt-2.5 pb-2 shadow-[0_6px_24px_rgba(30,63,75,0.08)] focus-within:border-[#1E3F4B]/40 focus-within:ring-2 focus-within:ring-[#1E3F4B]/12 transition-all">
+            {/* Row 1: Auto-growing readable textarea */}
+            <textarea
+              ref={inputRef}
+              id="care-qa-question"
+              data-care-qa-question
+              rows={1}
+              aria-label={isEn ? 'Aquarium care question' : '养护问题'}
+              value={question}
+              maxLength={800}
+              autoFocus
+              onChange={event => {
+                const el = event.target;
+                el.style.height = 'auto';
+                el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+                const nextVal = el.value;
+                if (nextVal.endsWith('@')) {
+                  setQuestion(nextVal.slice(0, -1));
+                  setRefPickerOpen(true);
+                } else {
+                  setQuestion(nextVal);
+                }
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  if ((question.trim() || attachedSpecies.length > 0) && !loading && !clarificationChecking) {
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }
+              }}
+              placeholder={
+                loading
+                  ? (isEn ? 'Draft your next follow-up…' : '可以先输入下一条追问…')
+                  : attachedSpecies.length > 0
+                    ? (isEn ? 'Ask about the referenced fish...' : '针对已引用的鱼提问（如：能一起养吗？）…')
+                    : (isEn ? 'Ask anything or type @ to reference a fish...' : '输入问题，或点下方引用鱼 / 输入 @…')
+              }
+              className="w-full resize-none bg-transparent py-1 text-[14.5px] leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none max-h-[120px] overflow-y-auto"
+            />
+
+            {/* Row 2: Species reference on left + Modern animated loading/stop/send button on right */}
+            <div className="mt-1.5 flex items-center justify-between gap-2">
               <button
                 type="button"
                 data-action-id="care-qa.toggle-species-reference"
                 onClick={() => setRefPickerOpen(prev => !prev)}
                 title={isEn ? 'Reference a species (or type @)' : '引用物种到提问（也可输入 @）'}
                 aria-label={isEn ? 'Reference a species' : '引用物种'}
-                className={`mr-1.5 flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12px] font-bold transition-colors cursor-pointer ${
+                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   refPickerOpen || attachedSpecies.length > 0
                     ? 'bg-[#1E3F4B] text-white'
                     : 'bg-[#EFF5F7] text-[#1E3F4B] hover:bg-[#E1EEF2]'
@@ -1103,53 +1145,40 @@ export function CareQaPanel({
                 <span>{attachedSpecies.length > 0 ? `${attachedSpecies.length}` : (isEn ? 'Fish' : '引用鱼')}</span>
               </button>
 
-              {/* Drafting stays available while streaming; sending remains single-flight. */}
-              <input
-                ref={inputRef}
-                id="care-qa-question"
-                data-care-qa-question
-                type="text"
-                aria-label={isEn ? 'Aquarium care question' : '养护问题'}
-                value={question}
-                maxLength={800}
-                autoFocus
-                onChange={event => {
-                  const nextVal = event.target.value;
-                  if (nextVal.endsWith('@')) {
-                    setQuestion(nextVal.slice(0, -1));
-                    setRefPickerOpen(true);
-                  } else {
-                    setQuestion(nextVal);
-                  }
-                }}
-                placeholder={
-                  loading
-                    ? (isEn ? 'You can draft your next question…' : '可以先输入下一条追问…')
-                    : attachedSpecies.length > 0
-                      ? (isEn ? 'Ask about the referenced fish...' : '针对已引用的鱼提问（如：能一起养吗？）…')
-                      : (isEn ? 'Ask anything or type @ to reference a fish...' : '输入问题，或点左侧引用鱼 / 输入 @…')
-                }
-                className="w-full bg-transparent py-1.5 text-[13.5px] text-slate-900 placeholder:text-slate-400 outline-none"
-              />
-              {loading ? (
-                <button
-                  data-care-qa-cancel
-                  type="button"
-                  onClick={() => abortRef.current?.abort('user-cancel')}
-                  className="ml-1.5 flex h-7 px-2.5 items-center justify-center rounded-full bg-slate-200 text-slate-700 text-[11.5px] font-bold hover:bg-slate-300 transition-colors"
-                >
-                  {isEn ? 'Cancel' : '取消'}
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={(!question.trim() && attachedSpecies.length === 0) || loading || clarificationChecking}
-                  aria-label={isEn ? 'Send' : '发送'}
-                  className="ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white shadow-xs hover:bg-[#162F38] active:scale-90 disabled:opacity-25 disabled:bg-slate-300 transition-all cursor-pointer"
-                >
-                  <ArrowUp className="h-4 w-4 stroke-[2.5]" />
-                </button>
-              )}
+              <div className="flex items-center gap-2 shrink-0">
+                {(loading || clarificationChecking) ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E3F4B]/70 whitespace-nowrap">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B] animate-pulse" />
+                      <span>{isEn ? 'Thinking' : '生成中'}</span>
+                    </span>
+                    <button
+                      data-care-qa-cancel
+                      type="button"
+                      onClick={() => abortRef.current?.abort('user-cancel')}
+                      aria-label={isEn ? 'Stop generating' : '停止生成'}
+                      title={isEn ? 'Stop generating' : '停止生成'}
+                      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B]/10 text-[#1E3F4B] hover:bg-[#1E3F4B]/18 transition-all cursor-pointer"
+                    >
+                      <span className="absolute inset-0 rounded-full border-2 border-[#1E3F4B]/20 border-t-[#1E3F4B] animate-spin" />
+                      <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#1E3F4B]" />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!question.trim() && attachedSpecies.length === 0}
+                    aria-label={isEn ? 'Send' : '发送'}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
+                      question.trim() || attachedSpecies.length > 0
+                        ? 'bg-[#1E3F4B] text-white shadow-sm hover:bg-[#152D36] hover:scale-[1.04] active:scale-95 cursor-pointer'
+                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <ArrowUp className="h-4 w-4 stroke-[2.5]" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

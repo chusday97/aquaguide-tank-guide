@@ -1,17 +1,32 @@
 import assert from 'node:assert/strict';
 import { getKnowledgeEvidenceCeiling, knowledgeEvidenceCeilings } from '../src/data/knowledgeEvidenceCeilings';
 import { resolveKnowledgeSources } from '../src/modules/knowledge/knowledgeSources';
-import { getReviewedSpeciesKnowledge, getReviewedSpeciesKnowledgeForFish } from '../src/modules/knowledge/speciesKnowledge';
-import { fishData } from '../src/data/fishData';
-import { getCatalogCanonicalIdentity } from '../src/data/catalogCanonicalIdentity';
+import { getReviewedSpeciesKnowledge } from '../src/modules/knowledge/speciesKnowledge';
 
-const previouslyAcceptedCeilingSpeciesIds = ['sp_0025','sp_0037','sp_0038','sp_0039','sp_0040','sp_0041','sp_0046','sp_0047','sp_0051','sp_0060','sp_0061','sp_0063','sp_0064','sp_0106','sp_0107','sp_0111','sp_0112','sp_0113','sp_0115','sp_0128','sp_0130','sp_0132','sp_0134','sp_0135','sp_0136','sp_0137','sp_0147','sp_0148','sp_0149','sp_0150','sp_0152','sp_0153','sp_0161','sp_0168','sp_0169','sp_0171','sp_0172','sp_0173','sp_0180','sp_0185','sp_0186','sp_0196','sp_0198','sp_0203','sp_0209','sp_0213','sp_0215','sp_0222','sp_0223','sp_0224','sp_0233','sp_0237','sp_0252','sp_0253','sp_0254','sp_0258','sp_0259','sp_0260','sp_0261','sp_0262','sp_0267','sp_0289','sp_0290','sp_0291','sp_0292','sp_0293','sp_0295','sp_0348','sp_0349','sp_0350','sp_0351','sp_0362','sp_0363','sp_0364','sp_0385','sp_0386','sp_0387','sp_0389','sp_0390','sp_0391','sp_0395','sp_0406','sp_0413','sp_0419','sp_0426','sp_0458','sp_0467','sp_0470','sp_0471','sp_0472','sp_0473'];
-// Preserve all previously verified terminal holds; newly added holds must also
-// satisfy the source and fail-closed checks below, rather than failing a stale
-// exact-cardinality assertion.
-for (const speciesId of previouslyAcceptedCeilingSpeciesIds) {
-  assert.ok(knowledgeEvidenceCeilings[speciesId], 'reviewed evidence ceiling removed: '+speciesId);
-}
+const requiredEvidenceCeilingSpeciesIds = [
+  'sp_0003','sp_0004','sp_0005','sp_0006','sp_0008','sp_0025','sp_0029','sp_0032','sp_0033','sp_0035',
+  'sp_0037','sp_0038','sp_0039','sp_0040','sp_0041','sp_0046','sp_0047','sp_0051','sp_0060','sp_0061',
+  'sp_0063','sp_0064','sp_0106','sp_0107','sp_0111','sp_0112','sp_0113','sp_0115','sp_0128','sp_0130',
+  'sp_0132','sp_0134','sp_0135','sp_0136','sp_0137','sp_0147','sp_0148','sp_0149','sp_0150','sp_0152',
+  'sp_0153','sp_0161','sp_0168','sp_0169','sp_0171','sp_0172','sp_0173','sp_0180','sp_0185','sp_0186',
+  'sp_0188','sp_0189','sp_0190','sp_0191','sp_0196','sp_0198','sp_0203','sp_0209','sp_0213','sp_0215',
+  'sp_0222','sp_0223','sp_0224','sp_0233','sp_0237','sp_0252','sp_0253','sp_0254','sp_0258','sp_0259',
+  'sp_0260','sp_0261','sp_0262','sp_0267','sp_0289','sp_0290','sp_0291','sp_0292','sp_0293','sp_0295',
+  'sp_0321','sp_0323','sp_0325','sp_0336','sp_0348','sp_0349','sp_0350','sp_0351','sp_0362','sp_0363',
+  'sp_0364','sp_0385','sp_0386','sp_0387','sp_0389','sp_0390','sp_0391','sp_0395','sp_0406','sp_0413',
+  'sp_0419','sp_0426','sp_0427','sp_0430','sp_0454','sp_0455','sp_0457','sp_0458','sp_0467','sp_0470',
+  'sp_0471','sp_0472','sp_0473','sp_0476',
+].sort();
+const currentEvidenceCeilingSpeciesIds = Object.keys(knowledgeEvidenceCeilings).sort();
+assert.deepEqual(
+  requiredEvidenceCeilingSpeciesIds.filter(speciesId => !currentEvidenceCeilingSpeciesIds.includes(speciesId)),
+  [],
+  'confirmed terminal evidence ceilings must not disappear when later reviewed ceilings are added',
+);
+assert.ok(
+  currentEvidenceCeilingSpeciesIds.length >= requiredEvidenceCeilingSpeciesIds.length,
+  'the evidence-ceiling registry may grow with reviewed terminal holds but must not silently shrink',
+);
 
 for (const speciesId of ['sp_0038', 'sp_0130']) {
   const space = getKnowledgeEvidenceCeiling(speciesId, 'space');
@@ -107,27 +122,5 @@ assert.equal(knowledge?.socialBehavior?.evidence.reviewStatus, 'reviewed');
 assert.equal(knowledge?.socialBehavior?.evidence.confidence, 'unknown');
 assert.deepEqual(knowledge?.socialBehavior?.evidence.sourceIds, koiSocial?.sourceIds);
 assert.match(knowledge?.socialBehavior?.evidence.note || '', /evidence ceiling/i);
-
-// Reuse this existing test for the missing knowledge-fallback command.
-// No new script or compatibility inheritance authority is created.
-const exactReviewed = fishData.find(item => item.id === 'sp_0017');
-assert.ok(exactReviewed, 'reviewed exact catalog source must exist');
-assert.ok(getReviewedSpeciesKnowledgeForFish(exactReviewed), 'reviewed catalog source must remain consumable');
-assert.equal(
-  getReviewedSpeciesKnowledgeForFish({
-    id: '__unregistered_same_scientific_name__',
-    scientificName: exactReviewed.scientificName,
-  }),
-  undefined,
-  'unregistered synthetic IDs must never inherit reviewed knowledge by scientific name alone',
-);
-for (const variantId of ['sp_0266', 'sp_0411']) {
-  const variant = getCatalogCanonicalIdentity(variantId);
-  assert.ok(variant);
-  assert.equal(variant.canonicalSpeciesId, null);
-  assert.deepEqual(variant.inheritancePolicy.inheritedFacts, [],
-    'reviewed geographic or trade variants must not inherit generic facts');
-}
-console.log('reviewed knowledge fallback boundary passed: synthetic identities fail closed and geographic variants preserve no-inheritance');
 
 console.log('knowledge evidence ceilings passed: variant and species-specific terminal holds remain explicitly fail-closed after targeted research');

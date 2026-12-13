@@ -1,0 +1,145 @@
+{
+  "schema": "AQUA_T0_LOCAL_RELEASE_CANDIDATE_MAIN_PARITY_HANDOFF_20261213_V1",
+  "createdDate": "2026-12-13",
+  "baseGitHead": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "isolatedCandidateParent": "696682835e55c902b7cb27a98c94d959405f1571",
+  "sourceDescription": "Exact main working-copy bytes: 19 existing candidate paths plus two existing Care browser test scripts",
+  "sourceFiles": [
+    {
+      "path": "evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json",
+      "sha256": "a198092f374f0013b2ac92aad3848fc825e42a80b5f6bbd40d6e45a991fc1ab2",
+      "bytes": 80080,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "scripts/test-catalog-canonical-identity-architecture.ts",
+      "sha256": "5a66843c63937f3c6a6af04b7cec022276612fddc6f1c15c524831a6d175a72f",
+      "bytes": 33376,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "scripts/test-knowledge-evidence-ceilings.ts",
+      "sha256": "0804f352a8f40065a7ca5024a8ef7b53198ca841db017054e3286e4419899be1",
+      "bytes": 7698,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "scripts/test-published-content-isolation.ts",
+      "sha256": "5b7964cee5c198126371fc2a9fc4041404881916d471dea77c7bec8d8531487b",
+      "bytes": 3501,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "8a4a65ed6c9b67e83f86117e37409eda779afb2efeeb99ecf2eb33ee707ee91a",
+      "bytes": 43244,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/components/care/CareAnswerView.tsx",
+      "sha256": "012b211a78384390ca2a65c21b7e260e732db5fd01487e1e6f68270c8cc69a7b",
+      "bytes": 25876,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/components/care/CareQaPanel.tsx",
+      "sha256": "934c6d92b8b92093e4effd73b2000099c663c371caa1b8ce4ac5b532d9b6546b",
+      "bytes": 71330,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogFieldReviews.ts",
+      "sha256": "1898579c521e1b6c7d3d73eecd960a21989bd998d52b46f5807f08296527eff6",
+      "bytes": 29452,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogHouseholdSourceOnlyBatchReferences.ts",
+      "sha256": "26b0926a2985a781b3d969e928e91a687558194fb30a11a89bc0a5f818937ca0",
+      "bytes": 264859,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogOpenLicensedHouseholdCareBatch.ts",
+      "sha256": "d354bb8b43ee03b77ac77a4e9e8e194e251c68785e0cf2dc51e0bedbd7c3f688",
+      "bytes": 268519,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogReviewBatches/fishbase3-household-ph-20261209.ts",
+      "sha256": "146b8723f354d55894476b1dc6a9bb32fedb7a5145a9b576af4892dc25531e6c",
+      "bytes": 5652,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogReviewBatches/fishbase4-household-temperature-20261209.ts",
+      "sha256": "91997841104a08fa1edfc655f95fa2a272fb91d65f9b36353a4a7eb61a197f4d",
+      "bytes": 7742,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogReviewBatches/identity-gbif-production-next9-20261209.ts",
+      "sha256": "204e2ec6d14652bacec4f95c4e6c03353ab30f6d1ab1a2b82ae97589b38791a0",
+      "bytes": 15211,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/data/catalogReviewBatches/identity-gbif-production-sp0487-20261209.ts",
+      "sha256": "43be45be40a8e8825faff07149e35aa21cdab71a0e66f76c356f8a93dd9a5afe",
+      "bytes": 2078,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/index.css",
+      "sha256": "c15949fe5fd9abb3d71c19f1619f9614e7be93fb68456fc140c37f59f0e61f50",
+      "bytes": 79731,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/pages/Aquarium.tsx",
+      "sha256": "c1a52b9a86e5f13d5d18ae2a1c6087388ff611aad895336a4e644ba6d5b6de57",
+      "bytes": 360520,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/pages/CareEncyclopedia.tsx",
+      "sha256": "88ba6fc814d4b127299aef28e0f0fed10e636990a8a2901ac8e6a64dab7d147a",
+      "bytes": 268921,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/pages/Encyclopedia.tsx",
+      "sha256": "fc52d1c736d21dbbb25d828340b82d87200e6a370b1fef63a3140c1cd485daec",
+      "bytes": 265006,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "src/services/compatibility/compatibility-two-stage.service.ts",
+      "sha256": "b2e6e860739cfe7b626df0375f6f1d2619843e3144f4bd6a6d73097e36f4119c",
+      "bytes": 12375,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "scripts/verify-care-guide-types.mjs",
+      "sha256": "5cbf340a80fe11d8e4ebddb921ee89c6b5e4565fb0ba756ecd4654c17e7c09fa",
+      "bytes": 4531,
+      "previouslyExistedInCandidate": true
+    },
+    {
+      "path": "scripts/verify-care-interactive-guide.mjs",
+      "sha256": "5220d850695125e97035d1a537a0f170a253cb8599a3bfd66bb0b3dc512e1a08",
+      "bytes": 3966,
+      "previouslyExistedInCandidate": false
+    }
+  ],
+  "retainedCandidateOnlyBehavior": [
+    "src/components/care/CareTankGuideMap.tsx safe broken image fallback"
+  ],
+  "originalMainCareImageManifestRecordsPreserved": 81,
+  "mediaRightsGranted": false,
+  "T5FormalOwnerAcceptance": false,
+  "strictReleaseAuthorityGranted": false,
+  "protectedPreviewPermissionGranted": false,
+  "productionReleaseGranted": false,
+  "safety": "Isolated local release candidate only. Do not infer permission to push or deploy."
+}

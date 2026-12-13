@@ -33,6 +33,7 @@ import { WorkspaceNavigationProvider, useWorkspaceNavigation } from './component
 import { LayoutModeProvider, useLayoutMode } from './components/layout/LayoutModeProvider';
 import { DataRecoveryNotice, RouteErrorBoundary } from './components/common/RouteErrorBoundary';
 import { lazyWithRecovery } from './lib/lazyWithRecovery';
+import { GlobalAquaAssistant } from './components/care/GlobalAquaAssistant';
 import i18n from './i18n';
 import { taskRoutes } from './services/navigation/task-routes';
 import { activateInteractivePreview, isInteractivePreviewActive, isInteractivePreviewSession } from './services/preview/preview-session.service';
@@ -527,6 +528,7 @@ export default function App() {
             <WorkspaceNavigationProvider>
               <GlobalSettingsProvider>
                 <AppShell />
+                <GlobalAquaAssistant />
               </GlobalSettingsProvider>
             </WorkspaceNavigationProvider>
           </LayoutModeProvider>

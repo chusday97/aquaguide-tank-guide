@@ -5649,7 +5649,7 @@ export default function AquariumManager() {
                         }`}
                       >
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                          isActiveAquarium ? 'bg-emerald-700 text-white' : 'bg-bg text-ink/45'
+                          isActiveAquarium ? 'bg-[#1E3F4B] text-white' : 'bg-bg text-ink/45'
                         }`}>
                           <Droplets className="h-4 w-4" />
                         </span>
@@ -6012,16 +6012,6 @@ export default function AquariumManager() {
               </Button>
               <Button
                 type="button"
-                aria-label={isEn ? "Ask AI Assistant" : "AI 问答助手"}
-                title={isEn ? "Ask AI Assistant" : "AI 问答助手"}
-                onClick={() => { setSceneTaskDrawer(null); setQaInitialPrompt(''); setIsQaDrawerOpen(true); }}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-full border border-slate-200/90 bg-white/90 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-slate-900 hover:text-white transition-all cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-slate-700" />
-                <span>{isEn ? 'AI Copilot' : 'AI 问答'}</span>
-              </Button>
-              <Button
-                type="button"
                 aria-label={isEn ? "Fullscreen Preview" : "全屏视角"}
                 title={isEn ? "Fullscreen Preview" : "全屏视角"}
                 onClick={() => { setShouldLoadThreeAquarium(true); setRequiresManualThreeLoad(false); setIsTankPreviewOpen(true); }}
@@ -6373,80 +6363,10 @@ export default function AquariumManager() {
                 </span>
               </button>
             </div>
-
-            {/* RAG 养护诊断 AI 快捷输入条（桌面端保留在底部操作坞内） */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (ragInputValue.trim()) {
-                  setQaInitialPrompt(ragInputValue.trim());
-                  setIsQaDrawerOpen(true);
-                  setRagInputValue('');
-                } else {
-                  setQaInitialPrompt('');
-                  setIsQaDrawerOpen(true);
-                }
-              }}
-              className="hidden md:flex mt-1.5 sm:mt-2.5 items-center justify-between gap-2 w-[340px] sm:w-[480px] max-w-[92vw] rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg px-3 py-1.5 sm:px-3.5 sm:py-2 transition-all hover:bg-white"
-            >
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1E3F4B] text-white shadow-2xs">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </div>
-                <input
-                  type="text"
-                  value={ragInputValue}
-                  onChange={(e) => setRagInputValue(e.target.value)}
-                  placeholder={isEn ? 'Ask AI Assistant (water, disease, compatibility)...' : '问问 AI 鱼缸助手（水质浑浊、鱼病、混养、造景）...'}
-                  className="w-full bg-transparent text-[12px] font-medium text-slate-800 placeholder:text-slate-400 outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="shrink-0 flex items-center gap-1 px-3 py-1 rounded-xl bg-[#1E3F4B] text-white text-[11px] font-bold hover:bg-[#2A5B6C] transition-colors cursor-pointer"
-              >
-                <span>{isEn ? 'Ask' : '提问'}</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            </form>
           </div>
         )}
         mobileTopSlot={(
           <div className="flex w-full flex-col gap-2">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (ragInputValue.trim()) {
-                setQaInitialPrompt(ragInputValue.trim());
-                setIsQaDrawerOpen(true);
-                setRagInputValue('');
-              } else {
-                setQaInitialPrompt('');
-                setIsQaDrawerOpen(true);
-              }
-            }}
-            className="flex items-center justify-between gap-2 w-full rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-md px-3.5 py-1.5 transition-all hover:bg-white hover:shadow-lg focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3F4B]/10"
-          >
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1E3F4B] text-white shadow-2xs">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-              <input
-                type="text"
-                value={ragInputValue}
-                onChange={(e) => setRagInputValue(e.target.value)}
-                placeholder={isEn ? 'Ask AI Assistant (water, disease, compatibility)...' : '问问 AI 鱼缸助手（水质浑浊、鱼病、混养、造景）...'}
-                className="w-full bg-transparent text-[12px] font-medium text-slate-800 placeholder:text-slate-400 outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="shrink-0 flex items-center gap-1 px-3 py-1 rounded-xl bg-[#1E3F4B] text-white text-[11px] font-bold hover:bg-[#2A5B6C] active:scale-95 transition-all cursor-pointer"
-            >
-              <span>{isEn ? 'Ask' : '提问'}</span>
-              <ChevronRight className="h-3 w-3" />
-            </button>
-          </form>
           <div className="flex items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur-md">
             <div className="min-w-0 flex-1">
               <span className="block truncate text-[11px] font-semibold text-slate-700" title={getLocalizedAquariumName(activeAquarium?.name, isEn)}>

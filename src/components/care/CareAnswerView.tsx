@@ -3,8 +3,8 @@ import type { AssistantAskOutput } from '../../modules/assistant/assistant.schem
 import { CheckCircle2, ListOrdered, AlertTriangle, Info, Sparkles, Activity } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export function CareAnswerView({ answer, isEn, hideFollowUp = false, concisePreview = false, hideHypotheses = false, observationControls, operationLimitProminent = true, isGeneralFact = false, onFollowUpClick, onFocusInput }: {
-  answer: string; isEn: boolean; hideFollowUp?: boolean; compact?: boolean;
+export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = false, concisePreview = false, hideHypotheses = false, observationControls, operationLimitProminent = true, isGeneralFact = false, onFollowUpClick, onFocusInput }: {
+  answer: string; currentQuestion?: string; isEn: boolean; hideFollowUp?: boolean; compact?: boolean;
   /** Enabled only in the explicitly local 3000 / 3132 conversation preview. */
   concisePreview?: boolean;
   /** Presentation-only: reviewed species/environment facts are not diagnoses. */
@@ -47,12 +47,75 @@ export function CareAnswerView({ answer, isEn, hideFollowUp = false, concisePrev
   if(concisePreview){
     // Extract quick-reply chips if present at the end (`快捷追问：a｜b｜c`)
     const qrMatch = answer.match(/\n?\s*快捷追问[：:]\s*([^\n]+)\s*$/u);
-    const quickChips = qrMatch
-      ? qrMatch[1].split(/[｜|]/u).map(s => s.trim()).filter(Boolean).slice(0, 3)
+    const rawQuickChips = qrMatch
+      ? qrMatch[1].split(/[｜|]/u).map(s => s.trim()).filter(Boolean)
       : [];
     const mainBody = (qrMatch ? answer.slice(0, qrMatch.index) : answer)
       .replace(/^结论[：:]\s*/u, '')
       .trim();
+
+    const buildContextualQuickChips = (chips: string[], bodyText: string, en: boolean): string[] => {
+      const isAdvisorQuestion = (chip: string): boolean => {
+        if (en) return false;
+        const soundsLikeUserAskingHow = /怎么|如何|能不能|可以吗|要不要|多久|几天|几分之一|最多|用什么|哪个/.test(chip);
+        if (soundsLikeUserAskingHow) return false;
+        return /有没有|是不是|吗[？?]?$|了吗|缸里.*还有|最近.*换水|平时.*喂|现在.*几度|水温.*多少/.test(chip);
+      };
+
+      const normalizePrompt = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+      const normCur = normalizePrompt(currentQuestion || '');
+      const isSameAsCurrent = (chip: string): boolean => {
+        if (!normCur) return false;
+        const normChip = normalizePrompt(chip);
+        if (!normChip) return false;
+        return normChip === normCur || normChip.includes(normCur) || normCur.includes(normChip);
+      };
+
+      const cleaned = chips.filter((chip) => {
+        if (isSameAsCurrent(chip)) return false;
+        if (isAdvisorQuestion(chip)) return false;
+        if (/怎么困水才安全/.test(chip) && !/困水|除氯/.test(bodyText)) return false;
+        if (/没试纸怎么[看判]/.test(chip) && !/试纸|氨|亚硝酸盐|测水/.test(bodyText)) return false;
+        if (/身上没白点[，,]就是不吃食/.test(chip) && !/白点/.test(bodyText)) return false;
+        return true;
+      });
+
+      const candidates: Array<[RegExp, string]> = en ? [
+        [/fry|baby fish|guppy|育苗|鱼苗|孔雀鱼/i, '🍼 How should I feed the remaining fry safely?'],
+        [/mix|compat|chase|bite|tankmate|混养|打架|追咬/i, '🐠 Which peaceful fish fit my tank best?'],
+        [/temp|heater|°c|水温|加热|温差/i, '🌡️ How fast should I adjust the temperature?'],
+        [/filter|media|cycle|硝化|过滤|滤材/i, '🫧 How should I clean filter media safely?'],
+        [/water change|dechlor|换水|除氯|困水/i, '💧 How much water should I change each time?'],
+        [/ich|fin rot|fungus|white spot|白点|烂尾|蒙眼|水霉|炸鳞/i, '🩺 When should I isolate vs treat the whole tank?'],
+        [/gasp|oxygen|air|浮头|缺氧|打氧/i, '💨 How strong should the aeration flow be?'],
+        [/feed|eat|starv|喂食|开口|拒食|停食/i, '🍤 How long should I pause feeding?'],
+        [/cloudy|algae|oil|foam|绿水|发白|浑浊|油膜|泡沫/i, '✨ Will this clear up on its own or need action?'],
+        [/quarantine|acclim|隔离|过水|新鱼/i, '⏳ How long should I keep them in quarantine?'],
+      ] : [
+        [/鱼苗|小鱼|育苗|开口|孔雀鱼/, '🍼 剩下的小鱼苗怎么喂才容易活？'],
+        [/混养|打架|追咬|领地|咬鳍/, '🐠 那哪些温和的鱼更适合放一起？'],
+        [/水温|加热|温差|°C|℃/, '🌡️ 调水温一次最多升/降几度比较安全？'],
+        [/过滤|滤材|硝化|菌群/, '🫧 滤材平时怎么洗才不会伤菌群？'],
+        [/换水|除氯|困水|自来水/, '💧 每次换水换几分之一比较稳妥？'],
+        [/白点|烂尾|蒙眼|水霉|炸鳞|立鳞/, '🩺 这种情况要隔离单养还是全缸处理？'],
+        [/浮头|缺氧|打氧|溶氧/, '💨 打氧开多大才不会把鱼吹累？'],
+        [/喂食|开口|拒食|停食|残饵/, '🍤 停食观察大概几天恢复正常喂？'],
+        [/油膜|泡沫|绿水|发白|浑浊|藻/, '✨ 需要手动清理还是稳住几天自己退？'],
+        [/隔离|过水|新鱼|入缸/, '⏳ 隔离观察一般盯几天再进主缸？'],
+        [/升|尺寸|空间|密度/, '📏 我这个缸最多还能再加几条鱼？'],
+      ];
+
+      const result = [...cleaned];
+      for (const [pattern, suggestion] of candidates) {
+        if (result.length >= 3) break;
+        if (pattern.test(bodyText) && !isSameAsCurrent(suggestion) && !result.some(item => item === suggestion)) {
+          result.push(suggestion);
+        }
+      }
+      return Array.from(new Set(result)).slice(0, 3);
+    };
+
+    const quickChips = buildContextualQuickChips(rawQuickChips, mainBody, Boolean(isEn));
 
     // Check if the answer uses mainstream Markdown headings (`### `) or is streaming
     const isMarkdownFormat = /(?:^|\n)###\s+/u.test(mainBody) || sections.unlabeled;

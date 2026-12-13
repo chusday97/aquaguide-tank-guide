@@ -28,6 +28,11 @@ export const gbifProductionSp0487IdentityFieldReviews: CatalogFieldReview[] = [{
   resolution: 'supported',
   confidence: 'high',
   citationIds: [gbifIdentitySource.id],
-  conflictNotes: ["GBIF CC BY 4.0 taxonomy source. The accepted species identity is reviewed for this catalog record only; it does not prove a particular trade strain, household care parameters, positive compatibility, or stocking authorization."],
+  conflictNotes: [
+    'Production catalogKey sp_0487 is unique and bound to species.id 4436cfb8-5e1d-4a12-8116-09b9afe86e19 at source_version 1.',
+    'Immutable GBIF source archive SHA-256 836d6017d1789795b806f18bec5717f78c5f4efd449d16066ea52fe607290d8a records accepted exact species, usageKey 2366587, canonical name Boraras brigittae (CC BY 4.0 GBIF attribution).',
+    'Independent ORIGINAL Aqua Reviewer qwen3.5:9b passed the exact schema: taxonomySupport=supported and catalogObjectBinding=supported for this Production UUID; receipt evals/AQUA_T1_PRODUCTION_SP0487_OBJECT_BOUND_INDEPENDENT_REVIEWER_RECEIPT_20261209.json.',
+    'Field Authority approves ONLY the digital fish catalog taxonomic identity; no husbandry, stocking, temperature, pH, GH, size, tank-space, group or behavior fact is implied or inherited; this alone never permits a positive PairRule.',
+  ],
   reviewedAt,
 }];

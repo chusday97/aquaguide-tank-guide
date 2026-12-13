@@ -61,6 +61,7 @@ import {
 } from '../services/diagnosis/diagnosis-follow-up.service';
 import { CareTankGuideMap, careTankAreas } from '../components/care/CareTankGuideMap';
 import { CareQaPanel } from '../components/care/CareQaPanel';
+import { openGlobalAquaAssistant } from '../components/care/GlobalAquaAssistant';
 import { AquaMascotAvatar } from '../components/care/AquaMascotAvatar';
 import { Draggable80Sheet } from '../components/common/Draggable80Sheet';
 
@@ -2227,8 +2228,7 @@ export default function CareEncyclopedia() {
   const { openSettings } = useGlobalSettings();
   const [qaInitialPrompt, setQaInitialPrompt] = useState('');
   const openBlankQaDrawer = () => {
-    setQaInitialPrompt('');
-    setIsQaDrawerOpen(true);
+    openGlobalAquaAssistant('');
   };
   const closeQaDrawer = () => {
     setIsQaDrawerOpen(false);
@@ -2718,7 +2718,7 @@ export default function CareEncyclopedia() {
         ) : (
           <section data-testid="care-canonical-not-found" className="rounded-[24px] border border-white/80 bg-white p-8 text-center shadow-sm">
             <h1 className="text-xl font-black">{isEn ? 'Care guide not found' : '没有找到这篇养护指南'}</h1>
-            <button type="button" onClick={() => navigateToRoute('/care')} className="mt-4 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-black text-white">{isEn ? 'Back to Care' : '返回养护百科'}</button>
+            <button type="button" onClick={() => navigateToRoute('/care')} className="mt-4 rounded-full bg-[#1E3F4B] hover:bg-[#162F38] px-5 py-2.5 text-sm font-black text-white transition-colors cursor-pointer">{isEn ? 'Back to Care' : '返回养护百科'}</button>
           </section>
         )
       ) : (<>
@@ -2763,18 +2763,6 @@ export default function CareEncyclopedia() {
             )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={openBlankQaDrawer}
-              aria-label={isEn ? 'Search symptoms' : '症状搜索'}
-              title={isEn ? 'Search symptoms' : '症状搜索'}
-              className={cn(
-                "flex items-center justify-center rounded-full border border-slate-200 bg-white text-emerald-800 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
-                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
-              )}
-            >
-              <Search className={isHeaderScrolled || isSwitcherCollapsed ? "h-3.5 w-3.5 text-emerald-700" : "h-4 w-4 text-emerald-700"} />
-            </button>
             <button
               type="button"
               ref={favoriteShelfRef}
@@ -2822,7 +2810,7 @@ export default function CareEncyclopedia() {
                 onClick={() => setMobileCareTab('simulator')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
                   mobileCareTab === 'simulator'
-                    ? 'bg-emerald-800 text-white shadow-xs'
+                    ? 'bg-[#1E3F4B] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -2834,7 +2822,7 @@ export default function CareEncyclopedia() {
                 onClick={() => setMobileCareTab('catalog')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
                   mobileCareTab === 'catalog'
-                    ? 'bg-emerald-800 text-white shadow-xs'
+                    ? 'bg-[#1E3F4B] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -2868,20 +2856,6 @@ export default function CareEncyclopedia() {
         }
         actions={
           <>
-            {/* Header Search & RAG Copilot Trigger */}
-            <button
-              type="button"
-              onClick={openBlankQaDrawer}
-              className="interactive-tank-tool cursor-pointer"
-            >
-              <Search className="h-4 w-4 text-emerald-700" />
-              <span>
-                <span className="sm:hidden">{isEn ? 'Search' : '症状搜索'}</span>
-                <span className="hidden sm:inline">{isEn ? 'Ask AI or Search...' : '症状搜索 / AI 诊断...'}</span>
-              </span>
-              <kbd className="hidden sm:inline rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-mono text-slate-400">⌘K</kbd>
-            </button>
-
             {/* Bookmarks */}
             <button
               type="button"
@@ -2922,6 +2896,15 @@ export default function CareEncyclopedia() {
         {/* LEFT COLUMN: Peaceful Living Tank & Active Zone Diagnostics */}
         <div
           data-care-guide-map
+          onErrorCapture={(event) => {
+            const image = event.target;
+            if (!(image instanceof HTMLImageElement)) return;
+            // Unsigned illustrations are intentionally omitted by the release guard.
+            // Fall back without changing the immutable CareTankGuideMap source.
+            if (image.getAttribute('src')?.startsWith('/care-guides-handdrawn/')) {
+              image.src = '/image-placeholder.svg';
+            }
+          }}
           className={cn(
             "space-y-4 lg:sticky lg:top-4",
             mobileCareTab !== 'simulator' && "hidden lg:block"
@@ -2937,9 +2920,6 @@ export default function CareEncyclopedia() {
               setCareResultPage(0);
             }}
             onOpenTopic={(topicId, sourceId) => openCareDetail(topicId, sourceId)}
-            onOpenQa={() => {
-              openBlankQaDrawer();
-            }}
           />
         </div>
 
@@ -4533,6 +4513,14 @@ export function CareArticleDetail({
   const activeAvoidReason = activeProcedureReminder?.reason || activeChecklistAvoid?.reason || '';
   const activeWarningSign = isObservationGuideStep ? careGuide.warningSigns[0] : null;
   const completedGuideStepSet = new Set(completedGuideSteps);
+  const hasArticleCompletionControls = meta.guideType === 'procedure' || meta.guideType === 'careChecklist';
+  // Keep using the current approved Care checklist storage contract, not a new progress store.
+  const articleActionDescriptions = meta.guideType === 'careChecklist'
+    ? visibleActions.map(action => action.description)
+    : actionInteractiveSteps.map(step => step.description);
+  const safeArticleCompletedCount = completedGuideSteps.filter(index =>
+    index < articleActionDescriptions.length && immediateEvidence[index]?.executionStatus === 'executable'
+  ).length;
   const isWaterChangeGuide = /换水/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
   const isFilterGuide = /过滤|滤材|清洗/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
   const isFryGuide = /鱼苗|开口|卵黄囊/.test(`${getDisplayTitle(topic)} ${topic.title} ${topic.keywords.join(' ')}`);
@@ -4547,16 +4535,24 @@ export function CareArticleDetail({
     setActiveKnowledgePoint(0);
     const savedChecklist = getSavedCareChecklists().find(item => item.id === topic.id);
     const restoredProgress = getCareChecklistResumeProgress({
-      actionDescriptions: visibleActions.map(action => action.description),
+      actionDescriptions: articleActionDescriptions,
       savedActions: savedChecklist?.actions || [],
       hasObservationStep: shouldAppendObservation,
     });
-    setIsChecklistSaved(restoredProgress.restoredActions.length > 0);
-    if (meta.guideType === 'careChecklist') {
-      setCompletedGuideSteps(restoredProgress.completedActionIndexes);
-      setActiveGuideStep(restoredProgress.activeStepIndex);
+    // Previously saved data is not an authority to complete a treatment step.
+    const safeIndexes = restoredProgress.completedActionIndexes.filter(index =>
+      immediateEvidence[index]?.executionStatus === 'executable'
+    );
+    setIsChecklistSaved(safeIndexes.length > 0);
+    if (hasArticleCompletionControls) {
+      setCompletedGuideSteps(safeIndexes);
+      setActiveGuideStep(safeIndexes.length === articleActionDescriptions.length
+        ? Math.min(articleActionDescriptions.length, Math.max(interactiveSteps.length - 1, 0))
+        : articleActionDescriptions.findIndex((_, index) => !safeIndexes.includes(index)));
     }
-    onRestoreActions?.(restoredProgress.restoredActions);
+    if (meta.guideType === 'careChecklist') {
+      onRestoreActions?.(safeIndexes.map(index => articleActionDescriptions[index]));
+    }
   }, [onRestoreActions, topic.id]);
   const primaryCtaLabel = meta.guideType === 'procedure'
     ? isNewFishAcclimationTopic(topic)
@@ -4731,6 +4727,32 @@ export function CareArticleDetail({
       setCtaFeedback(isEn ? 'Could not save the checklist. Try again.' : '护理清单保存失败，请重试。');
     }
     window.setTimeout(() => setCtaFeedback(''), 1800);
+  };
+
+  const saveArticleProgress = () => {
+    if (!hasArticleCompletionControls || safeArticleCompletedCount === 0) return;
+    const completedActions = articleActionDescriptions.filter((description, index) => (
+      completedGuideStepSet.has(index) && immediateEvidence[index]?.executionStatus === 'executable'
+      && Boolean(description)
+    ));
+    if (completedActions.length === 0) return;
+    try {
+      setSavedCareChecklists([
+        {
+          id: topic.id,
+          title: getDisplayTitle(topic),
+          savedAt: new Date().toISOString(),
+          actions: completedActions,
+        },
+        ...getSavedCareChecklists().filter(item => item.id !== topic.id),
+      ].slice(0, 30));
+      setIsChecklistSaved(true);
+      setCtaFeedback(isEn
+        ? 'Saved ' + completedActions.length + ' completed care steps'
+        : '已保存 ' + completedActions.length + ' 项完成记录');
+    } catch {
+      setCtaFeedback(isEn ? 'Save failed; try again.' : '完成记录保存失败，请重试。');
+    }
   };
 
   const completeInteractiveStep = () => {
@@ -4912,6 +4934,10 @@ export function CareArticleDetail({
     ? (latestGuideRecord?.avoidEn || careGuide.avoidActions.map(a => a.title).join('; '))
     : (latestGuideRecord?.avoid || careGuide.avoidActions.map(a => a.title).join('；'));
   const finishObservation = getProcedureObservation(topic);
+  // Reuse the existing evidence registry; source quality never grants permission
+  // to perform a specific care, treatment or dosage action.
+  const articleReferences = getCareReferences(topic).filter(ref => ref.url.startsWith('https://'));
+
 
   const splitStepDescriptionPoints = (text: string): string[] => {
     const cleaned = text.trim();
@@ -4997,6 +5023,11 @@ export function CareArticleDetail({
 
         <div className="mt-8 space-y-10">
           {stepsToDisplay.map((step, idx) => {
+            const stepEvidence = immediateEvidence[idx];
+            const executionRequiresReview = stepEvidence?.executionStatus === 'review_required';
+            const canCompleteArticleStep = hasArticleCompletionControls
+              && idx < articleActionDescriptions.length && stepEvidence?.executionStatus === 'executable';
+            const articleStepCompleted = completedGuideStepSet.has(idx) && canCompleteArticleStep;
             const hasImg = Boolean(step.imageUrl && canPreviewCareGuideStep(topic.id, idx));
             const isUnapprovedDraftImage = hasImg && Boolean(step.imageUrl) &&
               !isCareImageApprovedForPublication(step.imageUrl || '');
@@ -5007,6 +5038,7 @@ export function CareArticleDetail({
                 id={`care-detail-step-${topic.id}-${idx + 1}`}
                 className="scroll-mt-16"
                 data-care-static-step={idx + 1}
+                data-step-state={articleStepCompleted ? 'done' : 'pending'}
               >
                 <div className="text-[12px] font-extrabold text-[#0F766E]">
                   {isEn ? `Step ${idx + 1}` : `第 ${idx + 1} 步`}
@@ -5060,10 +5092,67 @@ export function CareArticleDetail({
                     <span>{step.why}</span>
                   </p>
                 )}
+
+                {executionRequiresReview && (
+                  <div data-care-execution-review-gate data-care-action-execution-status="review_required"
+                    className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                    {isEn ? 'Treatment or dosage still requires review. Do not treat this as an approved action.'
+                      : '治疗、剂量或操作阈值仍待核验，不能当作已批准的操作。'}
+                  </div>
+                )}
+                {hasArticleCompletionControls && idx < articleActionDescriptions.length && (
+                  <button type="button"
+                    data-care-article-step-completion={idx + 1}
+                    data-care-action-execution-status={stepEvidence?.executionStatus || 'review_required'}
+                    data-step-state={articleStepCompleted ? 'done' : 'pending'}
+                    disabled={!canCompleteArticleStep}
+                    aria-pressed={articleStepCompleted}
+                    onClick={() => {
+                      if (!canCompleteArticleStep) return;
+                      setCompletedGuideSteps(previous => previous.includes(idx)
+                        ? previous.filter(index => index !== idx)
+                        : [...previous, idx]);
+                      setIsChecklistSaved(false);
+                      if (meta.guideType === 'careChecklist' && visibleActions[idx]) {
+                        onToggleAction(visibleActions[idx].description);
+                      }
+                    }}
+                    className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50 disabled:text-amber-800">
+                    {canCompleteArticleStep
+                      ? articleStepCompleted
+                        ? (isEn ? 'Completed · Undo' : '已完成 · 撤销')
+                        : (isEn ? 'I completed this step' : '我已完成这一步')
+                      : (isEn ? 'Pending evidence review · cannot mark completed' : '待证据核验 · 不可标记完成')}
+                  </button>
+                )}
               </section>
             );
           })}
         </div>
+
+        {hasArticleCompletionControls && (
+          <section data-care-article-progress className="mt-5 rounded-[16px] border border-emerald-100 bg-emerald-50/40 px-4 py-3">
+            <p className="text-xs font-semibold text-emerald-900">
+              {isEn ? safeArticleCompletedCount + ' steps completed · save to resume after refresh'
+                : '已完成 ' + safeArticleCompletedCount + ' 项 · 保存后可在刷新后恢复'}
+            </p>
+            <button type="button" data-care-save-progress
+              onClick={saveArticleProgress}
+              disabled={safeArticleCompletedCount === 0 || isChecklistSaved}
+              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-emerald-200 disabled:text-emerald-900">
+              {safeArticleCompletedCount === 0
+                ? (isEn ? 'Complete a safe step before saving' : '先标记已完成的操作')
+                : isChecklistSaved
+                  ? (isEn ? 'Saved ' + safeArticleCompletedCount + ' steps' : '已保存 ' + safeArticleCompletedCount + ' 项')
+                  : (isEn ? 'Save ' + safeArticleCompletedCount + ' completed steps' : '保存已完成的 ' + safeArticleCompletedCount + ' 项')}
+            </button>
+            {ctaFeedback && <p role="status" className="mt-2 text-xs font-semibold text-emerald-800">{ctaFeedback}</p>}
+            <p className="mt-2 text-[11px] leading-5 text-emerald-900/70">
+              {isEn ? 'Saved here on this device. The final observation is not counted as a completed action.'
+                : '记录保存在当前设备中；末尾的复查观察不计入已完成操作。'}
+            </p>
+          </section>
+        )}
 
         {/* Clear Endpoint Finish Block */}
         <div className="mt-9 flex items-start gap-3 rounded-[20px] bg-[#F1F6F3] px-5 py-4">
@@ -5079,6 +5168,34 @@ export function CareArticleDetail({
             </p>
           </div>
         </div>
+
+        {articleReferences.length > 0 && (
+          <details data-care-references className="mt-5 rounded-[16px] border border-slate-200/80 bg-white px-4 py-3">
+            <summary className="cursor-pointer text-[12px] font-bold text-[#1E3F4B]">
+              {isEn ? 'Reference sources (' + articleReferences.length + ')' : '参考来源（' + articleReferences.length + '）'}
+            </summary>
+            <p className="mt-2 text-[11px] leading-5 text-slate-500">
+              {isEn
+                ? 'These links provide background references. They do not constitute professional approval of each action, medication or dosage.'
+                : '以下为背景参考资料，不代表每一步操作、药物或剂量均已通过专业审核。'}
+            </p>
+            <ul className="mt-2 space-y-2">
+              {articleReferences.map(reference => (
+                <li key={reference.id} className="text-[12px] leading-5">
+                  <a
+                    href={reference.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="break-words font-semibold text-[#17647A] underline underline-offset-2"
+                  >
+                    {reference.publisher} · {reference.title}
+                  </a>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{reference.supports}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
 
       {reminderSheet && (

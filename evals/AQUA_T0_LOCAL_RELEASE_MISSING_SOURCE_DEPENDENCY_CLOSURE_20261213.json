@@ -1,0 +1,77 @@
+{
+  "schema": "AQUA_T0_LOCAL_RELEASE_MISSING_SOURCE_DEPENDENCY_CLOSURE_V1",
+  "createdDate": "2026-12-13",
+  "baseline": "696682835e55c902b7cb27a98c94d959405f1571",
+  "mainSourceHead": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "scope": "Staging-only imports of exact main source dependencies; no main code or production mutation",
+  "files": [
+    {
+      "path": "src/components/care/GlobalAquaAssistant.tsx",
+      "sha256": "ce6115972bfa98e61ef4c2cbb56263f096ce20b3365021720319cb805c33bc17",
+      "bytes": 20740
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-banggai-cardinalfish-territoriality-20261127.ts",
+      "sha256": "8c723672859d94c52231fc5d251f28a5e5d529bb14ce5022c23c6fc2fa15e025",
+      "bytes": 1770
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-beckfordi-ccby-care-group-20261128.ts",
+      "sha256": "ea14a93e34f95210a2d1e58c7c979e71009da8407ffb34a95afbf0d7a0a1f212",
+      "bytes": 3335
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-black-neon-herbertaxelrodi-shoaling-20261123.ts",
+      "sha256": "3af9ff5f1ca8a9c1edd099da4727c414a0bc4e0d2e7a0d1eee4c12ceca8837e2",
+      "bytes": 1870
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-chocolate-gourami-aquarium-captive-social-20261128.ts",
+      "sha256": "97e0b0daeacef81822054dccb2df632dd99c5f4a1a6ac7f166d37d3198e900b1",
+      "bytes": 2701
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-glasscatfish-social-behavior-20261123.ts",
+      "sha256": "4d36d30033e47573685e7c211fed4500093816779df1e755171ee236ae152693",
+      "bytes": 2243
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-home-cardinal-ph-20261202.ts",
+      "sha256": "5dbbc0b22763bbdf67d53c9b07c82adc1a63d266066b7c410fbded7600bce391",
+      "bytes": 2143
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-home-neon-rummy-gh-20261202.ts",
+      "sha256": "f566966c57ca3e3e3c74c0dfb83615107356093520b819fc1c0bdc057d5140bb",
+      "bytes": 3695
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-l240-territoriality-exact-source-review-20261123.ts",
+      "sha256": "9f5e3a705d124022d802e82dbe866a5343fceb258fb7abdef17e830ed787fd42",
+      "bytes": 1340
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-longfin-white-cloud-first-review-20261123.ts",
+      "sha256": "282802fcef216b3618816cbcce2b9baa4d14016032449a97c41a3babc2829729",
+      "bytes": 2503
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-open-cc0-husbandry-bulk-social-20261128.ts",
+      "sha256": "42984a3a2fc6ba7caa894f7d832a51a58b8ddae4850d3f1248a8e6388d1406c4",
+      "bytes": 6694
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-reviewed-household-gh-existing48-drafts-20261210.ts",
+      "sha256": "e2ae9e1c3ca8f0a8dd5426d18493b40fa2153becc1c350f66490ffeead024ec9",
+      "bytes": 69426
+    },
+    {
+      "path": "src/data/catalogReviewBatches/m2-semaprochilodus-wild-shoal-20261128.ts",
+      "sha256": "667e20013332350ff8bc39fe4ed167cb494818e3c4e57a9ae413cdc2ac5405b9",
+      "bytes": 2420
+    }
+  ],
+  "reviewerEvidenceScientificApprovalChanged": false,
+  "copyrightApprovalGranted": false,
+  "previewPermissionGranted": false
+}

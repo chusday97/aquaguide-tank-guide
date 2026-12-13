@@ -10,11 +10,11 @@ import {
 } from '../src/data/runtimeContentCatalog';
 
 const speciesId = 'sp_0001';
+const careId = 'care_01';
 const seedFish = fishData.find(item => item.id === speciesId);
-// Use the current canonical Care catalog instead of the retired guide_* ID.
-const seedCare = careTopicsData[0];
+const seedCare = careTopicsData.find(item => item.id === careId);
 assert.ok(seedFish && seedCare);
-const careId = seedCare.id;const fishBefore = structuredClone(seedFish);
+const fishBefore = structuredClone(seedFish);
 const careBefore = structuredClone(seedCare);
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async () => new Response(JSON.stringify({

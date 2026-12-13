@@ -3562,7 +3562,8 @@ const getDirectHouseholdSourceOnlyReference = (speciesId: string): HouseholdSour
   existingSixOriginalProfessionalCare[speciesId] ??
   existing15FishBaseLengthOnlyReferences[speciesId] ??
   yellowCatfishSpecialistHouseholdReference[speciesId] ??
-  existingFishBaseOriginalRecords[speciesId] ??  (speciesId === 'sp_0116' ? existingGreenArowanaBaseReference : null) ??
+  existingFishBaseOriginalRecords[speciesId] ??
+  (speciesId === 'sp_0116' ? existingGreenArowanaBaseReference : null) ??
   bySpecies[speciesId] ??  seriouslyFishReferenceRows[speciesId] ??
   seriouslyFishRemaining35Batch2References[speciesId] ??
   welsfansFirst3SourceOnly[speciesId] ??
