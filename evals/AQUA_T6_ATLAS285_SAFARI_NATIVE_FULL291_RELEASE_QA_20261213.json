@@ -1,0 +1,111 @@
+{
+  "schema": "AQUA_T6_ATLAS285_SAFARI_NATIVE_FULL291_RELEASE_QA_V1",
+  "checkedOn": "2026-12-13",
+  "task": "T6 285/291 atlas native Safari and physical distribution acceptance",
+  "sourceCommit": "3b2099b7ebd508d0230930a0b25bb80d4bd529df",
+  "sourceBranch": "release/aqua-t6-atlas285-rights-hold-20261213",
+  "sourceBase": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "scope": [
+    "read-only physical production dist",
+    "read-only source and provenance",
+    "ephemeral local Safari webdriver",
+    "one receipt file"
+  ],
+  "build": {
+    "npmBuild": "PASS",
+    "includes": [
+      "build:business-api",
+      "build:web",
+      "build:seo-admin",
+      "build:species-pages",
+      "build:care-pages",
+      "postbuild prune-vercel-static-assets"
+    ],
+    "generatedArtifact": {
+      "fileCount": 1180,
+      "fileBytes": 39098520,
+      "treeSHA256": "a7f5c57a0287c98ad2fcb13facc21e15fd31a14339965ae91b107ce76bbdd348",
+      "indexSHA256": "01e115369acd9638c357dee9599d547dfb5c11a34d9e8a8c4c7208dfdb170da8"
+    },
+    "browserReviewNoteProjection": {
+      "fieldsLocated": 42,
+      "fieldsCleared": 42,
+      "longNotesMatched": 0
+    },
+    "staticRights": {
+      "unsignedCareHanddrawnImagesInDist": 0,
+      "geistOfl11Notice": true,
+      "responsiveSpeciesImages": 972,
+      "responsiveCareImages": 118,
+      "independentUpstreamImageLicenseSignoff": "NOT_COMPLETE"
+    }
+  },
+  "nativeSafari": {
+    "result": "PASS",
+    "executionJob": "wc_job_4bvw_zXdSwmMTC7c",
+    "runtime": "macOS Safari.app controlled with /usr/bin/safaridriver; no downloaded WebKit substitute",
+    "host": "127.0.0.1, ephemeral static HTTP server",
+    "viewport": {
+      "innerWidth": 390,
+      "innerHeight": 792
+    },
+    "checkedRows": 291,
+    "sevenFieldComplete": 285,
+    "partial": 6,
+    "partialSpeciesIds": [
+      "sp_0110",
+      "sp_0217",
+      "sp_0270",
+      "sp_0372",
+      "sp_0414",
+      "sp_0416"
+    ],
+    "statuses": {
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30
+    },
+    "missingAtlasPanels": 0,
+    "unexpectedFieldStatuses": 0,
+    "missingStaticResourceHttp404": 0,
+    "elapsedMs": 43500,
+    "driverSessionClosed": true,
+    "testProcessExitCode": 0,
+    "notes": "Native Safari tested all 291 real atlas cards in a 390px viewport on the physical built dist. This is local Safari/WebKit, not an authenticated Vercel Preview login session."
+  },
+  "chrome": {
+    "result": "PASS",
+    "executionJob": "wc_job_4XiAYr0h5AJ2JgiZ",
+    "checkedRows": 291,
+    "sevenFieldComplete": 285,
+    "partial": 6,
+    "statuses": {
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30
+    },
+    "jsErrors": 0,
+    "missingStaticResourceHttp404": 0
+  },
+  "earlierSupportingReceipts": [
+    "evals/AQUA_T6_ATLAS285_REDACTED_BROWSER_FULLQA_20261213.json",
+    "evals/AQUA_T6_ATLAS285_PUBLIC_RIGHTS_AND_PREVIEW_HOLD_20261213.json",
+    "evals/AQUA_T1_T5_ATLAS285_REFERENCE_AND_VARIANT_QA_20261213.json"
+  ],
+  "releaseGate": {
+    "localDevelopmentPreflight": "PASS",
+    "localDevelopmentReleaseAuthorized": false,
+    "protectedPreviewSSOConfigured": true,
+    "protectedPreviewCreatedForCandidate": false,
+    "productionModified": false,
+    "databaseWritten": false,
+    "originalMainDirtyPreserved": true,
+    "remaining": [
+      "T0/T6 exact source and release Owner authorization; no local preflight release grant",
+      "Independent rights/attribution audit for existing responsive image assets and source-only references",
+      "Authenticated protected Vercel Preview readback of the same bundle and Safari route",
+      "Three previously identified unrelated legacy test failures need Owner reconciliation or formally accepted exception"
+    ],
+    "outcome": "TECHNICAL_NATIVE_SAFARI_ACCEPTANCE_PASS__RELEASE_AUTHORITY_HOLD"
+  }
+}
