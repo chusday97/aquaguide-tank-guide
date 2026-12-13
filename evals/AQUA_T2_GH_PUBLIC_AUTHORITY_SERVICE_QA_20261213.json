@@ -1,0 +1,63 @@
+{
+  "schema": "AQUA_T2_GH_PUBLIC_AUTHORITY_SERVICE_QA_V1",
+  "date": "2026-12-13",
+  "candidateParent": "aeb5b7c227fe07a2e1c70062b4916925808efe7f",
+  "changedPath": "scripts/test-compatibility-service-authority.ts",
+  "scope": "Test-only conditional on public GH field approvals; no scientific facts, PairRules, or service/runtime logic modified.",
+  "sourceProof": {
+    "species": [
+      "sp_0431",
+      "sp_0432"
+    ],
+    "publicApprovedGh": {
+      "sp_0431": null,
+      "sp_0432": null
+    },
+    "underlyingLegacyTestClaim": "Two GH ranges 1-2 and 5-12 disjoint; old test expected a cited hard red conflict despite public GH Field Authority not approving them.",
+    "verifiedCurrentRuntime": {
+      "status": "caution",
+      "addPolicy": "complete_information",
+      "decisionReadiness": "reviewed",
+      "blockingRules": [],
+      "warningRuleCodes": [
+        "pair_rule_group_size_and_shared_water_window",
+        "minimum_group_not_met",
+        "tank_volume_below_species_minimum"
+      ],
+      "missingData": [
+        "positive_pair_direct_evidence_missing"
+      ]
+    },
+    "firstDivergence": "GH conflict rule requires both exact public approved GH decisions and registered reviewed citations; absent public approvals means no evidence-backed hard conflict should be generated."
+  },
+  "repair": {
+    "ifBothGhApprovedAndDisjoint": "Expected not_recommended, block addPolicy, cited gh_range_conflict",
+    "otherwise": "Expected caution, complete_information addPolicy, no fabricated gh_range_conflict, missing direct positive pair evidence",
+    "standardDomainAndVersionAssertions": "Preserved",
+    "knownCaveat": "This does not approve GH source values and does not claim two fish biologically compatible."
+  },
+  "checks": {
+    "jobId": "wc_job_BRIofg0xEngJtEXT",
+    "result": "PASS",
+    "scripts": [
+      "test:compatibility-service",
+      "test:catalog-canonical-identity",
+      "test:reviewed-knowledge-fallback-boundary",
+      "test:published-content-isolation",
+      "test:catalog-review-batches",
+      "test:catalog-release-contract"
+    ],
+    "typecheck": "PASS",
+    "diffCheck": "PASS"
+  },
+  "release": {
+    "scope": "technical candidate QA only",
+    "authorityPreflight": "PASS local development",
+    "releaseAuthorized": false,
+    "protectedPreview": false,
+    "productionUnchanged": true,
+    "sourceOwnerReviewStillRequired": true,
+    "imageRightsSignoff": "OPEN"
+  },
+  "verdict": "TEST_REGRESSION_CLOSED_WITH_FAIL_CLOSED_GH_AUTHORITY__PREVIEW_RELEASE_HOLD"
+}
