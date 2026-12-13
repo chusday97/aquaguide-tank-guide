@@ -1,0 +1,111 @@
+{
+  "schema": "AQUA_T6_ATLAS285_REDACTED_BROWSER_FULLQA_V1",
+  "observedDate": "2026-12-13",
+  "baseCommit": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "previousCandidate": "b2aa557bb1c5af44930cfc1708392a6b9b42a060",
+  "changes": [
+    "vite.config.ts",
+    "evals/AQUA_T6_ATLAS285_REDACTED_BROWSER_FULLQA_20261213.json"
+  ],
+  "purpose": "Remove reviewer conflictNotes bodies from browser production bundles only, without changing original reviewer inputs, decision facts, citations or compatibility authority.",
+  "checks": {
+    "typescript": {
+      "result": "PASS",
+      "command": "npm run -s lint"
+    },
+    "browserBundle": {
+      "result": "PASS",
+      "method": "Vite build write:false",
+      "chunkCount": 73,
+      "conflictNotesArrays": 42,
+      "nonemptyConflictNotesArrays": 0,
+      "uuidPatternCount": 3,
+      "uuidClassification": "2 Zod regex constants; 1 university PDF source URL, no classified credentials",
+      "signedCareImagesEmitted": 0,
+      "allClientConflictNotesProperties": 42,
+      "allClientPropertiesRedacted": 42,
+      "longReviewerNoteSourceCount": 76,
+      "longReviewerNotesPresentInBundle": 0,
+      "strictReviewJobId": "wc_job_q9qAAxrApIKSUEyg"
+    },
+    "chrome291": {
+      "result": "PASS",
+      "jobId": "wc_job_9ynACSftzOs7zSQE",
+      "status": "completed",
+      "exitCode": 0,
+      "method": "in-memory Vite bundle -> local ephemeral HTTP -> real headless Chrome, SPA routes, viewport 390x844",
+      "checkedSpecies": 291,
+      "sevenFieldComplete": 285,
+      "partialSpecies": [
+        "sp_0110",
+        "sp_0217",
+        "sp_0270",
+        "sp_0372",
+        "sp_0414",
+        "sp_0416"
+      ],
+      "fieldTotals": {
+        "reviewed": 620,
+        "source_reference": 1387,
+        "pending": 30
+      },
+      "pageErrors": [],
+      "missingPanels": [],
+      "pageErrorCount": 0,
+      "missingPanelCount": 0,
+      "rerunAfterShorthandRedactionFix": true
+    },
+    "catalogReviewBatches": {
+      "result": "PASS",
+      "script": "npm run -s test:catalog-review-batches"
+    },
+    "catalogReleaseContract": {
+      "result": "PASS",
+      "script": "npm run -s test:catalog-release-contract"
+    },
+    "regressionGaps": [
+      {
+        "test": "test:published-content-isolation",
+        "result": "FAIL",
+        "reason": "Test seed requires seedFish and seedCare but seed entries absent; not imported by new Vite plugin"
+      },
+      {
+        "test": "test:reviewed-knowledge-fallback-boundary",
+        "result": "NOT_RUN_MISSING_FILE",
+        "reason": "package.json points to scripts/test-reviewed-knowledge-fallback-boundary.ts, which does not exist in candidate"
+      },
+      {
+        "test": "test:catalog-canonical-identity",
+        "result": "FAIL",
+        "reason": "Old approved variant identity fixture species list differs from current data; test not imported by new Vite plugin"
+      }
+    ],
+    "safariWebkit": {
+      "result": "NOT_RUN",
+      "reason": "WebKit executable unavailable on Mac"
+    },
+    "viteSourceMapOutOfRoot": {
+      "result": "SAFETY_GUARD_ENFORCED",
+      "reason": "External outDir blocked by careImagePublicationGuard; no bypass"
+    }
+  },
+  "release": {
+    "status": "HOLD",
+    "releaseAuthorized": false,
+    "protectedPreviewCreated": false,
+    "productionChanged": false,
+    "remaining": [
+      "Independent exact-scope owner release signoff and source/image rights evidence",
+      "Available local disk for full release build and controlled protected Preview",
+      "Native Safari/WebKit acceptance",
+      "Resolve unrelated existing identity/content test failures or document formal waivers"
+    ]
+  },
+  "workspace": {
+    "branch": "release/aqua-t6-atlas285-rights-hold-20261213",
+    "originalCanonicalDirtyPreserved": true,
+    "temporaryDistCleanup": "Only candidate own build output removed",
+    "noDatabaseWrites": true,
+    "noRemotePush": true
+  }
+}

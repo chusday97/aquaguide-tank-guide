@@ -4,6 +4,7 @@ import path from 'path';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import {defineConfig, loadEnv} from 'vite';
+import * as ts from 'typescript';
 import { careImagePublicationGuard, validateCareImageReleaseManifest } from './scripts/release/care-image-publication-guard';
 
 const readGitValue = (args: string[], fallback: string) => {
@@ -13,6 +14,49 @@ const readGitValue = (args: string[], fallback: string) => {
     return fallback;
   }
 };
+
+/**
+ * Release-only boundary: the client needs reviewed facts and citation IDs,
+ * not the original Reviewer working notes. Keep the field shape required by
+ * existing contracts while removing all note values from browser modules.
+ * This does not edit, approve, or reclassify the underlying source records.
+ */
+const browserReviewNoteProjection = () => ({
+  name: 'aquaguide-browser-review-notes-projection',
+  apply: 'build' as const,
+  enforce: 'pre' as const,
+  transform(source: string, rawId: string) {
+    const id = rawId.split('?')[0].replace(/\\/g, '/');
+    const isReviewerSource = id.includes('/src/data/catalogReviewBatches/') ||
+      id.includes('/src/data/compatibilityAuthorityPatches/');
+    if (!isReviewerSource || !id.endsWith('.ts')) return null;
+
+    const ast = ts.createSourceFile(id, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    // TypeScript records parser diagnostics at runtime, but SourceFile's public
+    // type does not expose them. Fail closed if a reviewer module is malformed.
+    const parsed = ast as ts.SourceFile & { parseDiagnostics?: readonly ts.Diagnostic[] };
+    if (parsed.parseDiagnostics?.length) throw new Error('AQUA_PUBLIC_REVIEWER_SOURCE_PARSE_FAILED');
+    const spans: Array<{ start: number; end: number; replacement: string }> = [];
+    const visit = (node: ts.Node) => {
+      if (ts.isPropertyAssignment(node) &&
+          (ts.isIdentifier(node.name) || ts.isStringLiteral(node.name)) &&
+          node.name.text === 'conflictNotes') {
+        spans.push({ start: node.initializer.getStart(ast), end: node.initializer.end, replacement: '[]' });
+      } else if (ts.isShorthandPropertyAssignment(node) && node.name.text === 'conflictNotes') {
+        spans.push({ start: node.getStart(ast), end: node.end, replacement: 'conflictNotes: []' });
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(ast);
+    if (!spans.length) return null;
+
+    let safe = source;
+    for (const { start, end, replacement } of spans.sort((a, b) => b.start - a.start)) {
+      safe = safe.slice(0, start) + replacement + safe.slice(end);
+    }
+    return { code: safe, map: null };
+  },
+});
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
@@ -35,7 +79,7 @@ export default defineConfig(({mode}) => {
       __AQUAGUIDE_PREVIEW_METADATA__: JSON.stringify(previewMetadata),
       __AQUAGUIDE_APPROVED_CARE_IMAGE_PATHS__: JSON.stringify(approvedCareImagePaths),
     },
-    plugins: [react(), tailwindcss(), careImagePublicationGuard()],
+    plugins: [browserReviewNoteProjection(), react(), tailwindcss(), careImagePublicationGuard()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
