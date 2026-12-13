@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import {defineConfig, loadEnv} from 'vite';
 import * as ts from 'typescript';
 import { careImagePublicationGuard, validateCareImageReleaseManifest } from './scripts/release/care-image-publication-guard';
-import { speciesMediaSafePreviewGuard } from './scripts/release/species-media-safe-preview-guard';
+import { speciesMediaSafePreviewGuard, speciesMediaSafePreviewSourceMask } from './scripts/release/species-media-safe-preview-guard';
 
 const readGitValue = (args: string[], fallback: string) => {
   try {
@@ -80,7 +80,7 @@ export default defineConfig(({mode}) => {
       __AQUAGUIDE_PREVIEW_METADATA__: JSON.stringify(previewMetadata),
       __AQUAGUIDE_APPROVED_CARE_IMAGE_PATHS__: JSON.stringify(approvedCareImagePaths),
     },
-    plugins: [browserReviewNoteProjection(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
+    plugins: [browserReviewNoteProjection(), speciesMediaSafePreviewSourceMask(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

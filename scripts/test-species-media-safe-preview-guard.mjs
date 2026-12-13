@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   parseMediaSafePreview, quarantinePreviewSpeciesMedia, unapprovedSpeciesAssetRoots,
+  maskUnsignedPreviewMediaLiterals,
 } from './release/species-media-safe-preview-guard.ts';
 
 const cases = [];
@@ -99,6 +100,44 @@ try {
     assert.equal(readFileSync(precious, 'utf8'), 'protected unrelated');
   });
   rmSync(symlinkPath);
+  ok('Care jpg/png/webp literals become same-origin safe SVG placeholder', () => {
+    const before = [
+      'src="/care-guides-handdrawn/care_tank_isometric_base.png"',
+      "imageUrl: '/care-guides-handdrawn/covers/07_green_water_cover.jpg'",
+      "cover: '/assets/qa/qa_gen_007.png?ref=1'",
+      'src="/responsive/care/abc-960.webp"',
+    ].join(' ');
+    const after = maskUnsignedPreviewMediaLiterals(before);
+    assert.equal((after.match(/image-placeholder\.svg/g) || []).length, 4);
+    assert.equal(after.includes('/care-guides-handdrawn/'), false);
+    assert.equal(after.includes('/assets/qa/'), false);
+  });
+  ok('template Care paths are masked without changing expression around them', () => {
+    const quote = String.fromCharCode(96);
+    const input = quote + '/responsive/care/$' + '{match[1]}-960.webp' + quote;
+    assert.equal(maskUnsignedPreviewMediaLiterals(input), quote + '/image-placeholder.svg' + quote);
+  });
+  ok('external images and ordinary paths remain unmodified', () => {
+    const input = '"https://commons.wikimedia.org/wiki/Special:FilePath/x.jpg" ' +
+      '"/image-placeholder.svg" ' +
+      '"/icons/logo.webp" ' +
+      '"/care-guides-handdrawn/file.json"';
+    assert.equal(maskUnsignedPreviewMediaLiterals(input), input);
+  });
+  ok('unquoted paths and unsupported extensions remain unmodified', () => {
+    const input = '/care-guides-handdrawn/direct.png ' +
+      '"/care-guides-handdrawn/instructions.md"';
+    assert.equal(maskUnsignedPreviewMediaLiterals(input), input);
+  });
+  ok('all real emergency cover URLs are statically safe-preview-maskable', () => {
+    const raw = readFileSync(
+      new URL('../src/pages/CareEncyclopedia.tsx', import.meta.url), 'utf8');
+    const count = (raw.match(/\/care-guides-handdrawn\/covers\//g) || []).length;
+    assert.ok(count >= 6, 'preset card cover literals exist');
+    const masked = maskUnsignedPreviewMediaLiterals(raw);
+    assert.ok(!masked.includes('/care-guides-handdrawn/covers/'));
+    assert.ok(masked.includes('/image-placeholder.svg'));
+  });
   console.log('AQUA_T6_IMAGELESS_PREVIEW_GUARD_QA', JSON.stringify({
     cases: cases.length, passed: cases, sourceUnchanged: true,
     previewOnly: true, noMediaReleaseGrant: true,

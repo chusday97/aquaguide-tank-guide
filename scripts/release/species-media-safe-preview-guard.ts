@@ -49,6 +49,42 @@ export const parseMediaSafePreview = (env: MediaSafeEnvironment): boolean => {
   return server;
 };
 
+/**
+ * Rewrite ONLY literal, local unsigned Care media URLs in the isolated Vite
+ * Preview browser bundle. The project sources and approved image manifest
+ * remain unchanged. Dynamic API URLs must be separately audited.
+ *
+ * Delimiters are explicitly captured to avoid rewriting arbitrary prose,
+ * unrelated image paths, third-party URLs or JavaScript expressions.
+ */
+export const maskUnsignedPreviewMediaLiterals = (source: string): string =>
+  source.replace(
+    /(["'`])\/(?:care-guides-handdrawn|assets\/qa|responsive\/care)\/[^"'`\r\n]*?\.(?:png|jpe?g|webp|gif|avif)(?:\?[^"'`\r\n]*)?\1/gi,
+    (_, quote: string) => quote + '/image-placeholder.svg' + quote,
+  );
+
+/** No-op except when both explicit safe Preview flags are present. */
+export const speciesMediaSafePreviewSourceMask = (): Plugin => {
+  let root = '';
+  let enabled = false;
+  return {
+    name: 'aquaguide-imageless-preview-static-care-url-mask',
+    apply: 'build',
+    enforce: 'pre',
+    configResolved(config: ResolvedConfig) {
+      root = config.root.replace(/\\/g, '/');
+      enabled = parseMediaSafePreview({ ...config.env, ...process.env });
+    },
+    transform(source, inputId) {
+      if (!enabled) return null;
+      const id = inputId.split('?')[0].replace(/\\/g, '/');
+      if (!id.startsWith(root + '/src/') || !/\.[cm]?[jt]sx?$/.test(id)) return null;
+      const masked = maskUnsignedPreviewMediaLiterals(source);
+      return masked === source ? null : { code: masked, map: null };
+    },
+  };
+};
+
 const inside = (base: string, target: string): boolean => {
   const rest = relative(base, target);
   return rest.length > 0 && rest !== '..' && !rest.startsWith('..' + sep) &&
