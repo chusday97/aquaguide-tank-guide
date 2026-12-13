@@ -16,7 +16,8 @@ const fakeWindow = Object.assign(new EventTarget(), { localStorage, setTimeout, 
 Object.defineProperty(globalThis, 'window', { value: fakeWindow, configurable: true });
 Object.defineProperty(globalThis, 'localStorage', { value: localStorage, configurable: true });
 
-const { evaluateTankCompatibility, getTankCompatibilityAddPolicy } = await import('../src/lib/tankCompatibilityEngine');
+// Test the actual product decision boundary, not the historical core engine.
+const { evaluateTankCompatibility, getTankCompatibilityAddPolicy } = await import('../src/services/compatibility/compatibility.service');
 const { executeSpeciesAddition } = await import('../src/services/aquarium/species-addition.service');
 const { recordExistingLivestock } = await import('../src/services/aquarium/livestock-recording.service');
 const { LocalAquaGuideRepository } = await import('../src/services/repository/local-aquaguide.repository');
@@ -80,8 +81,9 @@ const compatible = evaluateTankCompatibility({
   existingSpecies: [{ species: reviewedFreshwater, record: { quantity: 8 } }],
   candidateSpecies: reviewedFreshwater,
 });
-assert.equal(compatible.status, 'compatible');
-assert.equal(getTankCompatibilityAddPolicy(compatible.status), 'allow');
+assert.equal(compatible.status, 'insufficient_data', 'same-species bookkeeping is not independently reviewed pair permission');
+assert.equal(getTankCompatibilityAddPolicy(compatible.status), 'complete_information');
+assert.ok(compatible.missingData.some(rule => rule.code === 'positive_pair_not_selected'));
 
 const cautionTank = makeTank({
   fishes: [{ id: 'existing-neon', fishId: 'sp_0431', quantity: 6, entryDate: '2026-08-11' }],
@@ -94,19 +96,39 @@ const caution = evaluateTankCompatibility({
   existingSpecies: [{ species: reviewedFreshwater, record: { quantity: 6 } }],
   candidateSpecies: warmCandidate,
 });
-assert.equal(caution.status, 'caution');
-assert.equal(getTankCompatibilityAddPolicy(caution.status), 'confirm');
+assert.equal(caution.status, 'caution', 'without Field Authority GH approvals, do not fabricate a hard GH conflict');
+assert.ok(!caution.blockingRules.some(rule => rule.code === 'gh_range_conflict'), 'no signed GH ranges means no reviewed GH hard block');
+assert.ok(caution.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'), 'lack of positive PairRule prevents admission');
+assert.equal(getTankCompatibilityAddPolicy(caution.status), 'confirm', 'caution label alone is not the final stocking permission');
 const cautionBlocked = executeSpeciesAddition({
   aquariums: [cautionTank], aquarium: cautionTank,
   items: [{ fishId: warmCandidate.id, quantity: 1 }], speciesCatalog: [reviewedFreshwater, warmCandidate], confirmedCaution: false,
 });
 assert.equal(cautionBlocked.added, false);
-assert.equal(cautionBlocked.reason, 'confirmation_required');
+assert.equal(cautionBlocked.reason, 'missing_information', 'without positive pair evidence, decline candidate before confirmation');
 const cautionConfirmed = executeSpeciesAddition({
   aquariums: [cautionTank], aquarium: cautionTank,
   items: [{ fishId: warmCandidate.id, quantity: 1 }], speciesCatalog: [reviewedFreshwater, warmCandidate], confirmedCaution: true,
 });
-assert.equal(cautionConfirmed.added, true);
+assert.equal(cautionConfirmed.added, false, 'user confirmation must not manufacture positive pair proof');
+assert.equal(cautionConfirmed.reason, 'missing_information', 'user confirmation cannot override unapproved positive PairRule');
+assert.equal(cautionConfirmed.aquariums[0].fishes.length, cautionTank.fishes.length);
+
+// Real reviewed caution is distinct from an unauthorized green PairRule.
+const cautiousTank = makeTank({
+  dimensions: { length: '100', width: '40', height: '30' },
+  fishes: [{ id: 'gold-ram-existing', fishId: 'sp_0016', quantity: 2, entryDate: '2026-08-11' }],
+});
+const goldRam = fishData.find(fish => fish.id === 'sp_0016');
+const pandaCory = fishData.find(fish => fish.id === 'sp_0443');
+assert(goldRam && pandaCory);
+const cautionReview = executeSpeciesAddition({
+  aquariums: [cautiousTank], aquarium: cautiousTank,
+  items: [{ fishId: pandaCory.id, quantity: 6 }], speciesCatalog: [goldRam, pandaCory], confirmedCaution: false,
+});
+assert.equal(cautionReview.added, false);
+assert.equal(cautionReview.reason, 'missing_information', 'a caution without reviewed positive pair evidence cannot authorize addition');
+assert.equal(cautionReview.review?.status, 'insufficient_data', 'cautionary pair without direct positive review remains insufficient');
 
 const preyWordingExisting = makeFish({
   id: 'prey-wording-existing',
@@ -216,7 +238,10 @@ assert.equal(replay.aquarium.fishes.find(item => item.fishId === saltwater.id)?.
 const calculatorSource = readFileSync(resolve(import.meta.dirname, '../src/components/CompatibilityRiskCalculator.tsx'), 'utf8');
 assert.match(calculatorSource, /const \[recordError, setRecordError\] = useState\(''\)/, 'compatibility record failure needs an explicit UI state');
 assert.match(calculatorSource, /catch \{\s*setRecordError\(isEn \? 'Could not save the livestock record\. Try again\.' : '入缸记录没有保存成功，请重试。'\)/s, 'compatibility record failure must become stable user-facing feedback');
-assert.match(calculatorSource, /disabled=\{isRecording\}/, 'record CTA must be disabled during save');
-assert.match(calculatorSource, /选择至少 1 种准备加入的生物后，这里会直接给出结论。/, 'initial state must explain what to select');
+assert.match(calculatorSource, /disabled=\{isAddingToAquarium\}/, 'live add CTA must be disabled while actual addition is pending');
+assert.match(calculatorSource, /data-ui-block="compatibility-candidate-gallery"/, 'current candidate gallery remains accessible');
+assert.match(calculatorSource, /onClick=\{\(\) => setCandidateSourceTab\('recommend'\)\}/, 'popular species entry remains available');
+assert.match(calculatorSource, /onClick=\{importAquariumLivestock\}/, 'tank residents can be imported');
+assert.match(calculatorSource, /onClick=\{importAllWishlist\}/, 'wishlist species can be imported');
 
 console.log(`核心流程状态验收 v1 通过：${dataset.cases.length} 个 Case，覆盖混养与添加生物的至少 6 种状态。`);

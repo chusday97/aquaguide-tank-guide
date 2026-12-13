@@ -1,0 +1,51 @@
+{
+  "schema": "AQUA_T0_RC_CORE_FLOW_M1M2_SOURCE_AUTHORITY_TEST_CORRECTION_V1",
+  "date": "2026-12-13",
+  "parentCommit": "e6f2bb4338e829b95a0687dddac6f74fb2a423ec",
+  "branch": "release/aqua-t6-atlas285-rights-hold-20261213",
+  "scope": "Exact local test contract updates only, not a scientific field decision or production/Preview release.",
+  "changedFiles": [
+    {
+      "path": "scripts/test-compatibility-action-specificity.ts",
+      "sha256": "dc74f12d7e9349ee28b1ee75f132fe3449ee29b4653c986a6e57f44c9c559bd0",
+      "bytes": 9005
+    },
+    {
+      "path": "scripts/test-core-flow-state-eval-v1.ts",
+      "sha256": "5dae4c9d5fd0a5ef8ef319194f54eecfce855a4495aa37998908e1de53f1067c",
+      "bytes": 13960
+    },
+    {
+      "path": "scripts/test-core-flow-state-eval-v2.ts",
+      "sha256": "e30034565cf0ce8096c30cfa4c41669a3ff8100281ebce2b5d70a8930583e1ab",
+      "bytes": 5847
+    }
+  ],
+  "tests": {
+    "typescript": "PASS",
+    "coreFlowV1": "PASS 14 of 14 business cases",
+    "coreFlowV2": "PASS 12 of 12 business cases",
+    "compatibilityActionSpecificity": "PASS",
+    "compatibilityService": "PASS",
+    "compatibilityDomainBoundaries": "PASS",
+    "compatibilityUserPathScope": "PASS",
+    "aquariumCreationSemantics": "PASS",
+    "publishedContentIsolation": "PASS"
+  },
+  "reviewFindings": {
+    "cardinalVsNeonGH": "No public approved catalog GH review for either sp_0431 or sp_0432; no artificial gh_range_conflict may be asserted.",
+    "noPositivePairEvidence": "Cautionary warnings are not direct PairRule proof; adding either with user confirmation still returns missing_information.",
+    "currentFixtureOrder": "Species normalized by stable identity. Test neither presumes origin order nor invents a compatible single-species pair.",
+    "dailyWaterChangeCalendar": "Date selection and disabled save exist in CareCalendarDialog. Business saving in Aquarium.handleToggleWaterChangeDate independently refuses future date.",
+    "mainT2Test": "Canonical main tests had outdated GH-approved assumptions; main source and test are intentionally unchanged here and require T2 reconciliation."
+  },
+  "sourceFilesChanged": 0,
+  "reviewedFieldFactsChanged": 0,
+  "imageRightsGranted": false,
+  "existingMediaManifestRowsRetained": 81,
+  "t0OwnerFormalSignoff": false,
+  "previewAuthorizationGranted": false,
+  "productionAuthorizationGranted": false,
+  "releaseAuthorized": false,
+  "remotePushPerformed": false
+}
