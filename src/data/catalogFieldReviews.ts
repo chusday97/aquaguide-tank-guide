@@ -52,14 +52,20 @@ import { variantEvidencePhase2_17FieldReviews, variantEvidencePhase2_17VerifiedS
 import { variantEvidencePhase2_18FieldReviews, variantEvidencePhase2_18VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-18';
 import { variantEvidencePhase2_19FieldReviews, variantEvidencePhase2_19VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-19';
 import { variantEvidencePhase2_20FieldReviews, variantEvidencePhase2_20VerifiedSourceIds } from './catalogReviewBatches/variant-evidence-phase2-20';
-
+import { gbifProductionSp0487IdentityFieldReviews, gbifProductionSp0487IdentityVerifiedSourceIds } from './catalogReviewBatches/identity-gbif-production-sp0487-20261209';
+import { gbifProductionNext9IdentityFieldReviews, gbifProductionNext9VerifiedSourceIds } from './catalogReviewBatches/identity-gbif-production-next9-20261209';
+import { fishbaseFourCareTempFieldReviews, fishbaseFourCareTempVerifiedSourceIds } from './catalogReviewBatches/fishbase4-household-temperature-20261209';
+import { fishbaseThreeHomePhFieldReviews, fishbaseThreeHomePhVerifiedSourceIds } from './catalogReviewBatches/fishbase3-household-ph-20261209';
 /** Source-controlled field review record. Drafts never enter runtime Catalog. */
 export const catalogFieldReviewSchema = z.object({
   speciesId: z.string().trim().min(1),
   field: z.enum([
-    'identity', 'water', 'temperature', 'ph', 'adult_size', 'tank_size',
+    'identity', 'water', 'temperature', 'ph', 'gh', 'adult_size', 'tank_size',
     'social_behavior', 'territoriality', 'predation', 'breeding_behavior',
   ]),
+  // Research observation is not an approved aquarium husbandry or compatibility fact.
+  // Existing historical field approvals retain their prior authority contract.
+  usageScope: z.enum(['husbandry_decision', 'research_observation']).optional(),
   proposedValue: z.unknown(),
   status: z.enum(['draft', 'reviewed', 'rejected']),
   resolution: z.enum(['supported', 'unknown']).nullable(),
@@ -86,6 +92,11 @@ const fieldValueSchemas: Partial<Record<SpeciesFactKey, z.ZodType>> = {
   water: catalogWaterTypeSchema,
   temperature: nullableRangeSchema,
   ph: nullableRangeSchema,
+  // Exact-species GH has a separate, non-nullable decision-grade range.
+  gh: z.object({
+    min: z.number().finite().nonnegative(),
+    max: z.number().finite().nonnegative(),
+  }).refine(value => value.min <= value.max, 'GH range must be ordered'),
   adult_size: nullableRangeSchema,
   tank_size: z.object({
     liters: z.number().finite().nonnegative().nullable(),
@@ -101,6 +112,9 @@ const fieldValueSchemas: Partial<Record<SpeciesFactKey, z.ZodType>> = {
 };
 
 export const isCatalogFieldReviewValueValid = (review: CatalogFieldReview) => {
+  // A research-only review must use its own future display-only approval lane;
+  // even a forged reviewed+supported flag cannot promote it into Field Authority.
+  if (review.usageScope === 'research_observation' && review.status === 'reviewed') return false;
   if (review.status !== 'reviewed') return true;
   if (review.resolution === 'unknown') {
     return review.proposedValue === null && review.citationIds.length > 0 && review.conflictNotes.some(note => note.trim().length > 0);
@@ -115,8 +129,44 @@ export const REVIEWABLE_CATALOG_FIELDS: readonly SpeciesFactKey[] = [
   'social_behavior', 'territoriality', 'predation', 'breeding_behavior',
 ];
 
+/** T1 Focus9 direct-species identity REVIEW QUEUE, not signed Field Authority.
+ * GBIF original exact-species match is a licensed nomenclatural fact, not an
+ * independent approval of an Aqua catalog object or household behavior.
+ * Keep every row draft; reviewers must approve identity independently.
+ */
+const focus9GbifExactIdentityReviewDrafts: CatalogFieldReview[] = [
+  {
+    speciesId: 'sp_0135', field: 'identity',
+    proposedValue: {scientificName: 'Pseudomugil furcatus'},
+    status: 'draft', resolution: null, confidence: 'unknown',
+    citationIds: ['m2-focus9-gbif-2411765-pseudomugil-furcatus-identity-20261206'],
+    conflictNotes: ['GBIF Backbone Taxonomy 2026-11-18 archived API: usageKey 2411765, accepted exact species match, confidence 99; CC BY 4.0 with attribution. Independent Aqua species-to-catalog object identity Reviewer has NOT signed this association. No inheritance or household field approval.'],
+    reviewedAt: null,
+  },
+  {
+    speciesId: 'sp_0467', field: 'identity',
+    proposedValue: {scientificName: 'Hyphessobrycon megalopterus'},
+    status: 'draft', resolution: null, confidence: 'unknown',
+    citationIds: ['m2-focus9-gbif-2354646-hyphessobrycon-megalopterus-identity-20261206'],
+    conflictNotes: ['GBIF Backbone Taxonomy 2026-11-18 archived API: usageKey 2354646, accepted exact species match, confidence 99; CC BY 4.0 with attribution. Independent Aqua species-to-catalog object identity Reviewer has NOT signed this association. No inheritance or household field approval.', '2026-12-07 common-name identity CONFLICT / HOLD: historical Aqua fishData sp_0467 display name 黑尾大勾 refers in independent aquarium trade records to Moenkhausia costae (https://www.qtaquahk.com/zh-hant/products/%E9%BB%91%E5%B0%BE%E5%A4%A7%E5%8B%BE ; https://acshop.com.tw/goods.php?id=15486 ; https://www.greenflow.hk/zh-eng/products/costae-tetra-moenkhausia-costae), while Hyphessobrycon megalopterus is black phantom tetra / 黑扯旗 (https://tropicals.cn/species/hyphessobrycon-megalopterus). GBIF exact binomial match cannot validate a disputed Chinese common-name binding. This identity MUST remain draft and cannot become Field Authority or household compatibility data until correct catalog object ownership and distinct taxon mapping are independently reconciled. These are external citation references, not approved reusable source text.', '2026-12-07 catalog display correction: sp_0467 is now named 黑扯旗 (black phantom tetra), retaining Hyphessobrycon megalopterus and all existing taxon-scoped evidence; 黑尾大勾 refers to another traded taxon, Moenkhausia costae. This resolves the display-name mismatch ONLY. Identity remains draft pending original independent Reviewer and Field Authority. No new scientific approval or household-field publication.'],
+    reviewedAt: null,
+  },
+  {
+    speciesId: 'sp_0113', field: 'identity',
+    proposedValue: {scientificName: 'Epiplatys annulatus'},
+    status: 'draft', resolution: null, confidence: 'unknown',
+    citationIds: ['m2-focus9-gbif-2348780-epiplatys-annulatus-identity-20261206'],
+    conflictNotes: ['GBIF Backbone Taxonomy 2026-11-18 archived API: usageKey 2348780, accepted exact species match, confidence 99; CC BY 4.0 with attribution. Independent Aqua species-to-catalog object identity Reviewer has NOT signed this association. No inheritance or household field approval.'],
+    reviewedAt: null,
+  },
+];
+
 /** Aggregated source-controlled reviews; only reviewed+supported values overlay runtime profiles. */
 export const catalogFieldReviews: CatalogFieldReview[] = [
+  ...gbifProductionSp0487IdentityFieldReviews,
+  ...gbifProductionNext9IdentityFieldReviews,
+  ...fishbaseFourCareTempFieldReviews,
+  ...fishbaseThreeHomePhFieldReviews,  ...focus9GbifExactIdentityReviewDrafts,
   ...catalogReviewBatch01FieldReviews,
   ...catalogReviewBatch02,
   ...catalogReviewBatch03FieldReviews,
@@ -217,14 +267,47 @@ export const catalogContentVerifiedSourceIds = new Set([
   ...variantEvidencePhase2_18VerifiedSourceIds,
   ...variantEvidencePhase2_19VerifiedSourceIds,
   ...variantEvidencePhase2_20VerifiedSourceIds,
+  ...gbifProductionSp0487IdentityVerifiedSourceIds,
+  ...gbifProductionNext9VerifiedSourceIds,
+  ...fishbaseFourCareTempVerifiedSourceIds,
+  ...fishbaseThreeHomePhVerifiedSourceIds,  // GBIF 2026-11-18 archive (SHA-256 5d9314c4…b5a69830d2): exact taxonomic source content checked.
+  // Source verification is NOT independent identity review, rights signoff or Field Authority.
+  'm2-focus9-gbif-2411765-pseudomugil-furcatus-identity-20261206',
+  'm2-focus9-gbif-2354646-hyphessobrycon-megalopterus-identity-20261206',
+  'm2-focus9-gbif-2348780-epiplatys-annulatus-identity-20261206',
 ]);
 
 export const getCatalogFieldReviews = (speciesId: string) => catalogFieldReviews.filter(item => item.speciesId === speciesId);
 
 export const getApprovedCatalogFieldReviews = (speciesId: string) => getCatalogFieldReviews(speciesId)
-  .filter(item => item.status === 'reviewed' && item.resolution === 'supported' && item.citationIds.length > 0
+  .filter(item => item.usageScope !== 'research_observation'
+    && item.status === 'reviewed' && item.resolution === 'supported' && item.citationIds.length > 0
     && item.citationIds.every(citationId => catalogContentVerifiedSourceIds.has(citationId))
     && isCatalogFieldReviewValueValid(item));
+
+/** GH joins the original Reviewer/Field Authority without changing required
+ * onboarding families. Rejected alternatives and drafts are non-authoritative;
+ * a newer independently reviewed UNKNOWN supersedes stale supported GH.
+ */
+const latestReviewedCatalogGh = (speciesId: string) => [...getCatalogFieldReviews(speciesId)]
+  .reverse().find(item => item.field === 'gh' && item.status === 'reviewed');
+
+export const getApprovedCatalogGhReview = (speciesId: string): CatalogFieldReview | null => {
+  const latest = latestReviewedCatalogGh(speciesId);
+  if (!latest || latest.resolution !== 'supported') return null;
+  return getApprovedCatalogFieldReviews(speciesId).includes(latest) ? latest : null;
+};
+
+/** An independently reviewed GH=unknown must NOT fall back to obsolete
+ * SpeciesKnowledge just because the numerical GH review itself is missing.
+ */
+export const isReviewedCatalogGhUnknown = (speciesId: string) => {
+  const latest = latestReviewedCatalogGh(speciesId);
+  return Boolean(latest && latest.resolution === 'unknown'
+    && latest.citationIds.length > 0
+    && latest.citationIds.every(id => catalogContentVerifiedSourceIds.has(id))
+    && isCatalogFieldReviewValueValid(latest));
+};
 
 export const isCatalogSpeciesFieldReady = (speciesId: string) => {
   const reviews = getApprovedCatalogFieldReviews(speciesId);
@@ -239,7 +322,8 @@ export const applyApprovedCatalogFieldReviews = (
   reviews: CatalogFieldReview[] = getApprovedCatalogFieldReviews(profile.id),
 ): SpeciesProfile => {
   let next = profile;
-  for (const review of reviews.filter(item => item.status === 'reviewed' && item.resolution === 'supported' && item.citationIds.length > 0)) {
+  for (const review of reviews.filter(item => item.usageScope !== 'research_observation'
+    && item.status === 'reviewed' && item.resolution === 'supported' && item.citationIds.length > 0)) {
     if (!isCatalogFieldReviewValueValid(review)) continue;
     const factEvidence: SpeciesFactEvidence = {
       field: review.field,

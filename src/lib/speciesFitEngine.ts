@@ -4,8 +4,11 @@ import { isAquaticPlantSpecies, isHardscapeSpecies } from './speciesClassificati
 import { getReviewedCompatibilityProfileForFish } from '../data/compatibilityEvidence';
 import { getReviewedSpeciesKnowledgeForFish } from '../modules/knowledge/speciesKnowledge';
 import { speciesProfileFromFish } from '../services/catalog/species-profile.adapter';
-import { applyApprovedCatalogFieldReviews } from '../data/catalogFieldReviews';
-import { getCanonicalRuntimeFish } from '../data/runtimeRuleContent';
+import { getPublicApprovedCatalogFieldReviews, getPublicApprovedCatalogGhReview, getPublicLatestReviewedFieldDecision, isPublicReviewedCatalogGhUnknown } from '../data/catalogReviewedPublicProjection';
+import { getCompatibilityCoreFieldCoverageRow } from '../services/compatibility/compatibility-field-coverage.service';
+import { getCatalogCanonicalIdentity } from '../data/catalogCanonicalIdentity';
+import { getCatalogIdentityBoundary } from '../data/catalogIdentityBoundaries';
+import { resolveKnowledgeSources } from '../modules/knowledge/knowledgeSources';import { getCanonicalRuntimeFish } from '../data/runtimeRuleContent';
 import { getReviewedTemperatureAuthorityResolution } from '../data/reviewedEnvironmentConflictResolutions';
 
 export type SpeciesFitStatus = 'suitable' | 'adjustable' | 'unsuitable' | 'unknown';
@@ -66,6 +69,23 @@ const parseRange = (value?: string) => {
   return { min: Math.min(...values), max: Math.max(...values) };
 };
 
+/** Decision-grade GH requires an approved exact species field and real source parity.
+ * Legacy SpeciesKnowledge hardness can be displayed as background, not used to
+ * score aquarium fit, issue mismatch warnings or authorize stocking. */
+const getDecisionGradeGhRange = (species: Fish): { min: number; max: number } | null => {
+  if (getCatalogCanonicalIdentity(species.id) || getCatalogIdentityBoundary(species.id)) return null;
+  if (isPublicReviewedCatalogGhUnknown(species.id)) return null;
+  const approved = getPublicApprovedCatalogGhReview(species.id);
+  if (!approved) return null;
+  const range = approved.proposedValue as { min: number; max: number };
+  if (!Number.isFinite(range.min) || !Number.isFinite(range.max)
+    || range.min < 0 || range.max < range.min) return null;
+  const citations = resolveKnowledgeSources([...approved.citationIds])
+    .filter(source => source.reviewStatus === 'reviewed');
+  if (!citations.length || citations.length !== approved.citationIds.length) return null;
+  return range;
+};
+
 export const getAquariumVolumeLiters = (aquarium?: Aquarium | null) => {
   if (!aquarium?.dimensions) return null;
   const length = Number(aquarium.dimensions.length);
@@ -95,6 +115,32 @@ const getSpeciesMinLengthCm = (species: Fish) => {
   return match ? Number(match[1]) : null;
 };
 
+// This fit-only adapter consumes the same reviewed Field Authority values as
+// the legacy applyApprovedCatalogFieldReviews, without importing private
+// Reviewer batches. The fit engine only reads waterType and tank_size facts;
+// its science checks, hard blocks and stocking permissions are unchanged.
+const finiteCatalogOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+const applyPublicReviewedCatalogFitFacts = (species: Fish) => {
+  let profile = speciesProfileFromFish(species);
+  for (const review of getPublicApprovedCatalogFieldReviews(profile.id)) {
+    const value = review.proposedValue;
+    if (review.field === 'water' && ['freshwater', 'saltwater', 'brackish', 'unknown'].includes(String(value))) {
+      profile = { ...profile, waterType: value as typeof profile.waterType };
+    }
+    if (review.field === 'tank_size' && value && typeof value === 'object') {
+      const tank = value as { liters?: unknown; lengthCm?: unknown };
+      profile = {
+        ...profile,
+        minTankLiters: finiteCatalogOrNull(tank.liters),
+        minTankLengthCm: finiteCatalogOrNull(tank.lengthCm),
+      };
+    }
+  }
+  return profile;
+};
+
 const getSpeciesWaterTypes = (species: Fish): SpeciesWaterType[] => {
   species = getCanonicalRuntimeFish(species) || species;
   const reviewedProfile = getReviewedCompatibilityProfileForFish(species);
@@ -108,7 +154,7 @@ const getSpeciesWaterTypes = (species: Fish): SpeciesWaterType[] => {
   const reviewedWaterType = reviewedProfile?.waterType;
   if (reviewedWaterType) return [reviewedWaterType];
 
-  const catalogWaterType = applyApprovedCatalogFieldReviews(speciesProfileFromFish(species)).waterType;
+  const catalogWaterType = applyPublicReviewedCatalogFitFacts(species).waterType;
   if (catalogWaterType !== 'unknown') return [catalogWaterType];
 
   const text = textOf(species);
@@ -306,7 +352,7 @@ export const evaluateSpeciesForAquarium = (
     ? reviewedKnowledge.socialBehavior
     : undefined;
 
-  const catalogProfile = applyApprovedCatalogFieldReviews(speciesProfileFromFish(species));
+  const catalogProfile = applyPublicReviewedCatalogFitFacts(species);
 
   const volumeLiters = getAquariumVolumeLiters(aquarium);
   const minVolume = reviewedSpace?.minVolumeLiters ?? catalogProfile.minTankLiters ?? getSpeciesMinVolumeLiters(species);
@@ -373,7 +419,32 @@ export const evaluateSpeciesForAquarium = (
   const catalogPhRange = catalogProfile.phMin != null && catalogProfile.phMax != null
     ? { min: catalogProfile.phMin, max: catalogProfile.phMax }
     : null;
-  const phRange = reviewedEnvironment?.phRange ?? catalogPhRange ?? parseRange(species.phLevel);
+  // The exact Field Authority source applies only to an independently
+  // identified species and a reviewed, source-matched pH cell. Keep older
+  // SpeciesKnowledge if it was approved after a historical public UNKNOWN.
+  const phCoverage = getCompatibilityCoreFieldCoverageRow(species);
+  const latestPhReview = getPublicLatestReviewedFieldDecision(species.id, 'ph');
+  const proposedPh = latestPhReview?.proposedValue as { min?: unknown; max?: unknown } | null;
+  const phIdentityHeld = phCoverage.identityReadiness === 'unreviewed_new_object'
+    || phCoverage.identityReadiness === 'unresolved_identity'
+    || Boolean(getCatalogCanonicalIdentity(species.id))
+    || Boolean(getCatalogIdentityBoundary(species.id));
+  const unknownPhOverridesLegacy = latestPhReview?.resolution === 'unknown'
+    && (!latestPhReview.reviewedAt || !reviewedEnvironment?.evidence.reviewedAt
+      || Date.parse(latestPhReview.reviewedAt) >= Date.parse(reviewedEnvironment.evidence.reviewedAt));
+  const reviewedCatalogPh = phCoverage.identityReadiness === 'reviewed_direct_identity'
+    && !phIdentityHeld && phCoverage.fields.ph.disposition === 'ready'
+    && phCoverage.fields.ph.status === 'reviewed_supported'
+    && phCoverage.fields.ph.authoritySource === 'catalog_field_review'
+    && latestPhReview?.resolution === 'supported' && latestPhReview.provenance === 'direct'
+    && latestPhReview.citationIds.length > 0
+    && latestPhReview.citationIds.every(id => phCoverage.fields.ph.evidenceIds.includes(id))
+    && typeof proposedPh?.min === 'number' && typeof proposedPh.max === 'number'
+    && Number.isFinite(proposedPh.min) && Number.isFinite(proposedPh.max)
+    && proposedPh.min <= proposedPh.max
+    ? { min: proposedPh.min, max: proposedPh.max } : null;
+  const phRange = phIdentityHeld || unknownPhOverridesLegacy ? null
+    : reviewedCatalogPh ?? reviewedEnvironment?.phRange ?? catalogPhRange ?? parseRange(species.phLevel);
   const currentPh = aquarium.ph !== undefined && aquarium.ph !== '' && Number.isFinite(Number(aquarium.ph))
     ? Number(aquarium.ph)
     : null;
@@ -402,8 +473,7 @@ export const evaluateSpeciesForAquarium = (
     score -= 2;
   }
 
-  const hardnessRange = reviewedEnvironment?.hardnessDgh;
-  const currentHardnessDgh = aquarium.hardnessDgh !== undefined && aquarium.hardnessDgh !== '' && Number.isFinite(Number(aquarium.hardnessDgh))
+  const hardnessRange = getDecisionGradeGhRange(species);  const currentHardnessDgh = aquarium.hardnessDgh !== undefined && aquarium.hardnessDgh !== '' && Number.isFinite(Number(aquarium.hardnessDgh))
     ? Number(aquarium.hardnessDgh)
     : null;
   const hardnessSensitive = /虾|螺|珊瑚|海葵|水母|苏拉威西|水晶/i.test(identityText);

@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowLeftRight, Box, Calculator, CheckCircle2, ChevronLeft, ChevronRight, Flame, Heart, HeartOff, Info, Scale, Share2, Skull, SlidersHorizontal, Thermometer, Waves, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { Aquarium, Fish, MemorialCauseCode } from '../types';
 import { fishData } from '../data/fishData';
+import { getDisplayableResearchObservations } from '../data/researchObservations';
 import { getCareTaxonomyPath, getLifeType, getSpeciesRoleLabel, getToolFunctions } from '../modules/species/species.service';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass } from '../lib/speciesVisual';
 // Always evaluate the visible fit summary using the same scientific
@@ -16,6 +17,9 @@ import { resolveKnowledgeSources } from '../modules/knowledge/knowledgeSources';
 import { evaluateCompatibilityDecision } from '../modules/knowledge/compatibilityKnowledge';
 import { buildSpeciesCarePresentation } from '../modules/knowledge/speciesCarePresentation';
 import { buildBeginnerSpeciesSummary } from '../modules/knowledge/speciesBeginnerSummary';
+import { getCompatibilitySpeciesOverview } from '../services/compatibility/compatibility-species-overview.service';
+import { getRuntimeCompatibilityEvidenceRevision, subscribeRuntimeCompatibilityEvidence } from '../data/runtimeCompatibilityEvidence';
+import { resolveSpeciesFeedingPresentation } from '../modules/knowledge/speciesFeedingPresentation';
 import type { PreviewImage } from './common/ImagePreviewModal';
 import { AdaptiveDetailContent } from './common/AdaptiveDetailContent';
 import { SurfaceHeader } from './common/SurfaceHeader';
@@ -28,6 +32,7 @@ import { normalizeSpeciesBatches } from '../services/aquarium/species-batches.se
 import { deriveSpeciesGroups, findGroupForSpecies, getVariantLabel } from '../lib/speciesGrouping';
 import { QuickDatePicker } from './forms/QuickDatePicker';
 import { MemorialCauseSelector } from './memorial/MemorialCauseSelector';
+import { ReviewedCompatibilityProfileSources } from './ReviewedCompatibilityProfileSources';
 
 const ImagePreviewModal = lazy(() => import('./common/ImagePreviewModal').then(module => ({ default: module.ImagePreviewModal })));
 const Interactive3DFishWrapper = lazy(() => import('./Interactive3DFishWrapper'));
@@ -111,22 +116,18 @@ const getReviewedSpaceKnowledge = (fish: Fish) => {
 };
 
 const getMinimumTankLiters = (fish: Fish) => {
-  const reviewedSpace = getReviewedSpaceKnowledge(fish);
-  if (reviewedSpace?.minVolumeLiters != null) return reviewedSpace.minVolumeLiters;
-  const match = fish.tankSize.match(/(\d+)/);
-  return match ? Number(match[1]) : null;
+  const fact = buildBeginnerSpeciesSummary(fish).facts.find(item => item.label === '至少多大鱼缸');
+  const number = fact?.verified ? fact.value.match(/[0-9]+(?:[.][0-9]+)?/) : null;
+  return number ? Number(number[0]) : null;
 };
-
 const getTankSizeRequirementLabel = (fish: Fish, isEn = false) => {
-  const reviewedSpace = getReviewedSpaceKnowledge(fish);
-  if (!reviewedSpace) return fish.tankSize;
-  const parts = [
-    reviewedSpace.minVolumeLiters != null ? `≥${reviewedSpace.minVolumeLiters}L` : null,
-    reviewedSpace.minTankLengthCm != null
-      ? (isEn ? `tank length ≥${reviewedSpace.minTankLengthCm}cm` : `缸长 ≥${reviewedSpace.minTankLengthCm}cm`)
-      : null,
-  ].filter(Boolean);
-  return parts.join(' · ') || fish.tankSize;
+  const fact = buildBeginnerSpeciesSummary(fish).facts.find(item => item.label === '至少多大鱼缸');
+  if (getCompatibilitySpeciesOverview(fish).identityHeld)
+    return isEn ? 'Minimum tank size pending identity review' : '最小水体待核验';
+  if (fact?.verified) return fact.value;
+  return fish.tankSize?.trim()
+    ? fish.tankSize + (isEn ? ' (unreviewed catalog reference)' : '（图鉴参考·待核验）')
+    : (isEn ? 'Tank size pending review' : '鱼缸空间待核验');
 };
 
 const getSwimmingZoneLabel = (zone: string | undefined, isEn = false) => {
@@ -176,11 +177,6 @@ const getDifficultyBadgeClass = (difficulty: Fish['difficulty']) => {
   return 'bg-red-50 text-red-600 border-red-200';
 };
 
-const getFishTemperatureTheme = (tempString: string) => {
-  const match = tempString.match(/(\d+)-(\d+)/);
-  if (!match) return { needsHeater: false };
-  return { needsHeater: parseInt(match[1], 10) >= 20 };
-};
 
 const getFitStatusClass = (status: FitStatus) => {
   if (status === 'ok') return 'border-emerald-100 bg-emerald-50 text-emerald-700';
@@ -263,18 +259,24 @@ const getSecondaryCareType = (fish: Fish) => {
 };
 
 const getSpeciesFitAssessment = (fish: Fish, aquarium: Aquarium | null | undefined, t: any, isEn = false): SpeciesFitAssessment => {
-  const tempRange = parseRange(fish.waterTemperature);
-  const phRange = parseRange(fish.phLevel);
+  // User-facing fit metrics must consume the already-reviewed authority ranges.
+  // Catalog references remain visible in Advanced Details, but cannot turn a
+  // water-quality metric green or authorize adding fish to a tank.
+  const reviewedOverview = getCompatibilitySpeciesOverview(fish);
+  const reviewedRanges = reviewedOverview.reviewedRanges;
+  const tempRange = reviewedRanges.temperature ?? null;
+  const phRange = reviewedRanges.ph ?? null;
+  const reviewedTemperatureLabel = tempRange ? `${tempRange.min}–${tempRange.max}℃` : null;
+  const reviewedPhLabel = phRange ? `${phRange.min}–${phRange.max}` : null;
   const tankLiters = getTankVolumeLiters(aquarium);
-  const minLiters = getMinimumTankLiters(fish);
+  // Only reviewed tank authority may drive a positive fit status.
+  const minLiters = reviewedOverview.reviewedTank?.minVolumeLiters ?? null;
   const currentTemperature = aquarium?.targetTemperature ? Number(aquarium.targetTemperature) : null;
   const currentPh = aquarium?.ph !== undefined && aquarium.ph !== '' && Number.isFinite(Number(aquarium.ph)) ? Number(aquarium.ph) : null;
   const currentHardnessDgh = aquarium?.hardnessDgh !== undefined && aquarium.hardnessDgh !== '' && Number.isFinite(Number(aquarium.hardnessDgh)) ? Number(aquarium.hardnessDgh) : null;
   const taxonomy = getCareTaxonomyPath(fish);
   const isSaltwaterSpecies = taxonomy.waterType.includes('海水');
   const waterTypeMismatch = !!aquarium && ((aquarium.waterType === 'Saltwater') !== isSaltwaterSpecies);
-  const needsHeater = getFishTemperatureTheme(fish.waterTemperature).needsHeater;
-  const heaterMissing = needsHeater && aquarium?.equipment?.heater === false;
   const existingLivestock = getExistingLivestock(aquarium);
   const isEmptyTank = existingLivestock.length === 0;
   const alreadyInTank = existingLivestock.some(item => item.fish.id === fish.id);
@@ -297,16 +299,20 @@ const getSpeciesFitAssessment = (fish: Fish, aquarium: Aquarium | null | undefin
     {
       type: 'temperature',
       label: isEn ? "Temperature" : "温度",
-      current: currentTemperature ? `${currentTemperature}℃` : t('encyclopedia.noTankSelected'),
-      requirement: fish.waterTemperature,
-      status: !aquarium || !currentTemperature || !tempRange
+      current: currentTemperature != null ? `${currentTemperature}℃` : (isEn ? 'Temperature not recorded' : '水温未记录'),
+      requirement: reviewedTemperatureLabel
+        ? `${reviewedTemperatureLabel} ${isEn ? '(reviewed)' : '（已核验）'}`
+        : (isEn ? 'Species temperature range pending review' : '物种适宜水温范围待核验'),
+      status: !aquarium || currentTemperature == null || !tempRange
         ? 'info'
         : currentTemperature >= tempRange.min && currentTemperature <= tempRange.max ? 'ok' : 'warning',
-      advice: !aquarium || !currentTemperature
+      advice: !aquarium || currentTemperature == null
         ? t('encyclopedia.adviceTempNoTank')
-        : currentTemperature >= (tempRange?.min || 0) && currentTemperature <= (tempRange?.max || 99)
-          ? t('encyclopedia.tempMatch')
-          : t('encyclopedia.tempWarning', { range: fish.waterTemperature, current: currentTemperature }),
+        : !tempRange
+          ? (isEn ? 'Temperature guidance is pending scientific review; catalog references cannot confirm suitability.' : '该物种的适宜水温尚待审核；图鉴参考值不能用来判断当前鱼缸适合。')
+          : currentTemperature >= tempRange.min && currentTemperature <= tempRange.max
+            ? t('encyclopedia.tempMatch')
+            : t('encyclopedia.tempWarning', { range: reviewedTemperatureLabel, current: currentTemperature }),
     },
     {
       type: 'water_parameter',
@@ -317,19 +323,19 @@ const getSpeciesFitAssessment = (fish: Fish, aquarium: Aquarium | null | undefin
             currentHardnessDgh != null ? `GH ${currentHardnessDgh} dGH` : null,
           ].filter(Boolean).join(' · ')
         : t('encyclopedia.noTankSelected'),
-      requirement: phRange ? `pH ${fish.phLevel}` : (isEn ? 'pH review pending' : 'pH 待审核'),
+      requirement: reviewedPhLabel ? `pH ${reviewedPhLabel} ${isEn ? '(reviewed)' : '（已核验）'}` : (isEn ? 'pH review pending' : 'pH 待核验'),
       status: !aquarium || !phRange || currentPh == null
         ? 'info'
         : currentPh >= phRange.min && currentPh <= phRange.max ? 'ok' : 'warning',
       advice: !aquarium
         ? (isEn ? 'Select a tank to compare measured water parameters.' : '选择鱼缸后可对照实测水质参数。')
         : !phRange
-          ? (isEn ? 'The species pH range is still under review.' : '该物种的 pH 适宜范围仍待审核。')
+          ? (isEn ? 'The species pH range is pending scientific review; catalog values cannot establish suitability.' : '该物种的 pH 范围尚待审核；图鉴参考值不能据此确认鱼缸水质适合。')
           : currentPh == null
-            ? (isEn ? `Record a stable pH to compare with ${fish.phLevel}.` : `记录稳定 pH 后可与 ${fish.phLevel} 对照。`)
+            ? (isEn ? `Record a stable pH to compare with ${reviewedPhLabel}.` : `记录稳定 pH 后可与已核验范围 ${reviewedPhLabel} 对照。`)
             : currentPh >= phRange.min && currentPh <= phRange.max
-              ? (isEn ? 'Recorded pH is within the reviewed range.' : '已记录 pH 位于适宜范围内。')
-              : (isEn ? `Recorded pH is outside ${fish.phLevel}; re-test before making large adjustments.` : `已记录 pH 超出 ${fish.phLevel}；先复测确认稳定值，不要直接大幅调水。`),
+              ? (isEn ? 'Recorded pH is within the reviewed range.' : '已记录 pH 位于已核验范围内。')
+              : (isEn ? `Recorded pH is outside ${reviewedPhLabel}; re-test before making large adjustments.` : `已记录 pH 超出已核验范围 ${reviewedPhLabel}；先复测确认稳定值，不要直接大幅调水。`),
     },
   ];
 
@@ -338,13 +344,17 @@ const getSpeciesFitAssessment = (fish: Fish, aquarium: Aquarium | null | undefin
       type: 'space',
       label: isEn ? "Tank Size" : "缸体大小",
       current: tankLiters ? `~${tankLiters}L` : t('encyclopedia.noTankSelected'),
-      requirement: getTankSizeRequirementLabel(fish, isEn),
+      requirement: minLiters
+        ? (isEn ? 'Reviewed minimum ≥' + minLiters + 'L' : '已核验最低水体 ≥' + minLiters + 'L')
+        : (isEn ? 'Minimum tank size pending review' : '最小水体待核验'),
       status: !tankLiters || !minLiters ? 'info' : tankLiters >= minLiters ? 'ok' : tankLiters < minLiters * 0.65 ? 'danger' : 'warning',
-      advice: !tankLiters || !minLiters
+      advice: !tankLiters
         ? t('encyclopedia.adviceSpaceNoTank')
-        : tankLiters >= minLiters
-          ? t('encyclopedia.adviceSpaceSuitable')
-          : t('encyclopedia.adviceSpaceWarning', { min: minLiters, current: tankLiters }),
+        : !minLiters
+          ? (isEn ? 'A minimum tank volume has not been reviewed for this species; do not use the catalog reference to approve stocking.' : '该物种的最低水体尚未核验；图鉴参考规格不能作为入缸许可。')
+          : tankLiters >= minLiters
+            ? t('encyclopedia.adviceSpaceSuitable')
+            : t('encyclopedia.adviceSpaceWarning', { min: minLiters, current: tankLiters }),
     },
   ];
 
@@ -375,15 +385,16 @@ const getSpeciesFitAssessment = (fish: Fish, aquarium: Aquarium | null | undefin
       type: 'heater',
       label: isEn ? "Heater" : "加热",
       current: aquarium ? (aquarium.equipment?.heater ? t('encyclopedia.heaterYes') : t('encyclopedia.heaterNo')) : t('encyclopedia.noTankSelected'),
-      requirement: needsHeater ? t('encyclopedia.heaterYes') : t('encyclopedia.heaterNo'),
-      status: !aquarium ? 'info' : heaterMissing ? 'warning' : 'ok',
+      requirement: tempRange
+        ? (isEn ? 'Assess against the reviewed temperature range and measured tank water' : '请结合已核验水温范围与鱼缸实测温度判断')
+        : (isEn ? 'Heating requirements pending review' : '加热需求待核验'),
+      // Temperature range alone is not a reviewed heater-equipment prescription.
+      status: 'info',
       advice: !aquarium
         ? t('encyclopedia.adviceHeaterNoTank')
-        : heaterMissing
-          ? t('encyclopedia.adviceHeaterWarning')
-          : needsHeater
-            ? (t('encyclopedia.freshwater') === '淡水' ? '已配置加热棒，建议同时使用温度计观察波动。' : 'Heater configured. Thermometer is recommended to monitor temp fluctuations.')
-            : (t('encyclopedia.freshwater') === '淡水' ? '当前物种通常不强制配置加热棒。' : 'Heater not strictly required for this species.'),
+        : !tempRange
+          ? (isEn ? 'No reviewed temperature range is available; do not assume the heater is or is not needed.' : '尚无已核验水温范围，不能直接认定需要或不需要加热设备。')
+          : (isEn ? 'Compare the reviewed temperature range with measured water temperature before deciding on heating equipment.' : '先对照已核验水温范围与缸内实测水温，再判断是否需要加热设备。'),
     },
   ];
 
@@ -489,6 +500,7 @@ export function SpeciesDetailDialog({
 }: SpeciesDetailDialogProps) {
   const { t, i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const reviewedAuthorityRevision = useSyncExternalStore(subscribeRuntimeCompatibilityEvidence, getRuntimeCompatibilityEvidenceRevision);
   const translateLabel = (label: string) => {
     if (label === '水体类型') return t('encyclopedia.waterType');
     if (label === '温度') return t('encyclopedia.tempLabelBasic');
@@ -617,6 +629,7 @@ export function SpeciesDetailDialog({
   }, [displayFit]);
 
   const speciesKnowledge = useMemo(() => fish ? buildSpeciesKnowledgeProfile(fish) : null, [fish]);
+  const researchObservations = fish ? getDisplayableResearchObservations(fish.id) : [];
   const effectiveHousing = useMemo(() => fish ? getSpeciesHousingAuthority(fish, isEn) : null, [fish, isEn]);
   const sexIdentificationGuide = speciesKnowledge?.knowledge.sexIdentification || null;
   const reproductionKnowledge = speciesKnowledge?.knowledge.reproduction || null;
@@ -644,7 +657,8 @@ export function SpeciesDetailDialog({
     || socialSources.length > 0
     || spaceSources.length > 0;
   const carePresentation = useMemo(() => fish ? buildSpeciesCarePresentation(fish) : null, [fish]);
-  const beginnerSummary = useMemo(() => fish ? buildBeginnerSpeciesSummary(fish) : null, [fish]);
+  const beginnerSummary = useMemo(() => fish ? buildBeginnerSpeciesSummary(fish) : null, [fish, reviewedAuthorityRevision]);
+  const homeOverview = useMemo(() => fish ? getCompatibilitySpeciesOverview(fish) : null, [fish, reviewedAuthorityRevision]);
   const compatibilityDecision = useMemo(() => {
     if (!fish || !aquariumContext) return null;
     const selectedQuantity = aquariumContext.fishes.find(item => item.fishId === fish.id)?.quantity || 1;
@@ -659,7 +673,7 @@ export function SpeciesDetailDialog({
         ...existingItems,
       ],
     });
-  }, [fish, aquariumContext]);
+  }, [fish, aquariumContext, reviewedAuthorityRevision]);
   const compatibilityPairs = compatibilityDecision?.pairResults || [];
 
   const mainActionLabel = useMemo(() => {
@@ -882,8 +896,7 @@ export function SpeciesDetailDialog({
               </div>
 
               <div className="modalBody species-detail-body app-scrollbar-hidden p-0 flex-1 overflow-y-auto">
-                <div className="p-4 sm:p-6 space-y-4 max-w-3xl mx-auto" data-species-detail-layout="tabbed-scientific-folio">
-                  {/* Hero Section: Centered Specimen Stage */}
+                <div className="p-4 sm:p-6 space-y-4 max-w-3xl mx-auto" data-species-detail-layout="tabbed-scientific-folio" data-reviewed-evidence-revision={reviewedAuthorityRevision}>                  {/* Hero Section: Centered Specimen Stage */}
                   <section className="relative overflow-hidden rounded-2xl border border-[#E5E1D5] bg-white p-5 sm:p-7 shadow-xs text-center">
                     <div className="font-mono text-[10px] sm:text-[11px] font-bold tracking-[2px] uppercase text-emerald-900/60">
                       NO. {fish.id.replace('sp_', '')} · {fish.category === 'fish' ? (isEn ? 'FISH SPECIMEN' : '鱼类标本') : fish.category === 'shrimp' ? (isEn ? 'SHRIMP SPECIMEN' : '虾蟹标本') : (isEn ? 'AQUATIC SPECIMEN' : '水族标本')}
@@ -1085,54 +1098,87 @@ export function SpeciesDetailDialog({
                   {activeTab === 'params' && (
                     <div className="space-y-3">
                       {beginnerSummary && (
-                        <section data-species-beginner-summary className="rounded-xl bg-white px-4 py-4 shadow-xs">
+                        <section data-species-beginner-summary data-species-environment-summary className="rounded-xl bg-white px-4 py-4 shadow-xs">
                           <h3 className="text-base font-bold text-slate-900">养之前，先看这 4 件事</h3>
+                          <p data-household-care-confidence-explainer className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                            已核验的养护条件可供参考；尚待核对的常见水质范围仅作为参考，不代表安全入缸。混养需另结合鱼缸和其他鱼类判断。
+                          </p>
                           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                             {beginnerSummary.facts.map(fact => (
-                              <div key={fact.label} className="min-w-0">
+                              <div key={fact.label} className="min-w-0" data-household-care-fact={fact.label} data-household-care-confidence={fact.verified ? 'verified' : 'insufficient'}>
                                 <dt className="text-xs text-slate-500">{fact.label}</dt>
                                 <dd className={`mt-1 text-sm font-semibold leading-snug ${fact.verified ? 'text-slate-900' : 'text-amber-800'}`}>
                                   {fact.value}
                                 </dd>
-                              </div>
-                            ))}
+                                <span className={fact.verified ? "mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800" : "mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800"}>
+                                  {fact.verified ? '已核验' : '资料待补'}
+                                </span>
+                              </div>                            ))}
                           </dl>
                           <p className="mt-3 text-xs leading-relaxed text-slate-600">{beginnerSummary.mixingLine}</p>
                           <p className="mt-1.5 text-xs text-slate-500">{beginnerSummary.footnote}</p>
                         </section>
                       )}
-                      <details data-species-advanced-details className="rounded-xl bg-white/80 px-4 pb-3 pt-2">
+                      {/* Short reviewed feeding guidance stays visible; technical details may collapse. */}
+                      {(() => {
+                        const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
+                        const feedingSources = reviewedFeeding ? resolveKnowledgeSources(reviewedFeeding.sourceIds) : [];
+                        return (
+                          <section data-species-feeding-summary className="rounded-xl border border-[#E5E1D5] bg-white px-4 py-3 shadow-xs">
+                            <h3 className="text-sm font-bold text-slate-900">喂养速览</h3>
+                            <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                              {reviewedFeeding?.recommendedFoods
+                                ? reviewedFeeding.recommendedFoods
+                                : reviewedFeeding?.feedingType
+                                  ? `已核验食性：${reviewedFeeding.feedingType}；具体饵料待核验。`
+                                  : '物种专属食谱待核验；不能套用通用食物推荐。'}
+                            </p>
+                            {reviewedFeeding?.mode === 'inherited' && (
+                              <p className="mt-1.5 text-[11px] text-amber-800">此信息继承已审原种资料，不等于品系专属结论。</p>
+                            )}
+                            <div data-species-feeding-sources className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                              {feedingSources.length > 0 ? feedingSources.slice(0, 2).map(source => (
+                                <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                                  来源：{source.publisher}
+                                </a>
+                              )) : <span>暂无可公开核对的物种专属投喂来源链接。</span>}
+                            </div>
+                          </section>
+                        );
+                      })()}
+                      <details data-species-advanced-details data-disclosure-purpose="advanced_data" className="rounded-xl bg-white/80 px-4 pb-3 pt-2">
                         <summary className="cursor-pointer py-2 text-sm font-semibold text-slate-800">查看专业水质参数、投喂细节与原始参考值</summary>
                         <p className="mb-3 text-xs leading-relaxed text-slate-500">以下含尚未逐项复核的图鉴基础字段，不代表已经确认的物种专属标准。请优先以已核验资料为准。</p>
                         <div className="space-y-3">
                       {/* 1. Temperature Bar */}
                       {(() => {
-                        const parsed = parseRange(fish.waterTemperature);
-                        const tMin = parsed?.min ?? 22;
-                        const tMax = parsed?.max ?? 28;
+                        const approved = homeOverview?.reviewedRanges.temperature ?? null;
+                        const parsed = approved ?? (!homeOverview?.identityHeld ? parseRange(fish.waterTemperature) : null);
+                        const tMin = parsed?.min ?? 0;
+                        const tMax = parsed?.max ?? 0;
                         const leftPct = Math.max(0, Math.min(100, ((tMin - 18) / (34 - 18)) * 100));
                         const widthPct = Math.max(8, Math.min(100 - leftPct, ((tMax - tMin) / (34 - 18)) * 100));
                         return (
-                          <div className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs">
-                            <div className="flex items-baseline justify-between">
+                          <div data-aqua-home-temp-source={approved ? 'reviewed' : parsed ? 'catalog_reference' : 'pending'} data-household-care-confidence={approved ? 'verified' : parsed ? 'reference' : 'insufficient'} className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs">                            <div className="flex items-baseline justify-between">
                               <span className="text-xs font-bold text-[#5C5B52] flex items-center gap-1.5">
                                 <span>🌡️</span>
                                 <span>适宜水温区间</span>
                               </span>
                               <span className="font-mono text-base sm:text-lg font-bold text-[#141512]">
-                                {tMin} – {tMax} <span className="text-xs font-normal text-[#8C8A80]">℃</span>
+                                {parsed ? String(tMin) + ' – ' + String(tMax) : '待核验'} {parsed && <span className="text-xs font-normal text-[#8C8A80]">℃</span>}
                               </span>
                             </div>
+                            <p className="mt-1 text-xs text-slate-500">{approved ? '已核验适宜范围' : parsed ? '仅图鉴参考·未核验，不作为入缸依据' : '无已核验物种温度范围'}</p>
                             {/* Visual Continuous Range Slider */}
-                            <div className="mt-3 relative h-3 rounded-full bg-[#EAE7DC]/70 overflow-hidden">
+                            <div className={'mt-3 relative h-3 rounded-full bg-[#EAE7DC]/70 overflow-hidden ' + (!parsed ? 'hidden' : '')}>
                               <div
                                 className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 shadow-xs"
                                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                               />
                             </div>
-                            <div className="mt-1.5 flex justify-between font-mono text-[10px] text-[#8C8A80]">
+                            <div className={'mt-1.5 flex justify-between font-mono text-[10px] text-[#8C8A80] ' + (!parsed ? 'hidden' : '')}>
                               <span>18℃ 低温</span>
-                              <span className="text-[#5C5B52] font-sans font-medium">最佳生长温区</span>
+                              <span className="text-[#5C5B52] font-sans font-medium">{approved ? '已核验范围' : '图鉴参考范围'}</span>
                               <span>34℃ 高温</span>
                             </div>
                           </div>
@@ -1141,32 +1187,33 @@ export function SpeciesDetailDialog({
 
                       {/* 2. pH Bar */}
                       {(() => {
-                        const parsed = parseRange(fish.phLevel);
-                        const pMin = parsed?.min ?? 6.5;
-                        const pMax = parsed?.max ?? 7.5;
+                        const approved = homeOverview?.reviewedRanges.ph ?? null;
+                        const parsed = approved ?? (!homeOverview?.identityHeld ? parseRange(fish.phLevel) : null);
+                        const pMin = parsed?.min ?? 0;
+                        const pMax = parsed?.max ?? 0;
                         const leftPct = Math.max(0, Math.min(100, ((pMin - 4.0) / (9.0 - 4.0)) * 100));
                         const widthPct = Math.max(8, Math.min(100 - leftPct, ((pMax - pMin) / (9.0 - 4.0)) * 100));
                         return (
-                          <div className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs">
-                            <div className="flex items-baseline justify-between">
+                          <div data-aqua-home-ph-source={approved ? 'reviewed' : parsed ? 'catalog_reference' : 'pending'} data-household-care-confidence={approved ? 'verified' : parsed ? 'reference' : 'insufficient'} className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs">                            <div className="flex items-baseline justify-between">
                               <span className="text-xs font-bold text-[#5C5B52] flex items-center gap-1.5">
                                 <span>💧</span>
                                 <span>酸碱度平衡 (pH)</span>
                               </span>
                               <span className="font-mono text-base sm:text-lg font-bold text-[#141512]">
-                                {pMin} – {pMax} <span className="text-xs font-normal text-[#8C8A80]">{pMax < 7 ? '弱酸' : pMin > 7 ? '弱碱' : '中性微酸'}</span>
+                                {parsed ? String(pMin) + ' – ' + String(pMax) : '待核验'}
                               </span>
                             </div>
+                            <p className="mt-1 text-xs text-slate-500">{approved ? '已核验 pH 范围' : parsed ? '仅图鉴参考·未核验，不作为入缸依据' : '无已核验 pH 范围'}</p>
                             {/* Visual Continuous Range Slider */}
-                            <div className="mt-3 relative h-3 rounded-full bg-[#EAE7DC]/70 overflow-hidden">
+                            <div className={'mt-3 relative h-3 rounded-full bg-[#EAE7DC]/70 overflow-hidden ' + (!parsed ? 'hidden' : '')}>
                               <div
                                 className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500 shadow-xs"
                                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                               />
                             </div>
-                            <div className="mt-1.5 flex justify-between font-mono text-[10px] text-[#8C8A80]">
+                            <div className={'mt-1.5 flex justify-between font-mono text-[10px] text-[#8C8A80] ' + (!parsed ? 'hidden' : '')}>
                               <span>pH 4.0</span>
-                              <span className="text-[#5C5B52] font-sans font-medium">常规原生水系</span>
+                              <span className="text-[#5C5B52] font-sans font-medium">{approved ? '已核验范围' : '图鉴参考范围'}</span>
                               <span>pH 9.0</span>
                             </div>
                           </div>
@@ -1181,7 +1228,7 @@ export function SpeciesDetailDialog({
                             {getTankSizeRequirementLabel(fish, isEn)}
                           </div>
                           <p className="mt-0.5 text-[10px] text-slate-500">
-                            {getMinimumTankLiters(fish) ? `最小容积 ≥${getMinimumTankLiters(fish)}L` : '满足基础游动空间'}
+                            {getMinimumTankLiters(fish) ? `最小容积 ≥${getMinimumTankLiters(fish)}L` : '最小水体待核验'}
                           </p>
                         </div>
                         <div className={`rounded-xl border p-3.5 shadow-2xs ${
@@ -1212,26 +1259,21 @@ export function SpeciesDetailDialog({
 
                       {/* 4. Feeding & Nutrition Bento Board (食物与投喂管理) */}
                       {(() => {
-                        const dietRaw = (fish.feedingProfile?.dietType || fish.feedingProfile?.feedingType || fish.diet || '').toLowerCase();
+                        const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
+                        const dietRaw = (reviewedFeeding?.feedingType || '').toLowerCase();
                         const isCarnivore = /肉|活饵|predat|carniv/i.test(dietRaw);
                         const isHerbivore = /草|藻|algae|herbiv/i.test(dietRaw);
-                        const dietBadgeLabel = carePresentation?.sourceStatus === 'verified'
+                        const dietBadgeLabel = reviewedFeeding?.feedingType
                           ? (isCarnivore ? '🥩 肉食参考' : isHerbivore ? '🌿 草食参考' : '🌾 杂食参考')
                           : '物种食谱待核验';
                         const zoneRaw = socialKnowledge?.evidence.reviewStatus === 'reviewed' ? socialKnowledge.swimmingZone || '' : '';
-                        const zoneLabel = getSwimmingZoneLabel(zoneRaw, isEn) || '中层水域';
-                        const layerFeedingHabit = /bottom|底/i.test(zoneRaw)
-                          ? '⤓ 沉底摄食 (沉降微粒/贴片底栖粮)'
-                          : /top|上/i.test(zoneRaw)
-                            ? '⤒ 水面吸食 (浮性薄片/水面活饵)'
-                            : '⇥ 中层截食 (慢沉微粒/悬浮薄片)';
+                        const zoneLabel = getSwimmingZoneLabel(zoneRaw, isEn) || '活动水层待核验';
+                        const layerFeedingHabit = reviewedFeeding?.feedingLayer || '摄食水层待核验';
 
-                        const foodDesc = carePresentation?.sourceStatus === 'verified'
-                          ? (carePresentation.feedingItems.find(item => item.label === '推荐食物')?.value || '来源未核实具体食物')
-                          : '物种专属食谱尚未核验，不能用通用食物推荐代替。';
+                        const foodDesc = reviewedFeeding?.recommendedFoods || '物种专属食谱待核验，不能套用通用食物推荐。';
 
                         return (
-                          <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs" data-species-feeding-summary>
+                          <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-xs" data-species-feeding-details>
                             {/* Card Header with Category Pill */}
                             <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-2.5">
                               <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -1265,7 +1307,7 @@ export function SpeciesDetailDialog({
                                   <span>🕒</span> 投喂频率
                                 </span>
                                 <strong className="text-xs font-bold text-slate-800 block">
-                                  {carePresentation?.sourceStatus === 'verified' ? (fish.feedingProfile?.feedingFrequency || '具体频率需核实') : '物种专属频率待核验'}
+                                  {reviewedFeeding?.feedingFrequency || '物种专属频率待核验'}
                                 </strong>
                                 <span className="text-[9px] text-slate-500 mt-0.5 block">参考已核验的投喂资料，不统一规定时间</span>
                               </div>
@@ -1275,7 +1317,7 @@ export function SpeciesDetailDialog({
                                   <span>⏱️</span> 黄金份量
                                 </span>
                                 <strong className="text-xs font-bold text-slate-800 block">
-                                  {carePresentation?.sourceStatus === 'verified' ? (fish.feedingProfile?.portionRule || '具体份量需核实') : '物种专属份量待核验'}
+                                  {reviewedFeeding?.portionRule || '物种专属份量待核验'}
                                 </strong>
                                 <span className="text-[9px] text-slate-500 mt-0.5 block">不以统一进食时长代替物种份量要求</span>
                               </div>
@@ -1287,7 +1329,7 @@ export function SpeciesDetailDialog({
                                 <strong className="text-xs font-bold text-slate-800 block truncate">
                                   {layerFeedingHabit}
                                 </strong>
-                                <span className="text-[9px] text-slate-500 mt-0.5 block">{zoneLabel}活动区域</span>
+                                <span className="text-[9px] text-slate-500 mt-0.5 block">活动区域：{zoneLabel}（不推断摄食水层）</span>
                               </div>
                             </div>
 
@@ -1296,7 +1338,7 @@ export function SpeciesDetailDialog({
                               <span className="shrink-0 text-sm mt-0.5">⚠️</span>
                               <div className="leading-relaxed">
                                 <strong className="font-bold">喂养避坑与水质红线：</strong>
-                                <span>{carePresentation?.sourceStatus === 'verified' ? (fish.feedingProfile?.avoidFoods || '暂无已核验的特别禁忌') : '该物种的专属喂养禁忌仍待核验，不能套用通用绝对规则。'}</span>
+                                <span>{reviewedFeeding?.avoidFoods || '尚无已核验的物种专属食物禁忌；不能按通用绝对规则判断。'}</span>
                               </div>
                             </div>
                           </div>
@@ -1366,6 +1408,30 @@ export function SpeciesDetailDialog({
                         </div>
                       )}
 
+                      {researchObservations.length > 0 && (
+                        <section data-research-observations data-species-boundary-evidence className="rounded-xl border border-[#E5E1D5] bg-white p-4 text-xs text-[#5C5B52]">
+                          <h4 className="mb-2 font-semibold text-[#141512]">{isEn ? 'Research observations' : '研究观察'}</h4>
+                          <ul className="space-y-3">
+                            {researchObservations.map(observation => (
+                              <li key={observation.sourceSha256 + observation.observation} className="space-y-1.5">
+                                <p className="font-medium text-[#141512]">{observation.observation}</p>
+                                <p>{observation.experimentalConditions}</p>
+                                <p>{observation.limitations}</p>
+                                <p>{isEn ? 'Adapted from the original research' : '据原始研究资料转述'} · {observation.attribution}</p>
+                                <div className="flex flex-wrap gap-3">
+                                  <a className="inline-flex min-h-11 items-center underline" href={observation.sourceUrl} target="_blank" rel="noreferrer">
+                                    {isEn ? 'Original research data' : '原始研究数据'}
+                                  </a>
+                                  <a className="inline-flex min-h-11 items-center underline" href={observation.licenseUrl} target="_blank" rel="noreferrer">
+                                    {isEn ? 'License' : '许可'}
+                                  </a>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      )}
+
                       {/* Reviewed Sources */}
                       {hasAnyReviewedKnowledgeSource && (
                         <div className="rounded-xl border border-[#E5E1D5] bg-white p-4 shadow-xs">
@@ -1387,6 +1453,7 @@ export function SpeciesDetailDialog({
                           </div>
                         </div>
                       )}
+                      <ReviewedCompatibilityProfileSources speciesId={fish.id} locale={isEn ? 'en' : 'zh-CN'} />
                     </div>
                   )}
 

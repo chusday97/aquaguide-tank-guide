@@ -421,3 +421,32 @@
     transform: translateX(-50%);
   }
 }
+
+/* The standalone compatibility comparison has its own navigation and scroll.
+   Keep the shared task-dialog rules unchanged for all other workflows. */
+@media (min-width: 768px) {
+  [data-dialog-surface="task"].compatibility-comparison-modal {
+    width: min(620px, calc(100vw - 320px)) !important;
+    min-width: min(440px, calc(100vw - 320px)) !important;
+    max-width: min(620px, calc(100vw - 320px)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-dialog-surface="task"].compatibility-comparison-modal {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+  }
+  [data-dialog-surface="task"].compatibility-comparison-modal::before {
+    content: none !important;
+  }
+}

@@ -106,7 +106,13 @@ export const getCompatibilityReadableRuleText = (
     return '它们适合的长期水质酸碱范围重叠不足。';
   }
   if (code === 'ph_range_edge_overlap') {
-    return '它们能共同接受的水质范围很窄，长期维持的余量比较小。';
+    return '两种鱼的已审核 pH 范围只在一个边界值相接，不能当成有稳定的共同养护区间。';
+  }
+  if (code === 'gh_range_edge_overlap') {
+    return '两种鱼的已审核 GH 仅在一个边界值相接，缺少长期维持硬度的安全余量。';
+  }
+  if (code === 'gh_range_conflict') {
+    return '两种鱼的已审核 GH 适宜范围没有交集；不能靠折中硬度实现长期混养。';
   }
   if (code === 'tank_ph_conflict') {
     return '你记录的 pH 不在至少一种生物的已审核长期适宜范围内，先复测确认稳定值。';

@@ -1,0 +1,101 @@
+{
+  "schema": "AQUA_T1_T5_ATLAS285_REFERENCE_AND_VARIANT_QA_20261213_V1",
+  "date": "2026-12-13",
+  "previousCandidate": "ff4e53725ad336386ec5e5b00886c3ea4120e374",
+  "canonicalIntegrationHead": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "sourceScope": "Local task-worktree only; no canonical integration, remote push, Preview, Production or database mutation.",
+  "changePaths": [
+    "src/data/catalogHouseholdSourceOnlyBatchReferences.ts",
+    "src/pages/Encyclopedia.tsx"
+  ],
+  "changes": {
+    "sp0047": {
+      "identity": "Tachysurus fulvidraco",
+      "originalFishBaseEnvironmentalSourcePreserved": true,
+      "primaryHouseholdReference": "Aquario",
+      "primarySourceReview": "pending",
+      "secondaryIndependentHouseholdSource": {
+        "publisher": "Einrichtungsbeispiele",
+        "url": "https://www.einrichtungsbeispiele.de/zierfische/asien-australien/tachysurus-fulvidraco-slnk.html",
+        "observedHttpStatus": 200,
+        "originalHtmlSha256": "23f543b8eae3c211f66c006e0fc8c08fe31ca535a0e4a760ffe569393f52a1d8",
+        "verifiedSourceFields": [
+          "temperature",
+          "ph",
+          "gh",
+          "tank_size",
+          "adult_size",
+          "group_size",
+          "temperament"
+        ],
+        "dataUse": "Reference-only numeric factual paraphrase with publisher link; no source prose or images copied.",
+        "rightsStatus": "RIGHTS_NOT_ASSERTED_FACTS_ONLY",
+        "sourceConflict": "Aquario suggests solitary fish and >=500 L for 1-2 fish; Einrichtungsbeispiele describes >=720 L, >=200 cm length and a group of >=3. Different husbandry assumptions must be visible, not silently converted into a common stocking threshold."
+      },
+      "decision": "Only supplemental source context; no field-authority or compatibility promotion."
+    },
+    "sp0177": {
+      "identity": "Pterophyllum scalare var. Blue Diamond",
+      "fix": "Expose exact P. scalare parent's archived TankmateChecker group_size as labelled base_species_only reference for blue-diamond variant; no cultivar-specific minimum asserted.",
+      "strictChecks": [
+        "identity not held",
+        "exact parent taxon identity",
+        "exact archived publisher URL",
+        "64-hex SHA",
+        "sourceReview pending",
+        "not fieldAuthorityApproved",
+        "not compatibilityEligible"
+      ],
+      "compatibilityRuleChanges": 0,
+      "scientificApprovalsAdded": 0
+    }
+  },
+  "tests": {
+    "sourceProjectionStaticChecks": "PASS: flags remain fieldAuthorityApproved=false and compatibilityEligible=false",
+    "localAuthorityPreflight": "PASS (not release authorization)",
+    "typescript": "PASS",
+    "completeLocalBuild": "PASS",
+    "catalogReleaseContract": "PASS",
+    "chromeMobileFull": {
+      "method": "Playwright Chromium browser, 390x844 viewport, initial deep-link loaded normally, 290 subsequent SPA router transitions with 85ms settling",
+      "checked": 291,
+      "fullyVisible": 285,
+      "pendingFish": 6,
+      "statusCounts": {
+        "reviewed": 620,
+        "source_reference": 1387,
+        "pending": 30
+      },
+      "pendingFishIds": [
+        "sp_0110",
+        "sp_0217",
+        "sp_0270",
+        "sp_0372",
+        "sp_0414",
+        "sp_0416"
+      ],
+      "jsErrors": 0,
+      "missingPanels": 0,
+      "status": "PASS"
+    },
+    "chromeTargetedSp0047": "PASS: 4 successive page reloads displayed 7/7 fields, primary source Aquario, source-only caveat",
+    "chromeTargetedSp0177": "PASS: group_size displayed as source_reference on target-page test",
+    "alternateFullPageReload": "TIMED_OUT - each of 291 pages fully reloaded exceeded runtime; replaced by complete SPA-router and targeted independent reload validation",
+    "nativeSafariWebKit": "NOT_TESTED - Playwright WebKit executable not installed on authorized Mac; do not represent this as pass",
+    "historicalT2Regressions": "NOT_RERUN - previous baseline failures remain separately tracked and no T2 engine code modified"
+  },
+  "release": {
+    "permission": "HOLD",
+    "reasons": [
+      "Independent full source/rights and asset publication audit incomplete",
+      "Native Safari or protected Preview verification pending",
+      "Historical T2 regression failures unresolved",
+      "Canonical whole-worktree strict registration still blocked by unrelated Dirty"
+    ],
+    "production": false,
+    "gitPush": false,
+    "protectedPreview": false,
+    "supabaseWrites": 0,
+    "next": "T0/T6 review exact two-path candidate + existing source rights; establish authorized protected Preview, then native Safari mobile acceptance and independent Production decision."
+  }
+}

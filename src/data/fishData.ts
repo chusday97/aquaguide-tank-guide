@@ -589,8 +589,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -780,8 +780,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -1694,8 +1694,8 @@ export const fishData: Fish[] = [
   },
   {
     "id": "sp_0047",
-    "name": "长臀鮠",
-    "scientificName": "Pseudobagrus fulvidraco",
+    "name": "黄颡鱼（昂刺鱼）",
+    "scientificName": "Tachysurus fulvidraco",
     "category": "鱼类",
     "image": "/species-transparent/batch_005_species_sheet_09_长臀鮠_Pseudobagrus_fulvidraco.png?v=cutfix5_20260601",
     "difficulty": "Easy",
@@ -1975,8 +1975,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 120 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "红宝石鱼属于慈鲷而非水草或造景，繁殖期领地行为可能增强；原目录的笼统安全混养描述不可作为放养依据，应结合成体大小、同缸鱼和可隔离空间谨慎评估。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性（需保留植物性成分）",
@@ -2033,8 +2033,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2073,8 +2073,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2330,8 +2330,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2370,8 +2370,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2410,8 +2410,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2450,8 +2450,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2490,8 +2490,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2530,8 +2530,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2570,8 +2570,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -2610,8 +2610,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -4147,7 +4147,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "18-24°C",
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 5,
-    "description": "背鳍带有梦幻的亮蓝色边缘。对水质要求较高，喜欢清澈的水环境，对活饵的接受度最高。",
+    "description": "【身份待核】Aqua 初始目录将蓝月光雷龙标作 Channa lorti，但缺少原始供应商或可核验物种来源。水族贸易中 True Blue／Blue Moon／Blue Galaxy 名称有资料明确关联 2018 年正式描述的 Channa bipuli，FishBase 也收录该物种；但相同贸易名不证明本站 sp_0110 一定属于这一物种。当前水温、pH、体长和缸容不得直接继承旧模板，应先取得可对应本条记录的来源或可鉴别实物。",
     "diet": "肉食性：高蛋白肉食颗粒+冻虾+冻鱼肉。频率：幼体每天少量，成体每周2-4次。",
     "tankSize": "至少 200 升",
     "temperament": "Aggressive",
@@ -4702,8 +4702,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -4818,8 +4818,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5324,8 +5324,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5364,8 +5364,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5460,8 +5460,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5500,8 +5500,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5540,8 +5540,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5580,8 +5580,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5620,8 +5620,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5660,8 +5660,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5734,8 +5734,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5774,8 +5774,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5814,8 +5814,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5882,8 +5882,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5901,8 +5901,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 40 升",
     "temperament": "Territorial",
     "size": "Small",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "蓝宝石短鲷属于观赏鱼而非水草或造景；该品系行为和混养条件需核对具体身份及来源，不能以旧模板判定不会攻击鱼虾，加入鱼缸前应考虑底面积、躲藏区及同缸鱼。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -5922,8 +5922,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -5962,8 +5962,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6002,8 +6002,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6042,8 +6042,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6082,8 +6082,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6122,8 +6122,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6162,8 +6162,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6322,8 +6322,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6362,8 +6362,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6402,8 +6402,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6442,8 +6442,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6482,8 +6482,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6522,8 +6522,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6562,8 +6562,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6602,8 +6602,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6642,8 +6642,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6682,8 +6682,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6722,8 +6722,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6762,8 +6762,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6802,8 +6802,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6842,8 +6842,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -6919,8 +6919,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7399,8 +7399,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7418,8 +7418,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 200 升",
     "temperament": "Aggressive",
     "size": "Large",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "蓝宝石雷龙属于雷龙类掠食性观赏鱼，并非水草或造景；可能存在捕食小鱼和争夺领地的风险，须按具体物种身份、体型及空间审慎评估，旧模板不能作为混养许可。",
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性（捕食型）",
@@ -7456,8 +7456,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 320 升",
     "temperament": "Aggressive",
     "size": "Large",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "红宝石雷龙属于雷龙类掠食性观赏鱼，并非水草或造景；可能存在捕食小鱼和争夺领地的风险，须按具体物种身份、体型及空间审慎评估，旧模板不能作为混养许可。",
     "feedingProfile": {
       "dietType": "Carnivore",
       "feedingType": "肉食性（专性捕食）",
@@ -7594,8 +7594,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7672,8 +7672,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7712,8 +7712,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7752,8 +7752,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7792,8 +7792,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7832,8 +7832,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7872,8 +7872,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7912,8 +7912,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -7992,8 +7992,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8032,8 +8032,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8072,8 +8072,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8112,8 +8112,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8152,8 +8152,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8206,7 +8206,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-30°C",
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 5,
-    "description": "身体发出耀眼的白金光泽。喜欢翻动底沙。需要过滤极其强大，防止其翻沙导致的混浊水质。",
+    "description": "【身份待核】“白金黑地魔”是旧目录的商品名，标注的 Geophagus sp. var. Platinum 未能对应可核验的原种或育种线。未找到本站条目的供应商来源，也不能认定它与“白金黑帝魔（长鳍）”属于同种；旧模板的成体尺寸、144 L 缸容及翻砂行为均没有该品系的独立证据。养护条件应保持待补，勿按旧模板直接选缸或配鱼。",
     "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次。",
     "tankSize": "至少 144 升",
     "temperament": "Territorial",
@@ -8232,8 +8232,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8310,8 +8310,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8350,8 +8350,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8418,8 +8418,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8538,8 +8538,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8578,8 +8578,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8618,8 +8618,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8658,8 +8658,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8698,8 +8698,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8738,8 +8738,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8778,8 +8778,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8818,8 +8818,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8858,8 +8858,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8938,8 +8938,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -8978,8 +8978,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9018,8 +9018,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9145,8 +9145,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 80 升",
     "temperament": "Territorial",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "球形大理石神仙鱼是观赏鱼而非水草或造景；混养需兼顾体型、鳍条、繁殖时的领地行为以及实际水质与游泳空间，旧版无攻击风险描述没有依据。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -9166,8 +9166,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9246,8 +9246,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9286,8 +9286,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9326,8 +9326,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9366,8 +9366,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9406,8 +9406,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9446,8 +9446,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9606,8 +9606,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9646,8 +9646,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9686,8 +9686,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9726,8 +9726,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9766,8 +9766,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -9806,8 +9806,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10046,8 +10046,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10086,8 +10086,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10126,8 +10126,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10194,8 +10194,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10234,8 +10234,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10274,8 +10274,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10288,7 +10288,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-30°C",
     "phLevel": "6.0-7.0",
     "waterChangeCycle": 5,
-    "description": "食土鲷的白化品种。长鳍飘逸，红眼明显。喜欢不停翻动底砂，必须使用圆润的细砂以防其口腔受损。",
+    "description": "【身份待核】本站旧记录将“白子红眼关刀”写作 Geophagus surinamensis var. Albino，但台湾同名／近名贸易鱼“白子关刀宝石、白子胭脂关刀”在水族商家原始资料中明确对应 Acarichthys heckelii 的白化品系，并有红眼与延长鳍条的描述。尚未核实本站这条记录的原始供应商或实物，不能直接改学名，也不能套用候选品系的成体体长、水温和缸容；这些字段继续待补。",
     "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次或隔天1次。",
     "tankSize": "至少 160 升",
     "temperament": "Territorial",
@@ -10314,8 +10314,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10333,8 +10333,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 96 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "白子红宝石是观赏慈鲷而非水草或造景；品系身份与繁殖时的领地行为可能影响混养，须考虑具体同缸鱼、体型和隔离条件，不可依据旧模板直接放养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -10354,8 +10354,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10422,8 +10422,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10702,8 +10702,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10742,8 +10742,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10782,8 +10782,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -10982,8 +10982,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11022,8 +11022,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11062,8 +11062,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11102,8 +11102,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11142,8 +11142,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11182,8 +11182,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11222,8 +11222,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11262,8 +11262,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -11302,8 +11302,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -12903,8 +12903,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -12943,8 +12943,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -12983,8 +12983,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13023,8 +13023,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13303,8 +13303,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13343,8 +13343,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13383,8 +13383,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13423,8 +13423,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13703,8 +13703,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13743,8 +13743,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13783,8 +13783,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13887,8 +13887,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -13927,8 +13927,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14209,13 +14209,13 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-28°C",
     "phLevel": "6.5-8.0",
     "waterChangeCycle": 7,
-    "description": "蓝宝石鱼的圆球品种。体色湛蓝。虽然可爱但领地意识依然强烈。适合在有大量石洞躲避的中型缸中饲养。",
+    "description": "目录暂列为蓝宝石鱼（Andinoacara pulcher）的 Balloon 球形品系，但尚未找到可核验的独立育种／进口来源，也没有该品系专属的成体体长。当前水温、pH、GH 与缸容只展示已署名的原种家庭参考，不能据此认定中型缸足够，也不能把电蓝凤凰或其他球形慈鲷的数据套用到本品系。",
     "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次。",
     "tankSize": "至少 80 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "球形蓝宝石鱼属于慈鲷，不是水草或造景。蓝宝石鱼原种具有领地性；当前球形品系的混养条件尚无独立审核，应结合成体尺寸、缸体底面积、躲避空间及具体同缸鱼评估，不可直接据此放养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -14235,8 +14235,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14254,8 +14254,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 64 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "球形红宝石鱼是慈鲷而非水草或造景；红宝石类慈鲷有护卵和领地行为，且商品品系的准确身份需核对，因此应谨慎评估混养，不可按旧模板假定不会攻击鱼虾。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -14275,8 +14275,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14289,7 +14289,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-30°C",
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 7,
-    "description": "地图鱼的短身变异。保留了原种的互动性和大食量。体型限制使其更适合家庭中型鱼缸，非常认主。",
+    "description": "地图鱼的短身（Balloon／Short Body）贸易品系，保留大食量和高排泄负荷。短身体型不代表适合中小鱼缸，应按大型慈鲷预留活动底面积、强过滤和稳定维护空间；具体品系的成体体长与最低缸容仍需直接来源核验，不要以幼鱼出售尺寸决定鱼缸。",
     "diet": "肉食性：高蛋白颗粒+冻红虫。频率：成体每周2-4次，幼体可少量每日喂。",
     "tankSize": "至少 160 升",
     "temperament": "Aggressive",
@@ -14315,8 +14315,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14355,8 +14355,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14395,8 +14395,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14707,8 +14707,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14747,8 +14747,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14787,8 +14787,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14827,8 +14827,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -14987,8 +14987,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15027,8 +15027,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15067,8 +15067,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15107,8 +15107,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15714,8 +15714,8 @@ export const fishData: Fish[] = [
     "tankSize": "至少 200 升",
     "temperament": "Aggressive",
     "size": "Large",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "特级选育蓝宝石雷龙是雷龙类掠食性鱼类而非水草或造景；同缸鱼可能面临捕食和领地冲突，真实品系身份及混养条件未单独核实前应谨慎评估，不视为直接放养许可。",
     "feedingProfile": {
       "feedingType": "捕食性肉食",
       "recommendedFoods": "沿用已审核 Channa stewartii 食性：蚯蚓、虾类及鱼肉等肉质活饵/冷冻饵；现有来源不支持把干饲料写成默认方案",
@@ -15803,8 +15803,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15817,7 +15817,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "24-30°C",
     "phLevel": "6.5-7.5",
     "waterChangeCycle": 5,
-    "description": "银白色的长鳍在水中飘逸感无敌。喜欢翻沙，建议配置强大的物理过滤以解决水质混浊。",
+    "description": "【身份待核】“白金黑帝魔（长鳍）”仍是未核实的贸易品系名；旧学名 Geophagus sp. var. Longfin Platinum 没有可追溯的亲本物种／供应商证明。不能仅依据白金、长鳍外观判断它与“白金黑地魔”同种，也不能把旧目录的 144 L 缸容或其他模板条件当作品系专属养护结论。七项家庭养护字段保留待补，须先确认原始身份。",
     "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1次。",
     "tankSize": "至少 144 升",
     "temperament": "Territorial",
@@ -15843,8 +15843,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15883,8 +15883,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15897,13 +15897,13 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-28°C",
     "phLevel": "6.5-8.0",
     "waterChangeCycle": 7,
-    "description": "体型极度圆润。保留了宝石般的鳞片。非常认主，看到主人会主动游过来索食，极具互动性。",
+    "description": "目录的 Super Balloon／特级球形蓝宝石鱼目前缺少独立育种／进口来源，特级是未验证的贸易称谓，不代表独立物种、固定成体尺寸或更低缸容需求。只能把原种蓝宝石鱼的家庭养护资料作为参考；在确认确切品系、成年尺寸与合适缸体前，不应按原目录的 64 L 说法选缸。",
     "diet": "杂食性：高蛋白颗粒+冻红虫。频率：每天1-2次。",
     "tankSize": "至少 64 升",
     "temperament": "Aggressive",
     "size": "Medium",
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。",
+    "housingMode": "谨慎混养",
+    "housingReason": "特级球形蓝宝石鱼属于慈鲷，不是水草或造景。原种蓝宝石鱼具有领地性，但特级球形品系的行为与混养条件尚无独立审核；应结合成体尺寸、缸体底面积及具体同缸鱼评估，不可直接据此放养。",
     "feedingProfile": {
       "dietType": "Omnivore",
       "feedingType": "杂食性",
@@ -15923,8 +15923,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -15963,8 +15963,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16003,8 +16003,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16043,8 +16043,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16083,8 +16083,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16123,8 +16123,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16323,8 +16323,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     }
   },
   {
@@ -16917,8 +16917,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。"
@@ -17032,8 +17032,8 @@ export const fishData: Fish[] = [
         "Feeding_Layer",
         "Care_Guide"
       ],
-      "needsReview": false,
-      "reviewReason": ""
+      "needsReview": true,
+      "reviewReason": "原记录只附 Google 搜索查询，不是可核验的养护原件；旧投喂建议仍待补充专业来源，不能视为已审核资料。"
     },
     "housingMode": "谨慎混养",
     "housingReason": "有一定领地意识，混养时需要足够空间、躲避物，并避免与同体型同习性的鱼过密饲养。"
@@ -17222,8 +17222,8 @@ export const fishData: Fish[] = [
       "needsReview": true,
       "reviewReason": "FishBase 已直接支持自然动物性食谱；现有水族箱推荐食物、频率、份量和摄食水层仍待独立证据复核。"
     },
-    "housingMode": "适合混养",
-    "housingReason": "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。"
+    "housingMode": "谨慎混养",
+    "housingReason": "蓝宝石鱼属于慈鲷而非水草或造景；原种具有一定领地性，特别是繁殖阶段，应按同缸鱼体型、活动空间与躲藏条件谨慎评估，不可假定不会攻击小鱼虾。"
   },
   {
     "id": "sp_0451",
@@ -17776,7 +17776,7 @@ export const fishData: Fish[] = [
   },
   {
     "id": "sp_0467",
-    "name": "黑尾大勾",
+    "name": "黑扯旗",
     "scientificName": "Hyphessobrycon megalopterus",
     "category": "灯科鱼",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Black%20phantom%20tetra.jpg",
@@ -17784,7 +17784,7 @@ export const fishData: Fish[] = [
     "waterTemperature": "22-28°C",
     "phLevel": "6.0-7.5",
     "waterChangeCycle": 7,
-    "description": "电商常见小型群游鱼，黑色尾部和身体阴影感明显，适合草缸中层活动。建议成群饲养，状态更稳定。",
+    "description": "黑扯旗，又称黑幻影灯（Black phantom tetra），学名 Hyphessobrycon megalopterus，是常见的家庭观赏群游灯鱼。选购时应核对学名，避免与名称相近的其他灯鱼混淆。",
     "diet": "杂食性：优质微颗粒/薄片饲料+丰年虾+冻红虫少量搭配。频率：每天1-2次。",
     "tankSize": "至少 40 升",
     "temperament": "Peaceful",

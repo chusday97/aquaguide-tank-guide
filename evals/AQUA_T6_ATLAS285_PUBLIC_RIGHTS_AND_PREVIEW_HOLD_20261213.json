@@ -1,0 +1,83 @@
+{
+  "schema": "AQUA_T6_ATLAS285_PUBLIC_RIGHTS_AND_PREVIEW_HOLD_V1",
+  "checkedDate": "2026-12-13",
+  "candidateSHA": "b54801436203c4ed99b751b06faccd1099159984",
+  "baseSHA": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "result": "RELEASE_HOLD",
+  "scope": "Read-only actual dist/public surface, upstream source reuse terms, Vercel protected-preview feasibility, local storage",
+  "qaReused": {
+    "chromeMobileSpeciesChecked": 291,
+    "sevenFieldComplete": 285,
+    "partial": 6,
+    "reviewedFieldCount": 620,
+    "sourceReferenceFieldCount": 1387,
+    "pendingFieldCount": 30,
+    "jsErrors": 0
+  },
+  "upstreamRights": [
+    {
+      "publisher": "TankmateChecker",
+      "officialTerms": "https://tankmatechecker.com/terms/",
+      "permission": "Species table and verdicts CC BY 4.0 with credit and hyperlink; fish illustrations separately owned and not reusable under table license",
+      "status": "SOURCE_TABLE_LICENSE_CONFIRMED_WITH_ATTRIBUTION; IMAGE_USE_SEPARATE"
+    },
+    {
+      "publisher": "FishBase",
+      "officialTerms": "https://fishbase.se/",
+      "permission": "Attribution-NonCommercial 4.0 for text/numbers/maps on non-commercial sites with clear credit and source backlinks; images separate ownership conditions",
+      "status": "NONCOMMERCIAL_SOURCE_LICENSE_CONFIRMED; verify display credit and link"
+    },
+    {
+      "publisher": "GBIF",
+      "officialTerms": "https://www.gbif.org/terms",
+      "permission": "GBIF-mediated data use CC0, CC BY, or CC BY-NC depending on original dataset/record publisher; portal-wide CC BY cannot replace source-level license verification",
+      "status": "PER_DATASET_LICENSE_REVIEW_REQUIRED"
+    },
+    {
+      "publisher": "Einrichtungsbeispiele",
+      "officialReference": "https://www.einrichtungsbeispiele.de/zierfische/asien-australien/tachysurus-fulvidraco-slnk.html",
+      "permission": "No site-wide textual/media reuse grant established; exact-species numeric care facts paraphrased with source link only, no source paragraphs or media copied",
+      "status": "FACTS_ONLY_SOURCE_CONTEXT; no copied author text or images"
+    }
+  ],
+  "sourceReleaseSurface": {
+    "changedFilesVsMain": 113,
+    "changedMediaFiles": 0,
+    "reviewerDraftModulesAddedToCandidate": 0,
+    "signedCareImagesEmitted": 0,
+    "clientJavascriptChunks": 73,
+    "clientConflictNotesPropertyOccurrences": 42,
+    "clientConflictNotesLiteralArrays": 19,
+    "clientUUIDPatternMatches": 3,
+    "identifiedPublicUUIDContext": "One UUID appears inside a cited university PDF source URL in identity-corrections-wave23; do not classify it as a secret without further proof.",
+    "longConflictNotesOver70CharactersMatchedToSource": "One long note from catalogReviewBatches/batch-03; not automatically private, but public disclosure of review text requires source-level classification",
+    "sensitiveContentClearance": "NOT_PROVEN",
+    "existingResponsiveAssetsNote": "Preexisting responsive assets remain outside this diff; no new binary media added, yet individual upstream license/attribution audit remains separate."
+  },
+  "deployment": {
+    "target": "Vercel aquaguide project prj_DkhWxL03XcS6hTuIltyVwLdmO2l2",
+    "previewSsoProtectionEnabled": true,
+    "gitAutoDeploymentEnabled": false,
+    "vercelJsonNote": "git.deploymentEnabled has wildcard=false and main=false",
+    "deploymentsMatchingCandidate": 0,
+    "previewCreated": false,
+    "publicGitPush": false,
+    "productionChanged": false,
+    "releaseAuthorized": false
+  },
+  "environment": {
+    "diskAfterTemporaryAuditCleanupMiBApprox": 193,
+    "diskFilesystemUsePercent": 100,
+    "note": "Vite care release guard forbids output outside project. Safe in-project sourcemap build could not continue due disk full; isolated audit directory and temporary node_modules link were removed.",
+    "projectRootDirtyPreserved": true,
+    "candidateWorktreeCleanAtInspection": true
+  },
+  "outstandingGates": [
+    "Owner-scoped evidence of source disclosure and content licensing for browser bundle, not merely absence of grep patterns",
+    "Attribution audit for inherited responsive images",
+    "Release authorization for a protected Vercel Preview (local development preflight PASS does not authorize release)",
+    "Mac storage recovery before another build/upload; do not delete unrelated worktree assets",
+    "Native Safari/WebKit acceptance (WebKit executable missing) and baseline T2 compatibility regression reconciliation"
+  ],
+  "nextAuthorizedWork": "T0/T1 source/asset rights signoff, storage cleanup in separate approved scope, then T6 protected Preview QA; no production deployment without separate approval"
+}

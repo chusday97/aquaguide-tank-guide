@@ -169,10 +169,10 @@ export function WaterQualityTrendDialog({
               <div className="mt-0.5 text-[10px] text-slate-400">
                 {currentPh != null
                   ? currentPh < 6.5
-                    ? '弱酸性水体'
+                    ? '偏酸性'
                     : currentPh > 7.5
-                      ? '弱碱性水体'
-                      : '中性适宜'
+                      ? '偏碱性'
+                      : '接近中性'
                   : '建议定期检测'}
               </div>
             </div>
@@ -180,13 +180,15 @@ export function WaterQualityTrendDialog({
             <div className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                 <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
-                <span>{isEn ? 'Hardness GH' : '总硬度 GH'}</span>
+                <span>{isEn ? 'Water hardness (GH)' : '水的软硬程度（GH）'}</span>
               </div>
               <div className="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">
                 {currentGh != null ? `${currentGh} dGH` : (isEn ? 'Unset' : '未测定')}
               </div>
               <div className="mt-0.5 text-[10px] text-slate-400">
-                {currentGh != null ? (currentGh <= 8 ? '软水' : '中硬水') : '可选实测指标'}
+                {currentGh != null
+                  ? (isEn ? 'Compare with the needs of your fish, not one universal target.' : '需对照具体鱼种判断，不代表所有鱼都适宜')
+                  : (isEn ? 'Optional; not required for basic pairing.' : '选填；普通混养初筛可不测')}
               </div>
             </div>
 
@@ -342,7 +344,7 @@ export function WaterQualityTrendDialog({
 
               <div className="space-y-1">
                 <Label htmlFor="trend-gh" className="text-[11px] font-bold text-slate-600">
-                  {isEn ? 'Hardness (dGH)' : '实测硬度 (dGH)'}
+                  {isEn ? 'Water hardness (GH, dGH) · optional' : '水的软硬程度（GH，dGH）· 选填'}
                 </Label>
                 <Input
                   id="trend-gh"
@@ -352,7 +354,7 @@ export function WaterQualityTrendDialog({
                   max="100"
                   value={ghInput}
                   onChange={e => setGhInput(e.target.value)}
-                  placeholder="6"
+                  placeholder={isEn ? 'Optional' : '未测可留空'}
                   className="h-9 text-xs rounded-xl"
                 />
               </div>

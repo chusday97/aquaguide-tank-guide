@@ -50,18 +50,17 @@ export function CareQaExecutionTimeline({
   return(
    <details data-care-qa-real-execution data-care-qa-process-completed
      data-care-qa-answer-task-passed={taskPassed ? 'true' : 'false'}
-    className="border-t border-slate-100 pt-3 text-left text-slate-600">
-    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs">
+    className="inline-flex flex-col rounded-2xl bg-[#1E3F4B]/[0.06] px-3 py-1 text-left text-slate-600">
+    <summary className="flex cursor-pointer list-none items-center gap-2 text-[11.5px]">
      <span className="flex min-w-0 items-center gap-1.5 font-medium">
       <span aria-hidden="true" className={taskPassed?'text-emerald-700':'text-slate-500'}>{taskPassed?'✓':'!'}</span>
       {taskPassed
        ?(isEn?'How Aqua checked · view':'Aqua 做了哪些核对 · 展开看看')
-       :(isEn?'The checks finished, but this answer is incomplete · view':'核对流程已结束，但回答未完成 · 展开查看')}
-      <span className="text-[11px] font-normal text-slate-400">{progress.length}{isEn?' stages':' 步'}</span>
+       :(isEn?'Preliminary check · view details':'已做初步排查 · 展开查看详情')}
      </span>
-     {time&&<span data-care-qa-real-elapsed className="shrink-0 tabular-nums text-[11px] text-slate-500">{time}</span>}
+     {time&&<span data-care-qa-real-elapsed className="shrink-0 tabular-nums text-[11px] text-slate-400">· {time}</span>}
     </summary>
-    <div className="mt-2 space-y-2 pl-1">
+    <div className="mt-2 space-y-2 pb-1.5 pl-1">
      {stages}
      {knowledgeSummary&&knowledgeSummary.matchedCount>0&&(
       <p data-care-qa-retrieval-summary className="text-[11px] leading-5 text-slate-500">
@@ -78,21 +77,24 @@ export function CareQaExecutionTimeline({
   );
  }
  return(
-  <section data-care-qa-real-execution className="space-y-2.5 rounded-xl bg-slate-50/80 px-3 py-3 text-left" role="status">
-   <div className="flex items-center justify-between gap-2">
-    <h3 className="flex items-center gap-2 text-[13px] font-semibold text-slate-900">
-     <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-emerald-600"/>
+  <details data-care-qa-real-execution className="group inline-flex flex-col rounded-2xl bg-[#1E3F4B]/[0.06] px-3.5 py-1.5 text-left transition-all" open={false}>
+   <summary className="flex cursor-pointer list-none items-center gap-2 text-[12.5px] font-medium text-slate-700">
+    <span aria-hidden="true" className="h-2 w-2 animate-ping rounded-full bg-emerald-500 shrink-0"/>
+    <span>
      {current
       ?(isEn?QA_PROGRESS_LABELS[current].en:QA_PROGRESS_LABELS[current].zh)
-      :(isEn?'Connecting to Aqua…':'正在连接 Aqua…')}
-    </h3>
-    {time&&<span data-care-qa-real-elapsed className="text-[11px] tabular-nums text-slate-500">{time}</span>}
+      :(isEn?'Connecting to Aqua…':'正在思考并检索知识库…')}
+    </span>
+    {time&&<span data-care-qa-real-elapsed className="tabular-nums text-[11px] text-slate-400">{time}</span>}
+    <span className="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+   </summary>
+   <div className="mt-2 pt-2">
+    {progress.length>0?stages:(
+     <p data-care-qa-awaiting-stage className="text-xs text-slate-500">
+      {isEn?'Waiting for the server to respond…':'等待服务端响应…'}
+     </p>
+    )}
    </div>
-   {progress.length>0?stages:(
-    <p data-care-qa-awaiting-stage className="text-xs text-slate-500">
-     {isEn?'Waiting for the server to respond…':'等待服务端响应…'}
-    </p>
-   )}
-  </section>
+  </details>
  );
 }

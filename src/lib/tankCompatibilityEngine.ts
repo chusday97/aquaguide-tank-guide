@@ -1,22 +1,21 @@
 import type { Aquarium, AquariumSpeciesBatch, CompatibilityLifeStage, Fish } from '../types';
 import { getLifeType, isSaltwaterSpecies } from '../modules/species/species.service';
 import { evaluateSpeciesForAquarium, getAquariumVolumeLiters } from './speciesFitEngine';
-import {
-  getReviewedCompatibilityProfile,
-  getReviewedCompatibilityProfileForFish,
-  type ReviewedCompatibilityProfile,
-  type ReviewedPairRule,
-  type ReviewedStageRiskProfile,
+import type {
+  ReviewedCompatibilityProfile,
+  ReviewedPairRule,
+  ReviewedStageRiskProfile,
 } from '../data/compatibilityEvidence';
 import {
   getRuntimeCompatibilityStatus,
   getRuntimeReviewedCompatibilityProfile,
+  getRuntimeReviewedFieldAuthority,
   getRuntimeReviewedCompatibilityStageRisks,
   getRuntimeReviewedPairRule,
 } from '../data/runtimeCompatibilityRegistry';
 import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS, type CompatibilityEvidenceDto } from '../../packages/contracts/src';
 import { speciesProfileFromFish } from '../services/catalog/species-profile.adapter';
-import { applyCatalogReviewDecisionBoundary } from '../data/catalogFieldReviews';
+import { getPublicApprovedCatalogFieldReviews, getPublicApprovedCatalogGhReview, getPublicLatestReviewedFieldDecision, getPublicReviewedCatalogFieldDecisions, isPublicReviewedCatalogGhUnknown } from '../data/catalogReviewedPublicProjection';
 import { getReviewedSpeciesKnowledge, getReviewedSpeciesKnowledgeForFish } from '../modules/knowledge/speciesKnowledge';
 import { resolveKnowledgeSources } from '../modules/knowledge/knowledgeSources';
 import { resolveReviewedCompatibilityTaxonFact, type CompatibilityTaxonFactResolver } from '../data/compatibilityTaxonAuthority';
@@ -39,8 +38,10 @@ import { estimateBioloadUnits } from '../../packages/domain-rules/src';
 import { applyCanonicalCompatibilityDecision } from './compatibility/canonical-result.adapter';
 import { LOCAL_CATALOG_VERSION } from '../data/catalogVersion';
 import { getCompatibilityCoreFieldCoverageRow, type CompatibilityCoreField } from '../services/compatibility/compatibility-field-coverage.service';
+import { getCompatibilitySpeciesOverview } from '../services/compatibility/compatibility-species-overview.service';
 import { getCompatibilityPairEvidenceCeiling } from '../data/compatibilityPairEvidenceCeilings';
 import { getCatalogCanonicalIdentity } from '../data/catalogCanonicalIdentity';
+import { getCatalogIdentityBoundary } from '../data/catalogIdentityBoundaries';
 import { getReviewedTemperatureAuthorityResolution } from '../data/reviewedEnvironmentConflictResolutions';
 
 export type TankCompatibilityStatus = 'compatible' | 'caution' | 'not_recommended' | 'insufficient_data';
@@ -91,20 +92,39 @@ export type CompatibilityEvidenceProvider = {
   authorityVersion: string;
 };
 
+// Browser compatibility consumes only independently reviewed API-bootstrap Profiles
+// and the existing public-reviewed Field Authority. The older local generated
+// 170-Profile, 287-citation and byId-index snapshots are explicitly INTERNAL
+// ONLY and must never become browser bundle dependencies.
+// If a reviewed server Profile is unavailable, leave it unknown rather than
+// fabricating a complete Profile or promoting a positive PairRule.
 const runtimeEvidenceProvider = (): CompatibilityEvidenceProvider => ({
   getProfile: getRuntimeReviewedCompatibilityProfile,
   getPairRule: getRuntimeReviewedPairRule,
   getStageRisks: getRuntimeReviewedCompatibilityStageRisks,
   getTaxonFact: resolveReviewedCompatibilityTaxonFact,
-  authorityVersion: getRuntimeCompatibilityStatus().authorityVersion,
+  // Published, source-verified partial science is descriptive, not a
+  // complete Profile or any stocking permit.
+  getReviewedSpeciesFact: fish => getRuntimeReviewedFieldAuthority(fish.id)?.fact,
+  getReviewedFieldCitations: (speciesId, field) => {
+    const partialAuthority = getRuntimeReviewedFieldAuthority(speciesId);
+    if (partialAuthority?.approvedFields.includes(field)) return partialAuthority.fieldCitations[field] || [];
+    // Only sources already present in the independent reviewed Knowledge
+    // registry can become public citation objects. Verified IDs without
+    // public metadata remain evidence gaps, never invented reviewed URLs.
+    return getPublicApprovedCatalogFieldReviews(speciesId)
+      .filter(review => review.field === field)
+      .flatMap(review => resolveKnowledgeSources([...review.citationIds]))
+      .filter(source => source.reviewStatus === 'reviewed');
+  },  authorityVersion: getRuntimeCompatibilityStatus().authorityVersion,
 });
 
 const resolveReviewedProfileById = (speciesId: string, provider: CompatibilityEvidenceProvider) => (
-  provider.getProfile(speciesId) || getReviewedCompatibilityProfile(speciesId)
+  provider.getProfile(speciesId)
 );
 
 const resolveReviewedProfileForFish = (fish: Pick<Fish, 'id' | 'scientificName'>, provider: CompatibilityEvidenceProvider) => (
-  provider.getProfile(fish.id) || getReviewedCompatibilityProfileForFish(fish)
+  provider.getProfile(fish.id)
 );
 
 const resolveReviewedPairRule = (leftId: string, rightId: string, provider: CompatibilityEvidenceProvider) => (
@@ -137,6 +157,10 @@ export type EvaluateTankCompatibilityInput = {
   candidateQuantity?: number;
   candidateLifeStage?: CompatibilityLifeStage;
   candidateContext?: CompatibilityIndividualContext;
+  /** Only for planned peers temporarily occupying a pair-comparison slot.
+   * Each stage must be explicitly selected by the user, never inferred.
+   * A real resident's recorded batches always take priority. */
+  plannedPeerLifeStages?: Record<string, CompatibilityLifeStage>;
   observedSignals?: DomainTankFact['observedSignals'];
   scope?: TankCompatibilityScope;
   intent?: CompatibilityIntent;
@@ -210,7 +234,8 @@ const CANONICAL_RULES_REQUIRING_REVIEWED_SPECIES_SOURCES = new Set([
   'juvenile_predation_risk',
   'predation_vulnerability_context',
   'territorial_conflict',
-  'territorial_pressure_context',
+  'conspecific_pair_aggression_context',
+  'conspecific_group_behavior_without_minimum',  'territorial_pressure_context',
   'breeding_territory_active',
   'species_tank_required',
   'single_housing_required',
@@ -249,6 +274,7 @@ const CANONICAL_RULE_EVIDENCE_FIELDS: Partial<Record<string, CompatibilityCoreFi
   juvenile_predation_risk: ['predation', 'adult_size'],
   predation_vulnerability_context: ['predation', 'adult_size'],
   territorial_conflict: ['territoriality'],
+  conspecific_pair_aggression_context: ['territoriality'],
   territorial_pressure_context: ['territoriality'],
   breeding_territory_active: ['territoriality'],
   species_tank_required: ['social_behavior'],
@@ -300,6 +326,39 @@ const attachCanonicalReviewedSources = (
   );
 
   const attach = (rule: TankCompatibilityRule): TankCompatibilityRule => {
+    if (rule.code === 'conspecific_group_behavior_without_minimum') {
+      // No fallback to unrelated species' sources or unsupported group size.
+      const contributingSpecies = reviewedSpecies.filter(({ fish }) => {
+        const dbFact = provider.getReviewedSpeciesFact?.(fish);
+        const approvedDbObservation = dbFact?.compatibilityFactDispositions?.social_behavior === 'ready'
+          && dbFact.behaviorTraits?.includes('conspecific_group_behavior_documented_no_minimum');
+        return approvedDbObservation || getPublicApprovedCatalogFieldReviews(fish.id).some(review =>
+          review.field === 'social_behavior'
+          && (review.proposedValue as { mode?: string; minimumGroupSize?: number | null }).mode === 'group'
+          && (review.proposedValue as { minimumGroupSize?: number | null }).minimumGroupSize == null);
+      });      const citations = dedupeReviewedCitations(contributingSpecies.flatMap(({ fish }) =>
+        provider.getReviewedFieldCitations?.(fish.id, 'social_behavior') || []));
+      return { ...rule, affectedSpeciesIds: contributingSpecies.map(({ fish }) => fish.id), citations };
+    }
+    if (rule.code === 'conspecific_pair_aggression_context') {
+      // Never borrow a tankmate's source to justify an exact conspecific
+      // warning. Only the specific independently approved field citation may
+      // be shown; a missing citation is NOT repaired with shared references.
+      const contributingSpecies = reviewedSpecies.filter(({ fish }) => {
+        const dbFact = provider.getReviewedSpeciesFact?.(fish);
+        const approvedDbRisk = dbFact?.compatibilityFactDispositions?.territoriality === 'ready'
+          && dbFact.behaviorTraits?.includes('conspecific_aggression_after_pair_formation');
+        return approvedDbRisk || getPublicApprovedCatalogFieldReviews(fish.id).some(review =>
+          review.field === 'territoriality'
+          && (review.proposedValue as { traits?: string[] }).traits?.includes('conspecific_aggression_after_pair_formation'));
+      });      const scopedCitations = dedupeReviewedCitations(contributingSpecies.flatMap(({ fish }) =>
+        provider.getReviewedFieldCitations?.(fish.id, 'territoriality') || []));
+      return {
+        ...rule,
+        affectedSpeciesIds: contributingSpecies.map(({ fish }) => fish.id),
+        citations: scopedCitations,
+      };
+    }
     if ((rule.citations?.length || 0) > 0 || !compatibilityRuleRequiresReviewedSource(rule)) return rule;
     let citations = rule.code === 'reviewed_pair_rule' ? directPairCitations : [];
     if (rule.code !== 'reviewed_pair_rule') {
@@ -442,12 +501,88 @@ const dedupeRules = (rules: TankCompatibilityRule[]) => {
   });
 };
 
-const catalogProfileForCompatibility = (fish: Fish) => (
-  applyCatalogReviewDecisionBoundary(speciesProfileFromFish(fish))
-);
+// Preserve the legacy SpeciesProfile value overlay and reviewed_unknown
+// boundary, but never import the private draft Reviewer into a browser path.
+const COMPATIBILITY_DECISION_BOUNDARY_SPECIES_IDS = new Set([
+  'sp_0047', 'sp_0048', 'sp_0050', 'sp_0051', 'sp_0054', 'sp_0056', 'sp_0057', 'sp_0058',
+  'sp_0059', 'sp_0062', 'sp_0105', 'sp_0108', 'sp_0109', 'sp_0119',
+  'sp_0130', 'sp_0131', 'sp_0138', 'sp_0139', 'sp_0181',
+]);
+const publicFiniteOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+const catalogProfileForCompatibility = (fish: Fish) => {
+  let next = speciesProfileFromFish(fish);
+  for (const review of getPublicApprovedCatalogFieldReviews(fish.id)) {
+    next = {
+      ...next,
+      evidenceSourceIds: [...new Set([...(next.evidenceSourceIds ?? []), ...review.citationIds])],
+      factEvidence: [
+        ...(next.factEvidence ?? []).filter(item => item.field !== review.field),
+        { field: review.field, citationIds: [...review.citationIds], reviewStatus: 'reviewed', confidence: 'unknown' },
+      ],
+    };
+    const value = review.proposedValue;
+    if (review.field === 'identity' && typeof value === 'object' && value !== null) {
+      const id = value as { scientificName?: unknown; baseSpeciesKey?: unknown; variantKey?: unknown };
+      next = {
+        ...next,
+        ...(typeof id.scientificName === 'string' ? { scientificName: id.scientificName } : {}),
+        ...(typeof id.baseSpeciesKey === 'string' ? { baseSpeciesKey: id.baseSpeciesKey } : {}),
+        ...(typeof id.variantKey === 'string' ? { variantKey: id.variantKey } : {}),
+      };
+    }
+    if (review.field === 'water' && ['freshwater', 'saltwater', 'brackish', 'unknown'].includes(String(value))) {
+      next = { ...next, waterType: value as typeof next.waterType };
+    }
+    if ((review.field === 'temperature' || review.field === 'ph' || review.field === 'adult_size')
+      && typeof value === 'object' && value !== null) {
+      const r = value as { min?: unknown; max?: unknown };
+      const min = publicFiniteOrNull(r.min), max = publicFiniteOrNull(r.max);
+      if (review.field === 'temperature') next = { ...next, waterTemperatureMinC: min, waterTemperatureMaxC: max };
+      if (review.field === 'ph') next = { ...next, phMin: min, phMax: max };
+      if (review.field === 'adult_size') next = { ...next, adultLengthMinCm: min, adultLengthMaxCm: max };
+    }
+    if (review.field === 'tank_size' && typeof value === 'object' && value !== null) {
+      const r = value as { liters?: unknown; lengthCm?: unknown };
+      next = { ...next, minTankLiters: publicFiniteOrNull(r.liters), minTankLengthCm: publicFiniteOrNull(r.lengthCm) };
+    }
+    if (review.field === 'social_behavior' && typeof value === 'object' && value !== null) {
+      const r = value as { mode?: unknown; minimumGroupSize?: unknown };
+      const modes = ['solitary', 'pair', 'group', 'colony', 'variable', 'unknown'];
+      next = {
+        ...next,
+        socialMode: modes.includes(String(r.mode)) ? r.mode as typeof next.socialMode : 'unknown',
+        minimumGroupSize: publicFiniteOrNull(r.minimumGroupSize),
+      };
+    }
+  }
+  if (!COMPATIBILITY_DECISION_BOUNDARY_SPECIES_IDS.has(fish.id)) return next;
+  // Copy the existing 19-ID boundary, not a new threshold: the latest valid
+  // reviewed_unknown cannot silently revive an older supported value.
+  const latest = new Map<string, ReturnType<typeof getPublicReviewedCatalogFieldDecisions>[number]>();
+  for (const record of getPublicReviewedCatalogFieldDecisions(fish.id)) latest.set(record.field, record);
+  for (const record of latest.values()) {
+    if (record.resolution !== 'unknown') continue;
+    if (record.field === 'water') next = { ...next, waterType: 'unknown' };
+    if (record.field === 'temperature') next = { ...next, waterTemperatureMinC: null, waterTemperatureMaxC: null };
+    if (record.field === 'ph') next = { ...next, phMin: null, phMax: null };
+    if (record.field === 'adult_size') next = { ...next, adultLengthMinCm: null, adultLengthMaxCm: null };
+    if (record.field === 'tank_size') next = { ...next, minTankLiters: null, minTankLengthCm: null };
+    if (record.field === 'social_behavior') next = { ...next, socialMode: 'unknown', minimumGroupSize: null };
+  }
+  return next;
+};
 
 const profileRange = (min: number | null, max: number | null) => (
   min != null && max != null ? { min, max } : null
+);
+
+/** Legacy raw pH figures cannot be advertised as reviewed evidence unless
+ * both species have approved, DISPLAYABLE pH values under the original field
+ * and identity gate. A coverage status alone may be supported while the
+ * species-specific environmental range itself is not reviewed. */
+const legacyPhComparisonHeldByIdentity = (left: Fish, right: Fish) => (
+  [left, right].some(fish => !getCompatibilitySpeciesOverview(fish).ph.reviewed)
 );
 
 /** Only exact-identity reviewed GH with resolvable sources enters comparison. */
@@ -455,17 +590,21 @@ const getReviewedGhRange = (fish: Fish) => {
   // GH is not yet part of the reviewed eight-field canonical inheritance
   // allowlist. Even an approved colour variant cannot silently inherit it.
   if (getCatalogCanonicalIdentity(fish.id)) return null;
-  const environment = getReviewedSpeciesKnowledgeForFish(fish)?.environment;
-  const range = environment?.hardnessDgh;
-  const evidence = environment?.evidence;
-  if (!range || evidence?.reviewStatus !== 'reviewed' || evidence.confidence === 'unknown'
-    || !evidence.sourceIds.length || !Number.isFinite(range.min)
-    || !Number.isFinite(range.max) || range.min < 0 || range.max < range.min) return null;
-  const citations = resolveKnowledgeSources(evidence.sourceIds)
-    .filter(source => source.reviewStatus === 'reviewed');
-  if (!citations.length) return null;
-  return { ...range, citations };
-};
+  if (getCatalogIdentityBoundary(fish.id)) return null;
+  if (isPublicReviewedCatalogGhUnknown(fish.id)) return null;
+  const ghReview = getPublicApprovedCatalogGhReview(fish.id);
+  if (ghReview) {
+    const range = ghReview.proposedValue as { min: number; max: number };
+    const citations = resolveKnowledgeSources([...ghReview.citationIds])
+      .filter(source => source.reviewStatus === 'reviewed');
+    // Missing source registration is not affirmative field authority.
+    if (citations.length === ghReview.citationIds.length && citations.length > 0) {
+      return { ...range, citations };
+    }
+  }
+  // Historical SpeciesKnowledge GH remains descriptive until the exact
+  // object gains its own public Field Authority decision and source parity.
+  return null;};
 
 const appendReviewedGhComparison = (
   left: Fish,
@@ -624,7 +763,10 @@ const evaluateLegacyTankCompatibility = ({
 
       const existingPh = profileRange(existingCatalogProfile.phMin, existingCatalogProfile.phMax);
       const candidatePh = profileRange(candidateCatalogProfile.phMin, candidateCatalogProfile.phMax);
-      if (!existingPh || !candidatePh) {
+      if (legacyPhComparisonHeldByIdentity(existing, candidateSpecies)) {
+        // The canonical identity gate already explains the unresolved variant.
+        // Do not emit an apparently reviewed pH overlap or conflict from raw catalog values.
+      } else if (!existingPh || !candidatePh) {
         missingData.push(asRule('species_ph_missing', 'pH 资料不足', `${pairName} 缺少可比较的 pH 区间。`, 'low', reviewedRuleEvidence));
       } else if (!rangesOverlap(existingPh, candidatePh)) {
         warningRules.push(asRule('ph_range_gap', 'pH 区间差异较大', `${pairName} 的 pH 区间没有明确交集。`, 'medium', reviewedRuleEvidence));
@@ -805,7 +947,8 @@ const evaluateLegacyTankCompatibility = ({
     }
     const existingPh = profileRange(existingCatalogProfile.phMin, existingCatalogProfile.phMax);
     const candidatePh = profileRange(candidateCatalogProfile.phMin, candidateCatalogProfile.phMax);
-    if (!rangesOverlap(existingPh, candidatePh)) {
+    if (!legacyPhComparisonHeldByIdentity(existing, candidateSpecies)
+      && !rangesOverlap(existingPh, candidatePh)) {
       warningRules.push(asRule(
         'ph_range_gap',
         'pH 区间差异较大',
@@ -1005,6 +1148,23 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
       ? [taxonFactResolver(fish, field as CompatibilityRequiredFact)?.patch || {}]
       : []
   ))) as Partial<DomainSpeciesFact>;
+  // A separately approved exact husbandry risk can be a caution before the
+  // remaining core fields are known. Draft/research-only facts are excluded.
+  const exactApprovedTerritorialTraits = coverage.fields.territoriality.authoritySource === 'catalog_field_review'
+    && coverage.fields.territoriality.disposition === 'ready'
+    ? getPublicApprovedCatalogFieldReviews(fish.id)
+      .filter(review => review.field === 'territoriality')
+      .flatMap(review => (review.proposedValue as { traits?: string[] }).traits || [])
+    : [];
+  // A reviewed exact-species group observation is descriptive only. It
+  // cannot create a minimum group number or positive stocking permission.
+  const approvedSocialContextTrait = coverage.fields.social_behavior.authoritySource === 'catalog_field_review'
+    && coverage.fields.social_behavior.disposition === 'ready'
+    && getPublicApprovedCatalogFieldReviews(fish.id).some(review =>
+      review.field === 'social_behavior'
+      && (review.proposedValue as { mode?: string; minimumGroupSize?: number | null }).mode === 'group'
+      && (review.proposedValue as { minimumGroupSize?: number | null }).minimumGroupSize == null)
+    ? ['conspecific_group_behavior_documented_no_minimum'] : [];
   const compatibilityFactDispositions = Object.fromEntries(Object.entries(coverage.fields).map(([field, cell]) => {
     let disposition: CompatibilityFactDisposition;
     // A new object without reviewed identity is not merely a research-pending
@@ -1022,7 +1182,10 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
   const compatibilityReviewedFacts = Object.entries(coverage.fields)
     .filter(([, cell]) => cell.disposition === 'ready')
     .map(([field]) => field as CompatibilityRequiredFact);
-  const staticReviewed = getReviewedCompatibilityProfileForFish(fish);
+  // The only complete profile permitted in this browser flow is the
+  // independently reviewed API-bootstrap Profile already resolved above.
+  // Do not revive the internal-only generated static full-profile fallback.
+  const staticReviewed = reviewed;
   const reviewedKnowledge = getReviewedSpeciesKnowledgeForFish(fish);
   const reviewedEnvironment = reviewedKnowledge?.environment?.evidence.reviewStatus === 'reviewed'
     ? reviewedKnowledge.environment
@@ -1120,6 +1283,74 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
       && cell.status === 'reviewed_supported'
       && cell.evidenceIds.length > 0;
   };
+  // A supported exact catalog group minimum must reach the Domain. Keep
+  // the stricter of conflicting reviewed numeric minima until T1 reconciles
+  // sources; an approved group observation with no number stays unknown.
+  const latestReviewedSocial = getPublicLatestReviewedFieldDecision(fish.id, 'social_behavior');
+  const exactReviewedSocial = coverage.identityReadiness !== 'unreviewed_new_object'
+    && coverage.fields.social_behavior.authoritySource === 'catalog_field_review'
+    && coverage.fields.social_behavior.disposition === 'ready'
+    && latestReviewedSocial?.resolution === 'supported'
+    ? latestReviewedSocial.proposedValue as { mode?: string; minimumGroupSize?: number | null }
+    : undefined;
+  const approvedGroupRaw = exactReviewedSocial?.minimumGroupSize;
+  const reviewedCatalogGroupSize = exactReviewedSocial?.mode === 'group' && approvedGroupRaw === null
+    ? null
+    : typeof approvedGroupRaw === 'number' && Number.isSafeInteger(approvedGroupRaw) && approvedGroupRaw > 0
+      ? approvedGroupRaw
+      : undefined;
+  const reviewedFallbackGroupSize = reviewedSocial?.minimumGroupSize
+    ?? canonicalSocialBehavior?.minimumGroupSize
+    ?? taxonPatch.minimumGroupSize
+    ?? (reviewedSocial
+      ? (reviewed?.minimumGroupSize ?? null)
+      : (reviewed?.minimumGroupSize ?? profile.minimumGroupSize ?? null));
+  // A smaller legacy size must not reduce tank-space or predation safeguards
+  // when a concrete exact-taxon adult maximum has already been reviewed.
+  const currentAdultMax = mayUseReviewedNumericField('adult_size')
+    ? (reviewedSpace?.adultLengthCm?.max ?? canonicalAdultSpace?.adultLengthCm?.max
+      ?? taxonPatch.adultLengthMaxCm ?? profile.adultLengthMaxCm)
+    : null;
+  const latestReviewedAdult = getPublicLatestReviewedFieldDecision(fish.id, 'adult_size');
+  const reviewedCatalogAdult = coverage.identityReadiness !== 'unreviewed_new_object'
+    && coverage.fields.adult_size.authoritySource === 'catalog_field_review'
+    && coverage.fields.adult_size.disposition === 'ready'
+    && latestReviewedAdult?.resolution === 'supported'
+    ? latestReviewedAdult.proposedValue as { max?: number | null }
+    : undefined;
+  const exactAdultMax = reviewedCatalogAdult?.max;
+  const conservativeAdultMax = typeof exactAdultMax === 'number'
+    && Number.isFinite(exactAdultMax) && exactAdultMax > 0
+    ? Math.max(exactAdultMax, currentAdultMax ?? 0)
+    : currentAdultMax;
+  // Apply only the latest exact, source-covered, independently reviewed pH.
+  // Catalog Field Authority wins over a different legacy section-level range.
+  const latestPhReview = getPublicLatestReviewedFieldDecision(fish.id, 'ph');
+  const proposedPh = latestPhReview?.proposedValue as { min?: unknown; max?: unknown } | null;
+  const phIdentityHeld = coverage.identityReadiness === 'unreviewed_new_object'
+    || coverage.identityReadiness === 'unresolved_identity'
+    || Boolean(getCatalogCanonicalIdentity(fish.id))
+    || Boolean(getCatalogIdentityBoundary(fish.id));
+  const unknownPhOverridesLegacy = latestPhReview?.resolution === 'unknown'
+    && (!latestPhReview.reviewedAt || !reviewedEnvironment?.evidence.reviewedAt
+      || Date.parse(latestPhReview.reviewedAt) >= Date.parse(reviewedEnvironment.evidence.reviewedAt));
+  const exactApprovedPh = coverage.identityReadiness === 'reviewed_direct_identity'
+    && !phIdentityHeld && mayUseReviewedNumericField('ph')
+    && coverage.fields.ph.authoritySource === 'catalog_field_review'
+    && latestPhReview?.resolution === 'supported' && latestPhReview.provenance === 'direct'
+    && latestPhReview.citationIds.length > 0
+    && latestPhReview.citationIds.every(id => coverage.fields.ph.evidenceIds.includes(id))
+    && typeof proposedPh?.min === 'number' && typeof proposedPh.max === 'number'
+    && Number.isFinite(proposedPh.min) && Number.isFinite(proposedPh.max)
+    && proposedPh.min <= proposedPh.max
+    ? { min: proposedPh.min, max: proposedPh.max } : null;
+  const effectivePh = phIdentityHeld || unknownPhOverridesLegacy || !mayUseReviewedNumericField('ph')
+    ? null : {
+      min: exactApprovedPh?.min ?? reviewedEnvironment?.phRange?.min
+        ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
+      max: exactApprovedPh?.max ?? reviewedEnvironment?.phRange?.max
+        ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
+    };
   return {
     id: profile.catalogKey,
     waterType: reviewedEnvironmentWaterType ?? canonicalEnvironmentWaterType ?? taxonPatch.waterType ?? staticReviewed?.waterType ?? profile.waterType,
@@ -1128,8 +1359,8 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     temperatureMaxC: mayUseReviewedNumericField('temperature') ? (reviewedEnvironment?.temperatureRangeC?.max ?? canonicalTemperatureEnvironment?.temperatureRangeC?.max ?? taxonPatch.temperatureMaxC ?? profile.waterTemperatureMaxC) : null,
     temperatureContextualMinC: temperatureResolution?.contextualRangeC.min ?? null,
     temperatureContextualMaxC: temperatureResolution?.contextualRangeC.max ?? null,
-    phMin: mayUseReviewedNumericField('ph') ? (reviewedEnvironment?.phRange?.min ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin) : null,
-    phMax: mayUseReviewedNumericField('ph') ? (reviewedEnvironment?.phRange?.max ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax) : null,
+    phMin: effectivePh?.min ?? null,
+    phMax: effectivePh?.max ?? null,
     hardnessMinDgh: reviewedHardness?.min ?? null,
     hardnessMaxDgh: reviewedHardness?.max ?? null,
     minTankLiters: mayUseReviewedNumericField('tank_size') ? (reviewedSpace?.minVolumeLiters ?? canonicalTankSpace?.minVolumeLiters ?? taxonPatch.minTankLiters ?? profile.minTankLiters) : null,
@@ -1138,21 +1369,29 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     compatibilityRequiredFacts: reviewed?.requiredFacts ?? (coverage.genericOnboardingReady ? [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS] : undefined),
     compatibilityFactDispositions,
     compatibilityReviewedFacts,
-    minimumGroupSize: reviewedSocial?.minimumGroupSize
-      ?? canonicalSocialBehavior?.minimumGroupSize
-      ?? taxonPatch.minimumGroupSize
-      ?? (reviewedSocial
-        ? (reviewed?.minimumGroupSize ?? null)
-        : (reviewed?.minimumGroupSize ?? profile.minimumGroupSize ?? null)),
+    minimumGroupSize: reviewedCatalogGroupSize === null
+      ? null
+      : reviewedCatalogGroupSize !== undefined
+        ? Math.max(reviewedCatalogGroupSize, reviewedFallbackGroupSize ?? 0)
+        : reviewedFallbackGroupSize,
     stockingGuidance: reviewed?.stockingGuidance,
     evidenceIds: Array.from(new Set([...(reviewed?.citations.map(citation => citation.id) || []), ...(profile.evidenceSourceIds || []), ...knowledgeEvidenceIds, ...canonicalKnowledgeEvidenceIds, ...coverageEvidenceIds])),
     adultLengthMinCm: mayUseReviewedNumericField('adult_size') ? (reviewedSpace?.adultLengthCm?.min ?? canonicalAdultSpace?.adultLengthCm?.min ?? taxonPatch.adultLengthMinCm ?? profile.adultLengthMinCm) : null,
-    adultLengthMaxCm: mayUseReviewedNumericField('adult_size') ? (reviewedSpace?.adultLengthCm?.max ?? canonicalAdultSpace?.adultLengthCm?.max ?? taxonPatch.adultLengthMaxCm ?? profile.adultLengthMaxCm) : null,
+    adultLengthMaxCm: conservativeAdultMax,
     socialMode: reviewedSocialMode ?? concreteReviewedEnum(canonicalSocialBehavior?.mode) ?? taxonPatch.socialMode ?? profile.socialMode,
     swimmingZone: reviewedSwimmingZone ?? taxonPatch.swimmingZone ?? 'unknown',
-    behaviorTraits: Array.from(new Set([...(reviewed?.behaviorTraits || []), ...(taxonPatch.behaviorTraits || [])])),
-    territoriality: reviewedTerritoriality ?? concreteReviewedEnum(canonicalTerritorialBehavior?.territoriality) ?? taxonPatch.territoriality,
-    finNippingRisk: reviewedFinNippingRisk ?? concreteReviewedEnum(canonicalSocialBehavior?.finNipping) ?? taxonPatch.finNippingRisk,
+    // Only source-reviewed, ready, high-territory solitary behavior is a firm
+    // no-mix trait. Coarse catalog temperament and unpublished variants never
+    // create this trait or waive other evidence/identity gates.
+    behaviorTraits: Array.from(new Set([
+      ...(reviewed?.behaviorTraits || []), ...(taxonPatch.behaviorTraits || []),
+      ...exactApprovedTerritorialTraits, ...approvedSocialContextTrait,
+      ...(coverage.fields.social_behavior.status === 'reviewed_supported'
+        && coverage.fields.social_behavior.disposition === 'ready'
+        && reviewedSocial?.mode === 'solitary'
+        && reviewedSocial.territoriality === 'high' ? ['solitary_required'] : []),
+    ])),
+    territoriality: reviewedTerritoriality ?? concreteReviewedEnum(canonicalTerritorialBehavior?.territoriality) ?? taxonPatch.territoriality,    finNippingRisk: reviewedFinNippingRisk ?? concreteReviewedEnum(canonicalSocialBehavior?.finNipping) ?? taxonPatch.finNippingRisk,
     finNipVulnerability: reviewedFinNipVulnerability ?? concreteReviewedEnum(canonicalSocialBehavior?.finNipVulnerability) ?? taxonPatch.finNipVulnerability,
     swimmingPace: reviewedSwimmingPace ?? concreteReviewedEnum(canonicalSocialBehavior?.swimmingPace) ?? taxonPatch.swimmingPace,
     predationRisk: reviewedPredationRisk ?? concreteReviewedEnum(canonicalPredationBehavior?.predationRisk) ?? taxonPatch.predationRisk,
@@ -1304,16 +1543,36 @@ export const evaluateSpeciesCombination = (species: Fish[], evidenceProvider?: C
   // candidate-only rules (for example minimum group size) cannot depend on
   // caller ordering.
   const evaluationSpecies = [...uniqueSpecies].sort((left, right) => left.id.localeCompare(right.id));
+  const reviewedGroupSize = (fish: Fish) => {
+    const social = getReviewedSpeciesKnowledgeForFish(fish)?.socialBehavior;
+    const minimum = social?.evidence?.reviewStatus === 'reviewed' ? social.minimumGroupSize : undefined;
+    return Number.isSafeInteger(minimum) && Number(minimum) > 1 ? Number(minimum) : 1;
+  };
   const results = evaluationSpecies.map((candidateSpecies) => evaluateTankCompatibility({
     scope: 'species_only',
     candidateSpecies,
-    existingSpecies: evaluationSpecies.filter(item => item.id !== candidateSpecies.id),
+    candidateQuantity: reviewedGroupSize(candidateSpecies),
+    existingSpecies: evaluationSpecies.filter(item => item.id !== candidateSpecies.id).map(item => ({
+      species: item,
+      record: { quantity: reviewedGroupSize(item) },
+    })),
     evidenceProvider,
   }));
+  // A species-only comparison has no declared stocking counts. Use the
+  // independently reviewed minimum group only as a screening assumption and
+  // surface it as a condition, rather than treating one selected species as
+  // one individual fish.
+  const groupGuidance = evaluationSpecies.flatMap(fish => {
+    const social = getReviewedSpeciesKnowledgeForFish(fish)?.socialBehavior;
+    const minimum = social?.evidence?.reviewStatus === 'reviewed' ? social.minimumGroupSize : undefined;
+    return Number.isSafeInteger(minimum) && Number(minimum) > 1
+      ? [`${fish.name}：已审核建议至少 ${minimum} 尾成群饲养；本次按该数量进行物种初筛假设，实际入缸数量仍需按鱼缸记录核对。`]
+      : [];
+  });
   const rank: Record<TankCompatibilityStatus, number> = {
     compatible: 0,
-    caution: 1,
-    insufficient_data: 2,
+    insufficient_data: 1,
+    caution: 2,
     not_recommended: 3,
   };
   const primary = [...results].sort((a, b) => rank[b.status] - rank[a.status])[0];
@@ -1325,13 +1584,16 @@ export const evaluateSpeciesCombination = (species: Fish[], evidenceProvider?: C
   return {
     ...primary,
     summary: primary.status === 'compatible'
-      ? `${uniqueSpecies.map(item => item.name).join('、')} 暂未发现明确混养冲突。`
+      ? `${uniqueSpecies.map(item => item.name).join('、')} 暂未发现明确混养冲突；这是物种层面初筛，不代表正式入缸许可。`
       : primary.summary,
     passedRules,
     warningRules,
     blockingRules,
     missingData,
-    suggestions: Array.from(new Set(results.flatMap(result => result.suggestions))).slice(0, 5),
+    suggestions: Array.from(new Set([
+      ...results.flatMap(result => result.suggestions),
+      ...groupGuidance,
+    ])).slice(0, 8),
   };
 };
 

@@ -217,14 +217,16 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
 
                   <div className="rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-400">{isEn ? 'Water Params' : '实时温酸'}</span>
-                      <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-bold text-sky-700 border border-sky-200/60">{isEn ? 'Ideal' : '适宜'}</span>
+                      <span className="text-[11px] font-bold text-neutral-400">{isEn ? 'Recorded tank conditions' : '鱼缸已记录条件'}</span>
+                      <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-bold text-sky-700 border border-sky-200/60">{isEn ? 'Needs checking' : '待核对'}</span>
                     </div>
                     <div className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[15px] font-black text-neutral-900">{diagnosisTankSummary.temperature?.replace?.(/^目标\s*/, '')}</span>
-                      <span className="text-[11px] font-bold text-neutral-500">pH {activeAquarium?.ph ?? 6.8}</span>
+                      <span className="text-[11px] font-bold text-neutral-500">{activeAquarium?.ph != null && activeAquarium.ph !== '' ? `pH ${activeAquarium.ph}` : (isEn ? 'pH not recorded' : 'pH 未记录')}</span>
                     </div>
-                    <div className="mt-1 truncate text-[10px] font-semibold text-neutral-400">GH {activeAquarium?.hardnessDgh ?? 6} · {diagnosisTankSummary.water}</div>
+                    <div className="mt-1 truncate text-[10px] font-semibold text-neutral-400">{activeAquarium?.hardnessDgh != null && activeAquarium.hardnessDgh !== ''
+                        ? (isEn ? `Water hardness (GH) ${activeAquarium.hardnessDgh} dGH` : `水的软硬程度（GH）${activeAquarium.hardnessDgh} dGH`)
+                        : (isEn ? 'Water hardness not recorded (optional)' : '水的软硬程度未测（选填）')} · {diagnosisTankSummary.water}</div>
                   </div>
                 </div>
 

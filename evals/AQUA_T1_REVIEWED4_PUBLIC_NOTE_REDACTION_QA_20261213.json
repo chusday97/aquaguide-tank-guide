@@ -1,0 +1,76 @@
+{
+  "schema": "AQUA_T1_REVIEWED4_PUBLIC_NOTE_REDACTION_QA_V1",
+  "date": "2026-12-13",
+  "candidateParent": "f45346166f3bbb75ea0da9d39bf62c130c36f487",
+  "integrationSource": "/Users/chuchu/aquaguide-admin-content-v0",
+  "mode": "isolated task-worktree local development as authorized by .ai/LOCAL_DEVELOPMENT_POLICY.md",
+  "changes": {
+    "files": [
+      "src/data/catalogReviewBatches/fishbase3-household-ph-20261209.ts",
+      "src/data/catalogReviewBatches/fishbase4-household-temperature-20261209.ts",
+      "src/data/catalogReviewBatches/identity-gbif-production-next9-20261209.ts",
+      "src/data/catalogReviewBatches/identity-gbif-production-sp0487-20261209.ts"
+    ],
+    "internalReviewNotesRedacted": 17,
+    "fieldFactsIdentityStatusCitationsUnchanged": true,
+    "sourceRightsScopesPreserved": [
+      "FishBase CC BY-NC 4.0 noncommercial-only",
+      "GBIF CC BY 4.0 attribution"
+    ],
+    "compatibilityEngineCodeChanged": false,
+    "independentFieldAuthorityDecisionsAdded": 0,
+    "productionWrites": 0
+  },
+  "observed": {
+    "canonicalBaselineAndReceipt": "authentic, not corrupted",
+    "canonicalLocalPreflight": "PASS",
+    "taskWorktreeLocalPreflight": "PASS",
+    "fourFileExactNonNoteByteIntegrity": "PASS",
+    "sensitiveUUIDInFourEditedFiles": 0,
+    "typescript": "PASS",
+    "catalogReviewBatchesContract": "PASS",
+    "catalogReleaseContract": "PASS",
+    "completeLocalBuild": "PASS",
+    "staticClientJsChunksBuilt": 73,
+    "chromeMobileFieldCheck": "HOLD - 291 visited, 6 statuses differ from previous evidence baseline",
+    "chromeFieldDifferenceDetails": [
+      {
+        "speciesId": "sp_0047",
+        "fields": [
+          "ph",
+          "tank_size",
+          "gh",
+          "group_size",
+          "temperament"
+        ],
+        "actual": "pending",
+        "priorEvidence": "source_reference",
+        "cause": "Original Encyclopaedia source filter excludes FishBase environmental or maximum-size source from home husbandry references; unchanged by four-file note redaction."
+      },
+      {
+        "speciesId": "sp_0177",
+        "fields": [
+          "group_size"
+        ],
+        "initial": "pending",
+        "independentFreshPage": "source_reference",
+        "cause": "SPA transition timing; independent fresh-page readback did not reproduce discrepancy."
+      }
+    ]
+  },
+  "release": {
+    "status": "HOLD",
+    "reasons": [
+      "Precise full-source/public bundle rights and disclosure audit not complete",
+      "Stable full 291-page Chrome QA must be rerun with correct source-scope expectations",
+      "Historical compatibility tests have known baseline failures",
+      "Canonical whole-worktree strict registration still blocked by unrelated Dirty paths",
+      "No protected Preview signoff or real deployment yet"
+    ],
+    "publicGitPush": false,
+    "protectedPreviewDeploy": false,
+    "productionDeploy": false,
+    "supabaseProductionWrite": false,
+    "next": "T6 recompute household-source truth against exact candidate, keep FishBase environmental data marked pending, validate rights and stable DOM; then independently approve protected Preview."
+  }
+}

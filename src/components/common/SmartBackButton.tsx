@@ -56,15 +56,19 @@ export const SmartBackButton: React.FC<SmartBackButtonProps> = ({
   };
 
   const currentHub = backTarget.primaryHub;
-  const isRootPage = location.pathname === '/' && location.search === '';
-  const isDirectHub = location.pathname === currentHub.path && location.search === '';
+  const previousHub = backTarget.previousHub;
+  const isRootPage = (location.pathname === '/' || location.pathname === '/aquarium') && location.search === '' && !backTarget.hasHistory;
 
-  // 如果是在全站根首页，不需要返回按钮
+  // 如果是在全站根首页且无历史来源，不需要返回按钮
   if (isRootPage) {
     return null;
   }
 
-  const hubLabel = isEn ? currentHub.label.en : currentHub.label.zh;
+  const originHub = backTarget.hasHistory && previousHub ? previousHub : currentHub;
+  const originLabel = isEn ? originHub.label.en : originHub.label.zh;
+  const hubLabel = backTarget.hasHistory && previousHub
+    ? (isEn ? `Back to ${originLabel}` : `返回 ${originLabel}`)
+    : originLabel;
   const isDuplicateTitle = Boolean(
     currentPageTitle && (
       currentPageTitle.toLowerCase() === currentHub.label.en.toLowerCase() ||
@@ -100,17 +104,19 @@ export const SmartBackButton: React.FC<SmartBackButtonProps> = ({
       <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-400">
         <ChevronRight className="h-3.5 w-3.5 text-slate-300 shrink-0 select-none" />
 
-        {/* 归属核心板块 */}
+        {/* 真实来源板块或归属板块：点击返回真实上一页 */}
         <button
           type="button"
-          onClick={() => handleGoPrimaryHub(currentHub)}
+          onClick={() => (backTarget.hasHistory ? handleBack() : handleGoPrimaryHub(currentHub))}
           className={cn(
             "inline-flex items-center rounded-md px-1.5 py-0.5 font-bold transition-colors cursor-pointer",
             showSubTitle
               ? "text-slate-600 hover:bg-slate-100 hover:text-[#1E3F4B]"
-              : "text-[#1E3F4B] font-extrabold"
+              : "text-[#1E3F4B] font-extrabold hover:bg-slate-100"
           )}
-          title={isEn ? `Jump to ${currentHub.label.en}` : `主板块：${currentHub.label.zh}`}
+          title={backTarget.hasHistory
+            ? (isEn ? `Back to ${backTarget.backPath}` : `返回上一页：${originLabel}`)
+            : (isEn ? `Jump to ${currentHub.label.en}` : `主板块：${currentHub.label.zh}`)}
         >
           <span>{hubLabel}</span>
         </button>

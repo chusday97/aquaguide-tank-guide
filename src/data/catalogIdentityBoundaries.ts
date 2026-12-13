@@ -457,9 +457,26 @@ export const catalogIdentityBoundaries: Record<string, CatalogIdentityBoundary> 
   ]),
 );
 
-export const getCatalogIdentityBoundary = (speciesId: string) => (
-  resolvedCatalogIdentityCorrectionSpeciesIds.has(speciesId)
-  || resolvedClassificationCorrectionSpeciesIds.has(speciesId)
-    ? undefined
-    : catalogIdentityBoundaries[speciesId]
-);
+// Conservative safety hold for the three already-listed mini-parrot trade
+// strains. Catalog-name similarity is not proof of exact biological parentage.
+// Reuse the unresolved commercial category, NOT a scientific identity approval.
+const unresolvedMiniParrotTradeIds = new Set(['sp_0147', 'sp_0148', 'sp_0222']);
+
+export const getCatalogIdentityBoundary = (speciesId: string) => {
+  if (resolvedCatalogIdentityCorrectionSpeciesIds.has(speciesId)
+    || resolvedClassificationCorrectionSpeciesIds.has(speciesId)) return undefined;
+  const direct = catalogIdentityBoundaries[speciesId];
+  if (direct) return direct;
+  if (!unresolvedMiniParrotTradeIds.has(speciesId)) return undefined;
+  const fish = fishData.find(item => item.id === speciesId);
+  if (!fish?.scientificName.startsWith('Amatitlania nigrofasciata var.')) return undefined;
+  const heldTradeCategory = catalogIdentityBoundaries.sp_0021;
+  if (!heldTradeCategory) return undefined;
+  return {
+    ...heldTradeCategory,
+    speciesId,
+    // This is a derived safety hold, not evidence that this precise trade
+    // strain has passed independent taxonomic or husbandry field review.
+    note: 'Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted.',
+  };
+};

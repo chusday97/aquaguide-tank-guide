@@ -101,6 +101,17 @@ type ApiMemorial = {
 
 const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
+// One local aquarium must retain one create idempotency key across network
+// retries, page reloads and repository re-instantiation. The server scopes
+// that key to the authenticated owner and rejects a changed request body.
+// Hashing avoids exposing legacy local IDs or exceeding the header limit.
+const getStableLocalAquariumCreateKey = async (localId: string) => {
+  if (!localId.trim()) throw new Error('本地鱼缸标识无效，不能安全创建云端记录。');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(localId));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  return `aquarium-create-from-local:${hash}`;
+};
+
 const isDiagnosisSourceType = (value: string | undefined): value is 'manual' | 'care_article' | 'home' =>
   value === 'manual' || value === 'care_article' || value === 'home';
 
@@ -354,7 +365,7 @@ export class ApiAquaGuideRepository implements AquaGuideRepository {
       : await apiRequest<ApiAquarium>('/aquariums', {
           method: 'POST',
           body: baseInput,
-          idempotencyKey: createIdempotencyKey('aquarium'),
+          idempotencyKey: await getStableLocalAquariumCreateKey(aquarium.id),
         });
 
     const currentById = new Map((saved.species || []).map(item => [item.id, item]));

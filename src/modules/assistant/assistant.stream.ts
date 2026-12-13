@@ -33,6 +33,7 @@ export const askAquariumWithProgress=async (
  signal?:AbortSignal,
  onHeartbeat?:(stage:QaProgressStage,elapsedMs:number)=>void,
  onKnowledgeSummary?:(summary:QaKnowledgeSummary)=>void,
+ onToken?:(token:string)=>void,
 ):Promise<AssistantAskOutput>=>{
  const controller=new AbortController();
  const abort=()=>controller.abort();
@@ -46,7 +47,7 @@ export const askAquariumWithProgress=async (
    // unauthenticated local model preview.
    const useLocalTypedPreview=typeof window!=='undefined'
      && (window.location.hostname==='127.0.0.1'||window.location.hostname==='localhost')
-     && window.location.port==='3000';
+     && ['3000','3015','5173'].includes(window.location.port);
    const headers=new Headers({'Accept':'text/event-stream','Content-Type':'application/json'});
    if(supabase&&!useLocalTypedPreview){
      const {data}=await supabase.auth.getSession();
@@ -117,6 +118,10 @@ export const askAquariumWithProgress=async (
          &&typeof status.elapsedMs==='number'&&Number.isFinite(status.elapsedMs)){
          onHeartbeat?.(status.stage as QaProgressStage,Math.max(0,Math.floor(status.elapsedMs)));
        }
+     }
+     if(type==='token'){
+       const text=(data as {text?:unknown})?.text;
+       if(typeof text==='string'&&text.length>0)onToken?.(text);
      }
      if(type==='error')throw new Error(
        (data as {message?:string})?.message||'问答服务没有完成，请重试。');

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
+import { SmartBackButton } from '../components/common/SmartBackButton';
 import { fishData } from '../data/fishData';
 import { getSpeciesImageClass, getSpeciesVisualSources } from '../lib/speciesVisual';
 import type { KeepingHistoryEvent, KeepingHistorySnapshot } from '../modules/collection/collection.types';
@@ -114,9 +115,7 @@ export default function CollectionSpeciesHistory() {
   if (!species) {
     return (
       <div data-workspace-layout="standard" className="page-frame-wide mx-auto w-full pb-24">
-        <button type="button" onClick={() => navigate('/collection')} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-black text-emerald-800 hover:bg-emerald-50">
-          <ArrowLeft className="h-4 w-4" />{isEn ? 'My Aquarium Book' : '我的水族册'}
-        </button>
+        <SmartBackButton fallbackPath="/collection" />
         <div className="mt-6 rounded-[28px] border border-rose-100 bg-rose-50 p-8 text-center text-sm font-bold text-rose-700">
           {isEn ? 'This species is not available in the current catalog.' : '当前图鉴中找不到这个物种。'}
         </div>

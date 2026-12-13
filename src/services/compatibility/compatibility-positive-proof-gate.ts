@@ -14,7 +14,7 @@ import type {
 } from './compatibility.service';
 import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS } from '../../../packages/contracts/src';
 import { getCatalogIdentityBoundary } from '../../data/catalogIdentityBoundaries';
-import { getReviewedPairRule } from '../../data/compatibilityEvidence';
+import { getRuntimeReviewedPairRule } from '../../data/runtimeCompatibilityRegistry';
 import { getCompatibilityCoreFieldCoverageRow } from './compatibility-field-coverage.service';
 
 const hasNumber = (value: unknown) => value !== null && value !== undefined
@@ -36,7 +36,7 @@ export const getPositiveCompatibilityProofGaps = (
   species: readonly Fish[],
   provider?: CompatibilityEvidenceProvider,
   context?: Pick<EvaluateTankCompatibilityInput,
-    'tank' | 'scope' | 'existingSpecies' | 'candidateSpecies' | 'candidateLifeStage' | 'candidateContext'>,
+    'tank' | 'scope' | 'existingSpecies' | 'candidateSpecies' | 'candidateLifeStage' | 'candidateContext' | 'plannedPeerLifeStages'>,
 ): TankCompatibilityRule[] => {
   const unique = Array.from(new Map(species.filter(f => Boolean(f?.id))
     .map(f => [f.id, f])).values()).sort((a, b) => a.id.localeCompare(b.id));
@@ -47,6 +47,12 @@ export const getPositiveCompatibilityProofGaps = (
       unique.map(f => f.id), 'pair_rule'));
     return gaps;
   }
+
+  // A species-only result is a preliminary attribute/risk screen. It is not
+  // a stocking authorization, so it must not require a direct affirmative
+  // PairRule, a real tank, or an individually recorded life stage.
+  // Planned additions (scope=tank) continue through every proof below.
+  if (context?.scope === 'species_only') return gaps;
 
   for (const fish of unique) {
     const identityHold = getCatalogIdentityBoundary(fish.id);
@@ -70,16 +76,18 @@ export const getPositiveCompatibilityProofGaps = (
     }
   }
 
-  // A direct positive pairing requires a reviewed, specifically scoped
-  // affirmative Pair Rule WITH actual citations. None of the present 21
-  // direct rules are affirmative; that is real missing scientific coverage,
-  // not a reason to synthesize favorable pairs from absence of conflicts.
+  // Direct positive evidence must come from the SAME runtime-reviewed PairRule
+  // owner as the Domain engine (Git/DB bootstrap, static fallback included).
+  // Reading the static module here would falsely reject an independently
+  // reviewed positive pair newly accepted into the runtime Authority.
+  // A reviewed compatible verdict and actual reviewed citations are still
+  // mandatory; no trait inference or absent risk can authorise stocking.
   for (let i = 0; i < unique.length; i++) {
     for (let j = i + 1; j < unique.length; j++) {
       const left = unique[i], right = unique[j];
       const direct = provider
         ? provider.getPairRule(left.id, right.id)
-        : getReviewedPairRule(left.id, right.id);
+        : getRuntimeReviewedPairRule(left.id, right.id);
       if (!direct || direct.verdict !== 'compatible'
         || direct.reviewStatus !== 'reviewed'
         || !(direct.citations?.length)
@@ -119,24 +127,26 @@ export const getPositiveCompatibilityProofGaps = (
   // Neither a catalog date nor fish size may stand in for individual stage.
   // For current-tank additions, every existing batch and the planned
   // candidate must have explicit non-unknown stage before a positive claim.
-  if (context?.scope !== 'species_only') {
-    const candidateStage = context?.candidateContext?.lifeStage ?? context?.candidateLifeStage;
-    const existing = context?.existingSpecies ?? [];
-    const unknownResident = existing.some(item => {
-      const batches = 'record' in item ? item.record?.batches ?? [] : [];
-      return !batches.length || batches.some(batch => batch.lifeStage === 'unknown');
-    });
-    if (!candidateStage || candidateStage === 'unknown' || unknownResident) {
-      gaps.push(unresolvedRule('positive_life_stage_unverified', '生命周期组合尚未核实',
-        '候选或原住鱼的生命阶段没有完整可靠记录；成鱼关系不能自动覆盖鱼苗、幼鱼及繁殖护域情境。',
-        unique.map(f => f.id), 'species_trait'));
-    }
-  } else {
+  // Species-only screens already returned above. Only real planned additions
+  // reach this point; their individual life-stage evidence remains mandatory.
+  const candidateStage = context?.candidateContext?.lifeStage ?? context?.candidateLifeStage;
+  const existing = context?.existingSpecies ?? [];
+  const unknownResident = existing.some(item => {
+    const batches = 'record' in item ? item.record?.batches : undefined;
+    const speciesId = 'id' in item ? item.id : item.species?.id;
+    // A peer temporarily placed in the comparison's existing slot may
+    // actually be another PLANNED species. Its user-selected stage counts,
+    // but a true resident's empty/unknown batches must never be bypassed.
+    const plannedStage = speciesId && batches === undefined
+      ? context?.plannedPeerLifeStages?.[speciesId] : undefined;
+    if (plannedStage) return plannedStage === 'unknown';
+    return !batches?.length || batches.some(batch => batch.lifeStage === 'unknown');
+  });
+  if (!candidateStage || candidateStage === 'unknown' || unknownResident) {
     gaps.push(unresolvedRule('positive_life_stage_unverified', '生命周期组合尚未核实',
-      '物种理论比较尚未核对当前个体的生活阶段及繁殖情境，不能直接批准入缸。',
+      '候选或原住鱼的生命阶段没有完整可靠记录；成鱼关系不能自动覆盖鱼苗、幼鱼及繁殖护域情境。',
       unique.map(f => f.id), 'species_trait'));
-  }
-  return gaps;
+  }  return gaps;
 };
 
 export const enforcePositiveCompatibilityProof = (
@@ -144,7 +154,7 @@ export const enforcePositiveCompatibilityProof = (
   species: readonly Fish[],
   evidenceProvider?: CompatibilityEvidenceProvider,
   context?: Pick<EvaluateTankCompatibilityInput,
-    'tank' | 'scope' | 'existingSpecies' | 'candidateSpecies' | 'candidateLifeStage' | 'candidateContext'>,
+    'tank' | 'scope' | 'existingSpecies' | 'candidateSpecies' | 'candidateLifeStage' | 'candidateContext' | 'plannedPeerLifeStages'>,
 ): TankCompatibilityResult => {
   if (result.status !== 'compatible') return result;
   const gaps = getPositiveCompatibilityProofGaps(species, evidenceProvider, context);

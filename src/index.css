@@ -529,12 +529,10 @@ button.font-serif {
   width:min(100%,1020px);
   margin-inline:auto;
   padding:24px 28px;
-  border:1px solid #e1ebe5;
   border-radius:20px;
-  background:#f7faf8;
 }
 .care-workspace-shell:not(.care-workspace-shell--scene) [data-care-qa-result] {
-  border:1px solid #e1ebe5;
+  border:0;
   box-shadow:none;
 }
 .care-guide-catalog {width:100%;min-width:0;}
@@ -2986,5 +2984,20 @@ select {
   border-left: 1px solid rgba(220, 215, 205, 0.85);
   box-shadow: -12px 0 36px rgba(18, 38, 32, 0.12);
 }
+
+:root[data-font-style="serif"] body {
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, Cambria, "Times New Roman", serif;
+}
+
+@keyframes aqua-stage-swim-a {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes aqua-stage-swim-b {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.5px); }
+}
+.aqua-stage-swim-a { animation: aqua-stage-swim-a 4.4s ease-in-out infinite; }
+.aqua-stage-swim-b { animation: aqua-stage-swim-b 5.0s ease-in-out infinite; }
 
 

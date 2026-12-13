@@ -82,7 +82,7 @@ assert.ok(identityHeldFish && reviewedNeon);
 const displayOnlyTank: Aquarium = {
   ...tank, id: 'display-text-authority-boundary',
   dimensions: { length: '120', width: '45', height: '45' },
-  fishes: [{ id: 'neon-display', fishId: reviewedNeon.id, quantity: 10 }],
+  fishes: [{ id: 'neon-display', fishId: reviewedNeon.id, quantity: 10, entryDate: '2026-11-17' }],
 };
 const baselineTextReview = reviewSpeciesAdditions({
   aquarium: displayOnlyTank,
@@ -182,7 +182,6 @@ assert.equal(recordReview?.policy, 'save_with_unknown');
 
 // This fixture tests the missing-tank path, not the separately proven GH hard conflict.
 const plannedWithoutTank = evaluateTankCompatibility({
-  existingSpecies: [{ species: reviewedA, record: { quantity: 1 } }],
   existingSpecies: [{ species: reviewedPlaty, record: { quantity: 6 } }],
   candidateSpecies: reviewedCherryBarb,
 });

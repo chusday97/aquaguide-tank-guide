@@ -61,6 +61,12 @@ const DOMAIN_RULE_EVIDENCE: Record<string, TankCompatibilityRule> = {
   territorial_conflict: {
     code: 'territorial_conflict', title: '领地管理需要观察', evidence: '已审核资料显示组合存在领地防御或空间重叠风险，应通过分区、遮挡和现实观察管理，不把领地性标签直接当作阻断。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
+  conspecific_group_behavior_without_minimum: {
+    code: 'conspecific_group_behavior_without_minimum', title: '已确认同种群游行为，饲养数量尚未核定', evidence: '已审核物种资料支持同种群游或群体互动，但没有经过核验的最低饲养数量。不能据此断定当前计划条数已足够，也不能当作与其他鱼种安全混养的许可。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
+  conspecific_pair_aggression_context: {
+    code: 'conspecific_pair_aggression_context', title: '成鱼配对后可能出现同种攻击', evidence: '已审核的物种级养护资料提示：同种成鱼形成配对后，其他同种个体可能面临追逐或攻击。当前仅知道计划数量，不能判定已经配对；需核实配对、生命阶段和分隔空间。这不表示对其他鱼种必然有攻击性，也不是允许入缸的许可。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
   territorial_pressure_context: {
     code: 'territorial_pressure_context', title: '和平鱼可能承受领地压力', evidence: '组合中一方有已审核的领地行为，而另一方是低领地或非领地型物种；这不是绝对禁配，但不能把“只有一方有领地性”当成无风险。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
@@ -285,9 +291,9 @@ export const applyCanonicalCompatibilityDecision = (
     .filter((rule): rule is TankCompatibilityRule => Boolean(rule))
     .map(rule => preserveExistingCanonicalProvenance(rule, result));
   const blockingCodes = new Set(['water_type_conflict', 'candidate_tank_water_type_conflict', 'temperature_range_conflict', 'gh_range_conflict', 'tank_temperature_conflict', 'fry_predation_risk', 'predation_risk', 'species_tank_required', 'single_housing_required', 'observed_emergency']);
-  const warningCodes = new Set(['reviewed_pair_rule', 'temperature_contextual_overlap', 'tank_temperature_contextual_caution', 'ph_range_conflict', 'gh_range_edge_overlap', 'tank_ph_conflict', 'ph_range_edge_overlap', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_conflict', 'territorial_pressure_context', 'breeding_territory_active', 'juvenile_predation_risk', 'predation_scope_uncertain', 'observed_intervention', 'bioload_screening_high', 'bioload_screening_elevated', 'bioload_screening_high_stable_context', 'minimum_group_not_met', 'fin_nipping_group_pressure', 'fin_nipping_target_vulnerability', 'predation_vulnerability_context']);
-  warningCodes.add('tank_gh_outside_reviewed_range');
-  const domainBlockingRules = domainRules.filter(rule => blockingCodes.has(rule.code));
+  const warningCodes = new Set(['reviewed_pair_rule', 'temperature_contextual_overlap', 'tank_temperature_contextual_caution', 'ph_range_conflict', 'gh_range_edge_overlap', 'tank_ph_conflict', 'ph_range_edge_overlap', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_conflict', 'conspecific_pair_aggression_context', 'territorial_pressure_context', 'breeding_territory_active', 'juvenile_predation_risk', 'predation_scope_uncertain', 'observed_intervention', 'bioload_screening_high', 'bioload_screening_elevated', 'bioload_screening_high_stable_context', 'minimum_group_not_met', 'fin_nipping_group_pressure', 'fin_nipping_target_vulnerability', 'predation_vulnerability_context']);
+  warningCodes.add('conspecific_group_behavior_without_minimum');
+  warningCodes.add('tank_gh_outside_reviewed_range');  const domainBlockingRules = domainRules.filter(rule => blockingCodes.has(rule.code));
   const hasConcreteReviewedPairRule = [
     ...result.blockingRules,
     ...result.warningRules,

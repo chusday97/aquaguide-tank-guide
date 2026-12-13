@@ -95,6 +95,8 @@ import {
   type SpeciesAdditionReview,
 } from '../services/aquarium/species-addition.service';
 import { recordExistingLivestock, type RecordExistingResult } from '../services/aquarium/livestock-recording.service';
+import { addPlannedLivestock } from '../services/aquarium/planned-livestock.service';
+import { getCompatibilityDecision } from '../services/compatibility/compatibility.service';
 import { WaterQualityTrendDialog } from '../components/aquarium/WaterQualityTrendDialog';
 import { createAquariumDraft, getAquariumSetupStatus, normalizeAquariumRecord } from '../services/aquarium/aquarium-setup.service';
 import { deriveAquariumCanonicalCompatibilityRisks } from '../services/aquarium/aquarium-compatibility-risk.service';
@@ -131,6 +133,7 @@ import {
   type CareReminderRecord,
 } from '../services/care/care-activity.service';
 import { CareQaPanel } from '../components/care/CareQaPanel';
+import { AquaMascotAvatar } from '../components/care/AquaMascotAvatar';
 import { buildAquariumTimeline } from '../services/care/care-timeline.service';
 import { completeCareReminderWithHistory } from '../services/care/care-reminder-completion.service';
 import { getCareReminderTitlePresentation, presentCareTimelineItem } from '../services/care/care-timeline-presentation.service';
@@ -1318,7 +1321,9 @@ export default function AquariumManager() {
   const { showToast } = useToast();
   const [mobileAquariumTab, setMobileAquariumTab] = useState<'tank' | 'daily'>('tank');
   const [aquariums, setAquariums] = useState<Aquarium[]>([]);
-  const [activeId, setActiveId] = useState<string>('');
+  const [activeId, setActiveId] = useState<string>('');  // This is the actual repository used for the last successful read, NOT merely the login state.
+  const [storageReadStatus, setStorageReadStatus] = useState<'checking' | 'local' | 'cloud' | 'error'>('checking');
+
   const [pendingDeleteAquariumId, setPendingDeleteAquariumId] = useState<string | null>(null);
   
   // UI States
@@ -1402,6 +1407,7 @@ export default function AquariumManager() {
   const settingsBodyRef = useRef<HTMLDivElement | null>(null);
   const settingPanelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const handledAddSpeciesRequestRef = useRef('');
+  const handledExistingObservationRouteRef = useRef('');
   const handledOnboardingActionRef = useRef('');
   const handledSettingsRouteRef = useRef('');
   
@@ -1507,6 +1513,7 @@ export default function AquariumManager() {
   const [isCarePlanExpanded, setIsCarePlanExpanded] = useState(false);
   const [isRiskReminderOpen, setIsRiskReminderOpen] = useState(false);
   const [isObservationOpen, setIsObservationOpen] = useState(false);
+  const [isCohabitationObservationContext, setIsCohabitationObservationContext] = useState(false);
   const [observationChecks, setObservationChecks] = useState<ObservationOptionValue[]>([]);
   const [feedingRecords, setFeedingRecords] = useState<LocalEventRecord[]>([]);
   const [observationRecords, setObservationRecords] = useState<LocalEventRecord[]>([]);
@@ -1537,9 +1544,10 @@ export default function AquariumManager() {
 
   useEffect(() => {
     let active = true;
-    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {
+    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {      let attemptedMode: 'local' | 'cloud' | null = mode ?? null;
+      setStorageReadStatus('checking');
       try {
-        const resolvedMode = mode ?? await resolveRepositoryMode();
+        const resolvedMode = mode ?? await resolveRepositoryMode();        attemptedMode = resolvedMode;
         const repository = getAquaGuideRepository(resolvedMode);
         const localState = loadAppStateFromStorage();
         const [repositoryAquariums, repositoryReminders, repositoryEvents] = resolvedMode === 'cloud'
@@ -1554,17 +1562,23 @@ export default function AquariumManager() {
         if (!active) return;
         if (resolvedMode === 'cloud') patchLocalAppState({ cloudMigrationConfirmed: true });
         const normalized = normalizeAquariumPlants(repositoryAquariums);
-        setAquariums(normalized);
+        setAquariums(normalized);        setStorageReadStatus(resolvedMode);
         setCareRemindersState(repositoryReminders);
         setCareTimelineEvents(repositoryEvents);
         setDiagnosisRecords(repositoryDiagnosisRecords);
         setFeedingRecords(dailyRecords.feedingRecords);
         setObservationRecords(dailyRecords.observationRecords);
         setActiveId(current => normalized.some(item => item.id === current) ? current : normalized[0]?.id || '');
-      } catch (error) {
-        if (active) showToast((isEn ? 'Cloud aquarium data could not be loaded.' : '云端鱼缸暂时无法读取。'), 'error');
-      }
-    };
+      } catch {
+        if (active) {
+          setStorageReadStatus('error');
+          showToast(attemptedMode === 'local'
+            ? (isEn ? 'Local aquarium data could not be loaded.' : '本机鱼缸暂时无法读取。')
+            : attemptedMode === 'cloud'
+              ? (isEn ? 'Cloud aquarium data could not be loaded.' : '云端鱼缸暂时无法读取。')
+              : (isEn ? 'Aquarium storage location could not be verified.' : '无法确认鱼缸存储位置。'), 'error');
+        }
+      }    };
     void loadRepositoryAquariums();
     const unsubscribe = subscribeToRepositoryMode(mode => void loadRepositoryAquariums(mode));
     return () => { active = false; unsubscribe(); };
@@ -1949,7 +1963,7 @@ export default function AquariumManager() {
       return;
     }
     if (hardnessValue != null && (!Number.isFinite(hardnessValue) || hardnessValue < 0 || hardnessValue > 100)) {
-      showToast(isEn ? 'GH must be between 0 and 100 dGH.' : 'GH 需要填写 0–100 dGH 之间的数值。', 'error');
+      showToast(isEn ? 'Enter a measured water hardness value between 0–100 dGH, or leave it blank.' : '水的软硬程度（GH）仅填写实测值（0–100 dGH），不测可留空。', 'error');
       return;
     }
 
@@ -2017,7 +2031,7 @@ export default function AquariumManager() {
           aquariumId: activeAquarium.id,
           eventType: 'settings_updated',
           title: '更新实测水质指标',
-          label: `已记录${params.targetTemperature ? ` 水温 ${params.targetTemperature}°C` : ''}${params.ph ? ` pH ${params.ph}` : ''}${params.hardnessDgh ? ` GH ${params.hardnessDgh}` : ''}`,
+          label: `已记录${params.targetTemperature ? ` 水温 ${params.targetTemperature}°C` : ''}${params.ph ? ` pH ${params.ph}` : ''}${params.hardnessDgh ? ` 水的软硬 ${params.hardnessDgh} dGH` : ''}`,
           payload: {
             ph: params.ph ? Number(params.ph) : null,
             hardnessDgh: params.hardnessDgh ? Number(params.hardnessDgh) : null,
@@ -2083,6 +2097,23 @@ export default function AquariumManager() {
   };
 
   const activeAquarium = aquariums.find(a => a.id === activeId);
+  const openExistingCohabitationObservation = (aquariumId: string) => {
+    const tank = aquariums.find(item => item.id === aquariumId);
+    const stockedSpeciesCount = new Set((tank?.fishes || []).map(item => item.fishId)).size;
+    if (!tank || stockedSpeciesCount < 2) {
+      showToast(isEn
+        ? 'Record at least two actual stocked species in this tank before logging cohabitation.'
+        : '请先在这个鱼缸登记至少两种实际饲养的生物，再记录混养观察。', 'error');
+      return;
+    }
+    // Observation is a statement about existing residents, never candidates.
+    setActiveId(tank.id);
+    setSceneTaskDrawer(null);
+    setObservationChecks([]);
+    setIsCohabitationObservationContext(true);
+    setIsObservationOpen(true);
+  };
+
 
   const addFishAssessmentView = useMemo(() => (
     addFishProductAssessment
@@ -2155,6 +2186,23 @@ export default function AquariumManager() {
       : (isEn ? `Selected "${fish.name}". Review the risk first.` : `已选择“${fish.name}”，请先查看风险。`));
     routeNavigate('/aquarium', { replace: true });
   }, [activeAquarium, activeId, aquariums, routeLocation.search, routeNavigate, showToast]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(routeLocation.search);
+    if (params.get('action') !== 'observe-existing') {
+      handledExistingObservationRouteRef.current = '';
+      return;
+    }
+    const requestedTankId = params.get('tank') || '';
+    if (!activeAquarium || (requestedTankId && requestedTankId !== activeAquarium.id)) return;
+    const key = activeAquarium.id + ':observe-existing';
+    if (handledExistingObservationRouteRef.current === key) return;
+    handledExistingObservationRouteRef.current = key;
+    openExistingCohabitationObservation(activeAquarium.id);
+    // Consume once to avoid re-opening on refresh.
+    routeNavigate('/aquarium', { replace: true });
+  }, [activeAquarium, routeLocation.search, routeNavigate]);
+
 
   useEffect(() => {
     if (!activeAquarium) return;
@@ -2475,20 +2523,41 @@ export default function AquariumManager() {
     await Promise.all(operations);
   };
 
-  const recordSelectedFishItems = async (normalizedItems: SpeciesAdditionItem[]) => {
+  const recordSelectedFishItems = async (normalizedItems: SpeciesAdditionItem[], intent: 'record_existing' | 'planned_addition' = 'record_existing') => {
     if (!activeAquarium || normalizedItems.length === 0 || isAddFishSaving) return false;
     setIsAddFishSaving(true);
     if (!addFishOperationIdRef.current) addFishOperationIdRef.current = `livestock-add:${crypto.randomUUID()}`;
     const before = activeAquarium;
     try {
       const repository = await getCurrentAquaGuideRepository();
-      const result = await recordExistingLivestock({
-        repository,
-        aquarium: before,
-        items: normalizedItems,
-        speciesCatalog: fishData,
-        operationId: addFishOperationIdRef.current,
-      });
+      // Only an explicit plan confirmation takes the separate planned_addition
+      // transport; factual existing livestock always uses record_existing.
+      const result: RecordExistingResult = intent === 'planned_addition'
+        ? await addPlannedLivestock({
+            repository,
+            aquarium: before,
+            items: normalizedItems,
+            speciesCatalog: fishData,
+            operationId: addFishOperationIdRef.current,
+            confirmedCaution: true,
+          }).then(planned => ({
+            aquarium: planned.aquarium,
+            assessment: {
+              ...planned.review,
+              warnings: planned.review.decision.warningRules,
+              missingInformation: planned.review.decision.missingData,
+            },
+            policy: planned.review.policy,
+            savedItems: planned.savedItems,
+            failedItems: planned.failedItems,
+          }))
+        : await recordExistingLivestock({
+            repository,
+            aquarium: before,
+            items: normalizedItems,
+            speciesCatalog: fishData,
+            operationId: addFishOperationIdRef.current,
+          });
       setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
       try {
         await recordAddedSpeciesBatches(before, result.aquarium);
@@ -2524,7 +2593,10 @@ export default function AquariumManager() {
         : (isEn ? 'Livestock recorded. Risk guidance is ready.' : '已记录缸内生物，并生成风险提示'));
       return true;
     } catch (error) {
-      showToast((isEn ? 'Livestock was not recorded.' : '缸内生物没有保存成功。'), 'error');
+      const detail = error instanceof Error ? error.message : '';
+      showToast(intent === 'planned_addition'
+        ? (detail || (isEn ? 'Planned addition was not saved.' : '规划加入未保存，请先核对混养依据。'))
+        : (isEn ? 'Livestock was not recorded.' : '缸内生物没有保存成功。'), 'error');
       return false;
     } finally {
       setIsAddFishSaving(false);
@@ -2570,12 +2642,15 @@ export default function AquariumManager() {
 
   const handleConfirmAddFishAfterReview = async () => {
     if (!addFishCompatibilityReview) return;
-    const addPolicy = getTankCompatibilityAddPolicy(addFishCompatibilityReview.status);
+    const addPolicy = addFishCompatibilityReview.policy;
     if (addPolicy === 'block') {
       setTankActionMessage(Boolean(i18n.language?.startsWith('en')) ? 'Current stocking mix is not recommended, please adjust.' : '当前组合不建议加入，请先返回调整。');
       return;
     }
-    if (addPolicy === 'complete_information') {
+    const missingDirectProof = addFishCompatibilityReview.evaluations.some(evaluation =>
+      getCompatibilityDecision(evaluation.result, 'planned_addition').addPolicy === 'complete_information'
+    );
+    if (addPolicy === 'complete_information' || missingDirectProof) {
       const next = new Set(wishlistFishIds);
       addFishCompatibilityReview.items.forEach(item => next.add(item.fishId));
       syncWishlistFishIds(next);
@@ -2584,7 +2659,7 @@ export default function AquariumManager() {
       setTankActionMessage(Boolean(i18n.language?.startsWith('en')) ? 'Saved to your wishlist. Revisit this mix after more review.' : '已加入种草清单，资料完善后可以再回来判断。');
       return;
     }
-    await recordSelectedFishItems(addFishCompatibilityReview.items);
+    await recordSelectedFishItems(addFishCompatibilityReview.items, 'planned_addition');
   };
 
   const handleRecordExistingFromPlan = async () => {
@@ -2647,13 +2722,18 @@ export default function AquariumManager() {
     }
 
     const review = reviewSpeciesAdditions({ aquarium: activeAquarium, items: normalizedItems, speciesCatalog: fishData });
-    const addPolicy = review ? getTankCompatibilityAddPolicy(review.status) : null;
+    const addPolicy = review?.policy ?? null;
     if (!review || addPolicy === 'block' || addPolicy === 'complete_information') {
       throw new Error(addPolicy === 'complete_information'
-        ? (Boolean(i18n.language?.startsWith('en')) ? 'Please complete aquarium details before adding.' : '请先补充鱼缸信息后再添加。')
+        ? (Boolean(i18n.language?.startsWith('en')) ? 'Aqua still needs reviewed pairing evidence; save as a candidate.' : 'Aqua 尚缺已审核配对依据，请先保存备选，不要直接入缸。')
         : addPolicy === 'block'
           ? (Boolean(i18n.language?.startsWith('en')) ? 'Stocking mix is not recommended for this aquarium.' : '当前组合不建议加入鱼缸。')
           : (Boolean(i18n.language?.startsWith('en')) ? 'Could not assess this addition.' : '暂时无法评估这次加入。'));
+    }
+    if (addPolicy === 'confirm') {
+      throw new Error(Boolean(i18n.language?.startsWith('en'))
+        ? 'This cautious combination needs explicit confirmation in Plan Fish before stocking.'
+        : '谨慎混养须先在「规划想养」里明确确认风险，不能从计算器直接入缸。');
     }
     const operationKey = `${activeAquarium.id}:${normalizedItems
       .map(item => `${item.fishId}:${item.quantity}`)
@@ -2666,12 +2746,14 @@ export default function AquariumManager() {
       };
     }
     const repository = await getCurrentAquaGuideRepository();
-    const result = await recordExistingLivestock({
+    // Calculator additions are proposals, never factual record_existing.
+    const result = await addPlannedLivestock({
       repository,
       aquarium: activeAquarium,
       items: normalizedItems,
       speciesCatalog: fishData,
       operationId: compatibilityRecordOperationRef.current.id,
+      confirmedCaution: false,
     });
     setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
     await recordAddedSpeciesBatches(activeAquarium, result.aquarium);
@@ -3002,6 +3084,16 @@ export default function AquariumManager() {
       showToast(message, 'error');
       return;
     }
+    // A real simulation is a plan, not a claim that fish are already stocked.
+    if (review.evaluations.some(evaluation =>
+      getCompatibilityDecision(evaluation.result, 'planned_addition').addPolicy === 'complete_information'
+    )) {
+      const next = new Set(wishlistFishIds);
+      next.add(species.id);
+      syncWishlistFishIds(next);
+      showToast('仍缺已审核的直接配对证据；已保存到种草清单，未写入缸内活体。', 'success');
+      return;
+    }
     setIsSmartSimulationSaving(true);
     try {
       const operationKey = `${activeAquarium.id}:${species.id}:${smartAddQuantity}`;
@@ -3012,12 +3104,13 @@ export default function AquariumManager() {
         };
       }
       const repository = await getCurrentAquaGuideRepository();
-      const result = await recordExistingLivestock({
+      const result = await addPlannedLivestock({
         repository,
         aquarium: activeAquarium,
         items,
         speciesCatalog: fishData,
         operationId: smartSimulationOperationRef.current.id,
+        confirmedCaution: true,
       });
       smartSimulationOperationRef.current = { key: '', id: '' };
       setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
@@ -4465,7 +4558,7 @@ export default function AquariumManager() {
             </div>
             <div className="grid gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <Label className="text-[11px] font-bold text-ink/55">{isEn ? 'GH / Hardness (dGH)' : 'GH / 硬度 (dGH)'}</Label>
+                <Label className="text-[11px] font-bold text-ink/55">{isEn ? 'Water hardness (GH, dGH)' : '水的软硬程度（GH，dGH）'}</Label>
                 <span className="text-[9px] font-bold text-ink/35">{isEn ? 'Optional' : '选填'}</span>
               </div>
               <Input
@@ -4476,11 +4569,11 @@ export default function AquariumManager() {
                 step="0.5"
                 value={settingsForm.hardnessDgh || ''}
                 onChange={e => setSettingsForm({ ...settingsForm, hardnessDgh: e.target.value })}
-                placeholder="6"
+                placeholder={isEn ? 'Optional' : '不测可留空'}
                 className="h-10 rounded-[12px] bg-bg text-sm font-bold"
               />
               <p className="text-[10px] font-medium leading-relaxed text-ink/42">
-                {isEn ? 'Used only when the species has a reviewed GH range; missing GH never creates an automatic hard block.' : '仅在物种有已审核 GH 范围时参与适配；未填写不会自动变成硬性阻断。'}
+                {isEn ? 'GH reflects calcium and magnesium minerals. Optional for basic fish compatibility screening; measure it if a species is hardness-sensitive or a reviewed conflict needs checking.' : 'GH 反映水中钙、镁等矿物质的含量。普通混养初筛可不测；硬度敏感鱼或已确认硬度冲突时再补测。'}
               </p>
             </div>
           </div>
@@ -5501,7 +5594,13 @@ export default function AquariumManager() {
         items={timelineItems}
         reminders={careReminders.filter(reminder => !reminder.aquariumId || reminder.aquariumId === activeAquarium.id)}
         isEn={Boolean(isEn)}
-        onBack={() => navigateToRoute('/aquarium')}
+        onBack={() => {
+          if (window.history.length > 1) {
+            routeNavigate(-1);
+          } else {
+            navigateToRoute('/aquarium');
+          }
+        }}
         onCreateRecurrence={handleCreateRecurrence}
         onChangeRecurrence={handleChangeRecurrence}
       />
@@ -5848,6 +5947,13 @@ export default function AquariumManager() {
                   </div>
                 )}
               </div>
+              <span data-testid="aquarium-storage-mode-desktop" data-storage-mode={storageReadStatus} role="status" aria-live="polite"
+                className="min-w-0 max-w-[175px] rounded-full border border-white/80 bg-white/85 px-3 py-1 text-[10px] font-semibold leading-tight text-slate-700 shadow-sm">
+                {storageReadStatus === 'local' ? (isEn ? 'This browser only · Not synced' : '仅本机保存 · 未同步云端')
+                  : storageReadStatus === 'cloud' ? (isEn ? 'Cloud data loaded' : '云端数据已读取')
+                  : storageReadStatus === 'error' ? (isEn ? 'Storage status unavailable' : '存储状态未确认')
+                  : (isEn ? 'Checking storage location' : '正在确认保存位置')}
+              </span>
               <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/80 bg-white/75 backdrop-blur-md px-3 py-1.5 text-[11px] font-bold text-slate-700 shadow-sm">
                 <span>{dimsLabel}</span>
                 <span className="text-slate-300">·</span>
@@ -6179,7 +6285,24 @@ export default function AquariumManager() {
                 </span>
               </button>
 
-              {/* 混养入口保留在各视口的鱼缸顶部；底部不再重复展示。 */}
+              {/* 2. 规划想养：保留与“记录已有生物”不同的入缸意图。 */}
+              <button
+                type="button"
+                data-testid="aqua-plan-livestock"
+                onClick={() => openSpeciesAddition('planned_addition')}
+                title={isEn ? 'Plan prospective livestock with compatibility review' : '规划想养的生物 · 入缸前先核对混养条件'}
+                aria-label={isEn ? 'Plan prospective livestock' : '规划想养的生物'}
+                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
+              >
+                <div className="relative flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl border border-[#B5D2D7] bg-[#E9F4F4] text-[#1E6170] shadow-2xs group-hover:bg-[#D9EDEF] group-hover:scale-105 transition-all">
+                  <BookOpen className="h-4.5 w-4.5" />
+                </div>
+                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
+                  {isEn ? 'Plan' : '规划想养'}
+                </span>
+              </button>
+
+              {/* 混养入口保留在鱼缸顶部，计划新增与已养事实在这里分别操作。 */}
               {/* 3. 缸内名册 */}
               <button
                 type="button"
@@ -6325,11 +6448,18 @@ export default function AquariumManager() {
             </button>
           </form>
           <div className="flex items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur-md">
-            <span className="min-w-0 truncate text-[11px] font-semibold text-slate-700" title={getLocalizedAquariumName(activeAquarium?.name, isEn)}>
-              {isEn ? 'Current:' : '当前鱼缸：'}{getLocalizedAquariumName(activeAquarium?.name, isEn)}
-            </span>
-            <button type="button" data-action-id="aquarium.open-timeline-drawer"
-              onClick={openSceneTimeline} aria-label="鱼缸时间线"
+            <div className="min-w-0 flex-1">
+              <span className="block truncate text-[11px] font-semibold text-slate-700" title={getLocalizedAquariumName(activeAquarium?.name, isEn)}>
+                {isEn ? 'Current:' : '当前鱼缸：'}{getLocalizedAquariumName(activeAquarium?.name, isEn)}
+              </span>
+              <span data-testid="aquarium-storage-mode-mobile" data-storage-mode={storageReadStatus} role="status" aria-live="polite"                className="mt-0.5 block text-[10px] font-semibold leading-tight text-slate-500">
+                {storageReadStatus === 'local' ? (isEn ? 'This browser only · Not synced' : '仅本机保存 · 未同步云端')
+                  : storageReadStatus === 'cloud' ? (isEn ? 'Cloud data loaded' : '云端数据已读取')
+                  : storageReadStatus === 'error' ? (isEn ? 'Storage status unavailable' : '存储状态未确认')
+                  : (isEn ? 'Checking storage location' : '正在确认保存位置')}
+              </span>
+            </div>
+            <button type="button" data-action-id="aquarium.open-timeline-drawer"              onClick={openSceneTimeline} aria-label="鱼缸时间线"
               className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#1E3F4B]/20 bg-white px-2.5 text-[11px] font-bold text-[#1E3F4B] shadow-xs">
               <History className="h-3.5 w-3.5" />时间线
             </button>
@@ -6471,6 +6601,7 @@ export default function AquariumManager() {
                   return { message: '已按照当前鱼缸的独立准入规则保存实际记录。' };
                 }}
                 onViewAquarium={() => setSceneTaskDrawer(null)}
+                onRecordExistingObservation={openExistingCohabitationObservation}
               />
             ) : (
               <AquariumTimeline
@@ -6541,6 +6672,7 @@ export default function AquariumManager() {
                     return { message: '已按照当前鱼缸的独立准入规则保存实际记录。' };
                   }}
                   onViewAquarium={() => setSceneTaskDrawer(null)}
+                  onRecordExistingObservation={openExistingCohabitationObservation}
                 />
               ) : (
                 <AquariumTimeline
@@ -6675,18 +6807,31 @@ export default function AquariumManager() {
         setIsRiskReminderOpen={setIsRiskReminderOpen}
         riskReminders={riskReminders}
         isObservationOpen={isObservationOpen}
-        setIsObservationOpen={setIsObservationOpen}
+        observationContext={isCohabitationObservationContext ? 'cohabitation' : 'routine'}
+        setIsObservationOpen={open => {
+          setIsObservationOpen(open);
+          if (!open) setIsCohabitationObservationContext(false);
+        }}
         observationOptions={observationOptions}
         observationChecks={observationChecks}
         setObservationChecks={setObservationChecks}
         getObservationOptionLabel={getObservationOptionLabel}
         onRecordObservationNormal={async () => {
+          // Snapshot only fish actually registered in this tank; never pending candidates.
+          const stockedSnapshot = (activeAquarium?.fishes || []).map(record => ({
+            fishId: record.fishId,
+            name: fishData.find(fish => fish.id === record.fishId)?.name || record.fishId,
+            quantity: Math.max(1, record.quantity || 1),
+          }));
+          const snapshotLabel = stockedSnapshot.map(item => item.name + '×' + item.quantity).join('、');
           const createdRecord: LocalEventRecord = {
             id: Math.random().toString(36).substring(2, 9),
             aquariumId: activeId,
             createdAt: new Date().toISOString(),
             type: 'observation',
-            note: '未发现明显呼吸异常',
+            note: isCohabitationObservationContext
+              ? `已混养观察（${snapshotLabel}）：本次暂未发现明显异常（用户记录，非安全证明）`
+              : '未发现明显呼吸异常',
           };
           try {
             await persistCareTimelineEvent({
@@ -6694,8 +6839,9 @@ export default function AquariumManager() {
               eventType: 'observation',
               title: '记录观察',
               label: createdRecord.note,
-              payload: {},
-              occurredAt: createdRecord.createdAt,
+              payload: isCohabitationObservationContext
+                ? { observationContext: 'existing_cohabitation', stockedSnapshot, outcome: 'no_obvious_abnormality', changesCompatibility: false }
+                : {},              occurredAt: createdRecord.createdAt,
               sourceType: 'observation_record',
               sourceId: createdRecord.id,
               isInferred: false,
@@ -6704,23 +6850,34 @@ export default function AquariumManager() {
             setObservationRecords(nextRecords);
             if (await resolveRepositoryMode() === 'local') patchLocalAppState({ observationRecords: nextRecords }, { debounce: true });
             setObservationChecks([]);
-            markPriorityTask('observeBreathing', 'observed_normal');
-            setTankActionMessage(isEn
-              ? `Observation logged: ${format(new Date(), 'HH:mm')} no obvious breathing abnormality`
-              : `已记录观察：${format(new Date(), 'HH:mm')} 未发现明显呼吸异常`);
+            if (!isCohabitationObservationContext) markPriorityTask('observeBreathing', 'observed_normal');
+            setTankActionMessage(isCohabitationObservationContext
+              ? (isEn ? 'Current cohabitation observation saved. Compatibility warnings still apply.'
+                : '已记录当前混养观察；原有专业风险仍然有效。')
+              : (isEn ? `Observation logged: ${format(new Date(), 'HH:mm')} no obvious breathing abnormality`
+                : `已记录观察：${format(new Date(), 'HH:mm')} 未发现明显呼吸异常`));
             setIsObservationOpen(false);
+            setIsCohabitationObservationContext(false);
           } catch {
             showToast(isEn ? 'Observation history could not be saved.' : '观察记录没有保存成功。', 'error');
           }
         }}
         onRecordObservationAbnormal={async () => {
           const note = normalizeObservationNote(observationChecks.length > 0 ? observationChecks.join('、') : '发现异常');
+          const stockedSnapshot = (activeAquarium?.fishes || []).map(record => ({
+            fishId: record.fishId,
+            name: fishData.find(fish => fish.id === record.fishId)?.name || record.fishId,
+            quantity: Math.max(1, record.quantity || 1),
+          }));
+          const snapshotLabel = stockedSnapshot.map(item => item.name + '×' + item.quantity).join('、');
           const createdRecord: LocalEventRecord = {
             id: Math.random().toString(36).substring(2, 9),
             aquariumId: activeId,
             createdAt: new Date().toISOString(),
             type: 'observation',
-            note,
+            note: isCohabitationObservationContext
+              ? `已混养观察（${snapshotLabel}）：${note}（用户观察，非科学判定）`
+              : note,
           };
           try {
             await persistCareTimelineEvent({
@@ -6728,8 +6885,9 @@ export default function AquariumManager() {
               eventType: 'observation',
               title: '记录观察',
               label: createdRecord.note,
-              payload: {},
-              occurredAt: createdRecord.createdAt,
+              payload: isCohabitationObservationContext
+                ? { observationContext: 'existing_cohabitation', stockedSnapshot, outcome: 'abnormal_observed', changesCompatibility: false }
+                : {},              occurredAt: createdRecord.createdAt,
               sourceType: 'observation_record',
               sourceId: createdRecord.id,
               isInferred: false,
@@ -6737,11 +6895,14 @@ export default function AquariumManager() {
             const nextRecords = [...observationRecords, createdRecord];
             setObservationRecords(nextRecords);
             if (await resolveRepositoryMode() === 'local') patchLocalAppState({ observationRecords: nextRecords }, { debounce: true });
-            markPriorityTask('observeBreathing', 'observed_abnormal');
-            setTankActionMessage(isEn
-              ? 'Breathing abnormality logged. Continue with the livestock health check.'
-              : '已记录呼吸异常，建议继续完成鱼只异常诊断。');
+            if (!isCohabitationObservationContext) markPriorityTask('observeBreathing', 'observed_abnormal');
+            setTankActionMessage(isCohabitationObservationContext
+              ? (isEn ? 'Current tank abnormality saved; continue diagnosis. Compatibility warning unchanged.'
+                : '已记录实际混养异常；请继续诊断，原混养风险不变。')
+              : (isEn ? 'Breathing abnormality logged. Continue with the livestock health check.'
+                : '已记录呼吸异常，建议继续完成鱼只异常诊断。'));
             setIsObservationOpen(false);
+            setIsCohabitationObservationContext(false);
             handleOpenDiagnosisWithType('鱼只异常');
           } catch {
             showToast(isEn ? 'Observation history could not be saved.' : '观察记录没有保存成功。', 'error');
@@ -6801,7 +6962,7 @@ export default function AquariumManager() {
         getTankCompatibilityAddPolicy={getTankCompatibilityAddPolicy}
         selectedAddTotalQuantity={selectedAddTotalQuantity}
         handleAddFishSubmit={addFishCompatibilityReview
-          ? getTankCompatibilityAddPolicy(addFishCompatibilityReview.status) === 'block'
+          ? addFishCompatibilityReview.policy === 'block'
             ? () => setAddFishCompatibilityReview(null)
             : () => void handleConfirmAddFishAfterReview()
           : () => void handleAddFish()}
@@ -6957,18 +7118,16 @@ export default function AquariumManager() {
               <div className="h-1.5 w-10 rounded-full bg-slate-300/80" />
             </div>
 
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-white px-5 py-3">
+            {/* Drawer Header (Frameless) */}
+            <div className="flex items-center justify-between bg-[#FAF9F6] px-5 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs">
-                  <Sparkles className="h-4 w-4 text-sky-400" />
-                </span>
+                <AquaMascotAvatar size={34} variant="circle" />
                 <div>
-                  <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">
-                    {isEn ? 'Aqua AI · Diagnostic Copilot' : '问 Aqua · 智能养护急诊'}
+                  <h2 className="text-[15.5px] font-bold tracking-tight text-slate-900">
+                    {isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
                   </h2>
                   <p className="text-[11px] font-normal text-slate-500">
-                    {isEn ? 'Multi-turn answers · source details when available' : '连续追问 · 资料来源可查看（如有）'}
+                    {isEn ? 'Practical fishkeeping advice & closed-loop guides' : '大白话养鱼解答 · 关联图文指南直达'}
                   </p>
                 </div>
               </div>
@@ -6976,14 +7135,14 @@ export default function AquariumManager() {
                 type="button"
                 onClick={() => setIsQaDrawerOpen(false)}
                 aria-label={isEn ? 'Close Copilot' : '关闭抽屉'}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-slate-500 transition-colors hover:bg-white hover:text-slate-900 shadow-2xs cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Drawer Body (CareQaPanel) */}
-            <div className="min-h-0 flex-1 overflow-hidden bg-[#FAFBFA]">
+            <div className="min-h-0 flex-1 overflow-hidden bg-[#FAF9F6]">
               <CareQaPanel
                 isEn={isEn}
                 aquariumSummary={activeAquarium ? (activeAquarium.name + " · " + tankVolumeLiters + "L · " + (activeAquarium.fishes || []).length + "种") : "默认鱼缸"}

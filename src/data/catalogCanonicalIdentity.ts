@@ -3,7 +3,7 @@ import {
   type CompatibilityRequiredFact,
 } from '../../packages/contracts/src';
 import type { Fish } from '../types';
-import { getApprovedCatalogFieldReviews } from './catalogFieldReviews';
+import { getPublicApprovedCatalogFieldReviews } from './catalogReviewedPublicProjection';
 import { getCatalogIdentityBoundary } from './catalogIdentityBoundaries';
 import { catalogIdentityCorrectionBaseSpeciesIds } from './catalogIdentityCorrections';
 import { fishData } from './fishData';
@@ -274,7 +274,7 @@ const relationshipBySpeciesId: Record<string, CatalogCanonicalRelationshipType> 
   sp_0338: 'same_taxon_catalog_alias',
 };
 
-const latestReviewedIdentity = (speciesId: string) => getApprovedCatalogFieldReviews(speciesId)
+const latestReviewedIdentity = (speciesId: string) => getPublicApprovedCatalogFieldReviews(speciesId)
   .filter(review => review.field === 'identity' && review.resolution === 'supported')
   .at(-1);
 

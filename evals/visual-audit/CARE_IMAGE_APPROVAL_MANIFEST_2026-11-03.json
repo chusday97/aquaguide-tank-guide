@@ -1,0 +1,5 @@
+{
+  "schemaVersion": "AQUA_T6_285_DENY_ALL_CARE_IMAGES_BUILD_INPUT_V1",
+  "purpose": "Fail closed: no care-guide hand-drawn image is independently approved for public release. This is a release-only build input, not a replacement for the original reviewer ledger.",
+  "items": []
+}

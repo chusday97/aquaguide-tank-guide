@@ -267,8 +267,13 @@ export default function Compatibility() {
           onAquariumChange={changeTargetTank}
           onAddToAquarium={addToAquarium}
           onRequestTankInfo={openTankDetails}
+          onEditTankSettings={(panel, aquariumId) =>
+            navigate(taskRoutes.aquarium.settingsForCompatibility(panel, aquariumId, speciesIds))}
+          onCreateTank={() => navigate(taskRoutes.aquarium.create('compatibility'))}
           onViewAquarium={() => navigate('/aquarium')}
+          onRecordExistingObservation={id => navigate('/aquarium?tank=' + encodeURIComponent(id) + '&action=observe-existing')}
           onBrowseAtlas={() => navigate('/encyclopedia?mode=browse')}
+          onBrowseSpecies={id => navigate(taskRoutes.encyclopedia.species(id, 'compatibility-alternative'))}
         />}
       </section>
       <BackToTopButton threshold={180} />

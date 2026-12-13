@@ -3,8 +3,7 @@ import {
   GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS,
 } from '../../../packages/contracts/src';
 import { fishData } from '../../data/fishData';
-import { catalogContentVerifiedSourceIds, getCatalogFieldReviews, isCatalogFieldReviewValueValid, type CatalogFieldReview } from '../../data/catalogFieldReviews';
-import { getCatalogReviewSourceCandidates } from '../../data/catalogReviewSourceCandidates';
+import { getPublicReviewedCatalogFieldDecisions, getPublicApprovedCatalogFieldReviews, type PublicReviewedFieldDecision } from '../../data/catalogReviewedPublicProjection';
 import { getCatalogIdentityBoundary } from '../../data/catalogIdentityBoundaries';
 import { canInheritCompatibilityFact, getCatalogCanonicalIdentity } from '../../data/catalogCanonicalIdentity';
 import { getCompatibilityVariantFieldResearchPolicy } from '../../data/compatibilityVariantFieldResearchPolicy';
@@ -163,14 +162,8 @@ export const isCompatibilityResearchGapCompletionEligible = (
 );
 
 const reviewedScientificNameForResearch = (speciesId: string, fallback: string) => {
-  const identityReview = [...getCatalogFieldReviews(speciesId)].reverse().find(review => (
-    review.field === 'identity'
-    && review.status === 'reviewed'
-    && review.resolution === 'supported'
-    && review.citationIds.length > 0
-    && review.citationIds.every(id => catalogContentVerifiedSourceIds.has(id))
-    && isCatalogFieldReviewValueValid(review)
-  ));
+  const identityReview = [...getPublicApprovedCatalogFieldReviews(speciesId)]
+    .reverse().find(review => review.field === 'identity');
   if (!identityReview || typeof identityReview.proposedValue !== 'object' || identityReview.proposedValue === null) return fallback;
   const candidate = identityReview.proposedValue as { scientificName?: unknown };
   return typeof candidate.scientificName === 'string' && candidate.scientificName.trim()
@@ -180,17 +173,12 @@ const reviewedScientificNameForResearch = (speciesId: string, fallback: string) 
 const positiveNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0;
 const finiteRange = (min: unknown, max: unknown) => typeof min === 'number' && Number.isFinite(min) && typeof max === 'number' && Number.isFinite(max) && min <= max;
 const unique = (items: string[]) => Array.from(new Set(items.filter(Boolean)));
-const reviewedFieldReviews = (speciesId: string, field: CompatibilityCoreField) => getCatalogFieldReviews(speciesId)
-  .filter(review => review.field === field && review.status === 'reviewed' && isCatalogFieldReviewValueValid(review));
+// Reviewed-only public projection keeps the original ordered field contract.
+const reviewedFieldReviews = (speciesId: string, field: CompatibilityCoreField) =>
+  getPublicReviewedCatalogFieldDecisions(speciesId).filter(review => review.field === field);
 
-const hasReviewedDirectIdentity = (speciesId: string) => getCatalogFieldReviews(speciesId).some(review => (
-  review.field === 'identity'
-  && review.status === 'reviewed'
-  && review.resolution === 'supported'
-  && review.citationIds.length > 0
-  && review.citationIds.every(id => catalogContentVerifiedSourceIds.has(id))
-  && isCatalogFieldReviewValueValid(review)
-));
+const hasReviewedDirectIdentity = (speciesId: string) =>
+  getPublicApprovedCatalogFieldReviews(speciesId).some(review => review.field === 'identity');
 
 const taxonAuthorityCell = (
   fish: Fish,
@@ -208,7 +196,7 @@ const taxonAuthorityCell = (
   };
 };
 
-const supportedValueStatus = (review: CatalogFieldReview): CompatibilityFieldCoverageStatus => {
+const supportedValueStatus = (review: PublicReviewedFieldDecision): CompatibilityFieldCoverageStatus => {
   if (review.resolution === 'unknown') return 'reviewed_unknown';
   const value = review.proposedValue;
   if (review.field === 'water') return value === 'unknown' ? 'reviewed_unknown' : 'reviewed_supported';
@@ -371,11 +359,11 @@ const fieldCell = (
   const fieldResearchCeiling = getCompatibilityFieldResearchCeiling(fish.id, field);
 
   const exactReviews = reviewedFieldReviews(fish.id, field);
-  const supported = [...exactReviews].reverse().find(review => review.resolution === 'supported' && review.citationIds.every(id => catalogContentVerifiedSourceIds.has(id)));
+  const supported = [...exactReviews].reverse().find(review => review.resolution === 'supported');
   if (supported) {
     const status = supportedValueStatus(supported);
     if (status !== 'reviewed_unknown') {
-      return { status, disposition: 'ready', evidenceIds: supported.citationIds, authoritySource: 'catalog_field_review', reasonCode: null };
+      return { status, disposition: 'ready', evidenceIds: [...supported.citationIds], authoritySource: 'catalog_field_review', reasonCode: null };
     }
   }
 
@@ -390,9 +378,9 @@ const fieldCell = (
   if (supported) {
     const status = supportedValueStatus(supported);
     if (status === 'reviewed_unknown' && variantResearchCeiling) {
-      return { status, disposition: 'terminal_hold', evidenceIds: supported.citationIds, authoritySource: 'variant_evidence_ceiling', reasonCode: variantResearchCeiling.reasonCode };
+      return { status, disposition: 'terminal_hold', evidenceIds: [...supported.citationIds], authoritySource: 'variant_evidence_ceiling', reasonCode: variantResearchCeiling.reasonCode };
     }
-    return { status, disposition: 'targeted_source_expansion', evidenceIds: supported.citationIds, authoritySource: 'catalog_field_review', reasonCode: 'reviewed_supported_record_contains_unknown_value' };
+    return { status, disposition: 'targeted_source_expansion', evidenceIds: [...supported.citationIds], authoritySource: 'catalog_field_review', reasonCode: 'reviewed_supported_record_contains_unknown_value' };
   }
   // A historical reviewed_unknown means only “this source did not establish the
   // field at that time”. It must not permanently suppress a later explicit,
@@ -774,14 +762,11 @@ export const buildCompatibilityFastLaneResearchPackets = (): CompatibilityFastLa
     const evidenceSet = new Set(evidenceIds);
     const profileSources = (profile?.citations ?? []).filter(source => evidenceSet.has(source.id));
     const registrySources = resolveKnowledgeSources(evidenceIds);
-    const catalogSources = fish
-      ? getCatalogReviewSourceCandidates(fish.id)
-        .filter(source => evidenceSet.has(source.id))
-        .map(source => catalogContentVerifiedSourceIds.has(source.id)
-          ? { ...source, reviewStatus: 'reviewed' as const }
-          : source)
-      : [];
-    const existingSources = Array.from(new Map([...profileSources, ...registrySources, ...catalogSources].map(source => [source.id, source])).values())
+    // Candidate URLs are private Reviewer material. Only sources present in
+    // the independently reviewed runtime registry may be shown publicly.
+    const existingSources = Array.from(new Map([...profileSources, ...registrySources]
+      .filter(source => source.reviewStatus === 'reviewed')
+      .map(source => [source.id, source])).values())
       .map(source => ({ id: source.id, title: source.title, publisher: source.publisher, url: source.url, reviewStatus: source.reviewStatus }));
     return [{
       speciesId: row.speciesId,

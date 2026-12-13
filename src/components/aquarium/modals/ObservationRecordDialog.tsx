@@ -17,6 +17,7 @@ export interface ObservationRecordDialogProps {
   riskReminders: any[];
 
   isObservationOpen: boolean;
+  observationContext?: 'routine' | 'cohabitation';
   setIsObservationOpen: (open: boolean) => void;
   observationOptions: readonly any[] | any[];
   observationChecks: any[];
@@ -34,6 +35,7 @@ export const ObservationRecordDialog: React.FC<ObservationRecordDialogProps> = (
   riskReminders,
   isObservationOpen,
   setIsObservationOpen,
+  observationContext = 'routine',
   observationOptions,
   observationChecks,
   setObservationChecks,
@@ -145,12 +147,18 @@ export const ObservationRecordDialog: React.FC<ObservationRecordDialogProps> = (
               </button>
               <div>
                 <DialogTitle className="font-sans text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                  {isEn ? 'Observe Fish Condition' : '观察鱼的状态'}
+                  {observationContext === 'cohabitation'
+                    ? (isEn ? 'Existing tank · current observation' : '已在混养 · 记录当前观察')
+                    : (isEn ? 'Observe Fish Condition' : '观察鱼的状态')}
                 </DialogTitle>
                 <DialogDescription className="text-xs font-medium text-ink/55">
-                  {isEn
-                    ? 'Did you observe any of these in 2 minutes?'
-                    : '2 分钟内你看到以下情况了吗？'}
+                  {observationContext === 'cohabitation'
+                    ? (isEn
+                      ? 'Log only what you see. No observed problem does not remove compatibility warnings or authorize adding fish.'
+                      : '仅记录这次实际看到的情况。暂未见异常不代表混养安全，也不会批准继续加鱼。')
+                    : (isEn
+                      ? 'Did you observe any of these in 2 minutes?'
+                      : '2 分钟内你看到以下情况了吗？')}
                 </DialogDescription>
               </div>
             </div>
@@ -164,9 +172,15 @@ export const ObservationRecordDialog: React.FC<ObservationRecordDialogProps> = (
                   type="button"
                   onClick={() =>
                     setObservationChecks((prev) =>
-                      prev.includes(option.value)
-                        ? prev.filter((value) => value !== option.value)
-                        : [...prev, option.value]
+                      observationContext === 'cohabitation'
+                        ? option.value === '没有明显异常'
+                          ? (prev.includes(option.value) ? [] : [option.value])
+                          : (prev.includes(option.value)
+                            ? prev.filter(value => value !== option.value)
+                            : [...prev.filter(value => value !== '没有明显异常'), option.value])
+                        : (prev.includes(option.value)
+                          ? prev.filter((value) => value !== option.value)
+                          : [...prev, option.value])
                     )
                   }
                   className={`flex items-center justify-between rounded-[14px] border px-3 py-3 text-left text-sm font-black transition-colors ${
@@ -193,12 +207,16 @@ export const ObservationRecordDialog: React.FC<ObservationRecordDialogProps> = (
             <Button
               variant="outline"
               className="h-10 rounded-full text-sm font-bold"
+              disabled={observationContext === 'cohabitation' && observationChecks.some(value => value !== '没有明显异常')}
               onClick={onRecordObservationNormal}
             >
-              {isEn ? 'No Abnormalities' : '没有异常，记录观察'}
+              {observationContext === 'cohabitation'
+                ? (isEn ? 'No issue noticed · Save' : '暂未发现异常 · 保存观察')
+                : (isEn ? 'No Abnormalities' : '没有异常，记录观察')}
             </Button>
             <Button
               className="h-10 rounded-full bg-red-600 text-sm font-bold text-white hover:bg-red-700"
+              disabled={observationContext === 'cohabitation' && observationChecks.includes('没有明显异常')}
               onClick={onRecordObservationAbnormal}
             >
               {isEn ? 'Go to Diagnosis' : '发现异常，去诊断'}

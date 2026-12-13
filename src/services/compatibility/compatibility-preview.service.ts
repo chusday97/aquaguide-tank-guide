@@ -51,5 +51,7 @@ export const getCompatibilityPreviewSpecies = ({
     .map(id => candidateSpecies.find(fish => fish.id === id))
     .filter((fish): fish is Fish => Boolean(fish))
     .filter(fish => !activeSpeciesIds.includes(fish.id));
-  return (preferred.length > 0 ? preferred : fallbackSpecies.filter(fish => !activeSpeciesIds.includes(fish.id))).slice(0, 8);
+  // Browse a useful range of existing common fish rather than an artificial
+  // eight-card ceiling; this list is not a positive compatibility verdict.
+  return (preferred.length > 0 ? preferred : fallbackSpecies.filter(fish => !activeSpeciesIds.includes(fish.id))).slice(0, 24);
 };

@@ -1,0 +1,66 @@
+{
+  "schema": "AQUA_T6_CATALOG285_PUBLIC_SAFE_SOURCE_ISOLATION_QA_V1",
+  "date": "2026-12-13",
+  "sourceCandidateSha": "cb6e30f7ea7e1cf6c87fab605eaeaf82f5e3456c",
+  "intendedCleanParentSha": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "scope": "Preserve already displayable household atlas for 291 fish, 285 with seven visible fields. Exclude new draft-only Reviewer modules from public release source without modifying original private review records or changing compatibility approval thresholds.",
+  "changes": {
+    "removedNewDraftOnlyReviewerModules": 12,
+    "removedImportsAndDraftSpreadsFrom": "src/data/catalogFieldReviews.ts",
+    "privateReviewRecordsKeptInOriginalLocalWork": "yes",
+    "generatedAdminCatalogRefreshedFromSource": true,
+    "newFieldAuthorityApprovals": 0,
+    "changedCompatibilityHardSafetyRules": 0
+  },
+  "checks": {
+    "localPreflight": "PASS (local development only, not release approval)",
+    "typescript": "PASS after Business API generation",
+    "fullBuild": "PASS after using existing local dependencies (no install)",
+    "catalogReleaseContract": "PASS",
+    "realChromeMobileAtlas": {
+      "catalogFish": 291,
+      "fullyVisibleFish": 285,
+      "partialFish": 6,
+      "reviewedFields": 620,
+      "sourceReferenceFields": 1387,
+      "pendingFields": 30,
+      "fieldMismatches": 0,
+      "jsErrors": 0,
+      "status": "PASS"
+    },
+    "draftStaticImportScope": "PASS: all 12 removed modules were draft-only and referenced solely by catalogFieldReviews aggregator",
+    "publishedJavaScriptDraftSnippetScan": {
+      "bundleCount": 73,
+      "longSnippetSamples": 99,
+      "exactMatches": 0,
+      "limitation": "Exact substring scan is not a full privacy, copyright, licensing or repository-history audit."
+    },
+    "knownHistoricalRegressionFailures": [
+      {
+        "test": "test:compatibility-release-badcases",
+        "baseline": "FAIL: insufficient_data vs expected compatible",
+        "afterChange": "same FAIL"
+      },
+      {
+        "test": "test:compatibility:legacy-engine",
+        "baseline": "FAIL: existing reviewed-authority assertions",
+        "afterChange": "same FAIL"
+      },
+      {
+        "test": "test:compatibility:field-authority-approval",
+        "baseline": "FAIL: partial vs expected unknown",
+        "afterChange": "same FAIL"
+      }
+    ],
+    "compatibilityAggregateSuite": "not runnable in source snapshot: missing test-aqua-species-addition-life-stage-propagation-20261210.ts also absent at baseline"
+  },
+  "safetyBoundary": {
+    "gitHistory": "Never push sourceCandidateSha or its descendants to a public GitHub branch. A clean-parent release commit based on intendedCleanParentSha is required so deleted draft blobs are not reachable through release Git history.",
+    "fullPublicSourceReview": "PENDING: 4 reviewed source modules and existing reviewer/source dependencies require precise source-rights and disclosure audit.",
+    "publicGitPush": "NOT_EXECUTED",
+    "protectedVercelPreview": "NOT_DEPLOYED",
+    "production": "NOT_DEPLOYED",
+    "databaseWrites": 0,
+    "releaseAuthorized": false
+  }
+}

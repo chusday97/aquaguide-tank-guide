@@ -57,7 +57,7 @@ import { variantEvidencePhase2_20Sources } from './catalogReviewBatches/variant-
 import { compatibilityAuthorityPatchSources, compatibilityProfileAuthorityPatches } from './compatibilityAuthorityPatches';
 import { compatibilitySourceControlledPendingProfileIds } from './compatibilityNextWaveBatch';
 import { catalogCanonicalIdentities, type CatalogCanonicalIdentity } from './catalogCanonicalIdentity';
-import { getApprovedCatalogFieldReviews, type CatalogFieldReview } from './catalogFieldReviews';
+import { getPublicApprovedCatalogFieldReviews, type PublicReviewedFieldDecision } from './catalogReviewedPublicProjection';
 import { getCatalogIdentityBoundary } from './catalogIdentityBoundaries';
 import { getKnowledgeSource } from '../modules/knowledge/knowledgeSources';
 
@@ -2050,12 +2050,12 @@ const pairRules: ReviewedPairRule[] = [
 const requiredCatalogRuntimeFields = [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS];
 
 const latestApprovedReviewByField = (speciesId: string) => {
-  const byField = new Map<string, CatalogFieldReview>();
-  for (const review of getApprovedCatalogFieldReviews(speciesId)) byField.set(review.field, review);
+  const byField = new Map<string, PublicReviewedFieldDecision>();
+  for (const review of getPublicApprovedCatalogFieldReviews(speciesId)) byField.set(review.field, review);
   return byField;
 };
 
-const catalogReviewHasDecisionValue = (review: CatalogFieldReview) => {
+const catalogReviewHasDecisionValue = (review: PublicReviewedFieldDecision) => {
   const value = review.proposedValue;
   if (review.field === 'water') return ['freshwater', 'saltwater', 'brackish'].includes(String(value));
   if (['temperature', 'ph', 'adult_size'].includes(review.field)) {
@@ -2083,7 +2083,7 @@ const catalogReviewHasDecisionValue = (review: CatalogFieldReview) => {
   return false;
 };
 
-const weakestCatalogReviewConfidence = (reviews: CatalogFieldReview[]): ReviewedCompatibilityProfile['confidence'] => {
+const weakestCatalogReviewConfidence = (reviews: PublicReviewedFieldDecision[]): ReviewedCompatibilityProfile['confidence'] => {
   const rank: Record<ReviewedCompatibilityProfile['confidence'], number> = {
     unknown: 0,
     low: 1,
@@ -2110,7 +2110,7 @@ export const buildReviewedCompatibilityProfileFromCatalogFields = (
   const reviewsByField = latestApprovedReviewByField(speciesId);
   const requiredReviews = requiredCatalogRuntimeFields.map(field => reviewsByField.get(field));
   if (requiredReviews.some(review => !review || !catalogReviewHasDecisionValue(review))) return undefined;
-  const reviews = requiredReviews as CatalogFieldReview[];
+  const reviews = requiredReviews as PublicReviewedFieldDecision[];
 
   const sourceIds = Array.from(new Set(reviews.flatMap(review => review.citationIds)));
   const citations = sourceIds.map(sourceId => (

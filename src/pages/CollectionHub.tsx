@@ -36,6 +36,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { ResponsiveSideDrawer } from '../components/common/ResponsiveSideDrawer';
 import { setRouteLocale } from '../i18n';
 import { useToast } from '../components/common/ToastProvider';
+import { useGlobalSettings } from '../components/common/GlobalSettingsProvider';
 import { getCurrentAquaGuideRepository } from '../services/repository/repository-provider';
 import { setCompatibilitySelection } from '../services/compatibility/compatibility-selection.service';
 import type {
@@ -129,6 +130,7 @@ export default function CollectionHub() {
   const [isExploreDrawerOpen, setIsExploreDrawerOpen] = useState(false);
   const [isWishlistDrawerOpen, setIsWishlistDrawerOpen] = useState(false);
   const [isCollectionSettingsDrawerOpen, setIsCollectionSettingsDrawerOpen] = useState(false);
+  const { openSettings } = useGlobalSettings();
   const [exploreSearchTerm, setExploreSearchTerm] = useState('');
   const [isRecordMemorialModalOpen, setIsRecordMemorialModalOpen] = useState(false);
   const [memorialTargetFish, setMemorialTargetFish] = useState<Fish | null>(null);
@@ -784,7 +786,7 @@ export default function CollectionHub() {
           </button>
           <button
             type="button"
-            onClick={() => setIsCollectionSettingsDrawerOpen(true)}
+            onClick={openSettings}
             aria-label={t('common.settings')}
             title={t('common.settings')}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
@@ -1018,7 +1020,7 @@ export default function CollectionHub() {
             </button>
             <button
               type="button"
-              onClick={() => setIsCollectionSettingsDrawerOpen(true)}
+              onClick={openSettings}
               className="interactive-tank-tool cursor-pointer"
             >
               <Settings className="h-4 w-4 text-slate-700" />

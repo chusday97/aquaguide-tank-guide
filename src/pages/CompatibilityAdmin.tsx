@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpenCheck, Loader2, Save, Send, ShieldCheck } from 'luci
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '../components/common/ToastProvider';
 import { fishData } from '../data/fishData';
+import { isAquaM2Focus60Fish } from '../data/aquaM2Focus60';
 import { type ReviewedCompatibilityProfile, type ReviewedPairRule, type ReviewedStageRiskProfile } from '../data/compatibilityEvidence';
 import { getRuntimeCompatibilityEvidenceAudit, hydrateReviewedCompatibilityEvidence } from '../data/runtimeCompatibilityEvidence';
 import { AquaGuideApiError } from '../services/api/api-client';
@@ -10,6 +11,8 @@ import { isLocalBusinessAdminMode } from '../services/admin/local-business-admin
 import type { OperationsTaskReturnContext } from '../services/admin/operations-work-item.service';
 import {
   compatibilityAdminService,
+  type CompatibilityFieldReviewInbox,
+  type CompatibilityM2FieldReviewBatch,
   type AdminCompatibilityPairRuleRevision,
   type AdminCompatibilityProfileRevision,
 } from '../services/admin/compatibility-admin.service';
@@ -114,6 +117,48 @@ export default function CompatibilityAdmin() {
   const requestedRevisionId = deepLinkParams.get('revision');
   const { showToast } = useToast();
   const [query, setQuery] = useState('');
+  const [fieldReviewInbox, setFieldReviewInbox] = useState<CompatibilityFieldReviewInbox | null>(null);
+  const [fieldReviewInboxError, setFieldReviewInboxError] = useState('');
+  // Fetch the ORIGINAL 308-fish / 95-field review snapshot from the
+  // existing authenticated admin API. Never statically bundle draft sources.
+  const [m2ReviewFilter, setM2ReviewFilter] = useState<'focus60' | 'priority20' | 'all' | 'no_review' | 'reviewed_unknown' | 'draft'>('focus60');
+  const [m2FullCatalogBatch, setM2FullCatalogBatch] = useState<CompatibilityM2FieldReviewBatch | null>(null);
+  const [m2BatchStatus, setM2BatchStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [m2BatchError, setM2BatchError] = useState('');
+  const [m2BatchRetry, setM2BatchRetry] = useState(0);
+  const visibleM2Rows = useMemo(() => (m2FullCatalogBatch?.rows ?? []).filter(item => m2ReviewFilter === 'all'
+    || (m2ReviewFilter === 'focus60' ? isAquaM2Focus60Fish(item.speciesId)
+      : m2ReviewFilter === 'priority20' ? item.priorityCohort20 : item.lane === m2ReviewFilter)), [m2ReviewFilter, m2FullCatalogBatch]);
+  useEffect(() => {
+    let active = true;
+    setM2BatchStatus('loading');
+    setM2FullCatalogBatch(null);
+    setM2BatchError('');
+    compatibilityAdminService.getM2FieldReviewBatch().then(batch => {
+      if (!active) return;
+      if (!batch || !Array.isArray(batch.rows) || batch.rows.length !== 95 ||
+          batch.summary?.directGapSlots !== 95 ||
+          batch.rows.some(row => row.mayAutoApprove === true || row.mayChangePairRules === true || row.mayAddFish === true)) {
+        throw new Error('ADMIN_REVIEW_BATCH_INVALID');
+      }
+      setM2FullCatalogBatch(batch);
+      setM2BatchStatus('ready');
+    }).catch(() => {
+      if (!active) return;
+      setM2FullCatalogBatch(null);
+      setM2BatchStatus('error');
+      setM2BatchError('95项审核批次暂时不可读取。请确认管理员登录状态及服务端连接；不会自动批准任何草案。');
+    });
+    return () => { active = false; };
+  }, [m2BatchRetry]);
+  useEffect(() => {
+    let active = true;
+    compatibilityAdminService.getFieldReviewInbox()
+      .then(item => { if (active) { setFieldReviewInbox(item); setFieldReviewInboxError(''); } })
+      .catch(() => { if (active) { setFieldReviewInbox(null); setFieldReviewInboxError('待审任务尚未可读取；不代表已经批准。'); } });
+    return () => { active = false; };
+  }, []);
+
   const [revisions, setRevisions] = useState<AdminCompatibilityProfileRevision[]>([]);
   const [revisionCapability, setRevisionCapability] = useState<RevisionCapability>('loading');
   const [writableCatalogKeys, setWritableCatalogKeys] = useState<string[]>([]);
@@ -523,6 +568,92 @@ export default function CompatibilityAdmin() {
         <section data-testid="compatibility-authority-note" className="mt-3 border-l-2 border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold leading-5 text-ink/55">
           reviewed Compatibility baseline 始终保持独立。Draft 与审核不会修改 runtime；只有完成 Impact、真实 Compatibility Regression、Canonical Evidence、人工批准且 {publishAlignmentLabel} 全量对齐后，才允许 versioned publish。
         </section>
+
+        <section data-testid="compatibility-field-review-inbox" className="mt-3 bg-white px-4 py-3" aria-labelledby="compatibility-field-review-title">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 id="compatibility-field-review-title" className="text-sm font-black">专业字段审核 · 现有任务</h2><p className="mt-1 text-xs text-ink/55">只读审核材料。科学／记录级使用权签核前不允许 Field Authority 批准。</p></div>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">待独立审核</span>
+          </div>
+          {fieldReviewInbox ? <div className="mt-3 space-y-3" data-testid="compatibility-field-review-real-task">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-ink/70"><span>玻璃猫鱼 · {fieldReviewInbox.scientificName}</span><span>{fieldReviewInbox.field}: group</span><span>最低数量：未获核验</span></div>
+            <div className="text-[11px] font-mono break-all text-ink/45">{fieldReviewInbox.taskId}</div>
+            <div className="grid gap-2 md:grid-cols-2">{fieldReviewInbox.sources.map(source => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="block min-w-0 border-l-2 border-slate-200 bg-slate-50 p-3 hover:bg-slate-100">
+              <div className="text-xs font-bold text-ink/80">{source.title}</div><div className="mt-1 text-[11px] text-ink/55">{source.publisher} · 原始 PDF 来源</div><div className="mt-1 break-all font-mono text-[10px] text-ink/40">SHA-256: {source.contentSha256}</div>
+            </a>)}</div>
+            <p className="text-xs font-semibold text-amber-800">科学签核：{fieldReviewInbox.scientificSignoff === 'pending' ? '未取得' : '未核验'} · 权利签核：{fieldReviewInbox.rightsSignoff === 'pending' ? '未取得' : '未核验'}。实验每群 5 条不能当作最低饲养数量；现阶段不产生混养许可。</p>
+            <p className="text-[11px] text-ink/45">状态来自本地原审核队列，不代表 Supabase 已批准。正式字段与两鱼／三鱼网页验证均须等待独立签核。</p>
+          </div> : <p role="status" className="mt-3 text-xs text-ink/55">{fieldReviewInboxError || '正在读取现有待审任务…'}</p>}
+        </section>
+
+        <section data-testid="compatibility-full-review-95" className="mt-3 bg-white px-4 py-4" aria-labelledby="compatibility-full-review-title">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="compatibility-full-review-title" className="text-sm font-black">专业字段 · 308 种鱼全量差分与原审核批次</h2>
+              <p className="mt-1 text-xs leading-5 text-ink/55">
+                308 种鱼 × 8 项核心字段共 2464 项。已审核 {m2FullCatalogBatch?.summary.reviewed ?? '—'} 项；未就绪 {m2FullCatalogBatch?.summary.unready ?? '—'} 项，其中身份 728、品系 370、直接专业缺口 95。
+                下面的 95 项来自原 CatalogFieldReviews 和已校验来源，不新建 Reviewer，不因数据开放就自动批准。
+                当前 M2 只对60种常规家养鱼的26个直接缺口新增审核；其余69项保留历史状态，不再作为默认新任务。
+              </p>
+            </div>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-ink/70">
+              95 项 · 无记录 61 · 原 unknown 25 · 草案 9
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="专业字段审核批次筛选" data-testid="compatibility-review-lane-filters">
+            {([
+              { key: 'focus60', label: '当前60种 · 26项' },
+              { key: 'priority20', label: '历史优先 20 项' },
+              { key: 'all', label: '全部 95 项' },
+              { key: 'no_review', label: '缺证据 61 项' },
+              { key: 'reviewed_unknown', label: '旧 unknown 25 项' },
+              { key: 'draft', label: '待签核 9 项' },
+            ] as const).map(filter => (
+              <button
+                key={filter.key}
+                type="button"
+                aria-pressed={m2ReviewFilter === filter.key}
+                onClick={() => setM2ReviewFilter(filter.key)}
+                data-testid={'compatibility-review-filter-' + filter.key}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${m2ReviewFilter === filter.key
+                  ? 'border-slate-700 bg-slate-800 text-white'
+                  : 'border-slate-200 bg-white text-ink/70 hover:bg-slate-50'}`}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+          {m2BatchStatus === 'loading' && <p role="status" data-testid="compatibility-review-loading" className="mt-3 text-xs text-ink/60">正在通过管理员权限读取原审核批次，不将任何草案视作已批准。</p>}
+          {m2BatchStatus === 'error' && <div role="alert" data-testid="compatibility-review-load-error" className="mt-3 flex flex-wrap items-center gap-3 text-xs text-amber-800">
+            <span>{m2BatchError}</span>
+            <button type="button" onClick={() => setM2BatchRetry(count => count + 1)} data-testid="compatibility-review-retry" className="rounded-md border border-amber-300 px-3 py-1 font-semibold">重新加载</button>
+          </div>}
+          <p className="mt-3 text-xs font-semibold text-ink/60" role="status" data-testid="compatibility-review-visible-count">
+            当前显示 {m2FullCatalogBatch ? visibleM2Rows.length : '—'} / 95 项 · 来源合规和科学用途独立审查，禁止自动晋级
+          </p>
+          <div className="mt-2 grid gap-2 md:grid-cols-2">
+            {visibleM2Rows.map(item => <details key={item.speciesId + '/' + item.field} data-testid="compatibility-full-review-row" className="min-w-0 border border-slate-200 bg-white px-3 py-2.5">
+              <summary className="cursor-pointer text-xs font-bold leading-5 text-ink/80">
+                <span className="mr-2 text-ink/45">{item.speciesId}</span>{item.commonName}
+                <span className="ml-2 font-mono text-[11px] text-ink/50">{item.field}</span>
+                <span className="ml-2 text-[11px] text-amber-700">{item.lane === 'draft' ? '草案待审' : item.lane === 'reviewed_unknown' ? '旧审核仍未知' : '未有字段证据'}</span>
+              </summary>
+              <div className="mt-2 border-t border-slate-100 pt-2 text-xs leading-5 text-ink/70">
+                <p className="italic text-ink/50">{item.scientificName}</p>
+                <p className="mt-1 font-semibold">下一步：{item.nextStep}</p>
+                <p className="mt-1 text-[11px] text-ink/55">直接缺口 · {item.originalCitations.length} 项原引用 · {item.reviewAction} · 不代表批准</p>
+                {item.sourceLinks.length > 0 && <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                  {item.sourceLinks.map(source => <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="max-w-full break-all text-[11px] font-semibold text-blue-700 underline underline-offset-2">{source.title}</a>)}
+                </div>}
+                {item.unmappedOldCitationCount > 0 && <p className="mt-1 text-[11px] text-amber-700">{item.unmappedOldCitationCount} 项旧引用暂未映射为新版来源链接；仅保留原 Reviewer 引用，不冒充已获商用许可。</p>}
+                {item.openCommercialSourceClaims > 0 && <p className="mt-1 text-[11px] text-ink/55">现有来源声明开放商用，但记录级权利／科学签核仍未完成，暂不可用于正式混养。</p>}
+              </div>
+            </details>)}
+          </div>
+          <p className="mt-3 text-[11px] leading-5 text-ink/50">
+            本页只读分流，无批准或批量写库操作。原受保护的玻璃猫鱼 Reviewer 任务与两份论文保持不变；正式 Field Authority、混养判断与用户鱼缸操作仍使用原有权限门禁。
+          </p>
+        </section>
+
         {revisionCapability === 'unavailable' && <div role="status" className="mt-3 rounded-[16px] border border-slate-200 bg-white px-4 py-3 text-xs font-bold leading-5 text-ink/55">Draft storage 尚未启用：{revisionError || 'Compatibility revision API / migration 不可用。'} 当前 reviewed baseline 仍可正常审计。</div>}
         {revisionCapability === 'ready' && revisionError && <div role="alert" className="mt-3 rounded-[16px] border border-red-200 bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{revisionError}</div>}
         {pairRevisionCapability === 'unavailable' && <div role="status" className="mt-3 rounded-[16px] border border-slate-200 bg-white px-4 py-3 text-xs font-bold leading-5 text-ink/55">Pair Rule Draft storage 尚未启用：{pairRevisionError || 'Pair Rule revision API / migration 不可用。'} reviewed Pair Rules 仍可正常审计。</div>}

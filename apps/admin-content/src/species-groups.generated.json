@@ -1895,7 +1895,7 @@
         {
           "id": "sp_0467",
           "catalog_key": "sp_0467",
-          "name": "黑尾大勾",
+          "name": "黑扯旗",
           "scientific_name": "Hyphessobrycon megalopterus",
           "category": "灯科鱼",
           "status": "catalog",
@@ -10526,36 +10526,6 @@
       ]
     },
     {
-      "group_key": "base:pseudobagrus-fulvidraco",
-      "base_scientific_name": "Pseudobagrus fulvidraco",
-      "primary_category": "鱼类",
-      "categories": [
-        "鱼类"
-      ],
-      "category_conflict": false,
-      "member_count": 1,
-      "variant_count": 0,
-      "duplicate_count": 0,
-      "duplicate_sets": [],
-      "batch_candidate": false,
-      "seo_strategy": "single_species",
-      "members": [
-        {
-          "id": "sp_0047",
-          "catalog_key": "sp_0047",
-          "name": "长臀鮠",
-          "scientific_name": "Pseudobagrus fulvidraco",
-          "category": "鱼类",
-          "status": "catalog",
-          "base_species_key": "base:pseudobagrus-fulvidraco",
-          "base_scientific_name": "Pseudobagrus fulvidraco",
-          "variant_label": null,
-          "relation_type": "exact_species",
-          "grouping_confidence": "high"
-        }
-      ]
-    },
-    {
       "group_key": "base:pseudogastromyzon-fangi",
       "base_scientific_name": "Pseudogastromyzon fangi",
       "primary_category": "鱼类",
@@ -11167,6 +11137,36 @@
           "base_scientific_name": "Synodontis nigriventris",
           "variant_label": "White",
           "relation_type": "variety",
+          "grouping_confidence": "high"
+        }
+      ]
+    },
+    {
+      "group_key": "base:tachysurus-fulvidraco",
+      "base_scientific_name": "Tachysurus fulvidraco",
+      "primary_category": "鱼类",
+      "categories": [
+        "鱼类"
+      ],
+      "category_conflict": false,
+      "member_count": 1,
+      "variant_count": 0,
+      "duplicate_count": 0,
+      "duplicate_sets": [],
+      "batch_candidate": false,
+      "seo_strategy": "single_species",
+      "members": [
+        {
+          "id": "sp_0047",
+          "catalog_key": "sp_0047",
+          "name": "黄颡鱼（昂刺鱼）",
+          "scientific_name": "Tachysurus fulvidraco",
+          "category": "鱼类",
+          "status": "catalog",
+          "base_species_key": "base:tachysurus-fulvidraco",
+          "base_scientific_name": "Tachysurus fulvidraco",
+          "variant_label": null,
+          "relation_type": "exact_species",
           "grouping_confidence": "high"
         }
       ]

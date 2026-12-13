@@ -25,7 +25,7 @@ export function resolvePrimaryHub(pathname: string): PrimaryHubInfo {
 }
 
 export function isPrimaryHubPath(pathname: string): boolean {
-  return Object.values(PRIMARY_HUBS).some(hub => hub.path === pathname);
+  return pathname === '/aquarium' || Object.values(PRIMARY_HUBS).some(hub => hub.path === pathname);
 }
 
 export interface NavigationEntry {
@@ -120,6 +120,8 @@ export class NavigationStack {
   public resolveBackTarget(currentPathname: string, currentSearch: string = ''): {
     backPath: string;
     primaryHub: PrimaryHubInfo;
+    previousHub: PrimaryHubInfo | null;
+    hasHistory: boolean;
     canGoBack: boolean;
     isPrimaryHub: boolean;
   } {
@@ -132,6 +134,8 @@ export class NavigationStack {
       return {
         backPath: fallback,
         primaryHub: hub,
+        previousHub: null,
+        hasHistory: false,
         canGoBack: currentPathname !== '/',
         isPrimaryHub: isPrimary,
       };
@@ -142,6 +146,8 @@ export class NavigationStack {
     return {
       backPath: previousEntry.fullPath,
       primaryHub: hub,
+      previousHub: resolvePrimaryHub(previousEntry.pathname),
+      hasHistory: true,
       canGoBack: true,
       isPrimaryHub: isPrimary,
     };

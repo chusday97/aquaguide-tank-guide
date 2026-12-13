@@ -28,6 +28,7 @@ export const speciesFactKeySchema = z.enum([
   'water',
   'temperature',
   'ph',
+  'gh',
   'adult_size',
   'tank_size',
   'social_behavior',
