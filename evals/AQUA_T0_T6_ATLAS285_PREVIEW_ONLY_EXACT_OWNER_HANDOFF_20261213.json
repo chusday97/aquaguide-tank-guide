@@ -1,0 +1,828 @@
+{
+  "schema": "AQUA_T0_T6_ATLAS285_PREVIEW_ONLY_EXACT_OWNER_HANDOFF_V1",
+  "createdAt": "2026-12-13",
+  "requestType": "AUTHORIZATION_REQUEST_ONLY_NO_RELEASE",
+  "candidateCommit": "de17758b63281db11d3e7edc95e02bf6441cfb78",
+  "canonicalBase": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "target": {
+    "project": "aquaguide",
+    "id": "prj_DkhWxL03XcS6hTuIltyVwLdmO2l2",
+    "teamId": "team_y3GCGLVgRcKZTzxPHV7aqFo9",
+    "platform": "Vercel",
+    "scope": "protected_preview_only",
+    "ssoProtectionPreviouslyVerified": true,
+    "gitAutoDeployDisabled": true
+  },
+  "sourceClosure": {
+    "count": 116,
+    "ownerBuckets": {
+      "cross-owner app & API": 16,
+      "T6 evidence": 7,
+      "T6 build and test": 5,
+      "T2 compatibility safety": 17,
+      "T0 additional scope": 3,
+      "T5 UI": 35,
+      "T1 species & source data": 33
+    },
+    "changedMediaFiles": 0,
+    "paths": [
+      {
+        "path": "apps/admin-content/src/catalog.generated.json",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "af905e068eeb6c0534c07324e2aeabc7cd7a1dbe"
+      },
+      {
+        "path": "apps/admin-content/src/species-groups.generated.json",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "fcd559dcca932bfa1800a75eeb91ec05ad06238f"
+      },
+      {
+        "path": "evals/AQUA_T1_REVIEWED4_PUBLIC_NOTE_REDACTION_QA_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "c4e822a064ad5c33c288c920ddd5e4fef24280f6"
+      },
+      {
+        "path": "evals/AQUA_T1_T5_ATLAS285_REFERENCE_AND_VARIANT_QA_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "7782dcf68c0542ff153a8099417bfd2501ed64e5"
+      },
+      {
+        "path": "evals/AQUA_T6_285_PUBLIC_SAFE_SOURCE_ISOLATION_QA_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "161cee88297178cb5e24f2783cd2c508f0fc08a8"
+      },
+      {
+        "path": "evals/AQUA_T6_ATLAS285_PUBLIC_RIGHTS_AND_PREVIEW_HOLD_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "28275caef7deac7f0b964bcf868d179a18fbfc4c"
+      },
+      {
+        "path": "evals/AQUA_T6_ATLAS285_REDACTED_BROWSER_FULLQA_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "e069efe358013d320a183d7ccf29f99adf16b111"
+      },
+      {
+        "path": "evals/AQUA_T6_ATLAS285_SAFARI_NATIVE_FULL291_RELEASE_QA_20261213.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "66c631ae96c5537562f0307e5040c7d967868834"
+      },
+      {
+        "path": "evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json",
+        "status": "A",
+        "ownerBucket": "T6 evidence",
+        "gitBlobOid": "74251ca7b6ea192adcd7ab5f40ba443c2a40377e"
+      },
+      {
+        "path": "package.json",
+        "status": "M",
+        "ownerBucket": "T6 build and test",
+        "gitBlobOid": "f6c56a16765559133abf4fbf21a3321e5e482d0f"
+      },
+      {
+        "path": "packages/contracts/src/catalog.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "bc05eb4f2c925d7e932a4a4080bbbb1901f5c07e"
+      },
+      {
+        "path": "packages/contracts/src/content-admin.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "d34d6163b5249fddf4ade7f2c1ef4ec390ce787c"
+      },
+      {
+        "path": "packages/domain-rules/src/compatibility.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "e4c49d708174b7fb0ac0cba3cfe211ad631f000e"
+      },
+      {
+        "path": "scripts/prune-vercel-static-assets.mjs",
+        "status": "M",
+        "ownerBucket": "T6 build and test",
+        "gitBlobOid": "61ab661513c781ba9622659f36114a7bb6ccc276"
+      },
+      {
+        "path": "scripts/release/care-image-publication-guard.ts",
+        "status": "A",
+        "ownerBucket": "T6 build and test",
+        "gitBlobOid": "aa80db94a0fabc02ab039a8871178a64a2e9cdc2"
+      },
+      {
+        "path": "scripts/test-compatibility-service-authority.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "ad338be1f812066f01123b1c642bd94c066481c2"
+      },
+      {
+        "path": "src/App.tsx",
+        "status": "M",
+        "ownerBucket": "T0 additional scope",
+        "gitBlobOid": "1dbbdbde07e6e06230e128f50b690f0e3f5251f4"
+      },
+      {
+        "path": "src/components/CompatibilityRiskCalculator.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "18b09559d53d37f25712a454ffae592ccb7ce427"
+      },
+      {
+        "path": "src/components/ReviewedCompatibilityProfileSources.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "247a85fc153448a4934066daf77225ce643b49e8"
+      },
+      {
+        "path": "src/components/SpeciesDetailDialog.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "023577d5e94292a06735f3b0b5fcbddb89d5e7d6"
+      },
+      {
+        "path": "src/components/aquarium/WaterQualityTrendDialog.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "48987c8ae09f7f382830a5854266bb203af23cdf"
+      },
+      {
+        "path": "src/components/aquarium/modals/AddFishFlowDialog.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "6b847825d70c806498718e29ef71356ccb81cb38"
+      },
+      {
+        "path": "src/components/aquarium/modals/DiagnosisWizardDialog.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "7f001fac46f26648f118497107bf92e36ad98729"
+      },
+      {
+        "path": "src/components/aquarium/modals/ObservationRecordDialog.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9adf08ca68c070640a99c15fa72043273ee75f7b"
+      },
+      {
+        "path": "src/components/care/AquaMascotAvatar.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "b2f30ed773735275cb67cfdcdddb7c4ac4b3f9d1"
+      },
+      {
+        "path": "src/components/care/CareAnswerView.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "59332cd37bbac339924bd0c158ddd1b59df060e1"
+      },
+      {
+        "path": "src/components/care/CareQaExecutionTimeline.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "295862883e0f9dc6fc37b549d88fefbe9ae409d4"
+      },
+      {
+        "path": "src/components/care/CareQaInlineVisualCard.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "e9423ab1a3d1f9371bd14e99fb1e827d05aec664"
+      },
+      {
+        "path": "src/components/care/CareQaPanel.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "ff890bf4a5c6cb77a9a0e43f6974674b0d55c779"
+      },
+      {
+        "path": "src/components/care/CareQaSpeciesReferencePicker.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "dd65f77bd67d40d6691832c8df96b974fd89118d"
+      },
+      {
+        "path": "src/components/care/care-answer-presentation.ts",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9c04cf4fe6e66dff72361c21cbf6ea379441379a"
+      },
+      {
+        "path": "src/components/common/BackToTopButton.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "554a68f4a544ecae7f815bd7e0a6fa7e5b5ca51b"
+      },
+      {
+        "path": "src/components/common/GlobalSettingsProvider.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "00b3decf5ccda978e99d7fb6585d086a8cfb3fb9"
+      },
+      {
+        "path": "src/components/common/LifeStageIconPicker.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "ffe4ffbdf493d80869c45ff515b99206d363a7f9"
+      },
+      {
+        "path": "src/components/common/ResponsiveSideDrawer.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "18e81e4e7062cade8f6ae90f0afcf081111f7d62"
+      },
+      {
+        "path": "src/components/common/SmartBackButton.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9f9331479777ef49a138d19e5dbbc87b3634a18c"
+      },
+      {
+        "path": "src/components/compatibility/CompatibilityStageView.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "38840a086e09b631d4ff5a30933a3f6870dd556d"
+      },
+      {
+        "path": "src/components/compatibility/VisualCompatibilityModal.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9c7b81f32280e13ac3d950700a54a5ca1461324b"
+      },
+      {
+        "path": "src/components/encyclopedia/Encyclopedia80Drawers.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "2d646a85ce1f79b8b20b50a9dc37ba16d8eaeee1"
+      },
+      {
+        "path": "src/components/encyclopedia/HouseholdSourceReferencePanel.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "40581054728644cdeab2bf1e89025202fd8944a8"
+      },
+      {
+        "path": "src/components/encyclopedia/PublicIdentityAtlas.tsx",
+        "status": "A",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "c7d7d4103ed302b1870f5a702731420c1e2f7010"
+      },
+      {
+        "path": "src/components/interactive/SpeciesSceneAtlas.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "4008bc4b5dece79edc43630b60bd0778199ddff6"
+      },
+      {
+        "path": "src/data/aquaM2Focus60.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "071fd402253177bd065fc690536b3e85d5f7456b"
+      },
+      {
+        "path": "src/data/careImagePublication.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "009379fe49172d293b447f8b0eb89a0f06de98e0"
+      },
+      {
+        "path": "src/data/catalogCanonicalIdentity.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "05637d94fbcca4614de02faba712f52618eef6bc"
+      },
+      {
+        "path": "src/data/catalogFieldReviews.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "ae90bceb28466252d088ad4f22160ad7b9fb1572"
+      },
+      {
+        "path": "src/data/catalogFishBaseStocksV2504SourceOnlyCandidates.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "7522e868a7d9bf2bac765e36762b6506aea98300"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareBatch20Named20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "b9e1548e9e324398c24adfc846ee1ba1c161212f"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareBatch25Candidates20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "0758db992f6c46975fe2265a825e15e602079ab4"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareBatch25GapRound220261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "4e6af51c4b6a84f9f4d54d9c1a86d5fc0fb914e0"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareHeldDomesticTrade10_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "2b7ec5137e34ea31a1454757a761f573581ef9ce"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareLate188Batch25_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "8467e90730d8f54d99c31ce31f30f0adc9d5d4c9"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareMorphDirect3_20261212.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "b15e9411706de8e7db36f15f8f8aee77d91a383f"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareNext25DirectRecovery20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "6bdb3487fe8a576221c798faebb6c192545cd560"
+      },
+      {
+        "path": "src/data/catalogHouseholdCarePriority80Facts20261212.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "728bfd97b7df05a26c10f5becf7be29fe3d7c22d"
+      },
+      {
+        "path": "src/data/catalogHouseholdCarePriorityGap80Batch18_20261212.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "2e52c2f9c2ea8759a16b3a389d5fc8ea0ab2fdf9"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareRemaining40Batch5_20261212.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "49a0ea8bc4fe486235c4009d16104f91848ed02b"
+      },
+      {
+        "path": "src/data/catalogHouseholdCareUnheldPending25_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "f06d7a5409a02a588dbcc8a0d1ddbb1e54815627"
+      },
+      {
+        "path": "src/data/catalogHouseholdSourceOnlyBatchReferences.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "92976700627929fc6694a8601f0a362e1150f5e7"
+      },
+      {
+        "path": "src/data/catalogIdentityBoundaries.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "4a4085e03edbd13a8b1e629013b793fa05029971"
+      },
+      {
+        "path": "src/data/catalogIdentityHeldOriginalCareBatch21_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "a661d9eb4335a5f86a9e529d0973f4865d4cbdc5"
+      },
+      {
+        "path": "src/data/catalogIdentityHeldOriginalCareBatch28_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "7de3112df09de97abfa510468a5614b3330fea14"
+      },
+      {
+        "path": "src/data/catalogIdentityHeldOriginalCareFresh21_20261211.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "180d770bab12737b6cce56dc4c281c407c7c72d2"
+      },
+      {
+        "path": "src/data/catalogOpenLicensedHouseholdCareBatch.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "1a149eae7c5d5bcd6cf292e78cce1a1b8265195d"
+      },
+      {
+        "path": "src/data/catalogReviewBatches/fishbase3-household-ph-20261209.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "0a154341a6b302c5ee9043b57991e57c4cf585de"
+      },
+      {
+        "path": "src/data/catalogReviewBatches/fishbase4-household-temperature-20261209.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "63298321677caeb2fcec8dec1a3cb8bcf8b9fea6"
+      },
+      {
+        "path": "src/data/catalogReviewBatches/identity-gbif-production-next9-20261209.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "4b796e41925e4b96dd671bba3063417c9e0d1cf0"
+      },
+      {
+        "path": "src/data/catalogReviewBatches/identity-gbif-production-sp0487-20261209.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "2cdb7fae00715f673553fdf01b84be764ca67b19"
+      },
+      {
+        "path": "src/data/catalogReviewedPublicProjection.generated.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "d1b63d3f2faac81b84a59c70d2f7d364604984c8"
+      },
+      {
+        "path": "src/data/catalogReviewedPublicProjection.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "5bc35a12bf4220ec74bd722978b17a12e96ecc0c"
+      },
+      {
+        "path": "src/data/compatibilityEvidence.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "ca082c493e665564c274bb93bfb5761db1d0f977"
+      },
+      {
+        "path": "src/data/fishData.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "c8ff5066cacad1db02e7e0338cbc89d10f2d8b66"
+      },
+      {
+        "path": "src/data/researchObservations.ts",
+        "status": "A",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "fbd469e5710a29095cc64823e77d3b8a00e05946"
+      },
+      {
+        "path": "src/data/runtimeCompatibilityEvidence.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "5295b51acf41ba4ebc4ed329592a76402a8867a7"
+      },
+      {
+        "path": "src/data/runtimeCompatibilityRegistry.ts",
+        "status": "M",
+        "ownerBucket": "T1 species & source data",
+        "gitBlobOid": "c5ea0cfeb41279346a329f5e808120dcfeb4582d"
+      },
+      {
+        "path": "src/index.css",
+        "status": "M",
+        "ownerBucket": "T0 additional scope",
+        "gitBlobOid": "d9720f6a14f46de62528f0cb773480fb85a26af1"
+      },
+      {
+        "path": "src/lib/compatibility/canonical-result.adapter.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "fce8ff8db9e80258419ecb67f9cec9b6d9560ff5"
+      },
+      {
+        "path": "src/lib/speciesFitEngine.ts",
+        "status": "M",
+        "ownerBucket": "T0 additional scope",
+        "gitBlobOid": "54e8c90ec00d4573e963344ca2e65320d604e4b6"
+      },
+      {
+        "path": "src/lib/tankCompatibilityEngine.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "351b4ed9bfe4b9cdef1d1350cf5b22f157e77b92"
+      },
+      {
+        "path": "src/modules/assistant/assistant.service.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "bc8c81e3384ad00d40ed658f591e8ec9f3ec99c7"
+      },
+      {
+        "path": "src/modules/assistant/assistant.stream.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "3d938e1e7077b9b69e7451ef0b654f6f53b1acac"
+      },
+      {
+        "path": "src/modules/knowledge/compatibilityKnowledge.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "b9cdf08d71ad02cc3d6bcbae7ac06afa0de61916"
+      },
+      {
+        "path": "src/modules/knowledge/speciesBeginnerSummary.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "438702f4dc881cf90abfbf8054d11ac4f8409c70"
+      },
+      {
+        "path": "src/modules/knowledge/speciesCarePresentation.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "c6b7b09b718fff0dd485d93ce0e4dec871f68b74"
+      },
+      {
+        "path": "src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "b56060337ee551bae9c68e90c8cf80bc1539dd4b"
+      },
+      {
+        "path": "src/pages/Aquarium.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "4227060b79b8b066ee33e42d8e070996b3c401ab"
+      },
+      {
+        "path": "src/pages/CareEncyclopedia.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "8d19a06d1579dc6bca04c6e73432d221da47ac90"
+      },
+      {
+        "path": "src/pages/CollectionHistory.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "99094830294a544476c32579edf62356da7495b2"
+      },
+      {
+        "path": "src/pages/CollectionHub.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "91684688aa9164e9628c451a1d209b77b60536fa"
+      },
+      {
+        "path": "src/pages/CollectionSpeciesHistory.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "2e9685bed272b2e74a88ad504ae38bf4f43811eb"
+      },
+      {
+        "path": "src/pages/Compatibility.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9de201a9dec62ba4fa482bd90a5f98639b76cd3a"
+      },
+      {
+        "path": "src/pages/CompatibilityAdmin.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "12b85ce5d99ab04a5bdd230badde62129e550273"
+      },
+      {
+        "path": "src/pages/Encyclopedia.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "73358d8f17fa8d8b388788a1a64a3082f75ec912"
+      },
+      {
+        "path": "src/pages/Settings.tsx",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "9935d8a2abc59d1b771e9a198121f3c33f2bc215"
+      },
+      {
+        "path": "src/services/admin/compatibility-admin.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "b103360e6a7d79ca34b6d7ea93b33c82bb2d0f49"
+      },
+      {
+        "path": "src/services/aquarium/planned-livestock.service.ts",
+        "status": "A",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "7ea05278fcd8d2658d0a7e3cf7f402723d0160de"
+      },
+      {
+        "path": "src/services/aquarium/species-addition.service.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "68e8544bc8b3fcda573baca84708b60c274b8e62"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-action.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "3572be714ea64e8f182c1e768d68deb0e3e95047"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-alternative-screening.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "dc03264f1c46a5247172cd1f82bfbd8f85171aaf"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-authority-guard.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "f148ad07aa04ceeff873afdf554ce9468d85621b"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-field-coverage.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "edfc3a5de05d5dd034f1234f4a9d51af201b9064"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-positive-proof-gate.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "371d9dec3ff0fa28b7a70e10713ceb3be107a845"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-preview.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "6e7437f30fac1a0928c2f88e4382aabc117b2c51"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-readable-copy.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "6962a535a2dd953b4f7de9d371389055f0a1beb4"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-records.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "a73bf13ef13e8da801f8e8c841c8f54f2e938a74"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-species-overview.service.ts",
+        "status": "A",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "81a3dca677eaf24ffb91474abf94dc9079df08ac"
+      },
+      {
+        "path": "src/services/compatibility/compatibility-two-stage.service.ts",
+        "status": "A",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "51f4083005f51c82dda8fbad6bf8caa5fb750b45"
+      },
+      {
+        "path": "src/services/compatibility/compatibility.service.ts",
+        "status": "M",
+        "ownerBucket": "T2 compatibility safety",
+        "gitBlobOid": "1b1c5b75797ffdf39dc797f764473d59150a9707"
+      },
+      {
+        "path": "src/services/navigation/navigation-stack.service.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "c74fe7e1e69cc1f5b672f3df2611b47e2dc58281"
+      },
+      {
+        "path": "src/services/repository/api-aquaguide.repository.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "43bbc25a9c01fd47cb66aae93e91d2b82cca3c96"
+      },
+      {
+        "path": "src/services/repository/repository-mode.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "c676f4c557df47ef5889d6c55045c565a1e294ef"
+      },
+      {
+        "path": "src/services/repository/repository-provider.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "ba0f8dfe0bfca76f44771b2f8001e891f3e26195"
+      },
+      {
+        "path": "src/services/storage/local-app-state.ts",
+        "status": "M",
+        "ownerBucket": "cross-owner app & API",
+        "gitBlobOid": "ece2e1307643ef4362abf746f5f5998866f9320f"
+      },
+      {
+        "path": "src/styles/immersive-detail-layout-v5.css",
+        "status": "M",
+        "ownerBucket": "T5 UI",
+        "gitBlobOid": "a0a0e2d4dcf8562564c0b988c9acf12c740b5472"
+      },
+      {
+        "path": "tsconfig.json",
+        "status": "M",
+        "ownerBucket": "T6 build and test",
+        "gitBlobOid": "0cbfef64fda823ac9130b9643207725d2b5704ff"
+      },
+      {
+        "path": "vite.config.ts",
+        "status": "M",
+        "ownerBucket": "T6 build and test",
+        "gitBlobOid": "3e5fb37b4cfab23287f27d95e110c74271bb3b28"
+      }
+    ],
+    "warning": "This candidate modifies full SPA and API surface, not an atlas-only module. Cross-Owner T1/T2/T5/T6 exact acceptance is mandatory before uploading."
+  },
+  "atlas": {
+    "catalogRowsTotal": 486,
+    "checkedAtlasRows": 291,
+    "sevenCareFieldsComplete": 285,
+    "heldPartial": 6,
+    "heldIds": [
+      "sp_0110",
+      "sp_0217",
+      "sp_0270",
+      "sp_0372",
+      "sp_0414",
+      "sp_0416"
+    ],
+    "fieldStatuses": {
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30
+    },
+    "chrome291": "PASS",
+    "nativeSafari291": "PASS",
+    "nativeSafariJob": "wc_job_4bvw_zXdSwmMTC7c"
+  },
+  "distribution": {
+    "fullNpmBuild": "PASS",
+    "fileCount": 1180,
+    "artifactBytes": 39098520,
+    "headEmbedded": true,
+    "reviewNoteProperties": 42,
+    "emptyReviewNoteArrays": 42,
+    "careHanddrawnImagesIncluded": 0,
+    "geistOflNoticeIncluded": true
+  },
+  "imageProvenance": {
+    "sourcePipeline": "fish_pipeline generated_archive + prepared overrides + generate_responsive_images.py",
+    "speciesRecordCount": 486,
+    "responsiveSpeciesImages": 972,
+    "categoryCounts": {
+      "species-image-overrides": 419,
+      "species-display": 46,
+      "fishData.image fallback": 21
+    },
+    "sourceTransparentManifestRows": 528,
+    "responsiveCareImages": 118,
+    "careOriginalInputs": 59,
+    "exactPerAssetReuseRights": "UNVERIFIED",
+    "note": "Local generated image provenance exists; it does not establish that every source/reference image or derivative has a sufficient license. No unapproved handdrawn care images enter dist."
+  },
+  "legacyTests": {
+    "publishedContentIsolation": {
+      "script": "test:published-content-isolation",
+      "currentLegacyResult": "FAIL_STALE_CARE_FIXTURE",
+      "rootCause": "Old guide_new_fish_acclimation was retired, current canonical Care IDs are care_01..care_34",
+      "equivalentReadOnlyCheck": "PASS using care_01 with runtime fish/care hydration and static science data unchanged; no tests or production data modified"
+    },
+    "catalogCanonicalIdentity": {
+      "script": "test:catalog-canonical-identity",
+      "currentLegacyResult": "FAIL_STALE_IDENTITY_FIXTURE",
+      "rootCause": "Expect 16 variant identities, actual 22; six added after fixture",
+      "newVariantIds": [
+        "sp_0221",
+        "sp_0240",
+        "sp_0266",
+        "sp_0272",
+        "sp_0407",
+        "sp_0411"
+      ],
+      "equivalentReadOnlyCheck": "PASS: all six reviewed identity with two source IDs each, inheritedFacts empty, blockedFacts 8/8"
+    },
+    "knowledgeFallback": {
+      "script": "test:reviewed-knowledge-fallback-boundary",
+      "currentLegacyResult": "NOT_RUN_MISSING_FILE",
+      "rootCause": "Package script references untracked/nonexistent scripts/test-reviewed-knowledge-fallback-boundary.ts",
+      "ownerAction": "T2/knowledge Owner must restore/retire command, not silently waive safety"
+    },
+    "additionalScopeWarning": "Some other older science regression fixtures are also out of sync. Not assessed as proof of compatibility safety. Do not modify PairRule or relax fail-closed logic to make old scripts green."
+  },
+  "rights": {
+    "householdSources": "Source-only references explicitly attributed and non-scientific for display; upstream licenses vary by publisher as recorded in previous receipt",
+    "existingImages": "OUTSTANDING_PER_ASSET_RIGHTS_ACCEPTANCE",
+    "font": "Geist SIL OFL-1.1 exact license included"
+  },
+  "authorization": {
+    "localPreflight": "PASS",
+    "releaseAuthorized": false,
+    "protectedPreviewCreated": false,
+    "productionDeployed": false,
+    "githubPushed": false,
+    "databaseWritten": false,
+    "originalMainChanged": false
+  },
+  "nextOwnerDecision": {
+    "T0": "Accept explicit 116-path release scope by Owner or approve narrowed atlas-only build; decide legacy regression exception and image provenance/rights scope",
+    "T6": "Only after release authorization, build immutable candidate SHA, deploy protected Preview and verify Vercel SSO plus Safari readback",
+    "Production": "Separately prohibited unless explicitly approved"
+  },
+  "evidence": [
+    "evals/AQUA_T6_ATLAS285_REDACTED_BROWSER_FULLQA_20261213.json",
+    "evals/AQUA_T6_ATLAS285_SAFARI_NATIVE_FULL291_RELEASE_QA_20261213.json",
+    "evals/AQUA_T6_ATLAS285_PUBLIC_RIGHTS_AND_PREVIEW_HOLD_20261213.json"
+  ]
+}
