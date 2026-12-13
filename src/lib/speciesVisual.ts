@@ -1,6 +1,9 @@
 import type { Fish } from '../types';
 
-const getResponsiveSpeciesImage = (id: string, size: 256 | 768) => `/responsive/species/${id}-${size}.webp`;
+// Rights-safe Preview only: do not request image assets pending source rights.
+const mediaSafePreview = import.meta.env?.VITE_AQUA_MEDIA_SAFE_PREVIEW === '1';
+const getResponsiveSpeciesImage = (id: string, size: 256 | 768) =>
+  mediaSafePreview ? '/image-placeholder.svg' : `/responsive/species/${id}-${size}.webp`;
 
 const paleBodyPattern = /白金|白子|白化|雪白|白玉|白云|白裙|玻璃|透明|银|水母|海月|蛋黄水母|Platinum|Albino|White|Glass|Silver|Aurelia|Chrysaora|Cotylorhiza/i;
 
