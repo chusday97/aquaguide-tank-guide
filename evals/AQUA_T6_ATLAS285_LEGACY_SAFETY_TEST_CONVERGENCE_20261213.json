@@ -1,0 +1,73 @@
+{
+  "schema": "AQUA_T6_ATLAS285_LEGACY_SAFETY_TEST_CONVERGENCE_V1",
+  "date": "2026-12-13",
+  "candidateParent": "7fdca416e8629dcc827314bc27837eea17118dcf",
+  "purpose": "Close three stale preexisting QA commands using existing test files only, without weakening scientific compatibility or publishing new data.",
+  "modifiedFiles": [
+    "package.json",
+    "scripts/test-catalog-canonical-identity-architecture.ts",
+    "scripts/test-knowledge-evidence-ceilings.ts"
+  ],
+  "result": "SCOPED_QA_PASS_RELEASE_STILL_HOLD",
+  "evidence": {
+    "jobId": "wc_job_aqbCua09DSm2mMwE",
+    "exitCode": 0,
+    "passed": [
+      "test:published-content-isolation",
+      "test:catalog-canonical-identity",
+      "test:reviewed-knowledge-fallback-boundary",
+      "test:knowledge-evidence-ceilings",
+      "test:catalog-review-batches",
+      "test:catalog-release-contract",
+      "npm run -s lint",
+      "git diff --check"
+    ]
+  },
+  "canonicalIdentity": {
+    "count": 57,
+    "explicitReviewed": 21,
+    "colorPolicy": 20,
+    "variantFieldPolicy": 22,
+    "overlappingIds": [
+      "sp_0221",
+      "sp_0240",
+      "sp_0266",
+      "sp_0272",
+      "sp_0407",
+      "sp_0411"
+    ],
+    "details": "List-based expected count updated to exact set-union; old 16-item policy fixture expanded to 22 source-backed reviewed variants; no production identity or Compatibility authority changed.",
+    "conservativeAssertions": [
+      "All reviewed variant identity entries have evidence source IDs",
+      "No unauthorized generic inheritance",
+      "For sp_0266 and sp_0411 canonicalSpeciesId remains null and inheritedFacts remains empty while blockedFacts stays all 8 required facts."
+    ],
+    "compatibilityRulesChanged": false
+  },
+  "knowledgeFallback": {
+    "previousFailure": "package.json referenced nonexistent scripts/test-reviewed-knowledge-fallback-boundary.ts",
+    "resolution": "Existing scripts/test-knowledge-evidence-ceilings.ts extended with synthetic-ID negative, reviewed direct-positive and identity variant no-inheritance checks; package.json command reuses same existing script, no new file.",
+    "previouslyAcceptedCeilingSet": "All previously listed evidence ceiling IDs still required to exist.",
+    "newlyAddedCeilings": "Every current ceiling still undergoes source resolution and terminal_unknown_hold assertions.",
+    "syntheticIdSameScientificNameMustNotGainReviewedKnowledge": true
+  },
+  "unchanged": {
+    "browserOnlyReviewerSanitizer": true,
+    "careGuideCurrentSource": true,
+    "atlasChrome291Pass": true,
+    "atlasNativeSafari291Pass": true,
+    "speciesCareValuesNotModified": true,
+    "cloudDatabaseWrites": 0,
+    "productionDeployments": 0,
+    "protectedPreviewDeployed": false,
+    "canonicalMainUnchanged": true
+  },
+  "remainingReleaseGates": [
+    "Authority local-development PASS does not grant releaseAuthorized (still false)",
+    "Full 116-path cross-Owner T0/T1/T2/T5/T6 protected Preview scope acceptance",
+    "Preexisting responsive image per-asset rights/attribution not independently approved",
+    "Other science service legacy assertions outside this bounded three-test repair still require Owner reconciliation",
+    "Authenticated SSO Preview readback on same immutable source SHA is not done"
+  ],
+  "status": "SEALED_QA_ONLY"
+}

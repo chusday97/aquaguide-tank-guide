@@ -538,7 +538,7 @@
     "test:species-knowledge-variant-projection-cohorts": "npm run audit:species-knowledge-variant-projection-cohorts && node --import tsx scripts/test-species-knowledge-variant-projection-cohorts.ts",
     "test:species-feeding-presentation": "node --import tsx scripts/test-species-feeding-presentation.ts",
     "test:feeding-fallback-life-type-priority": "python3 scripts/test-feeding-fallback-life-type-priority.py",
-    "test:reviewed-knowledge-fallback-boundary": "node --import tsx scripts/test-reviewed-knowledge-fallback-boundary.ts",
+    "test:reviewed-knowledge-fallback-boundary": "node --import tsx scripts/test-knowledge-evidence-ceilings.ts",
     "test:source-family-research-strategy": "node --import tsx scripts/test-source-family-research-strategy.ts",
     "test:feeding-evidence-display-boundary": "node --import tsx scripts/test-feeding-evidence-display-boundary.ts",
     "test:knowledge-completion-batch-01": "node --import tsx scripts/test-knowledge-completion-batch-01.ts",
