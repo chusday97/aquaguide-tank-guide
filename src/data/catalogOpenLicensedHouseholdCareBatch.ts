@@ -4583,7 +4583,7 @@ export const sourceOnlyExactFamilyHouseholdCare20261211 = {
   }
 } as const;
 
-/** Exact household care sources; preserve genuinely missing GH or social requirements.
+/** Exact household care sources; preserve genuinely missing GH or social requirements. 
  * These are publisher reference values, not scientific or T2 approvals.
  */
 export const sourceOnlyExactHouseholdCareBatch20261211 = {
@@ -4968,3 +4968,5 @@ export const getSharedFamilyHouseholdWaterReference = (
     strictMetricEligible:false as const,
   }:null;
 };
+
+

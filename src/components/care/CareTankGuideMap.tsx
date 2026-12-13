@@ -1,17 +1,8 @@
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';import { ChevronRight, MessageCircleQuestion, Sparkles, ArrowRight, Zap } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronRight, MessageCircleQuestion, Sparkles, ArrowRight, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CareTopic } from '../../data/careTopicsData';
 
-// Unsigned Care illustrations are intentionally removed from the release bundle.
-// Keep the interactive guide functional without restoring withheld artwork.
-const handleUnavailableCareIllustration = (event: SyntheticEvent<HTMLImageElement>) => {
-  const image = event.currentTarget;
-  if (image.getAttribute('src') === '/image-placeholder.svg') {
-    image.style.display = 'none';
-    return;
-  }
-  image.src = '/image-placeholder.svg';
-};
 // Short titles & key action triggers to replace heavy prose walls with visual-first elements
 const CARE_SHORT_META: Record<string, { shortZh: string; shortEn: string; actionZh: string; actionEn: string }> = {
   care_01: { shortZh: '新鱼入缸过水', shortEn: 'New Fish Acclimation', actionZh: '先隔温 · 再缓滴定水', actionEn: 'Temp float, gentle drip' },
@@ -300,7 +291,7 @@ export function CareTankGuideMap({
           {/* Hand-drawn Watercolor Glass Tank Base */}
           <img
             src="/care-guides-handdrawn/care_tank_isometric_base.png"
-            onError={handleUnavailableCareIllustration}            alt="3/4 Isometric Watercolor Aquarium"
+            alt="3/4 Isometric Watercolor Aquarium"
             className="pointer-events-none absolute left-[45px] top-[15px] h-auto w-[340px]"
             loading="eager"
           />
@@ -483,7 +474,7 @@ export function CareTankGuideMap({
                     <div className="relative w-full aspect-[896/1200] overflow-hidden bg-slate-50">
                       <img
                         src={guide.imageUrl}
-                        onError={handleUnavailableCareIllustration}                        alt={title}
+                        alt={title}
                         className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-102"
                         loading="lazy"
                       />
