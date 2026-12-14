@@ -1377,6 +1377,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:immediate:1": {
     "text": "按水源处理新水，确认氯与氯胺已去除：先确认自来水是否使用氯或氯胺消毒，按实际水量和产品说明使用能够处理氯及氯胺的水质调理剂。条件允许时检测游离氯和总氯，确认处理后无可检出残留；同时核对水温、pH 与缸内鱼种的适应范围。不要用静置或打氧时长代替除氯处理。",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",
@@ -1387,6 +1388,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:immediate:2": {
     "text": "轻柔吸走残饵污物，按水质决定换水量：观察缸内鱼只，记录硝酸盐、氨、亚硝酸盐等检测结果，结合鱼种、密度和既往换水习惯决定本次更换量。用洗砂器轻柔吸走表层残饵和可见污物，避免深翻全部底床或扰动生物过滤材料；不要不分缸况固定换掉四分之一。",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",
@@ -1397,6 +1399,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:immediate:3": {
     "text": "缓慢补入已处理且温度适宜的新水：确认补入的新水已按说明去除氯和氯胺，温度及水质变化适合当前鱼种后，沿缸壁或用导流方式缓慢加回原水位，避免扬起底砂或冲击鱼只。完成后确认过滤与供氧正常，必要时复测氨、亚硝酸盐及其他异常参数。",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",
@@ -1407,6 +1410,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:avoid:1": {
     "text": "不要直接往鱼缸加入未经处理的自来水",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",
@@ -1417,6 +1421,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:avoid:2": {
     "text": "不能用静置或曝气代替氯胺处理，也不要用固定四分之一换水量替代检测",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",
@@ -1437,6 +1442,7 @@ export const careActionEvidenceBindings: Record<string, CareActionEvidenceBindin
   "care_21:next:1": {
     "text": "补入已正确除氯和氯胺的新水后，确认过滤与供氧恢复，观察鱼只呼吸和活动；若出现异常，检查余氯、总氯、氨及亚硝酸盐等指标，不凭晾水时间或固定换水比例判断安全。",
     "citationIds": [
+      "rspca-au-fish-water-quality",
       "merck-fish-nutrition",
       "merck-routine-fish-health",
       "merck-aquarium-management",

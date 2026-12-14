@@ -201,6 +201,7 @@ const externalAnswerSources=(evidence:AquariumQaNetworkRuntimeResult['runtime'][
 };
 
 export type AquariumQaAskOutput = {
+  qualityGate?: import('../../../src/modules/assistant/assistant.schema').AssistantAskOutput['qualityGate'];
   answer: string;
   answerMode: AquariumQaAnswerMode | null;
   risk: AquariumQaRisk;

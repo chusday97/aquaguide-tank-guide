@@ -10,6 +10,12 @@ export interface CareReference {
   url: string;
   supports: string;
   reviewStatus: CareReferenceReviewStatus;
+  /** Source-document attribution/license, not permission to execute the Guide's actions. */
+  author?: string;
+  lastUpdated?: string;
+  license?: string;
+  licenseUrl?: string;
+  usageNote?: string;
 }
 
 export type CareActionKind = 'immediate' | 'avoid' | 'observe' | 'recheck' | 'next';
@@ -74,11 +80,15 @@ const sources = {
     title: 'Why is water quality important when setting up a fish aquarium?',
     publisher: 'RSPCA Australia',
     url: 'https://kb.rspca.org.au/categories/companion-animals/fish/why-is-water-quality-important-when-setting-up-a-fish-aquarium',
-    supports: 'Biological filtration, water-quality testing, old-tank-water rinse, filter bacteria protection, and avoidance of soaps/detergents when cleaning the aquarium.',
-    reviewStatus: 'reviewed', // human review of exact Care claims is a separate authority gate
+    author: 'Dr Rob Jones (The Aquarium Vet)',
+    lastUpdated: '2024-05-01',
+    license: 'CC BY-NC-ND 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+    usageNote: '仅链接原文、署名及独立事实概述；非商业与禁止演绎转载限制仍有效，不复制或改编原文。',
+    supports: 'Care21 的水质检测与氮循环、换水前处理自来水中的氯与氯胺、日常部分换水须视鱼缸状态调整；不批准固定比例或紧急处置。过滤清洁部分支持轻洗滤材及保留硝化细菌。',
+    reviewStatus: 'reviewed', // document identified; Care21 actions stay independently unreviewed
   },
-  ncsuAquariumPowerOutage: {
-    id: 'ncsu-aquarium-power-outage',
+  ncsuAquariumPowerOutage: {    id: 'ncsu-aquarium-power-outage',
     title: 'Dealing With Aquariums and Ponds During Power Outages',
     publisher: 'NC State College of Veterinary Medicine',
     url: 'https://cvm.ncsu.edu/news/dealing-with-aquariums-and-ponds-during-power-outages/',
@@ -287,6 +297,12 @@ export const getCareCandidateReferences = (topic: CareTopic, actionText: string)
   if (/过滤器|滤材|滤棉/.test(topic.title)) {
     references.push(sources.seachemFilterMaintenance, sources.rspcaAuWaterQuality);
     if (/纯机械|预滤棉|自来水|冲洗|漂洗/.test(actionText)) references.push(sources.ntLabsFilterCleaning);
+  }
+  // Care21: only bind this source where its water-quality / conditioning
+  // passages match the action. Do NOT claim it supports the emergency-ammonia
+  // exception or thereby grant approval of any whole action.
+  if (topic.id === 'care_21' && /氯|硝酸盐|亚硝酸盐|未经处理的自来水/.test(actionText)) {
+    references.push(sources.rspcaAuWaterQuality);
   }
   if (/海缸|海水|比重|珊瑚|海葵|小丑鱼/.test(text)) references.push(sources.marineGuide, sources.aquariumManagement);
   if (/水草|藻|黄叶|烂叶|CO2|光照|肥料/.test(text)) references.push(sources.aquaticPlants, sources.rspcaEnvironment);

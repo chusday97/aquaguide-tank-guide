@@ -28,6 +28,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { ToastProvider, useToast } from './components/common/ToastProvider';
+import { GlobalAquaAssistant } from './components/care/GlobalAquaAssistant';
 import { WorkspaceNavigationProvider, useWorkspaceNavigation } from './components/layout/WorkspaceNavigationProvider';
 import { LayoutModeProvider, useLayoutMode } from './components/layout/LayoutModeProvider';
 import { DataRecoveryNotice, RouteErrorBoundary } from './components/common/RouteErrorBoundary';
@@ -523,6 +524,7 @@ export default function App() {
           <LayoutModeProvider>
             <WorkspaceNavigationProvider>
               <AppShell />
+              <GlobalAquaAssistant />
             </WorkspaceNavigationProvider>
           </LayoutModeProvider>
         </ToastProvider>

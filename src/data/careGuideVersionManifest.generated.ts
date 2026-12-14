@@ -438,7 +438,7 @@ export const careGuideVersionManifest = {
   },
   "care_21": {
     "textSha256": "bcdf70c6ca5d89901a15cc89033647f4760375e87db7ff01a29f96490d56a12d",
-    "actionEvidenceSha256": "96191b54a45a997c371bc741918af5327df7cf7b66635eabc61600cda57fcba5",
+    "actionEvidenceSha256": "2585fe67ea1162bf45111eee6e30a7d0f8854a1899f28adc9d04fa1a1ff0ad88",
     "stepCount": 3,
     "actionCount": 7,
     "candidateSourceIds": [
@@ -446,6 +446,7 @@ export const careGuideVersionManifest = {
       "merck-fish-nutrition",
       "merck-providing-fish-home",
       "merck-routine-fish-health",
+      "rspca-au-fish-water-quality",
       "rspca-fish-environment"
     ],
     "sourceCatalog": "latestCareGuideCatalog",

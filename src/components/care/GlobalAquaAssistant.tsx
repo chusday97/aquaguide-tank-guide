@@ -1,0 +1,472 @@
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Maximize2, Scale, X } from 'lucide-react';
+import type { Aquarium } from '../../types';
+import { fishData } from '../../data/fishData';
+import { CareQaPanel } from './CareQaPanel';
+import { AquaMascotAvatar } from './AquaMascotAvatar';
+import { CompatibilityRiskCalculator } from '../CompatibilityRiskCalculator';
+import { getCurrentAquaGuideRepository } from '../../services/repository/repository-provider';
+import { getAquariumNavigationSnapshot } from '../../services/aquarium/aquarium-navigation.service';
+import { selectAquariumSnapshot } from '../../services/aquarium/aquarium-selection.service';
+import {
+  getCompatibilitySelection,
+  setCompatibilitySelection,
+} from '../../services/compatibility/compatibility-selection.service';
+import { reviewSpeciesAdditions } from '../../services/aquarium/species-addition.service';
+import { recordExistingLivestock } from '../../services/aquarium/livestock-recording.service';
+import { getTankCompatibilityAddPolicy } from '../../services/compatibility/compatibility.service';
+import { requireCompatibilityTargetTank } from '../../services/compatibility/compatibility-target-tank.service';
+import { getCompatibilityTankSettingsPanel } from '../../services/compatibility/compatibility-missing-explanation.service';
+import { loadAppStateFromStorage } from '../../services/storage/local-app-state';
+import { taskRoutes } from '../../services/navigation/task-routes';
+
+export const AQUA_ASSISTANT_OPEN_EVENT = 'aquaguide:open-aqua-assistant';
+export const COMPATIBILITY_MODAL_OPEN_EVENT = 'aquaguide:open-compatibility-modal';
+
+export function openGlobalAquaAssistant(prompt = '') {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent<{ prompt?: string }>(AQUA_ASSISTANT_OPEN_EVENT, {
+      detail: { prompt },
+    })
+  );
+}
+
+export function openGlobalCompatibilityModal(speciesIds?: string[]) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent<{ speciesIds?: string[] }>(COMPATIBILITY_MODAL_OPEN_EVENT, {
+      detail: { speciesIds },
+    })
+  );
+}
+
+type ActivePanel = 'none' | 'ai' | 'compatibility';
+
+export function GlobalAquaAssistant() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const isEn = Boolean(i18n.resolvedLanguage?.startsWith('en') || i18n.language?.startsWith('en'));
+
+  const [activePanel, setActivePanel] = useState<ActivePanel>('none');
+  const [hasOpenedAi, setHasOpenedAi] = useState(false);
+  const [hasOpenedCompat, setHasOpenedCompat] = useState(false);
+  const [initialPrompt, setInitialPrompt] = useState('');
+
+  // Compatibility calculator state (kept in sync with Compatibility page selection storage)
+  const [aquariums, setAquariums] = useState<Aquarium[]>([]);
+  const [activeAquarium, setActiveAquarium] = useState<Aquarium | null>(null);
+  const [compatTankState, setCompatTankState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [compatSpeciesIds, setCompatSpeciesIds] = useState<string[]>(() =>
+    getCompatibilitySelection().filter((id) => fishData.some((fish) => fish.id === id))
+  );
+
+  const isHiddenRoute =
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/_preview');
+
+  const openAiPanel = (prompt = '') => {
+    setInitialPrompt(prompt);
+    setHasOpenedAi(true);
+    setActivePanel('ai');
+  };
+
+  const openCompatibilityPanel = (incomingSpeciesIds?: string[]) => {
+    if (incomingSpeciesIds && incomingSpeciesIds.length > 0) {
+      const valid = incomingSpeciesIds.filter((id) => fishData.some((fish) => fish.id === id));
+      if (valid.length > 0) {
+        setCompatSpeciesIds(valid);
+        setCompatibilitySelection(valid);
+      }
+    } else {
+      const stored = getCompatibilitySelection().filter((id) => fishData.some((fish) => fish.id === id));
+      if (stored.length > 0) {
+        setCompatSpeciesIds(stored);
+      }
+    }
+    setHasOpenedCompat(true);
+    setActivePanel('compatibility');
+  };
+
+  const closePanel = () => {
+    setActivePanel('none');
+  };
+
+  useEffect(() => {
+    const onOpenAi = (event: Event) => {
+      const custom = event as CustomEvent<{ prompt?: string }>;
+      openAiPanel(custom.detail?.prompt ?? '');
+    };
+    const onOpenCompat = (event: Event) => {
+      const custom = event as CustomEvent<{ speciesIds?: string[] }>;
+      openCompatibilityPanel(custom.detail?.speciesIds);
+    };
+    window.addEventListener(AQUA_ASSISTANT_OPEN_EVENT, onOpenAi);
+    window.addEventListener(COMPATIBILITY_MODAL_OPEN_EVENT, onOpenCompat);
+    return () => {
+      window.removeEventListener(AQUA_ASSISTANT_OPEN_EVENT, onOpenAi);
+      window.removeEventListener(COMPATIBILITY_MODAL_OPEN_EVENT, onOpenCompat);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (activePanel === 'none') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActivePanel('none');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activePanel]);
+
+  // Refresh live aquarium list whenever the Compatibility sheet opens
+  useEffect(() => {
+    if (activePanel !== 'compatibility') return;
+    let cancelled = false;
+    setCompatTankState('loading');
+    void (async () => {
+      try {
+        const repository = await getCurrentAquaGuideRepository();
+        const next = await repository.getAquariums();
+        if (cancelled) return;
+        const nav = getAquariumNavigationSnapshot();
+        setAquariums(next);
+        setActiveAquarium((prev) =>
+          selectAquariumSnapshot(next, [prev?.id || '', nav.currentAquariumId]) || null
+        );
+        setCompatTankState('ready');
+      } catch {
+        if (!cancelled) {
+          setAquariums([]);
+          setActiveAquarium(null);
+          setCompatTankState('error');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activePanel]);
+
+  const handleCompatSpeciesChange = (ids: string[]) => {
+    setCompatSpeciesIds(ids);
+    setCompatibilitySelection(ids);
+  };
+
+  const handleCompatTankChange = (aquariumId: string) => {
+    const tank = aquariums.find((item) => item.id === aquariumId);
+    if (!tank) return;
+    setActiveAquarium(tank);
+  };
+
+  const handleAddToAquarium = async (
+    items: { fishId: string; quantity: number }[],
+    aquariumId: string
+  ) => {
+    const repository = await getCurrentAquaGuideRepository();
+    const current = requireCompatibilityTargetTank(await repository.getAquariums(), aquariumId);
+    const normalized = items
+      .filter((item) => fishData.some((fish) => fish.id === item.fishId))
+      .map((item) => ({
+        fishId: item.fishId,
+        quantity: Math.max(1, Number(item.quantity) || 1),
+      }));
+    const review = reviewSpeciesAdditions({
+      aquarium: current,
+      items: normalized,
+      speciesCatalog: fishData,
+    });
+    if (!review || ['block', 'complete_information'].includes(getTankCompatibilityAddPolicy(review.status))) {
+      throw new Error(t('encyclopedia.addCombinationBlocked'));
+    }
+    const result = await recordExistingLivestock({
+      repository,
+      aquarium: current,
+      items: normalized,
+      speciesCatalog: fishData,
+      operationId: `compatibility:${crypto.randomUUID()}`,
+    });
+    if (result.failedItems.length > 0) {
+      throw new Error(t('encyclopedia.addCombinationBlocked'));
+    }
+    setActiveAquarium(result.aquarium);
+    setAquariums((existing) =>
+      existing.map((item) => (item.id === result.aquarium.id ? result.aquarium : item))
+    );
+    return {
+      message: t('encyclopedia.addedManyToTank', {
+        count: result.savedItems.length,
+        tankName: result.aquarium.name,
+        names: '',
+      }),
+    };
+  };
+
+  const handleRequestTankInfo = (missingRuleCodes: string[], aquariumId: string) => {
+    const panel = getCompatibilityTankSettingsPanel(missingRuleCodes);
+    if (!panel) return;
+    closePanel();
+    navigate(taskRoutes.aquarium.settingsForCompatibility(panel, aquariumId, compatSpeciesIds));
+  };
+
+  if (isHiddenRoute) return null;
+
+  const appState = loadAppStateFromStorage();
+  const storedActiveAquarium =
+    appState.aquariums.find((aq) => aq.id === appState.currentAquariumId) ||
+    appState.aquariums[0] ||
+    null;
+  const tankSpeciesIds = (storedActiveAquarium?.fishes || []).map((f) => f.fishId);
+  const aquariumSummary = storedActiveAquarium
+    ? `${storedActiveAquarium.name} · ${tankSpeciesIds.length}种`
+    : '';
+
+  const isAnyOpen = activePanel !== 'none';
+  const isAiOpen = activePanel === 'ai';
+  const isCompatOpen = activePanel === 'compatibility';
+
+  return (
+    <>
+      {/* Unified Persistent 2-Button Floating Dock (Always accessible across all pages) */}
+      <div
+        className={`fixed bottom-[82px] right-4 md:bottom-6 md:right-6 z-[70] flex flex-col items-end gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isAnyOpen
+            ? 'scale-75 opacity-0 pointer-events-none translate-y-2'
+            : 'scale-100 opacity-100 translate-y-0'
+        }`}
+      >
+        {/* Top Pill: 混养测算 */}
+        <button
+          type="button"
+          onClick={() => openCompatibilityPanel()}
+          aria-label={isEn ? 'Open Compatibility Check' : '打开混养测算'}
+          aria-expanded={isCompatOpen}
+          className="flex items-center gap-2 rounded-full bg-[#1E3F4B] p-1.5 sm:pr-3.5 sm:min-w-[116px] text-white shadow-[0_12px_30px_rgba(30,63,75,0.28)] ring-2 ring-white/90 hover:bg-[#162F38] hover:scale-[1.04] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+        >
+          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-white/15">
+            <Scale className="h-[18px] w-[18px] text-white" />
+          </span>
+          <span className="hidden sm:inline text-[13px] font-bold tracking-tight whitespace-nowrap">
+            {isEn ? 'Mix Check' : '混养测算'}
+          </span>
+        </button>
+
+        {/* Bottom Pill: 问 Aqua */}
+        <button
+          type="button"
+          onClick={() => openAiPanel('')}
+          aria-label={isEn ? 'Open Aqua AI Assistant' : '打开 Aqua 养鱼顾问'}
+          aria-expanded={isAiOpen}
+          className="flex items-center gap-2 rounded-full bg-[#1E3F4B] p-1.5 sm:pr-3.5 sm:min-w-[116px] text-white shadow-[0_12px_30px_rgba(30,63,75,0.28)] ring-2 ring-white/90 hover:bg-[#162F38] hover:scale-[1.04] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+        >
+          <AquaMascotAvatar size={34} variant="circle" />
+          <span className="hidden sm:inline text-[13px] font-bold tracking-tight whitespace-nowrap">
+            {isEn ? 'Ask Aqua' : '问 Aqua'}
+          </span>
+        </button>
+      </div>
+
+      {/* Panel 1: Aqua AI Assistant Floating Popover (Desktop) / 90dvh Bottom Sheet (Mobile) */}
+      {hasOpenedAi && (
+        <div
+          aria-hidden={!isAiOpen}
+          inert={!isAiOpen}
+          className={`fixed inset-0 z-[80] flex items-end md:items-end justify-center md:justify-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isAiOpen ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <div
+            onClick={closePanel}
+            className={`fixed inset-0 bg-neutral-950/35 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+              isAiOpen ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
+            className={`relative z-10 flex w-full flex-col overflow-hidden bg-[#F7F5F0] shadow-[0_-16px_44px_rgba(22,38,44,0.20)] md:shadow-[0_24px_64px_rgba(22,38,44,0.24)] h-[90dvh] rounded-t-[28px] md:mb-6 md:mr-6 md:h-[min(78dvh,680px)] md:w-[420px] md:rounded-[26px] md:border md:border-black/5 origin-bottom md:origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isAiOpen
+                ? 'translate-y-0 scale-100 opacity-100'
+                : 'translate-y-full md:translate-y-4 md:scale-90 opacity-0'
+            }`}
+          >
+            <div className="md:hidden mx-auto mt-2.5 mb-0.5 h-1 w-10 shrink-0 rounded-full bg-slate-300/80" />
+
+            <div className="flex items-center justify-between bg-[#F7F5F0] px-5 py-3 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <AquaMascotAvatar size={32} variant="circle" />
+                <div>
+                  <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+                    {isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    {isEn ? 'Practical fishkeeping help anywhere' : '全站随时呼出 · 大白话养鱼解答'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closePanel}
+                aria-label={isEn ? 'Collapse assistant' : '收起浮窗'}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-500 hover:bg-white hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-hidden bg-[#F7F5F0]">
+              <CareQaPanel
+                isEn={isEn}
+                aquariumSummary={aquariumSummary}
+                selectedSpeciesIds={tankSpeciesIds}
+                initialQuestion={initialPrompt}
+                onOpenGuide={(guideId) => {
+                  closePanel();
+                  navigate(taskRoutes.care.topic(guideId));
+                }}
+                onOpenCompatibility={(speciesIds) => {
+                  openCompatibilityPanel(speciesIds);
+                }}
+                onOpenAquarium={() => {
+                  closePanel();
+                  navigate('/aquarium');
+                }}
+                onOpenSpecies={(speciesId) => {
+                  closePanel();
+                  navigate(`/encyclopedia?species=${encodeURIComponent(speciesId)}&source=qa`);
+                }}
+                onClose={closePanel}
+              />
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Panel 2: Compatibility Calculator Floating Modal (Desktop) / 90dvh Bottom Sheet (Mobile) */}
+      {hasOpenedCompat && (
+        <div
+          aria-hidden={!isCompatOpen}
+          inert={!isCompatOpen}
+          className={`fixed inset-0 z-[80] flex items-end md:items-end justify-center md:justify-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isCompatOpen ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <div
+            onClick={closePanel}
+            className={`fixed inset-0 bg-neutral-950/35 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+              isCompatOpen ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEn ? 'Compatibility Check' : '混养测算'}
+            className={`relative z-10 flex w-full flex-col overflow-hidden bg-[#F7F5F0] shadow-[0_-16px_44px_rgba(22,38,44,0.20)] md:shadow-[0_24px_64px_rgba(22,38,44,0.24)] h-[90dvh] rounded-t-[28px] md:mb-6 md:mr-6 md:h-[min(86dvh,780px)] md:w-[min(92vw,760px)] md:rounded-[26px] md:border md:border-black/5 origin-bottom md:origin-bottom-right transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isCompatOpen
+                ? 'translate-y-0 scale-100 opacity-100'
+                : 'translate-y-full md:translate-y-4 md:scale-90 opacity-0'
+            }`}
+          >
+            <div className="md:hidden mx-auto mt-2.5 mb-0.5 h-1 w-10 shrink-0 rounded-full bg-slate-300/80" />
+
+            <div className="flex items-center justify-between bg-[#F7F5F0] px-5 py-3 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white">
+                  <Scale className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
+                    {isEn ? 'Compatibility Check' : '混养测算'}
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    {isEn
+                      ? 'Check water, temperament & tank risks anywhere'
+                      : '跨页随时测算 · 水质、性情与混养风险'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target =
+                      compatSpeciesIds.length > 0
+                        ? `/compatibility?species=${encodeURIComponent(compatSpeciesIds.join(','))}`
+                        : '/compatibility';
+                    closePanel();
+                    navigate(target);
+                  }}
+                  aria-label={isEn ? 'Open full compatibility page' : '进入完整混养页'}
+                  title={isEn ? 'Open full compatibility page' : '进入完整混养页'}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-500 hover:bg-white hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={closePanel}
+                  aria-label={isEn ? 'Collapse compatibility check' : '收起浮窗'}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-500 hover:bg-white hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 bg-[#F7F5F0]">
+              {compatTankState === 'loading' && aquariums.length === 0 ? (
+                <div className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-slate-600">
+                  {isEn ? 'Loading tanks...' : '正在读取鱼缸资料…'}
+                </div>
+              ) : (
+                <CompatibilityRiskCalculator
+                  speciesIds={compatSpeciesIds}
+                  onSpeciesIdsChange={handleCompatSpeciesChange}
+                  preferredSpeciesIds={activeAquarium?.fishes.map((item) => item.fishId) || []}
+                  aquariums={aquariums}
+                  activeAquariumId={activeAquarium?.id}
+                  onAquariumChange={handleCompatTankChange}
+                  onAddToAquarium={handleAddToAquarium}
+                  onRequestTankInfo={handleRequestTankInfo}
+                  onEditTankSettings={(panel, aquariumId) => {
+                    closePanel();
+                    navigate(
+                      taskRoutes.aquarium.settingsForCompatibility(panel, aquariumId, compatSpeciesIds)
+                    );
+                  }}
+                  onCreateTank={() => {
+                    closePanel();
+                    navigate(taskRoutes.aquarium.create('compatibility'));
+                  }}
+                  onViewAquarium={() => {
+                    closePanel();
+                    navigate('/aquarium');
+                  }}
+                  onRecordExistingObservation={(id) => {
+                    closePanel();
+                    navigate('/aquarium?tank=' + encodeURIComponent(id) + '&action=observe-existing');
+                  }}
+                  onBrowseAtlas={() => {
+                    closePanel();
+                    navigate('/encyclopedia?mode=browse');
+                  }}
+                  onBrowseSpecies={(id) => {
+                    closePanel();
+                    navigate(taskRoutes.encyclopedia.species(id, 'compatibility-alternative'));
+                  }}
+                />
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

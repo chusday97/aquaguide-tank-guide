@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import { ZodError } from 'zod';
 import { answerAquariumQuestion, aquariumQaAskInputSchema } from '../aquarium-qa-answer-service';
 import {answerAquariumReviewedSourceApiLocal,isAquaReviewedSourceApiLocal} from '../aquarium-qa-reviewed-source-condition-local';
+import {getAquaCareReadOnlyReference,selectAquaCareReadOnlyGuide} from '../../../../src/modules/assistant/care-readonly-reference';
 import { FeedbackRateLimiter } from '../feedback-rate-limit';
 import { ApiError, asyncRoute, sendData } from '../http';
 
@@ -80,10 +81,65 @@ export const writeAquariumQaStream = async (
   }
 };
 
-// This is the ACTUAL route. The audited, local-only canary cannot be
-// selected in NODE_ENV=production; all other traffic remains on legacy.
+// Explicit DEV/TEST-only native API canary. Routine maintenance can use
+// existing Care read-only content without waiting for a 28s external search;
+// actual fish illness, electrical faults and emergencies still use legacy
+// safety triage. No medication, dosing or new source permission is granted.
+export const isAquaCareReferenceApiLocal=()=>{
+ const runtime=process.env.NODE_ENV;
+ const deployment=process.env.VERCEL_ENV;
+ const isLocal=(runtime==='test'||runtime==='development')&&deployment!=='production';
+ const isProtectedPreview=runtime==='production'&&deployment==='preview';
+ return (isLocal||isProtectedPreview)
+  &&process.env.AQUA_CARE_READONLY_REFERENCE_API_LOCAL_CANARY==='1';
+};
+export const isOrdinaryWaterChangeQuestion=(question:string)=>
+ /换水|除氯|氯胺|困水|water chang/iu.test(question)
+ &&/(?:日常|平时|每周|多久|频率|比例|多少|怎么|如何|标准|是否|必须|一次|常规|例行|water change)/iu.test(question)
+ &&!/(?:白点|炸鳞|松果|腹水|缺氧|浮头|急促呼吸|喘气|倒立|翻肚|抽搐|大面积死亡|死亡|死鱼|中毒|疑似病|病鱼|发病|紧急|急救|突然|浑浊发臭|水质恶化|漏电|触电|湿手|冒烟|过滤停|停电|断电|\d+(?:\.\d+)?\s*(?:ppm|mg\/L)|(?:氨氮?|亚硝酸盐).{0,14}(?:超标|偏高|升高|测到|测得|超过))/iu.test(question);
+export const answerAquariumWithCareReferenceLocal:typeof answerAquariumQuestion=async(raw,deps={})=>{
+ if(!isAquaCareReferenceApiLocal())return answerAquariumQuestion(raw,deps);
+ const question=aquariumQaAskInputSchema.parse(raw).question;
+ const guideId=selectAquaCareReadOnlyGuide(question);
+ const routineCare=guideId==='care_21'&&isOrdinaryWaterChangeQuestion(question);
+ // A clinical/measurement emergency must NEVER be reclassified by the
+ // downstream fallback even if the native result has no citations.
+ if(guideId==='care_21'&&!routineCare)return answerAquariumQuestion(raw,deps);
+ const reference=getAquaCareReadOnlyReference(guideId??undefined);
+ // The same local, version-pinned reference that the model-fallback shows.
+ // An ordinary maintenance question has no clinical intervention authority;
+ // do not route it into a slow network lookup that can time out after 28s.
+  if(routineCare&&reference){
+   deps.onProgress?.('intake');  deps.onProgress?.('knowledge');
+  deps.onProgress?.('answer');
+  deps.onKnowledgeSummary?.({matchedCount:1,answerableFromKnowledge:false,elapsedMs:0});
+  return {answer:reference.text,answerMode:null,risk:'low',
+   requiresClarification:false,mentionedSpeciesIds:[],
+   suggestedActions:[{type:'open_care',label:'查看对应家庭养护指南',careGuideId:reference.guideId}],
+   sources:[],grounding:{canonicalUnitIds:[],externalEvidenceIds:[]},
+   qualityGate:{status:'review',questionCoverage:'review',boundedExplanation:'review',
+    usefulNextStep:'review',contextIncrement:'review',sourceTraceability:'review',
+    operationSafety:'pass',issueCodes:['T3_CARE_REFERENCE_NOT_REVIEWED'],obligations:[],
+    scope:'machine_triage_not_scientific_signoff'},
+  };
+ }
+ const original=await answerAquariumQuestion(raw,deps);
+ if(!reference||original.sources.length>0||original.grounding.canonicalUnitIds.length>0
+  ||original.grounding.externalEvidenceIds.length>0)return original;
+ // Reviewed safety-first triage stays intact; only add a relevant guide link.
+ if(original.answerMode==='safe_guidance')return {...original,
+  suggestedActions:[...original.suggestedActions.filter(x=>x.type!=='open_care'),
+   {type:'open_care' as const,label:'查看对应家庭养护指南',careGuideId:reference.guideId}]};
+ if(original.answerMode!==null)return original;
+ return {...original,answer:reference.text,
+  suggestedActions:[...original.suggestedActions.filter(x=>x.type!=='open_care'),
+   {type:'open_care' as const,label:'查看对应家庭养护指南',careGuideId:reference.guideId}]};
+};
+// The real API route defaults to its existing implementation in Production.
 const activeAquariumQaAnswer=():typeof answerAquariumQuestion=>
- isAquaReviewedSourceApiLocal()?answerAquariumReviewedSourceApiLocal:answerAquariumQuestion;
+ isAquaReviewedSourceApiLocal()?answerAquariumReviewedSourceApiLocal
+ :isAquaCareReferenceApiLocal()?answerAquariumWithCareReferenceLocal
+ :answerAquariumQuestion;
 
 aquariumQaRouter.post('/aquarium-qa/ask/stream', asyncRoute(async (request, response) => {
   const input=checkAquariumQaInput(request.body);
