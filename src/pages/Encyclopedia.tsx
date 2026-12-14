@@ -2291,6 +2291,9 @@ export default function Encyclopedia() {
                   setResultPage(0);
                   setFocusedCoverSpeciesId(fish.id);
                   setIsSearchOpen(false);
+                  // A specific search result must open even when an onboarding
+                  // preset (e.g. Easy) excludes the fish from the grid.
+                  openSpeciesDetail(fish, `atlas-search-selected-${fish.id}`);
                   return;
                 }
               }
