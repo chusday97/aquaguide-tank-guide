@@ -1,0 +1,22 @@
+{
+  "schema": "AQUA_T5_THREE_GEOPHAGUS_LEGACY_HOUSING_COPY_QA_20261214",
+  "date": "2026-12-14",
+  "baseCommit": "d98e8e0dbe132f8faa7161d8c789ac9c36c91359",
+  "problem": "Protected Vercel Preview sp_0217 online shows Betta aggression copy in a Geophagus trade-variety card; seed source fishData for sp_0217/sp_0270/sp_0414 has cichlid text instead.",
+  "scope": [
+    "sp_0217",
+    "sp_0270",
+    "sp_0414"
+  ],
+  "trigger": "Exact stale published housingReason Betta string + allowlisted IDs + catalog scientificName Geophagus prefix + matching local seed scientific name + cichlid seed housing note.",
+  "uiOnlyFix": "Replace displayed wrong Betta explanation with conditional identity-held care-context caveat; preserve original housingMode and all underlying source/catalog/reviewer/API/compatibility data.",
+  "validation": {
+    "typescript": "PASS",
+    "imagelessPreviewBuild": "PASS; nine unlicensed-media roots quarantined",
+    "productionWrites": 0,
+    "domainOrEngineChanges": 0,
+    "localBrowserNote": "Local Vite preview defaults to seed care when API proxy is unavailable, so it cannot prove the stale-published-copy branch; authenticated Vercel Preview readback required.",
+    "authenticatedPreviewOnlineQA": "PENDING_AFTER_DEPLOY"
+  },
+  "release": "Preview only, SSO remains on; no Production release."
+}

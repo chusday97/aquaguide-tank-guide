@@ -3008,7 +3008,18 @@ export default function Encyclopedia() {
               getSpeciesHousingAuthority(selectedGroupVariant, isEn).solitaryRequired ||
               existingRole.includes('Single Species') || existingRole.includes('建议单养'));
             const atlasHousingMode = standaloneAdvice ? '建议单养' : repairAtlasCopy ? seedHousing!.housingMode : selectedGroupVariant.housingMode;
-            const atlasHousingReason = repairAtlasCopy ? seedHousing!.housingReason : selectedGroupVariant.housingReason;
+            // Older published Geophagus trade records sometimes retain a Betta
+            // housing paragraph. Correct that exact stale copy only in the atlas:
+            // do not change the database, care authority or compatibility rules.
+            const mistakenBettaTemplate = '斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。';
+            const heldGeophagusCopy = ['sp_0217', 'sp_0270', 'sp_0414'].includes(selectedGroupVariant.id) &&
+              selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
+              selectedGroupVariant.scientificName?.startsWith('Geophagus ') &&
+              seedHousing?.scientificName === selectedGroupVariant.scientificName &&
+              seedHousing?.housingReason?.startsWith('慈鲷类常有领地意识');
+            const atlasHousingReason = heldGeophagusCopy
+              ? '【身份待核】该贸易品系的真实原种尚未确定，目前缺少可用于混养决策的专属行为证据。在确认身份、成体尺寸及空间需求之前，建议先独立规划缸位；属级养护资料仅供参考。'
+              : repairAtlasCopy ? seedHousing!.housingReason : selectedGroupVariant.housingReason;
             // Exact display guard for old published descriptions from the local
             // 291-species catalog. This does not change taxonomic authority,
             // care approvals, compatibility or the published API snapshot.
