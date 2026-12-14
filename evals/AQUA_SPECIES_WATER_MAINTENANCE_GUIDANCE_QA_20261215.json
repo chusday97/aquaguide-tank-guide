@@ -1,0 +1,57 @@
+{
+  "schema": "AQUA_SPECIES_WATER_MAINTENANCE_GUIDANCE_QA_V1",
+  "date": "2026-12-15",
+  "scope": "Species-specific husbandry instructions inside two existing species-detail entrypoints, not a new tank-monitoring dashboard.",
+  "baseCommit": "c9375d2587864c2fabf6be1df3b38bd2a27692b8",
+  "files": [
+    "src/services/encyclopedia/species-water-maintenance.service.ts",
+    "src/services/encyclopedia/species-water-maintenance.service.test.ts",
+    "src/components/encyclopedia/SpeciesWaterMaintenanceGuide.tsx",
+    "src/pages/Encyclopedia.tsx",
+    "src/components/SpeciesDetailDialog.tsx"
+  ],
+  "behavior": {
+    "visibleIn": [
+      "Atlas selected species/variety detail",
+      "Shared SpeciesDetailDialog parameter tab (outside collapsed advanced details)"
+    ],
+    "fishOnly": true,
+    "sections": [
+      "How to maintain temperature",
+      "How to manage pH and GH",
+      "Routine water testing and water change",
+      "Responding to ammonia, nitrite and abnormal behavior"
+    ],
+    "hierarchy": "Reviewed exact species range > attributed exact source numeric advice only (explicitly NOT approved) > no numerical target. Held identity and parent/genus/trade references do not become species targets.",
+    "sourceSafety": "Suppress mismatched Aquario Orinoco catfish URL when it is presented as Tachysurus fulvidraco. Existing archived source untouched pending separate provenance correction.",
+    "chemistry": "No invented ammonia/nitrite/nitrate species limits, salinity goals or fixed water-change percentage. Discourage abrupt pH and temperature changes.",
+    "waterType": "Freshwater care only for freshwater; brackish/marine need verified salinity and relevant specialist measures; unknown water type explicitly unknown.",
+    "generalHusbandrySources": [
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-set-up-and-look-after-a-freshwater-tank-aquarium/",
+      "https://kb.rspca.org.au/categories/companion-animals/fish/why-is-water-quality-important-when-setting-up-a-fish-aquarium",
+      "https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/management-of-aquarium-fish"
+    ]
+  },
+  "dataCoverageAudit": {
+    "seedFishRecords": 308,
+    "reviewedWaterFieldSlots": 321,
+    "directPublisherReferenceSlots": 71,
+    "unknownFieldSlots": 532,
+    "identityHeldRecords": 94,
+    "note": "Development seed fish records only, not a claim that Production has 308 published cards. Unknown fields and identity holds remain explicit."
+  },
+  "tests": {
+    "typescript": "PASS",
+    "speciesWaterGuideUnit": "6/6 PASS",
+    "mediaSafeBuild": "PASS, 9 unsigned fish/Care asset roots quarantined",
+    "catalogReleaseContract": "PASS",
+    "chromeLocalPreview390and1440": "8/8 PASS on sp_0053, sp_0372, sp_0110, sp_0047; no horizontal overflow",
+    "nativeSafariLocal390": "3/3 PASS on sp_0053, sp_0372, sp_0110",
+    "librarySourceMissingOrWrong": "Guarded, no fake thresholds",
+    "authorityPreflight": "PASS, releaseAuthorized:false",
+    "authenticatedOnlinePreview": "PENDING_PREVIEW_DEPLOYMENT",
+    "productionChanged": false
+  },
+  "releaseSeparation": "Preexisting unrelated dirty source files for legacy 404 cleanup must be omitted from exact staged patch; staged Encyclopedia must contain only the new guide import and insertion.",
+  "userIntent": "Practical species-specific water-maintenance advice in details; existing tank measurement logger remains independent auxiliary tool."
+}

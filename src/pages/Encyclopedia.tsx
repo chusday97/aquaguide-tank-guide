@@ -10,6 +10,7 @@ import { runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } 
 import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
 import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
+import { SpeciesWaterMaintenanceGuide } from '../components/encyclopedia/SpeciesWaterMaintenanceGuide';
 import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';
@@ -3545,6 +3546,10 @@ export default function Encyclopedia() {
                         </section>
                       );
                     })()}
+
+                    {/* Practical water-care instructions for the selected species;
+                        reviewed and publisher-only values remain separate. */}
+                    {getLifeType(selectedGroupVariant) === 'fish' && <SpeciesWaterMaintenanceGuide key={selectedGroupVariant.id} fish={selectedGroupVariant} isEn={isEn} />}
 
                     {/* Source attribution is optional detail, not a second equal-status care panel. */}
                     <details data-atlas-care-source-details={selectedGroupVariant.id} className="text-right">
