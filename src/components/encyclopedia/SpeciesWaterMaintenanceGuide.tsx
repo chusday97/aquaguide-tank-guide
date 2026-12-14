@@ -38,6 +38,27 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
         <span>{isEn ? 'Unconfirmed values are not filled in.' : '缺失的数值不猜测、不补默认值'}</span>
       </div>
 
+      {guide.specialTip && (
+        <div data-species-water-special-tip={guide.specialTip.id}
+          className="mt-2.5 rounded-lg border-l-[3px] border-teal-600 bg-white px-3 py-2.5">
+          <p className="text-[11.5px] font-bold text-slate-900">
+            {isEn ? 'Especially important for this species' : '这条鱼特别要注意'}
+            <span className="ml-1 font-medium text-teal-900">
+              · {isEn ? guide.specialTip.titleEn : guide.specialTip.titleZh}
+            </span>
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+            {isEn ? guide.specialTip.detailEn : guide.specialTip.detailZh}
+          </p>
+          <a href={guide.specialTip.sourceUrl} target="_blank" rel="noopener noreferrer"
+            data-species-water-special-source
+            className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-sky-800 underline underline-offset-2">
+            {isEn ? 'Reviewed environment source' : '已审环境依据'} · {guide.specialTip.sourcePublisher}
+            <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        </div>
+      )}
+
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {guide.steps.map(step => (
           <div key={step.key} data-water-maintenance-step={step.key}

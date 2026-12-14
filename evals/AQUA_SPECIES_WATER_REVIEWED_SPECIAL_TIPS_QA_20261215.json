@@ -1,0 +1,39 @@
+{
+  "schema": "AQUA_SPECIES_WATER_REVIEWED_SPECIAL_TIPS_V1",
+  "date": "2026-12-15",
+  "parentCommit": "befd19096a7379888aab862b42c64215ab1a7c98",
+  "worktree": "/Users/chuchu/aquaguide-admin-content-v0/.webcodex-worktrees/aqua-t6-catalog285-safe-20261213-1507c469",
+  "intent": "Add genuinely species-specific actionable husbandry advice in the existing two species-detail entrypoints, not water-parameter measurement forms.",
+  "reviewedSpecies": [
+    "sp_0011 Xiphophorus maculatus (hardness)",
+    "sp_0013 Otocinclus vittatus (mature filter and biofilm)",
+    "sp_0018 Chindongo socolofi (alkaline habitat)",
+    "sp_0019 Pterophyllum altum (soft, acidic and warm)",
+    "sp_0020 Phenacogrammus interruptus (clean and stable water)",
+    "sp_0039 Pseudogastromyzon fangi (flow and oxygen)",
+    "sp_0126 Chromobotia macracanthus (large adult and oxygen)",
+    "sp_0437 Poecilia sphenops (hardness versus salt)",
+    "sp_0438 Xiphophorus hellerii (stable harder water)",
+    "sp_0448 Mikrogeophagus ramirezi (mature stable warm water)"
+  ],
+  "provenance": "Every tip is conditioned on exact catalog ID+scientific name, no held identity, reviewed environmental evidence, explicit recorded environment note phrase, matching reviewed source ID and resolvable source URL. No new numeric thresholds or automatic T2 approval.",
+  "presentation": "Inline one compact '这条鱼特别要注意' row in species maintenance guide; an exact reviewer source link sits with the row. Other species show existing four practical steps only; no faux personalized tip.",
+  "qa": {
+    "typescript": "PASS",
+    "unit": "10/10 PASS, including 10 exact species, held identity, false name and no invented water-change percentages",
+    "chromeLocal": "14/14 PASS (7 chosen fish * 390px + 1440px; 0 page JS errors, no overflow)",
+    "nativeSafariLocal": "3/3 PASS (sp_0013, sp_0126, sp_0110, 390px)",
+    "catalogReleaseContract": "PASS",
+    "imageSafetyPreviewGuard": "17/17 PASS",
+    "imagelessPreviewBuild": "PASS; 9 unlicensed fish/Care asset roots quarantined; 0 unsigned Care photos",
+    "preflight": "PASS",
+    "productionChanged": false,
+    "authenticatedOnlinePreview": "NOT YET RUN",
+    "provenanceRisk": "Business source 'Loaches Online' for sp_0039 is reviewed in existing repo; no new direct source or taxon values were imported from unreviewed web search.",
+    "separatedDirtyFiles": [
+      "src/pages/Encyclopedia.tsx",
+      "src/components/ReviewedCompatibilityProfileSources.tsx"
+    ]
+  },
+  "next": "Publish exact patch to existing SSO-protected Preview branch only; verify its new commit SHA, content API 200 and Chrome real cloud UI."
+}

@@ -2,6 +2,7 @@ import type { Fish } from '../../types';
 import { getAtlasHouseholdCareReferences } from '../../data/householdCareFieldReferences';
 import { normalizeHouseholdCareFact, type HouseholdCareField } from '../../data/householdCareFieldNormalization';
 import { getCompatibilitySpeciesOverview } from '../compatibility/compatibility-species-overview.service';
+import { getSpeciesWaterSpecialTip, type SpeciesWaterSpecialTip } from './species-water-special-tips.service';
 
 export type WaterCareEvidence = 'reviewed' | 'publisher_reference' | 'missing';
 export type WaterCareCondition = {
@@ -15,6 +16,7 @@ export type SpeciesWaterMaintenancePlan = {
   speciesId: string;
   identityHeld: boolean;
   waterType: Fish['waterType'];
+  specialTip: SpeciesWaterSpecialTip | null;
   conditions: WaterCareCondition[];
   steps: Array<{ key: 'temperature' | 'chemistry' | 'routine' | 'response'; titleZh: string; titleEn: string; detailZh: string; detailEn: string }>;
   sources: Array<{ publisher: string; url: string }>;
@@ -118,12 +120,15 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
       detailZh: '出现呼吸急促、浮头，或测得氨／亚硝酸盐异常时，先复测并确认试剂单位，检查过滤与供氧、观察鱼只状态；必要时使用已除氯且温差小的新水谨慎换水。不要贸然大幅调 pH、加盐或停掉生物过滤，严重症状应及时寻求水族兽医帮助。',
       detailEn: 'If fish gasp or ammonia/nitrite are detected, retest, check units, filtration and aeration, and observe the fish. Consider cautious partial changes with conditioned, temperature-matched water; do not abruptly alter pH, add salt or disable biological filtration. Seek aquatic veterinary help for severe signs.' },
   ];
+  const specialTip = getSpeciesWaterSpecialTip(fish, reviewed.identityHeld);
+  // The special-tip source is linked beside the tip itself. Keep this
+  // archive for numeric field references only, without duplicate links.
   const sources = conditions.flatMap(item =>
     item.evidence === 'publisher_reference' && item.publisher && item.url
       ? [{ publisher: item.publisher, url: item.url }] : []);
   return {
     speciesId: fish.id, identityHeld: reviewed.identityHeld, waterType: fish.waterType,
-    conditions, steps,
+    conditions, steps, specialTip,
     sources: sources.filter((item, i) => sources.findIndex(other => other.url === item.url) === i),
   };
 }
