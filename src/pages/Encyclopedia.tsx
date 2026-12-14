@@ -9,6 +9,8 @@ import { Fish, Aquarium } from '../types';
 import { runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
 import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
+import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
+import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';
 import { HouseholdSourceReferencePanel } from '../components/encyclopedia/HouseholdSourceReferencePanel';import { encyclopediaService } from '../modules/encyclopedia/encyclopedia.service';
@@ -3260,140 +3262,11 @@ export default function Encyclopedia() {
                       const source = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
                       // Exact archived Yo-Yo Loach household care is visible as source-only
                       // while its taxonomic/trade identity remains formally held.
-                      const independentlyReferencedHeldLoach = !!source &&
-                        selectedGroupVariant.id === 'sp_0127' &&
-                        selectedGroupVariant.scientificName === 'Botia almorhae' &&
-                        source.scientificName === 'Botia almorhae' &&
-                        source.sourceScope === 'exact_species' &&
-                        source.publisher === 'Fishkeeping' &&
-                        source.sourceUrl === 'https://www.fishkeeping.co.uk/modules/caresheets/caresheet.php?caresheetID=200' &&
-                        source.sourcePageSHA256 === '7bdedb214400c20b03e76e370587620a1aa570c456dea1343372ff2b895b1a70' &&
-                        source.fieldAuthorityApproved === false && source.compatibilityEligible === false;
-                      const exact = !!source && (!reviewed.identityHeld || independentlyReferencedHeldLoach) &&
-                        source.sourceReview !== 'insufficient' &&
-                        source.sourceScope === 'exact_species' &&
-                        source.publisher !== 'FishBase' && // FishBase environment/maximum records are not household husbandry guidance.
-                        source.scientificName.trim().toLowerCase() === (selectedGroupVariant.scientificName || '').trim().toLowerCase() &&
-                        /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
-                      const independentlyMatchedGuppy = !!source &&
-                        (selectedGroupVariant.id === 'sp_0145' || selectedGroupVariant.id === 'sp_0170') &&
-                        source.sourceScope === 'base_species_only' &&
-                        source.scientificName === 'Poecilia reticulata' &&
-                        source.priorityVarietyCareEvidence?.family === 'guppy' &&
-                        source.priorityVarietyCareEvidence.strictMetricEligible === true &&
-                        source.priorityVarietyCareEvidence.catalogScientificName === selectedGroupVariant.scientificName &&
-                        source.priorityVarietyCareEvidence.variantCareApproved === false &&
-                        source.priorityVarietyCareEvidence.compatibilityEligible === false &&
-                        /^[a-f0-9]{64}$/.test(source.priorityVarietyCareEvidence.primarySource.originalPageSHA256);
-                      // Identity-HOLD remains intact in Domain/T2. A separately archived,
-                      // exact taxon-linked original-species care page may only fill the
-                      // UI's source-reference layer, explicitly marked as identity pending.
-                      const heldOriginalSourcePreview=!!source && reviewed.identityHeld &&
-                        !!source.heldOriginalCareCandidate && source.sourceReview!=='insufficient' &&
-                        source.heldOriginalCareCandidate.catalogScientificName===selectedGroupVariant.scientificName &&
-                        (source.heldOriginalCareCandidate.evidenceScope==='identity_held_original_species_context' ||
-                         source.heldOriginalCareCandidate.evidenceScope==='identity_held_domestic_trade_context') &&                        source.heldOriginalCareCandidate.fieldAuthorityApproved===false &&
-                        source.heldOriginalCareCandidate.compatibilityEligible===false &&
-                        source.fieldAuthorityApproved===false && source.compatibilityEligible===false;
-                      const heldDomesticTradePreview=heldOriginalSourcePreview &&
-                        source?.heldOriginalCareCandidate?.evidenceScope==='identity_held_domestic_trade_context';
-                      type Field = 'temperature'|'ph'|'gh'|'adult_size'|'tank_size'|'group_size'|'temperament';
-                      const findReference = (field: Field) => {
-                        // Reviewed facts remain authoritative. Display the parent species'
-                        // documented HOME recommended water conditions when no review exists,
-                        // not a different biological tolerance range for each trade colour.
-                        if (source?.sourceReview==='insufficient' ||
-                            (reviewed.identityHeld && !independentlyMatchedGuppy && !independentlyReferencedHeldLoach && !heldOriginalSourcePreview)) return null;                        if(heldOriginalSourcePreview){
-                          const heldField=source?.heldOriginalCareCandidate?.fields.find(f=>
-                            f.field===field && f.sourceReview==='pending' &&
-                            f.fieldAuthorityApproved===false && f.compatibilityEligible===false &&
-                            f.sourceScope==='original_species_or_related_form_context' &&
-                            f.sourceUrl.startsWith('https://') && /^[a-f0-9]{64}$/.test(f.sourcePageSHA256));
-                          if (!heldField && field === 'adult_size' && selectedGroupVariant.id === 'sp_0374') {
-                            // Exact-name trade reference, NOT an independently approved
-                            // variant, HTML original, or eligibility for T2. Other six
-                            // identity-held original-species fields remain unchanged.
-                            const variant = source?.next25SourceOnlyCandidate;
-                            const match = variant?.fields.find(item =>
-                              item.field === 'adult_size' &&
-                              item.sourceScope === 'named_variant_trade_web_extract_not_raw_html' &&
-                              item.sourceReview === 'pending' &&
-                              item.fieldAuthorityApproved === false &&
-                              item.compatibilityEligible === false &&
-                              item.sourceUrl === 'https://www.mariolabali.com/catalog/freshwater-fish/american-cichlids/short-body-oscar' &&
-                              /^[a-f0-9]{64}$/.test(item.sourcePageSHA256));
-                            if (variant?.catalogScientificName === selectedGroupVariant.scientificName && match &&
-                                variant.fieldAuthorityApproved === false && variant.compatibilityEligible === false) {
-                              return {
-                                value:match.value,url:match.sourceUrl,publisher:match.publisher,
-                                scope:'shared' as const,
-                                sharedNote:'仅为 Short Body Oscar 商家品系参考；网页文本已归档并注明不是原始 HTML，不构成精确繁殖线身份批准、成体统一上限或混养许可。',
-                                directValue:null,directUrl:null,directPublisher:null,
-                              };
-                            }
-                          }
-                          if(!heldField)return null;
-                          return {
-                            value:heldField.value,url:heldField.sourceUrl,publisher:heldField.publisher,
-                            scope:'shared' as const,
-                            sharedNote:heldDomesticTradePreview
-                              ? '当前商品鱼的身份仍待核。本值只代表已注明范围的家养品系群或容易混称的贸易群体养护参考，不证明本品系或学名正确，也不进入混养判定。'                              : '当前品系身份尚未核实。本值只代表可追溯的原种／相应编号家庭养护参考，不是该品系专属阈值，也不参与入缸和混养判断。',                            directValue:null,directUrl:null,directPublisher:null,
-                          };
-                        }
-                        const direct = source?.priorityVarietyCareEvidence?.varietyHouseholdFields?.[field];
-                        const directValid = !!direct && direct.fieldAuthorityApproved===false &&
-                          /^[a-f0-9]{64}$/.test(direct.originalPageSHA256);
-                        const shared=(field==='temperature'||field==='ph'||field==='gh')
-                          ? getSharedFamilyHouseholdWaterReference({
-                              id:selectedGroupVariant.id,
-                              scientificName:selectedGroupVariant.scientificName || '',
-                              identityReadyForCareReference:!reviewed.identityHeld || independentlyMatchedGuppy,
-                            },field)
-                          :null;
-                        if (shared && !shared.fieldAuthorityApproved && !shared.compatibilityEligible &&
-                            !shared.strictMetricEligible && /^[a-f0-9]{64}$/.test(shared.originalPageSHA256))
-                          return {
-                            value:shared.value,url:shared.url,publisher:shared.publisher,
-                            scope:'shared' as const,sharedNote:shared.note,
-                            directValue:directValid ? direct.value : null,
-                            directUrl:directValid ? direct.sourceUrl : null,
-                            directPublisher:directValid ? direct.publisher : null,
-                          };
-                        if (directValid) return {
-                          value:direct.value,url:direct.sourceUrl,publisher:direct.publisher,
-                          scope:'direct' as const,sharedNote:null,
-                          directValue:null,directUrl:null,directPublisher:null,
-                        };
-                        const candidate = source?.next25SourceOnlyCandidate;
-                        const candidateMatched = !!candidate &&
-                          candidate.catalogScientificName.trim().toLowerCase() === (selectedGroupVariant.scientificName || '').trim().toLowerCase() &&
-                          candidate.fieldAuthorityApproved === false && candidate.compatibilityEligible === false;
-                        const candidateField = candidateMatched ? candidate.fields.find(item =>
-                          item.field === field && item.sourceReview === 'pending' &&
-                          item.fieldAuthorityApproved === false && item.compatibilityEligible === false &&
-                          item.sourceUrl.startsWith('https://') && /^[a-f0-9]{64}$/.test(item.sourcePageSHA256)) : null;
-                        // Never replace an earlier direct source with the new batch candidate.
-                        // All original-species and colour-cohort suggestions are contextual.
-                        if (candidateField && !(exact && source?.values[field]?.trim())) {
-                          const isNamed = candidateField.sourceScope === 'named_variant';
-                          return {
-                            value:candidateField.value,url:candidateField.sourceUrl,publisher:candidateField.publisher,
-                            scope:isNamed ? 'direct' as const : 'shared' as const,
-                            sharedNote:isNamed ? null : '本字段来自原种或相近品系的家庭养护来源，不是该品系独有的养护阈值。',
-                            directValue:null,directUrl:null,directPublisher:null,
-                          };
-                        }
-                        if (!exact || !source) return null;
-                        const value=source.values[field];
-                        if (!value?.trim()) return null;
-                        const own=source.supplementalFieldSources?.[field];
-                        if (own?.sourceArtifactKind==='parquet_table'||own?.publisher==='FishBase') return null;
-                        return {
-                          value,url:own?.sourceUrl||source.sourceUrl,publisher:own?.publisher||source.publisher,
-                          scope:'direct' as const,sharedNote:null,
-                          directValue:null,directUrl:null,directPublisher:null,
-                        };
-                      };
+                      const { exact, independentlyReferencedHeldLoach, heldOriginalSourcePreview,
+                        heldDomesticTradePreview, findReference } = getAtlasHouseholdCareReferences(
+                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
+                        reviewed.identityHeld,
+                      );
                       // Some audited "reviewed" size facts are published maximum
                       // records (TL/SL), not the typical adult size in a home tank.
                       // Preserve the reviewed number but disclose its measurement
@@ -3427,46 +3300,6 @@ export default function Encyclopedia() {
                         {key:'group_size',label:isEn?'🐟 Group size':'🐟 群体数量'},
                         {key:'temperament',label:isEn?'🐠 Behaviour':'🐠 行为与性格',full:true},
                       ];
-                      const compactCare = (key: Field, raw: string): string => {
-                        const text = raw.replace(/（[^）]*(?:审核|批准|混养|阈值|来源参考)[^）]*）/g, '').trim();
-                        const range = (unit: string) => {
-                          const m = text.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*[–—-]\\s*(\\d+(?:\\.\\d+)?)\\s*'+unit, 'i'));
-                          return m ? `${m[1]}–${m[2]}` : null;
-                        };
-                        if (key === 'temperature') { const r=range('(?:°\\s*C|℃)'); if(r)return r+'°C'; }
-                        if (key === 'ph') {const m=text.match(/pH\s*(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/i)||text.match(/(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/);if(m)return `pH ${m[1]}–${m[2]}`; }
-                        if (key === 'gh') {
-                          const upper = text.match(/≤\s*(\d+(?:\.\d+)?)\s*dGH/i);
-                          if (upper) return `≤${upper[1]} dGH`;
-                          const r=range('dGH');if(r)return r+' dGH';
-                        }
-                        if (key === 'adult_size') {const m=text.match(/(\d+(?:\.\d+)?)(?:\s*[–—-]\s*(\d+(?:\.\d+)?))?\s*cm/i);if(m)return `${m[1]}${m[2]?'–'+m[2]:''} cm`;}
-                        if (key === 'tank_size') {
-                          // A minimum tank footprint is not a volume: never convert it to litres.
-                          const footprint=text.match(/缸底[^；。]*?≥\s*(\d+)\s*[×x]\s*(\d+)\s*cm/i);
-                          if(footprint)return `缸底≥${footprint[1]}×${footprint[2]}cm`;
-                          const m=text.match(/(\d+(?:\.\d+)?)\s*L\b/i);
-                          if(m)return `${/(?:≥|至少|不低于)\s*\d+\s*L/i.test(text)?'≥':'约'}${m[1]}L`;
-                        }
-                        if (key === 'group_size') {
-                          if (/雄鱼.*单养/.test(text)) return '雄鱼单养';
-                          if (/建议成对饲养/.test(text)) return '建议成对';
-                          if (/可成对[，；,;]/.test(text)) return '可成对';
-                          // When two publishers disagree, do not silently render only
-                          // "can be kept alone" while hiding the primary shoal suggestion.
-                          const disputedMin=text.match(/至少\s*(\d+)\s*尾/);
-                          if (disputedMin && /可单养/.test(text)) return `建议≥${disputedMin[1]}尾（来源有分歧）`;
-                          if (/可单养/.test(text)) return '可单养';
-                          // Preserve a breeder's recommended sex ratio; "2–3 females per male"
-                          // is NOT an independently verified schooling minimum of 2–3 fish.
-                          const ratio=text.match(/(\d+)\s*尾雄鱼.{0,12}?(\d+)\s*[–—-]\s*(\d+)\s*尾雌鱼/);
-                          if(ratio)return `${ratio[1]}雄＋${ratio[2]}–${ratio[3]}雌`;
-                          const m=text.match(/\d+\s*[–—-]\s*\d+\s*尾|\d+\s*尾(?:及以上|以上)?/);
-                          if(m)return '建议 '+m[0].replace(/\s+/g,' ').trim();
-                        }
-                        const first=text.split(key==='temperament' ? /[；;。，,]/ : /[；;。]/)[0].trim();
-                        return first.length>30?first.slice(0,29)+'…':(first||raw);
-                      };
                       const careExplanation: Record<Field,string> = {
                         temperature: isEn?'Keep the temperature stable; publishers may suggest different ranges.':'水温需尽量稳定，不同来源的建议区间可能不同。',
                         ph: isEn?'pH should be interpreted with actual water conditions.':'pH 是水的酸碱度，应结合实际水质和稳定性判断。',
@@ -3482,13 +3315,15 @@ export default function Encyclopedia() {
                          <section data-atlas-unified-care={selectedGroupVariant.id} data-atlas-care-source-scope={source?.sourceScope || 'none'} data-atlas-care-source-matched={String(exact)} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {fields.map(({key,label,full}) => {
                             const approved = !!verified[key], ref = findReference(key);
+                            const parsedFact = ref ? normalizeHouseholdCareFact(key, ref.value) : null;
+                            const completeness = approved ? 'specific_value' : parsedFact?.availability || 'missing';
                             const status = approved?'reviewed':ref?'source_reference':'pending';
                             const range = key==='temperature' ? temp : key==='ph' ? ph : null;
                             const lower = key==='temperature'?16:4.5, upper=key==='temperature'?34:9;
                             const left = range?Math.max(0,Math.min(100,(range.min-lower)/(upper-lower)*100)):0;
                             const width = range?Math.max(8,Math.min(100-left,(range.max-range.min)/(upper-lower)*100)):0;
                             return (
-                              <article key={key} data-atlas-care-field={key} data-atlas-care-status={status} data-atlas-care-reference-scope={ref?.scope || 'none'} data-atlas-care-identity-pending={heldOriginalSourcePreview?'true':undefined}                                data-atlas-reviewed-temperature={key==='temperature'?(approved?'reviewed':'pending'):undefined}
+                              <article key={key} data-atlas-care-field={key} data-atlas-care-status={status} data-atlas-care-completeness={completeness} data-atlas-care-source-data-version={HOUSEHOLD_CARE_FACTS_VERSION} data-atlas-care-reference-scope={ref?.scope || 'none'} data-atlas-care-identity-pending={heldOriginalSourcePreview?'true':undefined}                                data-atlas-reviewed-temperature={key==='temperature'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-ph={key==='ph'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-tank={key==='tank_size'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-adult={key==='adult_size'?(approved?'reviewed':'pending'):undefined}
@@ -3568,8 +3403,9 @@ export default function Encyclopedia() {
                                   </div>
                                 </div>
                                 <p data-atlas-care-primary={key} className={`mt-1 text-slate-800 ${approved?'text-[13px] font-bold':'text-[12px] font-semibold leading-relaxed'}`}>
-                                  {verified[key] || (ref ? compactCare(key, ref.value) : (isEn?'Not yet verified':'暂无可靠养护值'))}
+                                  {verified[key] || (parsedFact?.display || (isEn?'No specific home-care value yet':'暂无具体养护值'))}
                                 </p>
+                                {!approved && ref && <p data-atlas-care-reference-type={key} className="mt-1 text-[10px] text-slate-500">{parsedFact?.availability === 'specific_value' ? (isEn?'Publisher reference · not a mixing limit':'来源具体值 · 非混养安全阈值') : (isEn?'Publisher advice · no specific value':'仅文字养护建议 · 具体值待补')}</p>}
                                 {approved && range && (
                                   <div className="mt-2 relative h-2 overflow-hidden rounded-full bg-slate-100">
                                     <div className={`absolute inset-y-0 rounded-full ${key==='temperature'?'bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500':'bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500'}`}

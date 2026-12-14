@@ -1,0 +1,1416 @@
+{
+  "schema": "AQUA_T1_HOUSEHOLD_291_REAL_COMPLETENESS_20261214_V1",
+  "referenceVersion": "aqua-household-source-facts-20261214-v1",
+  "scope": "291 existing household freshwater fish; 7 fields; source/reference only; no new species",
+  "qaEvidence": {
+    "path": "evals/AQUA_T6_291_ATLAS_REAL_CHROME_FULL_VISIBILITY_20261213.json",
+    "sha256": "6fb7a0690626a629c6ba1d4ce79bdec43085ba3e1d51dff2efa7064159d268fc"
+  },
+  "species": 291,
+  "fieldSlots": 2037,
+  "statusCounts": {
+    "reviewed": 620,
+    "source_reference": 1387,
+    "pending": 30
+  },
+  "realCompleteness": {
+    "specificCareFactsAndBehaviorLabels": 1904,
+    "referenceOnlyAdvice": 103,
+    "referencedButNotMaterialized": 0,
+    "genuinelyPending": 30,
+    "reviewedFactCount": 620,
+    "sourceSpecificCount": 1284,
+    "quantifiedOrGroupFactCount": 1022,
+    "structuredBehaviorFactCount": 262
+  },
+  "byField": {
+    "temperature": {
+      "reviewedSpecific": 157,
+      "sourceSpecific": 130,
+      "sourceAdviceOnly": 0,
+      "sourceUnmatched": 0,
+      "pending": 4
+    },
+    "ph": {
+      "reviewedSpecific": 83,
+      "sourceSpecific": 204,
+      "sourceAdviceOnly": 0,
+      "sourceUnmatched": 0,
+      "pending": 4
+    },
+    "gh": {
+      "reviewedSpecific": 64,
+      "sourceSpecific": 223,
+      "sourceAdviceOnly": 0,
+      "sourceUnmatched": 0,
+      "pending": 4
+    },
+    "adult_size": {
+      "reviewedSpecific": 162,
+      "sourceSpecific": 123,
+      "sourceAdviceOnly": 0,
+      "sourceUnmatched": 0,
+      "pending": 6
+    },
+    "tank_size": {
+      "reviewedSpecific": 154,
+      "sourceSpecific": 131,
+      "sourceAdviceOnly": 2,
+      "sourceUnmatched": 0,
+      "pending": 4
+    },
+    "group_size": {
+      "reviewedSpecific": 0,
+      "sourceSpecific": 211,
+      "sourceAdviceOnly": 76,
+      "sourceUnmatched": 0,
+      "pending": 4
+    },
+    "temperament": {
+      "reviewedSpecific": 0,
+      "sourceSpecific": 262,
+      "sourceAdviceOnly": 25,
+      "sourceUnmatched": 0,
+      "pending": 4
+    }
+  },
+  "adviceOnly": [
+    {
+      "id": "sp_0011",
+      "name": "月光鱼",
+      "scientificName": "Xiphophorus maculatus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-maculatus",
+      "rawText": "来源未给具体群养尾数，依同种关系安排"
+    },
+    {
+      "id": "sp_0015",
+      "name": "接吻鱼",
+      "scientificName": "Helostoma temminkii",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/helostoma-temminkii/",
+      "rawText": "需要同种结群，来源没有给出准确最低数量"
+    },
+    {
+      "id": "sp_0015",
+      "name": "接吻鱼",
+      "scientificName": "Helostoma temminkii",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/helostoma-temminkii/",
+      "rawText": "来源未给统一性格评价，须观察个体行为"
+    },
+    {
+      "id": "sp_0017",
+      "name": "阿卡西短鲷",
+      "scientificName": "Apistogramma agassizii",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/apistogramma-agassizii/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排；关注繁殖期间领地行为"
+    },
+    {
+      "id": "sp_0018",
+      "name": "蓝王子",
+      "scientificName": "Chindongo socolofi",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chindongo-socolofi/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0018",
+      "name": "蓝王子",
+      "scientificName": "Chindongo socolofi",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chindongo-socolofi/",
+      "rawText": "来源未给统一性格评价，须观察个体行为"
+    },
+    {
+      "id": "sp_0020",
+      "name": "刚果美人",
+      "scientificName": "Phenacogrammus interruptus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://seriouslyfish.com/species/phenacogrammus-interruptus",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0037",
+      "name": "大鳍鱊",
+      "scientificName": "Acheilognathus macropterus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/acheilognathus-macropterus/",
+      "rawText": "需要同种结群；原来源未给固定最低数量"
+    },
+    {
+      "id": "sp_0041",
+      "name": "棒花鱼",
+      "scientificName": "Abbottina rivularis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/abbottina-rivularis/",
+      "rawText": "需要同种结群；原来源未给固定最低数量"
+    },
+    {
+      "id": "sp_0041",
+      "name": "棒花鱼",
+      "scientificName": "Abbottina rivularis",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/abbottina-rivularis/",
+      "rawText": "来源未给统一的性格评价，需要观察个体"
+    },
+    {
+      "id": "sp_0042",
+      "name": "麦穗鱼",
+      "scientificName": "Pseudorasbora parva",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Fishkeep",
+      "sourceUrl": "https://fishkeep.ing/species/pseudorasbora-parva/",
+      "rawText": "麦穗鱼建议群养，来源未给统一最低尾数"
+    },
+    {
+      "id": "sp_0043",
+      "name": "圆尾斗鱼",
+      "scientificName": "Macropodus ocellatus",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/macropodus-ocellatus/",
+      "rawText": "来源未给统一性格评价，须观察个体行为"
+    },
+    {
+      "id": "sp_0044",
+      "name": "黑叉尾斗鱼",
+      "scientificName": "Macropodus spechti",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/macropodus-spechti/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0048",
+      "name": "大刺鳅",
+      "scientificName": "Mastacembelus armatus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mastacembelus-armatus/",
+      "rawText": "来源允许单养"
+    },
+    {
+      "id": "sp_0048",
+      "name": "大刺鳅",
+      "scientificName": "Mastacembelus armatus",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mastacembelus-armatus/",
+      "rawText": "同种个体会发生争斗，群养必须有足够空间；大型底栖肉食鱼不可直接与小鱼混养"
+    },
+    {
+      "id": "sp_0050",
+      "name": "巴卡雷龙",
+      "scientificName": "Channa barca",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-barca/",
+      "rawText": "以独立饲养为宜，稳定配对亦可能突发同类冲突；非群游鱼"
+    },
+    {
+      "id": "sp_0053",
+      "name": "精灵鼠",
+      "scientificName": "Corydoras pygmaeus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/corydoras-pygmaeus",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0057",
+      "name": "珍珠虎",
+      "scientificName": "Altolamprologus calvus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/altolamprologus-calvus/",
+      "rawText": "来源描述为一雄搭配多雌，需提供足够领地"
+    },
+    {
+      "id": "sp_0058",
+      "name": "九间贝",
+      "scientificName": "Neolamprologus multifasciatus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/neolamprologus-multifasciatus/",
+      "rawText": "一对可饲养；多鱼可形成领地群，来源未给固定最低群体数量"
+    },
+    {
+      "id": "sp_0059",
+      "name": "天堂鱼",
+      "scientificName": "Macropodus opercularis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "TankmateChecker",
+      "sourceUrl": "https://tankmatechecker.com/fish/paradise-fish/",
+      "rawText": "来源建议每缸单养（非任意缸容的入缸许可）"
+    },
+    {
+      "id": "sp_0060",
+      "name": "巧克力曼龙",
+      "scientificName": "Sphaerichthys osphromenoides",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides/",
+      "rawText": "需要同种结群，来源没有给出准确最低数量"
+    },
+    {
+      "id": "sp_0061",
+      "name": "飞凤鱼",
+      "scientificName": "Semaprochilodus insignis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis/",
+      "rawText": "需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体"
+    },
+    {
+      "id": "sp_0061",
+      "name": "飞凤鱼",
+      "scientificName": "Semaprochilodus insignis",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis/",
+      "rawText": "同种个体会发生争斗，群养必须有足够空间；同种个体争斗风险较高"
+    },
+    {
+      "id": "sp_0066",
+      "name": "鹤顶红金鱼",
+      "scientificName": "Carassius auratus var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Tropical Fish and Aquariums",
+      "sourceUrl": "https://tropicalfishandaquariums.com/goldfish/oranda-goldfish/",
+      "rawText": "Oranda 养护来源允许单养、条件允许推荐两尾以上；红顶原页描述其与同类合群。（公开养护参考，非已审核混养阈值。）"
+    },
+    {
+      "id": "sp_0103",
+      "name": "金龙鱼",
+      "scientificName": "Scleropages formosus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/scleropages-formosus/",
+      "rawText": "来源以单养为主，未给固定群游数量"
+    },
+    {
+      "id": "sp_0105",
+      "name": "恐龙鱼 (大花)",
+      "scientificName": "Polypterus ornatipinnis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/polypterus-ornatipinnis/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0105",
+      "name": "恐龙鱼 (大花)",
+      "scientificName": "Polypterus ornatipinnis",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/polypterus-ornatipinnis/",
+      "rawText": "来源未给统一性格评价，须观察个体行为"
+    },
+    {
+      "id": "sp_0106",
+      "name": "恐龙鱼 (草绳)",
+      "scientificName": "Erpetoichthys calabaricus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/erpetoichthys-calabaricus/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0107",
+      "name": "飞凤鱼 (国旗飞凤)",
+      "scientificName": "Semaprochilodus taeniurus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus/",
+      "rawText": "需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体"
+    },
+    {
+      "id": "sp_0107",
+      "name": "飞凤鱼 (国旗飞凤)",
+      "scientificName": "Semaprochilodus taeniurus",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus/",
+      "rawText": "同种个体会发生争斗，群养必须有足够空间；同种个体争斗风险较高"
+    },
+    {
+      "id": "sp_0109",
+      "name": "眼镜蛇雷龙",
+      "scientificName": "Channa aurantimaculata",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-aurantimaculata/",
+      "rawText": "来源建议独立饲养，不建议同缸多鱼；蛇头鱼特别注意防跳及空间"
+    },
+    {
+      "id": "sp_0109",
+      "name": "眼镜蛇雷龙",
+      "scientificName": "Channa aurantimaculata",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-aurantimaculata/",
+      "rawText": "来源明确建议独立鱼缸饲养，不宜普通混养"
+    },
+    {
+      "id": "sp_0111",
+      "name": "亚洲红鼻",
+      "scientificName": "Sawbwa resplendens",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sawbwa-resplendens/",
+      "rawText": "有群聚习性；来源建议雌鱼多于雄鱼，雌雄约 4:1（非已审最低尾数）"
+    },
+    {
+      "id": "sp_0114",
+      "name": "红莲灯",
+      "scientificName": "Hyphessobrycon amandae",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-amandae/",
+      "rawText": "需要同种结群；原来源未给固定最低数量"
+    },
+    {
+      "id": "sp_0116",
+      "name": "亚洲龙鱼 (青龙)",
+      "scientificName": "Scleropages formosus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Akvaryum Hobici",
+      "sourceUrl": "https://akvaryumhobici.com/en/species/asian-arowana",
+      "rawText": "原种单养更稳妥"
+    },
+    {
+      "id": "sp_0117",
+      "name": "银龙鱼",
+      "scientificName": "Osteoglossum bicirrhosum",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Tropical Fish and Aquariums",
+      "sourceUrl": "https://tropicalfishandaquariums.com/arowana/silver-arowana/",
+      "rawText": "来源推荐单养；成体与同类可能互斗，不能按一般群游鱼处理。"
+    },
+    {
+      "id": "sp_0118",
+      "name": "黑龙鱼",
+      "scientificName": "Osteoglossum ferreirai",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Tropical Fish and Aquariums",
+      "sourceUrl": "https://tropicalfishandaquariums.com/arowana/black-arowana/",
+      "rawText": "推荐单养，成年个体对同类不友好，不能按群游鱼配置。"
+    },
+    {
+      "id": "sp_0118",
+      "name": "黑龙鱼",
+      "scientificName": "Osteoglossum ferreirai",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Tropical Fish and Aquariums",
+      "sourceUrl": "https://tropicalfishandaquariums.com/arowana/black-arowana/",
+      "rawText": "大型上层肉食鱼，会吞食小鱼且极易跳缸；不适合普通家庭鱼缸。"
+    },
+    {
+      "id": "sp_0119",
+      "name": "古代蝴蝶鱼",
+      "scientificName": "Pantodon buchholzi",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/pantodon-buchholzi/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0125",
+      "name": "雪球异型 (L102)",
+      "scientificName": "Hypancistrus inspector",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hypancistrus-inspector/",
+      "rawText": "来源没有给出固定群养数量；应结合个体行为安排"
+    },
+    {
+      "id": "sp_0126",
+      "name": "三间鼠",
+      "scientificName": "Chromobotia macracanthus",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/chromobotia-macracanthus",
+      "rawText": "群居有等级，体型较大；成长后空间需求高"
+    },
+    {
+      "id": "sp_0128",
+      "name": "吸鳅 (中国爬岩鳅)",
+      "scientificName": "Beaufortia kweichowensis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/beaufortia-kweichowensis/",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0136",
+      "name": "巧克力曼龙",
+      "scientificName": "Sphaerichthys osphromenoides",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides/",
+      "rawText": "需要同种结群；原来源未给固定最低数量"
+    },
+    {
+      "id": "sp_0136",
+      "name": "巧克力曼龙",
+      "scientificName": "Sphaerichthys osphromenoides",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sphaerichthys-osphromenoides/",
+      "rawText": "来源未给统一的性格评价，需要观察个体"
+    },
+    {
+      "id": "sp_0137",
+      "name": "飞凤鱼",
+      "scientificName": "Semaprochilodus insignis",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis/",
+      "rawText": "需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体"
+    },
+    {
+      "id": "sp_0137",
+      "name": "飞凤鱼",
+      "scientificName": "Semaprochilodus insignis",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/semaprochilodus-insignis/",
+      "rawText": "同种个体会发生争斗，群养必须有足够空间；同种个体争斗风险较高"
+    },
+    {
+      "id": "sp_0138",
+      "name": "黑带好汉",
+      "scientificName": "Leporinus fasciatus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/leporinus-fasciatus/",
+      "rawText": "足够大的缸可6尾以上群养，否则更适合单养"
+    },
+    {
+      "id": "sp_0139",
+      "name": "淡水白鲳",
+      "scientificName": "Piaractus brachypomus",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/piaractus-brachypomus/",
+      "rawText": "需要同种结群，来源没有给出准确最低数量；成体体型巨大，一般家庭小缸不适合"
+    },
+    {
+      "id": "sp_0142",
+      "name": "球鱼 (玛丽变种)",
+      "scientificName": "Poecilia sphenops var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/poecilia-sphenops/",
+      "rawText": "原种为群养活胎鱼，繁殖需控制雄雌比例"
+    },
+    {
+      "id": "sp_0143",
+      "name": "红草尾孔雀鱼",
+      "scientificName": "Poecilia reticulata var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "rawText": "原种属于群养鱼，来源未给最低尾数"
+    },
+    {
+      "id": "sp_0150",
+      "name": "短尾狮头金鱼",
+      "scientificName": "Carassius auratus var. Oranda",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Amazonia Aquarium",
+      "sourceUrl": "https://amazoniaaquarium.com/product/short-tailed-shogun-oranda/",
+      "rawText": "短尾狮头金鱼：可与兰寿等同速缓游金鱼结伴，没有强制群游数"
+    },
+    {
+      "id": "sp_0153",
+      "name": "球形珍珠马甲",
+      "scientificName": "Trichopodus leerii var. Balloon",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Tropical Fish and Aquariums",
+      "sourceUrl": "https://tropicalfishandaquariums.com/gouramis/pearl-gourami/",
+      "rawText": "球形珍珠马甲：原文专门注明球形珍珠马甲短身品系游泳较慢、可能有浮囊问题；没有把普通珍珠马甲七项水质数据算作球形独立数据"
+    },
+    {
+      "id": "sp_0158",
+      "name": "红苹果剑尾",
+      "scientificName": "Xiphophorus hellerii var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii/",
+      "rawText": "原种宜群养，雄鱼在有限空间会形成等级关系"
+    },
+    {
+      "id": "sp_0158",
+      "name": "红苹果剑尾",
+      "scientificName": "Xiphophorus hellerii var.",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii/",
+      "rawText": "原种雄鱼可能争斗，应预留游泳空间"
+    },
+    {
+      "id": "sp_0161",
+      "name": "巧克力皮球",
+      "scientificName": "Poecilia sphenops var. Chocolate",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/poecilia-sphenops/",
+      "rawText": "原种群养建议多雌少雄"
+    },
+    {
+      "id": "sp_0162",
+      "name": "红草鱼",
+      "scientificName": "Carassius auratus var.",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Aquarium Co-Op",
+      "sourceUrl": "https://www.aquariumcoop.com/blogs/aquarium/care-guide-for-fancy-goldfish",
+      "rawText": "不同个体性格有差异，繁殖期可能追逐争斗"
+    },
+    {
+      "id": "sp_0163",
+      "name": "鸿运当头锦鲤",
+      "scientificName": "Cyprinus carpio var. Kohaku",
+      "field": "tank_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Stonehouse Aquatics",
+      "sourceUrl": "https://stonehouseaquatics.co.uk/fish-guides/koi/",
+      "rawText": "成年锦鲤应使用大型户外池塘，非小型鱼缸"
+    },
+    {
+      "id": "sp_0163",
+      "name": "鸿运当头锦鲤",
+      "scientificName": "Cyprinus carpio var. Kohaku",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Stonehouse Aquatics",
+      "sourceUrl": "https://stonehouseaquatics.co.uk/fish-guides/koi/",
+      "rawText": "原种宜群养，需确保池塘容量"
+    },
+    {
+      "id": "sp_0173",
+      "name": "黄金河虎",
+      "scientificName": "Salminus brasiliensis var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "AquaInfo",
+      "sourceUrl": "https://aquainfo.nl/en/article/salminus-brasiliensis-dorado/",
+      "rawText": "黄金河虎是大型、强游速的掠食鱼，不适合普通家庭水族箱；暂无可推荐的家庭群养尾数，不应作为新手混养候选。"
+    },
+    {
+      "id": "sp_0179",
+      "name": "球形曼龙 (蓝/金)",
+      "scientificName": "Trichopodus trichopterus var. Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-trichopterus/",
+      "rawText": "原种雄鱼有领地性，空间不足时不宜多雄拥挤"
+    },
+    {
+      "id": "sp_0198",
+      "name": "红宝石雷龙",
+      "scientificName": "Channa diplogramma",
+      "field": "tank_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-diplogramma/",
+      "rawText": "仅适合公共展示或极大型私人缸；来源未给可核实最低升数"
+    },
+    {
+      "id": "sp_0198",
+      "name": "红宝石雷龙",
+      "scientificName": "Channa diplogramma",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-diplogramma/",
+      "rawText": "建议专缸；幼鱼可共处不代表成鱼可群养"
+    },
+    {
+      "id": "sp_0201",
+      "name": "黑白双星异型 (L240)",
+      "scientificName": "Leporacanthicus cf. galaxias",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Welsfans",
+      "sourceUrl": "https://www.suedamerikafans.de/en/wels-datenbank/welsart/?art=331",
+      "rawText": "L240来源建议小群饲养，也允许单养；需足够躲藏空间"
+    },
+    {
+      "id": "sp_0203",
+      "name": "绿赏皮球",
+      "scientificName": "Poecilia sphenops var. Green",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/poecilia-sphenops/",
+      "rawText": "原种群养建议多雌少雄"
+    },
+    {
+      "id": "sp_0209",
+      "name": "血玛丽鱼",
+      "scientificName": "Poecilia latipinna var. Blood",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Mariola Bali",
+      "sourceUrl": "https://www.mariolabali.com/catalog/freshwater-fish/mollies/grade-a-blood-red-rose-fin-black-eye",
+      "rawText": "来源提及群养，未给定最低尾数"
+    },
+    {
+      "id": "sp_0216",
+      "name": "黄金雷龙",
+      "scientificName": "Channa aurantimaculata var.",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-aurantimaculata/",
+      "rawText": "橙斑鳢原种对同类强烈护地盘，长期成对也可能突然争斗；建议单独物种缸"
+    },
+    {
+      "id": "sp_0219",
+      "name": "球形金波子",
+      "scientificName": "Mikrogeophagus ramirezi var. Gold Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi/",
+      "rawText": "原种倾向配对，注意繁殖领地及水质"
+    },
+    {
+      "id": "sp_0220",
+      "name": "白金波子 (球形)",
+      "scientificName": "Mikrogeophagus ramirezi var. Platinum Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi/",
+      "rawText": "原种倾向配对，注意繁殖领地及水质"
+    },
+    {
+      "id": "sp_0234",
+      "name": "黄金变色龙 (改良)",
+      "scientificName": "Dario dario var. Gold",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/dario-dario/",
+      "rawText": "原种避免多雄过密；小群以一雄配雌鱼为主"
+    },
+    {
+      "id": "sp_0244",
+      "name": "黄金草尾孔雀",
+      "scientificName": "Poecilia reticulata var. Yellow Grass",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "rawText": "原种为群养鱼，建议合理配雌雄比例"
+    },
+    {
+      "id": "sp_0245",
+      "name": "红白剑尾孔雀",
+      "scientificName": "Poecilia reticulata var. Kohaku",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "rawText": "原种为群养鱼，建议合理配雌雄比例"
+    },
+    {
+      "id": "sp_0246",
+      "name": "白子红白孔雀",
+      "scientificName": "Poecilia reticulata var. Albino Kohaku",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "rawText": "原种为群养鱼，建议合理配雌雄比例"
+    },
+    {
+      "id": "sp_0257",
+      "name": "黄金斑马异型 (L134改良)",
+      "scientificName": "Peckoltia compta var. Gold",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/peckoltia-compta/",
+      "rawText": "原种可小群饲养，但要提供足够洞穴和领地"
+    },
+    {
+      "id": "sp_0263",
+      "name": "雪中红慈鲷",
+      "scientificName": "Maylandia estherae var. Albino",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/maylandia-estherae/",
+      "rawText": "原种常用一雄多雌组合，需考虑领地和空间"
+    },
+    {
+      "id": "sp_0263",
+      "name": "雪中红慈鲷",
+      "scientificName": "Maylandia estherae var. Albino",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/maylandia-estherae/",
+      "rawText": "原种相对强势，可能追逐其他慈鲷"
+    },
+    {
+      "id": "sp_0264",
+      "name": "白金阿里慈鲷",
+      "scientificName": "Sciaenochromis fryeri var. White",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sciaenochromis-fryeri/",
+      "rawText": "原种通常一雄配多雌，避免多雄争斗"
+    },
+    {
+      "id": "sp_0264",
+      "name": "白金阿里慈鲷",
+      "scientificName": "Sciaenochromis fryeri var. White",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/sciaenochromis-fryeri/",
+      "rawText": "原种体格强健，避免与太小或同色鱼混养"
+    },
+    {
+      "id": "sp_0268",
+      "name": "球形蓝曼龙",
+      "scientificName": "Trichopodus trichopterus var. Blue Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-trichopterus/",
+      "rawText": "原种雄鱼有领地性，空间不足时不宜多雄拥挤"
+    },
+    {
+      "id": "sp_0269",
+      "name": "球形金曼龙",
+      "scientificName": "Trichopodus trichopterus var. Gold Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-trichopterus/",
+      "rawText": "原种雄鱼有领地性，空间不足时不宜多雄拥挤"
+    },
+    {
+      "id": "sp_0282",
+      "name": "黄金达摩 (改良)",
+      "scientificName": "Parancistrus aurantiacus var. Gold",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Welsfans",
+      "sourceUrl": "https://www.suedamerikafans.de/en/wels-datenbank/welsart/?art=21",
+      "rawText": "专业原种来源建议小群饲养，也允许单养"
+    },
+    {
+      "id": "sp_0285",
+      "name": "黄金眼镜蛇雷龙 (改良)",
+      "scientificName": "Channa aurantimaculata var. Gold",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/channa-aurantimaculata/",
+      "rawText": "橙斑鳢原种对同类强烈护地盘，长期成对也可能突然争斗；建议单独物种缸"
+    },
+    {
+      "id": "sp_0293",
+      "name": "球形黑玛丽",
+      "scientificName": "Poecilia sphenops var. Black Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/poecilia-sphenops/",
+      "rawText": "原种群养建议多雌少雄"
+    },
+    {
+      "id": "sp_0348",
+      "name": "红白虎头金鱼",
+      "scientificName": "Carassius auratus var. Tigerhead",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Aquarium Co-Op",
+      "sourceUrl": "https://www.aquariumcoop.com/blogs/aquarium/care-guide-for-fancy-goldfish",
+      "rawText": "不同个体性格有差异，繁殖期可能追逐争斗"
+    },
+    {
+      "id": "sp_0359",
+      "name": "红眼蓝钻灯",
+      "scientificName": "Boehlkea fredcochui var. Blue",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "DSS Aquatics",
+      "sourceUrl": "https://dssaquatics.com/resources/species-profiles/boehlkea-fredcochui/",
+      "rawText": "通常活跃；数量不足、拥挤时可能追咬鱼鳍"
+    },
+    {
+      "id": "sp_0372",
+      "name": "球形蓝宝石鱼",
+      "scientificName": "Andinoacara pulcher var. Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/andinoacara-pulcher/",
+      "rawText": "原种可从6条幼鱼中自然配对，配对后分缸"
+    },
+    {
+      "id": "sp_0385",
+      "name": "雪白金金鱼 (改良)",
+      "scientificName": "Carassius auratus var. White Gold",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Aquarium Co-Op",
+      "sourceUrl": "https://www.aquariumcoop.com/blogs/aquarium/care-guide-for-fancy-goldfish",
+      "rawText": "不同个体性格有差异，繁殖期可能追逐争斗"
+    },
+    {
+      "id": "sp_0390",
+      "name": "红白狮头斗鱼",
+      "scientificName": "Betta splendens var. Kohaku Crown",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Aquarium Co-Op",
+      "sourceUrl": "https://www.aquariumcoop.com/blogs/aquarium/betta-fish-care-guide",
+      "rawText": "原种雄性斗鱼宜单养，避免同缸雄鱼"
+    },
+    {
+      "id": "sp_0415",
+      "name": "红眼白子红剑 (高鳍)",
+      "scientificName": "Xiphophorus hellerii var. High Fin",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii/",
+      "rawText": "原种宜群养，雄鱼在有限空间会形成等级关系"
+    },
+    {
+      "id": "sp_0415",
+      "name": "红眼白子红剑 (高鳍)",
+      "scientificName": "Xiphophorus hellerii var. High Fin",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii/",
+      "rawText": "原种雄鱼可能争斗，应预留游泳空间"
+    },
+    {
+      "id": "sp_0416",
+      "name": "球形蓝宝石鱼 (特级)",
+      "scientificName": "Andinoacara pulcher var. Super Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/andinoacara-pulcher/",
+      "rawText": "原种可从6条幼鱼中自然配对，配对后分缸"
+    },
+    {
+      "id": "sp_0417",
+      "name": "血钻波子 (球形)",
+      "scientificName": "Mikrogeophagus ramirezi var. Super Red Balloon",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi/",
+      "rawText": "原种倾向配对，注意繁殖领地及水质"
+    },
+    {
+      "id": "sp_0420",
+      "name": "球形金曼龙 (大规格)",
+      "scientificName": "Trichopodus trichopterus var. Balloon Gold XL",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-trichopterus/",
+      "rawText": "原种雄鱼有领地性，空间不足时不宜多雄拥挤"
+    },
+    {
+      "id": "sp_0436",
+      "name": "孔雀鱼",
+      "scientificName": "Poecilia reticulata",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0437",
+      "name": "玛丽鱼",
+      "scientificName": "Poecilia sphenops",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/poecilia-sphenops",
+      "rawText": "来源未给具体群养尾数，依同种关系安排"
+    },
+    {
+      "id": "sp_0438",
+      "name": "红剑鱼",
+      "scientificName": "Xiphophorus hellerii",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/xiphophorus-hellerii",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0438",
+      "name": "红剑鱼",
+      "scientificName": "Xiphophorus hellerii",
+      "field": "temperament",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Aquacellum",
+      "sourceUrl": "https://aquadex.fish/species/xiphophorus-hellerii",
+      "rawText": "雄鱼可能争斗；小缸不宜同时养多只雄鱼（来源行为警示）"
+    },
+    {
+      "id": "sp_0441",
+      "name": "金苔鼠",
+      "scientificName": "Gyrinocheilus aymonieri",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/gyrinocheilus-aymonieri/",
+      "rawText": "成体有领地性，通常宜单养；多尾需极大水体及隔离空间"
+    },
+    {
+      "id": "sp_0442",
+      "name": "青苔鼠",
+      "scientificName": "Gyrinocheilus aymonieri var.",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "shared",
+      "publisher": "Aquarisma",
+      "sourceUrl": "https://aquarisma.com/en/discover/fish/chinese-algae-eater",
+      "rawText": "原种更适合单养，成体具领地性"
+    },
+    {
+      "id": "sp_0443",
+      "name": "熊猫鼠",
+      "scientificName": "Corydoras panda",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/corydoras-panda/",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    },
+    {
+      "id": "sp_0444",
+      "name": "珍珠马甲",
+      "scientificName": "Trichopodus leerii",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/trichopodus-leerii",
+      "rawText": "来源未给具体群养尾数，依同种关系安排"
+    },
+    {
+      "id": "sp_0448",
+      "name": "荷兰凤凰",
+      "scientificName": "Mikrogeophagus ramirezi",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi",
+      "rawText": "来源未给具体群养尾数，依同种关系安排"
+    },
+    {
+      "id": "sp_0450",
+      "name": "蓝宝石鱼",
+      "scientificName": "Andinoacara pulcher",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/andinoacara-pulcher/",
+      "rawText": "来源以配对饲养为例，未给固定群养最低尾数"
+    },
+    {
+      "id": "sp_0469",
+      "name": "喷火灯",
+      "scientificName": "Hyphessobrycon amandae",
+      "field": "group_size",
+      "reason": "publisher_advice_without_concrete_value",
+      "sourceScope": "direct",
+      "publisher": "Seriously Fish",
+      "sourceUrl": "https://www.seriouslyfish.com/species/hyphessobrycon-amandae",
+      "rawText": "来源要求同类群养，但未给具体最少尾数"
+    }
+  ],
+  "missing": [
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "temperature"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "ph"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "gh"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "adult_size"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "tank_size"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "group_size"
+    },
+    {
+      "id": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "field": "temperament"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "temperature"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "ph"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "gh"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "adult_size"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "tank_size"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "group_size"
+    },
+    {
+      "id": "sp_0217",
+      "name": "白金黑地魔",
+      "scientificName": "Geophagus sp. var. Platinum",
+      "field": "temperament"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "temperature"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "ph"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "gh"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "adult_size"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "tank_size"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "group_size"
+    },
+    {
+      "id": "sp_0270",
+      "name": "白子红眼关刀",
+      "scientificName": "Geophagus surinamensis var. Albino",
+      "field": "temperament"
+    },
+    {
+      "id": "sp_0372",
+      "name": "球形蓝宝石鱼",
+      "scientificName": "Andinoacara pulcher var. Balloon",
+      "field": "adult_size"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "temperature"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "ph"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "gh"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "adult_size"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "tank_size"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "group_size"
+    },
+    {
+      "id": "sp_0414",
+      "name": "白金黑帝魔 (长鳍)",
+      "scientificName": "Geophagus sp. var. Longfin Platinum",
+      "field": "temperament"
+    },
+    {
+      "id": "sp_0416",
+      "name": "球形蓝宝石鱼 (特级)",
+      "scientificName": "Andinoacara pulcher var. Super Balloon",
+      "field": "adult_size"
+    }
+  ],
+  "safety": {
+    "referenceStatusPreserved": true,
+    "noT2Approval": true,
+    "noDatabaseWrites": true,
+    "unresolvedIdentityFlagPreserved": true,
+    "sourceOnlyFactsCannotBeUsedAsStockingThresholds": true,
+    "sourceSizesRecordBasisPreserved": true
+  },
+  "validation": {
+    "sameSharedParserOnUIAndApi": true,
+    "liveLocalApiBatchReadStatus": 200,
+    "all291ApiScope": true,
+    "allFieldsReconciled": true,
+    "sourceScopePreserved": true,
+    "noSupabaseWrites": true,
+    "unitMisinterpretationsGuarded": [
+      "US gallons only convert when explicitly stated",
+      "tank length/footprint never converted to litres",
+      "single breeding sex ratios not used as mandatory shoal minima",
+      "recorded max size not typical adult size"
+    ]
+  }
+}

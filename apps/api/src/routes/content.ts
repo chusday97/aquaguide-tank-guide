@@ -10,6 +10,14 @@ import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeci
 import { getLocalizedPublication, type PublicationSnapshotPayload } from '../content-publications';
 import { ApiError, asyncRoute, sendData } from '../http';
 import { getPublicSupabase } from '../supabase';
+// Shared Git-pinned source/reference projection. No Supabase write; never a T2 authority.
+import { fishData } from '../../../../src/data/fishData';
+import { getCompatibilitySpeciesOverview } from '../../../../src/services/compatibility/compatibility-species-overview.service';
+import { buildBeginnerSpeciesSummary } from '../../../../src/modules/knowledge/speciesBeginnerSummary';
+import { buildSpeciesKnowledgeProfile } from '../../../../src/modules/knowledge/speciesKnowledge';
+import { getAtlasHouseholdCareReferences } from '../../../../src/data/householdCareFieldReferences';
+import { HOUSEHOLD_CARE_FIELDS, HOUSEHOLD_CARE_FACTS_VERSION, normalizeHouseholdCareFact } from '../../../../src/data/householdCareFieldNormalization';
+
 
 const decodeCursor = (cursor?: string) => {
   if (!cursor) return 0;
@@ -90,6 +98,86 @@ const loadPublicationByCatalogKey = async (type: 'species' | 'care', catalogKey:
 };
 
 export const contentRouter = Router();
+
+// Public atlas data, NOT a compatibility or stocking decision API.
+// All rows come from the same immutable source resolver and normalizer used
+// by the encyclopedia. No new crawler, reviewer, or database schema.
+const householdFish = fishData.filter(fish =>
+  ['灯科鱼', '鱼类', '鲶鱼/异型', '慈鲷/斗鱼'].includes(fish.category)
+);
+const publicCareSourceRow = (fish: (typeof householdFish)[number]) => {
+  const overview = getCompatibilitySpeciesOverview(fish);
+  const selected = getAtlasHouseholdCareReferences({
+    id: fish.id, scientificName: fish.scientificName || '',
+  }, overview.identityHeld);
+  const beginnerTank = buildBeginnerSpeciesSummary(fish).facts.find(item => item.label === '至少多大鱼缸');
+  const tankNumber = beginnerTank?.verified ? beginnerTank.value.match(/\d+(?:\.\d+)?/) : null;
+  const adultEvidence = buildSpeciesKnowledgeProfile(fish).knowledge.spaceAndGrowth;
+  const adult = adultEvidence?.evidence.reviewStatus === 'reviewed' ? adultEvidence.adultLengthCm : null;
+  const verified: Partial<Record<(typeof HOUSEHOLD_CARE_FIELDS)[number], string>> = {
+    temperature: overview.reviewedRanges.temperature
+      ? `${overview.reviewedRanges.temperature.min}–${overview.reviewedRanges.temperature.max}℃` : undefined,
+    ph: overview.reviewedRanges.ph
+      ? `pH ${overview.reviewedRanges.ph.min}–${overview.reviewedRanges.ph.max}` : undefined,
+    gh: overview.reviewedRanges.gh
+      ? `${overview.reviewedRanges.gh.min}–${overview.reviewedRanges.gh.max} dGH` : undefined,
+    tank_size: tankNumber ? `≥${tankNumber[0]}L` : undefined,
+    adult_size: adult?.max
+      ? `${adult.min ? `${adult.min}–` : ''}${adult.max} cm` : undefined,
+  };
+  const fields = Object.fromEntries(HOUSEHOLD_CARE_FIELDS.map(field => {
+    const ref = selected.findReference(field);
+    const sourceFact = normalizeHouseholdCareFact(field, ref?.value);
+    const reviewedValue = verified[field] || null;
+    const status = reviewedValue ? 'reviewed' : ref ? 'source_reference' : 'pending';
+    return [field, {
+      status,
+      availability: reviewedValue ? 'specific_value' : sourceFact.availability,
+      display: reviewedValue || sourceFact.display,
+      reviewedValue,
+      sourceFact: {
+        ...sourceFact, // source-only flag remains false EVEN when reviewed wins
+        sourceScope: ref?.scope ?? 'none',
+        sourceUrl: ref?.url ?? null,
+        publisher: ref?.publisher ?? null,
+        sharedNote: ref?.sharedNote ?? null,
+      },
+    }];
+  }));
+  return {
+    speciesId: fish.id, name: fish.name, scientificName: fish.scientificName,
+    identityHeld: overview.identityHeld,
+    fields,
+  };
+};
+contentRouter.get('/household-care-facts', asyncRoute(async (request, response) => {
+  const requested = typeof request.query.speciesId === 'string' ? request.query.speciesId : '';
+  if (requested && !/^sp_\d{4,}$/.test(requested))
+    throw new ApiError(400, 'VALIDATION_ERROR', '物种编号无效。');
+  const fish = requested
+    ? householdFish.filter(item => item.id === requested)
+    : householdFish;
+  if (requested && fish.length === 0)
+    throw new ApiError(404, 'NOT_FOUND', '未找到该家庭淡水鱼图鉴记录。');
+  const items = fish.map(publicCareSourceRow);
+  const availability = { specific_value: 0, advice_only: 0, missing: 0 };
+  const statusCounts = { reviewed: 0, source_reference: 0, pending: 0 };
+  for (const item of items) for (const value of Object.values(item.fields)) {
+    const field = value as { availability: keyof typeof availability; status: keyof typeof statusCounts };
+    availability[field.availability]++;
+    statusCounts[field.status]++;
+  }
+  response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=300');
+  return sendData(request, response, {
+    version: HOUSEHOLD_CARE_FACTS_VERSION,
+    authority: 'attributed_source_reference_not_reviewed',
+    noCompatibilityPromotion: true,
+    allExistingHouseholdFish: householdFish.length,
+    availability,
+    statusCounts,
+    items,
+  });
+}));
 
 contentRouter.get('/compatibility-bootstrap', asyncRoute(async (request, response) => {
   const authority = await loadReviewedCompatibilityAuthority(getPublicSupabase());
