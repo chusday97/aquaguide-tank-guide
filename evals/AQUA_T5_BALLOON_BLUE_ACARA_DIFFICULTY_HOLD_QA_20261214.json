@@ -1,0 +1,66 @@
+{
+  "schema": "AQUA_T5_BALLOON_BLUE_ACARA_NOVICE_DIFFICULTY_HOLD_QA_V1",
+  "date": "2026-12-14",
+  "parentCommit": "80b16b69ee59682cf8d2c505d009e5db3e6e97e5",
+  "scope": "Two exact unverified blue-acara balloon cultivars only; visual/novice decision communication, not species facts, safety rules, publisher data or Production",
+  "species": [
+    {
+      "id": "sp_0372",
+      "scientificName": "Andinoacara pulcher var. Balloon",
+      "pendingCareField": "adult_size",
+      "beforeDifficulty": "Easy/极易",
+      "display": "难度待核"
+    },
+    {
+      "id": "sp_0416",
+      "scientificName": "Andinoacara pulcher var. Super Balloon",
+      "pendingCareField": "adult_size",
+      "beforeDifficulty": "Easy/极易",
+      "display": "难度待核"
+    }
+  ],
+  "research": {
+    "directIdentifiedCultivarAdultMeasurements": "NOT_FOUND",
+    "baseSpeciesOnlyReferences": [
+      {
+        "source": "Andinoacara.com",
+        "url": "https://andinoacara.com/species/pulcher/",
+        "adultTypicalOriginal": "13-15 cm, original species only"
+      },
+      {
+        "source": "FishBase",
+        "url": "https://www.fishbase.org/summary/4727",
+        "originalMaxLength": "16 cm total length, original species only"
+      }
+    ],
+    "decision": "Do not inherit original-species adult measurements into balloon or super-balloon cultivar; both adult_size fields remain pending."
+  },
+  "presentation": {
+    "catalogCardDifficulty": "难度待核; no 易养",
+    "detailDifficulty": "难度待核; neutral amber text, no 极易",
+    "beginnerEasyFilters": "Exclude these two exact taxa from 新手好养 / 简单 / Easy UI filters",
+    "fitSummary": "难度待核 / 缸体条件待核 instead of 新手/中型鱼缸",
+    "fitAssessment": "status info, not ok; explain unverified cultivar adult dimensions",
+    "sourceValuesModified": false,
+    "fieldStatusesModified": false,
+    "reviewerPromotions": 0,
+    "compatibilityDecisionRuleChanges": 0
+  },
+  "localQA": {
+    "types": "PASS",
+    "imagelessPreviewViteBuild": "PASS; nine unapproved asset roots quarantined; zero unsigned Care images",
+    "chrome390and1440RealPublicApi": "10/10 PASS: sp_0372, sp_0416, sp_0017, sp_0010, sp_0110 in each viewport",
+    "nativeSafari390RealPublicApi": "4/4 PASS: sp_0372, sp_0416, sp_0010, sp_0110",
+    "beginnerFilterUiSmoke": "PASS: 新手好养 quick filter still opens a populated result page; exact two-species exclusion in filter source reviewed",
+    "consoleErrorsChrome": 0,
+    "mobileOverflow": false,
+    "background291AtlasBaseline": "Previously verified at parent SHA: 291/291 Chrome and native Safari; 620 reviewed, 1387 source references, 30 pending."
+  },
+  "release": {
+    "protectedPreviewOnly": true,
+    "production": false,
+    "ssologinOnlineReadback": "PENDING",
+    "rightsReview": "Unchanged, no image release grant",
+    "releaseAuthorized": false
+  }
+}

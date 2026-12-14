@@ -304,6 +304,13 @@ const getSpeciesEquipmentTags = (fish: Fish, tempRange: { min: number; max: numb
   };
 };
 
+// Exact presentation-only hold: catalog-bred balloon blue acaras still lack
+// independently identified cultivar lines and verified adult dimensions.
+// Never infer novice suitability from an inherited 'Easy' seed label.
+const isBalloonBlueAcaraDifficultyUnverified = (fish: Fish) =>
+  (fish.id === 'sp_0372' && fish.scientificName === 'Andinoacara pulcher var. Balloon') ||
+  (fish.id === 'sp_0416' && fish.scientificName === 'Andinoacara pulcher var. Super Balloon');
+
 const renderSpeciesEditorialChips = (
   fish: Fish,
   theme: ReturnType<typeof getFishTemperatureTheme>,
@@ -317,11 +324,13 @@ const renderSpeciesEditorialChips = (
     : /peaceful|温和|温顺/i.test(tempRaw)
       ? { label: isEn ? 'Peaceful' : '温和', cls: 'bg-emerald-50 text-emerald-700' }
       : { label: isEn ? 'Territorial' : '有领地性', cls: 'bg-amber-50 text-amber-700' };
-  const difficultyLabel = fish.difficulty === 'Easy'
-    ? (isEn ? 'Easy' : '易养')
-    : fish.difficulty === 'Medium'
-      ? (isEn ? 'Medium' : '中等')
-      : (isEn ? 'Hard' : '较难');
+  const difficultyLabel = isBalloonBlueAcaraDifficultyUnverified(fish)
+    ? (isEn ? 'Care level unverified' : '难度待核')
+    : fish.difficulty === 'Easy'
+      ? (isEn ? 'Easy' : '易养')
+      : fish.difficulty === 'Medium'
+        ? (isEn ? 'Medium' : '中等')
+        : (isEn ? 'Hard' : '较难');
 
   return (
     <div className="flex min-h-[26px] flex-wrap items-center gap-1.5">
@@ -557,6 +566,8 @@ const getFilteredSpecies = (
       matchesKeyword(fish, keyword)
       && matchesFunctionFilter(fish, filters.functionTag, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
       && matchesEnvironmentFilter(fish, filters.environment)
+      && !((filters.difficulty === 'Easy' || filters.difficulty === '简单' || filters.functionTag === '新手好养')
+        && isBalloonBlueAcaraDifficultyUnverified(fish))
       && matchesFunctionFilter(fish, filters.difficulty, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
       && matchesFunctionFilter(fish, filters.housing, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
     )
@@ -578,8 +589,8 @@ const getFilteredSpecies = (
 const getSpeciesFitText = (fish: Fish) => {
   const housing = getSpeciesHousingAuthority(fish);
   const suitable = [
-    fish.difficulty === 'Easy' ? '新手' : '有一定经验的玩家',
-    fish.size === 'Small' ? '小型缸或草缸' : fish.size === 'Medium' ? '中型鱼缸' : '大缸',
+    isBalloonBlueAcaraDifficultyUnverified(fish) ? '难度待核' : fish.difficulty === 'Easy' ? '新手' : '有一定经验的玩家',
+    isBalloonBlueAcaraDifficultyUnverified(fish) ? '缸体条件待核' : fish.size === 'Small' ? '小型缸或草缸' : fish.size === 'Medium' ? '中型鱼缸' : '大缸',
     ...(getToolFunctions(fish).slice(0, 1)),
   ].filter(Boolean);
   const unsuitable = [
@@ -1477,9 +1488,11 @@ export default function Encyclopedia() {
       {
         label: '养护难度',
         current: '新手参考',
-        requirement: getDifficultyLabel(fish.difficulty),
-        status: fish.difficulty === 'Hard' ? 'danger' : fish.difficulty === 'Medium' ? 'warning' : 'ok',
-        advice: fish.difficulty === 'Easy' ? '适合作为入门选择。' : fish.difficulty === 'Medium' ? '需要稳定水质和观察。' : '不建议新手直接尝试。',
+        requirement: isBalloonBlueAcaraDifficultyUnverified(fish) ? '难度待核' : getDifficultyLabel(fish.difficulty),
+        status: isBalloonBlueAcaraDifficultyUnverified(fish) ? 'info' : fish.difficulty === 'Hard' ? 'danger' : fish.difficulty === 'Medium' ? 'warning' : 'ok',
+        advice: isBalloonBlueAcaraDifficultyUnverified(fish)
+          ? '该球形品系的准确成体体长与独立养护条件仍待确认，不能按原目录的易养评级作为新手选鱼依据。'
+          : fish.difficulty === 'Easy' ? '适合作为入门选择。' : fish.difficulty === 'Medium' ? '需要稳定水质和观察。' : '不建议新手直接尝试。',
       },
       {
         label: '设备需求',
@@ -3248,14 +3261,20 @@ export default function Encyclopedia() {
                       </p>
 
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
-                          selectedGroupVariant.difficulty === 'Easy'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : selectedGroupVariant.difficulty === 'Medium'
-                              ? 'bg-sky-100 text-sky-800'
-                              : 'bg-amber-100 text-amber-800'
-                        }`}>
-                          {getDifficultyLabel(selectedGroupVariant.difficulty)}
+                        <span
+                          data-atlas-care-difficulty-unverified={isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant) ? selectedGroupVariant.id : undefined}
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
+                            isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant)
+                              ? 'bg-amber-50 text-amber-800'
+                              : selectedGroupVariant.difficulty === 'Easy'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : selectedGroupVariant.difficulty === 'Medium'
+                                  ? 'bg-sky-100 text-sky-800'
+                                  : 'bg-amber-100 text-amber-800'
+                          }`}>
+                          {isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant)
+                            ? (isEn ? 'Care level unverified' : '难度待核')
+                            : getDifficultyLabel(selectedGroupVariant.difficulty)}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium text-slate-700">
                           {selectedGroupVariant.waterType === 'saltwater' ? '海水' : selectedGroupVariant.waterType === 'brackish' ? '汽水' : selectedGroupVariant.waterType === 'freshwater' ? '淡水' : `${getCareTaxonomyPath(selectedGroupVariant).waterType}（分类参考）`} · {selectedGroupVariant.temperament === 'Peaceful' ? '温和' : selectedGroupVariant.temperament === 'Aggressive' ? '好斗' : '有领地性'}
