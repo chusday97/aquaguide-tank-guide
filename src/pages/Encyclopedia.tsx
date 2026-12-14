@@ -3491,7 +3491,17 @@ export default function Encyclopedia() {
                                     {isEn ? 'The adult size of this exact balloon variety is not established. Other sourced care context remains available above.' : '仅该短体品系的准确成体尺寸仍缺直接来源；其他已有来源参考可继续查看，不套用普通原种体长。'}
                                   </p>
                                 )}
-                                {!approved && ref && <p data-atlas-care-reference-type={key} className="mt-1 text-[10px] text-slate-500">{parsedFact?.availability === 'specific_value' ? (isEn?'Publisher reference · not a mixing limit':'来源具体值 · 非混养安全阈值') : (isEn?'Publisher advice · no specific value':'仅文字养护建议 · 具体值待补')}</p>}
+                                {!approved && ref && <p data-atlas-care-reference-type={key} className="mt-1 text-[10px] text-slate-500">
+                                  {parsedFact?.availability === 'specific_value'
+                                    ? (isEn?'Publisher reference · not a mixing limit':'来源具体值 · 非混养安全阈值')
+                                    : key === 'group_size'
+                                      ? (isEn?'Publisher group guidance · no universal minimum':'来源群养方式建议 · 非统一最低尾数')
+                                      : key === 'temperament'
+                                        ? (isEn?'Publisher behaviour notes · context matters':'来源行为描述 · 需结合个体与环境')
+                                        : key === 'tank_size'
+                                          ? (isEn?'Publisher space guidance · no verified volume':'来源空间规划建议 · 缸容数值待核')
+                                          : (isEn?'Publisher advice · no specific value':'来源文字建议 · 暂无固定数值')}
+                                </p>}
                                 {approved && range && (
                                   <div className="mt-2 relative h-2 overflow-hidden rounded-full bg-slate-100">
                                     <div className={`absolute inset-y-0 rounded-full ${key==='temperature'?'bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500':'bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500'}`}

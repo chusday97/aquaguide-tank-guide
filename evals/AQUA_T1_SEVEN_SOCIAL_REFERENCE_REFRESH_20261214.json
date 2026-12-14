@@ -1,0 +1,131 @@
+{
+  "schema": "AQUA_T1_SEVEN_SOCIAL_REFERENCE_REFRESH_QA_V1",
+  "checkedAt": "2026-12-14",
+  "baseCommit": "d23f793acbd5d189c086dc4cc7a58104a17963ef",
+  "scope": "Seven exact taxon-matched household group-size source references; no field authority, T2, production DB or media changes",
+  "sourceRights": "Factual numbers paraphrased for noncommercial household reference; source links and original-page SHA-256 retained. Rights not asserted beyond factual extraction. No publisher prose or images reused.",
+  "originals": [
+    {
+      "publisher": "Seriously Fish",
+      "taxon": "Gastrodermus pygmaeus (catalog Corydoras pygmaeus)",
+      "url": "https://www.seriouslyfish.com/species/gastrodermus-pygmaeus/",
+      "status": 200,
+      "sha256": "ddffe010cf3087cb98caee0dc575382d623f0f2c23669ea3abfa5d1d15e5029c",
+      "result": "Social group at least 6, ideally 10 or more",
+      "catalogIds": [
+        "sp_0053"
+      ]
+    },
+    {
+      "publisher": "Seriously Fish",
+      "taxon": "Hoplisoma panda (catalog Corydoras panda)",
+      "url": "https://www.seriouslyfish.com/species/hoplisoma-panda/",
+      "status": 200,
+      "sha256": "ff35c4e2b097c250d513f453edac7f0a39607db1c2c389ba48be0bab071b5107",
+      "result": "Group of at least six",
+      "catalogIds": [
+        "sp_0443"
+      ]
+    },
+    {
+      "publisher": "Aquarium Co-Op",
+      "taxon": "Hyphessobrycon amandae",
+      "url": "https://www.aquariumcoop.com/blogs/aquarium/ember-tetra",
+      "status": 200,
+      "sha256": "a7b196ec9d777ed6eb7aa84c02aeaa2d6c40b9fb413be53f18d6b68504a794e6",
+      "result": "At least 6–10 in suitable aquarium; voluntary shop suggestion not verified stocking minimum",
+      "catalogIds": [
+        "sp_0114",
+        "sp_0469"
+      ]
+    },
+    {
+      "publisher": "Seriously Fish",
+      "taxon": "Semaprochilodus insignis",
+      "url": "https://www.seriouslyfish.com/species/semaprochilodus-insignis/",
+      "status": 200,
+      "sha256": "4fb90b411393b40ed2cab82da8f49dbfe01efa8c5ec06bf4b4c0a72efdc0df62",
+      "result": "6+ group only in genuinely large tanks; small group aggression and space caveat",
+      "catalogIds": [
+        "sp_0061",
+        "sp_0137"
+      ]
+    },
+    {
+      "publisher": "Seriously Fish",
+      "taxon": "Semaprochilodus taeniurus",
+      "url": "https://www.seriouslyfish.com/species/semaprochilodus-taeniurus/",
+      "status": 200,
+      "sha256": "33c379fa7499578455c8d149f86b073a1c55151a6be72d1c1166845d7d457b6c",
+      "result": "6+ group in large aquarium; otherwise independent housing preferable",
+      "catalogIds": [
+        "sp_0107"
+      ]
+    }
+  ],
+  "strictGuards": {
+    "catalogIdAndScientificNameExact": true,
+    "publisherTaxonMatchesCatalogOrDocumentedSynonym": true,
+    "originalIncompleteAdviceExactMatch": true,
+    "sourceScope": "exact_species",
+    "sourceReview": "pending",
+    "fieldAuthorityApproved": false,
+    "compatibilityEligible": false,
+    "perFieldPublisherAndShaRetained": true,
+    "oldReferencedFieldsUnchanged": true,
+    "speciesIdentityHoldUnchanged": true
+  },
+  "before": {
+    "species": 291,
+    "slots": 2037,
+    "reviewed": 620,
+    "sourceReference": 1387,
+    "pending": 30,
+    "specificValueOrBehavior": 1904,
+    "adviceOnly": 103
+  },
+  "after": {
+    "species": 291,
+    "slots": 2037,
+    "reviewed": 620,
+    "sourceReference": 1387,
+    "pending": 30,
+    "specificValueOrBehavior": 1911,
+    "adviceOnly": 96,
+    "version": "aqua-household-source-facts-20261214-v2"
+  },
+  "quality": {
+    "typescript": "PASS",
+    "localApi3Tests": "PASS 3/3",
+    "catalogContract": "PASS",
+    "safePreviewBuild": "PASS; 9 unsigned fish/Care asset roots quarantined; zero unsigned Care media",
+    "chromeAll291LocalAtlas": "PASS: 291 cards, 620/1387/30 statuses, 1911/96/30 availability, zero errors/overflow",
+    "nativeSafari390PublishedBootstrapSevenAndControls": "PASS 9/9; seven source-reference group counts, original advice control, held size control",
+    "publisherSnapshotReproduction": "Public Production bootstrap is unchanged and older than seed. Applying old snapshot to latest UI gives 36 pending, including 5 extra for sp_0047 and 1 for sp_0177. These are exact scientific-name/cultivar mismatches, not release candidate regressions; never silently join records."
+  },
+  "productionSnapshotDivergence": [
+    {
+      "catalogKey": "sp_0047",
+      "seedTaxon": "Tachysurus fulvidraco",
+      "productionTaxon": "Pseudobagrus fulvidraco",
+      "oldFieldsMissing": 5,
+      "action": "Leave strict name-match in place; need authoritative publication identity reconciliation."
+    },
+    {
+      "catalogKey": "sp_0177",
+      "seedTaxon": "Pterophyllum scalare var. Blue Diamond",
+      "productionTaxon": "Pterophyllum scalare var. Blue",
+      "oldFieldsMissing": 1,
+      "action": "Do not equate distinct trade varietal names without exact identity proof."
+    }
+  ],
+  "remainingRareHeld": [
+    "sp_0110",
+    "sp_0217",
+    "sp_0270",
+    "sp_0372",
+    "sp_0414",
+    "sp_0416"
+  ],
+  "release": "Protected imageless Preview only; no Production promotion or asset-rights grant; authenticated live SSO acceptance separately pending."
+}

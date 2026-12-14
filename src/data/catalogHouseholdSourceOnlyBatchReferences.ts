@@ -31,7 +31,7 @@ export type HouseholdSourceOnlyReference = Readonly<{
  sourceContextNote?:string;
  fieldAuthorityApproved:false;compatibilityEligible:false;
   supplementalFieldSources?:Readonly<Partial<Record<'temperature'|'ph'|'gh'|'adult_size'|'tank_size'|'group_size'|'temperament',Readonly<{
-    publisher:'Seriously Fish'|'FishBase'|'Aqua Life'|'Aquacellum'|'Aquarius Project';sourceUrl:string;
+    publisher:'Seriously Fish'|'Aquarium Co-Op'|'FishBase'|'Aqua Life'|'Aquacellum'|'Aquarius Project';sourceUrl:string;
     sourcePageSHA256?:string;sourceFileSHA256?:string;
     sourceArtifactKind?:'parquet_table';sourceVersion?:string;
     sourceTable?:'stocks';sourceLicense?:'CC BY-NC 4.0'|'MIT'|'ATTRIBUTION_REQUIRED'|'CC BY-NC-SA 4.0';
@@ -3953,13 +3953,80 @@ const attachHeldOriginalCareCandidate = (ref:HouseholdSourceOnlyReference):House
         !f.sourceUrl.startsWith('https://') || !/^[a-f0-9]{64}$/.test(f.sourcePageSHA256))) return ref;
   return Object.freeze({...ref,heldOriginalCareCandidate:candidate});
 };
+/** Current-source, household reference-only shoaling facts, 2026-12-14.
+ * Individual original pages were fetched with HTTP 200 and SHA-256 archived
+ * in evals/AQUA_T1_SEVEN_SOCIAL_REFERENCE_REFRESH_20261214.json.
+ * No scientific approval, T2 input, or new minimum-stocking rule.
+ */
+const refreshedSocialSourceFacts20261214 = Object.freeze({
+  sp_0053: { scientificName:'Corydoras pygmaeus', publisherTaxon:'Gastrodermus pygmaeus',
+    old:'来源要求同类群养，但未给具体最少尾数',
+    value:'同种建议至少6尾，来源更推荐10尾以上；需有足够水体与躲藏空间（来源参考，非入缸硬下限）',
+    publisher:'Seriously Fish',url:'https://www.seriouslyfish.com/species/gastrodermus-pygmaeus/',
+    sha:'ddffe010cf3087cb98caee0dc575382d623f0f2c23669ea3abfa5d1d15e5029c' },
+  sp_0443: { scientificName:'Corydoras panda', publisherTaxon:'Hoplisoma panda',
+    old:'来源要求同类群养，但未给具体最少尾数',
+    value:'同种建议至少6尾群养（来源参考，须结合鱼缸空间）',
+    publisher:'Seriously Fish',url:'https://www.seriouslyfish.com/species/hoplisoma-panda/',
+    sha:'ff35c4e2b097c250d513f453edac7f0a39607db1c2c389ba48be0bab071b5107' },
+  sp_0114: { scientificName:'Hyphessobrycon amandae', publisherTaxon:'Hyphessobrycon amandae',
+    old:'需要同种结群；原来源未给固定最低数量',
+    value:'来源建议至少6尾、常以6–10尾为一群；数量还需结合缸容与同缸鱼',
+    publisher:'Aquarium Co-Op',url:'https://www.aquariumcoop.com/blogs/aquarium/ember-tetra',
+    sha:'a7b196ec9d777ed6eb7aa84c02aeaa2d6c40b9fb413be53f18d6b68504a794e6' },
+  sp_0469: { scientificName:'Hyphessobrycon amandae', publisherTaxon:'Hyphessobrycon amandae',
+    old:'来源要求同类群养，但未给具体最少尾数',
+    value:'来源建议至少6尾、常以6–10尾为一群；数量还需结合缸容与同缸鱼',
+    publisher:'Aquarium Co-Op',url:'https://www.aquariumcoop.com/blogs/aquarium/ember-tetra',
+    sha:'a7b196ec9d777ed6eb7aa84c02aeaa2d6c40b9fb413be53f18d6b68504a794e6' },
+  sp_0061: { scientificName:'Semaprochilodus insignis', publisherTaxon:'Semaprochilodus insignis',
+    old:'需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体',
+    value:'只在足够大型鱼缸中考虑同种至少6尾群养；小群易互斗，空间不足宜独养（来源参考）',
+    publisher:'Seriously Fish',url:'https://www.seriouslyfish.com/species/semaprochilodus-insignis/',
+    sha:'4fb90b411393b40ed2cab82da8f49dbfe01efa8c5ec06bf4b4c0a72efdc0df62' },
+  sp_0137: { scientificName:'Semaprochilodus insignis', publisherTaxon:'Semaprochilodus insignis',
+    old:'需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体',
+    value:'只在足够大型鱼缸中考虑同种至少6尾群养；小群易互斗，空间不足宜独养（来源参考）',
+    publisher:'Seriously Fish',url:'https://www.seriouslyfish.com/species/semaprochilodus-insignis/',
+    sha:'4fb90b411393b40ed2cab82da8f49dbfe01efa8c5ec06bf4b4c0a72efdc0df62' },
+  sp_0107: { scientificName:'Semaprochilodus taeniurus', publisherTaxon:'Semaprochilodus taeniurus',
+    old:'需要同种结群；原来源未给固定最低数量；同种争斗风险，需大水体',
+    value:'足够大型鱼缸才考虑同种至少6尾群养；少量同类易互斗，空间不足宜独立规划缸位（来源参考）',
+    publisher:'Seriously Fish',url:'https://www.seriouslyfish.com/species/semaprochilodus-taeniurus/',
+    sha:'33c379fa7499578455c8d149f86b073a1c55151a6be72d1c1166845d7d457b6c' },
+} as const);
+
+const withRefreshedSocialCare20261214 = (ref:HouseholdSourceOnlyReference):HouseholdSourceOnlyReference => {
+  const found = refreshedSocialSourceFacts20261214[ref.speciesId as keyof typeof refreshedSocialSourceFacts20261214];
+  if (!found || ref.sourceScope !== 'exact_species' ||
+      ref.scientificName !== found.scientificName ||
+      (ref.publisherScientificName || ref.scientificName) !== found.publisherTaxon ||
+      ref.values.group_size !== found.old ||
+      ref.sourceReview !== 'pending' ||
+      ref.fieldAuthorityApproved !== false || ref.compatibilityEligible !== false ||
+      !found.url.startsWith('https://') || !/^[a-f0-9]{64}$/.test(found.sha)) return ref;
+  return Object.freeze({
+    ...ref,
+    values:Object.freeze({...ref.values,group_size:found.value}),
+    supplementalFieldSources:Object.freeze({
+      ...ref.supplementalFieldSources,
+      group_size:Object.freeze({
+        publisher:found.publisher,sourceUrl:found.url,sourcePageSHA256:found.sha,
+        sourceScope:'exact_species' as const,sourceReview:'pending' as const,
+      }),
+    }),
+    fieldAuthorityApproved:false as const,compatibilityEligible:false as const,
+  });
+};
 export const getHouseholdSourceOnlyBatchReference = (speciesId: string): HouseholdSourceOnlyReference | null => {
   const specialUnheldContext=speciesId==='sp_0173'
     ? salminusGoldenDoradoBaseOnly : getUnheldVarietyParentContext(speciesId);
   if(specialUnheldContext)return attachHeldOriginalCareCandidate(attachNext25SourceOnlyCandidate(specialUnheldContext));
-  const exact = getDirectHouseholdSourceOnlyReference(speciesId);  if (exact) {
+  const exact = getDirectHouseholdSourceOnlyReference(speciesId);
+  if (exact) {
     const enriched = withExactFamilyCareEvidence(withPriorityVarietyCareEvidence(withDocumentedCultivarParentContext(withHouseholdCareContextUpgrades(withOpenCarePublisherReferences(withVerifiedFishBaseReportedEnvironment(withScleropagesOriginalGH(withSeparateSeriouslyFishGH(withArchivedTankmateSocialFacts(withVerifiedTankmateExactScope(exact))))))))));
-    return attachHeldOriginalCareCandidate(attachNext25SourceOnlyCandidate(enriched));  }
+    return attachHeldOriginalCareCandidate(attachNext25SourceOnlyCandidate(withRefreshedSocialCare20261214(enriched)));
+  }
   // Only explicitly verified identity-held IDs from the approved source-only
   // batches can receive a local atlas shell. The identity lock remains active.
   const nextMeta=(heldNext28ExpectedCatalog as Readonly<Record<string,{catalogScientificName:string;expectedRefTaxon:string}>>)[speciesId] || (heldFresh21ExpectedCatalog as Readonly<Record<string,{catalogScientificName:string;expectedRefTaxon:string}>>)[speciesId];

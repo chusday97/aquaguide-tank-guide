@@ -79,13 +79,26 @@ test('public API returns the same 291 source facts and retains three-tier summar
     assert.equal(payload.version, HOUSEHOLD_CARE_FACTS_VERSION);
     assert.equal(payload.items.length, 291);
     assert.deepEqual(payload.statusCounts, {reviewed:620,source_reference:1387,pending:30});
-    assert.deepEqual(payload.availability, {specific_value:1904,advice_only:103,missing:30});
+    assert.deepEqual(payload.availability, {specific_value:1911,advice_only:96,missing:30});
     assert.equal(payload.noCompatibilityPromotion, true);
     const sample = payload.items.find((value: {speciesId: string}) => value.speciesId === 'sp_0011');
     assert.equal(sample.fields.group_size.availability, 'advice_only');
     assert.equal(sample.fields.group_size.sourceFact.fieldAuthorityApproved, false);
     assert.equal(sample.fields.group_size.sourceFact.compatibilityEligible, false);
     assert.match(sample.fields.group_size.sourceFact.sourceUrl, /^https:\/\//);
+    // Seven exact-species records now have fresh publisher-reported schooling
+    // suggestions; these must remain in the source-reference tier only.
+    for (const speciesId of ['sp_0053','sp_0443','sp_0114','sp_0469','sp_0061','sp_0137','sp_0107']) {
+      const row = payload.items.find((item: {speciesId: string}) => item.speciesId === speciesId);
+      assert.ok(row, speciesId);
+      const group = row.fields.group_size;
+      assert.equal(group.status, 'source_reference', speciesId);
+      assert.equal(group.availability, 'specific_value', speciesId);
+      assert.equal(group.sourceFact.numeric?.min, 6, speciesId);
+      assert.equal(group.sourceFact.fieldAuthorityApproved, false, speciesId);
+      assert.equal(group.sourceFact.compatibilityEligible, false, speciesId);
+      assert.match(group.sourceFact.sourceUrl, /^https:\/\//, speciesId);
+    }
     const invalid = await fetch(origin+'/api/v1/household-care-facts?speciesId=bad-id');
     assert.equal(invalid.status, 400);
   } finally {

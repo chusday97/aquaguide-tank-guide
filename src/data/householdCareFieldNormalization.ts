@@ -3,7 +3,7 @@
  * Shared by the public atlas and the read-only Content API.
  * A number in a publisher's text is not automatically an approved minimum.
  */
-export const HOUSEHOLD_CARE_FACTS_VERSION = 'aqua-household-source-facts-20261214-v1' as const;
+export const HOUSEHOLD_CARE_FACTS_VERSION = 'aqua-household-source-facts-20261214-v2' as const;
 export const HOUSEHOLD_CARE_FIELDS = ['temperature', 'ph', 'gh', 'adult_size', 'tank_size', 'group_size', 'temperament'] as const;
 export type HouseholdCareField = (typeof HOUSEHOLD_CARE_FIELDS)[number];
 export type HouseholdFactAvailability = 'specific_value' | 'advice_only' | 'missing';
