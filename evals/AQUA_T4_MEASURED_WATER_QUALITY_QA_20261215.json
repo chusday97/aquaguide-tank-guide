@@ -1,0 +1,92 @@
+{
+  "schema": "AQUA_T4_MEASURED_WATER_QUALITY_LIGHTWEIGHT_V1",
+  "date": "2026-12-15",
+  "scope": "Existing Aquarium and Care UI only. No separate backend, new Supabase table, water-chemistry inference, automated safe-stocking certification or Production deployment.",
+  "worktree": "/Users/chuchu/aquaguide-admin-content-v0/.webcodex-worktrees/aqua-t6-catalog285-safe-20261213-1507c469",
+  "baseCommit": "8e80e2b106b9a9e0a31222111ed93be90db7eeca",
+  "implementation": {
+    "entry": "Existing aquarium bottom action dock, accessible on mobile and desktop, opens 90dvh modal",
+    "fields": [
+      "date",
+      "temperatureC",
+      "ph",
+      "ghDgh optional",
+      "ammoniaMgL",
+      "nitriteMgL",
+      "nitrateMgL"
+    ],
+    "meaning": "All fields are manual measured observations, 0 means actually measured 0, missing is unknown, not inferred from fish catalog or heater target.",
+    "recordTransport": "Existing CareTimeline repository saveCareEvent -> settings_updated with sourceType water_quality_reading; payload version 1, measured date and recorded timestamp. No schema or API migration.",
+    "persistence": "Local storage via existing local repository; authenticated cloud via existing owner-scoped Care Event repository. No separate persistence system.",
+    "chart": "Real dated observations, no artificial wave generator, seven-day/30-day selectable windows, missing days never synthesized; GH and nitrogen series available on demand",
+    "risk": "Current fish occupancy plus latest per-analyte ammonia/nitrite and individually approved species temperature/pH ranges. No universal nitrate/pH safety threshold, no fixed water-change percentage, no rapid chemistry corrections.",
+    "timeline": "History included as existing settings_updated Care events with distinct sourceType; English label adapted for measured water sample.",
+    "existingSnapshot": "Today-measured pH and GH may update current aquarium snapshot; backfilled historical tests never overwrite current tank configuration; measured water temperature never overwrites heater target."
+  },
+  "unitQA": {
+    "cases": 11,
+    "passed": 11,
+    "typed": "PASS",
+    "casesCovered": [
+      "future/malformed/blank rejected",
+      "zero preserved and absent stays undefined",
+      "existing Care event contract accepted",
+      "owner tank isolation",
+      "7/30 day bounds",
+      "same-day sparse readings merged per analyte",
+      "older ammonia alarm not hidden by later pH-only record",
+      "later zero reading does not assert stable",
+      "pH swing attention not universal cutoff",
+      "independently reviewed fish ranges only",
+      "Care timeline English label",
+      "future fabricated event excluded"
+    ]
+  },
+  "browserQA": {
+    "chrome390": {
+      "emptyNoFakePlot": true,
+      "saveReadBack": true,
+      "localCareEventPersisted": true,
+      "reloadRestored": true,
+      "ammoniaAlertCorrect": true,
+      "pageErrors": 0
+    },
+    "chrome1440": {
+      "emptyNoFakePlot": true,
+      "saveReadBack": true,
+      "localCareEventPersisted": true,
+      "reloadRestored": true,
+      "ammoniaAlertCorrect": true,
+      "pageErrors": 0
+    },
+    "nativeSafari390": {
+      "emptyNoFakePlot": true,
+      "saveReadBack": true,
+      "reloadRestored": true,
+      "ammoniaAlertCorrect": true
+    },
+    "chrome390Backdated": {
+      "date": "2026-12-05",
+      "nitrateMgL": 34.5,
+      "sevenDayEmpty": true,
+      "thirtyDayHistory": 1,
+      "thirtyDayNitrateChart": 1,
+      "noFakeTemperatureChart": true,
+      "reloadRestored": true
+    }
+  },
+  "releaseGate": {
+    "typescript": "PASS",
+    "imageSafetyGuard": "PASS 17/17",
+    "catalogReleaseContract": "PASS",
+    "safeImagelessPreviewBuild": "PASS, 9 unsigned fish/Care assets roots quarantined, 0 unsigned Care media published",
+    "authorityPreflight": "PASS, releaseAuthorized false",
+    "unrelatedExistingDirtyFilesExcluded": [
+      "src/pages/Encyclopedia.tsx",
+      "src/components/ReviewedCompatibilityProfileSources.tsx"
+    ],
+    "productionChanged": false,
+    "protectedOnlinePreviewRealSaveReadback": "NOT YET VERIFIED",
+    "cloudAuthenticatedTwoUserIsolation": "NOT VERIFIED, do not claim"
+  }
+}

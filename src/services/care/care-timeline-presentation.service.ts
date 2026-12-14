@@ -60,6 +60,7 @@ const titleEnglish = (item: CareTimelineItem) => {
   if (item.eventType === 'care_plan_completed') return 'Completed care plan';
   if (item.eventType === 'checklist_completed') return 'Completed checklist';
   if (item.eventType === 'settings_updated') {
+    if (item.sourceType === 'water_quality_reading') return 'Recorded water-quality test';
     if (item.sourceType === 'aquarium_rename') return 'Renamed aquarium';
     return 'Updated aquarium settings';
   }
@@ -79,6 +80,18 @@ const labelEnglish = (item: CareTimelineItem) => {
     return match ? `${match[1]} animals` : undefined;
   }
   if (item.eventType === 'settings_updated') {
+    if (item.sourceType === 'water_quality_reading') {
+      const date = typeof item.payload?.date === 'string' ? item.payload.date : '';
+      const measures = [
+        ['temperatureC','Temp','°C'], ['ph','pH',''],
+        ['ghDgh','GH','°dGH'], ['ammoniaMgL','Ammonia','mg/L'],
+        ['nitriteMgL','Nitrite','mg/L'], ['nitrateMgL','Nitrate','mg/L'],
+      ].flatMap(([key,label,unit]) => {
+        const v = item.payload?.[key];
+        return typeof v === 'number' && Number.isFinite(v) ? [`${label} ${v}${unit ? ' ' + unit : ''}`] : [];
+      });
+      return [date, ...measures].filter(Boolean).join(' · ') || 'Measured water-quality record';
+    }
     if (item.sourceType === 'aquarium_rename') {
       const name = asString(item.payload?.aquariumName)
         || item.label?.replace(/^Renamed to\s+/, '').replace(/^已改为[“"]|[”"]$/g, '');
