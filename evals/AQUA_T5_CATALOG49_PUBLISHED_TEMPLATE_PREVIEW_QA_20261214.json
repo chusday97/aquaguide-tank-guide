@@ -1,0 +1,57 @@
+{
+  "schema": "AQUA_T5_CATALOG49_PUBLISHED_TEMPLATE_PREVIEW_QA_V1",
+  "checkedDate": "2026-12-14",
+  "basePreviewCommit": "8d0622088514154a0003f2fb4b5ef2ecb76bb84f",
+  "source": "Read-only public API https://aqua-tank-guide.vercel.app/api/v1/content-bootstrap?locale=zh-CN",
+  "publishedSpeciesRows": 486,
+  "originalBadcase": {
+    "nonBettaPublishedWithBettaHousingTemplate": 39,
+    "bettaTemplateWithExactDifferentSameTaxonLocalHousingSource": 36,
+    "bettaTemplateUnmatchedIdentityHold": [
+      "sp_0177"
+    ],
+    "matchingLocalTemplateUnchangedButDifferentGenus": [
+      "sp_0043",
+      "sp_0044"
+    ],
+    "totalPlantTemplateOnVariousTypes": 23,
+    "fishWithExactSameTaxonImprovedLocalHousing": 12,
+    "remainingPlantTemplateRecords": 11,
+    "remainingPlantTemplateNote": "Includes hardscape items and two shrimp whose local seed still carries this old copy; not silently replaced."
+  },
+  "scope": {
+    "sourceChanges": [
+      "src/pages/Encyclopedia.tsx"
+    ],
+    "replaceOnlyExactTemplates": true,
+    "compareExactSpeciesIdAndScientificName": true,
+    "useExistingLocalSpeciesCopyNotOtherSpecies": true,
+    "preserveStrongerSolitaryAdvice": true,
+    "cautiousModeForInvalidPlantLabel": true,
+    "unknownIdentityGetsReferencePendingNotice": true,
+    "noDatabaseWrites": true,
+    "noCompatibilityEngineChanges": true,
+    "noReviewerPromotion": true,
+    "noMediaLicenseGrant": true
+  },
+  "localValidation": {
+    "typecheck": "PASS",
+    "mediaSafePreviewViteBuild": "PASS, 9 unapproved-media roots quarantined, 0 unsigned care images emitted",
+    "mediaSafeGuardContract": "17/17 PASS",
+    "catalogReleaseContract": "PASS",
+    "chromeRealPublishedApiRepresentative": "20/20 PASS across 390 and 1440 pixels (10 cases each)",
+    "chromeRealPublishedApiAllCases": "48/49 strict expectations PASS; sp_0198 correctly kept stricter solitary advice",
+    "excludedExpectationExplained": "sp_0198 published plant template is replaced by snakehead species explanation while existing reviewed getSpeciesHousingAuthority returns solitaryRequired=true; displaying 建议单养 is the safe and correct behavior rather than an error.",
+    "safariRealPublishedApiMobile390": "6/6 PASS across sp_0017 sp_0176 sp_0177 sp_0198 sp_0372 sp_0217",
+    "jsErrorsRepresentative": 0,
+    "authorityPreflight": "PASS, releaseAuthorized=false",
+    "localDirtyScopeOnly": true
+  },
+  "release": {
+    "environment": "Preview only, protected SSO",
+    "production": "No changes",
+    "deploymentState": "NOT_DEPLOYED_FOR_THIS_CHANGE",
+    "protectedPreviewLoginQA": "Pending new deployment and authorized SSO session; browser replay is local despite real public API input."
+  },
+  "next": "Commit the exact UI patch with this QA receipt, push existing imageless Preview branch, check Vercel READY and exact SHA, and leave Production unchanged."
+}

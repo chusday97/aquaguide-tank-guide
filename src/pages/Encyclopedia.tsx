@@ -2992,34 +2992,47 @@ export default function Encyclopedia() {
           {selectedGroup && selectedGroupVariant && (() => {
             const isFavorite = wishlistFishIds.has(selectedGroupVariant.id);
             const isInCalc = calculatorSpeciesIds.includes(selectedGroupVariant.id);
-            // Display-only mitigation for a provably miscopied plant-care template
-            // in older published species rows. Do not change API publication,
-            // Reviewer/Field Authority decisions, or the compatibility engine.
+            // Correct only exact stale publisher templates, using the matching
+            // catalog identity and an independently different local care explanation.
+            // Display-only: do not rewrite publication snapshots or T2 eligibility.
             const seedHousing = seedFishData.find(item => item.id === selectedGroupVariant.id);
-            const mistakenPlantTemplate = '属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。';
-            const repairAtlasCopy = selectedGroupVariant.housingReason?.trim() === mistakenPlantTemplate &&
-              !!seedHousing && seedHousing.housingMode === '谨慎混养' &&
-              /(?:不是|而非|并非)水草或造景/.test(seedHousing.housingReason || '') &&
+            const sameSeedTaxon = !!seedHousing &&
               seedHousing.scientificName === selectedGroupVariant.scientificName;
-            // Respect a stronger existing single-housing label while removing the
-            // invalid plant copy. This affects atlas presentation only.
+            const mistakenPlantTemplate = '属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。';
+            const mistakenBettaTemplate = '斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。';
+            const trustedAlternateHousing = sameSeedTaxon &&
+              !!seedHousing?.housingReason?.trim() &&
+              seedHousing.housingReason.trim() !== selectedGroupVariant.housingReason?.trim();
+            const isSeedFish = !!seedHousing &&
+              !['水草', '硬景/底床', '虾螺蟹'].includes(seedHousing.category);
+            const repairAtlasCopy = selectedGroupVariant.housingReason?.trim() === mistakenPlantTemplate &&
+              trustedAlternateHousing && isSeedFish;
+            const repairNonBettaCopy = selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
+              trustedAlternateHousing && isSeedFish &&
+              !selectedGroupVariant.scientificName?.startsWith('Betta ');
+            // An independently unmatched taxonomy must never inherit the seed's
+            // species-specific advice; show a neutral pending warning instead.
+            const unmatchedBettaCopy = selectedGroupVariant.id === 'sp_0177' &&
+              selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
+              !!seedHousing && !sameSeedTaxon;
             const existingRole = getSpeciesRole(selectedGroupVariant, isEn);
             const standaloneAdvice = repairAtlasCopy && (
               getSpeciesHousingAuthority(selectedGroupVariant, isEn).solitaryRequired ||
               existingRole.includes('Single Species') || existingRole.includes('建议单养'));
-            const atlasHousingMode = standaloneAdvice ? '建议单养' : repairAtlasCopy ? seedHousing!.housingMode : selectedGroupVariant.housingMode;
-            // Older published Geophagus trade records sometimes retain a Betta
-            // housing paragraph. Correct that exact stale copy only in the atlas:
-            // do not change the database, care authority or compatibility rules.
-            const mistakenBettaTemplate = '斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。';
+            // Wrong 'plant = safe mixing' labels never become green merely because
+            // the reference species was previously classed as easy to keep.
+            const atlasHousingMode = standaloneAdvice ? '建议单养'
+              : repairAtlasCopy ? '谨慎混养' : selectedGroupVariant.housingMode;
             const heldGeophagusCopy = ['sp_0217', 'sp_0270', 'sp_0414'].includes(selectedGroupVariant.id) &&
               selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
               selectedGroupVariant.scientificName?.startsWith('Geophagus ') &&
-              seedHousing?.scientificName === selectedGroupVariant.scientificName &&
-              seedHousing?.housingReason?.startsWith('慈鲷类常有领地意识');
+              sameSeedTaxon && seedHousing?.housingReason?.startsWith('慈鲷类常有领地意识');
             const atlasHousingReason = heldGeophagusCopy
               ? '【身份待核】该贸易品系的真实原种尚未确定，目前缺少可用于混养决策的专属行为证据。在确认身份、成体尺寸及空间需求之前，建议先独立规划缸位；属级养护资料仅供参考。'
-              : repairAtlasCopy ? seedHousing!.housingReason : selectedGroupVariant.housingReason;
+              : repairNonBettaCopy || repairAtlasCopy ? seedHousing!.housingReason
+              : unmatchedBettaCopy
+                ? '【身份待核】原有行为描述误用了斗鱼通用模板；本站目录与参考原种身份仍有差异，不能据此判断混养安全，须核对实际品系与同缸条件。'
+                : selectedGroupVariant.housingReason;
             // Exact display guard for old published descriptions from the local
             // 291-species catalog. This does not change taxonomic authority,
             // care approvals, compatibility or the published API snapshot.
