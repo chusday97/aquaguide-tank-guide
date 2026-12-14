@@ -113,8 +113,15 @@ export const getAtlasHouseholdCareReferences = (
                               ? '当前商品鱼的身份仍待核。本值只代表已注明范围的家养品系群或容易混称的贸易群体养护参考，不证明本品系或学名正确，也不进入混养判定。'                              : '当前品系身份尚未核实。本值只代表可追溯的原种／相应编号家庭养护参考，不是该品系专属阈值，也不参与入缸和混养判断。',                            directValue:null,directUrl:null,directPublisher:null,
                           };
                         }
-                        const direct = source?.priorityVarietyCareEvidence?.varietyHouseholdFields?.[field];
-                        const directValid = !!direct && direct.fieldAuthorityApproved===false &&
+                        // The indexed priority candidate is specific to its
+                        // catalog variety. A stale published "Blue" name must not
+                        // inherit "Blue Diamond" publisher facts or source links.
+                        const namedVarietyMatches = !!source?.priorityVarietyCareEvidence &&
+                          source.priorityVarietyCareEvidence.catalogScientificName.trim().toLowerCase() ===
+                            (fish.scientificName || '').trim().toLowerCase();
+                        const direct = namedVarietyMatches
+                          ? source?.priorityVarietyCareEvidence?.varietyHouseholdFields?.[field] : undefined;
+                        const directValid = !!direct && direct.fieldAuthorityApproved === false &&
                           /^[a-f0-9]{64}$/.test(direct.originalPageSHA256);
                         const shared=(field==='temperature'||field==='ph'||field==='gh')
                           ? getSharedFamilyHouseholdWaterReference({
@@ -137,6 +144,41 @@ export const getAtlasHouseholdCareReferences = (
                           scope:'direct' as const,sharedNote:null,
                           directValue:null,directUrl:null,directPublisher:null,
                         };
+                        // Preserve only explicitly attributed P. scalare
+                        // parent-species context for the stale public Blue name.
+                        // Group-size remains advice-only. Recorded parent size
+                        // and behaviour are NOT cultivar-specific assessments.
+                        if ((field === 'group_size' || field === 'adult_size' || field === 'temperament') && !identityHeld &&
+                          fish.id === 'sp_0177' &&
+                          fish.scientificName === 'Pterophyllum scalare var. Blue' &&
+                          source?.scientificName === 'Pterophyllum scalare' &&
+                          source.sourceScope === 'base_species_only' &&
+                          source.publisher === 'TankmateChecker' &&
+                          source.sourceUrl === 'https://tankmatechecker.com/fish/angelfish/' &&
+                          source.sourcePageSHA256 === '28e20ae3d48b44a0fa7dfe732722259f6f4e9c02f1878199dab131ef6fef7909' &&
+                          source.sourceReview === 'pending' &&
+                          source.fieldAuthorityApproved === false &&
+                          source.compatibilityEligible === false &&
+                          (field !== 'adult_size' || source.values.adult_size === '6.0 in') &&
+                          (field !== 'temperament' || !!source.values.temperament?.includes('Semi-aggressive'))) {
+                          const sizeOnly = field === 'adult_size';
+                          const behaviorOnly = field === 'temperament';
+                          return {
+                            value:sizeOnly
+                              ? '普通神仙鱼原种体长参考：来源所列成体约 6 in（约 15.2 cm）；这不是当前 Blue 商品品系的独立测量，仍应考虑含鳍体高。'
+                              : behaviorOnly
+                                ? '普通神仙鱼原种行为参考：繁殖期领地性可能增强，同类鱼之间也可能追逐；这不能证明当前 Blue 商品品系与任意同缸鱼混养安全。'
+                                : '普通神仙鱼原种参考：同种关系可能随成鱼配对和繁殖发生变化，需观察同类互动并规划活动空间；当前 Blue 商品品系尚无可靠的统一最低群养尾数。',
+                            url:source.sourceUrl,publisher:source.publisher,
+                            scope:'shared' as const,
+                            sharedNote:sizeOnly
+                              ? '仅是 Pterophyllum scalare 原种体长来源参考，旧版 Blue 商品名不等于已证实的 Blue Diamond 品系，不参与入缸或混养阈值判断。'
+                              : behaviorOnly
+                                ? '仅是 Pterophyllum scalare 原种行为描述；当前 Blue 商品品系行为未独立核实，不提供品系专属混养许可。'
+                                : '仅是 Pterophyllum scalare 原种群养行为参考；旧版 Blue 商品名不能直接等同 Blue Diamond，也不提供该品系的强制群养下限或混养许可。',
+                            directValue:null,directUrl:null,directPublisher:null,
+                          };
+                        }
                         const candidate = source?.next25SourceOnlyCandidate;
                         const candidateMatched = !!candidate &&
                           candidate.catalogScientificName.trim().toLowerCase() === (fish.scientificName || '').trim().toLowerCase() &&

@@ -103,7 +103,44 @@ test('published yellow-catfish taxonomic synonym unlocks only attributed source 
   }, false);
   assert.equal(blueNotDiamond.verifiedLegacySynonym, false);
   assert.equal(blueNotDiamond.exact, false);
-  assert.equal(blueNotDiamond.findReference('group_size'), null);
+  const oldBlueGroup = blueNotDiamond.findReference('group_size');
+  assert.equal(oldBlueGroup?.scope, 'shared');
+  assert.equal(normalizeHouseholdCareFact('group_size', oldBlueGroup?.value).availability, 'advice_only');
+  assert.equal(normalizeHouseholdCareFact('group_size', oldBlueGroup?.value).numeric, null);
+  assert.equal(oldBlueGroup?.publisher, 'TankmateChecker');
+  assert.equal(oldBlueGroup?.directValue, null);
+  assert.equal(oldBlueGroup?.directUrl, null);
+  const oldParentSize = blueNotDiamond.findReference('adult_size');
+  assert.equal(oldParentSize?.scope,'shared');
+  assert.equal(oldParentSize?.publisher,'TankmateChecker');
+  assert.equal(normalizeHouseholdCareFact('adult_size', oldParentSize?.value).numeric?.max,15.2);
+  assert.equal(oldParentSize?.directValue,null);
+  assert.match(oldParentSize?.sharedNote || '',/原种体长/);
+  const oldParentBehaviour = blueNotDiamond.findReference('temperament');
+  assert.equal(oldParentBehaviour?.scope,'shared');
+  assert.equal(oldParentBehaviour?.publisher,'TankmateChecker');
+  assert.equal(normalizeHouseholdCareFact('temperament', oldParentBehaviour?.value).availability,'specific_value');
+  assert.ok(normalizeHouseholdCareFact('temperament', oldParentBehaviour?.value).behaviorTags.includes('territorial'));
+  assert.equal(oldParentBehaviour?.directValue,null);
+  assert.match(oldParentBehaviour?.sharedNote || '',/原种行为/);
+  for (const field of ['temperature','ph','adult_size','temperament'] as const) {
+    const oldValue = blueNotDiamond.findReference(field);
+    assert.equal(oldValue?.directValue ?? null, null, field);
+    assert.equal(oldValue?.directUrl ?? null, null, field);
+    assert.notEqual(oldValue?.publisher, 'TropAquatics', field);
+  }
+  const genuineBlueDiamond = getAtlasHouseholdCareReferences({
+    id:'sp_0177', scientificName:'Pterophyllum scalare var. Blue Diamond',
+  }, false);
+  assert.equal(genuineBlueDiamond.findReference('temperature')?.directPublisher, 'TropAquatics');
+  assert.equal(genuineBlueDiamond.findReference('adult_size')?.publisher, 'TropAquatics');
+  assert.equal(genuineBlueDiamond.findReference('group_size')?.publisher, 'Seriously Fish');
+  const unrelatedBlueName = getAtlasHouseholdCareReferences({
+    id:'sp_0177', scientificName:'Pterophyllum scalare var. Marble',
+  }, false);
+  assert.equal(unrelatedBlueName.findReference('group_size'), null);
+  assert.equal(unrelatedBlueName.findReference('adult_size'), null);
+  assert.equal(unrelatedBlueName.findReference('temperature')?.directValue, null);
 });
 
 test('public API returns the same 291 source facts and retains three-tier summary', async () => {

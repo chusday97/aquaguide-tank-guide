@@ -3262,7 +3262,7 @@ export default function Encyclopedia() {
                           selectedGroupVariant.scientificName === 'Pterophyllum scalare var. Blue' && (
                           <span data-atlas-variety-identity-pending="sp_0177"
                             className="mt-0.5 inline-block text-[10px] font-semibold not-italic text-amber-700">
-                            {isEn ? 'Trade strain unverified · Not equated to Blue Diamond' : '品系命名待核 · 不等同于 Blue Diamond'}
+                            {isEn ? 'Trade strain unverified · Blue Diamond equivalence not established' : '品系命名待核 · 与 Blue Diamond 是否同品系尚未确认'}
                           </span>
                         )}
                       </p>
@@ -3715,7 +3715,9 @@ export default function Encyclopedia() {
                               </a>
                             </p>
                           )}
-                          {isBaseSpeciesContext && reference.priorityVarietyCareEvidence && (
+                          {isBaseSpeciesContext && reference.priorityVarietyCareEvidence &&
+                            reference.priorityVarietyCareEvidence.catalogScientificName.trim().toLowerCase() ===
+                              atlasScientificName && (
                             <section
                               data-variant-household-source={reference.speciesId}
                               data-variant-family={reference.priorityVarietyCareEvidence.family}

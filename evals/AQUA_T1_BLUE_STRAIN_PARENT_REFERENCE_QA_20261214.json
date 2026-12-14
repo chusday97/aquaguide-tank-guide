@@ -1,0 +1,101 @@
+{
+  "schema": "AQUA_T1_PUBLISHED_BLUE_VARIETY_STRICT_PARENT_REFERENCE_QA_V1",
+  "date": "2026-12-14",
+  "baseCommit": "de71088d553b50ea86382b8bf6b847b76b5d9df9",
+  "scope": "sp_0177 old published Blue-versus-local Blue Diamond trade-name discrepancy; prevent wrong-strain care source inheritance; show attributed Pterophyllum scalare parent context only",
+  "findings": {
+    "published": {
+      "catalogKey": "sp_0177",
+      "name": "红眼蓝钻神仙",
+      "scientificName": "Pterophyllum scalare var. Blue"
+    },
+    "local": {
+      "catalogKey": "sp_0177",
+      "name": "蓝钻神仙",
+      "scientificName": "Pterophyllum scalare var. Blue Diamond"
+    },
+    "identicalCultivarProven": false,
+    "sameBiologicalParent": "Pterophyllum scalare",
+    "businessListings": [
+      {
+        "publisher": "Aqua Distribution",
+        "label": "Blue Angelfish Pterophyllum scalare",
+        "url": "https://aquadistribution.co.uk/product/blue-angelfish-pterophyllum-scalare/"
+      },
+      {
+        "publisher": "Aqua Distribution",
+        "label": "Blue Diamond Angelfish Pterophyllum scalare 5cm",
+        "url": "https://aquadistribution.co.uk/product/blue-diamond-angelfish-pterophyllum-scalare-5cm/"
+      },
+      {
+        "publisher": "Aquatic Arts",
+        "label": "Blue Diamond Angelfish Pterophyllum scalare Tank-Bred",
+        "url": "https://aquaticarts.com/products/blue-diamond-angelfish"
+      }
+    ],
+    "interpretation": "The trade distinguishes labels in current seller listings, but this is not a genetic certification and does not establish they are one strain or that they are distinct breeding lineages. Photos/eye color do not prove identity. No automatic scientific-name rewrite.",
+    "lastResortIdentity": "SKU/wholesale breeder batch provenance or direct specimen tracing required for cultivar equivalence; otherwise keep the legacy trade label."
+  },
+  "bug": {
+    "before": "getAtlasHouseholdCareReferences could expose local Blue Diamond candidate directValue/directUrl for older 'var. Blue' because variant catalog name was not checked; the source archive rendered a Blue Diamond-specific priority batch unconditionally.",
+    "after": "Strict case-normalized catalog variety match gates all priority fields and archive block; old Blue cannot show TropAquatics Blue Diamond adult size/temperature as its own.",
+    "sourceProtection": "No fieldAuthority approvals or compatibility thresholds altered."
+  },
+  "parentOnlyCare": {
+    "catalogKey": "sp_0177",
+    "recordLabel": "Pterophyllum scalare var. Blue",
+    "publisher": "TankmateChecker",
+    "url": "https://tankmatechecker.com/fish/angelfish/",
+    "archivedSourceSHA256": "28e20ae3d48b44a0fa7dfe732722259f6f4e9c02f1878199dab131ef6fef7909",
+    "sourceScope": "base_species_only",
+    "review": "pending",
+    "fieldAuthorityApproved": false,
+    "compatibilityEligible": false,
+    "fields": [
+      {
+        "field": "group_size",
+        "availability": "advice_only",
+        "textScope": "Parent-species behavior / pairing dynamics. No minimum group size established for the trade strain."
+      },
+      {
+        "field": "adult_size",
+        "availability": "specific_value",
+        "textScope": "Parent P. scalare source gives 6 in ~15.2 cm. Not verified for Blue specific trade strain; reviewed existing value still wins."
+      },
+      {
+        "field": "temperament",
+        "availability": "specific_value",
+        "textScope": "Parent territorial behavior during spawning, not exact Blue strain phenotype or a compatibility ruling."
+      }
+    ]
+  },
+  "regression": {
+    "typescript": "PASS",
+    "sourceNormalizationAndPublicAPI": "4/4 PASS",
+    "catalogReleaseContract": "PASS",
+    "safeImagelessBuild": "PASS; 9 unsigned fish/Care asset roots quarantined, no media rights granted",
+    "mediaGuard": "17/17 PASS",
+    "chrome390PublishedPublicAPIFull291": "PASS 291/291, zero page errors, zero missing cards and no horizontal overflow",
+    "nativeSafari390PublishedPublicAPITargets": "PASS 4/4, including sp_0177, sp_0047, sp_0110, sp_0372",
+    "oldPublicSnapshotWithNewUI": {
+      "species": 291,
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30,
+      "specific_value": 1910,
+      "advice_only": 97,
+      "missing": 30
+    },
+    "localCanonicalCatalogUnchanged": {
+      "species": 291,
+      "reviewed": 620,
+      "source_reference": 1387,
+      "pending": 30,
+      "specific_value": 1911,
+      "advice_only": 96,
+      "missing": 30
+    },
+    "sourceArchiveLeak": false
+  },
+  "release": "Original SSO-protected imageless Preview branch only. Production unchanged; authenticated online SSO readback and image rights remain independent."
+}
