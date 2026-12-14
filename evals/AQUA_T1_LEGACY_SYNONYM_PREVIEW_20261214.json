@@ -1,0 +1,114 @@
+{
+  "schema": "AQUA_T1_LEGACY_PUBLISHED_SYNONYM_PREVIEW_QA_V1",
+  "date": "2026-12-14",
+  "parentCommit": "cfeaaf6d21e81ef51dd94435d88aaaab9fc77ed2",
+  "scope": "One documented species synonym sp_0047 and one distinct held trade-name sp_0177. Browser/source-only projection; no publication DB update, identity mutation or compatibility rule promotion.",
+  "taxonomy": {
+    "catalogKey": "sp_0047",
+    "legacyProductionScientificName": "Pseudobagrus fulvidraco",
+    "currentCatalogScientificName": "Tachysurus fulvidraco",
+    "taxonomicRelation": "same species; accepted-name/homotypic synonym",
+    "verification": [
+      {
+        "publisher": "NCBI Taxonomy",
+        "uri": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=1234273",
+        "claim": "Tachysurus fulvidraco; homotypic synonym Pseudobagrus fulvidraco"
+      },
+      {
+        "publisher": "FishBase",
+        "uri": "https://www.fishbase.org/Nomenclature/SynonymSummary.php?GSID=4595&GenusName=Pseudobagrus&ID=63831&SpecCode=28052&SpeciesName=fulvidraco&SynonymsRef=13397",
+        "claim": "Pseudobagrus fulvidraco synonym for Tachysurus fulvidraco"
+      }
+    ],
+    "originalHouseholdPublisher": {
+      "publisher": "Einrichtungsbeispiele",
+      "originalUrl": "https://www.einrichtungsbeispiele.de/zierfische/asien-australien/tachysurus-fulvidraco-slnk.html",
+      "priorArchivedHtmlSha256": "23f543b8eae3c211f66c006e0fc8c08fe31ca535a0e4a760ffe569393f52a1d8",
+      "sourceScope": "exact_species",
+      "sourceReview": "pending",
+      "fieldAuthorityApproved": false,
+      "compatibilityEligible": false,
+      "scopeNote": "Original source family aquarium advice; >=720 L and >=200 cm for full-grown fish groups are publisher recommendations, not universally reviewed stocking thresholds."
+    }
+  },
+  "legacyTradeStrain": {
+    "catalogKey": "sp_0177",
+    "oldScientificName": "Pterophyllum scalare var. Blue",
+    "currentLocalScientificName": "Pterophyllum scalare var. Blue Diamond",
+    "decision": "no synonym equivalence; parent-species background may be shown labeled, trade strain group_size remains pending; no inherited variety claim"
+  },
+  "guards": {
+    "exactCatalogIDAndLegacyBinomialRequired": true,
+    "identityHeldMustBeFalse": true,
+    "specialistPublisherAndOriginalUrlAndSourceShaAndScopeMatched": true,
+    "sourceReviewPending": true,
+    "fieldAuthorityApprovedFalse": true,
+    "compatibilityEligibleFalse": true,
+    "nonMatchingOrOtherGenusExcluded": true,
+    "currentCatalogSourceUnchanged": true,
+    "oldPublishedTaxonAndNameUnchanged": true,
+    "originalSourceArchiveAndInlineFieldSourceUnified": true,
+    "publishedSnapshotWrites": 0,
+    "t2CompatibilityRulesChanged": 0,
+    "ssoProtectionRelaxed": false,
+    "mediaRightsChanged": false
+  },
+  "replay": {
+    "realPublicProductionBootstrap": {
+      "source": "https://aqua-tank-guide.vercel.app/api/v1/content-bootstrap?locale=zh-CN",
+      "speciesRows": 486,
+      "mode": "saved read-only real production API envelope from 2026-12-14; local browser playback, not server-side replacement"
+    },
+    "previousOldSnapshotWithNewAtlas": {
+      "catalogRows": 291,
+      "reviewed": 620,
+      "sourceReference": 1381,
+      "pending": 36,
+      "specific": 1905,
+      "advice": 96,
+      "missing": 36
+    },
+    "afterOldSnapshotWithSynonymAwareAtlas": {
+      "catalogRows": 291,
+      "reviewed": 620,
+      "sourceReference": 1386,
+      "pending": 31,
+      "specific": 1910,
+      "advice": 96,
+      "missing": 31
+    },
+    "currentLocalSourceCatalogUnchanged": {
+      "catalogRows": 291,
+      "reviewed": 620,
+      "sourceReference": 1387,
+      "pending": 30,
+      "specific": 1911,
+      "advice": 96,
+      "missing": 30
+    },
+    "resolvedProductionAgeGap": 5,
+    "remainingLegacyGap": {
+      "catalogKey": "sp_0177",
+      "field": "group_size",
+      "count": 1
+    }
+  },
+  "tests": {
+    "typescript": "PASS",
+    "localApiTests": "4/4 PASS",
+    "catalogReleaseContract": "PASS",
+    "imagelessPreviewBuild": "PASS, 9 unsigned fish/Care roots excluded",
+    "imagelessGuard": "17/17 PASS",
+    "chrome390Full291OldPublicAPI": "PASS, exact 620/1386/31; 0 errors, 0 missing cards, 0 horizontal overflow",
+    "chrome390and1440SynonymAndStrainArchive": "4/4 PASS; old source archive linked to original reference, Blue strain stays parent-only",
+    "nativeSafari390OldPublicAPIArchive": "3/3 PASS; sp_0047, sp_0177, sp_0110",
+    "noAuthenticatedLiveProtectedPreviewQA": true
+  },
+  "release": {
+    "target": "existing SSO-protected Preview branch only",
+    "productionChanged": false,
+    "authoritativeSnapshotUpdated": false,
+    "ssologgedInOnlineQA": "pending",
+    "imageryPublication": "not approved"
+  }
+}

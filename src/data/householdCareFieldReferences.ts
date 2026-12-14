@@ -2,14 +2,37 @@
  * Original-source and named-variety context NEVER confer compatibility approval.
  * Keep browser and server projections identical, including identity holds.
  */
-import { getHouseholdSourceOnlyBatchReference } from './catalogHouseholdSourceOnlyBatchReferences';
+import { getHouseholdSourceOnlyBatchReference, getLegacyYellowCatfishHouseholdReference } from './catalogHouseholdSourceOnlyBatchReferences';
 import { getSharedFamilyHouseholdWaterReference } from './catalogOpenLicensedHouseholdCareBatch';
 import type { HouseholdCareField } from './householdCareFieldNormalization';
 
 export const getAtlasHouseholdCareReferences = (
   fish: { id: string; scientificName: string }, identityHeld: boolean,
 ) => {
-  const source = getHouseholdSourceOnlyBatchReference(fish.id);
+  // The legacy name and current name are taxonomic synonyms (NCBI 1234273).
+  // Reuse a pre-existing original household source for *only* this exact
+  // publication ID/name. Do not crosswalk similarly named commercial strains.
+  const isLegacyYellowCatfishName = !identityHeld &&
+    fish.id === 'sp_0047' && fish.scientificName === 'Pseudobagrus fulvidraco';
+  const source = isLegacyYellowCatfishName
+    ? getLegacyYellowCatfishHouseholdReference()
+    : getHouseholdSourceOnlyBatchReference(fish.id);
+  // A single, independently documented SAME-SPECIES synonym, never a
+  // trade-strain crosswalk. FishBase/NCBI: Pseudobagrus fulvidraco
+  // = Tachysurus fulvidraco (NCBI taxonomy ID 1234273).
+  // This only restores attributed T1 household references for the stale
+  // publication label; it cannot approve any compatibility or housing fact.
+  const verifiedLegacySynonym = !!source && !identityHeld &&
+    fish.id === 'sp_0047' &&
+    fish.scientificName === 'Pseudobagrus fulvidraco' &&
+    source.scientificName === 'Tachysurus fulvidraco' &&
+    source.sourceScope === 'exact_species' &&
+    source.publisher === 'Einrichtungsbeispiele' &&
+    source.sourceUrl === 'https://www.einrichtungsbeispiele.de/zierfische/asien-australien/tachysurus-fulvidraco-slnk.html' &&
+    source.sourcePageSHA256 === '23f543b8eae3c211f66c006e0fc8c08fe31ca535a0e4a760ffe569393f52a1d8' &&
+    source.sourceReview === 'pending' &&
+    source.fieldAuthorityApproved === false &&
+    source.compatibilityEligible === false;
                       const independentlyReferencedHeldLoach = !!source &&
                         fish.id === 'sp_0127' &&
                         fish.scientificName === 'Botia almorhae' &&
@@ -23,7 +46,7 @@ export const getAtlasHouseholdCareReferences = (
                         source.sourceReview !== 'insufficient' &&
                         source.sourceScope === 'exact_species' &&
                         source.publisher !== 'FishBase' && // FishBase environment/maximum records are not household husbandry guidance.
-                        source.scientificName.trim().toLowerCase() === (fish.scientificName || '').trim().toLowerCase() &&
+                        (source.scientificName.trim().toLowerCase() === (fish.scientificName || '').trim().toLowerCase() || verifiedLegacySynonym) &&
                         /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
                       const independentlyMatchedGuppy = !!source &&
                         (fish.id === 'sp_0145' || fish.id === 'sp_0170') &&
@@ -144,6 +167,6 @@ export const getAtlasHouseholdCareReferences = (
                           directValue:null,directUrl:null,directPublisher:null,
                         };
                       };
-  return { source, independentlyReferencedHeldLoach, exact,
+  return { source, independentlyReferencedHeldLoach, exact, verifiedLegacySynonym,
     heldOriginalSourcePreview, heldDomesticTradePreview, findReference } as const;
 };

@@ -3258,6 +3258,13 @@ export default function Encyclopedia() {
                             {isEn ? 'Catalog scientific name unverified' : '目录学名待核 · 勿按此名直接配鱼'}
                           </span>
                         )}
+                        {selectedGroupVariant.id === 'sp_0177' &&
+                          selectedGroupVariant.scientificName === 'Pterophyllum scalare var. Blue' && (
+                          <span data-atlas-variety-identity-pending="sp_0177"
+                            className="mt-0.5 inline-block text-[10px] font-semibold not-italic text-amber-700">
+                            {isEn ? 'Trade strain unverified · Not equated to Blue Diamond' : '品系命名待核 · 不等同于 Blue Diamond'}
+                          </span>
+                        )}
                       </p>
 
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
@@ -3302,7 +3309,13 @@ export default function Encyclopedia() {
                       const minTank = getMinimumTankLiters(selectedGroupVariant);
                       const sizeProfile = buildSpeciesKnowledgeProfile(selectedGroupVariant).knowledge.spaceAndGrowth;
                       const adult = sizeProfile?.evidence.reviewStatus === 'reviewed' ? sizeProfile.adultLengthCm : null;
-                      const source = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
+                      // One provenance-aware source projection for both inline cards
+                      // and the source archive; current records remain unchanged.
+                      const { source, exact, independentlyReferencedHeldLoach, heldOriginalSourcePreview,
+                        heldDomesticTradePreview, verifiedLegacySynonym, findReference } = getAtlasHouseholdCareReferences(
+                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
+                        reviewed.identityHeld,
+                      );
                       // Identity-held genus/trade sources are contextual references only.
                       // Never promote them to species-specific metrics or T2 authority.
                       const genusContextOnly = !!source && reviewed.identityHeld &&
@@ -3318,13 +3331,8 @@ export default function Encyclopedia() {
                         source.publisherScientificName === 'Channa bipuli' &&
                         source.sourceReview !== 'insufficient' && !source.fieldAuthorityApproved &&
                         !source.compatibilityEligible && /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
-                      // Exact archived Yo-Yo Loach household care is visible as source-only
-                      // while its taxonomic/trade identity remains formally held.
-                      const { exact, independentlyReferencedHeldLoach, heldOriginalSourcePreview,
-                        heldDomesticTradePreview, findReference } = getAtlasHouseholdCareReferences(
-                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
-                        reviewed.identityHeld,
-                      );
+                      // Archived source-only facts never change the reviewed
+                      // knowledge ranges or compatibility / stocking eligibility.
                       // Some audited "reviewed" size facts are published maximum
                       // records (TL/SL), not the typical adult size in a home tank.
                       // Preserve the reviewed number but disclose its measurement
@@ -3381,6 +3389,24 @@ export default function Encyclopedia() {
                                 : (isEn ? 'The trade name Blue Moon is linked to Channa bipuli, but this record still says Channa lorti. These may not describe the same fish.' : 'Blue Moon 等贸易名有资料关联 Channa bipuli，但本站记录仍为 Channa lorti；未核对实鱼前不能认定两者相同。')}</p>
                               <p className="mt-1 font-medium text-amber-800">{isEn ? 'Reference only · Do not use for stocking or tankmate decisions.' : '仅供认识鱼种，不作为入缸、混养或品系安全阈值。'}</p>
                               <a data-atlas-context-source-link={selectedGroupVariant.id} href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sky-800 underline underline-offset-2">{isEn ? `Original source: ${source.publisher}` : `查看来源：${source.publisher}`}</a>
+                            </aside>
+                          )}
+                          {verifiedLegacySynonym && (
+                            <aside data-atlas-verified-taxonomic-synonym="sp_0047"
+                              className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
+                              <p className="font-semibold text-slate-800">
+                                {isEn ? 'Verified species synonym · Original publication name preserved' : '同物异名已核对 · 旧目录名称暂保留'}
+                              </p>
+                              <p className="mt-1">
+                                {isEn
+                                  ? 'Pseudobagrus fulvidraco and Tachysurus fulvidraco refer to the same species. The source values below are attributed home-care references, not approved stocking or tankmate limits.'
+                                  : 'Pseudobagrus fulvidraco 与 Tachysurus fulvidraco 是同一物种的新旧学名。下方资料是带来源的家庭养护参考，不代表已批准的入缸或混养阈值。'}
+                              </p>
+                              <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=1234273"
+                                target="_blank" rel="noopener noreferrer"
+                                className="mt-1 inline-block text-sky-800 underline underline-offset-2">
+                                {isEn ? 'Taxonomy evidence (NCBI)' : '查看学名依据（NCBI）'}
+                              </a>
                             </aside>
                           )}
                           {fields.map(({key,label,full}) => {
@@ -3525,7 +3551,10 @@ export default function Encyclopedia() {
                       <summary className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-medium text-slate-500 hover:text-sky-800"><BookOpen className="h-3.5 w-3.5"/>{isEn?'All source records':'完整来源档案'}</summary>
                       <div className="mt-2 space-y-2">
                     {(() => {
-                      const reference = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
+                      const { source: reference, verifiedLegacySynonym: archiveVerifiedLegacySynonym } = getAtlasHouseholdCareReferences(
+                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
+                        getCompatibilitySpeciesOverview(selectedGroupVariant).identityHeld,
+                      );
                       const atlasScientificName = (selectedGroupVariant.scientificName || '').trim().toLowerCase();
                       const publisherScientificName = reference?.scientificName.trim().toLowerCase() ?? '';
                       const isBaseSpeciesContext = reference?.sourceScope === 'base_species_only'
@@ -3586,6 +3615,7 @@ export default function Encyclopedia() {
                         );
                       }
                       const sourceMismatch = publisherScientificName !== atlasScientificName &&
+                        !archiveVerifiedLegacySynonym &&
                         !isBaseSpeciesContext && !isDomesticComplexContext && !isNonDecisionContext;
                       const identityWithheld = !isBaseSpeciesContext && !isDomesticComplexContext &&
                         !isNonDecisionContext && identityReviewHeld && !exactSpecialistLNumberReference;
@@ -3619,7 +3649,7 @@ export default function Encyclopedia() {
                           data-atlas-household-source-reference={reference.speciesId}
                           data-source-review={reference.sourceReview}
                           data-source-reference-field-count={presentSourceFieldCount}
-                          data-source-applicability={isTradeIdentityContext ? 'trade_identity_context_only' : isGenusContext ? 'genus_context_only' : isHybridContext ? 'hybrid_group_context_only' : isDomesticComplexContext ? 'domestic_complex_context_only' : isBaseSpeciesContext ? 'base_species_only' : reference.sourceScope === 'exact_species' ? 'exact_species' : 'source_scope_pending'}
+                          data-source-applicability={archiveVerifiedLegacySynonym ? 'documented_species_synonym_only' : isTradeIdentityContext ? 'trade_identity_context_only' : isGenusContext ? 'genus_context_only' : isHybridContext ? 'hybrid_group_context_only' : isDomesticComplexContext ? 'domestic_complex_context_only' : isBaseSpeciesContext ? 'base_species_only' : reference.sourceScope === 'exact_species' ? 'exact_species' : 'source_scope_pending'}
                           data-field-authority-approved="false"
                           data-compatibility-eligible="false"
                           className="rounded-[14px] border border-sky-200 bg-sky-50/60 p-3 shadow-2xs"

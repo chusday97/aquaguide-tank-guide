@@ -65,6 +65,47 @@ test('exact source rules retain reviewed identity holds and advice-only group ga
   assert.equal(HOUSEHOLD_CARE_FIELDS.length, 7);
 });
 
+test('published yellow-catfish taxonomic synonym unlocks only attributed source facts', () => {
+  const legacy = getAtlasHouseholdCareReferences({
+    id: 'sp_0047', scientificName: 'Pseudobagrus fulvidraco',
+  }, false);
+  assert.equal(legacy.verifiedLegacySynonym, true);
+  assert.equal(legacy.exact, true);
+  assert.equal(legacy.source?.publisher, 'Einrichtungsbeispiele');
+  assert.equal(legacy.source?.fieldAuthorityApproved, false);
+  assert.equal(legacy.source?.compatibilityEligible, false);
+  assert.equal(normalizeHouseholdCareFact('tank_size', legacy.findReference('tank_size')?.value).availability, 'specific_value');
+  assert.equal(normalizeHouseholdCareFact('group_size', legacy.findReference('group_size')?.value).numeric?.min, 3);
+  assert.equal(legacy.findReference('group_size')?.url,
+    'https://www.einrichtungsbeispiele.de/zierfische/asien-australien/tachysurus-fulvidraco-slnk.html');
+
+  const current = getAtlasHouseholdCareReferences({
+    id: 'sp_0047', scientificName: 'Tachysurus fulvidraco',
+  }, false);
+  assert.equal(current.verifiedLegacySynonym, false);
+  assert.equal(current.exact, true);
+  assert.equal(current.source?.publisher, 'Aquario', 'unchanged current-species reference projection');
+
+  const wrong = getAtlasHouseholdCareReferences({
+    id: 'sp_0047', scientificName: 'Pseudobagrus vachellii',
+  }, false);
+  assert.equal(wrong.exact, false);
+  assert.equal(wrong.findReference('tank_size'), null);
+
+  const identityHeld = getAtlasHouseholdCareReferences({
+    id: 'sp_0047', scientificName: 'Pseudobagrus fulvidraco',
+  }, true);
+  assert.equal(identityHeld.verifiedLegacySynonym, false);
+  assert.equal(identityHeld.findReference('tank_size'), null);
+
+  const blueNotDiamond = getAtlasHouseholdCareReferences({
+    id: 'sp_0177', scientificName: 'Pterophyllum scalare var. Blue',
+  }, false);
+  assert.equal(blueNotDiamond.verifiedLegacySynonym, false);
+  assert.equal(blueNotDiamond.exact, false);
+  assert.equal(blueNotDiamond.findReference('group_size'), null);
+});
+
 test('public API returns the same 291 source facts and retains three-tier summary', async () => {
   const app = createBusinessApiApp();
   const server = app.listen(0, '127.0.0.1');

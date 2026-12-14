@@ -2861,6 +2861,11 @@ const yellowCatfishSpecialistHouseholdReference: Readonly<Record<string, Househo
     }),
   }),
 });
+// Retain the previously archived specialist source for the one formally
+// documented legacy synonym. The enriched current-source projection has a
+// different publisher; do not silently substitute its housing recommendations.
+export const getLegacyYellowCatfishHouseholdReference = (): HouseholdSourceOnlyReference =>
+  yellowCatfishSpecialistHouseholdReference.sp_0047;
 /**
  * T1: exact existing freshwater species with specialist household-care
  * source pages (HTTP 200 original page SHA observed on 2026-12-10).
