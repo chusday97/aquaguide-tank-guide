@@ -3260,6 +3260,21 @@ export default function Encyclopedia() {
                       const sizeProfile = buildSpeciesKnowledgeProfile(selectedGroupVariant).knowledge.spaceAndGrowth;
                       const adult = sizeProfile?.evidence.reviewStatus === 'reviewed' ? sizeProfile.adultLengthCm : null;
                       const source = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
+                      // Identity-held genus/trade sources are contextual references only.
+                      // Never promote them to species-specific metrics or T2 authority.
+                      const genusContextOnly = !!source && reviewed.identityHeld &&
+                        ['sp_0217', 'sp_0270', 'sp_0414'].includes(selectedGroupVariant.id) &&
+                        source.speciesId === selectedGroupVariant.id &&
+                        source.sourceScope === 'genus_context_only' && source.scientificName === 'Geophagus' &&
+                        source.sourceReview !== 'insufficient' && !source.fieldAuthorityApproved &&
+                        !source.compatibilityEligible && /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
+                      const tradeIdentityOnly = !!source && reviewed.identityHeld &&
+                        selectedGroupVariant.id === 'sp_0110' &&
+                        source.speciesId === selectedGroupVariant.id &&
+                        source.sourceScope === 'trade_identity_context_only' &&
+                        source.publisherScientificName === 'Channa bipuli' &&
+                        source.sourceReview !== 'insufficient' && !source.fieldAuthorityApproved &&
+                        !source.compatibilityEligible && /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
                       // Exact archived Yo-Yo Loach household care is visible as source-only
                       // while its taxonomic/trade identity remains formally held.
                       const { exact, independentlyReferencedHeldLoach, heldOriginalSourcePreview,
@@ -3313,11 +3328,29 @@ export default function Encyclopedia() {
                       };
                       return (
                          <section data-atlas-unified-care={selectedGroupVariant.id} data-atlas-care-source-scope={source?.sourceScope || 'none'} data-atlas-care-source-matched={String(exact)} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {source && (genusContextOnly || tradeIdentityOnly) && (
+                            <aside data-atlas-context-reference={selectedGroupVariant.id} data-atlas-context-grade={genusContextOnly ? 'genus_only' : 'trade_identity_only'} className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
+                              <p className="font-semibold text-slate-800">{genusContextOnly
+                                ? (isEn ? 'Genus-level background is available' : '已有食土鲷属参考资料')
+                                : (isEn ? 'A possible trade-name identity is documented' : '已有蓝月光雷龙的贸易身份线索')}</p>
+                              <p className="mt-1">{genusContextOnly
+                                ? (isEn ? 'The original Geophagus species is unverified. Notes below describe the genus, not this variety’s confirmed care requirements.' : '具体母种尚未确定；下方是食土鲷属的参考信息，不是当前品系已确认的水质、缸容或体长要求。')
+                                : (isEn ? 'The trade name Blue Moon is linked to Channa bipuli, but this record still says Channa lorti. These may not describe the same fish.' : 'Blue Moon 等贸易名有资料关联 Channa bipuli，但本站记录仍为 Channa lorti；未核对实鱼前不能认定两者相同。')}</p>
+                              <p className="mt-1 font-medium text-amber-800">{isEn ? 'Reference only · Do not use for stocking or tankmate decisions.' : '仅供认识鱼种，不作为入缸、混养或品系安全阈值。'}</p>
+                              <a data-atlas-context-source-link={selectedGroupVariant.id} href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sky-800 underline underline-offset-2">{isEn ? `Original source: ${source.publisher}` : `查看来源：${source.publisher}`}</a>
+                            </aside>
+                          )}
                           {fields.map(({key,label,full}) => {
                             const approved = !!verified[key], ref = findReference(key);
                             const parsedFact = ref ? normalizeHouseholdCareFact(key, ref.value) : null;
                             const completeness = approved ? 'specific_value' : parsedFact?.availability || 'missing';
                             const status = approved?'reviewed':ref?'source_reference':'pending';
+                            // Inline source context may be read even while every precise
+                            // cultivar field remains pending and absent from the public API.
+                            const genusBackground = genusContextOnly && !approved && !ref
+                              ? source?.values[key]?.trim() || null : null;
+                            const balloonAdultGap = key === 'adult_size' && !approved && !ref &&
+                              ['sp_0372', 'sp_0416'].includes(selectedGroupVariant.id);
                             const range = key==='temperature' ? temp : key==='ph' ? ph : null;
                             const lower = key==='temperature'?16:4.5, upper=key==='temperature'?34:9;
                             const left = range?Math.max(0,Math.min(100,(range.min-lower)/(upper-lower)*100)):0;
@@ -3405,6 +3438,16 @@ export default function Encyclopedia() {
                                 <p data-atlas-care-primary={key} className={`mt-1 text-slate-800 ${approved?'text-[13px] font-bold':'text-[12px] font-semibold leading-relaxed'}`}>
                                   {verified[key] || (parsedFact?.display || (isEn?'No specific home-care value yet':'暂无具体养护值'))}
                                 </p>
+                                {genusBackground && (
+                                  <p data-atlas-care-genus-background={key} className="mt-1.5 text-[11px] leading-relaxed text-sky-800">
+                                    <span className="font-semibold">{isEn ? 'Genus context (not this variety): ' : '属级资料参考（非本品系数值）：'}</span>{genusBackground}
+                                  </p>
+                                )}
+                                {balloonAdultGap && (
+                                  <p data-atlas-care-variant-size-gap={selectedGroupVariant.id} className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
+                                    {isEn ? 'The adult size of this exact balloon variety is not established. Other sourced care context remains available above.' : '仅该短体品系的准确成体尺寸仍缺直接来源；其他已有来源参考可继续查看，不套用普通原种体长。'}
+                                  </p>
+                                )}
                                 {!approved && ref && <p data-atlas-care-reference-type={key} className="mt-1 text-[10px] text-slate-500">{parsedFact?.availability === 'specific_value' ? (isEn?'Publisher reference · not a mixing limit':'来源具体值 · 非混养安全阈值') : (isEn?'Publisher advice · no specific value':'仅文字养护建议 · 具体值待补')}</p>}
                                 {approved && range && (
                                   <div className="mt-2 relative h-2 overflow-hidden rounded-full bg-slate-100">

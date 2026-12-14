@@ -1,0 +1,70 @@
+{
+  "schema": "AQUA_T5_ATLAS285_SIX_FISH_IMAGELESS_PREVIEW_QA_20261214_V1",
+  "date": "2026-12-14",
+  "exactBase": "468f55a93b8aa64bbc0d2be0680db16b733110af",
+  "previewBranchTarget": "release/aqua-t6-atlas285-imageless-preview-20261214",
+  "scope": "Existing 291 freshwater atlas; local UI presentation of six unresolved species only; do not mutate household source values, reviewer approvals, API contract, compatibility, images, user or Production data.",
+  "changePaths": [
+    "src/pages/Encyclopedia.tsx"
+  ],
+  "species": [
+    {
+      "id": "sp_0217",
+      "type": "Geophagus genus context",
+      "exactFieldPending": 7,
+      "visibleContextFields": 4
+    },
+    {
+      "id": "sp_0270",
+      "type": "Geophagus genus context",
+      "exactFieldPending": 7,
+      "visibleContextFields": 4
+    },
+    {
+      "id": "sp_0414",
+      "type": "Geophagus genus context",
+      "exactFieldPending": 7,
+      "visibleContextFields": 4
+    },
+    {
+      "id": "sp_0110",
+      "type": "Blue Moon trade identity candidate Channa bipuli; catalog Channa lorti remains unresolved",
+      "exactFieldPending": 7,
+      "visibleContextFields": 0
+    },
+    {
+      "id": "sp_0372",
+      "type": "Balloon cultivar adult size unresolved",
+      "exactFieldPending": 1
+    },
+    {
+      "id": "sp_0416",
+      "type": "Super Balloon cultivar adult size unresolved",
+      "exactFieldPending": 1
+    }
+  ],
+  "controls": {
+    "reviewedFieldPromotion": 0,
+    "compatibilityEligibilityChanges": 0,
+    "newNumericThresholds": 0,
+    "imagesLicensedByThisChange": 0,
+    "productionDeployments": 0,
+    "productionWrites": 0,
+    "sourceLinkRequired": true,
+    "contextClearlyNotSpeciesRecommendation": true
+  },
+  "localValidation": {
+    "cleanBase": true,
+    "preflight": "PASS local development, releaseAuthorized false",
+    "browserChrome390And1440": "12/12 PASS",
+    "browserNativeSafari18_3_390": "6/6 PASS",
+    "typecheck": "PASS after required local business API bundle build",
+    "viteBuild": "PASS with AQUA_MEDIA_SAFE_PREVIEW=1 VITE_AQUA_MEDIA_SAFE_PREVIEW=1 VERCEL_ENV=preview",
+    "noUnsignedFishCareImages": "PASS: nine media roots quarantined; care image gate published zero unsigned images",
+    "mediaGuardContract": "17/17 PASS",
+    "catalogReleaseContract": "PASS",
+    "consoleErrorsChrome": 0,
+    "mobileHorizontalOverflow": false
+  },
+  "releaseCaveat": "Candidate and local validations are NOT a deployed or authenticated SSO webpage acceptance. Preserve Vercel SSO protection and verify exact deployed SHA. Preview only; Production remains frozen."
+}
