@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fishData } from '../../data/fishData';
+import { getAtlasHouseholdCareReferences } from '../../data/householdCareFieldReferences';
+import { normalizeHouseholdCareFact } from '../../data/householdCareFieldNormalization';
 import { getLifeType } from '../../modules/species/species.service';
 import { buildSpeciesWaterMaintenancePlan } from './species-water-maintenance.service';
 
@@ -37,15 +39,15 @@ test('held Blue Moon snakehead keeps all water targets unknown and does not borr
 test('identity-held balloon variant cannot silently inherit parent water values', () => {
   const plan = buildSpeciesWaterMaintenancePlan(species('sp_0372'));
   assert.equal(plan.identityHeld, true);
-  assert.ok(plan.conditions.every(x => x.display === null));
+  assert.ok(plan.conditions.every(x => x.display === null && x.evidence === 'identity_reference' && x.contextDisplay));
   assert.equal(plan.steps.length, 4);
 });
 
 test('mislabeled Orinoco catfish page cannot become Tachysurus household advice', () => {
   const plan = buildSpeciesWaterMaintenancePlan(species('sp_0047'));
   assert.equal(plan.conditions[0].evidence, 'reviewed');
-  assert.equal(plan.conditions[1].evidence, 'missing');
-  assert.equal(plan.conditions[2].evidence, 'missing');
+  assert.equal(plan.conditions[1].evidence, 'publisher_reference');
+  assert.equal(plan.conditions[2].evidence, 'publisher_reference');
   assert.ok(plan.sources.every(x => !x.url.includes('squeaking-orinoco-catfish')));
 });
 
@@ -71,4 +73,27 @@ test('marine and brackish species never receive invented salinity goals', () => 
   assert.match(m.steps[2].detailZh, /海水缸.*盐度/);
   assert.match(b.steps[2].detailZh, /汽水物种.*盐度/);
   assert.ok(!/\d+\s*(?:‰|ppt)/.test(m.steps[2].detailZh + b.steps[2].detailZh));
+});
+
+
+test('291 household fish water guide consumes the same canonical references without approving held identities', () => {
+  const records = fishData.filter(f => ['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category));
+  assert.equal(records.length, 291);
+  const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0, identity_reference: 0, missing: 0 };
+  for (const fish of records) {
+    const plan = buildSpeciesWaterMaintenancePlan(fish);
+    const refs = getAtlasHouseholdCareReferences(fish, plan.identityHeld);
+    for (const condition of plan.conditions) {
+      totals[condition.evidence]++;
+      if (plan.identityHeld) assert.equal(condition.display, null, fish.id);
+      if (condition.evidence === 'reviewed') continue;
+      const ref = refs.findReference(condition.key);
+      if (!ref) { assert.equal(condition.evidence, 'missing', fish.id); continue; }
+      assert.equal(condition.url, ref.url, fish.id);
+      assert.equal(condition.publisher, ref.publisher, fish.id);
+      assert.equal(condition.display || condition.contextDisplay, normalizeHouseholdCareFact(condition.key, ref.value).display, fish.id);
+      assert.equal(condition.evidence, plan.identityHeld ? 'identity_reference' : ref.scope === 'shared' ? 'shared_reference' : 'publisher_reference', fish.id);
+    }
+  }
+  assert.deepEqual(totals, { reviewed: 304, publisher_reference: 144, shared_reference: 158, identity_reference: 255, missing: 12 });
 });

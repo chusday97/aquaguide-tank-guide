@@ -6,6 +6,7 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
   const guide = buildSpeciesWaterMaintenancePlan(fish);
   const reviewed = guide.conditions.filter(x => x.evidence === 'reviewed').length;
   const cited = guide.conditions.filter(x => x.evidence === 'publisher_reference').length;
+  const shared = guide.conditions.filter(x => x.evidence === 'shared_reference' || x.evidence === 'identity_reference').length;
   return (
     <section data-species-water-maintenance={guide.speciesId}
       data-species-water-identity-held={String(guide.identityHeld)}
@@ -35,11 +36,31 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
         <span>{isEn ? `Reviewed conditions: ${reviewed}` : `已审核条件 ${reviewed} 项`}</span>
         <span>{isEn ? `Attributed references: ${cited}` : `来源参考 ${cited} 项`}</span>
+        {shared > 0 && <span>{isEn ? `Parent/group references: ${shared}` : `原种／品系群参考 ${shared} 项`}</span>}
         <span>{isEn ? 'Unconfirmed values are not filled in.' : '缺失的数值不猜测、不补默认值'}</span>
       </div>
 
+      {guide.conditions.filter(x => x.contextDisplay || x.sharedNote).length > 0 && (
+        <div data-water-maintenance-reference-context className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-700">
+          {guide.conditions.filter(x => x.contextDisplay || x.sharedNote).map(x => (
+            <div key={x.key} data-water-maintenance-reference={x.key} className="py-1">
+              <span className="font-semibold">{x.key === 'temperature' ? (isEn ? 'Temperature' : '水温') : x.key === 'ph' ? 'pH' : 'GH'} · {x.evidence === 'identity_reference' ? (isEn ? 'Identity pending, background only' : '身份待核，仅背景参考') : x.evidence === 'shared_reference' ? (isEn ? 'Parent/group reference' : '原种／品系群参考') : (isEn ? 'Publisher advice' : '来源建议')}</span>
+              {x.contextDisplay && <span>：{x.contextDisplay}</span>}
+              {x.sharedNote && <p className="text-slate-600">{isEn ? 'Reference only; not a confirmed target for the selected variety.' : x.sharedNote}</p>}
+              {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-sky-800 underline underline-offset-2">{x.publisher}</a>}
+            </div>
+          ))}
+        </div>
+      )}
+      {guide.identityContext && (
+        <div data-water-maintenance-identity-context className="mt-2 text-[11px] leading-relaxed text-slate-600">
+          {isEn ? 'Identity or genus background only; no confirmed husbandry target.' : guide.identityContext.note}
+          {' '}<a href={guide.identityContext.url} target="_blank" rel="noopener noreferrer" className="text-sky-800 underline underline-offset-2">{guide.identityContext.publisher}</a>
+        </div>
+      )}
+
       {guide.specialTip && (
-        <div data-species-water-special-tip={guide.specialTip.id}
+        <div data-species-water-special-tip={guide.specialTip.id} data-species-water-special-evidence={guide.specialTip.evidence}
           className="mt-2.5 rounded-lg border-l-[3px] border-teal-600 bg-white px-3 py-2.5">
           <p className="text-[11.5px] font-bold text-slate-900">
             {isEn ? 'Especially important for this species' : '这条鱼特别要注意'}
@@ -53,7 +74,7 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
           <a href={guide.specialTip.sourceUrl} target="_blank" rel="noopener noreferrer"
             data-species-water-special-source
             className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-sky-800 underline underline-offset-2">
-            {isEn ? 'Reviewed environment source' : '已审环境依据'} · {guide.specialTip.sourcePublisher}
+            {guide.specialTip.evidence === 'reviewed' ? (isEn ? 'Reviewed environment source' : '已审环境依据') : guide.specialTip.evidence === 'shared_reference' ? (isEn ? 'Parent/group care reference' : '原种／品系群养护参考') : (isEn ? 'Household care source' : '家庭养护来源参考')} · {guide.specialTip.sourcePublisher}
             <ExternalLink className="h-2.5 w-2.5" />
           </a>
         </div>

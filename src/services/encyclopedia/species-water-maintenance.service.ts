@@ -4,11 +4,13 @@ import { normalizeHouseholdCareFact, type HouseholdCareField } from '../../data/
 import { getCompatibilitySpeciesOverview } from '../compatibility/compatibility-species-overview.service';
 import { getSpeciesWaterSpecialTip, type SpeciesWaterSpecialTip } from './species-water-special-tips.service';
 
-export type WaterCareEvidence = 'reviewed' | 'publisher_reference' | 'missing';
+export type WaterCareEvidence = 'reviewed' | 'publisher_reference' | 'shared_reference' | 'identity_reference' | 'missing';
 export type WaterCareCondition = {
   key: 'temperature' | 'ph' | 'gh';
   display: string | null;
   evidence: WaterCareEvidence;
+  contextDisplay?: string;
+  sharedNote?: string;
   publisher?: string;
   url?: string;
 };
@@ -17,6 +19,7 @@ export type SpeciesWaterMaintenancePlan = {
   identityHeld: boolean;
   waterType: Fish['waterType'];
   specialTip: SpeciesWaterSpecialTip | null;
+  identityContext: { note: string; publisher: string; url: string } | null;
   conditions: WaterCareCondition[];
   steps: Array<{ key: 'temperature' | 'chemistry' | 'routine' | 'response'; titleZh: string; titleEn: string; detailZh: string; detailEn: string }>;
   sources: Array<{ publisher: string; url: string }>;
@@ -35,18 +38,20 @@ const mismatchedTaxonSourceUrls = new Set([
 const conditionFromSource = (
   field: (typeof waterFields)[number],
   source: ReturnType<typeof getAtlasHouseholdCareReferences>,
+  identityHeld: boolean,
 ): WaterCareCondition | null => {
-  // Only a verified exact species/original name, and the DIRECT field source.
-  // Parent, genus, trade-name candidates and identity-held source hints are
-  // useful elsewhere as background, never as this fish's care target.
-  if (!source.exact) return null;
+  // Reuse the atlas's canonical field selection, including qualified parent
+  // and named-variety references. Never promote an identity hold to a target.
   const ref = source.findReference(field);
-  if (!ref || ref.scope !== 'direct' || !ref.url.startsWith('https://')
+  if (!ref || !ref.url.startsWith('https://')
     || mismatchedTaxonSourceUrls.has(ref.url)) return null;
   const parsed = normalizeHouseholdCareFact(field as HouseholdCareField, ref.value);
-  if (parsed.availability !== 'specific_value' || parsed.numeric?.unit !== units[field] || !parsed.display) return null;
-  return { key: field, display: parsed.display, evidence: 'publisher_reference',
-    publisher: ref.publisher, url: ref.url };
+  if (!parsed.display || parsed.availability === 'missing') return null;
+  const numeric = parsed.availability === 'specific_value' && parsed.numeric?.unit === units[field];
+  const evidence = identityHeld ? 'identity_reference' : ref.scope === 'shared' ? 'shared_reference' : 'publisher_reference';
+  return { key: field, display: !identityHeld && numeric ? parsed.display : null,
+    contextDisplay: identityHeld || !numeric ? parsed.display : undefined,
+    sharedNote: ref.sharedNote || undefined, evidence, publisher: ref.publisher, url: ref.url };
 };
 
 const formatRange = (key: (typeof waterFields)[number], bounds: { min: number; max: number }) => {
@@ -64,19 +69,18 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
     if (bounds && !reviewed.identityHeld) return {
       key, display: formatRange(key, bounds), evidence: 'reviewed' as const,
     };
-    return !reviewed.identityHeld
-      ? conditionFromSource(key, refs) || { key, display: null, evidence: 'missing' as const }
-      : { key, display: null, evidence: 'missing' as const };
+    return conditionFromSource(key, refs, reviewed.identityHeld)
+      || { key, display: null, evidence: 'missing' as const };
   });
   const get = (key: (typeof waterFields)[number]) => conditions.find(item => item.key === key)!;
   const temp = get('temperature'), ph = get('ph'), gh = get('gh');
   const evidenceSuffix = (condition: WaterCareCondition) =>
-    condition.evidence === 'reviewed' ? '（已核验）' : '（来源参考，未作为安全阈值批准）';
+    condition.evidence === 'reviewed' ? '（已核验）' : condition.evidence === 'shared_reference' ? '（原种／品系群参考，非本品系专属阈值）' : '（来源参考，未作为安全阈值批准）';
   const translatedEvidence = (condition: WaterCareCondition) =>
-    condition.evidence === 'reviewed' ? '(reviewed)' : '(publisher reference, not an approved safety limit)';
+    condition.evidence === 'reviewed' ? '(reviewed)' : condition.evidence === 'shared_reference' ? '(parent or variety-group reference, not a verified variety limit)' : '(publisher reference, not an approved safety limit)';
 
   const tempZh = temp.display
-    ? `本物种水温${temp.display}${evidenceSuffix(temp)}。用温度计核对缸内水温；换水前让新水接近当前水温，避免骤冷骤热。`
+    ? `水温资料：${temp.display}${evidenceSuffix(temp)}。用温度计核对缸内水温；换水前让新水接近当前水温，避免骤冷骤热。`
     : '本物种／当前品系暂无可靠的专属适温数值。先核对准确身份与来源，用温度计观察并保持稳定，不直接照搬近似物种数值。';
   const tempEn = temp.display
     ? `Temperature: ${temp.display} ${translatedEvidence(temp)}. Check actual tank temperature and match prepared replacement water; avoid sudden changes.`
@@ -124,10 +128,14 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
   // The special-tip source is linked beside the tip itself. Keep this
   // archive for numeric field references only, without duplicate links.
   const sources = conditions.flatMap(item =>
-    item.evidence === 'publisher_reference' && item.publisher && item.url
+    item.evidence !== 'reviewed' && item.evidence !== 'missing' && item.publisher && item.url
       ? [{ publisher: item.publisher, url: item.url }] : []);
+  const background = refs.source;
+  const identityContext = background && ['genus_context_only', 'trade_identity_context_only'].includes(background.sourceScope || '')
+    && background.sourceContextNote && background.sourceUrl.startsWith('https://')
+    ? { note: background.sourceContextNote, publisher: background.publisher, url: background.sourceUrl } : null;
   return {
-    speciesId: fish.id, identityHeld: reviewed.identityHeld, waterType: fish.waterType,
+    speciesId: fish.id, identityHeld: reviewed.identityHeld, waterType: fish.waterType, identityContext,
     conditions, steps, specialTip,
     sources: sources.filter((item, i) => sources.findIndex(other => other.url === item.url) === i),
   };

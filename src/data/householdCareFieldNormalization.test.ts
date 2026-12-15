@@ -84,7 +84,8 @@ test('published yellow-catfish taxonomic synonym unlocks only attributed source 
   }, false);
   assert.equal(current.verifiedLegacySynonym, false);
   assert.equal(current.exact, true);
-  assert.equal(current.source?.publisher, 'Aquario', 'unchanged current-species reference projection');
+  assert.equal(current.source?.publisher, 'Einrichtungsbeispiele', 'same exact taxon uses corrected specialist archive');
+  assert.equal(current.findReference('ph')?.value, legacy.findReference('ph')?.value);
 
   const wrong = getAtlasHouseholdCareReferences({
     id: 'sp_0047', scientificName: 'Pseudobagrus vachellii',

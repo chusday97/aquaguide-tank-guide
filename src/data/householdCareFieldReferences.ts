@@ -14,7 +14,12 @@ export const getAtlasHouseholdCareReferences = (
   // publication ID/name. Do not crosswalk similarly named commercial strains.
   const isLegacyYellowCatfishName = !identityHeld &&
     fish.id === 'sp_0047' && fish.scientificName === 'Pseudobagrus fulvidraco';
-  const source = isLegacyYellowCatfishName
+  // The newer Aquario entry points to an Orinoco catfish, not this
+  // taxon. Both documented names must use the existing exact specialist
+  // archive. Never leave the atlas and maintenance guide disagreeing.
+  const isExactYellowCatfishName = !identityHeld &&
+    fish.id === 'sp_0047' && fish.scientificName === 'Tachysurus fulvidraco';
+  const source = isLegacyYellowCatfishName || isExactYellowCatfishName
     ? getLegacyYellowCatfishHouseholdReference()
     : getHouseholdSourceOnlyBatchReference(fish.id);
   // A single, independently documented SAME-SPECIES synonym, never a

@@ -73,3 +73,22 @@ test('special tips must have original publisher links and never fabricate numeri
       'Special-tip publisher link is shown beside the tip, not repeated in the numeric-source footer');
   }
 });
+
+
+test('new batch of 25 existing household and reviewed references resolves without promotion', () => {
+  const ids = ['sp_0012','sp_0045','sp_0114','sp_0133','sp_0440','sp_0026','sp_0038','sp_0051','sp_0063','sp_0120','sp_0121','sp_0122','sp_0123','sp_0129','sp_0144','sp_0172','sp_0202','sp_0258','sp_0261','sp_0262','sp_0389','sp_0391','sp_0441','sp_0447','sp_0475'];
+  const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0 };
+  for (const id of ids) {
+    const fish = fishData.find(x => x.id === id);
+    assert.ok(fish, id);
+    const plan = buildSpeciesWaterMaintenancePlan(fish);
+    const tip = plan.specialTip;
+    assert.ok(tip, id);
+    assert.ok(tip.sourcePublisher && tip.sourceUrl.startsWith('https://'), id);
+    assert.equal(getSpeciesWaterSpecialTip({ ...fish, scientificName: 'unmatched name' }, false), null, id);
+    assert.equal(getSpeciesWaterSpecialTip(fish, true), null, id);
+    assert.equal(plan.steps.length, 4);
+    totals[tip.evidence]++;
+  }
+  assert.deepEqual(totals, { reviewed: 5, publisher_reference: 19, shared_reference: 1 });
+});
