@@ -54,7 +54,7 @@ test('catalog held identity and name mismatch cannot get special tips', () => {
 });
 
 test('no generic template is presented as independently reviewed special knowledge', () => {
-  const f = fishData.find(item => item.id === 'sp_0449');
+  const f = fishData.find(item => item.id === 'sp_0105');
   assert.ok(f);
   const plan = buildSpeciesWaterMaintenancePlan(f);
   assert.equal(plan.specialTip, null);
@@ -131,9 +131,11 @@ test('third batch supplies practical maintenance for 30 additional entries and p
   }
   assert.deepEqual(totals, { reviewed: 0, publisher_reference: 21, shared_reference: 9 });
   const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
-  assert.equal(new Set(all.map(x => x.id)).size, 90);
-  assert.equal(all.length, 90);
-  const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence]+1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
+  const nextBatch = new Set(["sp_0444","sp_0153","sp_0233","sp_0267","sp_0445","sp_0156","sp_0435","sp_0152","sp_0434","sp_0171","sp_0426","sp_0168","sp_0169","sp_0292","sp_0293","sp_0161","sp_0151","sp_0174","sp_0207","sp_0214","sp_0449","sp_0473","sp_0199","sp_0200","sp_0234","sp_0252","sp_0295","sp_0215","sp_0253","sp_0180"]);
+  const prior = all.filter(t => !nextBatch.has(t.id));
+  assert.equal(new Set(prior.map(x => x.id)).size, 90);
+  assert.equal(prior.length, 90);
+  const actual = prior.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence]+1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
   assert.deepEqual(actual, { reviewed: 15, publisher_reference: 59, shared_reference: 16 });
   const byId = (id: string) => all.find(t => t.id === id)!;
   assert.match(byId('sp_0443').sourceUrl, /hoplisoma-panda/);
@@ -141,4 +143,36 @@ test('third batch supplies practical maintenance for 30 additional entries and p
   assert.match(byId('sp_0017').detailZh, /10.15%/);
   assert.match(byId('sp_0451').detailZh, /30.50%/);
   assert.equal(byId('sp_0125').sourceUrl, 'https://www.seriouslyfish.com/species/hypancistrus-inspector');
+});
+
+
+test('fourth batch reaches 120 catalog entries and identifies group-level guidance as reference only', () => {
+  const ids = ["sp_0444","sp_0153","sp_0233","sp_0267","sp_0445","sp_0156","sp_0435","sp_0152","sp_0434","sp_0171","sp_0426","sp_0168","sp_0169","sp_0292","sp_0293","sp_0161","sp_0151","sp_0174","sp_0207","sp_0214","sp_0449","sp_0473","sp_0199","sp_0200","sp_0234","sp_0252","sp_0295","sp_0215","sp_0253","sp_0180"];
+  const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0 };
+  for (const id of ids) {
+    const fish = fishData.find(f => f.id === id);
+    assert.ok(fish, id);
+    const plan = buildSpeciesWaterMaintenancePlan(fish);
+    const tip = plan.specialTip;
+    assert.ok(tip?.sourceUrl.startsWith('https://') && tip.sourcePublisher, id);
+    totals[tip.evidence]++;
+    assert.equal(getSpeciesWaterSpecialTip(fish, true), null, id);
+    assert.equal(getSpeciesWaterSpecialTip({ ...fish, scientificName: 'unmatched taxon' }, false), null, id);
+    assert.equal(plan.steps.length, 4, id);
+    assert.equal(plan.conditions.length, 3, id);
+  }
+  assert.deepEqual(totals, { reviewed: 0, publisher_reference: 3, shared_reference: 27 });
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
+  assert.equal(all.length, 120);
+  assert.equal(new Set(all.map(t => t.id)).size, 120);
+  const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence] + 1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
+  assert.deepEqual(actual, { reviewed: 15, publisher_reference: 62, shared_reference: 43 });
+  const byId = (id: string) => all.find(t => t.id === id)!;
+  assert.match(byId('sp_0435').sourceUrl, /danios-and-white-cloud-mountain-minnows/);
+  assert.match(byId('sp_0435').detailZh, /25%/);
+  assert.equal(byId('sp_0444').evidence, 'shared_reference');
+  assert.match(byId('sp_0292').sourceUrl, /guppies-and-mollies/);
+  assert.match(byId('sp_0215').detailZh, /30.50%/);
+  assert.equal(byId('sp_0473').evidence, 'publisher_reference');
+  assert.equal(byId('sp_0234').evidence, 'shared_reference');
 });
