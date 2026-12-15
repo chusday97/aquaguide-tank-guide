@@ -92,3 +92,24 @@ test('new batch of 25 existing household and reviewed references resolves withou
   }
   assert.deepEqual(totals, { reviewed: 5, publisher_reference: 19, shared_reference: 1 });
 });
+
+test('priority household batch reaches 60 distinct catalog entries with the original evidence status', () => {
+  const ids = ['sp_0149','sp_0150','sp_0349','sp_0350','sp_0351','sp_0386','sp_0387','sp_0143','sp_0436','sp_0431','sp_0432','sp_0433','sp_0467','sp_0470','sp_0362','sp_0155','sp_0240','sp_0272','sp_0446','sp_0388','sp_0259','sp_0260','sp_0390','sp_0125','sp_0257'];
+  const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0 };
+  for (const id of ids) {
+    const fish = fishData.find(x => x.id === id);
+    assert.ok(fish, id);
+    const plan = buildSpeciesWaterMaintenancePlan(fish);
+    const tip = plan.specialTip;
+    assert.ok(tip && tip.sourcePublisher && tip.sourceUrl.startsWith('https://'), id);
+    totals[tip.evidence]++;
+    assert.equal(getSpeciesWaterSpecialTip(fish, true), null, id);
+    assert.equal(getSpeciesWaterSpecialTip({ ...fish, scientificName: 'unmatched' }, false), null, id);
+    assert.equal(plan.steps.length, 4, id);
+    assert.equal(plan.conditions.length, 3, id);
+  }
+  assert.deepEqual(totals, { reviewed: 0, publisher_reference: 19, shared_reference: 6 });
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
+  assert.equal(new Set(all.map(x => x.id)).size, 60);
+  assert.equal(all.length, 60);
+});
