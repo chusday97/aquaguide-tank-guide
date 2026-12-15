@@ -74,7 +74,8 @@ const routineReferences = [
     ],
     "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-fancy-goldfish/",
     "zh": "观赏型金鱼类群参考：每周检测并参考25%部分换水，虹吸固体废物；用喷淋管或分散出水减弱局部冲击。",
-    "en": "Fancy goldfish group reference: test weekly and consider a 25% partial change; siphon solid waste and distribute outlet flow with a spray bar."
+    "en": "Fancy goldfish group reference: test weekly and consider a 25% partial change; siphon solid waste and distribute outlet flow with a spray bar.",
+    "publisher": "OATA"
   },
   {
     "ids": [
@@ -89,7 +90,8 @@ const routineReferences = [
     ],
     "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-siamese-fighting-fish-bettas/",
     "zh": "斗鱼类群参考：每周测水并参考25%部分换水；过滤持续运行，保持温和出水，清洗滤材用换出的缸水。保留水面呼吸通道。",
-    "en": "Betta group reference: test weekly and consider a 25% partial change. Keep filtration running with gentle flow, rinse media in removed tank water and retain surface access."
+    "en": "Betta group reference: test weekly and consider a 25% partial change. Keep filtration running with gentle flow, rinse media in removed tank water and retain surface access.",
+    "publisher": "OATA"
   },
   {
     "ids": [
@@ -100,7 +102,8 @@ const routineReferences = [
     ],
     "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-guppies-and-mollies/",
     "zh": "孔雀鱼／玛丽鱼类群参考：每周测水并参考25%部分换水；鱼群繁殖、增鱼或加喂后复测氨与亚硝酸盐，检查过滤堵塞。",
-    "en": "Guppy and molly group reference: test weekly and consider a 25% partial change; retest after stocking or feeding increases and check filter blockage."
+    "en": "Guppy and molly group reference: test weekly and consider a 25% partial change; retest after stocking or feeding increases and check filter blockage.",
+    "publisher": "OATA"
   },
   {
     "ids": [
@@ -111,7 +114,75 @@ const routineReferences = [
     ],
     "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-american-cichlids/",
     "zh": "美洲慈鲷类群参考：每周检测并参考25%部分换水，按实际负荷调整；清理残饵，保持过滤循环，长鳍鱼需保留平静休息区。",
-    "en": "American cichlid group reference: test weekly and consider a 25% partial change, adjusted to actual load; remove leftovers and maintain filtration."
+    "en": "American cichlid group reference: test weekly and consider a 25% partial change, adjusted to actual load; remove leftovers and maintain filtration.",
+    "publisher": "OATA"
+  },
+  {
+    "ids": [
+      "sp_0045"
+    ],
+    "url": "https://www.seriouslyfish.com/species/sewellia-lineolata",
+    "zh": "本种专业养护补充：全缸循环量参考每小时15–20倍水体，必要时采用辅助循环泵和气石。循环量并非全部经过滤材的流量；保留低流休息区，检查实际出水与溶氧，不能只按水泵铭牌判断。",
+    "en": "Species-source supplement: total circulation around 15–20 tank volumes per hour, using supplemental pumps and aeration as needed. This is not all flow through filter media; verify actual flow and oxygen and provide resting areas.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0128"
+    ],
+    "url": "https://www.seriouslyfish.com/species/beaufortia-kweichowensis/",
+    "zh": "本种专业养护补充：全缸循环参考每小时10–15倍水体，可用辅助循环泵及气石补足。注意滤材阻力、实际水流和暖季溶氧，不把循环倍率当成生物过滤容量或所有鱼的通用值。",
+    "en": "Species-source supplement: total circulation around 10–15 tank volumes per hour, with supplemental circulation and aeration as needed. Check actual flow and oxygen; turnover is not biological filter capacity.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0126"
+    ],
+    "url": "https://www.seriouslyfish.com/species/chromobotia-macracanthus",
+    "zh": "本种来源建议每周30–50%常规换水。按成鱼群体、硝酸盐趋势与喂食量调整；新水须除氯并匹配条件。清理底部及藏身处残饵，检查出水和供氧。",
+    "en": "The species source recommends weekly 30–50% water changes. Adjust to stocking, feeding and nitrate trends, use matched conditioned water and inspect shelter waste and circulation.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0125"
+    ],
+    "url": "https://www.seriouslyfish.com/species/hypancistrus-inspector",
+    "zh": "本种来源建议每周30–50%换水以控制有机污染积累；根据实测负荷调整。需要时可加循环泵或气石，检查洞穴附近水体交换，避免仅增加流量而忽略生物过滤。",
+    "en": "Species-source reference: weekly 30–50% changes to limit organic accumulation, adjusted to testing. Supplemental circulation or aeration can help maintain exchange near caves.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0440",
+      "sp_0196"
+    ],
+    "url": "https://www.seriouslyfish.com/species/dawkinsia-denisonii",
+    "zh": "一眉道人本种／原种参考：每周30–50%换水及适度水流、高溶氧。每天检查出水和呼吸，按群体负荷及检测调整换水；金色型沿用原种参考，不设品系独立阈值。",
+    "en": "Species/parent Denison barb reference: weekly 30–50% changes, moderate current and good oxygenation. Adjust to measured load; no gold-variety-specific threshold.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0448",
+      "sp_0016",
+      "sp_0146",
+      "sp_0157"
+    ],
+    "url": "https://www.seriouslyfish.com/species/mikrogeophagus-ramirezi",
+    "zh": "荷兰凤凰本种／原种参考：温和出水、规律小量换水（来源约10–15%，未规定统一周期）；仅适用于稳定、轻负荷日常维护，依检测和负荷调整。氨或亚硝酸盐异常时不得受此比例限制。选育型无独立换水阈值。",
+    "en": "Species/parent ram reference: gentle flow and regular small changes of roughly 10–15% in stable lightly stocked conditions, with no universal interval. Adjust to tests; this is not an emergency cap or variety-specific threshold.",
+    "publisher": "Seriously Fish"
+  },
+  {
+    "ids": [
+      "sp_0020"
+    ],
+    "url": "https://www.seriouslyfish.com/species/phenacogrammus-interruptus",
+    "zh": "本种专业来源提示水质不佳可能影响雄鱼鳍发育和体色。每周测水并跟踪硝酸盐，按负荷换水；若出现异常褪色、鳍受损或呼吸改变，同时检查水质和同缸追咬，而不是直接加药。",
+    "en": "The species source notes impaired fin development and coloration under poor water quality. Track nitrate and test weekly; investigate chemistry and bullying if fins or colour deteriorate.",
+    "publisher": "Seriously Fish"
   }
 ] as const;
 
@@ -188,7 +259,7 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
   const sources = conditions.flatMap(item =>
     item.evidence !== 'reviewed' && item.evidence !== 'missing' && item.publisher && item.url
       ? [{ publisher: item.publisher, url: item.url }] : []);
-  if (routineRef) sources.push({ publisher: 'OATA', url: routineRef.url });
+  if (routineRef && routineRef.url.replace(/\/$/, '') !== specialTip?.sourceUrl.replace(/\/$/, '')) sources.push({ publisher: routineRef.publisher, url: routineRef.url });
   const background = refs.source;
   const identityContext = background && ['genus_context_only', 'trade_identity_context_only'].includes(background.sourceScope || '')
     && background.sourceContextNote && background.sourceUrl.startsWith('https://')
