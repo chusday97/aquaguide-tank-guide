@@ -111,6 +111,18 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
           target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
           RSPCA <ExternalLink className="h-2.5 w-2.5" />
         </a>
+        <a href="https://www.merckvetmanual.com/multimedia/table/essential-maintenance"
+          target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
+          Merck · {isEn ? 'Routine care' : '维护周期'} <ExternalLink className="h-2.5 w-2.5" />
+        </a>
+        <a href="https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems"
+          target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
+          Merck · {isEn ? 'Water emergencies' : '水质异常'} <ExternalLink className="h-2.5 w-2.5" />
+        </a>
+        <a href="https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/equipment-needed-for-aquatic-systems-and-water-analysis"
+          target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
+          Merck · {isEn ? 'Testing frequency' : '检测频率'} <ExternalLink className="h-2.5 w-2.5" />
+        </a>
         {guide.sources.map(source => (
           <a key={source.url} data-species-water-source={source.publisher} href={source.url}
             target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">

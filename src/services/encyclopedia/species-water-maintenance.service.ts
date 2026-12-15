@@ -59,6 +59,62 @@ const formatRange = (key: (typeof waterFields)[number], bounds: { min: number; m
   return key === 'temperature' ? `${range}℃` : key === 'ph' ? `pH ${range}` : `${range} dGH`;
 };
 
+// Attributed group-level routine supplements for existing species tips; not compatibility thresholds.
+const routineReferences = [
+  {
+    "ids": [
+      "sp_0063",
+      "sp_0149",
+      "sp_0150",
+      "sp_0349",
+      "sp_0350",
+      "sp_0351",
+      "sp_0386",
+      "sp_0387"
+    ],
+    "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-fancy-goldfish/",
+    "zh": "观赏型金鱼类群参考：每周检测并参考25%部分换水，虹吸固体废物；用喷淋管或分散出水减弱局部冲击。",
+    "en": "Fancy goldfish group reference: test weekly and consider a 25% partial change; siphon solid waste and distribute outlet flow with a spray bar."
+  },
+  {
+    "ids": [
+      "sp_0258",
+      "sp_0261",
+      "sp_0262",
+      "sp_0389",
+      "sp_0391",
+      "sp_0259",
+      "sp_0260",
+      "sp_0390"
+    ],
+    "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-siamese-fighting-fish-bettas/",
+    "zh": "斗鱼类群参考：每周测水并参考25%部分换水；过滤持续运行，保持温和出水，清洗滤材用换出的缸水。保留水面呼吸通道。",
+    "en": "Betta group reference: test weekly and consider a 25% partial change. Keep filtration running with gentle flow, rinse media in removed tank water and retain surface access."
+  },
+  {
+    "ids": [
+      "sp_0144",
+      "sp_0143",
+      "sp_0436",
+      "sp_0437"
+    ],
+    "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-guppies-and-mollies/",
+    "zh": "孔雀鱼／玛丽鱼类群参考：每周测水并参考25%部分换水；鱼群繁殖、增鱼或加喂后复测氨与亚硝酸盐，检查过滤堵塞。",
+    "en": "Guppy and molly group reference: test weekly and consider a 25% partial change; retest after stocking or feeding increases and check filter blockage."
+  },
+  {
+    "ids": [
+      "sp_0240",
+      "sp_0272",
+      "sp_0446",
+      "sp_0388"
+    ],
+    "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-american-cichlids/",
+    "zh": "美洲慈鲷类群参考：每周检测并参考25%部分换水，按实际负荷调整；清理残饵，保持过滤循环，长鳍鱼需保留平静休息区。",
+    "en": "American cichlid group reference: test weekly and consider a 25% partial change, adjusted to actual load; remove leftovers and maintain filtration."
+  }
+] as const;
+
 export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMaintenancePlan {
   const reviewed = getCompatibilitySpeciesOverview(fish);
   const refs = getAtlasHouseholdCareReferences(
@@ -113,23 +169,26 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
         ? 'Freshwater care prioritizes temperature, pH and nitrogen cycling; feeding, plants and stocking also affect maintenance.'
         : 'Water type is not confirmed. Check whether the species requires freshwater, brackish or marine conditions before choosing a testing and water-change routine.';
 
+  const specialTip = getSpeciesWaterSpecialTip(fish, reviewed.identityHeld);
+  const routineRef = specialTip && !reviewed.identityHeld && fish.waterType !== 'saltwater' && fish.waterType !== 'brackish'
+    ? routineReferences.find(r => (r.ids as readonly string[]).includes(fish.id)) : undefined;
   const steps: SpeciesWaterMaintenancePlan['steps'] = [
     { key: 'temperature', titleZh: '① 水温怎么保持', titleEn: '1. Maintain temperature', detailZh: tempZh, detailEn: tempEn },
     { key: 'chemistry', titleZh: '② pH 和硬度怎么管', titleEn: '2. pH and hardness',
       detailZh: `${phZh} ${ghZh}`, detailEn: `${phEn} ${ghEn}` },
     { key: 'routine', titleZh: '③ 平时检测与换水', titleEn: '3. Routine testing and water changes',
-      detailZh: `新缸、刚加鱼或鱼状态异常时，优先检测总氨／氨、亚硝酸盐与硝酸盐；稳定缸也要定期复测。按检测结果、鱼数、过滤和投喂量安排适度换水，提前处理新水中的氯／氯胺并核对水温；不对所有鱼规定同一换水比例。${waterTypeZh}`,
-      detailEn: `Test ammonia, nitrite and nitrate after setup, new stocking or unusual behaviour, and periodically once established. Condition replacement water and match temperature; adjust water-change frequency to tests, stocking, filtration and feeding, not a universal percentage. ${waterTypeEn}` },
+      detailZh: `每天观察鱼的呼吸、游动与进食，检查水温、过滤出水，清除残饵。稳定家庭淡水缸每周测试总氨／氨、亚硝酸盐与硝酸盐，并按鱼数、投喂和测试结果安排部分换水。新缸、加鱼或检测异常时提高检测频率；滤材堵塞时用换出的缸水轻洗，不同时彻底清洗所有生物滤材。新水先处理氯／氯胺，匹配温度及水质。${waterTypeZh}${routineRef ? ' '+routineRef.zh : ''}`,
+      detailEn: `Daily, observe breathing, swimming and feeding, check temperature and filter output, and remove leftovers. In established home freshwater tanks, test ammonia, nitrite and nitrate weekly and adjust partial changes to stocking, feeding and results. Test more frequently after setup, new fish or abnormal readings. Gently rinse clogged media in removed tank water, not all biological media at once. Condition and match replacement water. ${waterTypeEn}${routineRef ? ' '+routineRef.en : ''}` },
     { key: 'response', titleZh: '④ 检测异常先做什么', titleEn: '4. What to do when readings change',
-      detailZh: '出现呼吸急促、浮头，或测得氨／亚硝酸盐异常时，先复测并确认试剂单位，检查过滤与供氧、观察鱼只状态；必要时使用已除氯且温差小的新水谨慎换水。不要贸然大幅调 pH、加盐或停掉生物过滤，严重症状应及时寻求水族兽医帮助。',
-      detailEn: 'If fish gasp or ammonia/nitrite are detected, retest, check units, filtration and aeration, and observe the fish. Consider cautious partial changes with conditioned, temperature-matched water; do not abruptly alter pH, add salt or disable biological filtration. Seek aquatic veterinary help for severe signs.' },
+      detailZh: "突然浮头、呼吸急促或含氮废物异常：立即检查过滤与供氧，同时测水温、pH、总氨／氨和亚硝酸盐；若疑似缺氧，及时加强合适的水面交换。检出氨或亚硝酸盐时至少每日复测，按情况用已除氯且温度、水质接近的新水进行必要的部分换水。若长期未换水且pH异常低，或总氨很高且水呈酸性，避免突然大换水或升高pH，尽快寻求水族兽医帮助。不要盲目加盐、用药或停掉生物过滤；严重症状及时求助。",
+      detailEn: "If fish suddenly gasp or nitrogen waste is detected, immediately check filtration and aeration, and test temperature, pH, ammonia and nitrite. Improve appropriate surface exchange if oxygen is suspected to be low. If ammonia or nitrite is detected, retest at least daily and use necessary partial changes with conditioned, matched water. In a neglected tank with unusually low pH, or when very high total ammonia coincides with acidic water, avoid abrupt large changes or raising pH and seek aquatic veterinary help. Do not blindly dose salt or medication or stop biofiltration." },
   ];
-  const specialTip = getSpeciesWaterSpecialTip(fish, reviewed.identityHeld);
   // The special-tip source is linked beside the tip itself. Keep this
   // archive for numeric field references only, without duplicate links.
   const sources = conditions.flatMap(item =>
     item.evidence !== 'reviewed' && item.evidence !== 'missing' && item.publisher && item.url
       ? [{ publisher: item.publisher, url: item.url }] : []);
+  if (routineRef) sources.push({ publisher: 'OATA', url: routineRef.url });
   const background = refs.source;
   const identityContext = background && ['genus_context_only', 'trade_identity_context_only'].includes(background.sourceScope || '')
     && background.sourceContextNote && background.sourceUrl.startsWith('https://')
