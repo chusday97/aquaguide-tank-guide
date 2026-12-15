@@ -54,7 +54,7 @@ test('catalog held identity and name mismatch cannot get special tips', () => {
 });
 
 test('no generic template is presented as independently reviewed special knowledge', () => {
-  const f = fishData.find(item => item.id === 'sp_0053');
+  const f = fishData.find(item => item.id === 'sp_0449');
   assert.ok(f);
   const plan = buildSpeciesWaterMaintenancePlan(f);
   assert.equal(plan.specialTip, null);
@@ -93,7 +93,7 @@ test('new batch of 25 existing household and reviewed references resolves withou
   assert.deepEqual(totals, { reviewed: 5, publisher_reference: 19, shared_reference: 1 });
 });
 
-test('priority household batch reaches 60 distinct catalog entries with the original evidence status', () => {
+test('previous 25 priority household entries keep their original evidence status', () => {
   const ids = ['sp_0149','sp_0150','sp_0349','sp_0350','sp_0351','sp_0386','sp_0387','sp_0143','sp_0436','sp_0431','sp_0432','sp_0433','sp_0467','sp_0470','sp_0362','sp_0155','sp_0240','sp_0272','sp_0446','sp_0388','sp_0259','sp_0260','sp_0390','sp_0125','sp_0257'];
   const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0 };
   for (const id of ids) {
@@ -110,6 +110,35 @@ test('priority household batch reaches 60 distinct catalog entries with the orig
   }
   assert.deepEqual(totals, { reviewed: 0, publisher_reference: 19, shared_reference: 6 });
   const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
-  assert.equal(new Set(all.map(x => x.id)).size, 60);
-  assert.equal(all.length, 60);
+  assert.ok(new Set(all.map(x => x.id)).size >= 60);
+});
+
+test('third batch supplies practical maintenance for 30 additional entries and preserves 90 total', () => {
+  const ids = ["sp_0014","sp_0052","sp_0053","sp_0443","sp_0231","sp_0017","sp_0221","sp_0016","sp_0146","sp_0157","sp_0450","sp_0451","sp_0128","sp_0413","sp_0062","sp_0115","sp_0469","sp_0468","sp_0471","sp_0472","sp_0010","sp_0218","sp_0134","sp_0136","sp_0458","sp_0113","sp_0111","sp_0196","sp_0439","sp_0442"];
+  const totals = { reviewed: 0, publisher_reference: 0, shared_reference: 0 };
+  for (const id of ids) {
+    const f = fishData.find(x => x.id === id);
+    assert.ok(f, id);
+    const plan = buildSpeciesWaterMaintenancePlan(f);
+    const tip = plan.specialTip;
+    assert.ok(tip, id);
+    assert.ok(tip.sourcePublisher && tip.sourceUrl.startsWith('https://'), id);
+    assert.equal(getSpeciesWaterSpecialTip(f, true), null, id);
+    assert.equal(getSpeciesWaterSpecialTip({ ...f, scientificName: 'unmatched' }, false), null, id);
+    assert.equal(plan.steps.length, 4, id);
+    assert.equal(plan.conditions.length, 3, id);
+    totals[tip.evidence]++;
+  }
+  assert.deepEqual(totals, { reviewed: 0, publisher_reference: 21, shared_reference: 9 });
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
+  assert.equal(new Set(all.map(x => x.id)).size, 90);
+  assert.equal(all.length, 90);
+  const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence]+1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
+  assert.deepEqual(actual, { reviewed: 15, publisher_reference: 59, shared_reference: 16 });
+  const byId = (id: string) => all.find(t => t.id === id)!;
+  assert.match(byId('sp_0443').sourceUrl, /hoplisoma-panda/);
+  assert.equal(byId('sp_0231').evidence, 'shared_reference');
+  assert.match(byId('sp_0017').detailZh, /10.15%/);
+  assert.match(byId('sp_0451').detailZh, /30.50%/);
+  assert.equal(byId('sp_0125').sourceUrl, 'https://www.seriouslyfish.com/species/hypancistrus-inspector');
 });
