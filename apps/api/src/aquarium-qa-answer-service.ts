@@ -255,7 +255,7 @@ const generatedDraftSchema = z.object({
   conclusion: z.string().trim().min(1).max(180),
   reasons: z.array(z.string().trim().min(1).max(220)).max(3).default([]),
   nextSteps: z.array(z.string().trim().min(1).max(220)).max(3).default([]),
-  followUp: z.string().trim().min(1).max(180).optional(),
+  followUp: z.preprocess(value => value === null || (typeof value === 'string' && !value.trim()) ? undefined : value, z.string().trim().min(1).max(180).optional()),
 });
 
 const stripCodeFence = (value: string) => value
@@ -292,6 +292,7 @@ const defaultAnswerGenerator: AnswerGenerator = async input => {
     'Return strict JSON: {"conclusion":"...","reasons":["..."],"nextSteps":["..."],"followUp":"..."}.',
     'Write for a phone screen: one direct short conclusion, one primary source-supported reason, one or two prioritized concrete actions, and at most one OPTIONAL follow-up. Remove redundant restatement of the question, repeated uncertainty disclaimers, vague filler and irrelevant facts. Preserve essential conditional branches, source limits and urgent safety instructions; never shorten by removing the actual decision or executable steps.',
     'Do not ask whether the user wants a checklist, explanation or additional help. Give the useful first actions now. Ask an optional follow-up only when a missing observation would change the next decision.',
+    'For a factual mechanism question rather than a report of a problem in the user’s own tank, nextSteps may be empty; do not infer health, safety or a treatment decision merely from a general biological fact. If no follow-up is needed, omit it or return null.',
   ].join(' ');
 
   const payload = JSON.stringify({
@@ -305,6 +306,12 @@ const defaultAnswerGenerator: AnswerGenerator = async input => {
   });
 
   let lastError: unknown = new Error('aquarium_qa_answer_no_model');
+  const localQwen = (() => {
+    try { const url = new URL(config.baseUrl);
+      return ['127.0.0.1','localhost'].includes(url.hostname)
+        && config.model.toLowerCase().startsWith('qwen3.5:');
+    } catch { return false; }
+  })();
   for (const model of modelPool(config)) {
     try {
       const response = await fetch(config.baseUrl + '/chat/completions', {
@@ -319,6 +326,7 @@ const defaultAnswerGenerator: AnswerGenerator = async input => {
           temperature: 0,
           max_tokens: 700,
           enable_thinking: false,
+          ...(localQwen && model.toLowerCase().startsWith('qwen3.5:') ? { reasoning_effort: 'none' } : {}),
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: system },
@@ -776,9 +784,9 @@ const fallbackDraft = (
     : canonicalContext.filter(item => item.authorityUse === 'direct_answer').map(item => item.content);
   const usable = facts.map(item => item.trim()).filter(Boolean);
   return {
-    conclusion: usable[0]?.slice(0, 150) || '当前资料不足以生成可靠的具体结论。',
-    reasons: usable.slice(1, 3).map(item => item.slice(0, 190)),
-    nextSteps: ['结合当前鱼缸实际情况继续观察；需要具体判断时补充物种、缸体和症状信息。'],
+    conclusion: mode === 'evidence_answer' && usable[0] ? '已取得相关原文证据，但暂未生成可靠的中文解释。原文支持的内容如下：' : usable[0]?.slice(0, 150) || '当前资料不足以生成可靠的具体结论。',
+    reasons: mode === 'evidence_answer' ? usable.slice(0, 2) : usable.slice(1, 3).map(item => item.slice(0, 190)),
+    nextSteps: mode === 'evidence_answer' ? [] : ['结合当前鱼缸实际情况继续观察；需要具体判断时补充物种、缸体和症状信息。'],
   };
 };
 
@@ -2607,8 +2615,17 @@ export const answerAquariumQuestion = async (
     correctProvenCareContradictions(dimensionSafe, mode, canonicalContext, input.question),
     mode, canonicalContext, input.question,
   );
+  // A low-risk general mechanism explanation authorizes no intervention.
+  // In particular, source-backed chemistry is not permission to recommend
+  // a buffer, dose, replacement or device modification. Preserve all normal
+  // care and symptom/action questions, and the original high-risk rails.
+  const explanatoryOnly=mode==='evidence_answer' && decision.risk==='low'
+    && /为什么|为何|原理|机制|是什么原因|会发生什么|有什么影响/u.test(input.question)
+    && !input.context?.aquariumSummary
+    && !/我的|我家|我缸|本缸|这条鱼|这只|现在|已经|最近|突然|异常|急促|浮头|死亡|怎么办|怎么处理|如何处理|如何解决|怎么解决|怎么改善|如何改善|怎么调整|如何调整|应该|需要.{0,6}(?:加|换|修|调|买)|是否需要|能不能用|能不能加|可以加|如何补充/u.test(input.question);
+  const finalDraft=explanatoryOnly?{...corrected,nextSteps:[],followUp:undefined}:corrected;
   return {
-    answer: formatDraft(corrected),
+    answer: formatDraft(finalDraft),
     answerMode: downgradedBreedingQuality ? null : mode,
     risk: decision.risk,
     requiresClarification: usedBreedingInvestigation,

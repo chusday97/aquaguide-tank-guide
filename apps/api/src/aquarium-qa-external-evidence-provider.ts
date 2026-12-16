@@ -683,6 +683,18 @@ const tavilyDomainsForTier = (tier: AquariumExternalEvidenceTier) => (
     ]
 );
 
+// Search scope is discovery only: the existing trust resolver and original
+// quote/claim checks still determine whether a source can enter an answer.
+const isLowRiskTechnicalMechanism = (request: AquariumExternalEvidenceRequest) =>
+  request.risk === 'low' && request.requiredTier === 'trusted'
+  && /(?:为什么|为何|原理|机制|如何|怎么|会发生什么|会怎样|有什么影响|what happens|why|mechanism|how)/iu.test(request.query)
+  && /(?:硝化|碱度|碳酸盐|KH|根茎|底砂|水草|水榕|过滤泵|水泵|软管|流量|nitrification|alkalinity|rhizome|substrate|pump|hose|flow rate)/iu.test(request.query);
+
+const technicalDiscoveryDomains = [
+  'oregonstate.edu','tamu.edu','ncsu.edu','cornell.edu','purdue.edu',
+  'umn.edu','psu.edu','uky.edu','missouri.edu','usda.gov','energy.gov','usbr.gov',
+];
+
 const discoverTavilyKeylessCandidates = async (
   request: AquariumExternalEvidenceRequest,
   searchQuery: string,
@@ -705,7 +717,9 @@ const discoverTavilyKeylessCandidates = async (
         max_results: config.maxSearchCandidates,
         include_answer: false,
         include_raw_content: false,
-        include_domains: tavilyDomainsForTier(request.requiredTier),
+        include_domains: isLowRiskTechnicalMechanism(request)
+          ? [...new Set([...tavilyDomainsForTier(request.requiredTier), ...technicalDiscoveryDomains])]
+          : tavilyDomainsForTier(request.requiredTier),
       }),
     },
     Math.min(config.searchTimeoutMs, 15_000),
@@ -728,9 +742,14 @@ const discoverTavilyKeylessCandidates = async (
     if (typeof item.url !== 'string') continue;
     const title = typeof item.title === 'string' ? item.title : '';
     const content = typeof item.content === 'string' ? item.content : '';
-    if (!looksAquaticSearchResult(title, content)) continue;
     const normalized = canonicalUrl(item.url);
-    if (!normalized || candidates.some(candidate => candidate.url === normalized)) continue;
+    if (!normalized || !tierSatisfies(request.requiredTier, normalized)
+      || candidates.some(candidate => candidate.url === normalized)) continue;
+    const haystack=(title+' '+content).toLowerCase();
+    const technicalTerms=findTerms.map(t=>t.toLowerCase()).filter(t=>!AQUATIC_SEARCH_RESULT_ANCHORS.includes(t));
+    const mechanismRelevant=isLowRiskTechnicalMechanism(request)
+      && technicalTerms.filter(t=>haystack.includes(t)).length>=2;
+    if (!looksAquaticSearchResult(title, content) && !mechanismRelevant) continue;
     candidates.push({ url: normalized, findTerms });
     if (candidates.length >= config.maxSearchCandidates) break;
   }
@@ -998,6 +1017,13 @@ const discoverAquariumQaExternalUrls = async (
     ] : [];
   let normalizedSearchQuery: string | null = null;
   let directAcademicCandidates: Array<{ url: string; findTerms: string[] }> = [];
+  // Local Ollama is a text model, not a provider-hosted web search API.
+  // Keep real Tavily/academic discovery and do not ask it to invent URLs.
+  const localOllamaDiscovery = (() => {
+    try { return ['127.0.0.1','localhost'].includes(new URL(config.baseUrl).hostname)
+      && config.model.toLowerCase().startsWith('qwen3.5:'); }
+    catch { return false; }
+  })();
 
   try {
     normalizedSearchQuery = await normalizeAquariumQaExternalSearchQuery(
@@ -1005,19 +1031,22 @@ const discoverAquariumQaExternalUrls = async (
       config,
       fetchImpl,
     );
-    const [tavilyResult, academicResult] = await Promise.allSettled([
-      discoverTavilyKeylessCandidates(
-        request,
-        normalizedSearchQuery,
-        config,
-        fetchImpl,
-      ),
-      discoverEuropePmcCandidates(
-        [normalizedSearchQuery],
-        config,
-        fetchImpl,
-      ),
-    ]);
+    // Local low-risk questions: use the existing real search first. A
+    // trusted candidate still needs original-page fetch and evidence checks.
+    // Do not wait for a second discovery service merely to fill spare slots.
+    const localPrimaryFirst = request.risk === 'low' && localOllamaDiscovery;
+    const tavilyTask = discoverTavilyKeylessCandidates(request, normalizedSearchQuery, config, fetchImpl);
+    const [tavilyResult, academicResult] = localPrimaryFirst
+      ? await (async () => {
+          const [primary] = await Promise.allSettled([tavilyTask]);
+          const hasTrustedCandidate = primary.status === 'fulfilled'
+            && primary.value.candidates.some(candidate => tierSatisfies(request.requiredTier,candidate.url));
+          const [academic] = await Promise.allSettled([hasTrustedCandidate
+            ? Promise.resolve([])
+            : discoverEuropePmcCandidates([normalizedSearchQuery!],config,fetchImpl)]);
+          return [primary,academic] as const;
+        })()
+      : await Promise.allSettled([tavilyTask,discoverEuropePmcCandidates([normalizedSearchQuery],config,fetchImpl)]);
 
     if (tavilyResult.status === 'fulfilled') {
       modelCandidates = [...tavilyResult.value.candidates];
@@ -1039,7 +1068,7 @@ const discoverAquariumQaExternalUrls = async (
   // Europe PMC is a secondary candidate lane, not proof that primary discovery succeeded.
   // Keep it for the final merge below; do not let an unrelated paper suppress
   // Responses/legacy search fallback after the primary search provider fails.
-  if (shouldAquaTryBroadModelSourceSearch(
+  if (!localOllamaDiscovery && shouldAquaTryBroadModelSourceSearch(
     modelCandidates.length,curatedPlantCandidates.length,
     directAcademicCandidates.length,config.preferAcademicFastPath===true)) {
     // Proven on the current free-tier Alibaba MaaS model pair: two /responses
@@ -1405,6 +1434,85 @@ export const fetchAquaG3EuropePmcVerifiedOriginal=async(
 };
 
 /** Read-only original fetch helper. Never grants scientific or action authority. */
+// Local, text-layer-only PDF retrieval. Original HTTPS URL/tier/HTTP checks
+// precede this reader. No OCR, embedded actions, password bypass or metadata
+// date inference. Keep a single relevant page so quotes do not bridge pages.
+const readBoundedOriginalPdf = async (response:Response,findTerms:readonly string[]) => {
+  const maxBytes=5*1024*1024;
+  const declared=Number(response.headers.get('content-length')??0);
+  if(declared>maxBytes || !response.body) throw new Error('pdf_size_or_body_rejected');
+  const reader=response.body.getReader();
+  const chunks:Uint8Array[]=[];let total=0;
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(!value)continue;
+      total+=value.byteLength;
+      if(total>maxBytes)throw new Error('pdf_size_or_body_rejected');
+      chunks.push(value);
+    }
+  }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+  const bytes=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  if(total<5 || new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')
+    throw new Error('pdf_signature_rejected');
+  const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loading=getDocument({data:bytes,disableFontFace:true,useSystemFonts:false});
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try{
+    return await Promise.race([
+      (async()=>{
+        const pdf=await loading.promise;
+        if(pdf.numPages<1||pdf.numPages>20)throw new Error('pdf_page_count_rejected');
+        let best={text:'',score:-1,page:0};
+        const terms=[...new Set(findTerms.map(t=>t.toLowerCase().trim()).filter(Boolean))];
+        for(let i=1;i<=pdf.numPages;i++){
+          const page=await pdf.getPage(i);
+          const content=await page.getTextContent();
+          const text=content.items.filter(item=>'str' in item).map(item=>'str' in item?item.str:'').join(' ').replace(/\s+/gu,' ').trim();
+          if(text.length<200||text.length>100000)continue;
+          const lower=text.toLowerCase(),score=terms.filter(t=>lower.includes(t)).length;
+          if(score>best.score){best={text,score,page:i};}
+        }
+        if(best.text.length<200||(terms.length>0&&best.score===0))
+          throw new Error('pdf_relevant_text_missing');
+        return best;
+      })(),
+      new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('pdf_parse_timeout')),8000);}),
+    ]);
+  }finally{
+    if(timer)clearTimeout(timer);
+    await loading.destroy().catch(()=>{});
+  }
+};
+
+// Choose a contiguous page span with maximum distinct query-term coverage.
+// Do not concatenate disjoint PDF regions into something that looks verbatim.
+const focusOriginalPdfPage=(text:string,findTerms:readonly string[],maxChars:number)=>{
+  if(text.length<=maxChars)return text;
+  const lower=text.toLowerCase();
+  const terms=[...new Set(findTerms.map(t=>t.toLowerCase().trim()).filter(t=>t.length>=3))];
+  const starts=new Set<number>([0,Math.max(0,text.length-maxChars)]);
+  for(const term of terms){
+    let from=0;
+    for(let i=0;i<32;i++){
+      const at=lower.indexOf(term,from);if(at<0)break;
+      for(const shift of [0,Math.floor(maxChars/4),Math.floor(maxChars/2),Math.floor(3*maxChars/4)]){
+        starts.add(Math.max(0,Math.min(text.length-maxChars,at-shift)));
+      }
+      from=at+term.length;
+    }
+  }
+  let bestStart=0,bestScore=-1;
+  for(const start of starts){
+    const span=lower.slice(start,start+maxChars);
+    const score=terms.filter(t=>span.includes(t)).reduce((sum,t)=>sum+Math.min(t.length,20),0);
+    if(score>bestScore){bestStart=start;bestScore=score;}
+  }
+  return text.slice(bestStart,bestStart+maxChars);
+};
+
 export const fetchExternalDocument = async (
   initialUrl: string,
   requiredTier: AquariumExternalEvidenceTier,
@@ -1626,6 +1734,27 @@ export const fetchExternalDocument = async (
       };
     }
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    // Restrict initial PDF support to the local ordinary-knowledge path and
+    // already-authoritative publishers. Do not change remote/high-risk policy.
+    const localPdfEligible=requiredTier==='trusted'
+      && resolveAquariumExternalSourceTrust(sourceForTrustCheck(current)).tier==='authoritative'
+      && (()=>{try{return ['127.0.0.1','localhost'].includes(new URL(config.baseUrl).hostname)
+        &&config.model.toLowerCase().startsWith('qwen3.5:');}catch{return false;}})();
+    if(contentType.includes('application/pdf')&&localPdfEligible){
+      try{
+        const page=await readBoundedOriginalPdf(response,findTerms);
+        const hostname=new URL(current).hostname;
+        return {document:Object.freeze({
+          url:current,title:hostname+' · PDF page '+page.page,publisher:hostname,
+          text:focusOriginalPdfPage(page.text,findTerms,config.maxSourceChars),
+        }),diagnostic:{requestedUrl:initialUrl,finalUrl:current,status:'verified',
+          httpStatus:200,reason:'pdf_text_layer_verified_page_'+page.page,usedNcbiHydration:false}};
+      }catch{
+        return {document:null,diagnostic:{requestedUrl:initialUrl,finalUrl:current,
+          status:'source_evidence_not_verified',httpStatus:200,
+          reason:'pdf_text_layer_unavailable_or_outside_budget',usedNcbiHydration:false}};
+      }
+    }
     if (
       !contentType.includes('text/html')
       && !contentType.includes('application/xhtml+xml')
@@ -1989,7 +2118,52 @@ export const retrieveBailianAquariumQaExternalEvidence = async (
       }
     }
 
-    const extraction = await extractEvidenceItems(request, documents, config, fetchImpl);
+    let extraction = await extractEvidenceItems(request, documents, config, fetchImpl);
+    // A fetched page is not necessarily useful evidence. For low-risk local
+    // research, spend the remaining ORIGINAL candidate budget once if the
+    // first extraction was empty or background-only. Do not retry an already
+    // fetched document, drop contradictory passages or relax any evidence gate.
+    const localLowRisk = request.risk === 'low' && (() => {
+      try { return ['127.0.0.1','localhost'].includes(new URL(config.baseUrl).hostname)
+        && config.model.toLowerCase().startsWith('qwen3.5:'); } catch { return false; }
+    })();
+    if (localLowRisk && documents.length>0
+      && !extraction.items.some(item=>item.queryRelevance==='direct'
+        && (item.claimSupport==='supports'||item.claimSupport==='contradicts'))
+      && nextCandidate<sourceAttemptBudget) {
+      const remaining=trustedCandidates.slice(nextCandidate,Math.min(sourceAttemptBudget,nextCandidate+2));
+      nextCandidate+=remaining.length;
+      const extraResults=await Promise.all(remaining.map(candidate=>fetchExternalDocument(
+        candidate.url,request.requiredTier,candidate.findTerms,config,fetchImpl,
+      )));
+      const extraDocuments:VerifiedExternalDocument[]=[];
+      for(const result of extraResults){
+        sourceFetches.push(result.diagnostic);
+        if(result.document&&!documents.some(existing=>existing.url===result.document!.url)){
+          documents.push(result.document);extraDocuments.push(result.document);
+        }
+      }
+      if(extraDocuments.length){
+        const supplemental=await extractEvidenceItems(request,extraDocuments,config,fetchImpl);
+        const firstAudit=extraction.audit,secondAudit=supplemental.audit;
+        const quoteMismatchClasses:Record<string,number>={};
+        for(const audit of [firstAudit,secondAudit]) {
+          for(const [key,value] of Object.entries(audit.quoteMismatchClasses??{}))
+            quoteMismatchClasses[key]=(quoteMismatchClasses[key]??0)+Number(value);
+        }
+        const mergedItems=[...extraction.items,...supplemental.items].filter((item,index,all)=>
+          all.findIndex(other=>other.id===item.id)===index);
+        // Put directly relevant items first so a background passage cannot
+        // occupy the final result cap and hide a later direct passage.
+        mergedItems.sort((a,b)=>Number(b.queryRelevance==='direct')-Number(a.queryRelevance==='direct'));
+        extraction={items:mergedItems,model:supplemental.model??extraction.model,
+          audit:{proposedCount:firstAudit.proposedCount+secondAudit.proposedCount,
+            unknownSourceCount:firstAudit.unknownSourceCount+secondAudit.unknownSourceCount,
+            quoteMismatchCount:firstAudit.quoteMismatchCount+secondAudit.quoteMismatchCount,
+            acceptedCount:mergedItems.length,quoteMismatchClasses,
+            originalAnchorRecovered:(firstAudit.originalAnchorRecovered??0)+(secondAudit.originalAnchorRecovered??0)}};
+      }
+    }
     return {
       items: Object.freeze(extraction.items.slice(0, request.maxResults)),
       diagnostics: Object.freeze({
