@@ -348,6 +348,23 @@ const getHeldParentCareReference = (
   if (!archive || archive.sourceReview === 'insufficient'
     || archive.fieldAuthorityApproved !== false || archive.compatibilityEligible !== false
     || !/^[a-f0-9]{64}$/.test(archive.sourcePageSHA256)) return null;
+  // Exact held-ID + archive match; group maintenance only, never identity resolution.
+  const unresolvedGroup = {
+    sp_0110: {name:'Channa lorti', archive:'Channa lorti', scope:'trade_identity_context_only', group:'Channa spp.', publisher:'Seriously Fish', url:'https://www.seriouslyfish.com/species/channa-asiatica', zh:'雷龙属参考：盖紧缸盖防逃，水面以上留有湿润空气供呼吸。检查过滤出水，观察摄食和呼吸；异常时先测氨、亚硝酸盐。确认实际物种后再决定水温和季节性管理。', en:'Snakehead genus context: secure the lid and leave access to humid air above water. Inspect filter flow, feeding and respiration; test ammonia and nitrite when abnormal. Confirm the actual species before setting temperature or seasonal care.'},
+    sp_0217: {name:'Geophagus sp. var. Platinum', archive:'Geophagus', scope:'genus_context_only', group:'Geophagus spp.'},
+    sp_0270: {name:'Geophagus surinamensis var. Albino', archive:'Geophagus', scope:'genus_context_only', group:'Geophagus spp.'},
+    sp_0414: {name:'Geophagus sp. var. Longfin Platinum', archive:'Geophagus', scope:'genus_context_only', group:'Geophagus spp.'},
+  } as Record<string,{name:string;archive:string;scope:string;group:string;publisher?:string;url?:string;zh?:string;en?:string}>;
+  const unresolved = unresolvedGroup[fish.id];
+  if (unresolved) {
+    if ((fish.waterType !== undefined && fish.waterType !== 'freshwater') || fish.scientificName !== unresolved.name || archive.scientificName !== unresolved.archive || archive.sourceScope !== unresolved.scope) return null;
+    return {parentId:null,parentScientificName:unresolved.group,evidence:'group_reference_only',compatibilityEligible:false,
+      titleZh:'类群日常养护参考',titleEn:'Group routine care reference',
+      detailZh:unresolved.zh ?? '食土鲷类群参考：使用柔软细沙，固定装饰并留出筛沙空间。分区清理残饵和底床污物，检查过滤出水及氨、亚硝酸盐。观察长鳍或白子品系实际游动与摄食，不推断其体型或水质数值。',
+      detailEn:unresolved.en ?? 'Eartheater group context: provide soft fine sand and open sifting space with secure decor. Remove food and waste in sections; check filtration, ammonia and nitrite. Observe actual swimming and feeding without inferring size or numeric targets.',
+      formNoteZh:'商品身份尚未核实；仅供日常维护参考，非本品系精确水质、成体体长或混养许可。',formNoteEn:'Trade identity remains unconfirmed; routine context only, not exact water targets, adult size or compatibility approval.',
+      sourcePublisher:unresolved.publisher ?? 'AquaInfo',sourceUrl:unresolved.url ?? 'https://aquainfo.nl/en/c/freshwater/fish/common-freshwater-fish-names/eartheaters/'};
+  }
   const finalRule = finalHeldCareRules[fish.id];
   if (finalRule) {
     if (fish.scientificName !== finalRule.catalogName || archive.scientificName !== finalRule.archiveName

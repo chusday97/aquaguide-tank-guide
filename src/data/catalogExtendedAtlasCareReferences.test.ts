@@ -39,11 +39,13 @@ test('486 catalog identities; 291 existing fish, 80 existing category profiles a
 test('classification-specific fields, source and unresolved identity remain visible',()=>{
  const get=(id:string)=>getExtendedAtlasCareProfile(fishData.find(f=>f.id===id)!)!;
  const field=(id:string,key:string)=>get(id).fields.find(f=>f.key===key)!;
- assert.equal(field('sp_0371','temperature').reference,null);assert.ok(field('sp_0371','temperature').hold);
+ assert.equal(field('sp_0371','temperature').reference?.scope,'group_reference');assert.match(field('sp_0371','temperature').reference!.zh,/商品种未确认/);
  assert.match(field('sp_0331','spacing').reference!.zh,/2.5/);
  assert.match(field('sp_0316','risk').reference!.zh,/入侵/);
  assert.equal(get('sp_0316').referenceRecordId,'sp_0097');
- assert.equal(field('sp_0357','water').reference,null);assert.ok(field('sp_0357','water').hold);
- assert.ok(get('sp_0343').fields.some(f=>f.key==='water_effect'));assert.ok(!get('sp_0343').fields.some(f=>f.key==='temperature'));
+ assert.equal(field('sp_0357','water').reference?.scope,'group_reference');assert.match(field('sp_0357','water').reference!.zh,/同属对照/);
  assert.ok(get('sp_0009').fields.some(f=>f.key==='air_temperature'));assert.ok(!get('sp_0009').fields.some(f=>f.key==='water_temperature'));
+});
+test('Amazon sword duplicate catalog records receive the same attributed CO2 context without new identities',()=>{
+ for(const id of ['sp_0094','sp_0310']){const f=fishData.find(x=>x.id===id)!;const p=getExtendedAtlasCareProfile(f)!;const v=p.fields.find(x=>x.key==='co2')!;assert.equal(p.compatibilityEligible,false);assert.match(v.reference!.zh,/不必额外注入CO₂/);assert.match(v.reference!.url,/aquapets\.ca/);assert.equal(v.hold,undefined);assert.equal(getExtendedAtlasCareProfile({...f,scientificName:'Wrong taxon'}),null);}
 });

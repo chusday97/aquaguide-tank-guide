@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { SpeciesWaterMaintenanceGuide } from '../../components/encyclopedia/SpeciesWaterMaintenanceGuide';
 import { fishData } from '../../data/fishData';
 import { getAtlasHouseholdCareReferences } from '../../data/householdCareFieldReferences';
 import { normalizeHouseholdCareFact } from '../../data/householdCareFieldNormalization';
@@ -115,7 +118,7 @@ test('held varieties receive a separate parent-care reference, never a special t
     assert.equal(buildSpeciesWaterMaintenancePlan({ ...f, waterType: 'saltwater' }).parentCareReference, null, id);
   }
   for (const id of ['sp_0110','sp_0217','sp_0270','sp_0414']) {
-    assert.equal(buildSpeciesWaterMaintenancePlan(species(id)).parentCareReference, null, id);  }
+    const f=species(id), plan=buildSpeciesWaterMaintenancePlan(f); assert.equal(plan.parentCareReference?.evidence,'group_reference_only',id); assert.equal(plan.parentCareReference?.compatibilityEligible,false,id); assert.ok(plan.conditions.every(c=>c.display===null),id); assert.equal(buildSpeciesWaterMaintenancePlan({...f,scientificName:'Wrong taxon'}).parentCareReference,null,id); assert.equal(buildSpeciesWaterMaintenancePlan({...f,waterType:'saltwater'}).parentCareReference,null,id);  }
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0372')).parentCareReference!.formNoteZh, /不照搬原种流速、成体尺寸、缸容/);
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0376')).parentCareReference!.detailZh, /洞穴/);
   assert.equal(buildSpeciesWaterMaintenancePlan(species('sp_0448')).parentCareReference, null);
@@ -125,9 +128,9 @@ test('source-linked parent and domestic group references add 44 held entries wit
   const added = ["sp_0021","sp_0147","sp_0148","sp_0222","sp_0141","sp_0154","sp_0167","sp_0204","sp_0225","sp_0226","sp_0287","sp_0163","sp_0179","sp_0268","sp_0269","sp_0420","sp_0208","sp_0340","sp_0210","sp_0211","sp_0232","sp_0235","sp_0248","sp_0255","sp_0263","sp_0264","sp_0265","sp_0271","sp_0273","sp_0282","sp_0286","sp_0412","sp_0358","sp_0409","sp_0410","sp_0474","sp_0124","sp_0159","sp_0160","sp_0230","sp_0280","sp_0281","sp_0392","sp_0418"];
   const domestic = ["sp_0124","sp_0159","sp_0160","sp_0230","sp_0280","sp_0281","sp_0392","sp_0418"];
   const plans = fishData.filter(f => ['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p => p.parentCareReference).length, 85);
+  assert.equal(plans.filter(p => p.parentCareReference).length, 89);
   assert.equal(plans.filter(p => p.specialTip).length, 202);  assert.equal(plans.filter(p => p.identityHeld).length, 89);
-  assert.deepEqual(plans.filter(p => p.parentCareReference && p.parentCareReference.parentId === null && !["sp_0127","sp_0182","sp_0055","sp_0243","sp_0056","sp_0359","sp_0373"].includes(p.speciesId)).map(p => p.speciesId).sort(), added.sort());  for (const id of added) {
+  assert.deepEqual(plans.filter(p => p.parentCareReference && p.parentCareReference.parentId === null && !["sp_0127","sp_0182","sp_0055","sp_0243","sp_0056","sp_0359","sp_0373","sp_0110","sp_0217","sp_0270","sp_0414"].includes(p.speciesId)).map(p => p.speciesId).sort(), added.sort());  for (const id of added) {
     const f = species(id), p = buildSpeciesWaterMaintenancePlan(f), ref = p.parentCareReference!;
     assert.equal(p.identityHeld, true, id);
     assert.equal(p.specialTip, null, id);
@@ -149,16 +152,16 @@ test('source-linked parent and domestic group references add 44 held entries wit
   assert.equal(buildSpeciesWaterMaintenancePlan(species('sp_0271')).parentCareReference!.parentScientificName, 'Rubricatochromis bimaculatus');
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0273')).parentCareReference!.detailZh, /10–15%/);
   assert.equal(buildSpeciesWaterMaintenancePlan(species('sp_0263')).parentCareReference!.evidence, 'group_reference_only');
-  assert.deepEqual(plans.filter(p => p.identityHeld && !p.parentCareReference).map(p => p.speciesId).sort(), ['sp_0110','sp_0217','sp_0270','sp_0414'].sort());
+  assert.deepEqual(plans.filter(p => p.identityHeld && !p.parentCareReference).map(p => p.speciesId).sort(), []);
 });
 
 test('final nine care additions preserve four unresolved identities and all existing safety limits', () => {
   const added = ["sp_0127","sp_0182","sp_0055","sp_0243","sp_0056","sp_0359","sp_0373"];
   const plans = fishData.filter(f => ['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
   assert.equal(plans.filter(p => p.specialTip).length, 202);
-  assert.equal(plans.filter(p => p.parentCareReference).length, 85);
+  assert.equal(plans.filter(p => p.parentCareReference).length, 89);
   assert.equal(plans.filter(p => p.identityHeld).length, 89);
-  assert.equal(plans.filter(p => p.specialTip || p.parentCareReference).length, 287);
+  assert.equal(plans.filter(p => p.specialTip || p.parentCareReference).length, 291);
   for (const id of added) {
     const f = species(id), p = buildSpeciesWaterMaintenancePlan(f), ref = p.parentCareReference!;
     assert.equal(p.identityHeld,true,id);
@@ -174,7 +177,7 @@ test('final nine care additions preserve four unresolved identities and all exis
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0127')).parentCareReference!.detailZh,/30–50%/);
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0182')).parentCareReference!.detailZh,/木屑/);
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0359')).parentCareReference!.detailZh,/Knodus borki/);
-  assert.deepEqual(plans.filter(p=>!p.specialTip&&!p.parentCareReference).map(p=>p.speciesId).sort(),['sp_0110','sp_0217','sp_0270','sp_0414'].sort());
+  assert.deepEqual(plans.filter(p=>!p.specialTip&&!p.parentCareReference).map(p=>p.speciesId).sort(),[]);
 });
 
 test('quality batch adds differentiated routines for three species and four livebearer records', () => {
@@ -224,7 +227,7 @@ test('second quality batch improves 30 existing records without changing identit
   assert.equal(new Set(ids).size,30);
   const catalog=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category));
   const plans=catalog.map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids) {
     const f=species(id), p=buildSpeciesWaterMaintenancePlan(f), routine=p.steps.find(s=>s.key==='routine')!;
@@ -257,7 +260,7 @@ test('third quality batch strengthens 30 records with explicit routines and iden
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id), p=buildSpeciesWaterMaintenancePlan(f), step=p.steps.find(s=>s.key==='routine')!;
@@ -291,7 +294,7 @@ test('fourth quality batch strengthens 30 distinct records with equipment, load 
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id), p=buildSpeciesWaterMaintenancePlan(f), step=p.steps.find(s=>s.key==='routine')!;
@@ -328,7 +331,7 @@ test('fifth quality batch adds 30 distinct records with separately sourced outag
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id), p=buildSpeciesWaterMaintenancePlan(f), step=p.steps.find(s=>s.key==='routine')!, response=p.steps.find(s=>s.key==='response')!;
@@ -359,7 +362,7 @@ test('sixth quality batch improves 30 existing records with load, substrate and 
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id),p=buildSpeciesWaterMaintenancePlan(f),routine=p.steps.find(s=>s.key==='routine')!,response=p.steps.find(s=>s.key==='response')!;
@@ -391,7 +394,7 @@ test('seventh quality batch improves 30 records with arrival observation and sea
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id),p=buildSpeciesWaterMaintenancePlan(f),routine=p.steps.find(s=>s.key==='routine')!;
@@ -421,7 +424,7 @@ test('eighth quality batch improves 30 records with feeding competition and main
   assert.equal(ids.length,30);
   assert.equal(new Set(ids).size,30);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id),p=buildSpeciesWaterMaintenancePlan(f),routine=p.steps.find(s=>s.key==='routine')!;
@@ -451,7 +454,7 @@ test('final quality batch completes 42 remaining records and freezes 287-record 
   assert.equal(new Set(ids).size,42);
   const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
   assert.equal(plans.length,291);
-  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,287);
+  assert.equal(plans.filter(p=>p.specialTip||p.parentCareReference).length,291);
   assert.equal(plans.filter(p=>p.identityHeld).length,89);
   for(const c of cases) for(const id of c.ids){
     const f=species(id),p=buildSpeciesWaterMaintenancePlan(f),routine=p.steps.find(s=>s.key==='routine')!;
@@ -468,4 +471,11 @@ test('final quality batch completes 42 remaining records and freezes 287-record 
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0173')).steps.find(s=>s.key==='routine')!.detailZh,/不建议普通家庭缸/);
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0473')).steps.find(s=>s.key==='routine')!.detailZh,/夜间自然条纹/);
   assert.match(buildSpeciesWaterMaintenancePlan(species('sp_0132')).steps.find(s=>s.key==='routine')!.detailZh,/不因商品名自行加盐/);
+});
+test('all 89 held fish keep exact targets blocked; 85 render all 255 context values and four have group care',()=>{
+ const plans=fishData.filter(f=>['灯科鱼','鱼类','鲶鱼/异型','慈鲷/斗鱼'].includes(f.category)).map(buildSpeciesWaterMaintenancePlan);
+ const held=plans.filter(p=>p.identityHeld);assert.equal(held.length,89);assert.ok(held.every(p=>p.conditions.every(c=>c.display===null)&&p.parentCareReference?.compatibilityEligible===false));
+ const contexts=held.filter(p=>p.conditions.every(c=>c.contextDisplay&&c.url));assert.equal(contexts.length,85);assert.equal(contexts.flatMap(p=>p.conditions).length,255);
+ for(const isEn of [false,true]){let total=0;for(const p of held){const html=renderToStaticMarkup(createElement(SpeciesWaterMaintenanceGuide,{fish:species(p.speciesId),isEn}));assert.match(html,/data-species-water-identity-warning/);assert.match(html,/data-species-water-parent-evidence/);const visible=[...html.matchAll(/data-water-maintenance-context-value=/g)].length;assert.equal(visible,p.conditions.filter(c=>c.contextDisplay&&c.url).length,p.speciesId);total+=visible;}assert.equal(total,255);}
+ assert.deepEqual(held.filter(p=>p.conditions.every(c=>!c.contextDisplay)).map(p=>p.speciesId).sort(),['sp_0110','sp_0217','sp_0270','sp_0414'].sort());
 });

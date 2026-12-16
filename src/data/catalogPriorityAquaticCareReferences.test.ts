@@ -50,14 +50,14 @@ test('B1 second pass preserves 80 exact profiles and fills at least 200 original
  const rows=fishData.flatMap(f=>{const p=getPriorityAquaticCareProfile(f);return p?[p]:[];});
  assert.equal(rows.length,80);
  assert.equal(rows.flatMap(p=>p.fields).length,808);
- assert.equal(rows.flatMap(p=>p.fields).filter(x=>x.reference).length,801);
+ assert.equal(rows.flatMap(p=>p.fields).filter(x=>x.reference).length,808);
  for(const p of rows)assert.equal(p.compatibilityEligible,false);
  const get=(id:string,key:string)=>rows.find(p=>p.id===id)?.fields.find(f=>f.key===key)?.reference;
  assert.match(get('sp_0024','tank_size')?.zh??'',/681 L/);
  assert.match(get('sp_0003','gh')?.zh??'',/4–8 dGH/);
  assert.equal(get('sp_0380','bell_size')?.scope,'wild_context');
  assert.match(get('sp_0460','carapace_size')?.zh??'',/25–31 cm/);
- assert.equal(get('sp_0297','adult_size'),null);
+ assert.equal(get('sp_0297','adult_size')?.scope,'group_reference');
 });
 
 test('third pass upgrades specific references without promoting trade groups or mixing taxa',()=>{
@@ -67,7 +67,7 @@ test('third pass upgrades specific references without promoting trade groups or 
  assert.equal(get('sp_0430','gh')?.scope,'group_reference');
  assert.equal(get('sp_0382','bell_size')?.scope,'wild_context');
  assert.match(get('sp_0461','basking')?.zh??'',/30–32℃/);
- assert.equal(get('sp_0297','adult_size'),null);
+ assert.equal(get('sp_0297','adult_size')?.scope,'group_reference');
 });
 
 test('B1 display guard follows existing fish domain and withholds mismatched identity',()=>{
@@ -93,5 +93,10 @@ test('B1 display guard follows existing fish domain and withholds mismatched ide
    assert.doesNotMatch(held,/data-priority-aquatic-field=/);
   }
  }
- assert.equal(fieldLinks,1602);assert.equal(pending,14);
+ assert.equal(fieldLinks,1616);assert.equal(pending,0);
+});
+test('new group and system references are exact-ID display only; species targets remain unresolved',()=>{
+ const get=(id:string,key:string)=>getPriorityAquaticCareProfile(fishData.find(f=>f.id===id)!)!.fields.find(f=>f.key===key)!.reference;
+ for(const id of ['sp_0379','sp_0382']){const v=get(id,'lighting');assert.equal(v?.scope,'general_reference');assert.match(v!.zh,/专属光照参数仍待补/);assert.equal(v?.source,'azaJellyLighting2021');}
+ const t=get('sp_0464','basking');assert.equal(t?.scope,'group_reference');assert.match(t!.zh,/32–35℃.*不是水温/);const jelly=get('sp_0382','temperature');assert.equal(jelly?.scope,'wild_context');assert.match(jelly!.zh,/专属圈养温度资料待补/);assert.equal(get('sp_0297','adult_size')?.scope,'group_reference');
 });

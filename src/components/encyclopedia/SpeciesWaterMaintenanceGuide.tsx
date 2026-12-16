@@ -60,14 +60,17 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
 
       {guide.conditions.filter(x => x.contextDisplay || x.sharedNote).length > 0 && (
         <div data-water-maintenance-reference-context className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-700">
-          {guide.conditions.filter(x => x.contextDisplay || x.sharedNote).map(x => (
-            <div key={x.key} data-water-maintenance-reference={x.key} className="py-1">
-              <span className="font-semibold">{x.key === 'temperature' ? (isEn ? 'Temperature' : '水温') : x.key === 'ph' ? 'pH' : 'GH'} · {x.evidence === 'identity_reference' ? (isEn ? 'Identity pending, background only' : '身份待核，仅背景参考') : x.evidence === 'shared_reference' ? (isEn ? 'Parent/group reference' : '原种／品系群参考') : (isEn ? 'Publisher advice' : '来源建议')}</span>
-              {x.contextDisplay && <span>：{x.contextDisplay}</span>}
-              {x.sharedNote && <p className="text-slate-600">{isEn ? 'Reference only; not a confirmed target for the selected variety.' : x.sharedNote}</p>}
-              {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-sky-800 underline underline-offset-2">{x.publisher}</a>}
-            </div>
-          ))}
+          {guide.identityHeld && <div className="mb-2"><h5 className="text-xs font-bold text-slate-900">{isEn ? 'Water conditions · source reference' : '水质条件 · 来源参考'}</h5><p className="mt-1 text-slate-600">{isEn ? 'Parent or trade-group reference, not a verified target for this fish.' : '以下是原种或商品类群参考，不是当前品系的确认目标。'}</p></div>}
+          <div className={guide.identityHeld ? 'grid grid-cols-1 gap-2 sm:grid-cols-3' : ''}>
+            {guide.conditions.filter(x => x.contextDisplay || x.sharedNote).map(x => (
+              <div key={x.key} data-water-maintenance-reference={x.key} className={guide.identityHeld ? 'min-w-0 rounded-lg bg-slate-50 p-2' : 'py-1'}>
+                <span className="font-semibold">{x.key === 'temperature' ? (isEn ? 'Temperature' : '水温') : x.key === 'ph' ? 'pH' : 'GH'} · {x.evidence === 'identity_reference' ? (isEn ? 'Context only' : '仅参考') : x.evidence === 'shared_reference' ? (isEn ? 'Parent/group reference' : '原种／品系群参考') : (isEn ? 'Publisher advice' : '来源建议')}</span>
+                {x.contextDisplay && <div data-water-maintenance-context-value={x.key} className="mt-1 break-words text-sm font-semibold text-slate-900">{x.contextDisplay}</div>}
+                {x.sharedNote && <p className="mt-1 text-slate-600">{isEn ? 'Reference only; not a confirmed target for the selected variety.' : x.sharedNote}</p>}
+                {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block break-words text-sky-800 underline underline-offset-2">{x.publisher}</a>}
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {guide.identityContext && (

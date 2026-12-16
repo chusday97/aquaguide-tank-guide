@@ -4,6 +4,9 @@
  * Records match exact catalog ID + stored scientific name; no trade-name guess.
  */
 export const priorityAquaticSources = {
+  northSeaNettleContext: ['Aquarium of the Pacific · Japanese Sea Nettle','https://www.aquariumofpacific.org/onlinelearningcenter/species/japanese_sea_nettle'],
+  azaJellyLighting2021: ['AZA · Jellyfish Care Manual (2021), pp. 14–15','https://assets.speakcdn.com/assets/2332/jellyfish_care_manual_second_edition_2021_final.pdf#page=14'],
+  giantMusk2025: ['Giant Musk Turtles · ITTW, p. 347','https://zoomed.com/wp-content/uploads/ITTW-2025-Giant-Musk-Turtles.pdf#page=2'],
   "marine": [
     "OATA",
     "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-fish/how-to-set-up-and-look-after-a-marine-tank-aquarium/"
@@ -3837,12 +3840,64 @@ const groups:readonly Group[] = [
     }
   }
 ];
+const supplementalPriorityReferences: Partial<Record<string, Partial<Record<PriorityAquaticField, Ref>>>> = {
+  "sp_0297": {
+  "tank_size": {
+    "source": "dotty",
+    "scope": "group_reference",
+    "zh": "OATA 草莓鱼／拟雀鲷类群参考：单只至少60 L，设置岩洞、藏身处和游动空间；实际缸容须按物种确认，不是混养许可。",
+    "en": "OATA dottyback/basslet group example: at least 60 L for one fish, with caves and swimming space; verify actual species needs. Not stocking approval."
+  },
+  "adult_size": {
+    "source": "dotty",
+    "scope": "group_reference",
+    "zh": "类群通常体型较小，多数不超过约10 cm；当前黄金草莓鱼的准确成体体长仍待核，不可据此计算混养容量。",
+    "en": "Group members are usually small, rarely exceeding about 10 cm; exact adult size of this trade fish is unconfirmed. Not a stocking input."
+  },
+  "diet": {
+    "source": "dotty",
+    "scope": "group_reference",
+    "zh": "类群以小型动物性饵料为主，例如糠虾或丰年虾；少量投喂并及时清除残饵，观察是否接受颗粒粮。",
+    "en": "Offer small meaty foods such as mysis or brine shrimp; feed modestly, remove leftovers and observe pellet acceptance."
+  }
+},
+  "sp_0379": {
+    "lighting": {
+      "source": "azaJellyLighting2021",
+      "scope": "general_reference",
+      "zh": "水母系统参考：按实际物种和生活阶段选择照明，考虑光谱、强度和时长；入缸前观察灯具是否使水温上升。该物种的专属光照参数仍待补。",
+      "en": "Jellyfish-system guidance: choose light for the species and life stage, considering spectrum, intensity and duration. Check heating from lights before stocking. Exact species lighting remains unconfirmed."
+    }
+  },
+  "sp_0382": {
+    "temperature": {
+      "source": "northSeaNettleContext",
+      "scope": "wild_context",
+      "zh": "生态参考：真正的 C. melanaster 来自白令海等寒冷水域，易与日本海刺水母 C. pacifica 混淆。先核对供应商学名及实际饲养水温，未确认前不要按普通热带海水缸设温；专属圈养温度资料待补。",
+      "en": "Natural-history context: true C. melanaster occurs in cold Bering Sea waters and is easily confused with Japanese sea nettle C. pacifica. Confirm supplier identity and holding temperature before selecting a system; captive temperature range pending."
+    },
+    "lighting": {
+      "source": "azaJellyLighting2021",
+      "scope": "general_reference",
+      "zh": "水母系统参考：按实际物种和生活阶段选择照明，考虑光谱、强度和时长；入缸前观察灯具是否使水温上升。该物种的专属光照参数仍待补。",
+      "en": "Jellyfish-system guidance: choose light for the species and life stage, considering spectrum, intensity and duration. Check heating from lights before stocking. Exact species lighting remains unconfirmed."
+    }
+  },
+  "sp_0464": {
+    "basking": {
+      "source": "giantMusk2025",
+      "scope": "group_reference",
+      "zh": "巨麝香龟属参考：提供易达的水边晒背暖区，来源建议约32–35℃；这不是水温目标。保留较凉区域并实测温度。",
+      "en": "Giant musk turtle group guidance: offer an accessible warm basking area at the water edge, around 32–35°C in the source. This is not a water temperature target. Provide cooler areas and measure temperatures."
+    }
+  }
+};
 export function getPriorityAquaticCareProfile(fish:{id:string; category:string; scientificName?:string}) {
   const group=groups.find(g=>g.category===fish.category&&g.records.some(([id,taxon])=>id===fish.id&&taxon===fish.scientificName));
   if(!group)return null;
   return {
     id:fish.id, kind:group.kind, compatibilityEligible:false as const,
-    fields:schemas[group.kind].map(key=>({key,label:priorityAquaticFieldLabels[key],reference:group.fields[key]??null})),
+    fields:schemas[group.kind].map(key=>({key,label:priorityAquaticFieldLabels[key],reference:group.fields[key]??supplementalPriorityReferences[fish.id]?.[key]??null})),
   };
 }
 export const priorityAquaticCareIds=groups.flatMap(g=>g.records.map(([id])=>id));

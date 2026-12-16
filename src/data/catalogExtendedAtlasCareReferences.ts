@@ -60,6 +60,195 @@ for(const row of [...plantLinks.records,...plant16.reuse] as Link[]){
  if(!p||p.category!=='水草'||p.scientificName!==row.scientificName||profiles.has(row.id)||row.compatibilityEligible!==false)throw new Error('Invalid atlas reference link: '+row.id);
  profiles.set(row.id,{...p,id:row.id,referenceRecordId:p.id,fields:p.fields.map(f=>({...f}))});
 }
+// Same catalog taxon in two records; supplier husbandry context, not a verified injection target.
+for(const id of ['sp_0094','sp_0310']){
+ const profile=profiles.get(id);
+ const field=profile?.fields.find(f=>f.key==='co2');
+ if(!profile||profile.scientificName!=='Echinodorus amazonicus'||!field||field.reference)throw new Error('Unexpected Amazon sword CO2 scope: '+id);
+ field.reference={source:'https://www.aquapets.ca/products/echinodorus-amazonicus',publisher:'Aquapets',url:'https://www.aquapets.ca/products/echinodorus-amazonicus',scope:'species_reference',zh:'同名大叶皇冠供应商养护参考：不必额外注入CO₂，补充可促进生长；不设固定注入浓度。',en:'Named Amazon sword supplier reference: supplemental CO₂ is optional and may improve growth; no fixed dosing target is set here.'};
+ delete field.hold;
+}
+// Household display references: exact catalog identity fence, not exact biological identification.
+const householdGroupGapReferences = [
+  {
+    "id": "sp_0074",
+    "taxon": "Bucephalandra sp.",
+    "key": "water",
+    "url": "https://www.aquariumcoop.com/blogs/aquarium/bucephalandra",
+    "zh": "辣椒榕属参考：21–28℃、pH 6–8；避免骤变，转水后观察根茎和新叶。并非本商品品系独立验证值。",
+    "en": "Bucephalandra genus reference: 21–28°C, pH 6–8. Keep conditions stable and monitor rhizomes and new leaves after submersion; not a verified variety-specific range."
+  },
+  {
+    "id": "sp_0301",
+    "taxon": "Bucephalandra sp. Blue",
+    "key": "water",
+    "url": "https://www.aquariumcoop.com/blogs/aquarium/bucephalandra",
+    "zh": "辣椒榕属参考：21–28℃、pH 6–8；避免骤变，转水后观察根茎和新叶。并非本商品品系独立验证值。",
+    "en": "Bucephalandra genus reference: 21–28°C, pH 6–8. Keep conditions stable and monitor rhizomes and new leaves after submersion; not a verified variety-specific range."
+  },
+  {
+    "id": "sp_0100",
+    "taxon": "Vesicularia sp.",
+    "key": "light",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属圣诞莫斯参考：低至较强光均可适应，弱光下分枝较少；先用适中光照，观察藻类和枝条。",
+    "en": "Related Christmas moss reference: tolerates a range of light; branching is reduced in dim light. Start with moderate light and observe algae and shoots."
+  },
+  {
+    "id": "sp_0100",
+    "taxon": "Vesicularia sp.",
+    "key": "co2",
+    "url": "https://tropica.com/products/vesicularia-montagnei-christmas-moss-003a-tc",
+    "zh": "同属圣诞莫斯的CO₂需求较低；不强制额外注入，按实际生长调整。",
+    "en": "Related Christmas moss is rated low in CO₂ demand; do not require extra injection solely for this plant."
+  },
+  {
+    "id": "sp_0100",
+    "taxon": "Vesicularia sp.",
+    "key": "growth",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属参考：圣诞莫斯生长较慢；分枝和铺展随条件变化，不承诺固定生长速度。",
+    "en": "Related Christmas moss grows slowly; branching and spread vary with conditions."
+  },
+  {
+    "id": "sp_0100",
+    "taxon": "Vesicularia sp.",
+    "key": "difficulty",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属参考：中等养护难度；保持光照和水质稳定，观察分枝。",
+    "en": "Related Christmas moss is rated medium difficulty; maintain stable conditions and monitor branching."
+  },
+  {
+    "id": "sp_0100",
+    "taxon": "Vesicularia sp.",
+    "key": "water",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属圣诞莫斯资料：pH 5–7；仅作同属对照，不作为未知商品种的精确阈值。优先保持稳定。",
+    "en": "Related Christmas moss reference: pH 5–7; comparison only, not a target for the unidentified trade form. Prioritize stability."
+  },
+  {
+    "id": "sp_0357",
+    "taxon": "Vesicularia sp. Giant",
+    "key": "light",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属圣诞莫斯参考：低至较强光均可适应，弱光下分枝较少；先用适中光照，观察藻类和枝条。",
+    "en": "Related Christmas moss reference: tolerates a range of light; branching is reduced in dim light. Start with moderate light and observe algae and shoots."
+  },
+  {
+    "id": "sp_0357",
+    "taxon": "Vesicularia sp. Giant",
+    "key": "co2",
+    "url": "https://tropica.com/products/vesicularia-montagnei-christmas-moss-003a-tc",
+    "zh": "同属圣诞莫斯的CO₂需求较低；不强制额外注入，按实际生长调整。",
+    "en": "Related Christmas moss is rated low in CO₂ demand; do not require extra injection solely for this plant."
+  },
+  {
+    "id": "sp_0357",
+    "taxon": "Vesicularia sp. Giant",
+    "key": "growth",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属参考：圣诞莫斯生长较慢；分枝和铺展随条件变化，不承诺固定生长速度。",
+    "en": "Related Christmas moss grows slowly; branching and spread vary with conditions."
+  },
+  {
+    "id": "sp_0357",
+    "taxon": "Vesicularia sp. Giant",
+    "key": "difficulty",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属参考：中等养护难度；保持光照和水质稳定，观察分枝。",
+    "en": "Related Christmas moss is rated medium difficulty; maintain stable conditions and monitor branching."
+  },
+  {
+    "id": "sp_0357",
+    "taxon": "Vesicularia sp. Giant",
+    "key": "water",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vesicularia-montagnei-christmas-moss",
+    "zh": "同属圣诞莫斯资料：pH 5–7；仅作同属对照，不作为未知商品种的精确阈值。优先保持稳定。",
+    "en": "Related Christmas moss reference: pH 5–7; comparison only, not a target for the unidentified trade form. Prioritize stability."
+  },
+  {
+    "id": "sp_0355",
+    "taxon": "Vallisneria nana",
+    "key": "growth",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vallisneria-gracilis",
+    "zh": "常以小水兰名称销售的细叶水兰（V. gracilis）参考：中速，定植后通过走茎扩展。",
+    "en": "Trade-name comparator V. gracilis: moderate growth, spreading by runners after establishment."
+  },
+  {
+    "id": "sp_0355",
+    "taxon": "Vallisneria nana",
+    "key": "difficulty",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vallisneria-gracilis",
+    "zh": "细叶水兰商品群参考：较易养护，保持适当光照；及时疏除过密走茎。",
+    "en": "Narrow-leaved Vallisneria trade reference: easy with sufficient light; thin crowded runners."
+  },
+  {
+    "id": "sp_0355",
+    "taxon": "Vallisneria nana",
+    "key": "water",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vallisneria-gracilis",
+    "zh": "细叶水兰商品群参考：V. gracilis 适温24–29℃、pH 6–8；旧商品名可能混用，不视为本株精确阈值。",
+    "en": "Trade-name comparator V. gracilis: optimum 24–29°C, pH 6–8; old trade names are ambiguous, not an exact target for this plant."
+  },
+  {
+    "id": "sp_0356",
+    "taxon": "Vallisneria gigantea",
+    "key": "light",
+    "url": "https://tropica.com/en/plants/plantdetails/Vallisneria-americana-Gigantea-%28054%29/4501",
+    "zh": "大水兰商品群参考：适中光照，定期疏剪长叶，避免遮住其他水草。",
+    "en": "Giant Vallisneria trade reference: moderate light; thin long leaves to avoid shading other plants."
+  },
+  {
+    "id": "sp_0356",
+    "taxon": "Vallisneria gigantea",
+    "key": "difficulty",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vallisneria-australis",
+    "zh": "大水兰旧商品名常对应 V. australis；资料评级较易养护，走茎繁殖快，需疏剪。",
+    "en": "Giant Vallisneria trade-name comparator V. australis is easy and spreads rapidly by runners; thin when crowded."
+  },
+  {
+    "id": "sp_0356",
+    "taxon": "Vallisneria gigantea",
+    "key": "water",
+    "url": "https://www.flowgrow.de/db/aquaticplants/vallisneria-australis",
+    "zh": "V. australis（大水兰旧商品名参考）适温18–28℃、pH 6–8；保持稳定，非当前实株鉴定结果。",
+    "en": "V. australis, a giant Vallisneria trade-name comparator: optimum 18–28°C and pH 6–8. Keep stable; not confirmation of the plant's identity."
+  },
+  {
+    "id": "sp_0371",
+    "taxon": "Haliclona sp. Blue",
+    "key": "temperature",
+    "url": "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3262",
+    "zh": "同属蓝海绵养护案例参考：22–28℃。当前商品种未确认，不能当作精确适温；先核对供应商实际饲养条件。",
+    "en": "Related blue Haliclona care example: 22–28°C. Not an exact target for this unidentified trade form; verify supplier conditions."
+  },
+  {
+    "id": "sp_0371",
+    "taxon": "Haliclona sp. Blue",
+    "key": "specific_gravity",
+    "url": "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3262",
+    "zh": "同属案例比重1.023–1.025；海绵尤其怕盐度骤变。缓慢适应，勿直接套用为精确目标。",
+    "en": "Related example specific gravity 1.023–1.025; sponges are sensitive to sudden salinity changes. Acclimate gradually; not an exact target."
+  },
+  {
+    "id": "sp_0371",
+    "taxon": "Haliclona sp. Blue",
+    "key": "ph",
+    "url": "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3262",
+    "zh": "同属蓝海绵案例 pH 8.0–8.4；保持稳定，不为追求数字突然调整。商品种专属范围待核。",
+    "en": "Related blue sponge example pH 8.0–8.4; maintain stability and avoid abrupt chemical adjustment. Exact trade-form range pending."
+  }
+];
+for(const row of householdGroupGapReferences){
+ const profile=profiles.get(row.id);
+ const field=profile?.fields.find(f=>f.key===row.key);
+ if(!profile||profile.scientificName!==row.taxon||!field||field.reference)throw new Error('Unexpected household group gap: '+row.id+':'+row.key);
+ const ref=sourceRef({source:row.url,scope:'group_reference',zh:row.zh,en:row.en},{});
+ if(!ref)throw new Error('Missing household group reference: '+row.id+':'+row.key);
+ field.reference=ref;
+ // Preserve historical hold in source batches; display the explicit qualifier instead of a blank.
+ delete field.hold;
+}
 export const extendedAtlasIds=[...profiles.keys()];
 export function getExtendedAtlasCareProfile(fish:{id:string;category:string;scientificName?:string}):ExtendedCareProfile|null {
  const p=profiles.get(fish.id);
