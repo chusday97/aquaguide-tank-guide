@@ -4,6 +4,7 @@ import { getKnowledgeSource } from '../../../src/modules/knowledge/knowledgeSour
 import { careTopicsData } from '../../../src/data/careTopicsData';
 import { fishData } from '../../../src/data/fishData';
 import { buildSpeciesWaterMaintenancePlan } from '../../../src/services/encyclopedia/species-water-maintenance.service';
+import { evaluateSpeciesCombination, getTankCompatibilityStatusLabel } from '../../../src/services/compatibility/compatibility.service';
 import { canonicalAquariumRetrievalIndex, getFishRetrievalAliases } from '../../../src/modules/knowledge/retrieval/retrieval.index';
 import { careGuideVersionManifest } from '../../../src/data/careGuideVersionManifest.generated';
 import { careActionReviewRegistry, getCareActionEvidence, hasCareReviewPassageLocators, type CareActionEvidence, type CareReference } from '../../../src/data/careEvidence';
@@ -1751,6 +1752,131 @@ export const answerAquariumQuestion = async (
     }
   }
 
+  // Direct use of the same atlas routine references and deterministic
+  // screening service. No new scientific facts or admission authority.
+  // Explicit negative observations are removed only for intent selection;
+  // another affirmative symptom still blocks the ordinary-care branch.
+  const careQuestion = input.question.replace(/(?:没有|未见|并未|没)(?:明显|持续)?(?:急促呼吸|呼吸急促|喘气|浮头)(?=[，,。；;！!？?]|$)/gu,' ');
+  const unsafeCare = /急促|喘气|浮头|呼吸困难|死亡|死了|生病|中毒|用药|下药|加盐|盐疗|漏电|超标|异常|应急|换水后|换完水|全换|纯水|停电|夹鳍|拒食|失衡|白点|烂鳍|受伤|出血|海水|汽水/u;
+  const contextText = input.context?.aquariumSummary ?? '';
+  const exactMatches = fishData.filter(f => f.name && f.name.length>=2 && careQuestion.includes(f.name))
+    .filter(f=>!fishData.some(other=>other.id!==f.id && other.name.length>f.name.length
+      && other.name.includes(f.name) && careQuestion.includes(other.name)));
+  const selected = [...new Set(input.context?.selectedSpeciesIds??[])];
+  const dangerObservation=/不吃|没精神|趴底|蹭缸|侧翻|鱼死|死鱼|浑浊|发白|发臭|缺氧|水质恶化|温度骤|突然|电击|触电|滤材全换|过滤.{0,5}(?:坏|停|不出水)/u;
+  const positiveNitrogen=[...(careQuestion+'；'+contextText).matchAll(/(?:总氨|氨氮|氨|亚硝酸盐|NH3|NH4|NO2)\s*(?:为|是|[:：=]|测得|检出)?\s*(\d+(?:\.\d+)?)/giu)].some(m=>Number(m[1])>0);
+  const cleanCare = !unsafeCare.test(careQuestion) && !unsafeCare.test(contextText)
+    && !dangerObservation.test(careQuestion) && !dangerObservation.test(contextText) && !positiveNitrogen;
+  const directAllowed = !deps.bypassCareRailForIsolatedResearch && !deps.runtimeRunner && !deps.generator
+    && classifyAquariumQaDomain(input.question)==='aquarium';
+  // Measured nitrogen is not an ordinary stable-tank maintenance question.
+  // Use the same preliminary water-quality actions exposed by the atlas;
+  // do not turn a nonzero result into a diagnosis or a fixed treatment dose.
+  if(directAllowed && positiveNitrogen && /换(?:一[次回]|几次|多少|多|一点)?水/u.test(careQuestion)
+    && !/急促|喘气|浮头|呼吸困难|死亡|死了|漏电|触电|用药|下药|加盐|盐疗|停电|受伤|白点/u.test(careQuestion+'；'+contextText)){
+    const exact=exactMatches.length===1?exactMatches[0]:undefined;
+    const plan=exact?buildSpeciesWaterMaintenancePlan(exact):null;
+    const response=plan?.steps.find(s=>s.key==='response')?.detailZh;
+    const partial= response?.split('。').find(s=>s.includes('检出氨或亚硝酸盐时至少每日复测'));
+    deps.onProgress?.('knowledge');deps.onProgress?.('answer');
+    return {
+      answer:formatDraft({
+        conclusion:'你提供的氨或亚硝酸盐读数有非零值；先复核并按水质异常处理，不照搬稳定缸的日常换水比例。具体严重程度仍取决于检测项目、单位、pH、水温和鱼的状态。',
+        reasons:['当前读数需要结合试剂、测量时间与其他水质条件，不能单凭一个数值确定病因。'],
+        nextSteps:['尽快复核氨、亚硝酸盐、pH及实际水温，检查过滤是否正常、供氧是否充足。',partial||'按实测情况使用已除氯、温度与水质接近的新水进行必要的部分换水，并复测氨和亚硝酸盐。','长期未换水且pH异常低，或总氨很高且水呈酸性时，避免突然大量换水或升高pH；严重症状及时寻求水生动物专业兽医帮助。'],
+      }),
+      answerMode:'safe_guidance',risk:'medium',requiresClarification:false,
+      mentionedSpeciesIds:exact?[exact.id]:selected,
+      suggestedActions:[{type:'open_care',label:'查看换水与水质养护指南',careGuideId:'care_21'}],
+      sources:[],grounding:{canonicalUnitIds:[],externalEvidenceIds:[]},
+    };
+  }
+  if(directAllowed && cleanCare && /换(?:一[次回]|几次|多少|多|一点)?水/u.test(careQuestion)
+    && /平时|日常|多久|多长时间|频率|怎么换|如何换|换多少|每周|安排/u.test(careQuestion)
+    && !/混养|同缸|一起养|虾|螺|新缸|刚开缸|开缸|未成熟|尚未建立/u.test(careQuestion+'；'+contextText)
+    && exactMatches.length<=1 && selected.length<=1
+    && (!exactMatches.length || !selected.length || selected[0]===exactMatches[0].id)){
+    const exact=exactMatches[0] ?? (selected.length===1 && /我的鱼缸|我缸里|当前鱼缸|这个缸|这个鱼缸/u.test(careQuestion) && !/斗鱼|金鱼|孔雀鱼/u.test(careQuestion) ? fishData.find(f=>f.id===selected[0]):undefined);
+    // Generic group names do not imply a particular selected variety.
+    const group = !exact && !selected.length
+      ? (/斗鱼/u.test(careQuestion)&&!/金鱼|孔雀鱼/u.test(careQuestion)?'betta':
+        /金鱼/u.test(careQuestion)&&!/斗鱼|孔雀鱼/u.test(careQuestion)?'goldfish':null) : null;
+    const guide=canonicalAquariumRetrievalIndex.find(u=>u.id==='care:care_21:summary');
+    const guideCurrent=guide && guide.metadata.authorityUse==='direct_answer'
+      && guide.metadata.careGuideTextSha256===careGuideVersionManifest.care_21.textSha256;
+    const plan=exact ? buildSpeciesWaterMaintenancePlan(exact):null;
+    const groupRef=group ? fishData.filter(f=>group==='betta'
+      ? /^Betta splendens(?:$| )/iu.test(f.scientificName||'')
+      : /^Carassius auratus(?:$| )/iu.test(f.scientificName||''))
+      .map(f=>buildSpeciesWaterMaintenancePlan(f))
+      .find(p=>!p.identityHeld && p.routineReference?.publisher==='OATA'
+        && p.routineReference.detailZh.startsWith(group==='betta'?'斗鱼类群参考：':'观赏型金鱼类群参考：'))?.routineReference:undefined;
+    const ref=plan && !plan.identityHeld ? plan.routineReference : groupRef;
+    if(guideCurrent && ref && ref.url.startsWith('https://') && (exact||group) && (!plan || (!plan.identityHeld && plan.waterType!=='saltwater' && plan.waterType!=='brackish'))){
+      const label=exact?.name ?? (group==='betta'?'斗鱼':'金鱼');
+      const fry=/鱼苗|幼鱼|刚生|小鱼|产仔|出生/u.test(careQuestion);
+      const facts=[careQuestion,contextText].join('；');
+      const knownVolume=facts.match(/\d+(?:\.\d+)?\s*(?:公升|升|[Ll]\b)/u)?.[0];
+      const knownCount=facts.match(/\d+\s*(?:条|尾|只)/u)?.[0];
+      const hasVolume=Boolean(knownVolume),hasCount=Boolean(knownCount);
+      const hasMaturity=/已成熟|成熟缸|稳定缸|新缸|开缸/u.test(facts);
+      const missingTests=[
+        [/(?:总氨|氨氮|氨|NH3|NH4)\s*(?:为|是|[:：=]|测得)?\s*\d/iu,'氨'],
+        [/(?:亚硝酸盐|NO2)\s*(?:为|是|[:：=]|测得)?\s*\d/iu,'亚硝酸盐'],
+        [/(?<!亚)(?:硝酸盐|NO3)\s*(?:为|是|[:：=]|测得)?\s*\d/iu,'硝酸盐'],
+      ] as const;
+      const unknownTests=missingTests.filter(([pattern])=>!pattern.test(facts)).map(([,name])=>name);
+      const missing=[!hasVolume?'实际水量':null,!hasCount?'鱼只数量':null,!hasMaturity?'是否已建立稳定生物过滤':null,unknownTests.length?'最近'+unknownTests.join('、')+'读数':null].filter(Boolean);
+      const routineLine=ref?.detailZh.split('。').find(s=>/每周/u.test(s)&&/换水/u.test(s))?.trim();
+      // Keep the reference's own scope and conditions, and never infer a
+      // percentage for a different species, an immature tank or a fry tank.
+      const routineRatio=routineLine?.match(/\d+(?:[–—-]\d+)?%\s*(?:的)?(?:部分|小量)?换水/u)?.[0];
+      const stableRef=!fry && routineRatio && routineLine && !/用药|盐疗|剂量/u.test(routineLine)
+        ? (group==='goldfish'?'如果饲养的是观赏型金鱼且鱼缸已成熟、稳定，':group==='betta'?'如果饲养的是常见暹罗斗鱼且鱼缸已成熟、稳定，':'对于成熟、稳定且符合该养护参考适用条件的缸，')
+          +'现有来源参考为：'+routineLine+'。这不是固定要求。': '';
+      const extra=ref.detailZh.split('。').flatMap(s=>s.split('；'))
+        .filter(s=>/每天|每日|繁殖、增鱼|繁殖增密|幼鱼增多|分区虹吸|温和水流/u.test(s)
+          && !/(?:%|下药|加盐|治疗|剂量|死亡)/u.test(s))
+        .slice(0,2).map(s=>s.trim()).filter(Boolean)
+        .map(s=>group==='goldfish'?'若为观赏型金鱼：'+s:group==='betta'?'若为常见暹罗斗鱼：'+s:s);
+      const prefix=knownVolume||knownCount?'你已提供'+[knownVolume,knownCount].filter(Boolean).join('、')+'；':'';
+      deps.onProgress?.('knowledge');deps.onProgress?.('answer');
+      return {
+        answer:formatDraft({
+          conclusion:prefix+label+'的日常换水应按实际缸况安排。'+(fry?'已有新生幼鱼，先按繁殖后新增生物负荷安排复测，不把成鱼稳定缸的比例直接套给鱼苗。':stableRef||'没有适用于所有鱼缸的固定比例。'),
+          reasons:[group==='goldfish'?'普通金鱼与观赏型金鱼的具体维护条件不能混为一谈，以下类群参考只适用于相应品系。':'换水量和频率取决于水量、鱼只负荷、生物过滤及实际检测。'],
+          nextSteps:['稳定家庭缸每周测氨、亚硝酸盐和硝酸盐，按实际负荷与检测结果安排部分换水；新水先处理氯／氯胺，匹配原缸水温及水质。',...(fry?['繁殖增密后复测氨和亚硝酸盐，检查过滤出水；需要增加维护时按实际检测调整，不骤变水质。']:extra)],
+          followUp:missing.length?'如需细化换水量，请补充尚未知的信息：'+missing.join('、')+'。':undefined,
+        })+(ref?'\n\n来源参考（原种／类群养护资料，非已批准的本缸阈值）：'+ref.publisher+' '+ref.url:''),
+        answerMode:'safe_guidance',risk:'low',requiresClarification:false,
+        mentionedSpeciesIds:exact?[exact.id]:[],
+        suggestedActions:[...(exact?[{type:'open_species' as const,label:'查看'+label+'养护资料',speciesId:exact.id}]:[]),{type:'open_care',label:'查看完整换水指南',careGuideId:'care_21'}],
+        sources:[],grounding:{canonicalUnitIds:['care:care_21:summary'],externalEvidenceIds:[]},
+      };
+    }
+  }
+  if(directAllowed && cleanCare && exactMatches.length>=2 && exactMatches.length<=4
+    && /(?:能|可以|能否|适合|是否).{0,10}(?:混养|同缸|一起养)|(?:混养|同缸|一起养).{0,5}(?:吗|可不可以)/u.test(careQuestion)
+    && !/加入|入缸|放进|新增/u.test(careQuestion)
+    && selected.every(id=>exactMatches.some(f=>f.id===id))){
+    const assessment=evaluateSpeciesCombination(exactMatches);
+    const reviewedRules=[...assessment.blockingRules,...assessment.warningRules,...assessment.missingData].filter(r=>r.reviewStatus==='reviewed').slice(0,3);
+    const refs=[...new Map(reviewedRules.flatMap(r=>r.citations??[]).filter(c=>c.reviewStatus==='reviewed' && c.url.startsWith('https://')).map(c=>[c.url,c])).values()];
+    deps.onProgress?.('knowledge');deps.onProgress?.('answer');
+    return {
+      answer:formatDraft({
+        conclusion:'物种初筛：'+exactMatches.map(f=>f.name).join('、')+'——'+getTankCompatibilityStatusLabel(assessment.status)+'。这不是实际入缸许可。',
+        reasons:reviewedRules.map(r=>r.code==='minimum_group_not_met'?'群体数量：初筛采用假设数量；需结合实际鱼数核对已审最低群体要求。':r.title+'：'+r.evidence),
+        nextSteps:[...(contextText||/水温|pH|硬度|\d+\s*(?:升|[Ll]|条|尾|只)/u.test(careQuestion)?['你已经提供部分鱼缸条件；此处仅完成物种初筛，完整判断需在混养工具中使用实际缸况。']:[]),'进入混养判断，按真实缸况核对水温、pH、容量、实际鱼数及已有鱼只；不要把初筛结论直接当作入缸许可。'],
+      }),
+      answerMode:'safe_guidance',risk:assessment.status==='not_recommended'?'high':assessment.status==='compatible'?'low':'medium',
+      requiresClarification:false,mentionedSpeciesIds:exactMatches.map(f=>f.id),
+      suggestedActions:[{type:'open_compatibility',label:'进入混养判断'}],
+      sources:refs.map(c=>({id:c.id,title:c.title,publisher:c.publisher,url:c.url,sourceOrigin:'canonical' as const,tier:'reviewed' as const})),
+      grounding:{canonicalUnitIds:[],externalEvidenceIds:[]},
+    };
+  }
+
   const retrievalQuery = buildAquariumFollowupRetrievalQuery(input);
   deps.onProgress?.('knowledge');
   const retrievalStartedAt=Date.now();
@@ -2290,42 +2416,6 @@ export const answerAquariumQuestion = async (
   // failures, build the direct answer from CURRENT, ACTUALLY RETRIEVED
   // summary + executable steps. Cite only the three units used, not
   // neighboring topic hits. Missing/stale actions -> fall through unchanged.
-  // Reuse the exact atlas household-care reference for the observed ordinary
-  // guppy water-change question. Publisher reference is not reviewed clinical
-  // evidence, a fixed tank prescription, or compatibility approval.
-  const routineQuestion=input.question;
-  const routineGuppy=fishData.find(f=>f.id==='sp_0436' && f.name==='孔雀鱼' && f.scientificName==='Poecilia reticulata');
-  const currentWaterSummary=canonicalAquariumRetrievalIndex.find(u=>u.id==='care:care_21:summary');
-  const retrievedWaterSummary=canonicalContext.find(u=>u.id==='care:care_21:summary' && u.authorityUse==='direct_answer');
-  if(mode==='kb_answer' && decision.risk==='low' && !deps.bypassCareRailForIsolatedResearch
-    && routineGuppy && /孔雀鱼/u.test(routineQuestion) && /换水/u.test(routineQuestion)
-    && /平时|日常|多久|多长时间|频率|怎么换|如何换|换多少|每周/u.test(routineQuestion)
-    && !/混养|同缸|一起养|虾|螺|鱼苗|幼鱼|刚生|新缸|刚开缸|开缸|应急|急促|喘气|浮头|死亡|生病|中毒|用药|下药|加盐|盐疗|漏电|超标|异常|换水后|换完水|全换|纯水/u.test(routineQuestion)
-    && fishData.filter(f=>f.name && routineQuestion.includes(f.name)).every(f=>f.id===routineGuppy.id)
-    && (input.context?.selectedSpeciesIds??[]).every(id=>id===routineGuppy.id)
-    && !input.context?.aquariumSummary
-    && currentWaterSummary && retrievedWaterSummary?.content===currentWaterSummary.content
-    && currentWaterSummary.metadata.authorityUse==='direct_answer'
-    && currentWaterSummary.metadata.careGuideTextSha256===careGuideVersionManifest.care_21.textSha256){
-    const plan=buildSpeciesWaterMaintenancePlan(routineGuppy);
-    const routine=plan.steps.find(s=>s.key==='routine');
-    const groupSource=plan.sources.find(s=>s.publisher==='OATA' && s.url.endsWith('/how-to-look-after-guppies-and-mollies/'));
-    if(!plan.identityHeld && groupSource && routine?.detailZh.includes('孔雀鱼／玛丽鱼类群参考：每周测水并参考25%部分换水')){
-      return {
-        answer:formatDraft({
-          conclusion:'孔雀鱼的日常换水应按实际缸况调整。对已成熟、稳定的家庭缸，现有孔雀鱼／玛丽鱼类群养护参考建议每周测水，可把约25%的部分换水作为参考起点，不是固定要求。',
-          reasons:['孔雀鱼繁殖、增鱼或投喂增加会改变维护负荷；不能沿用原有换水节奏而忽略氨、亚硝酸盐等检测。'],
-          nextSteps:['每周测氨、亚硝酸盐、硝酸盐，并核对当前水温；按实际负荷与检测结果安排部分换水。新水先处理氯／氯胺，匹配水温及水质。','繁殖增密、增鱼或加喂后复测氨和亚硝酸盐，检查过滤出水；异常时按检测结果处理，不照搬日常比例。'],
-          followUp:'如果想判断你的鱼缸具体换多少，可补充实际水体、鱼数、是否成熟及最近检测结果。',
-        })+'\n\n来源参考（类群养护资料，非本缸已批准阈值）：OATA 孔雀鱼／玛丽鱼养护指南。'+groupSource.url,
-        answerMode:'safe_guidance',risk:'low',requiresClarification:false,
-        mentionedSpeciesIds:[routineGuppy.id],
-        suggestedActions:[{type:'open_species',label:'查看孔雀鱼专属养护参考',speciesId:routineGuppy.id},{type:'open_care',label:'查看完整换水指南',careGuideId:'care_21'}],
-        sources:canonicalSourcesFromResults(decision.retrievalResults.filter(item=>item.unit.id==='care:care_21:summary')),
-        grounding:{canonicalUnitIds:['care:care_21:summary'],externalEvidenceIds:[]},
-      };
-    }
-  }
   const routineFirst=mode==='kb_answer' && decision.risk==='low'
     && !deps.bypassCareRailForIsolatedResearch
     ?composeRoutineCurrentGuideFirstAnswer(input.question,canonicalContext):null;

@@ -34,6 +34,7 @@ export type SpeciesWaterMaintenancePlan = {
   waterType: Fish['waterType'];
   specialTip: SpeciesWaterSpecialTip | null;
   parentCareReference: HeldParentCareReference | null;
+  routineReference?: { publisher: string; url: string; detailZh: string; detailEn: string };
   identityContext: { note: string; publisher: string; url: string } | null;
   conditions: WaterCareCondition[];
   steps: Array<{ key: 'temperature' | 'chemistry' | 'routine' | 'response'; titleZh: string; titleEn: string; detailZh: string; detailEn: string }>;
@@ -527,6 +528,7 @@ export function buildSpeciesWaterMaintenancePlan(fish: Fish): SpeciesWaterMainte
   return {
     speciesId: fish.id, identityHeld: reviewed.identityHeld, waterType: fish.waterType, identityContext,
     conditions, steps, specialTip, parentCareReference,
+    routineReference: routineRef ? { publisher: routineRef.publisher, url: routineRef.url, detailZh: routineRef.zh, detailEn: routineRef.en } : undefined,
     sources: sources.filter((item, i) => sources.findIndex(other => other.url === item.url) === i),
   };
 }
