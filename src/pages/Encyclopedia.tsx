@@ -11,7 +11,7 @@ import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
 import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
 import { SpeciesWaterMaintenanceGuide } from '../components/encyclopedia/SpeciesWaterMaintenanceGuide';
-import { PriorityAquaticCareFields, isUnifiedAtlasRecord as isPriorityAtlasRecord, isUnifiedAtlasReferenceOnly as isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
+import { CategoryAtlasSourceLinks, PriorityAquaticCareFields, isUnifiedAtlasRecord as isPriorityAtlasRecord, isUnifiedAtlasReferenceOnly as isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
 import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';
@@ -3369,7 +3369,7 @@ export default function Encyclopedia() {
                         adult_size: adult?.max ? (minReportedMaxLength ? `≥${adult.max} cm（SL，来源记录）` : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`) : undefined,
                       };
                       if (isPriorityAtlasRecord(selectedGroupVariant)) {
-                        return <PriorityAquaticCareFields fish={selectedGroupVariant} isEn={isEn} reviewedValues={reviewed.identityHeld ? {} : verified} />;
+                        return <PriorityAquaticCareFields fish={selectedGroupVariant} isEn={isEn} reviewedValues={reviewed.identityHeld ? {} : verified} showSourceArchive={false} />;
                       }
                       const fields: Array<{key:Field,label:string,full?:boolean}> = [
                         {key:'temperature',label:isEn?'🌡️ Temperature':'🌡️ 适宜水温',full:true},
@@ -3568,6 +3568,7 @@ export default function Encyclopedia() {
                     <details data-atlas-care-source-details={selectedGroupVariant.id} className="text-right">
                       <summary className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-medium text-slate-500 hover:text-sky-800"><BookOpen className="h-3.5 w-3.5"/>{isEn?'All source records':'完整来源档案'}</summary>
                       <div className="mt-2 space-y-2">
+                    {priorityProfile && <CategoryAtlasSourceLinks fish={selectedGroupVariant}/>}
                     {(() => {
                       const { source: reference, verifiedLegacySynonym: archiveVerifiedLegacySynonym } = getAtlasHouseholdCareReferences(
                         { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
