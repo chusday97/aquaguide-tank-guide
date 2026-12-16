@@ -3,6 +3,7 @@ import { runAquariumQaExternalEvidenceWithBailian } from './aquarium-qa-external
 import { getKnowledgeSource } from '../../../src/modules/knowledge/knowledgeSources';
 import { careTopicsData } from '../../../src/data/careTopicsData';
 import { fishData } from '../../../src/data/fishData';
+import { buildSpeciesWaterMaintenancePlan } from '../../../src/services/encyclopedia/species-water-maintenance.service';
 import { canonicalAquariumRetrievalIndex, getFishRetrievalAliases } from '../../../src/modules/knowledge/retrieval/retrieval.index';
 import { careGuideVersionManifest } from '../../../src/data/careGuideVersionManifest.generated';
 import { careActionReviewRegistry, getCareActionEvidence, hasCareReviewPassageLocators, type CareActionEvidence, type CareReference } from '../../../src/data/careEvidence';
@@ -2213,7 +2214,7 @@ export const answerAquariumQuestion = async (
     const eligible=strongRespiration
       ? composeCurrentGuideCareAnswer(input.question,care09Context):null;
     if(eligible){
-      const groupKnown=/鱼群|一群|多条|几条|集体|全部|都在/u.test(input.question);
+      const groupKnown=/鱼群|一群|多条|几条|集体|全部|都在|鱼全在/u.test(input.question);
       const singleKnown=/一条|一只|只有|仅有/u.test(input.question);
       const conclusion=groupKnown?eligible.conclusion
         : singleKnown
@@ -2236,16 +2237,22 @@ export const answerAquariumQuestion = async (
     }
     // No eligible matching source: don't claim a guide backs this advice.
     const knownZero=/(?:氨|氨氮)(?:和)?亚硝酸盐(?:都)?(?:为|测得|是)?\s*0|氨\s*0.{0,8}亚硝酸盐\s*0/u.test(input.question);
+    const afterWaterChange=strongRespiration && /换水(?:完|后|以后|之后)|刚换(?:了)?水/u.test(input.question) && !/没换水|还没换水|如果换水/u.test(input.question);
     return {
       answer:formatDraft({
-        conclusion:strongRespiration
+        conclusion:afterWaterChange
+          ? '换水后已出现急促呼吸，应立即处理供氧并排查此次换水的条件；目前不能确定具体病因。'
+          : strongRespiration
           ? '持续浮头或喘气需要尽快关注，但不能凭水面行为确定缺氧或某一种疾病。'
           : '鱼到水面呼吸的原因尚不明确；先分辨偶尔换气和持续急促喘气，不能直接诊断。',
         reasons:[knownZero
           ? '你报告氨和亚硝酸盐为零；这并不能排除水中溶氧不足、鳃部问题或水质变化。'
           : '溶氧、水质和鳃部情况都可能影响呼吸，单凭描述无法确认。'],
         nextSteps:[
-          '先观察是否持续张嘴喘气及是否有多条鱼同时异常；检查气泵、过滤出水与水面扰动，若持续喘气则及时改善增氧。',
+          strongRespiration
+            ? '你已报告急促呼吸或浮头：立即改善合适的供氧和水面交换，确认气泵、过滤出水正常，不等待重复确认症状。'
+            : '先观察是否持续张嘴喘气及是否有多条鱼同时异常；检查气泵、过滤出水与水面扰动，若持续喘气则及时改善增氧。',
+          ...(afterWaterChange ? ['核对刚加入的新水是否完成氯／氯胺处理、与原缸温度和水质是否接近；尽快检测实际水温、氨与亚硝酸盐。不要在原因不明时再次突然大量换水。'] : []),
           '有工具时复核水质、温度与过滤状态；不要根据猜测直接下药、加盐或急剧升温。如呼吸困难持续或出现失衡，尽快寻求水生动物专业兽医帮助。',
         ],
       }),
@@ -2283,6 +2290,42 @@ export const answerAquariumQuestion = async (
   // failures, build the direct answer from CURRENT, ACTUALLY RETRIEVED
   // summary + executable steps. Cite only the three units used, not
   // neighboring topic hits. Missing/stale actions -> fall through unchanged.
+  // Reuse the exact atlas household-care reference for the observed ordinary
+  // guppy water-change question. Publisher reference is not reviewed clinical
+  // evidence, a fixed tank prescription, or compatibility approval.
+  const routineQuestion=input.question;
+  const routineGuppy=fishData.find(f=>f.id==='sp_0436' && f.name==='孔雀鱼' && f.scientificName==='Poecilia reticulata');
+  const currentWaterSummary=canonicalAquariumRetrievalIndex.find(u=>u.id==='care:care_21:summary');
+  const retrievedWaterSummary=canonicalContext.find(u=>u.id==='care:care_21:summary' && u.authorityUse==='direct_answer');
+  if(mode==='kb_answer' && decision.risk==='low' && !deps.bypassCareRailForIsolatedResearch
+    && routineGuppy && /孔雀鱼/u.test(routineQuestion) && /换水/u.test(routineQuestion)
+    && /平时|日常|多久|多长时间|频率|怎么换|如何换|换多少|每周/u.test(routineQuestion)
+    && !/混养|同缸|一起养|虾|螺|鱼苗|幼鱼|刚生|新缸|刚开缸|开缸|应急|急促|喘气|浮头|死亡|生病|中毒|用药|下药|加盐|盐疗|漏电|超标|异常|换水后|换完水|全换|纯水/u.test(routineQuestion)
+    && fishData.filter(f=>f.name && routineQuestion.includes(f.name)).every(f=>f.id===routineGuppy.id)
+    && (input.context?.selectedSpeciesIds??[]).every(id=>id===routineGuppy.id)
+    && !input.context?.aquariumSummary
+    && currentWaterSummary && retrievedWaterSummary?.content===currentWaterSummary.content
+    && currentWaterSummary.metadata.authorityUse==='direct_answer'
+    && currentWaterSummary.metadata.careGuideTextSha256===careGuideVersionManifest.care_21.textSha256){
+    const plan=buildSpeciesWaterMaintenancePlan(routineGuppy);
+    const routine=plan.steps.find(s=>s.key==='routine');
+    const groupSource=plan.sources.find(s=>s.publisher==='OATA' && s.url.endsWith('/how-to-look-after-guppies-and-mollies/'));
+    if(!plan.identityHeld && groupSource && routine?.detailZh.includes('孔雀鱼／玛丽鱼类群参考：每周测水并参考25%部分换水')){
+      return {
+        answer:formatDraft({
+          conclusion:'孔雀鱼的日常换水应按实际缸况调整。对已成熟、稳定的家庭缸，现有孔雀鱼／玛丽鱼类群养护参考建议每周测水，可把约25%的部分换水作为参考起点，不是固定要求。',
+          reasons:['孔雀鱼繁殖、增鱼或投喂增加会改变维护负荷；不能沿用原有换水节奏而忽略氨、亚硝酸盐等检测。'],
+          nextSteps:['每周测氨、亚硝酸盐、硝酸盐，并核对当前水温；按实际负荷与检测结果安排部分换水。新水先处理氯／氯胺，匹配水温及水质。','繁殖增密、增鱼或加喂后复测氨和亚硝酸盐，检查过滤出水；异常时按检测结果处理，不照搬日常比例。'],
+          followUp:'如果想判断你的鱼缸具体换多少，可补充实际水体、鱼数、是否成熟及最近检测结果。',
+        })+'\n\n来源参考（类群养护资料，非本缸已批准阈值）：OATA 孔雀鱼／玛丽鱼养护指南。'+groupSource.url,
+        answerMode:'safe_guidance',risk:'low',requiresClarification:false,
+        mentionedSpeciesIds:[routineGuppy.id],
+        suggestedActions:[{type:'open_species',label:'查看孔雀鱼专属养护参考',speciesId:routineGuppy.id},{type:'open_care',label:'查看完整换水指南',careGuideId:'care_21'}],
+        sources:canonicalSourcesFromResults(decision.retrievalResults.filter(item=>item.unit.id==='care:care_21:summary')),
+        grounding:{canonicalUnitIds:['care:care_21:summary'],externalEvidenceIds:[]},
+      };
+    }
+  }
   const routineFirst=mode==='kb_answer' && decision.risk==='low'
     && !deps.bypassCareRailForIsolatedResearch
     ?composeRoutineCurrentGuideFirstAnswer(input.question,canonicalContext):null;
