@@ -6383,6 +6383,15 @@ export default function AquariumManager() {
                 </span>
               </button>
             </div>
+            <button
+              type="button"
+              data-action-id="aquarium.open-care-calendar"
+              onClick={() => setIsCalendarOpen(true)}
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-4 text-[12px] font-bold text-slate-700 shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3F4B]"
+            >
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              {isEn ? 'Care calendar' : '养护日历'}
+            </button>
           </div>
         )}
         mobileTopSlot={(
