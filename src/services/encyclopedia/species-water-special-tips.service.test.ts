@@ -6,7 +6,8 @@ import { buildSpeciesWaterMaintenancePlan } from './species-water-maintenance.se
 import { getSpeciesWaterSpecialTip } from './species-water-special-tips.service';
 
 const sixthBatchIds = new Set(["sp_0049", "sp_0050", "sp_0108", "sp_0109", "sp_0197", "sp_0198", "sp_0216", "sp_0223", "sp_0224", "sp_0411", "sp_0103", "sp_0104", "sp_0116", "sp_0242", "sp_0283", "sp_0284", "sp_0407", "sp_0408", "sp_0117", "sp_0118", "sp_0105", "sp_0106", "sp_0048", "sp_0069", "sp_0070", "sp_0130", "sp_0139", "sp_0138", "sp_0040", "sp_0037"]);
-
+const seventhBatchIds = new Set(["sp_0060","sp_0201","sp_0054","sp_0041","sp_0015","sp_0043","sp_0044","sp_0061","sp_0107","sp_0137","sp_0131","sp_0132","sp_0140","sp_0361","sp_0395","sp_0112","sp_0162","sp_0173","sp_0047","sp_0209"]);
+const finalBatchIds = new Set(['sp_0042','sp_0046']);
 const supported = [
   ['sp_0011', '中硬', 'Seriously Fish'],
   ['sp_0013', '成熟', 'Aquarium Co-Op'],
@@ -56,8 +57,7 @@ test('catalog held identity and name mismatch cannot get special tips', () => {
 });
 
 test('no generic template is presented as independently reviewed special knowledge', () => {
-  const f = fishData.find(item => item.id === 'sp_0042');
-  assert.ok(f);
+  const f = fishData.find(item => item.id === 'sp_0110');  assert.ok(f);
   const plan = buildSpeciesWaterMaintenancePlan(f);
   assert.equal(plan.specialTip, null);
   assert.equal(plan.steps.length, 4);
@@ -111,9 +111,7 @@ test('previous 25 priority household entries keep their original evidence status
     assert.equal(plan.conditions.length, 3, id);
   }
   assert.deepEqual(totals, { reviewed: 0, publisher_reference: 19, shared_reference: 6 });
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);
-  assert.ok(new Set(all.map(x => x.id)).size >= 60);
-});
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);  assert.ok(new Set(all.map(x => x.id)).size >= 60);});
 
 test('third batch supplies practical maintenance for 30 additional entries and preserves 90 total', () => {
   const ids = ["sp_0014","sp_0052","sp_0053","sp_0443","sp_0231","sp_0017","sp_0221","sp_0016","sp_0146","sp_0157","sp_0450","sp_0451","sp_0128","sp_0413","sp_0062","sp_0115","sp_0469","sp_0468","sp_0471","sp_0472","sp_0010","sp_0218","sp_0134","sp_0136","sp_0458","sp_0113","sp_0111","sp_0196","sp_0439","sp_0442"];
@@ -132,9 +130,7 @@ test('third batch supplies practical maintenance for 30 additional entries and p
     totals[tip.evidence]++;
   }
   assert.deepEqual(totals, { reviewed: 0, publisher_reference: 21, shared_reference: 9 });
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);
-  const nextBatch = new Set(["sp_0444","sp_0153","sp_0233","sp_0267","sp_0445","sp_0156","sp_0435","sp_0152","sp_0434","sp_0171","sp_0426","sp_0168","sp_0169","sp_0292","sp_0293","sp_0161","sp_0151","sp_0174","sp_0207","sp_0214","sp_0449","sp_0473","sp_0199","sp_0200","sp_0234","sp_0252","sp_0295","sp_0215","sp_0253","sp_0180"]);
-  const fifthBatch = new Set(["sp_0064","sp_0065","sp_0066","sp_0067","sp_0068","sp_0348","sp_0385","sp_0289","sp_0290","sp_0291","sp_0363","sp_0364","sp_0419","sp_0203","sp_0237","sp_0236","sp_0176","sp_0177","sp_0178","sp_0057","sp_0058","sp_0266","sp_0059","sp_0119","sp_0181","sp_0135","sp_0213","sp_0254","sp_0338","sp_0229"]);
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);  const nextBatch = new Set(["sp_0444","sp_0153","sp_0233","sp_0267","sp_0445","sp_0156","sp_0435","sp_0152","sp_0434","sp_0171","sp_0426","sp_0168","sp_0169","sp_0292","sp_0293","sp_0161","sp_0151","sp_0174","sp_0207","sp_0214","sp_0449","sp_0473","sp_0199","sp_0200","sp_0234","sp_0252","sp_0295","sp_0215","sp_0253","sp_0180"]);  const fifthBatch = new Set(["sp_0064","sp_0065","sp_0066","sp_0067","sp_0068","sp_0348","sp_0385","sp_0289","sp_0290","sp_0291","sp_0363","sp_0364","sp_0419","sp_0203","sp_0237","sp_0236","sp_0176","sp_0177","sp_0178","sp_0057","sp_0058","sp_0266","sp_0059","sp_0119","sp_0181","sp_0135","sp_0213","sp_0254","sp_0338","sp_0229"]);
   const prior = all.filter(t => !nextBatch.has(t.id) && !fifthBatch.has(t.id));
   assert.equal(new Set(prior.map(x => x.id)).size, 90);
   assert.equal(prior.length, 90);
@@ -166,9 +162,7 @@ test('fourth batch reaches 120 catalog entries and identifies group-level guidan
   }
   assert.deepEqual(totals, { reviewed: 0, publisher_reference: 3, shared_reference: 27 });
   const fifthBatch = new Set(["sp_0064","sp_0065","sp_0066","sp_0067","sp_0068","sp_0348","sp_0385","sp_0289","sp_0290","sp_0291","sp_0363","sp_0364","sp_0419","sp_0203","sp_0237","sp_0236","sp_0176","sp_0177","sp_0178","sp_0057","sp_0058","sp_0266","sp_0059","sp_0119","sp_0181","sp_0135","sp_0213","sp_0254","sp_0338","sp_0229"]);
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !fifthBatch.has(p.specialTip.id) ? [p.specialTip] : []);
-  assert.equal(all.length, 120);
-  assert.equal(new Set(all.map(t => t.id)).size, 120);
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id) && !fifthBatch.has(p.specialTip.id) ? [p.specialTip] : []);  assert.equal(all.length, 120);  assert.equal(new Set(all.map(t => t.id)).size, 120);
   const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence] + 1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
   assert.deepEqual(actual, { reviewed: 15, publisher_reference: 62, shared_reference: 43 });
   const byId = (id: string) => all.find(t => t.id === id)!;
@@ -184,9 +178,7 @@ test('fourth batch reaches 120 catalog entries and identifies group-level guidan
 
 test('fifth batch adds 30 attributed entries while retaining all earlier 120', () => {
   const ids = ["sp_0064","sp_0065","sp_0066","sp_0067","sp_0068","sp_0348","sp_0385","sp_0289","sp_0290","sp_0291","sp_0363","sp_0364","sp_0419","sp_0203","sp_0237","sp_0236","sp_0176","sp_0177","sp_0178","sp_0057","sp_0058","sp_0266","sp_0059","sp_0119","sp_0181","sp_0135","sp_0213","sp_0254","sp_0338","sp_0229"];
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);
-  assert.equal(all.length, 150);
-  assert.equal(new Set(all.map(t => t.id)).size, 150);
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);  assert.equal(all.length, 150);  assert.equal(new Set(all.map(t => t.id)).size, 150);
   const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence] + 1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
   assert.deepEqual(actual, { reviewed: 15, publisher_reference: 66, shared_reference: 69 });
   for (const id of ids) {
@@ -213,9 +205,7 @@ test('24 earlier entries gain attributed routine guidance without losing their o
     assert.match(p.steps.find(s => s.key === 'routine')!.detailZh, /25%/, id);
     assert.ok(p.sources.some(x => x.url.includes('ornamentalfish.org')), id);
   }
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).filter(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id));
-  assert.equal(all.length, 150);
-  for (const p of all) {
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).filter(p => p.specialTip && !sixthBatchIds.has(p.specialTip.id) && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id));  assert.equal(all.length, 150);  for (const p of all) {
     assert.match(p.steps.find(s => s.key === 'routine')!.detailZh, /每天/);
     assert.match(p.steps.find(s => s.key === 'response')!.detailZh, /每日复测/);
   }
@@ -223,9 +213,7 @@ test('24 earlier entries gain attributed routine guidance without losing their o
 
 
 test('sixth batch supplies 30 large fish and native fish entries and preserves all previous guidance', () => {
-  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip ? [p.specialTip] : []);
-  assert.equal(all.length, 180);
-  assert.equal(new Set(all.map(t => t.id)).size, 180);
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !seventhBatchIds.has(p.specialTip.id) && !finalBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);  assert.equal(all.length, 180);  assert.equal(new Set(all.map(t => t.id)).size, 180);
   const actual = all.reduce((acc, t) => ({ ...acc, [t.evidence]: acc[t.evidence]+1 }), { reviewed: 0, publisher_reference: 0, shared_reference: 0 });
   assert.deepEqual(actual, { reviewed: 15, publisher_reference: 82, shared_reference: 83 });
   const batch = all.filter(t => sixthBatchIds.has(t.id));
@@ -265,5 +253,41 @@ test('11 earlier entries receive separately attributed operational supplements',
     const routine = p.steps.find(s => s.key === 'routine')!;
     assert.match(routine.detailZh + routine.detailEn, rx, id);
     assert.ok([p.specialTip.sourceUrl, ...p.sources.map(s => s.url)].some(s => s.includes(url)), id);
+  }
+});
+
+test('seventh batch adds 20 source-linked care entries while retaining all earlier 180', () => {
+  const all = fishData.map(buildSpeciesWaterMaintenancePlan).flatMap(p => p.specialTip && !finalBatchIds.has(p.specialTip.id) ? [p.specialTip] : []);  assert.equal(all.length, 200);
+  assert.equal(new Set(all.map(t => t.id)).size, 200);
+  const batch = all.filter(t => seventhBatchIds.has(t.id));
+  assert.equal(batch.length, 20);
+  for (const tip of batch) {
+    const fish = fishData.find(f => f.id === tip.id)!;
+    assert.ok(tip.sourceUrl.startsWith('https://') && tip.sourcePublisher);
+    assert.notEqual(tip.evidence, 'reviewed');
+    assert.equal(getSpeciesWaterSpecialTip(fish, true), null);
+    assert.equal(getSpeciesWaterSpecialTip({ ...fish, scientificName: 'unmatched' }, false), null);
+    assert.equal(buildSpeciesWaterMaintenancePlan(fish).conditions.length, 3);
+  }
+  const byId = (id: string) => batch.find(t => t.id === id)!;
+  assert.match(byId('sp_0060').detailZh, /10–15%/);
+  assert.match(byId('sp_0015').detailZh, /30–50%/);
+  assert.equal(byId('sp_0201').evidence, 'shared_reference');
+  assert.match(byId('sp_0201').sourceUrl, /l240/);
+  assert.match(byId('sp_0047').sourceUrl, /tachysurus-fulvidraco/);
+  assert.equal(byId('sp_0209').evidence, 'shared_reference');
+});
+
+test('final two unheld species have source-linked household tips without new numeric targets', () => {
+  for (const id of ['sp_0042','sp_0046']) {
+    const f = fishData.find(f=>f.id===id)!;
+    const p = buildSpeciesWaterMaintenancePlan(f);
+    assert.equal(p.identityHeld,false);
+    assert.ok(p.specialTip);
+    assert.notEqual(p.specialTip.evidence,'reviewed');
+    assert.match(p.specialTip.detailZh,/每周/);
+    assert.match(p.specialTip.detailZh,/放生/);
+    assert.equal(getSpeciesWaterSpecialTip(f,true),null);
+    assert.equal(getSpeciesWaterSpecialTip({...f,scientificName:'unmatched'},false),null);
   }
 });

@@ -7,6 +7,24 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
   const reviewed = guide.conditions.filter(x => x.evidence === 'reviewed').length;
   const cited = guide.conditions.filter(x => x.evidence === 'publisher_reference').length;
   const shared = guide.conditions.filter(x => x.evidence === 'shared_reference' || x.evidence === 'identity_reference').length;
+  // Deduplicate only the footer; contextual evidence links beside individual
+  // conditions and tips remain independently accessible.
+  const normalizeUrl = (url: string) => url.replace(/\/$/, '');
+  const footerUrls = new Set([
+    guide.waterType === 'freshwater'
+      ? 'https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-set-up-and-look-after-a-freshwater-tank-aquarium/'
+      : 'https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquarium-fish/management-of-aquarium-fish',
+    'https://kb.rspca.org.au/categories/companion-animals/fish/why-is-water-quality-important-when-setting-up-a-fish-aquarium',
+    'https://www.merckvetmanual.com/multimedia/table/essential-maintenance',
+    'https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/environmental-diseases-of-aquatic-animals-in-aquatic-systems',
+    'https://www.merckvetmanual.com/exotic-and-laboratory-animals/aquatic-systems/equipment-needed-for-aquatic-systems-and-water-analysis',
+  ].map(normalizeUrl));
+  const extraSources = guide.sources.filter(source => {
+    const url = normalizeUrl(source.url);
+    if (footerUrls.has(url)) return false;
+    footerUrls.add(url);
+    return true;
+  });
   return (
     <section data-species-water-maintenance={guide.speciesId}
       data-species-water-identity-held={String(guide.identityHeld)}
@@ -56,6 +74,29 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
         <div data-water-maintenance-identity-context className="mt-2 text-[11px] leading-relaxed text-slate-600">
           {isEn ? 'Identity or genus background only; no confirmed husbandry target.' : guide.identityContext.note}
           {' '}<a href={guide.identityContext.url} target="_blank" rel="noopener noreferrer" className="text-sky-800 underline underline-offset-2">{guide.identityContext.publisher}</a>
+        </div>
+      )}
+
+      {guide.parentCareReference && (
+        <div data-species-water-parent-reference={guide.parentCareReference.parentId ?? guide.parentCareReference.parentScientificName}          data-species-water-parent-evidence={guide.parentCareReference.evidence}
+          className="mt-2.5 rounded-lg border-l-[3px] border-slate-400 bg-white px-3 py-2.5">
+          <p className="text-[11.5px] font-bold text-slate-900">
+            {isEn ? guide.parentCareReference.titleEn : guide.parentCareReference.titleZh}
+          </p>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-slate-600">
+            {guide.parentCareReference.evidence === 'group_reference_only' ? (isEn ? 'Identity pending · group care only · no verified variety or compatibility approval' : '身份待核 · 仅类群养护参考 · 不是品系专属目标或混养许可') : (isEn ? 'Identity pending · parent species only · not verified variety targets or compatibility approval' : '身份待核 · 仅原种参考 · 不是品系专属养护目标或混养许可')}            {' · '}{guide.parentCareReference.parentScientificName}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-700">
+            {isEn ? guide.parentCareReference.detailEn : guide.parentCareReference.detailZh}
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+            {isEn ? guide.parentCareReference.formNoteEn : guide.parentCareReference.formNoteZh}
+          </p>
+          <a href={guide.parentCareReference.sourceUrl} target="_blank" rel="noopener noreferrer"
+            data-species-water-parent-source
+            className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-sky-800 underline underline-offset-2">
+            {guide.parentCareReference.evidence === 'group_reference_only' ? (isEn ? 'Group husbandry reference' : '类群养护来源') : (isEn ? 'Parent husbandry reference' : '原种养护来源')} · {guide.parentCareReference.sourcePublisher}            <ExternalLink className="h-2.5 w-2.5" />
+          </a>
         </div>
       )}
 
@@ -123,8 +164,7 @@ export function SpeciesWaterMaintenanceGuide({ fish, isEn }: { fish: Fish; isEn:
           target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
           Merck · {isEn ? 'Testing frequency' : '检测频率'} <ExternalLink className="h-2.5 w-2.5" />
         </a>
-        {guide.sources.map(source => (
-          <a key={source.url} data-species-water-source={source.publisher} href={source.url}
+        {extraSources.map(source => (          <a key={source.url} data-species-water-source={source.publisher} href={source.url}
             target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-sky-800 underline underline-offset-2">
             {source.publisher} <ExternalLink className="h-2.5 w-2.5" />
           </a>

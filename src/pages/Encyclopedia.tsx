@@ -11,6 +11,8 @@ import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
 import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
 import { SpeciesWaterMaintenanceGuide } from '../components/encyclopedia/SpeciesWaterMaintenanceGuide';
+import { PriorityAquaticCareFields, isPriorityAtlasRecord, isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
+
 import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';
@@ -312,12 +314,15 @@ const isBalloonBlueAcaraDifficultyUnverified = (fish: Fish) =>
   (fish.id === 'sp_0372' && fish.scientificName === 'Andinoacara pulcher var. Balloon') ||
   (fish.id === 'sp_0416' && fish.scientificName === 'Andinoacara pulcher var. Super Balloon');
 
+const priorityAtlasNotice = (isEn: boolean) => isEn ? 'Care reference only · not supported by fish compatibility checks' : '仅供养护参考 · 暂不支持鱼类混养测算';
+
 const renderSpeciesEditorialChips = (
   fish: Fish,
   theme: ReturnType<typeof getFishTemperatureTheme>,
   _compactTags: string[],
   isEn: boolean
 ) => {
+  if (isPriorityAtlasRecord(fish)) return <div className="flex min-h-[26px] items-center text-[11px] leading-snug text-slate-600">{isEn?'Category-specific care':'分类养护资料'}</div>;
   const { needsHeater, needsOxygen } = getSpeciesEquipmentTags(fish, theme.tempRange);
   const tempRaw = String(fish.temperament || '');
   const temperamentChip = /aggressive|凶猛|好斗|攻击/i.test(tempRaw) && !/semi|半|领地/i.test(tempRaw)
@@ -905,11 +910,10 @@ export default function Encyclopedia() {
   const [calculatorSpeciesIds, setCalculatorSpeciesIds] = useState<string[]>(() => {
     const params = new URLSearchParams(location.search);
     const restored = params.get('source') === 'tank-settings-return' && params.get('mode') === 'compatibility'
-      ? (params.get('species') || '').split(',').filter(id => fishData.some(fish => fish.id === id))
+      ? (params.get('species') || '').split(',').filter(id => fishData.some(fish => fish.id === id && !isPriorityAtlasReferenceOnly(fish)))
       : [];
     return restored.length > 0 ? Array.from(new Set(restored))
-      : getCompatibilitySelection().filter(id => fishData.some(fish => fish.id === id));
-  });
+      : getCompatibilitySelection().filter(id => fishData.some(fish => fish.id === id && !isPriorityAtlasReferenceOnly(fish)));  });
   const [calculatorFeedback, setCalculatorFeedback] = useState('');
   const calculatorRecordOperationRef = useRef<{ key: string; id: string }>({ key: '', id: '' });
   const [calculatorPulse, setCalculatorPulse] = useState(false);
@@ -1633,6 +1637,8 @@ export default function Encyclopedia() {
   };
 
   const handleAddToTank = (fish: Fish) => {
+    if (isPriorityAtlasReferenceOnly(fish)) { setDetailFeedback(priorityAtlasNotice(isEn)); return; }
+
     if (availableAquariums.length === 0) {
       setDetailFeedback(t('encyclopedia.noTankError'));
       return;
@@ -1683,6 +1689,8 @@ export default function Encyclopedia() {
   };
 
   const handleAddToCalculator = (fish: Fish, origin?: HTMLElement | null, openClashModal: boolean = false) => {
+    if (isPriorityAtlasReferenceOnly(fish)) { setCalculatorFeedback(priorityAtlasNotice(isEn)); setDetailFeedback(priorityAtlasNotice(isEn)); return; }
+
     if (calculatorSpeciesIds.includes(fish.id)) {
       setCalculatorSpeciesIds(prev => prev.filter(id => id !== fish.id));
       setCalculatorFeedback(t('encyclopedia.removedFromCalc', { name: fish.name }));
@@ -2619,6 +2627,7 @@ export default function Encyclopedia() {
 
                     {/* Bottom Action Dock: 主流行业标准按钮 (双向箭头混养 + 圆圈加号入缸) */}
                     <div className="mt-auto flex items-center justify-end gap-1.5 pt-1">
+                      {isPriorityAtlasReferenceOnly(fish) ? <span data-atlas-reference-only={fish.id} className="text-[11px] text-slate-600 leading-snug">{isEn?'Care reference only':'仅养护参考'}</span> : <>
                       {/* 1. 混养测算 (主流双向对比胶囊) */}
                       <button
                         type="button"
@@ -2655,7 +2664,7 @@ export default function Encyclopedia() {
                       >
                         <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
                       </button>
-                    </div>
+                      </>}                    </div>
                   </div>
                 </div>
               );
@@ -2746,6 +2755,7 @@ export default function Encyclopedia() {
                 {/* Bottom Pure Symbol Action Dock (Duotone Scale + Plus) */}
                 <div className="mt-auto flex items-center justify-end gap-1.5 pt-1">
                   {/* 1. 混养测算 (主流双向对比胶囊) */}
+                  {isPriorityAtlasReferenceOnly(fish) ? <span data-atlas-reference-only={fish.id} className="text-[11px] text-slate-600 leading-snug">{isEn?'Care reference only':'仅养护参考'}</span> : <>
                   <button
                     type="button"
                     onClick={(event) => {
@@ -2781,7 +2791,7 @@ export default function Encyclopedia() {
                   >
                     <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
                   </button>
-                </div>
+                  </>}                </div>
               </div>
             </div>
           );
@@ -3006,6 +3016,9 @@ export default function Encyclopedia() {
           {selectedGroup && selectedGroupVariant && (() => {
             const isFavorite = wishlistFishIds.has(selectedGroupVariant.id);
             const isInCalc = calculatorSpeciesIds.includes(selectedGroupVariant.id);
+            const priorityProfile = isPriorityAtlasRecord(selectedGroupVariant);
+            const referenceOnly = isPriorityAtlasReferenceOnly(selectedGroupVariant);
+
             // Correct only exact stale publisher templates, using the matching
             // catalog identity and an independently different local care explanation.
             // Display-only: do not rewrite publication snapshots or T2 eligibility.
@@ -3285,8 +3298,7 @@ export default function Encyclopedia() {
                             : getDifficultyLabel(selectedGroupVariant.difficulty)}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium text-slate-700">
-                          {selectedGroupVariant.waterType === 'saltwater' ? '海水' : selectedGroupVariant.waterType === 'brackish' ? '汽水' : selectedGroupVariant.waterType === 'freshwater' ? '淡水' : `${getCareTaxonomyPath(selectedGroupVariant).waterType}（分类参考）`} · {selectedGroupVariant.temperament === 'Peaceful' ? '温和' : selectedGroupVariant.temperament === 'Aggressive' ? '好斗' : '有领地性'}
-                        </span>
+                          {priorityProfile ? (isEn ? 'Category-specific care' : '分类养护资料') : <>{selectedGroupVariant.waterType === 'saltwater' ? '海水' : selectedGroupVariant.waterType === 'brackish' ? '汽水' : selectedGroupVariant.waterType === 'freshwater' ? '淡水' : `${getCareTaxonomyPath(selectedGroupVariant).waterType}（分类参考）`} · {selectedGroupVariant.temperament === 'Peaceful' ? '温和' : selectedGroupVariant.temperament === 'Aggressive' ? '好斗' : '有领地性'}</>}                        </span>
                         {(() => {
                           const temp = getCompatibilitySpeciesOverview(selectedGroupVariant).reviewedRanges.temperature;
                           if (!temp) return null;
@@ -3297,8 +3309,7 @@ export default function Encyclopedia() {
                           );
                         })()}
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium text-slate-700">
-                          {atlasHousingMode || '自然生息'}
-                        </span>
+                          {priorityProfile ? (referenceOnly ? (isEn?'Care reference only':'仅养护参考') : (isEn?'Compatibility requires separate checks':'混养需独立核验')) : (atlasHousingMode || '自然生息')}                        </span>
                       </div>
                     </div>
 
@@ -3358,6 +3369,9 @@ export default function Encyclopedia() {
                         tank_size: minTank ? `≥${minTank}L` : undefined,
                         adult_size: adult?.max ? (minReportedMaxLength ? `≥${adult.max} cm（SL，来源记录）` : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`) : undefined,
                       };
+                      if (isPriorityAtlasRecord(selectedGroupVariant)) {
+                        return <PriorityAquaticCareFields fish={selectedGroupVariant} isEn={isEn} reviewedValues={reviewed.identityHeld ? {} : verified} />;
+                      }
                       const fields: Array<{key:Field,label:string,full?:boolean}> = [
                         {key:'temperature',label:isEn?'🌡️ Temperature':'🌡️ 适宜水温',full:true},
                         {key:'ph',label:isEn?'💧 pH':'💧 酸碱度 (pH)',full:true},
@@ -3549,7 +3563,7 @@ export default function Encyclopedia() {
 
                     {/* Practical water-care instructions for the selected species;
                         reviewed and publisher-only values remain separate. */}
-                    {getLifeType(selectedGroupVariant) === 'fish' && <SpeciesWaterMaintenanceGuide key={selectedGroupVariant.id} fish={selectedGroupVariant} isEn={isEn} />}
+                    {!priorityProfile && getLifeType(selectedGroupVariant) === 'fish' && <SpeciesWaterMaintenanceGuide key={selectedGroupVariant.id} fish={selectedGroupVariant} isEn={isEn} />}
 
                     {/* Source attribution is optional detail, not a second equal-status care panel. */}
                     <details data-atlas-care-source-details={selectedGroupVariant.id} className="text-right">
@@ -4022,8 +4036,8 @@ export default function Encyclopedia() {
                       </div>
                     </div>
 
-                    {/* 完整档案 3：混养相容性建议 */}
-                    <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
+                    {/* Source-only profiles must not inherit generic fish cohabitation advice. */}
+                    {priorityProfile ? <div data-atlas-priority-mix-boundary={selectedGroupVariant.id} className="rounded-[14px] border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-700"><h4 className="font-semibold mb-1">{isEn?'Cohabitation boundary':'混养适用范围'}</h4><p>{referenceOnly ? priorityAtlasNotice(isEn) : (isEn?'Care references do not establish compatible tankmates. Use the separate fish risk check and verified evidence.':'养护参考不等于可以混养；请独立进行鱼类风险检查，并依据已核验条件判断。')}</p></div> : <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
                       <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1 mb-2">
                         <ArrowLeftRight className="h-3.5 w-3.5 text-[#1E3F4B]" />
                         <span>混养相容性与性格评估</span>
@@ -4053,7 +4067,7 @@ export default function Encyclopedia() {
                           )}
                         </p>
                       </div>
-                    </div>
+                    </div>}
                   </section>
                 </div>
 
@@ -4074,7 +4088,7 @@ export default function Encyclopedia() {
                       <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
                     </button>
 
-                    <button
+                    {referenceOnly ? <p data-atlas-detail-reference-only={selectedGroupVariant.id} className="flex-1 text-xs leading-relaxed text-slate-700">{priorityAtlasNotice(isEn)}</p> : <button
                       type="button"
                       onClick={(e) => handleAddToCalculator(selectedGroupVariant, e.currentTarget, true)}
                       className={`flex flex-1 h-9 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[11.5px] font-semibold tracking-wide transition-all shadow-xs cursor-pointer ${
@@ -4094,9 +4108,9 @@ export default function Encyclopedia() {
                           <span>+ 加入混养测算</span>
                         </>
                       )}
-                    </button>
+                    </button>}
 
-                    {referenceAquarium && (
+                    {referenceAquarium && !referenceOnly && (
                       <button
                         type="button"
                         onClick={() => handleAddToTank(selectedGroupVariant)}
@@ -4105,8 +4119,7 @@ export default function Encyclopedia() {
                         <Plus className="h-3.5 w-3.5" />
                         <span>入缸</span>
                       </button>
-                    )}
-                  </div>
+                    )}                  </div>
                 </DialogFooter>
               </div>
             );
@@ -4131,7 +4144,7 @@ export default function Encyclopedia() {
         referenceAquarium={currentAquarium}
         onViewFullAnalysis={(targetFish) => {
           const baseFish = compatibilityTargetFish || selectedGroupVariant;
-          if (!baseFish) return;
+          if (!baseFish || isPriorityAtlasReferenceOnly(baseFish) || isPriorityAtlasReferenceOnly(targetFish)) return;
           const pairIds = [baseFish.id, targetFish.id];
           setCalculatorSpeciesIds(pairIds);
           setCompatibilitySelection(pairIds);
@@ -4512,11 +4525,13 @@ export default function Encyclopedia() {
         onSelectFish={(fish) => openSpeciesDetail(fish)}
         onAddFishToTank={(fish) => handleAddToTank(fish)}
         onAddToCompatibility={(fish) => {
+          if (isPriorityAtlasReferenceOnly(fish)) { setCalculatorFeedback(priorityAtlasNotice(isEn)); return; }
+
           setCalculatorSpeciesIds(prev => prev.includes(fish.id) ? prev : [...prev, fish.id]);
           setActive80Drawer('compatibility');
         }}
         calculatorSpeciesIds={calculatorSpeciesIds}
-        onCalculatorSpeciesIdsChange={setCalculatorSpeciesIds}
+        onCalculatorSpeciesIdsChange={ids => setCalculatorSpeciesIds(ids.filter(id => fishData.some(fish => fish.id === id && !isPriorityAtlasReferenceOnly(fish))))}
         ownedFishIds={ownedFishIds}
         aquariumSnapshots={aquariumSnapshots}
         currentAquarium={currentAquarium}
