@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "check:local": "sh -c 'test \"$#\" -eq 0 || { echo \"check:local accepts no arguments\" >&2; exit 2; }; gitdir=$(git rev-parse --path-format=absolute --git-common-dir) || exit 2; test -f \"$gitdir/../scripts/local-development-authority.mjs\" || { echo \"Canonical local checker unavailable\" >&2; exit 2; }; exec node \"$gitdir/../scripts/test-documentation-authority.mjs\" --preflight' check:local",
     "runner:status": "node scripts/aqua-rag-stage-runner.mjs status",
     "runner:dry-run": "node scripts/aqua-rag-stage-runner.mjs dry-run",
     "runner:once": "node scripts/aqua-rag-stage-runner.mjs once",
