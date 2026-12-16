@@ -2251,7 +2251,9 @@ export const answerAquariumQuestion = async (
   }
   if (mode !== 'kb_answer' && mode !== 'evidence_answer') {
     return {
-      answer: requiresAquariumFreshnessEvidence(input.question)
+      answer: runtimeResult.providerDiagnostics.errorCode === 'aquarium_qa_provider_quota_exhausted'
+        ? '这个问题需要查阅外部资料，但当前外部检索服务额度不足，暂时无法核实可靠来源。现有图鉴和养护百科仍可使用；本次不把未经核实的内容作为结论。'
+        : requiresAquariumFreshnessEvidence(input.question)
         ? '暂时无法核实相关资料的发布日期，不能据此判断最新研究或标准是否已经更新。现有养护知识仍可供基础参考，但不能视为最新结论。'
         : '当前没有拿到足够可靠的资料形成答案。你可以补充更具体的物种、鱼缸或症状信息后再问一次。',
       answerMode: null,

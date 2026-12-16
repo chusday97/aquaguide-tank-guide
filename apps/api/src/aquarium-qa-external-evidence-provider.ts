@@ -216,6 +216,25 @@ const cleanJsonText = (raw: string) => {
     : trimmed;
 };
 
+// Explicit account/quota denial is not transient and cannot be repaired by
+// switching among the same configured provider's model pool. Do not expose
+// provider bodies, credential material, or arbitrary error messages.
+const QUOTA_EXHAUSTED = 'aquarium_qa_provider_quota_exhausted';
+const isQuotaExhausted = (error: unknown) =>
+  error instanceof Error && error.message === QUOTA_EXHAUSTED;
+const throwIfProviderQuotaExhausted = async (response: Response) => {
+  if (response.status !== 403 && response.status !== 429) return;
+  let payload: { error?: { code?: unknown; message?: unknown }; code?: unknown; message?: unknown };
+  try { payload = await response.clone().json(); } catch { return; }
+  const code = String(payload?.error?.code ?? payload?.code ?? '').toLowerCase();
+  const message = String(payload?.error?.message ?? payload?.message ?? '');
+  if (code === 'insufficient_quota'
+    || ((code === 'permission_denied' || response.status === 403)
+      && /insufficient.quota|quota.{0,30}(?:exhaust|insufficient|exceed)|insufficient.balance|额度不足|额度已用完|余额不足|欠费/u.test(message.toLowerCase()))) {
+    throw new Error(QUOTA_EXHAUSTED);
+  }
+};
+
 const isRetryableStatus = (status: number) => (
   status === 403
   || status === 408
@@ -339,6 +358,7 @@ const postModelJson = async <T>(
         });
         if (!response.ok) {
           const error = new Error('aquarium_qa_model_http_' + response.status);
+          await throwIfProviderQuotaExhausted(response);
           if (response.status === 401 || !isRetryableStatus(response.status)) throw error;
           lastError = error;
           if (attempt < maxAttempts) {            await new Promise(resolve => setTimeout(resolve, 150 * attempt));
@@ -362,6 +382,7 @@ const postModelJson = async <T>(
       } catch (error) {
         lastError = error;
         const cause=(error as Error & {cause?:{code?:unknown}}).cause;
+        if (isQuotaExhausted(error)) throw error;
         consecutiveResets=cause?.code==='ECONNRESET'?consecutiveResets+1:0;
         if (isRetryableNetworkError(error) && attempt < maxAttempts) {          await new Promise(resolve => setTimeout(resolve, 150 * attempt));
           continue;
@@ -759,6 +780,7 @@ const discoverResponsesWebSearchSources = async (
 
       if (!response.ok) {
         const error = new Error('aquarium_qa_responses_http_' + response.status);
+        await throwIfProviderQuotaExhausted(response);
         lastError = error;
         if (response.status === 401) throw error;
         continue;
@@ -804,7 +826,7 @@ const discoverResponsesWebSearchSources = async (
       lastError = new Error('aquarium_qa_responses_search_no_sources');
     } catch (error) {
       lastError = error;
-      if (error instanceof Error && error.message === 'aquarium_qa_responses_http_401') throw error;
+      if (isQuotaExhausted(error) || (error instanceof Error && error.message === 'aquarium_qa_responses_http_401')) throw error;
     }
   }
 
@@ -1009,8 +1031,8 @@ const discoverAquariumQaExternalUrls = async (
     // The same MaaS host has already reset both connection attempts before
     // HTTP; a second search-model phase at that host cannot recover this
     // request. Continue to the existing useful uncited answer immediately.
-    if (error instanceof Error
-      && error.message === 'aquarium_qa_maas_connection_reset_before_http') throw error;
+    if (isQuotaExhausted(error) || (error instanceof Error
+      && error.message === 'aquarium_qa_maas_connection_reset_before_http')) throw error;
     normalizedSearchQuery = null;
   }
 
@@ -1039,7 +1061,8 @@ const discoverAquariumQaExternalUrls = async (
       const responsesSearch = await discoverResponsesWebSearchSources(request, config, fetchImpl);
       modelCandidates = [...responsesSearch.candidates];
       searchModel = responsesSearch.model;
-    } catch {
+    } catch (error) {
+      if (isQuotaExhausted(error)) throw error;
       // Compatibility fallback for search-provider failure. URLs emitted here
       // remain discovery-only and cannot become evidence until Aqua's trust
       // filter, server fetch and verbatim evidence validation all pass.

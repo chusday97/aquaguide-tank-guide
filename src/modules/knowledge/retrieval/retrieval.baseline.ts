@@ -609,6 +609,35 @@ const hasStrongCanonicalHit = (
 ) => {
   const first = results[0];
   if (!first) return false;
+  // A name hit or an unrelated taxon must not answer a requested mechanism.
+  // Check the actual assertion text, not alias/title boosts. These explicit
+  // fact facets need coverage of the requested relation in a single unit.
+  // Ordinary husbandry, compatibility and urgent-care routes stay unchanged.
+  const explanatory = /为什么|为何|原因|机制|怎么会|会发生什么|有什么影响|会怎样|会不会/u.test(query);
+  if (route.risk === 'low' && explanatory && route.speciesIds.length === 1
+    && !route.filters.corpora?.includes('compatibility_fact')) {
+    const facets = [
+      { requested: /透明|透光|骨骼可见|看见骨骼|看到骨骼/u, subject: /透明|透光|transparent|translucent|骨骼可见/iu,
+        relation: /色素|鳞片|组织|皮肤|光线|折射|散射|pigment|tissue|skin|light|scales/iu },
+      { requested: /根茎/u, subject: /根茎|rhizome/iu,
+        relation: /埋|底砂|底床|腐烂|附着|bur(?:y|ied)|substrate|rot|attach/iu },
+    ];
+    const requestedFacets = facets.filter(facet => facet.requested.test(query));
+    if (requestedFacets.some(facet => !results.some(result => {
+      const unit = result.unit;
+      return unit.metadata.speciesIds?.includes(route.speciesIds[0])
+        && unit.metadata.authorityUse === 'direct_answer'
+        && facet.subject.test(unit.content) && facet.relation.test(unit.content);
+    }))) return false;
+    // Broad retrieval can otherwise match an unrelated species' sentence
+    // solely through words like "发生" or "埋". Such a hit is not evidence.
+    if (first.unit.metadata.corpus === 'species_fact'
+      && !first.unit.metadata.speciesIds?.includes(route.speciesIds[0])
+      && !results.some(result => result.unit.metadata.corpus === 'species_fact'
+        && result.unit.metadata.speciesIds?.includes(route.speciesIds[0])
+        && result.score >= CANONICAL_KEYWORD_HIT_THRESHOLD)) return false;
+  }
+
   const specificTerms = route.risk === 'high' ? extractSpecificHighRiskTerms(query) : [];
   if (specificTerms.some(term => !results.some(result => resultContainsExactTerm(result, term)))) return false;
 
