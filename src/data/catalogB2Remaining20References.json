@@ -1,0 +1,2030 @@
+{
+  "schema": "AQUA_B2_2_REFERENCE_DRAFT_V1",
+  "batch": "B2-2",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "status": "source_reference_draft",
+  "sourceCheckedDate": "2026-12-16",
+  "notes": [
+    "Only display references; never feeding/stocking automation or Field Authority.",
+    "Exact stored taxon is a join key; morphs inherit only parent/group context, not verified morph facts.",
+    "Catalog classification preserved; Radianthus crispa and Cynops orientalis name cross-references, Astropecten trade group ambiguity, Haliclona sp. Blue unresolved.",
+    "Sources represent facts or summarized guidance, not media or text republication rights. No live publication."
+  ],
+  "sources": {
+    "anemone": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-anemones/"
+    ],
+    "star": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-marine-invertebrates/how-to-look-after-starfish-sea-urchins-and-sea-cucumbers/"
+    ],
+    "lps": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-large-polyp-stony-corals/"
+    ],
+    "polyp": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-coral-polyps/"
+    ],
+    "haddoni": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=2287"
+    ],
+    "gigantea": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=2286"
+    ],
+    "anemoneContext": [
+      "Saltcorner",
+      "https://www.saltcorner.com/LMAM/ShowChapter.php?ChapterID=22"
+    ],
+    "crispaIdentity": [
+      "WoRMS",
+      "https://www.marinespecies.org/aphia.php?id=1604100&p=taxdetails"
+    ],
+    "protula": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3522"
+    ],
+    "worm": [
+      "Petco",
+      "https://www.petco.com/pet-education/caresheets/feather-duster"
+    ],
+    "sabellastarte": [
+      "LiveAquaria",
+      "https://www.liveaquaria.com/products/feather-duster"
+    ],
+    "sandStar": [
+      "Top Shelf Aquatics",
+      "https://topshelfaquatics.com/pages/saltwater-invertebrates/sand-sifting-starfish"
+    ],
+    "sandIdentity": [
+      "WoRMS",
+      "https://www.marinespecies.org/aphia.php?p=taxlist&tName=Astropecten+polyacanthus"
+    ],
+    "fromia": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3028"
+    ],
+    "sponge": [
+      "Saltcorner",
+      "https://www.saltcorner.com/Articles/Showarticle.php?articleID=62"
+    ],
+    "spongeGenus": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3262"
+    ],
+    "toxin": [
+      "SA Health",
+      "https://www.sahealth.sa.gov.au/wps/wcm/connect/public%2Bcontent/sa%2Bhealth%2Binternet/healthy%2Bliving/protecting%2Byour%2Bhealth/your%2Bhome/palytoxin%2Bpoisoning%2Bmarine%2Baquarium%2Bsafety"
+    ],
+    "axolotl": [
+      "LafeberVet",
+      "https://lafeber.com/vet/basic-information-sheet-axolotl/"
+    ],
+    "axolotlTemp": [
+      "Peer-reviewed colony husbandry",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10948202/"
+    ],
+    "axolotlHousing": [
+      "Royal Veterinary Center",
+      "https://royalveterinarycenter.com/en/care-sheets/axolotl"
+    ],
+    "newt": [
+      "Caudata Culture",
+      "https://caudata.org/cc/species/Cynops/C_orientalis.shtml"
+    ],
+    "newtIdentity": [
+      "USGS",
+      "https://nas.er.usgs.gov/Queries/FactSheet.aspx?SpeciesID=2861"
+    ],
+    "frog": [
+      "LafeberVet",
+      "https://lafeber.com/vet/basic-information-for-ornate-horned-frog/"
+    ],
+    "frogHousing": [
+      "Exo Terra",
+      "https://exo-terra.com/explore/care-guides/frogs-toads/ceratophrys-ornata/"
+    ]
+  },
+  "fieldKeys": {
+    "anemone": [
+      "temperature",
+      "specific_gravity",
+      "ph",
+      "kh",
+      "calcium",
+      "magnesium",
+      "ammonia_nitrite",
+      "nitrate",
+      "phosphate",
+      "housing",
+      "light",
+      "flow",
+      "feeding",
+      "placement",
+      "compatibility_risk",
+      "maintenance",
+      "safety"
+    ],
+    "coral": [
+      "temperature",
+      "specific_gravity",
+      "ph",
+      "kh",
+      "calcium",
+      "magnesium",
+      "ammonia_nitrite",
+      "nitrate",
+      "phosphate",
+      "light",
+      "flow",
+      "feeding",
+      "spacing",
+      "maintenance",
+      "safety"
+    ],
+    "worm": [
+      "temperature",
+      "specific_gravity",
+      "ph",
+      "housing",
+      "light",
+      "flow",
+      "feeding",
+      "placement",
+      "predation_risk",
+      "maintenance"
+    ],
+    "star": [
+      "temperature",
+      "specific_gravity",
+      "ph",
+      "ammonia_nitrite",
+      "housing",
+      "substrate",
+      "flow",
+      "feeding",
+      "compatibility_risk",
+      "acclimation",
+      "maintenance",
+      "safety"
+    ],
+    "sponge": [
+      "temperature",
+      "specific_gravity",
+      "ph",
+      "light",
+      "flow",
+      "feeding",
+      "placement",
+      "maintenance",
+      "transfer_safety"
+    ],
+    "axolotl": [
+      "water_temperature",
+      "ph",
+      "ammonia_nitrite",
+      "housing",
+      "substrate",
+      "flow",
+      "filtration",
+      "light",
+      "feeding",
+      "social",
+      "maintenance",
+      "health"
+    ],
+    "newt": [
+      "water_temperature",
+      "ph",
+      "housing",
+      "land_access",
+      "flow",
+      "feeding",
+      "social",
+      "maintenance",
+      "health"
+    ],
+    "frog": [
+      "air_temperature",
+      "humidity",
+      "housing",
+      "substrate",
+      "water_dish",
+      "light",
+      "feeding",
+      "social",
+      "maintenance",
+      "health"
+    ]
+  },
+  "records": [
+    {
+      "id": "sp_0007",
+      "scientificName": "Ambystoma mexicanum",
+      "kind": "axolotl",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "water_temperature": {
+          "source": "axolotlTemp",
+          "scope": "species_reference",
+          "zh": "16–18 ℃（研究饲养参考）",
+          "en": "16–18 °C (research husbandry reference)"
+        },
+        "ph": null,
+        "ammonia_nitrite": null,
+        "housing": {
+          "source": "axolotlHousing",
+          "scope": "species_reference",
+          "zh": "单只成年全水栖，75–110 L长缸参考。",
+          "en": "One adult, fully aquatic; 75–110 L long-tank reference."
+        },
+        "substrate": {
+          "source": "axolotlHousing",
+          "scope": "species_reference",
+          "zh": "避免可误吞的细小石粒；采用安全底面。",
+          "en": "Avoid ingestible gravel; use a safe tank floor."
+        },
+        "flow": {
+          "source": "axolotl",
+          "scope": "species_reference",
+          "zh": "弱水流，避免冲击外鳃。",
+          "en": "Low flow; avoid stressing external gills."
+        },
+        "filtration": {
+          "source": "axolotl",
+          "scope": "species_reference",
+          "zh": "机械过滤并分散出水。",
+          "en": "Mechanical filtration with diffused outlet flow."
+        },
+        "light": {
+          "source": "axolotl",
+          "scope": "species_reference",
+          "zh": "低光、提供隐蔽。",
+          "en": "Low lighting and shelter."
+        },
+        "feeding": {
+          "source": "axolotl",
+          "scope": "species_reference",
+          "zh": "适口蚯蚓段、合适沉底颗粒等；成年每周2–3次参考，去除残饵。",
+          "en": "Suitable worm pieces and sinking foods; adults 2–3 feeds weekly as reference; remove leftovers."
+        },
+        "social": {
+          "source": "axolotlHousing",
+          "scope": "species_reference",
+          "zh": "单独养护为保守方案，不混普通鱼。",
+          "en": "Conservative species-only individual housing; do not mix with ordinary fish."
+        },
+        "maintenance": {
+          "source": "axolotl",
+          "scope": "species_reference",
+          "zh": "定期换水并清除残饵；监控水温。",
+          "en": "Regular water changes, remove uneaten food, monitor temperature."
+        },
+        "health": {
+          "source": "axolotlTemp",
+          "scope": "species_reference",
+          "zh": "高温和水质不稳是主要健康风险，异常联系两栖兽医。",
+          "en": "Heat and poor water quality are key risks; seek amphibian veterinary care for illness."
+        }
+      }
+    },
+    {
+      "id": "sp_0008",
+      "scientificName": "Cynops orientalis",
+      "kind": "newt",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "water_temperature": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "14–20 ℃；避免超过23 ℃。",
+          "en": "14–20 °C; avoid over 23 °C."
+        },
+        "ph": null,
+        "housing": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "凉水草缸，提供水上休息区；不强制冬眠。",
+          "en": "Cool planted aquarium with emergent resting area; no compulsory hibernation recommendation."
+        },
+        "land_access": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "水面以上稳定可攀爬石块或陆区。",
+          "en": "Stable accessible emergent rocks or land area."
+        },
+        "flow": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "避免过强水流，保留平静区域。",
+          "en": "Avoid excessive current; preserve calm areas."
+        },
+        "feeding": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "蚯蚓段、水生小型无脊椎等适口饵。",
+          "en": "Suitable earthworm pieces and small aquatic invertebrate foods."
+        },
+        "social": null,
+        "maintenance": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "监控水温和摄食情况，异常不以强制冬眠处理。",
+          "en": "Monitor temperature and appetite; do not force brumation for illness."
+        },
+        "health": {
+          "source": "newt",
+          "scope": "species_reference",
+          "zh": "新入缸拒食可能是应激；持续异常需评估健康。",
+          "en": "New arrival refusal may reflect stress; persistent abnormality needs assessment."
+        }
+      }
+    },
+    {
+      "id": "sp_0009",
+      "scientificName": "Ceratophrys ornata",
+      "kind": "frog",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "air_temperature": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "白天24–27 ℃温度梯度，夜间可降至18 ℃（来源参考）。",
+          "en": "Day gradient 24–27 °C; night may reach 18 °C (source reference)."
+        },
+        "humidity": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "约80%相对湿度参考；底材湿润不积水。",
+          "en": "Approx. 80% RH reference; moist, not waterlogged substrate."
+        },
+        "housing": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "陆栖湿润环境，约38 L（10美制加仑）为来源参考，较大空间更好。",
+          "en": "Humid terrestrial enclosure; 10 US gal (~38 L) source reference, larger preferred."
+        },
+        "substrate": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "保湿、不含芳香油的安全底材；设隐蔽处。",
+          "en": "Moisture-retaining non-aromatic substrate and hides."
+        },
+        "water_dish": {
+          "source": "frogHousing",
+          "scope": "species_reference",
+          "zh": "浅水盘，水位不高于嘴部，可自行离开。",
+          "en": "Shallow dish no deeper than mouth level, with easy exit."
+        },
+        "light": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "低强度全光谱照明参考。",
+          "en": "Low-intensity full-spectrum lighting reference."
+        },
+        "feeding": {
+          "source": "frogHousing",
+          "scope": "species_reference",
+          "zh": "按体型给予适口昆虫等动物性饵，避免过量。",
+          "en": "Offer size-appropriate animal prey such as insects; avoid overfeeding."
+        },
+        "social": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "单养，避免同类吞食。",
+          "en": "Solitary housing; avoid cannibalism."
+        },
+        "maintenance": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "定期检查温湿度，换洁净浅盘水，维持湿润不积水。",
+          "en": "Monitor temperature/humidity, refresh shallow water, maintain damp but not flooded substrate."
+        },
+        "health": null
+      }
+    },
+    {
+      "id": "sp_0192",
+      "scientificName": "Entacmaea quadricolor",
+      "kind": "anemone",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "多数海葵参考至少80 L；地毯等大型种另需更大空间。",
+          "en": "Most anemones: group reference at least 80 L; larger species need more room."
+        },
+        "light": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类配置礁缸灯光，逐渐适应。",
+          "en": "Match reef lighting to species; acclimate gradually."
+        },
+        "flow": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "通常中至较强循环，触手自然摆动。",
+          "en": "Usually moderate to strong circulation; tentacles sway naturally."
+        },
+        "feeding": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类提供适口动物性海产饵；光照不能替代全部摄食。",
+          "en": "Offer species-appropriate marine animal foods; light alone is not sufficient for all species."
+        },
+        "placement": {
+          "source": "anemoneContext",
+          "scope": "group_reference",
+          "zh": "奶嘴海葵偏好岩石附着环境；为移位留空间。",
+          "en": "Bubble-tip context: rock attachment and room for movement."
+        },
+        "compatibility_risk": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "可能捕捉缓慢鱼类、刺伤珊瑚；不保证小丑鱼共生。",
+          "en": "May capture slow fish and sting corals; clownfish hosting is not guaranteed."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0193",
+      "scientificName": "Stichodactyla haddoni",
+      "kind": "anemone",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "22–26 ℃",
+          "en": "22–26 ℃"
+        },
+        "specific_gravity": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "1.023–1.025（比重）",
+          "en": "1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "8.0–8.4",
+          "en": "8.0–8.4"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "来源列100美制加仑（约379 L）为最低参考；按展开尺寸留空间。",
+          "en": "Source lists 100 US gal (~379 L) minimum; account for expansion."
+        },
+        "light": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "PAR 300–500（来源参考）",
+          "en": "PAR 300–500（来源参考）"
+        },
+        "flow": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "中至较强流动，按个体反应调整。",
+          "en": "中至较强流动，按个体反应调整。"
+        },
+        "feeding": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "每周多次少量碎海产动物饵，按实际摄食调整。",
+          "en": "Several small marine-animal feedings weekly, adjusted to response."
+        },
+        "placement": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "深沙与埋入的硬质附着点，隔离邻近珊瑚。",
+          "en": "Deep sand with buried hard attachment point; separate nearby corals."
+        },
+        "compatibility_risk": {
+          "source": "haddoni",
+          "scope": "species_reference",
+          "zh": "可捕食小鱼并刺伤接触的珊瑚。",
+          "en": "May eat small fish and sting corals on contact."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0194",
+      "scientificName": "Protula bispiralis",
+      "kind": "worm",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "22–28 ℃",
+          "en": "22–28 °C"
+        },
+        "specific_gravity": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "1.023–1.025（比重）",
+          "en": "1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "8.0–8.4",
+          "en": "8.0–8.4"
+        },
+        "housing": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "来源列30美制加仑（约114 L）参考。",
+          "en": "Source lists 30 US gal (~114 L)."
+        },
+        "light": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "滤食动物，光照不是主要供能方式。",
+          "en": "Suspension feeder; lighting is not its main energy supply."
+        },
+        "flow": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "有流动输送微粒，避免直接冲击羽冠。",
+          "en": "Flow should deliver particles without blasting the crown."
+        },
+        "feeding": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "至少隔日补充微细浮游植物参考；随水流输送，勿直接喷羽冠。",
+          "en": "Phytoplankton at least every other day as source reference; deliver via current rather than onto crown."
+        },
+        "placement": {
+          "source": "protula",
+          "scope": "species_reference",
+          "zh": "避免反复遮光与扰动羽冠。",
+          "en": "Avoid repeated shadows and crown disturbance."
+        },
+        "predation_risk": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "警惕蝶鱼、扳机鱼等啄食羽冠的动物。",
+          "en": "Avoid crown-picking predators such as butterflyfish and triggerfish."
+        },
+        "maintenance": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "观察羽冠伸展和摄食，补饵后检查水质。",
+          "en": "Observe crown extension and feeding; monitor water after supplementation."
+        }
+      }
+    },
+    {
+      "id": "sp_0195",
+      "scientificName": "Astropecten polyacanthus",
+      "kind": "star",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（翻砂海星贸易类别参考）",
+          "en": "24–26 °C (sand-star trade group)"
+        },
+        "specific_gravity": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "1.025–1.026（比重，类别参考）",
+          "en": "1.025–1.026 specific gravity (group)"
+        },
+        "ph": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "8.1–8.4（类别参考）",
+          "en": "8.1–8.4 (group)"
+        },
+        "ammonia_nitrite": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "housing": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "成熟海水系统，有足够自然食物和稳定过滤。",
+          "en": "Established marine system with natural food and stable filtration."
+        },
+        "substrate": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "成熟有微型生物的底沙，5–8 cm以上为类别参考。",
+          "en": "Mature biologically active sand; 5–8 cm or deeper group reference."
+        },
+        "flow": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "中等循环。",
+          "en": "Moderate circulation."
+        },
+        "feeding": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "捕食底沙微型动物；不是只吃残饵的清洁工具。",
+          "en": "Sand-bed microfauna predator, not merely a leftover-food cleaner."
+        },
+        "compatibility_risk": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "会消耗底栖小动物并与其他依赖底沙生物竞争。",
+          "en": "May consume benthic fauna and compete with other sand-dependent livestock."
+        },
+        "acclimation": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "缓慢匹配盐度与温度，敏感个体需更谨慎。",
+          "en": "Match salinity and temperature gradually; use particular care for sensitive specimens."
+        },
+        "maintenance": {
+          "source": "sandStar",
+          "scope": "group_reference",
+          "zh": "监控食物供应、体况和组织损伤；不放入新建或贫瘠沙床。",
+          "en": "Monitor food availability, body condition and tissue damage; avoid new or depleted sand beds."
+        },
+        "safety": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "避免铜药与粗暴搬动。",
+          "en": "Avoid copper treatments and rough handling."
+        }
+      }
+    },
+    {
+      "id": "sp_0325",
+      "scientificName": "Radianthus crispa",
+      "kind": "anemone",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "多数海葵参考至少80 L；地毯等大型种另需更大空间。",
+          "en": "Most anemones: group reference at least 80 L; larger species need more room."
+        },
+        "light": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类配置礁缸灯光，逐渐适应。",
+          "en": "Match reef lighting to species; acclimate gradually."
+        },
+        "flow": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "通常中至较强循环，触手自然摆动。",
+          "en": "Usually moderate to strong circulation; tentacles sway naturally."
+        },
+        "feeding": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类提供适口动物性海产饵；光照不能替代全部摄食。",
+          "en": "Offer species-appropriate marine animal foods; light alone is not sufficient for all species."
+        },
+        "placement": {
+          "source": "anemoneContext",
+          "scope": "group_reference",
+          "zh": "旧属名Heteractis crispa资料描述沙质环境；保留名称对照，不改目录。",
+          "en": "Source under former genus Heteractis crispa describes sandy habitat; retain name cross-reference."
+        },
+        "compatibility_risk": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "可能捕捉缓慢鱼类、刺伤珊瑚；不保证小丑鱼共生。",
+          "en": "May capture slow fish and sting corals; clownfish hosting is not guaranteed."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0327",
+      "scientificName": "Sabellastarte sp.",
+      "kind": "worm",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": null,
+        "specific_gravity": null,
+        "ph": null,
+        "housing": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "成熟海水缸，能够稳定提供悬浮食物。",
+          "en": "Established marine aquarium with suspended food."
+        },
+        "light": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "滤食动物，光照不是主要供能方式。",
+          "en": "Suspension feeder; lighting is not its main energy supply."
+        },
+        "flow": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "有流动输送微粒，避免直接冲击羽冠。",
+          "en": "Flow should deliver particles without blasting the crown."
+        },
+        "feeding": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "补充适口浮游植物及浮游动物微粒。",
+          "en": "Supplement appropriately sized phyto- and zooplankton."
+        },
+        "placement": {
+          "source": "sabellastarte",
+          "scope": "group_reference",
+          "zh": "近底部、受保护区域，让水流带来食物。",
+          "en": "Sheltered lower placement with food-bearing current."
+        },
+        "predation_risk": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "警惕蝶鱼、扳机鱼等啄食羽冠的动物。",
+          "en": "Avoid crown-picking predators such as butterflyfish and triggerfish."
+        },
+        "maintenance": {
+          "source": "worm",
+          "scope": "group_reference",
+          "zh": "观察羽冠伸展和摄食，补饵后检查水质。",
+          "en": "Observe crown extension and feeding; monitor water after supplementation."
+        }
+      }
+    },
+    {
+      "id": "sp_0328",
+      "scientificName": "Fromia milleporella",
+      "kind": "star",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "22–28 ℃",
+          "en": "22–28 °C"
+        },
+        "specific_gravity": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "1.023–1.025（比重）",
+          "en": "1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "8.0–8.4",
+          "en": "8.0–8.4"
+        },
+        "ammonia_nitrite": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "housing": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "30美制加仑（约114 L）来源参考，须成熟有自然食物。",
+          "en": "30 US gal (~114 L) source reference; mature tank with natural foods."
+        },
+        "substrate": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "提供活石及适用底沙，具体深度按物种。",
+          "en": "Provide live rock and suitable sand according to species."
+        },
+        "flow": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "中等循环。",
+          "en": "Moderate circulation."
+        },
+        "feeding": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "成熟系统自然食物为主，可观察补充少量适口海产饵。",
+          "en": "Mature-system foods; optional small suitable marine-food supplements."
+        },
+        "compatibility_risk": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "防专食海星的虾及啃食者。",
+          "en": "Avoid starfish predators and nipping tankmates."
+        },
+        "acclimation": {
+          "source": "fromia",
+          "scope": "species_reference",
+          "zh": "盐度变化敏感，缓慢匹配原水与缸水。",
+          "en": "Sensitive to salinity shifts; match water gradually."
+        },
+        "maintenance": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "每周检测水质，补蒸发用RO淡水。",
+          "en": "Check water weekly; replace evaporation with RO freshwater."
+        },
+        "safety": {
+          "source": "star",
+          "scope": "group_reference",
+          "zh": "避免铜药与粗暴搬动。",
+          "en": "Avoid copper treatments and rough handling."
+        }
+      }
+    },
+    {
+      "id": "sp_0333",
+      "scientificName": "Stichodactyla haddoni",
+      "kind": "anemone",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：22–26 ℃",
+          "en": "Parent reference: 22–26 ℃"
+        },
+        "specific_gravity": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：1.023–1.025（比重）",
+          "en": "Parent reference: 1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：8.0–8.4",
+          "en": "Parent reference: 8.0–8.4"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：来源列100美制加仑（约379 L）为最低参考；按展开尺寸留空间。",
+          "en": "Parent reference: Source lists 100 US gal (~379 L) minimum; account for expansion."
+        },
+        "light": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：PAR 300–500（来源参考）",
+          "en": "Parent reference: PAR 300–500（来源参考）"
+        },
+        "flow": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：中至较强流动，按个体反应调整。",
+          "en": "Parent reference: 中至较强流动，按个体反应调整。"
+        },
+        "feeding": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：每周多次少量碎海产动物饵，按实际摄食调整。",
+          "en": "Parent reference: Several small marine-animal feedings weekly, adjusted to response."
+        },
+        "placement": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：深沙与埋入的硬质附着点，隔离邻近珊瑚。",
+          "en": "Parent reference: Deep sand with buried hard attachment point; separate nearby corals."
+        },
+        "compatibility_risk": {
+          "source": "haddoni",
+          "scope": "parent_reference",
+          "zh": "原种参考：可捕食小鱼并刺伤接触的珊瑚。",
+          "en": "Parent reference: May eat small fish and sting corals on contact."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0334",
+      "scientificName": "Stichodactyla gigantea",
+      "kind": "anemone",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "22–27 ℃",
+          "en": "22–27 ℃"
+        },
+        "specific_gravity": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "1.023–1.025（比重）",
+          "en": "1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "8.0–8.4",
+          "en": "8.0–8.4"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "来源列100美制加仑（约379 L）为最低参考；按展开尺寸留空间。",
+          "en": "Source lists 100 US gal (~379 L) minimum; account for expansion."
+        },
+        "light": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "PAR 450+（来源参考，非所有品系目标）",
+          "en": "PAR 450+（来源参考，非所有品系目标）"
+        },
+        "flow": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "较强水流；避免组织受伤。",
+          "en": "较强水流；避免组织受伤。"
+        },
+        "feeding": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "每周多次少量碎海产动物饵，按实际摄食调整。",
+          "en": "Several small marine-animal feedings weekly, adjusted to response."
+        },
+        "placement": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "深沙与埋入的硬质附着点，隔离邻近珊瑚。",
+          "en": "Deep sand with buried hard attachment point; separate nearby corals."
+        },
+        "compatibility_risk": {
+          "source": "gigantea",
+          "scope": "species_reference",
+          "zh": "可捕食小鱼并刺伤接触的珊瑚。",
+          "en": "May eat small fish and sting corals on contact."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0367",
+      "scientificName": "Zoanthus sp. Snowflake",
+      "kind": "coral",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不超过30 mg/L（类别上限，非目标）",
+          "en": "At most 30 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "按群体反应调光；不设品系专属PAR。",
+          "en": "Adjust light to colony response; no morph-specific PAR."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "保持适度循环，避免沉积。",
+          "en": "Maintain circulation without sediment accumulation."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "光合为主，补饵按类别和个体反应。",
+          "en": "Primarily photosynthetic; supplement according to group and response."
+        },
+        "spacing": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "观察铺展，避免覆盖邻近群体。",
+          "en": "Monitor spreading mats and encroachment."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "查水质、观察开放情况；异常时先核对光照和水流。",
+          "en": "Check water and polyp extension; investigate lighting and flow when abnormal."
+        },
+        "safety": {
+          "source": "toxin",
+          "scope": "group_reference",
+          "zh": "纽扣类潜在岩沙海葵毒素风险；戴手套和护目镜，避免热水、刷洗及产生气溶胶的操作。",
+          "en": "Potential palytoxin: wear gloves and eye protection; avoid hot water, scrubbing and aerosol-generating work."
+        }
+      }
+    },
+    {
+      "id": "sp_0370",
+      "scientificName": "Entacmaea quadricolor var. Red",
+      "kind": "anemone",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "多数海葵参考至少80 L；地毯等大型种另需更大空间。",
+          "en": "Most anemones: group reference at least 80 L; larger species need more room."
+        },
+        "light": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类配置礁缸灯光，逐渐适应。",
+          "en": "Match reef lighting to species; acclimate gradually."
+        },
+        "flow": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "通常中至较强循环，触手自然摆动。",
+          "en": "Usually moderate to strong circulation; tentacles sway naturally."
+        },
+        "feeding": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类提供适口动物性海产饵；光照不能替代全部摄食。",
+          "en": "Offer species-appropriate marine animal foods; light alone is not sufficient for all species."
+        },
+        "placement": {
+          "source": "anemoneContext",
+          "scope": "group_reference",
+          "zh": "奶嘴海葵偏好岩石附着环境；为移位留空间。",
+          "en": "Bubble-tip context: rock attachment and room for movement."
+        },
+        "compatibility_risk": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "可能捕捉缓慢鱼类、刺伤珊瑚；不保证小丑鱼共生。",
+          "en": "May capture slow fish and sting corals; clownfish hosting is not guaranteed."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0371",
+      "scientificName": "Haliclona sp. Blue",
+      "kind": "sponge",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": null,
+        "specific_gravity": null,
+        "ph": null,
+        "light": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "蓝色不能确定物种或光合需求；部分蓝紫色Haliclona依赖共生光合，不盲目遮光。",
+          "en": "Colour does not establish taxon or lighting; some blue/purple Haliclona rely on photosymbionts."
+        },
+        "flow": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "持续水体交换；具体流速待核。",
+          "en": "Maintain water exchange; exact flow unconfirmed."
+        },
+        "feeding": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "不同种营养模式差异很大；需根据身份确认悬浮食物及光合需求。",
+          "en": "Nutrition varies; confirm suspended-food and photosynthetic needs by identity."
+        },
+        "placement": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "避免藻类覆盖与沉积；精确光照位置待核。",
+          "en": "Avoid algal overgrowth and deposits; exact light placement unconfirmed."
+        },
+        "maintenance": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "观察组织、覆盖藻类及摄食条件；不以颜色推断需求。",
+          "en": "Monitor tissue, algae and feeding conditions; do not infer needs from colour."
+        },
+        "transfer_safety": {
+          "source": "sponge",
+          "scope": "group_reference",
+          "zh": "保守做法为全程水下转移，避免空气滞留。",
+          "en": "Conservative practice: transfer submerged to avoid trapped air."
+        }
+      }
+    },
+    {
+      "id": "sp_0400",
+      "scientificName": "Catalaphyllia jardinei var. Ultra Green",
+      "kind": "coral",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不超过20 mg/L（类别上限，非目标）",
+          "en": "At most 20 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "按原种所属LPS类别渐进调光。",
+          "en": "Acclimate light within parent LPS group."
+        },
+        "flow": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "温和至中等循环，避免肉质体直接受冲刷。",
+          "en": "Gentle to moderate circulation; avoid direct jets on tissue."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "以光照供能并视情况补充小颗粒动物饵。",
+          "en": "Light-supported nutrition with suitable supplemental animal foods."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "预留展开空间，防止扫荡触手接触。",
+          "en": "Leave expansion space and prevent sweeper contact."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "定期监测KH、钙、镁和营养盐；避免突然改变。",
+          "en": "Monitor alkalinity, calcium, magnesium and nutrients; avoid abrupt changes."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "避免铜暴露和肉质体损伤。",
+          "en": "Avoid copper exposure and tissue injury."
+        }
+      }
+    },
+    {
+      "id": "sp_0401",
+      "scientificName": "Entacmaea quadricolor var. Rose",
+      "kind": "anemone",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "多数海葵参考至少80 L；地毯等大型种另需更大空间。",
+          "en": "Most anemones: group reference at least 80 L; larger species need more room."
+        },
+        "light": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类配置礁缸灯光，逐渐适应。",
+          "en": "Match reef lighting to species; acclimate gradually."
+        },
+        "flow": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "通常中至较强循环，触手自然摆动。",
+          "en": "Usually moderate to strong circulation; tentacles sway naturally."
+        },
+        "feeding": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "按种类提供适口动物性海产饵；光照不能替代全部摄食。",
+          "en": "Offer species-appropriate marine animal foods; light alone is not sufficient for all species."
+        },
+        "placement": {
+          "source": "anemoneContext",
+          "scope": "group_reference",
+          "zh": "奶嘴海葵偏好岩石附着环境；为移位留空间。",
+          "en": "Bubble-tip context: rock attachment and room for movement."
+        },
+        "compatibility_risk": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "可能捕捉缓慢鱼类、刺伤珊瑚；不保证小丑鱼共生。",
+          "en": "May capture slow fish and sting corals; clownfish hosting is not guaranteed."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0402",
+      "scientificName": "Stichodactyla gigantea var. Green",
+      "kind": "anemone",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：22–27 ℃",
+          "en": "Parent reference: 22–27 ℃"
+        },
+        "specific_gravity": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：1.023–1.025（比重）",
+          "en": "Parent reference: 1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：8.0–8.4",
+          "en": "Parent reference: 8.0–8.4"
+        },
+        "kh": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过40 mg/L（类别上限，非目标）",
+          "en": "At most 40 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "housing": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：来源列100美制加仑（约379 L）为最低参考；按展开尺寸留空间。",
+          "en": "Parent reference: Source lists 100 US gal (~379 L) minimum; account for expansion."
+        },
+        "light": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：PAR 450+（来源参考，非所有品系目标）",
+          "en": "Parent reference: PAR 450+（来源参考，非所有品系目标）"
+        },
+        "flow": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：较强水流；避免组织受伤。",
+          "en": "Parent reference: 较强水流；避免组织受伤。"
+        },
+        "feeding": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：每周多次少量碎海产动物饵，按实际摄食调整。",
+          "en": "Parent reference: Several small marine-animal feedings weekly, adjusted to response."
+        },
+        "placement": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：深沙与埋入的硬质附着点，隔离邻近珊瑚。",
+          "en": "Parent reference: Deep sand with buried hard attachment point; separate nearby corals."
+        },
+        "compatibility_risk": {
+          "source": "gigantea",
+          "scope": "parent_reference",
+          "zh": "原种参考：可捕食小鱼并刺伤接触的珊瑚。",
+          "en": "Parent reference: May eat small fish and sting corals on contact."
+        },
+        "maintenance": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "每周查水质与盐度；用RO淡水补蒸发；频繁移动时排查环境。",
+          "en": "Test water and salinity weekly; top off with RO freshwater; investigate repeated wandering."
+        },
+        "safety": {
+          "source": "anemone",
+          "scope": "group_reference",
+          "zh": "防刺伤，避免接触；铜药有毒，泵入口需防护（防卷入为操作建议）。",
+          "en": "Avoid stings and copper exposure; guard pump intakes as a practical precaution."
+        }
+      }
+    },
+    {
+      "id": "sp_0403",
+      "scientificName": "Zoanthus sp. Gold Center",
+      "kind": "coral",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不超过30 mg/L（类别上限，非目标）",
+          "en": "At most 30 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "按群体反应调光；不设品系专属PAR。",
+          "en": "Adjust light to colony response; no morph-specific PAR."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "保持适度循环，避免沉积。",
+          "en": "Maintain circulation without sediment accumulation."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "光合为主，补饵按类别和个体反应。",
+          "en": "Primarily photosynthetic; supplement according to group and response."
+        },
+        "spacing": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "观察铺展，避免覆盖邻近群体。",
+          "en": "Monitor spreading mats and encroachment."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "查水质、观察开放情况；异常时先核对光照和水流。",
+          "en": "Check water and polyp extension; investigate lighting and flow when abnormal."
+        },
+        "safety": {
+          "source": "toxin",
+          "scope": "group_reference",
+          "zh": "纽扣类潜在岩沙海葵毒素风险；戴手套和护目镜，避免热水、刷洗及产生气溶胶的操作。",
+          "en": "Potential palytoxin: wear gloves and eye protection; avoid hot water, scrubbing and aerosol-generating work."
+        }
+      }
+    },
+    {
+      "id": "sp_0404",
+      "scientificName": "Trachyphyllia geoffroyi var. Purple",
+      "kind": "coral",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃（类别参考）",
+          "en": "24–26 °C (group reference)"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨、亚硝酸盐均为0 mg/L",
+          "en": "Ammonia and nitrite: 0 mg/L"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不超过20 mg/L（类别上限，非目标）",
+          "en": "At most 20 mg/L (group ceiling, not target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不超过0.05 mg/L（非零目标）",
+          "en": "At most 0.05 mg/L (not a zero target)"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "按原种所属LPS类别渐进调光。",
+          "en": "Acclimate light within parent LPS group."
+        },
+        "flow": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "温和至中等循环，避免肉质体直接受冲刷。",
+          "en": "Gentle to moderate circulation; avoid direct jets on tissue."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "以光照供能并视情况补充小颗粒动物饵。",
+          "en": "Light-supported nutrition with suitable supplemental animal foods."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "预留展开空间，防止扫荡触手接触。",
+          "en": "Leave expansion space and prevent sweeper contact."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "定期监测KH、钙、镁和营养盐；避免突然改变。",
+          "en": "Monitor alkalinity, calcium, magnesium and nutrients; avoid abrupt changes."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "避免铜暴露和肉质体损伤。",
+          "en": "Avoid copper exposure and tissue injury."
+        }
+      }
+    }
+  ]
+}

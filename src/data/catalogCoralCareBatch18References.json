@@ -1,0 +1,1884 @@
+{
+  "schema": "AQUA_CORAL_CARE_B2_1_REFERENCE_DRAFT_V1",
+  "batch": "B2-1",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "status": "source_reference_draft",
+  "sourceCheckedDate": "2026-12-16",
+  "notes": [
+    "No scientific or stocking approval. Group bounds are context, not specimen dosing targets.",
+    "Nonphotosynthetic Tubastraea do not inherit generic photosynthetic LPS water or feeding defaults.",
+    "All trade morphs remain parent/group reference only. No images or source prose copied.",
+    "Exact catalogue name is a match key, not an independent taxonomic approval."
+  ],
+  "sources": {
+    "coralaxyFaulk": ["Coralaxy", "https://coralaxy.de/en/products/tubastrea-faulkneri-sun-coral"],
+    "saltcornerFaulk": ["Saltcorner", "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=2414&filter=0"],
+    "lps": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-large-polyp-stony-corals/"
+    ],
+    "soft": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-soft-corals/"
+    ],
+    "polyp": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-coral-polyps/"
+    ],
+    "sps": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/corals/how-to-look-after-small-polyp-stony-corals/"
+    ],
+    "bubble": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=2431"
+    ],
+    "bubbleCare": [
+      "Saltcorner",
+      "https://www.saltcorner.com/Articles/Showarticle.php?articleID=47"
+    ],
+    "torch": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/torch-coral-care.html"
+    ],
+    "frog": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/frogspawn-coral-care.html"
+    ],
+    "elegance": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/elegance-coral-care.html"
+    ],
+    "mushroom": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/discosoma-mushroom-coral-care.html"
+    ],
+    "brain": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/trachyphyllia-coral-care.html"
+    ],
+    "acro": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/acropora-coral-care.html"
+    ],
+    "clove": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/clove-polyp-coral-care.html"
+    ],
+    "sun": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/tubastraea-coral-care.html"
+    ],
+    "sunExact": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=2413&filter=0"
+    ],
+    "sunFaulk": [
+      "AquaInfo",
+      "https://aquainfo.nl/en/c/saltwater/corals/large-polyp-stony-corals-lps/dendrophylliidae/"
+    ],
+    "micro": [
+      "Reef Builders",
+      "https://reefbuilders.com/2025/02/17/introduction-to-acan-micromussa-lordhowensis-care"
+    ],
+    "gsp": [
+      "Acquario di Bologna",
+      "https://www.acquariodibologna.com/en/revista/tides/briareum-violaceum-green-star-polyps/"
+    ],
+    "zoa": [
+      "Tidal Gardens",
+      "https://tidalgardens.com/articles/coral-care-articles/zoanthus-coral-care.html"
+    ],
+    "paly": [
+      "SA Health",
+      "https://www.sahealth.sa.gov.au/wps/wcm/connect/public%2Bcontent/sa%2Bhealth%2Binternet/healthy%2Bliving/protecting%2Byour%2Bhealth/your%2Bhome/palytoxin%2Bpoisoning%2Bmarine%2Baquarium%2Bsafety"
+    ],
+    "cdc": [
+      "CDC",
+      "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6431a4.htm"
+    ]
+  },
+  "fieldKeys": [
+    "temperature",
+    "specific_gravity",
+    "ph",
+    "kh",
+    "calcium",
+    "magnesium",
+    "nitrate",
+    "phosphate",
+    "ammonia_nitrite",
+    "light",
+    "flow",
+    "feeding",
+    "spacing",
+    "maintenance",
+    "safety"
+  ],
+  "records": [
+    {
+      "id": "sp_0318",
+      "scientificName": "Plerogyra sinuosa",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "bubbleCare",
+          "scope": "species_reference",
+          "zh": "先从低光适应，再按个体膨胀状态调整。",
+          "en": "Begin with low light and acclimate according to expansion."
+        },
+        "flow": {
+          "source": "bubbleCare",
+          "scope": "species_reference",
+          "zh": "温和水流，避免持续强冲肉质泡。",
+          "en": "Gentle flow; avoid strong direct jets on vesicles."
+        },
+        "feeding": {
+          "source": "bubbleCare",
+          "scope": "species_reference",
+          "zh": "触手伸出时可定向供给小块海产动物性饵。",
+          "en": "Target-feed small marine animal foods when tentacles extend."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "为展开与扫荡触手预留空间，避免直接接触邻近珊瑚。",
+          "en": "Allow room for expansion and sweeper tentacles; avoid contact with neighbours."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0319",
+      "scientificName": "Euphyllia glabrescens",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "低至中等光作为类别起点；逐渐适应。",
+          "en": "Low to moderate group starting point; acclimate gradually."
+        },
+        "flow": {
+          "source": "torch",
+          "scope": "group_reference",
+          "zh": "中至较强的变化水流，观察触手自然摆动。",
+          "en": "Moderate to stronger variable flow; observe natural tentacle movement."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "光合供能为主；适量投喂匹配口径的珊瑚饵或小型甲壳类。",
+          "en": "Mostly photosynthetic; offer suitably sized coral food or small crustaceans in moderation."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "为展开与扫荡触手预留空间，避免直接接触邻近珊瑚。",
+          "en": "Allow room for expansion and sweeper tentacles; avoid contact with neighbours."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0320",
+      "scientificName": "Sarcophyton sp.",
+      "kind": "soft",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 40 mg/L（类别上限，不是目标值）",
+          "en": "At most 40 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "光合软珊瑚；从适中光照开始，按展开反应调整。",
+          "en": "Photosynthetic soft coral; start with moderate light and adjust to extension."
+        },
+        "flow": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "适度循环以带走表面黏液，避免极端水流。",
+          "en": "Provide circulation to clear mucus without extreme flow."
+        },
+        "feeding": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "主要依赖光照；可少量提供细小珊瑚饵，避免残饵积累。",
+          "en": "Primarily photosynthetic; small supplemental coral feeds may be offered without overfeeding."
+        },
+        "spacing": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "留出生长及遮光空间，与可能刺伤它的硬珊瑚隔开。",
+          "en": "Allow growth and avoid shading or contact with stinging stony corals."
+        },
+        "maintenance": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0321",
+      "scientificName": "Briareum violaceum",
+      "kind": "polyp",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 30 mg/L（类别上限，不是目标值）",
+          "en": "At most 30 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "星状珊瑚虫通常可利用较亮光照，逐步适应。",
+          "en": "Star polyps often benefit from brighter light; acclimate gradually."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "提供循环以减少沉积，避免极端流速。",
+          "en": "Provide circulation to limit deposits; avoid extreme flow."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "以光合供能为主，可适量补充微小饵料。",
+          "en": "Mostly photosynthetic; optional small supplemental foods."
+        },
+        "spacing": {
+          "source": "gsp",
+          "scope": "species_reference",
+          "zh": "注意铺展，定期检查是否覆盖邻近基质和珊瑚。",
+          "en": "Watch encrusting growth and encroachment on neighbouring surfaces."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0322",
+      "scientificName": "Fimbriaphyllia divisa",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "低至中光起步，按珊瑚虫状态调整。",
+          "en": "Start with low to moderate light; adjust to polyp response."
+        },
+        "flow": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "中至较强变化水流，使触手自然摆动；来源采用旧属名 Euphyllia divisa。",
+          "en": "Moderate to stronger variable flow; source uses former name Euphyllia divisa."
+        },
+        "feeding": {
+          "source": "frog",
+          "scope": "species_reference",
+          "zh": "以光合供能为主；适合的细小饵可补充。",
+          "en": "Primarily photosynthetic; suitable small foods may supplement."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "为展开与扫荡触手预留空间，避免直接接触邻近珊瑚。",
+          "en": "Allow room for expansion and sweeper tentacles; avoid contact with neighbours."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0323",
+      "scientificName": "Catalaphyllia jardinei",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "先采用较低到中等光照，缓慢适应。",
+          "en": "Begin with lower to moderate lighting; acclimate gradually."
+        },
+        "flow": {
+          "source": "elegance",
+          "scope": "group_reference",
+          "zh": "中等水流；避免冲翻膨胀个体。",
+          "en": "Moderate flow; avoid dislodging expanded colonies."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "光合供能为主；适量投喂匹配口径的珊瑚饵或小型甲壳类。",
+          "en": "Mostly photosynthetic; offer suitably sized coral food or small crustaceans in moderation."
+        },
+        "spacing": {
+          "source": "elegance",
+          "scope": "group_reference",
+          "zh": "长触手可能伤及邻居，放置于远离其他珊瑚处。",
+          "en": "Long tentacles can injure neighbours; position well apart."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0324",
+      "scientificName": "Actinodiscus sp.",
+      "kind": "polyp",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 30 mg/L（类别上限，不是目标值）",
+          "en": "At most 30 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "蘑菇类珊瑚虫偏低光；仅类别参考，未确定具体种。",
+          "en": "Mushroom-polyp group prefers lower light; exact species unresolved."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "温和水流；避免极端流速。",
+          "en": "Gentle flow; avoid extremes."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "以光合供能为主，可适量补充微小饵料。",
+          "en": "Mostly photosynthetic; optional small supplemental foods."
+        },
+        "spacing": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "监测群体铺展并与硬珊瑚留出距离。",
+          "en": "Monitor colony spread and leave separation from stony corals."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0326",
+      "scientificName": "Trachyphyllia geoffroyi",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "低至中光类别起点，观察肉质体状态。",
+          "en": "Low to moderate group starting point; observe tissue condition."
+        },
+        "flow": {
+          "source": "brain",
+          "scope": "group_reference",
+          "zh": "低至中等流动，清除沉积但避免肉质体持续压在骨骼上。",
+          "en": "Low to moderate flow; clear detritus without pressing tissue against skeleton."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "光合供能为主；适量投喂匹配口径的珊瑚饵或小型甲壳类。",
+          "en": "Mostly photosynthetic; offer suitably sized coral food or small crustaceans in moderation."
+        },
+        "spacing": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "为展开与扫荡触手预留空间，避免直接接触邻近珊瑚。",
+          "en": "Allow room for expansion and sweeper tentacles; avoid contact with neighbours."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0329",
+      "scientificName": "Acropora sp.",
+      "kind": "sps",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "不高于 10 mg/L（类别上限，不是目标值）",
+          "en": "At most 10 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "acro",
+          "scope": "group_reference",
+          "zh": "较强礁岩灯光，逐步适应；不要突然提升光强。",
+          "en": "High reef lighting with gradual acclimation; avoid sudden increases."
+        },
+        "flow": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "较强、多方向的紊动水流。",
+          "en": "Strong multidirectional turbulent flow."
+        },
+        "feeding": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "以光合供能为主，适量细小浮游饵。",
+          "en": "Mostly photosynthetic; small planktonic foods in moderation."
+        },
+        "spacing": {
+          "source": "acro",
+          "scope": "group_reference",
+          "zh": "生长枝条会改变遮光与循环；定期检查群体间距。",
+          "en": "Branch growth changes shading and circulation; reassess colony spacing."
+        },
+        "maintenance": {
+          "source": "acro",
+          "scope": "group_reference",
+          "zh": "跟踪 KH、钙、镁及营养盐趋势；避免快速修正水化学。",
+          "en": "Track alkalinity, calcium, magnesium and nutrients; avoid abrupt corrections."
+        },
+        "safety": {
+          "source": "sps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0330",
+      "scientificName": "Zoanthus sp.",
+      "kind": "polyp",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 30 mg/L（类别上限，不是目标值）",
+          "en": "At most 30 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "按珊瑚虫个体适应光照，不假设单一强度。",
+          "en": "Acclimate to light by individual response rather than one fixed intensity."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "适度循环，避免持续极端冲刷。",
+          "en": "Moderate circulation; avoid extreme direct flow."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "以光合供能为主，可适量补充微小饵料。",
+          "en": "Mostly photosynthetic; optional small supplemental foods."
+        },
+        "spacing": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "监测群体铺展并与硬珊瑚留出距离。",
+          "en": "Monitor colony spread and leave separation from stony corals."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "paly",
+          "scope": "group_reference",
+          "zh": "可能含岩沙海葵毒素；避免裸手接触、热水处理及产生气溶胶的操作，使用手套及护目防护。",
+          "en": "Potential palytoxin; avoid bare-handed handling, hot water and aerosol-generating work; use gloves and eye protection."
+        }
+      }
+    },
+    {
+      "id": "sp_0331",
+      "scientificName": "Tubastraea faulkneri",
+      "kind": "nps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "24–27 ℃（养殖场参考）",
+          "en": "24–27 °C (aquaculture reference)"
+        },
+        "specific_gravity": {
+          "source": "sunExact",
+          "scope": "group_reference",
+          "zh": "1.023–1.025（比重，同属交叉参考）；Coralaxy 另给盐度34–35 PSU，两者不作为同一精确范围换算。",
+          "en": "1.023–1.025 specific gravity (genus cross-reference); Coralaxy separately reports 34–35 PSU, not an equivalent conversion."
+        },
+        "ph": {
+          "source": "sunExact",
+          "scope": "group_reference",
+          "zh": "8.0–8.4（Saltcorner 在太阳花条目中指向炮仗花养护资料）",
+          "en": "8.0–8.4 (Saltcorner cross-refers the species to T. coccinea husbandry)"
+        },
+        "kh": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "7–9 dKH",
+          "en": "7–9 dKH"
+        },
+        "calcium": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "400–450 mg/L",
+          "en": "400–450 mg/L"
+        },
+        "magnesium": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "1250–1500 mg/L",
+          "en": "1250–1500 mg/L"
+        },
+        "nitrate": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "2–15 mg/L（养殖场参考，不是统一安全阈值）",
+          "en": "2–15 mg/L (aquaculture reference, not a universal safety threshold)"
+        },
+        "phosphate": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "0.03–0.1 mg/L（养殖场参考）",
+          "en": "0.03–0.1 mg/L (aquaculture reference)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "成熟礁缸通用参考：氨和亚硝酸盐均为0 mg/L；不是专属物种阈值。",
+          "en": "General established reef reference: ammonia and nitrite 0 mg/L; not a species-specific threshold."
+        },
+        "light": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "弱光参考约50 PAR；非光合，照明不能替代摄食。",
+          "en": "Low light reference approx. 50 PAR; nonphotosynthetic, light cannot replace feeding."
+        },
+        "flow": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "弱水流；喂食时可短暂减流，结束后恢复循环。",
+          "en": "Low flow; temporarily reduce flow for feeding and restore circulation afterwards."
+        },
+        "feeding": {
+          "source": "coralaxyFaulk",
+          "scope": "species_reference",
+          "zh": "养殖场建议每日暗期定向喂食，选细小浮游饵或适口冷冻饵，观察摄食。",
+          "en": "Aquaculture source recommends daily targeted feeding in the dark phase, with fine plankton or suitably small frozen foods."
+        },
+        "spacing": null,
+        "maintenance": {
+          "source": "sun",
+          "scope": "group_reference",
+          "zh": "频繁喂食后观察残饵、骨骼藻类和营养盐趋势；维护蛋白分离器，按实测情况换水。",
+          "en": "After frequent feeding, monitor uneaten food, skeletal algae and nutrient trends; service the skimmer and adjust water changes to measurements."
+        },
+        "safety": {
+          "source": "sunFaulk",
+          "scope": "group_reference",
+          "zh": "操作时戴合适手套，避免损伤组织或被骨骼划伤；勿向自然水域释放。",
+          "en": "Wear suitable gloves; avoid tissue damage and skeletal cuts. Never release into natural waters."
+        }      }
+    },
+    {
+      "id": "sp_0332",
+      "scientificName": "Palythoa sp.",
+      "kind": "polyp",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 30 mg/L（类别上限，不是目标值）",
+          "en": "At most 30 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "按个体反应逐渐适应；不指定精确光强。",
+          "en": "Acclimate gradually; no exact intensity specified."
+        },
+        "flow": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "适当循环，避免极端冲刷。",
+          "en": "Provide circulation without extreme flow."
+        },
+        "feeding": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "以光合供能为主，可适量补充微小饵料。",
+          "en": "Mostly photosynthetic; optional small supplemental foods."
+        },
+        "spacing": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "监测群体铺展并与硬珊瑚留出距离。",
+          "en": "Monitor colony spread and leave separation from stony corals."
+        },
+        "maintenance": {
+          "source": "polyp",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "paly",
+          "scope": "group_reference",
+          "zh": "可能含岩沙海葵毒素；避免裸手接触、热水处理及产生气溶胶的操作，使用手套及护目防护。",
+          "en": "Potential palytoxin; avoid bare-handed handling, hot water and aerosol-generating work; use gloves and eye protection."
+        }
+      }
+    },
+    {
+      "id": "sp_0335",
+      "scientificName": "Clavularia sp.",
+      "kind": "soft",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 40 mg/L（类别上限，不是目标值）",
+          "en": "At most 40 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "clove",
+          "scope": "group_reference",
+          "zh": "中光起步，根据个体逐步适应。",
+          "en": "Begin with medium light; acclimate gradually."
+        },
+        "flow": {
+          "source": "clove",
+          "scope": "group_reference",
+          "zh": "提供较强循环以防匍匐基部积污。",
+          "en": "Provide stronger circulation to keep stolons free of debris."
+        },
+        "feeding": {
+          "source": "clove",
+          "scope": "group_reference",
+          "zh": "主要利用光照，不把定向投喂设为必需。",
+          "en": "Primarily photosynthetic; targeted feeding is not required as a universal rule."
+        },
+        "spacing": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "留出生长及遮光空间，与可能刺伤它的硬珊瑚隔开。",
+          "en": "Allow growth and avoid shading or contact with stinging stony corals."
+        },
+        "maintenance": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0336",
+      "scientificName": "Tubastraea coccinea",
+      "kind": "nps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "22–27 ℃（来源参考）",
+          "en": "22–27 °C (source reference)"
+        },
+        "specific_gravity": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "1.023–1.025（比重）",
+          "en": "1.023–1.025 specific gravity"
+        },
+        "ph": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "8.0–8.4",
+          "en": "8.0–8.4"
+        },
+        "kh": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "2.5–3.0 meq/L（总碱度，约7.0–8.4 dKH）",
+          "en": "2.5–3.0 meq/L (alkalinity, approx. 7.0–8.4 dKH)"
+        },
+        "calcium": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "380–430 mg/L",
+          "en": "380–430 mg/L"
+        },
+        "magnesium": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "约1350 mg/L，结合比重解读。",
+          "en": "Approx. 1350 mg/L; interpret with specific gravity."
+        },
+        "nitrate": {
+          "source": "sun",
+          "scope": "group_reference",
+          "zh": "监测硝酸盐累积，按喂食与过滤负荷调整；未找到可靠专属上限。",
+          "en": "Track nitrate accumulation with feeding and filtration load; exact species ceiling unconfirmed."
+        },
+        "phosphate": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "低于0.05 mg/L（来源参考，不要求归零）",
+          "en": "Below 0.05 mg/L (source reference, not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "成熟礁缸通用参考：氨和亚硝酸盐均为0 mg/L；不是专属物种阈值。",
+          "en": "General established reef reference: ammonia and nitrite 0 mg/L; not a species-specific threshold."
+        },
+        "light": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "非光合，选择阴影且便于喂食的位置；强光可能促进骨骼表面藻类生长。",
+          "en": "Nonphotosynthetic; choose shaded, accessible placement; bright light can encourage skeletal algae."
+        },
+        "flow": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "有水流交换且便于喂食的位置；不指定精确流速。",
+          "en": "Provide current exchange at an accessible feeding location; exact velocity unspecified."
+        },
+        "feeding": {
+          "source": "sunExact",
+          "scope": "species_reference",
+          "zh": "来源建议通常每天定向投喂适口动物性饵，观察每个珊瑚虫摄食，防止抢食。",
+          "en": "Source suggests usually daily targeted animal foods; check each polyp and prevent food theft."
+        },
+        "spacing": null,
+        "maintenance": {
+          "source": "sun",
+          "scope": "group_reference",
+          "zh": "频繁喂食后观察残饵、骨骼藻类和营养盐趋势；维护蛋白分离器，按实测情况换水。",
+          "en": "After frequent feeding, monitor uneaten food, skeletal algae and nutrient trends; service the skimmer and adjust water changes to measurements."
+        },
+        "safety": {
+          "source": "sunFaulk",
+          "scope": "group_reference",
+          "zh": "操作时戴合适手套，避免损伤组织或被骨骼划伤；勿向自然水域释放。",
+          "en": "Wear suitable gloves; avoid tissue damage and skeletal cuts. Never release into natural waters."
+        }      }
+    },
+    {
+      "id": "sp_0337",
+      "scientificName": "Xenia sp.",
+      "kind": "soft",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "7.9–8.3",
+          "en": "7.9–8.3"
+        },
+        "kh": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 40 mg/L（类别上限，不是目标值）",
+          "en": "At most 40 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "光照需结合个体反应调整。",
+          "en": "Adjust lighting to colony response."
+        },
+        "flow": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "足够循环以排走黏液和沉积，避免极端流速。",
+          "en": "Provide circulation to clear mucus and deposits; avoid extremes."
+        },
+        "feeding": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "主要依赖光照；可少量提供细小珊瑚饵，避免残饵积累。",
+          "en": "Primarily photosynthetic; small supplemental coral feeds may be offered without overfeeding."
+        },
+        "spacing": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "留出生长及遮光空间，与可能刺伤它的硬珊瑚隔开。",
+          "en": "Allow growth and avoid shading or contact with stinging stony corals."
+        },
+        "maintenance": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "soft",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0369",
+      "scientificName": "Micromussa lordhowensis",
+      "kind": "lps",
+      "identityScope": "catalog_exact",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "micro",
+          "scope": "species_reference",
+          "zh": "低至中等光照。",
+          "en": "Low to moderate lighting."
+        },
+        "flow": {
+          "source": "micro",
+          "scope": "species_reference",
+          "zh": "温和水流。",
+          "en": "Gentle flow."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "光合供能为主；适量投喂匹配口径的珊瑚饵或小型甲壳类。",
+          "en": "Mostly photosynthetic; offer suitably sized coral food or small crustaceans in moderation."
+        },
+        "spacing": {
+          "source": "micro",
+          "scope": "species_reference",
+          "zh": "预留向外增加珊瑚虫的空间。",
+          "en": "Allow outward growth of new polyps."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0368",
+      "scientificName": "Catalaphyllia jardinei var. Green",
+      "kind": "lps",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "24–26 ℃",
+          "en": "24–26 °C"
+        },
+        "specific_gravity": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1.023–1.026（比重）",
+          "en": "1.023–1.026 specific gravity"
+        },
+        "ph": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8.1–8.3",
+          "en": "8.1–8.3"
+        },
+        "kh": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "8–12 dKH",
+          "en": "8–12 dKH"
+        },
+        "calcium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "380–450 ppm",
+          "en": "380–450 ppm"
+        },
+        "magnesium": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "1250–1350 ppm",
+          "en": "1250–1350 ppm"
+        },
+        "nitrate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 20 mg/L（类别上限，不是目标值）",
+          "en": "At most 20 mg/L (group ceiling, not a target)"
+        },
+        "phosphate": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "不高于 0.05 mg/L（类别上限，不要求归零）",
+          "en": "At most 0.05 mg/L (group ceiling; not a zero target)"
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "氨和亚硝酸盐均为 0 mg/L",
+          "en": "Ammonia and nitrite both 0 mg/L"
+        },
+        "light": {
+          "source": "lps",
+          "scope": "parent_reference",
+          "zh": "按原种所属LPS类别低至中光参考，品系要求未核实。",
+          "en": "Parent LPS group: low to moderate light; morph requirements unverified."
+        },
+        "flow": {
+          "source": "elegance",
+          "scope": "parent_reference",
+          "zh": "原种参考：中等水流，防止个体被冲落。",
+          "en": "Parent reference: moderate flow; avoid dislodgement."
+        },
+        "feeding": {
+          "source": "lps",
+          "scope": "parent_reference",
+          "zh": "原种所属类别以光合供能为主，可适量补饵。",
+          "en": "Parent group is mostly photosynthetic; optional supplemental feeding."
+        },
+        "spacing": {
+          "source": "elegance",
+          "scope": "parent_reference",
+          "zh": "原种长触手可能伤及邻居，需隔开。",
+          "en": "Parent reference: long tentacles may injure neighbours; allow separation."
+        },
+        "maintenance": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "每周检测水质；及时维护过滤与蛋白分离器，蒸发用反渗透淡水补足。异常闭合或褪色时先复测。",
+          "en": "Test weekly; maintain filtration and skimmer; replace evaporation with RO freshwater. Retest if polyps close or colour fades."
+        },
+        "safety": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "对铜敏感；勿在珊瑚缸随意使用含铜药物。",
+          "en": "Copper sensitive; avoid unassessed copper treatments in reef tanks."
+        }
+      }
+    },
+    {
+      "id": "sp_0405",
+      "scientificName": "Tubastraea coccinea var. Red",
+      "kind": "nps",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "temperature": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：22–27 ℃（来源参考）；红色品系未独立核实。",
+          "en": "Parent reference: 22–27 °C (source reference); red morph not independently verified."
+        },
+        "specific_gravity": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：1.023–1.025（比重）；红色品系未独立核实。",
+          "en": "Parent reference: 1.023–1.025 specific gravity; red morph not independently verified."
+        },
+        "ph": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：8.0–8.4；红色品系未独立核实。",
+          "en": "Parent reference: 8.0–8.4; red morph not independently verified."
+        },
+        "kh": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：2.5–3.0 meq/L（总碱度，约7.0–8.4 dKH）；红色品系未独立核实。",
+          "en": "Parent reference: 2.5–3.0 meq/L (alkalinity, approx. 7.0–8.4 dKH); red morph not independently verified."
+        },
+        "calcium": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：380–430 mg/L；红色品系未独立核实。",
+          "en": "Parent reference: 380–430 mg/L; red morph not independently verified."
+        },
+        "magnesium": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：约1350 mg/L，结合比重解读。；红色品系未独立核实。",
+          "en": "Parent reference: Approx. 1350 mg/L; interpret with specific gravity.; red morph not independently verified."
+        },
+        "nitrate": {
+          "source": "sun",
+          "scope": "group_reference",
+          "zh": "监测硝酸盐累积，按喂食与过滤负荷调整；未找到可靠专属上限。",
+          "en": "Track nitrate accumulation with feeding and filtration load; exact species ceiling unconfirmed."
+        },
+        "phosphate": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：低于0.05 mg/L（来源参考，不要求归零）；红色品系未独立核实。",
+          "en": "Parent reference: Below 0.05 mg/L (source reference, not a zero target); red morph not independently verified."
+        },
+        "ammonia_nitrite": {
+          "source": "lps",
+          "scope": "group_reference",
+          "zh": "成熟礁缸通用参考：氨和亚硝酸盐均为0 mg/L；不是专属物种阈值。",
+          "en": "General established reef reference: ammonia and nitrite 0 mg/L; not a species-specific threshold."
+        },
+        "light": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：非光合，选择阴影且便于喂食的位置；强光可能促进骨骼表面藻类生长。；红色品系未独立核实。",
+          "en": "Parent reference: Nonphotosynthetic; choose shaded, accessible placement; bright light can encourage skeletal algae.; red morph not independently verified."
+        },
+        "flow": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：有水流交换且便于喂食的位置；不指定精确流速。；红色品系未独立核实。",
+          "en": "Parent reference: Provide current exchange at an accessible feeding location; exact velocity unspecified.; red morph not independently verified."
+        },
+        "feeding": {
+          "source": "sunExact",
+          "scope": "parent_reference",
+          "zh": "原种参考：来源建议通常每天定向投喂适口动物性饵，观察每个珊瑚虫摄食，防止抢食。；红色品系未独立核实。",
+          "en": "Parent reference: Source suggests usually daily targeted animal foods; check each polyp and prevent food theft.; red morph not independently verified."
+        },
+        "spacing": null,
+        "maintenance": {
+          "source": "sun",
+          "scope": "group_reference",
+          "zh": "频繁喂食后观察残饵、骨骼藻类和营养盐趋势；维护蛋白分离器，按实测情况换水。",
+          "en": "After frequent feeding, monitor uneaten food, skeletal algae and nutrient trends; service the skimmer and adjust water changes to measurements."
+        },
+        "safety": {
+          "source": "sunFaulk",
+          "scope": "group_reference",
+          "zh": "操作时戴合适手套，避免损伤组织或被骨骼划伤；勿向自然水域释放。",
+          "en": "Wear suitable gloves; avoid tissue damage and skeletal cuts. Never release into natural waters."
+        }      }
+    }
+  ]
+}

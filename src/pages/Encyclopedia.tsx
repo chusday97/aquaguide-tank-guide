@@ -11,8 +11,7 @@ import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
 import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
 import { SpeciesWaterMaintenanceGuide } from '../components/encyclopedia/SpeciesWaterMaintenanceGuide';
-import { PriorityAquaticCareFields, isPriorityAtlasRecord, isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
-
+import { PriorityAquaticCareFields, isUnifiedAtlasRecord as isPriorityAtlasRecord, isUnifiedAtlasReferenceOnly as isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
 import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';

@@ -1,0 +1,1427 @@
+{
+  "schema": "AQUA_B3_PLANT_REFERENCE_DRAFT_V1",
+  "batch": "B3-1",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "status": "source_reference_draft",
+  "notes": [
+    "Display candidates only; no production, compatibility, or dosing permission.",
+    "Null indicates unverified field. Parent and group references are not verified cultivar facts. Water values distinguish optimum vs tolerance. General planting and nutrition are category references; no exact chemical dosing."
+  ],
+  "sources": {
+    "cuba": [
+      "Tropica",
+      "https://tropica.com/products/micranthemum-callitrichoides-cuba-048b"
+    ],
+    "hair": [
+      "Tropica",
+      "https://tropica.com/products/eleocharis-acicularis"
+    ],
+    "utri": [
+      "Tropica",
+      "https://tropica.com/products/utricularia-graminifolia"
+    ],
+    "buce": [
+      "Tropica",
+      "https://tropica.com/collections/all-products/products/bucephalandra-sp-red"
+    ],
+    "nana": [
+      "Tropica",
+      "https://tropica.com/products/anubias-barteri-nana-101"
+    ],
+    "petite": [
+      "Tropica",
+      "https://tropica.com/products/anubias-barteri-petite-101h"
+    ],
+    "cabomba": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/cabomba-caroliniana-var-caroliniana"
+    ],
+    "green": [
+      "Tropica",
+      "https://tropica.com/products/rotala-rotundifolia-green?variant=53816299946322"
+    ],
+    "rotala": [
+      "Tropica",
+      "https://tropica.com/products/rotala-rotundifolia-033"
+    ],
+    "moss": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/vesicularia-dubyana"
+    ],
+    "fern": [
+      "Tropica",
+      "https://tropica.com/products/microsorum-pteropus-008"
+    ],
+    "bolbitis": [
+      "Tropica",
+      "https://tropica.com/en/plants/plantdetails/4407/4407"
+    ],
+    "crypt": [
+      "Tropica",
+      "https://tropica.com/products/cryptocoryne-wendtii-green-109-tc"
+    ],
+    "apon": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/aponogeton-crispus"
+    ],
+    "duck": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/lemna-minor"
+    ],
+    "frogbit": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/limnobium-laevigatum"
+    ],
+    "egeria": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/egeria-densa"
+    ],
+    "lotus": [
+      "Tropica",
+      "https://tropica.com/products/nymphaea-lotus?variant=53816298864978"
+    ],
+    "limno": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/limnophila-aquatica"
+    ],
+    "narrow": [
+      "Tropica",
+      "https://tropica.com/products/microsorum-pteropus-narrow-008a"
+    ],
+    "stauro": [
+      "Tropica",
+      "https://tropica.com/products/staurogyne-repens-049g-tc-049g-tc"
+    ],
+    "ludwigia": [
+      "Tropica",
+      "https://tropica.com/products/ludwigia-glandulosa"
+    ],
+    "planting": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/planting?_pos=12&_sid=e6af24f99&_ss=r"
+    ],
+    "nutrition": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/fertiliser-and-co2"
+    ],
+    "trim": [
+      "Tropica",
+      "https://tropica.com/blogs/guides/trimming"
+    ]
+  },
+  "fieldKeys": [
+    "light",
+    "co2",
+    "position",
+    "growth",
+    "difficulty",
+    "substrate",
+    "nutrition",
+    "maintenance",
+    "water"
+  ],
+  "records": [
+    {
+      "id": "sp_0071",
+      "scientificName": "Hemianthus callitrichoides",
+      "kind": "carpet",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "高",
+          "en": "High"
+        },
+        "co2": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "建议补充",
+          "en": "Recommended"
+        },
+        "position": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "较难",
+          "en": "Demanding"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "细颗粒底床，小丛间留空。",
+          "en": "Fine substrate; space small plugs."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "均衡水柱及根区营养。",
+          "en": "Balanced water-column and root-zone nutrition."
+        },
+        "maintenance": {
+          "source": "cuba",
+          "scope": "parent_reference",
+          "zh": "分小丛种植；薄层修剪，避免底层缺光。",
+          "en": "Plant small plugs; trim thinly to prevent shading below."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0072",
+      "scientificName": "Eleocharis acicularis",
+      "kind": "carpet",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "hair",
+          "scope": "species_reference",
+          "zh": "避免遮阴",
+          "en": "Unshaded"
+        },
+        "co2": null,
+        "position": {
+          "source": "hair",
+          "scope": "species_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "hair",
+          "scope": "species_reference",
+          "zh": "走茎扩展",
+          "en": "Runner spread"
+        },
+        "difficulty": {
+          "source": "hair",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "细颗粒底床，小丛间留空。",
+          "en": "Fine substrate; space small plugs."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "均衡水柱及根区营养。",
+          "en": "Balanced water-column and root-zone nutrition."
+        },
+        "maintenance": {
+          "source": "hair",
+          "scope": "species_reference",
+          "zh": "过高时轻剪；分离带根走茎。",
+          "en": "Trim tall blades carefully; divide rooted runners."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0073",
+      "scientificName": "Utricularia graminifolia",
+      "kind": "carpet",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "中等需求",
+          "en": "Medium demand"
+        },
+        "position": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "较难",
+          "en": "Advanced"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "细颗粒底床，小丛间留空。",
+          "en": "Fine substrate; space small plugs."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "均衡水柱及根区营养。",
+          "en": "Balanced water-column and root-zone nutrition."
+        },
+        "maintenance": {
+          "source": "utri",
+          "scope": "species_reference",
+          "zh": "小丛种植，避免拔起未扎稳的草皮。",
+          "en": "Plant small portions and avoid disturbing unestablished mats."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0074",
+      "scientificName": "Bucephalandra sp.",
+      "kind": "rhizome",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "低光参考",
+          "en": "Low light reference"
+        },
+        "co2": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "低需求参考",
+          "en": "Low demand reference"
+        },
+        "position": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "沉木或石面",
+          "en": "Wood or rock"
+        },
+        "growth": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "容易（类别参考）",
+          "en": "Easy (group reference)"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "buce",
+          "scope": "group_reference",
+          "zh": "缓慢生长；根茎勿埋，分株时保留叶片。",
+          "en": "Keep rhizome exposed; divide with leaves attached."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0075",
+      "scientificName": "Anubias barteri var. nana",
+      "kind": "rhizome",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "前中景硬景",
+          "en": "Foreground or midground hardscape"
+        },
+        "growth": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "nana",
+          "scope": "species_reference",
+          "zh": "保留根茎露出，去除受损叶。",
+          "en": "Expose rhizome and remove damaged leaves."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0076",
+      "scientificName": "Anubias barteri var. nana 'Petite'",
+      "kind": "rhizome",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "前景硬景",
+          "en": "Foreground hardscape"
+        },
+        "growth": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "petite",
+          "scope": "parent_reference",
+          "zh": "细小根茎固定后分株，避免强光。",
+          "en": "Secure tiny rhizomes before division; avoid intense light."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0077",
+      "scientificName": "Cabomba caroliniana",
+      "kind": "stem",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "较高",
+          "en": "High"
+        },
+        "co2": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "非必需，补充可促进生长",
+          "en": "Optional enrichment"
+        },
+        "position": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "后景",
+          "en": "Background"
+        },
+        "growth": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "剪取健康茎尖重插；原茎发侧枝较慢。",
+          "en": "Replant healthy tips; old stems may branch slowly."
+        },
+        "water": {
+          "source": "cabomba",
+          "scope": "parent_reference",
+          "zh": "避免过高温度；精确品系范围待核。",
+          "en": "Avoid excessive warmth; exact variety range pending."
+        }
+      }
+    },
+    {
+      "id": "sp_0078",
+      "scientificName": "Rotala rotundifolia 'Green'",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "中等需求",
+          "en": "Medium demand"
+        },
+        "position": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "中后景",
+          "en": "Midground or background"
+        },
+        "growth": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "green",
+          "scope": "species_reference",
+          "zh": "常修剪，保留通光空间，健康茎尖重插。",
+          "en": "Trim regularly, retain light penetration and replant tips."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0079",
+      "scientificName": "Rotala rotundifolia 'Red'",
+      "kind": "stem",
+      "identityScope": "parent_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "rotala",
+          "scope": "parent_reference",
+          "zh": "较好光照有助显色",
+          "en": "Good light supports coloration"
+        },
+        "co2": null,
+        "position": {
+          "source": "rotala",
+          "scope": "parent_reference",
+          "zh": "后景",
+          "en": "Background"
+        },
+        "growth": {
+          "source": "rotala",
+          "scope": "parent_reference",
+          "zh": "原种生长较快",
+          "en": "Fast parent growth"
+        },
+        "difficulty": {
+          "source": "rotala",
+          "scope": "parent_reference",
+          "zh": "原种相对容易",
+          "en": "Relatively easy parent"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "rotala",
+          "scope": "parent_reference",
+          "zh": "定期修剪；不保证特定红色品系显色。",
+          "en": "Trim regularly; exact red morph coloration is not guaranteed."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0080",
+      "scientificName": "Vesicularia dubyana",
+      "kind": "moss",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "moss",
+          "scope": "species_reference",
+          "zh": "低至中；中光分枝较好",
+          "en": "Low to medium; better branching at medium"
+        },
+        "co2": null,
+        "position": {
+          "source": "moss",
+          "scope": "species_reference",
+          "zh": "沉木石面",
+          "en": "Wood or rock"
+        },
+        "growth": {
+          "source": "moss",
+          "scope": "species_reference",
+          "zh": "较慢",
+          "en": "Relatively slow"
+        },
+        "difficulty": {
+          "source": "moss",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定在木石表面，无需埋入底床。",
+          "en": "Attach to hardscape without burial."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主。",
+          "en": "Water-column nutrients."
+        },
+        "maintenance": {
+          "source": "moss",
+          "scope": "species_reference",
+          "zh": "薄层绑附并定期轻剪；贸易名可能混淆。",
+          "en": "Attach thin layers and trim; trade names can be confused."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0081",
+      "scientificName": "Microsorum pteropus",
+      "kind": "rhizome",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "中景硬景",
+          "en": "Midground hardscape"
+        },
+        "growth": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "横向根茎分株，勿埋入底床。",
+          "en": "Divide horizontal rhizome; do not bury."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0082",
+      "scientificName": "Bolbitis heudelotii",
+      "kind": "rhizome",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "补充可明显促进生长",
+          "en": "Enrichment improves growth"
+        },
+        "position": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "沉木石面",
+          "en": "Wood or rock"
+        },
+        "growth": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "固定根茎，缓慢分株。",
+          "en": "Attach rhizome and divide established growth."
+        },
+        "water": {
+          "source": "bolbitis",
+          "scope": "species_reference",
+          "zh": "偏软、微酸性水有利生长。",
+          "en": "Soft, slightly acidic water favors growth."
+        }
+      }
+    },
+    {
+      "id": "sp_0083",
+      "scientificName": "Cryptocoryne wendtii 'Green'",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "中景",
+          "en": "Midground"
+        },
+        "growth": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根系入底床，叶基露出。",
+          "en": "Root in substrate; keep crown exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区营养结合水柱供肥。",
+          "en": "Root-zone and water-column nutrition."
+        },
+        "maintenance": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "保持根部稳定；分离成熟子株。",
+          "en": "Keep roots stable; separate mature offsets."
+        },
+        "water": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "能适应硬水，具体温度/pH待核。",
+          "en": "Can grow in hard water; numeric temperature/pH pending."
+        }
+      }
+    },
+    {
+      "id": "sp_0084",
+      "scientificName": "Aponogeton crispus",
+      "kind": "bulb",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "充足光照",
+          "en": "Adequate light"
+        },
+        "co2": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "不必额外补充",
+          "en": "Supplementation not essential"
+        },
+        "position": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "大缸后景",
+          "en": "Background of larger tanks"
+        },
+        "growth": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根部入底床，不完全埋住芽点。",
+          "en": "Root in substrate; leave growth point exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "营养底床结合水柱供肥。",
+          "en": "Nutrient substrate with water-column nutrition."
+        },
+        "maintenance": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "从基部去黄叶；成熟根茎可分株。",
+          "en": "Remove yellow leaves at base; divide mature rhizome."
+        },
+        "water": {
+          "source": "apon",
+          "scope": "species_reference",
+          "zh": "偏微酸性，也可适应较高pH。",
+          "en": "Prefers slightly acidic water; tolerates higher pH."
+        }
+      }
+    },
+    {
+      "id": "sp_0085",
+      "scientificName": "Lemna minor",
+      "kind": "floating",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "低至高",
+          "en": "Low to high"
+        },
+        "co2": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "不需专门水中补充",
+          "en": "No dedicated dissolved injection"
+        },
+        "position": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "水面",
+          "en": "Surface"
+        },
+        "growth": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "很快",
+          "en": "Very fast"
+        },
+        "difficulty": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "很容易",
+          "en": "Very easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "自由漂浮，无需底床。",
+          "en": "Float freely; no substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，避免因施肥牺牲动物水质。",
+          "en": "Water-column nutrients; protect livestock water quality."
+        },
+        "maintenance": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "定期捞出多余植株，避免覆盖整个水面。",
+          "en": "Remove surplus regularly to avoid full surface cover."
+        },
+        "water": {
+          "source": "duck",
+          "scope": "species_reference",
+          "zh": "来源耐受4–30℃、pH 5–9、KH 2–30 dKH，非目标范围。",
+          "en": "Source tolerance 4–30°C, pH 5–9, KH 2–30 dKH; not targets."
+        }
+      }
+    },
+    {
+      "id": "sp_0086",
+      "scientificName": "Limnobium laevigatum",
+      "kind": "floating",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "中至高",
+          "en": "Medium to high"
+        },
+        "co2": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "非必需",
+          "en": "Not essential"
+        },
+        "position": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "水面",
+          "en": "Surface"
+        },
+        "growth": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "很快",
+          "en": "Very fast"
+        },
+        "difficulty": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "自由漂浮，无需底床。",
+          "en": "Float freely; no substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，避免因施肥牺牲动物水质。",
+          "en": "Water-column nutrients; protect livestock water quality."
+        },
+        "maintenance": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "减少遮光，分离走茎子株。",
+          "en": "Thin to reduce shading; separate runner plantlets."
+        },
+        "water": {
+          "source": "frogbit",
+          "scope": "species_reference",
+          "zh": "来源适温20–27℃；pH 5–8、KH 0–14 dKH为参考范围。",
+          "en": "Source optimum 20–27°C; pH 5–8, KH 0–14 dKH reference."
+        }
+      }
+    },
+    {
+      "id": "sp_0087",
+      "scientificName": "Egeria densa",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "中至高",
+          "en": "Medium to high"
+        },
+        "co2": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "非必需",
+          "en": "Not essential"
+        },
+        "position": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "后景或漂浮",
+          "en": "Background or floating"
+        },
+        "growth": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "很快",
+          "en": "Very fast"
+        },
+        "difficulty": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "剪侧枝重插，及时收集断茎。",
+          "en": "Replant side shoots; collect fragments."
+        },
+        "water": {
+          "source": "egeria",
+          "scope": "species_reference",
+          "zh": "来源适温20–24℃；pH 5–9、KH 2–20 dKH为参考范围。",
+          "en": "Source optimum 20–24°C; pH 5–9, KH 2–20 dKH reference."
+        }
+      }
+    },
+    {
+      "id": "sp_0088",
+      "scientificName": "Nymphaea lotus",
+      "kind": "bulb",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "中景独株",
+          "en": "Midground focal plant"
+        },
+        "growth": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根部入底床，不完全埋住芽点。",
+          "en": "Root in substrate; leave growth point exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "营养底床结合水柱供肥。",
+          "en": "Nutrient substrate with water-column nutrition."
+        },
+        "maintenance": {
+          "source": "lotus",
+          "scope": "species_reference",
+          "zh": "芽点露出，按需要去除过多浮叶。",
+          "en": "Leave sprouting point exposed; remove surplus floating leaves."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0089",
+      "scientificName": "Limnophila aquatica",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "中至高",
+          "en": "Medium to high"
+        },
+        "co2": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "补充有利于生长",
+          "en": "Enrichment benefits growth"
+        },
+        "position": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "后景",
+          "en": "Background"
+        },
+        "growth": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "分组栽种，剪取健康茎段。",
+          "en": "Plant groups; propagate healthy cuttings."
+        },
+        "water": {
+          "source": "limno",
+          "scope": "species_reference",
+          "zh": "来源适温22–28℃；pH 6.5–7.5、KH 2–18 dKH参考。",
+          "en": "Source optimum 22–28°C; pH 6.5–7.5, KH 2–18 dKH reference."
+        }
+      }
+    },
+    {
+      "id": "sp_0090",
+      "scientificName": "Microsorum pteropus 'Narrow'",
+      "kind": "rhizome",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "中景硬景",
+          "en": "Midground hardscape"
+        },
+        "growth": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，按实际生长补充。",
+          "en": "Water-column nutrients; adjust to growth."
+        },
+        "maintenance": {
+          "source": "narrow",
+          "scope": "species_reference",
+          "zh": "固定于木石，成熟根茎分株。",
+          "en": "Attach to wood or stone and divide mature rhizome."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0091",
+      "scientificName": "Staurogyne repens",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "低光可养，充足光更紧凑",
+          "en": "Low light tolerated; stronger light favors compact growth"
+        },
+        "co2": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "stauro",
+          "scope": "species_reference",
+          "zh": "剪掉过长直立茎，促进匍匐侧枝。",
+          "en": "Trim long upright shoots to favor creeping growth."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0092",
+      "scientificName": "Ludwigia glandulosa",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "充足光照",
+          "en": "Adequate strong light"
+        },
+        "co2": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "建议补充",
+          "en": "Recommended enrichment"
+        },
+        "position": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "中景",
+          "en": "Midground"
+        },
+        "growth": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光间隙。",
+          "en": "Plant stems separately with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主，可配合根区肥。",
+          "en": "Water-column feeding with optional root nutrition."
+        },
+        "maintenance": {
+          "source": "ludwigia",
+          "scope": "species_reference",
+          "zh": "缺光时可能掉下部叶，检查遮挡；剪插健康茎尖。",
+          "en": "Lower leaves may drop in shade; check lighting and replant healthy tips."
+        },
+        "water": null
+      }
+    }
+  ]
+}

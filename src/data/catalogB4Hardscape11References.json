@@ -1,0 +1,624 @@
+{
+  "schema": "AQUA_B4_HARDSCAPE_REFERENCE_DRAFT_V1",
+  "batch": "B4",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "status": "source_reference_draft",
+  "notes": [
+    "Material category references, not product-specific certification. Advice is summarized. No exact product lifespan, dosing, stocking authority or runtime import."
+  ],
+  "sources": {
+    "rock": [
+      "Aquasabi",
+      "https://www.aquasabi.de/aquascaping-wiki-en_aquascaping_hardscape"
+    ],
+    "guide": [
+      "Petco",
+      "https://www.petco.com/pet-education/fish/habitat-guides/aquarium-hardscaping"
+    ],
+    "wood": [
+      "Aquarium Co-Op",
+      "https://www.aquariumcoop.com/blogs/aquarium/cloudy-fish-tank"
+    ],
+    "soil": [
+      "Tropica",
+      "https://tropica.com/en/plant-care"
+    ],
+    "ammonia": [
+      "ADA",
+      "https://www.adana.co.jp/jp/support/substrate_qa/"
+    ],
+    "sand": [
+      "Bulk Reef Supply",
+      "https://www.bulkreefsupply.com/content/post/md-2020-09-how-to-clean-sand-or-gravel-for-the-aquarium"
+    ],
+    "mulm": [
+      "Aquarium Co-Op",
+      "https://www.aquariumcoop.com/blogs/aquarium/mulm"
+    ],
+    "cosmetic": [
+      "ADA",
+      "https://www.adana.co.jp/en/contents/products/na_substrate/detail03.html"
+    ],
+    "substrate": [
+      "OATA",
+      "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-set-up-and-look-after-a-freshwater-tank-aquarium/"
+    ],
+    "grain": [
+      "Practical Fishkeeping",
+      "https://www.practicalfishkeeping.co.uk/features/frequently-asked-questions-on-aquarium-substrates/"
+    ]
+  },
+  "fieldKeys": [
+    "material",
+    "water_effect",
+    "preparation",
+    "placement",
+    "maintenance",
+    "lifespan",
+    "risk"
+  ],
+  "records": [
+    {
+      "id": "sp_0343",
+      "name": "青龙石",
+      "scientificName": "Hardscape - Seiryu Stone",
+      "kind": "stone",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "含碳酸盐的造景石，成分随批次变化。",
+          "en": "Calcareous aquascaping rock; composition varies."
+        },
+        "water_effect": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "可能升高KH、GH及pH；含CO₂的酸性水中溶出可能加快。",
+          "en": "May raise KH, GH and pH; dissolution may increase in carbonic-acid-rich water."
+        },
+        "preparation": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "使用前流水冲洗，清除粉尘；不用清洁剂。",
+          "en": "Rinse under running water to remove dust; avoid detergents."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "石景主体；优先考虑适合较硬水的生物需求。",
+          "en": "Rock layouts; consider livestock that tolerate harder water."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "定期检查稳定性、尖角与裂隙；清除表面沉积。",
+          "en": "Check stability, sharp edges and crevices; remove accumulated debris."
+        },
+        "lifespan": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "无统一更换期限；按完整性与水质影响评估。",
+          "en": "No fixed replacement interval; assess integrity and water effects."
+        },
+        "risk": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "软水缸需监测KH/GH/pH，不把石材当作精确调水工具。",
+          "en": "Monitor KH/GH/pH in soft-water tanks; not a precision water-adjustment tool."
+        }
+      }
+    },
+    {
+      "id": "sp_0344",
+      "name": "松皮石",
+      "scientificName": "Hardscape - Ohko Stone",
+      "kind": "stone",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "多孔沟槽型龙石/Ohko贸易石。",
+          "en": "Pitted Ohko/dragon stone trade material."
+        },
+        "water_effect": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "典型Ohko对水质影响较小；批次需核对。",
+          "en": "Typical Ohko has little effect on water chemistry; confirm the batch."
+        },
+        "preparation": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "重点冲洗孔洞及沟槽内残留黏土。",
+          "en": "Thoroughly rinse residual clay from holes and grooves."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "水草附着、虾缸及石景参考；不等于混养许可。",
+          "en": "Plant attachment and rock layouts; not a stocking approval."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "定期检查稳定性、尖角与裂隙；清除表面沉积。",
+          "en": "Check stability, sharp edges and crevices; remove accumulated debris."
+        },
+        "lifespan": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "无统一更换期限；按完整性与水质影响评估。",
+          "en": "No fixed replacement interval; assess integrity and water effects."
+        },
+        "risk": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "清除松散泥屑，检查尖角与稳定性。",
+          "en": "Remove loose clay and check sharp edges and stability."
+        }
+      }
+    },
+    {
+      "id": "sp_0345",
+      "name": "火山石",
+      "scientificName": "Hardscape - Lava Rock",
+      "kind": "stone",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "多孔火山岩；具体矿物组成依来源而异。",
+          "en": "Porous volcanic rock; minerals depend on origin."
+        },
+        "water_effect": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "水族用典型火山石对硬度影响较小，不保证所有岩样惰性。",
+          "en": "Typical aquarium lava rock has limited hardness effects; not all samples are inert."
+        },
+        "preparation": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "使用前流水冲洗，清除粉尘；不用清洁剂。",
+          "en": "Rinse under running water to remove dust; avoid detergents."
+        },
+        "placement": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "附生植物、结构填充与造景。",
+          "en": "Epiphyte attachment, structural fill and layouts."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "定期检查稳定性、尖角与裂隙；清除表面沉积。",
+          "en": "Check stability, sharp edges and crevices; remove accumulated debris."
+        },
+        "lifespan": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "无统一更换期限；按完整性与水质影响评估。",
+          "en": "No fixed replacement interval; assess integrity and water effects."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "检查粗糙表面和尖角，避免划伤动物或压迫玻璃。",
+          "en": "Check rough surfaces and edges; avoid livestock injury and concentrated glass loading."
+        }
+      }
+    },
+    {
+      "id": "sp_0346",
+      "name": "沉木 (流木)",
+      "scientificName": "Hardscape - Driftwood",
+      "kind": "wood",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "水族用天然木材，树种未限定。",
+          "en": "Aquarium-grade natural wood; species unspecified."
+        },
+        "water_effect": {
+          "source": "wood",
+          "scope": "material_reference",
+          "zh": "可能释放单宁而使水呈茶色；pH影响随木材及缓冲能力变化。",
+          "en": "May release tannins and tint water; pH effect varies with wood and buffering."
+        },
+        "preparation": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "使用水族专用木材，冲洗并浸泡，确认不浮起后稳定摆放。",
+          "en": "Use aquarium-grade wood, rinse and soak, and secure after checking buoyancy."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "躲避、黑水风格及附生植物固定。",
+          "en": "Shelter, blackwater-style layouts and epiphyte attachment."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "检查松动、软化和浮起；及时清除腐朽部分。",
+          "en": "Check loosening, softening and buoyancy; remove decayed pieces."
+        },
+        "lifespan": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "会逐渐分解，按软化、结构损坏与水质表现决定是否更换；无统一寿命。",
+          "en": "Wood gradually decomposes; replace based on softening, structural damage and water effects, not a fixed age."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "不用有防腐剂、油漆或来源不明的木材；防浮起与倒塌。",
+          "en": "Avoid treated, painted or unknown wood; prevent floating and collapse."
+        }
+      }
+    },
+    {
+      "id": "sp_0347",
+      "name": "杜鹃根",
+      "scientificName": "Hardscape - Azalea Root",
+      "kind": "wood",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "分枝根木贸易品；以水族级Spider Wood类作参考，树种未确认。",
+          "en": "Branching rootwood trade product; aquarium spider-wood category reference, species unconfirmed."
+        },
+        "water_effect": {
+          "source": "wood",
+          "scope": "material_reference",
+          "zh": "可能有单宁释放；不保证特定pH变化。",
+          "en": "Tannin release is possible; no guaranteed pH change."
+        },
+        "preparation": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "使用水族专用木材，冲洗并浸泡，确认不浮起后稳定摆放。",
+          "en": "Use aquarium-grade wood, rinse and soak, and secure after checking buoyancy."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "枝状造景及莫斯附着。",
+          "en": "Branching layouts and moss attachment."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "检查松动、软化和浮起；及时清除腐朽部分。",
+          "en": "Check loosening, softening and buoyancy; remove decayed pieces."
+        },
+        "lifespan": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "会逐渐分解，按软化、结构损坏与水质表现决定是否更换；无统一寿命。",
+          "en": "Wood gradually decomposes; replace based on softening, structural damage and water effects, not a fixed age."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "检查细尖枝条和松动，勿使用未经处理验证的园艺根材。",
+          "en": "Check sharp fine branches and loose parts; avoid unverified garden roots."
+        }
+      }
+    },
+    {
+      "id": "sp_0352",
+      "name": "水草泥 (底床)",
+      "scientificName": "Hardscape - Aqua Soil",
+      "kind": "active_substrate",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "soil",
+          "scope": "material_reference",
+          "zh": "营养型活性底床；品牌、配方未知。",
+          "en": "Nutrient-rich active substrate; brand and formulation unknown."
+        },
+        "water_effect": {
+          "source": "soil",
+          "scope": "material_reference",
+          "zh": "部分产品降低KH/pH；新泥可能释放营养或氨，具体取决于配方。",
+          "en": "Some products lower KH/pH; new soil may release nutrients or ammonia depending on formulation."
+        },
+        "preparation": {
+          "source": "soil",
+          "scope": "material_reference",
+          "zh": "遵从产品铺设及开缸说明，通常避免像惰性砂一样反复搓洗。",
+          "en": "Follow product setup instructions; generally avoid washing aggressively like inert sand."
+        },
+        "placement": {
+          "source": "soil",
+          "scope": "material_reference",
+          "zh": "需要根区营养的水草布局；不作为任意鱼虾的默认底床。",
+          "en": "Rooted plant layouts; not a universal livestock substrate."
+        },
+        "maintenance": {
+          "source": "ammonia",
+          "scope": "material_reference",
+          "zh": "开缸阶段监测氨和亚硝酸盐；按实际检测及产品指导维护，不深度搅动泥粒。",
+          "en": "Monitor ammonia and nitrite during startup; maintain according to tests and product guidance, avoiding deep disturbance."
+        },
+        "lifespan": {
+          "source": "soil",
+          "scope": "material_reference",
+          "zh": "肥力与缓冲能力会变化；无品牌信息不提供固定更换周期。",
+          "en": "Nutrient and buffering capacity change; no fixed interval without product details."
+        },
+        "risk": {
+          "source": "ammonia",
+          "scope": "material_reference",
+          "zh": "氨释放及酸化可能不适合现有生物；未经水质稳定验证不建议直接入缸生物。",
+          "en": "Ammonia release and acidification may affect livestock; verify stable water before stocking."
+        }
+      }
+    },
+    {
+      "id": "sp_0353",
+      "name": "溪流砂",
+      "scientificName": "Hardscape - River Sand",
+      "kind": "sand",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "grain",
+          "scope": "material_reference",
+          "zh": "天然砂类贸易材料；粒径和成分未确认。",
+          "en": "Natural sand trade material; grain size and minerals unconfirmed."
+        },
+        "water_effect": {
+          "source": "grain",
+          "scope": "material_reference",
+          "zh": "仅确认惰性成分后可视为低影响；含碳酸盐的砂可能升硬。",
+          "en": "Low impact only if inert composition is confirmed; carbonate sands may harden water."
+        },
+        "preparation": {
+          "source": "sand",
+          "scope": "material_reference",
+          "zh": "干砂使用前分批清水冲洗至明显少浑浊；遵循产品说明。",
+          "en": "Rinse dry sand in batches until substantially clear; follow product directions."
+        },
+        "placement": {
+          "source": "substrate",
+          "scope": "material_reference",
+          "zh": "溪流造景与底栖场景；选适合动物的圆滑粒径。",
+          "en": "Stream-style layouts and bottom habitats; choose smooth, suitable grains."
+        },
+        "maintenance": {
+          "source": "sand",
+          "scope": "material_reference",
+          "zh": "换水时轻吸表层污物，避免大量吸走细砂。",
+          "en": "Siphon surface debris during maintenance without removing excessive fine sand."
+        },
+        "lifespan": {
+          "source": "grain",
+          "scope": "material_reference",
+          "zh": "无统一更换周期；按颗粒状况及清洁难度评估。",
+          "en": "No fixed replacement interval; assess grain condition and cleanability."
+        },
+        "risk": {
+          "source": "substrate",
+          "scope": "material_reference",
+          "zh": "避免尖锐、受污染或来源不明的砂；不能默认适用所有底栖鱼。",
+          "en": "Avoid sharp, contaminated or unknown sand; not universally suitable for bottom dwellers."
+        }
+      }
+    },
+    {
+      "id": "sp_0422",
+      "name": "火山石景观板",
+      "scientificName": "Hardscape - Lava Plate",
+      "kind": "stone_assembly",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "火山石板或组合件；连接材料和基材待核。",
+          "en": "Lava-rock plate or assembly; binder and base unverified."
+        },
+        "water_effect": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "仅天然火山岩部分可参考低水质影响；胶结或涂层未知。",
+          "en": "Low-impact reference applies only to natural lava rock; binders/coatings unknown."
+        },
+        "preparation": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "使用前流水冲洗，清除粉尘；不用清洁剂。",
+          "en": "Rinse under running water to remove dust; avoid detergents."
+        },
+        "placement": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "附生植物固定及背景层次。",
+          "en": "Epiphyte attachment and background structure."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "定期检查稳定性、尖角与裂隙；清除表面沉积。",
+          "en": "Check stability, sharp edges and crevices; remove accumulated debris."
+        },
+        "lifespan": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "无统一更换期限；按完整性与水质影响评估。",
+          "en": "No fixed replacement interval; assess integrity and water effects."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "核对胶结材料水族适用性、承重及板件是否松动。",
+          "en": "Verify aquarium suitability of binders, load support and assembly stability."
+        }
+      }
+    },
+    {
+      "id": "sp_0423",
+      "name": "青龙石景观组",
+      "scientificName": "Hardscape - Iwagumi Set",
+      "kind": "stone_assembly",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "青龙石风格组合；实际每块材质应核对。",
+          "en": "Seiryu-style set; verify each stone's composition."
+        },
+        "water_effect": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "若为含碳酸盐青龙石，可能升高GH/KH/pH；组合量会影响程度。",
+          "en": "If calcareous Seiryu, may raise GH/KH/pH; amount affects magnitude."
+        },
+        "preparation": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "使用前流水冲洗，清除粉尘；不用清洁剂。",
+          "en": "Rinse under running water to remove dust; avoid detergents."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "石组造景；先规划生物水质需求。",
+          "en": "Grouped stone layouts; plan around livestock water needs."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "定期检查稳定性、尖角与裂隙；清除表面沉积。",
+          "en": "Check stability, sharp edges and crevices; remove accumulated debris."
+        },
+        "lifespan": {
+          "source": "rock",
+          "scope": "material_reference",
+          "zh": "无统一更换期限；按完整性与水质影响评估。",
+          "en": "No fixed replacement interval; assess integrity and water effects."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "防倒塌及尖角集中压玻璃，不能仅凭风格认定水质中性。",
+          "en": "Prevent collapse and point loading; style does not prove chemical neutrality."
+        }
+      }
+    },
+    {
+      "id": "sp_0424",
+      "name": "南美沉木景观树",
+      "scientificName": "Hardscape - Bonsai Wood",
+      "kind": "wood_assembly",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "树形组合木材；产地、树种、胶结材料待核。",
+          "en": "Tree-shaped wood assembly; origin, species and binders unverified."
+        },
+        "water_effect": {
+          "source": "wood",
+          "scope": "material_reference",
+          "zh": "木材可能释放单宁；胶结材料影响不能由名称推断。",
+          "en": "Wood may release tannins; name does not establish binder effects."
+        },
+        "preparation": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "使用水族专用木材，冲洗并浸泡，确认不浮起后稳定摆放。",
+          "en": "Use aquarium-grade wood, rinse and soak, and secure after checking buoyancy."
+        },
+        "placement": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "树形景观及附生植物固定。",
+          "en": "Tree-style aquascapes and epiphyte attachment."
+        },
+        "maintenance": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "检查松动、软化和浮起；及时清除腐朽部分。",
+          "en": "Check loosening, softening and buoyancy; remove decayed pieces."
+        },
+        "lifespan": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "会逐渐分解，按软化、结构损坏与水质表现决定是否更换；无统一寿命。",
+          "en": "Wood gradually decomposes; replace based on softening, structural damage and water effects, not a fixed age."
+        },
+        "risk": {
+          "source": "guide",
+          "scope": "material_reference",
+          "zh": "核对水族级胶结材料；防枝件脱落、浮起或夹伤。",
+          "en": "Verify aquarium-safe binders; prevent detached branches, floating and entrapment."
+        }
+      }
+    },
+    {
+      "id": "sp_0425",
+      "name": "ADA风格化妆砂",
+      "scientificName": "Hardscape - Cosmetic Sand",
+      "kind": "sand",
+      "compatibilityEligible": false,
+      "fields": {
+        "material": {
+          "source": "cosmetic",
+          "scope": "material_reference",
+          "zh": "装饰砂贸易品；ADA风格不代表原厂产品或确定矿物成分。",
+          "en": "Decorative sand; ADA style does not establish brand or mineral composition."
+        },
+        "water_effect": {
+          "source": "grain",
+          "scope": "material_reference",
+          "zh": "水质影响依矿物成分，未确认前不认定中性。",
+          "en": "Water effect depends on minerals; neutrality not assumed."
+        },
+        "preparation": {
+          "source": "sand",
+          "scope": "material_reference",
+          "zh": "干砂使用前分批清水冲洗至明显少浑浊；遵循产品说明。",
+          "en": "Rinse dry sand in batches until substantially clear; follow product directions."
+        },
+        "placement": {
+          "source": "cosmetic",
+          "scope": "material_reference",
+          "zh": "前景小径及装饰区域；不是完整根区营养底床。",
+          "en": "Foreground paths and decorative areas; not a complete root-zone nutrient substrate."
+        },
+        "maintenance": {
+          "source": "sand",
+          "scope": "material_reference",
+          "zh": "换水时轻吸表层污物，避免大量吸走细砂。",
+          "en": "Siphon surface debris during maintenance without removing excessive fine sand."
+        },
+        "lifespan": {
+          "source": "grain",
+          "scope": "material_reference",
+          "zh": "无统一更换周期；按颗粒状况及清洁难度评估。",
+          "en": "No fixed replacement interval; assess grain condition and cleanability."
+        },
+        "risk": {
+          "source": "substrate",
+          "scope": "material_reference",
+          "zh": "选择圆滑水族级砂，核实染色或涂层，防细砂进入设备。",
+          "en": "Choose smooth aquarium-grade sand; verify dyes/coatings and prevent ingress into equipment."
+        }
+      }
+    }
+  ]
+}

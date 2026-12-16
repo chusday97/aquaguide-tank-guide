@@ -1,0 +1,382 @@
+{
+  "schema": "AQUA_B3_GAP_REFERENCE_DRAFT_V1",
+  "batch": "B3-4b",
+  "status": "source_reference_draft",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "notes": [
+    "Reference-only supplement. Numeric tolerances are not operating targets; no dosing or compatibility permission. Holds do not count as populated fields. Source reference wording is summarized, not copied."
+  ],
+  "records": [
+    {
+      "id": "sp_0071",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/hemianthus-callitrichoides-cuba",
+      "scope": "parent_reference",
+      "zh": "Cuba型参考：适温24–26℃；数据库耐受18–28℃，pH 5–7，KH 0–18 dKH。",
+      "en": "Cuba form: optimum 24–26°C; database tolerance 18–28°C, pH 5–7, KH 0–18 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0073",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/utricularia-graminifolia",
+      "scope": "species_reference",
+      "zh": "耐受16–28℃；pH 4.5–7.5，KH 0–12 dKH；未给适温。",
+      "en": "Tolerance 16–28°C; pH 4.5–7.5, KH 0–12 dKH; optimum not specified.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0078",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/rotala-rotundifolia-green",
+      "scope": "species_reference",
+      "zh": "适温22–28℃；耐受4–32℃；pH 4.5–7.5，KH 0–14 dKH。",
+      "en": "Optimum 22–28°C; tolerance 4–32°C; pH 4.5–7.5, KH 0–14 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0079",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/rotala-rotundifolia",
+      "scope": "parent_reference",
+      "zh": "原种培养参考10–40 mg/L，非红色品系专属要求或动物安全目标。",
+      "en": "Parent cultivation reference 10–40 mg/L; not a cultivar requirement or livestock target.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0079",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/rotala-rotundifolia",
+      "scope": "parent_reference",
+      "zh": "原种适温22–28℃，耐受4–32℃；pH 4.5–8，KH 0–21 dKH。",
+      "en": "Parent optimum 22–28°C, tolerance 4–32°C; pH 4.5–8, KH 0–21 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0088",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/nymphaea-lotus-rot",
+      "scope": "group_reference",
+      "zh": "红荷贸易型参考适温22–28℃，耐受15–30℃；pH 5–8，KH 2–14 dKH。",
+      "en": "Red tiger lotus form: optimum 22–28°C, tolerance 15–30°C; pH 5–8, KH 2–14 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0094",
+      "field": "difficulty",
+      "source": "https://www.flowgrow.de/db/aquaticplants/echinodorus-grisebachii-amazonicus",
+      "scope": "species_reference",
+      "zh": "较易；需预留成株空间。",
+      "en": "Easy; allow space for mature growth.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0095",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-var-verticillata-cuba",
+      "scope": "group_reference",
+      "zh": "Cuba品系耐受18–30℃；不能当作所有细叶太阳品系的目标。",
+      "en": "Cuba cultivar tolerance 18–30°C; not a target for all forms.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0097",
+      "field": "difficulty",
+      "source": "https://www.flowgrow.de/db/aquaticplants/myriophyllum-aquaticum-normalform",
+      "scope": "group_reference",
+      "zh": "普通型较易栽培，但有外来入侵风险，不等于推荐购买。",
+      "en": "Standard form is easy to grow; invasion risk remains, not a purchase recommendation.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0101",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/fissidens-fontanus",
+      "scope": "species_reference",
+      "zh": "培养资料列10–40 mg/L；不是必须注入的浓度或动物安全值。",
+      "en": "Cultivation reference 10–40 mg/L; not a required injection level or livestock safety value.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0101",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/fissidens-fontanus",
+      "scope": "species_reference",
+      "zh": "适温18–25℃，耐受4–26℃；pH 5–7.5，KH 0–14 dKH。",
+      "en": "Optimum 18–25°C, tolerance 4–26°C; pH 5–7.5, KH 0–14 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0101",
+      "field": "difficulty",
+      "source": "https://www.flowgrow.de/db/aquaticplants/fissidens-fontanus",
+      "scope": "species_reference",
+      "zh": "数据库列表标注较难，正文称在同属已引进种中相对易养；新手应关注稳定附着。",
+      "en": "Database rates difficult; narrative describes it as relatively easy among introduced congeners.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0102",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/cryptocoryne-aponogetifolia",
+      "scope": "species_reference",
+      "zh": "数据库培养参考5–40 mg/L；不表示必须注入。",
+      "en": "Cultivation reference 5–40 mg/L; not an injection requirement.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0354",
+      "field": "difficulty",
+      "source": "https://www.flowgrow.de/db/aquaticplants/helanthium-tenellum",
+      "scope": "species_reference",
+      "zh": "中等；旧属名Echinodorus tenellus保留目录标识。",
+      "en": "Medium; historical catalog name retained.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0356",
+      "field": "co2",
+      "source": "https://tropica.com/collections/all-products/products/vallisneria-gigantea",
+      "scope": "group_reference",
+      "zh": "Gigantea贸易型低需求；不确认实际植物学身份。",
+      "en": "Low demand for the Gigantea trade form; botanical identity unconfirmed.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0356",
+      "field": "growth",
+      "source": "https://tropica.com/collections/all-products/products/vallisneria-gigantea",
+      "scope": "group_reference",
+      "zh": "Gigantea贸易型生长快，营养充足时走茎繁殖旺盛。",
+      "en": "Gigantea trade form grows quickly and spreads by runners in nutrient-rich substrate.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0478",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/eleocharis-pusilla-e-parvula",
+      "scope": "group_reference",
+      "zh": "常售E. pusilla参考：耐受12–27℃，KH 0–14 dKH；非确证E. parvula数值。",
+      "en": "Common trade E. pusilla: tolerance 12–27°C, KH 0–14 dKH; not verified E. parvula data.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0479",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-rosaefolia",
+      "scope": "group_reference",
+      "zh": "Rosaefolia品系参考适温17–25℃，耐受4–30℃；pH 5–7，KH 0–14 dKH。",
+      "en": "Rosaefolia form: optimum 17–25°C, tolerance 4–30°C; pH 5–7, KH 0–14 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0481",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/hygrophila-difformis",
+      "scope": "species_reference",
+      "zh": "适温24–28℃，耐受18–30℃；pH 6–7.5，KH 2–21 dKH。",
+      "en": "Optimum 24–28°C, tolerance 18–30°C; pH 6–7.5, KH 2–21 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0482",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ludwigia-repens",
+      "scope": "species_reference",
+      "zh": "可不专门注入CO₂；优先维持稳定生长条件。",
+      "en": "Dedicated CO₂ injection is not essential; maintain stable growing conditions.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0482",
+      "field": "growth",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ludwigia-repens",
+      "scope": "species_reference",
+      "zh": "快；到达水面后易产生侧枝。",
+      "en": "Fast; branches readily near the surface.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0482",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ludwigia-repens",
+      "scope": "species_reference",
+      "zh": "适温22–26℃，耐受4–28℃；pH 5–7.5，KH 2–15 dKH。",
+      "en": "Optimum 22–26°C, tolerance 4–28°C; pH 5–7.5, KH 2–15 dKH.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0483",
+      "field": "difficulty",
+      "source": "https://www.flowgrow.de/db/aquaticplants/proserpinaca-palustris",
+      "scope": "species_reference",
+      "zh": "中等；需适当光照与营养。",
+      "en": "Medium; provide suitable light and nutrition.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0486",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/sagittaria-subulata",
+      "scope": "species_reference",
+      "zh": "可在无额外CO₂的缸中生长，补充可促进生长。",
+      "en": "Can grow without added CO₂; enrichment can improve growth.",
+      "status": "reference_candidate"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "sp_0074",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0094",
+      "field": "co2",
+      "status": "hold",
+      "reason": "source",
+      "zh": "当前精确来源未给出此项；不将同属数据或通用注入范围冒充要求。",
+      "en": "The exact source does not specify this field; do not substitute genus data or generic dosing."
+    },
+    {
+      "id": "sp_0100",
+      "field": "light",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0100",
+      "field": "co2",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0100",
+      "field": "growth",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0100",
+      "field": "difficulty",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0100",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0301",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0355",
+      "field": "growth",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0355",
+      "field": "difficulty",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0355",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0356",
+      "field": "light",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0356",
+      "field": "difficulty",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0356",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0357",
+      "field": "light",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0357",
+      "field": "co2",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0357",
+      "field": "growth",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0357",
+      "field": "difficulty",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    },
+    {
+      "id": "sp_0357",
+      "field": "water",
+      "status": "hold",
+      "reason": "identity",
+      "zh": "贸易身份未确认；不将其他物种或品系的数据当作精确参数。",
+      "en": "Trade identity unresolved; do not substitute other taxa or cultivars."
+    }
+  ]
+}

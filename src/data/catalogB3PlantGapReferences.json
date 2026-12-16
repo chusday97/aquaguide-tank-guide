@@ -1,0 +1,132 @@
+{
+  "schema": "AQUA_B3_GAP_REFERENCE_DRAFT_V1",
+  "batch": "B3-4a",
+  "status": "source_reference_draft",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "notes": [
+    "Only fills null fields, inherited links resolve through original profile ID. No livestock dosage or compatibility authority. Unresolved trade identities remain null."
+  ],
+  "records": [
+    {
+      "id": "sp_0072",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/eleocharis-acicularis",
+      "scope": "species_reference",
+      "zh": "适温20–25℃；耐受4–27℃；pH 5–7.5，KH 0–14 dKH。耐受值非目标值。",
+      "en": "optimum 20–25°C, tolerance 4–27°C; pH 5–7.5, KH 0–14 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0075",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana",
+      "scope": "species_reference",
+      "zh": "适温22–26℃；耐受12–30℃；pH 5–8，KH 0–21 dKH。耐受值非目标值。",
+      "en": "optimum 22–26°C, tolerance 12–30°C; pH 5–8, KH 0–21 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0076",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/anubias-barteri-var-nana",
+      "scope": "parent_reference",
+      "zh": "原种参考：适温22–26℃；耐受12–30℃；pH 5–8，KH 0–21 dKH。耐受值非目标值。",
+      "en": "Related form reference: optimum 22–26°C, tolerance 12–30°C; pH 5–8, KH 0–21 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0080",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/vesicularia-dubyana",
+      "scope": "species_reference",
+      "zh": "适温15–30℃；耐受4–32℃；pH 5–8，KH 0–21 dKH。耐受值非目标值。",
+      "en": "optimum 15–30°C, tolerance 4–32°C; pH 5–8, KH 0–21 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0081",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus",
+      "scope": "species_reference",
+      "zh": "适温20–28℃；耐受4–30℃；pH 5–8，KH 0–14 dKH。耐受值非目标值。",
+      "en": "optimum 20–28°C, tolerance 4–30°C; pH 5–8, KH 0–14 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0090",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/microsorum-pteropus",
+      "scope": "parent_reference",
+      "zh": "原种参考：适温20–28℃；耐受4–30℃；pH 5–8，KH 0–14 dKH。耐受值非目标值。",
+      "en": "Related form reference: optimum 20–28°C, tolerance 4–30°C; pH 5–8, KH 0–14 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0091",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/staurogyne-repens",
+      "scope": "species_reference",
+      "zh": "适温22–28℃；耐受20–30℃；pH 5–7.5，KH 0–10 dKH。耐受值非目标值。",
+      "en": "optimum 22–28°C, tolerance 20–30°C; pH 5–7.5, KH 0–10 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0092",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ludwigia-glandulosa",
+      "scope": "species_reference",
+      "zh": "适温22–25℃；耐受10–27℃；pH 5–7，KH 2–10 dKH。耐受值非目标值。",
+      "en": "optimum 22–25°C, tolerance 10–27°C; pH 5–7, KH 2–10 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0096",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/bacopa-caroliniana",
+      "scope": "species_reference",
+      "zh": "适温20–25℃；耐受4–29℃；pH 5–7.5，KH 2–18 dKH。耐受值非目标值。",
+      "en": "optimum 20–25°C, tolerance 4–29°C; pH 5–7.5, KH 2–18 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0098",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/blyxa-japonica-var-japonica",
+      "scope": "group_reference",
+      "zh": "来源所述类型参考：适温20–28℃；耐受16–32℃；pH 5–6，KH 0–7 dKH。耐受值非目标值。",
+      "en": "Related form reference: optimum 20–28°C, tolerance 16–32°C; pH 5–6, KH 0–7 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0099",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/riccia-fluitans",
+      "scope": "species_reference",
+      "zh": "适温20–27℃；耐受4–30℃；pH 5–7.5，KH 0–21 dKH。耐受值非目标值。",
+      "en": "optimum 20–27°C, tolerance 4–30°C; pH 5–7.5, KH 0–21 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0477",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/glossostigma-elatinoides",
+      "scope": "species_reference",
+      "zh": "适温22–26℃；耐受4–30℃；pH 4.5–7.5，KH 0–14 dKH。耐受值非目标值。",
+      "en": "optimum 22–26°C, tolerance 4–30°C; pH 4.5–7.5, KH 0–14 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0485",
+      "field": "water",
+      "source": "https://www.flowgrow.de/db/aquaticplants/ceratopteris-thalictroides",
+      "scope": "group_reference",
+      "zh": "来源所述类型参考：适温22–28℃；耐受18–30℃；pH 5–8，KH 0–21 dKH。耐受值非目标值。",
+      "en": "Related form reference: optimum 22–28°C, tolerance 18–30°C; pH 5–8, KH 0–21 dKH. Tolerance is not a target."
+    },
+    {
+      "id": "sp_0072",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/eleocharis-acicularis",
+      "scope": "species_reference",
+      "zh": "数据库培养参考15–40 mg/L；不代表必需注入或动物安全范围。",
+      "en": "Database cultivation reference 15–40 mg/L; not an injection requirement or livestock safety range."
+    },
+    {
+      "id": "sp_0080",
+      "field": "co2",
+      "source": "https://www.flowgrow.de/db/aquaticplants/vesicularia-dubyana",
+      "scope": "species_reference",
+      "zh": "数据库培养参考10–40 mg/L；不代表必需注入或动物安全范围。",
+      "en": "Database cultivation reference 10–40 mg/L; not an injection requirement or livestock safety range."
+    }
+  ]
+}

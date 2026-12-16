@@ -1,0 +1,112 @@
+{
+  "schema": "AQUA_B3_PLANT_REFERENCE_LINKS_V1",
+  "batch": "B3-2a",
+  "status": "source_reference_draft",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceFile": "catalogB3PlantBatch22References.json",
+  "notes": [
+    "Exact stored scientific-name match only, not a taxonomic identity approval or ID merge.",
+    "Resolve fields using source record ID; retain each field's original source, scope and null values. No cultivar identity upgrade or compatibility permission.",
+    "Catalog IDs stay distinct. No runtime integration or publication."
+  ],
+  "records": [
+    {
+      "id": "sp_0298",
+      "scientificName": "Hemianthus callitrichoides",
+      "referenceRecordId": "sp_0071",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0299",
+      "scientificName": "Eleocharis acicularis",
+      "referenceRecordId": "sp_0072",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0300",
+      "scientificName": "Utricularia graminifolia",
+      "referenceRecordId": "sp_0073",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0302",
+      "scientificName": "Anubias barteri var. nana 'Petite'",
+      "referenceRecordId": "sp_0076",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0303",
+      "scientificName": "Rotala rotundifolia 'Red'",
+      "referenceRecordId": "sp_0079",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0304",
+      "scientificName": "Rotala rotundifolia 'Green'",
+      "referenceRecordId": "sp_0078",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0305",
+      "scientificName": "Microsorum pteropus",
+      "referenceRecordId": "sp_0081",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0306",
+      "scientificName": "Bolbitis heudelotii",
+      "referenceRecordId": "sp_0082",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0307",
+      "scientificName": "Vesicularia dubyana",
+      "referenceRecordId": "sp_0080",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0309",
+      "scientificName": "Cryptocoryne wendtii 'Green'",
+      "referenceRecordId": "sp_0083",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0311",
+      "scientificName": "Limnobium laevigatum",
+      "referenceRecordId": "sp_0086",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0312",
+      "scientificName": "Nymphaea lotus",
+      "referenceRecordId": "sp_0088",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0313",
+      "scientificName": "Egeria densa",
+      "referenceRecordId": "sp_0087",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0314",
+      "scientificName": "Staurogyne repens",
+      "referenceRecordId": "sp_0091",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    }
+  ]
+}

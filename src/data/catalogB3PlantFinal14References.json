@@ -1,0 +1,851 @@
+{
+  "schema": "AQUA_B3_PLANT_REFERENCE_DRAFT_V1",
+  "batch": "B3-3",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "status": "source_reference_draft",
+  "notes": [
+    "No runtime import or compatibility permission. Trade identity ambiguity retains group scope and null precise water values. General planting/nutrition are group guidance."
+  ],
+  "sources": {
+    "ten": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/helanthium-tenellum"
+    ],
+    "nana": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/vallisneria-gracilis"
+    ],
+    "giant": [
+      "Tropica",
+      "https://tropica.com/en/plants/plantdetails/?id=4501"
+    ],
+    "moss": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants?filter%5Bfulltext%5D=moss"
+    ],
+    "glos": [
+      "Tropica",
+      "https://tropica.com/products/glossostigma-elatinoides"
+    ],
+    "hair": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/eleocharis-pusilla-e-parvula"
+    ],
+    "red": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/alternanthera-reineckii-rosaefolia"
+    ],
+    "bac": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/bacopa-monnieri"
+    ],
+    "hyg": [
+      "Tropica",
+      "https://tropica.com/products/hygrophila-difformis-051-tc"
+    ],
+    "lud": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/ludwigia-repens"
+    ],
+    "pro": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/proserpinaca-palustris"
+    ],
+    "float": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/phyllanthus-fluitans"
+    ],
+    "fern": [
+      "Tropica",
+      "https://tropica.com/products/ceratopteris-thalictroides-005a"
+    ],
+    "sag": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/wasserpflanzen/sagittaria-subulata"
+    ],
+    "planting": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/planting"
+    ],
+    "nutrition": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/fertiliser-and-co2"
+    ]
+  },
+  "fieldKeys": [
+    "light",
+    "co2",
+    "position",
+    "growth",
+    "difficulty",
+    "substrate",
+    "nutrition",
+    "maintenance",
+    "water"
+  ],
+  "records": [
+    {
+      "id": "sp_0354",
+      "scientificName": "Echinodorus tenellus",
+      "kind": "carpet",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "中高",
+          "en": "Medium-high"
+        },
+        "co2": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "补充有益",
+          "en": "Enrichment beneficial"
+        },
+        "position": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "小丛间隔植入底床。",
+          "en": "Space small plugs in substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "分离已生根走茎。",
+          "en": "Separate rooted runners."
+        },
+        "water": {
+          "source": "ten",
+          "scope": "species_reference",
+          "zh": "适温18–28℃，耐受10–35℃；pH 5–7.5，KH 0–14 dKH。",
+          "en": "Optimum 18–28°C, tolerance 10–35°C; pH 5–7.5, KH 0–14 dKH."
+        }
+      }
+    },
+    {
+      "id": "sp_0355",
+      "scientificName": "Vallisneria nana",
+      "kind": "rosette",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "nana",
+          "scope": "group_reference",
+          "zh": "同贸易名近缘种较需光",
+          "en": "Related trade-name plant needs adequate light"
+        },
+        "co2": {
+          "source": "nana",
+          "scope": "group_reference",
+          "zh": "同类补充有益",
+          "en": "Related plant benefits from enrichment"
+        },
+        "position": {
+          "source": "nana",
+          "scope": "group_reference",
+          "zh": "中后景，注意长叶遮光",
+          "en": "Mid/background; watch shading"
+        },
+        "growth": null,
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根入底床，生长点外露。",
+          "en": "Root in substrate with crown exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "nana",
+          "scope": "group_reference",
+          "zh": "疏除过密走茎子株；V. gracilis 与 V. nana 不应直接等同。",
+          "en": "Thin crowded runners; V. gracilis is not identical to V. nana."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0356",
+      "scientificName": "Vallisneria gigantea",
+      "kind": "rosette",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": null,
+        "co2": null,
+        "position": {
+          "source": "giant",
+          "scope": "group_reference",
+          "zh": "大型缸后景",
+          "en": "Large-tank background"
+        },
+        "growth": null,
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根入底床，生长点外露。",
+          "en": "Root in substrate with crown exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "giant",
+          "scope": "group_reference",
+          "zh": "移除遮光老叶，分离走茎；来源为 Gigantea 贸易型。",
+          "en": "Remove shading leaves and separate runners; source covers Gigantea trade form."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0357",
+      "scientificName": "Vesicularia sp. Giant",
+      "kind": "moss",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": null,
+        "co2": null,
+        "position": {
+          "source": "moss",
+          "scope": "group_reference",
+          "zh": "木石附着（属内参考）",
+          "en": "Hardscape (genus reference)"
+        },
+        "growth": null,
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "薄层固定于木石，不埋底床。",
+          "en": "Attach thinly to hardscape; no burial."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主。",
+          "en": "Water-column nutrition."
+        },
+        "maintenance": {
+          "source": "moss",
+          "scope": "group_reference",
+          "zh": "薄层固定；大三角贸易型未确认，不套用其他莫斯的参数。",
+          "en": "Attach thinly; Giant trade form unresolved."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0477",
+      "scientificName": "Glossostigma elatinoides",
+      "kind": "carpet",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "高，避免遮光",
+          "en": "High; avoid shade"
+        },
+        "co2": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "补充有益",
+          "en": "Enrichment beneficial"
+        },
+        "position": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "条件合适时扩展",
+          "en": "Spreads in favorable conditions"
+        },
+        "difficulty": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "较难",
+          "en": "Demanding"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "小丛间隔植入底床。",
+          "en": "Space small plugs in substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "glos",
+          "scope": "species_reference",
+          "zh": "小丛间隔栽种，避免厚层堆叠。",
+          "en": "Space small plugs; avoid thick overlapping mats."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0478",
+      "scientificName": "Eleocharis parvula",
+      "kind": "carpet",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "贸易迷你牛毛毡参考中高光",
+          "en": "Medium-high for trade dwarf hairgrass"
+        },
+        "co2": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "贸易型可受益于补充",
+          "en": "Trade form benefits from enrichment"
+        },
+        "position": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "前景",
+          "en": "Foreground"
+        },
+        "growth": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "贸易型中等",
+          "en": "Medium (trade form)"
+        },
+        "difficulty": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "贸易型较易",
+          "en": "Easy (trade form)"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "小丛间隔植入底床。",
+          "en": "Space small plugs in substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "hair",
+          "scope": "group_reference",
+          "zh": "分离带根走茎；来源提示常售为 E. pusilla，非确证 E. parvula。",
+          "en": "Divide rooted runners; often sold as E. pusilla, not verified E. parvula."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0479",
+      "scientificName": "Alternanthera reineckii",
+      "kind": "stem",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "Rosa品系中高光",
+          "en": "Medium-high for Rosa form"
+        },
+        "co2": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "Rosa可无注入，补充更佳",
+          "en": "Rosa can grow without injection; enrichment beneficial"
+        },
+        "position": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "中后景色彩点缀",
+          "en": "Mid/background accent"
+        },
+        "growth": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "Rosa中等",
+          "en": "Medium for Rosa"
+        },
+        "difficulty": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "Rosa相对容易",
+          "en": "Relatively easy for Rosa"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "分茎栽植留通光空间。",
+          "en": "Space individual stems."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，可配合根区。",
+          "en": "Water-column nutrients with optional root-zone feeding."
+        },
+        "maintenance": {
+          "source": "red",
+          "scope": "group_reference",
+          "zh": "茎尖剪插，留间距；不保证所有品系一致。",
+          "en": "Replant tops with space; cultivars may differ."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0480",
+      "scientificName": "Bacopa monnieri",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "需充足光，弱光底部易腐",
+          "en": "Adequate light; lower stems may rot in shade"
+        },
+        "co2": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "有益但非必需",
+          "en": "Beneficial, not essential"
+        },
+        "position": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "中后景",
+          "en": "Mid/background"
+        },
+        "growth": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "分茎栽植留通光空间。",
+          "en": "Space individual stems."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，可配合根区。",
+          "en": "Water-column nutrients with optional root-zone feeding."
+        },
+        "maintenance": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "剪健康茎尖重插。",
+          "en": "Replant healthy tips."
+        },
+        "water": {
+          "source": "bac",
+          "scope": "species_reference",
+          "zh": "来源耐受15–30℃、KH 2–30 dKH；不是目标值。",
+          "en": "Source tolerance 15–30°C, KH 2–30 dKH; not targets."
+        }
+      }
+    },
+    {
+      "id": "sp_0481",
+      "scientificName": "Hygrophila difformis",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "低光需求",
+          "en": "Low demand"
+        },
+        "co2": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "后景",
+          "en": "Background"
+        },
+        "growth": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "分茎栽植留通光空间。",
+          "en": "Space individual stems."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，可配合根区。",
+          "en": "Water-column nutrients with optional root-zone feeding."
+        },
+        "maintenance": {
+          "source": "hyg",
+          "scope": "species_reference",
+          "zh": "定期疏剪，叶色发浅时检查营养。",
+          "en": "Thin growth regularly; assess nutrients if leaves pale."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0482",
+      "scientificName": "Ludwigia repens",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "lud",
+          "scope": "species_reference",
+          "zh": "充足光照有利于生长",
+          "en": "Adequate light supports growth"
+        },
+        "co2": null,
+        "position": {
+          "source": "lud",
+          "scope": "species_reference",
+          "zh": "中后景",
+          "en": "Mid/background"
+        },
+        "growth": null,
+        "difficulty": {
+          "source": "lud",
+          "scope": "species_reference",
+          "zh": "常见栽培种",
+          "en": "Common aquarium plant"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "分茎栽植留通光空间。",
+          "en": "Space individual stems."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，可配合根区。",
+          "en": "Water-column nutrients with optional root-zone feeding."
+        },
+        "maintenance": {
+          "source": "lud",
+          "scope": "species_reference",
+          "zh": "茎插繁殖；不与 Rubin 杂交贸易型直接等同。",
+          "en": "Propagate cuttings; do not equate with Rubin trade hybrid."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0483",
+      "scientificName": "Proserpinaca palustris",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "中高",
+          "en": "Medium-high"
+        },
+        "co2": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "补充有益",
+          "en": "Enrichment beneficial"
+        },
+        "position": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "前中景",
+          "en": "Foreground/midground"
+        },
+        "growth": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "分茎栽植留通光空间。",
+          "en": "Space individual stems."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，可配合根区。",
+          "en": "Water-column nutrients with optional root-zone feeding."
+        },
+        "maintenance": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "剪顶后重插，保留老茎可发侧枝。",
+          "en": "Replant tips; retained stems may produce shoots."
+        },
+        "water": {
+          "source": "pro",
+          "scope": "species_reference",
+          "zh": "适温20–25℃，耐受10–28℃；pH 5–7.5，KH 0–18 dKH。",
+          "en": "Optimum 20–25°C, tolerance 10–28°C; pH 5–7.5, KH 0–18 dKH."
+        }
+      }
+    },
+    {
+      "id": "sp_0484",
+      "scientificName": "Phyllanthus fluitans",
+      "kind": "floating",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "中高，光照影响红色",
+          "en": "Medium-high; light affects red coloration"
+        },
+        "co2": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "无需专门水中注入",
+          "en": "No dedicated dissolved injection"
+        },
+        "position": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "水面",
+          "en": "Surface"
+        },
+        "growth": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "自由漂浮，无需底床。",
+          "en": "Float freely; no substrate."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，兼顾动物水质。",
+          "en": "Water-column nutrients; protect livestock water quality."
+        },
+        "maintenance": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "疏除过多浮叶，分离子株。",
+          "en": "Thin excess surface growth and separate offsets."
+        },
+        "water": {
+          "source": "float",
+          "scope": "species_reference",
+          "zh": "适温24–28℃，耐受18–30℃；pH 5–8，KH 0–14 dKH。",
+          "en": "Optimum 24–28°C, tolerance 18–30°C; pH 5–8, KH 0–14 dKH."
+        }
+      }
+    },
+    {
+      "id": "sp_0485",
+      "scientificName": "Ceratopteris thalictroides",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "低需求，必要时补充",
+          "en": "Low demand; enrichment if needed"
+        },
+        "position": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "可漂浮或栽植，留叶展",
+          "en": "Floating or rooted; allow spread"
+        },
+        "growth": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "漂浮无需底床；栽植时露出生长点。",
+          "en": "No substrate if floating; expose crown if rooted."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "fern",
+          "scope": "species_reference",
+          "zh": "疏除过密叶，分离幼株。",
+          "en": "Thin crowded leaves; separate young plants."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0486",
+      "scientificName": "Sagittaria subulata",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "低至高",
+          "en": "Low to high"
+        },
+        "co2": null,
+        "position": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "前中景，实际叶高随条件变化",
+          "en": "Foreground/midground; height varies"
+        },
+        "growth": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根入底床，生长点外露。",
+          "en": "Root in substrate with crown exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区结合水柱营养。",
+          "en": "Root-zone and water-column nutrients."
+        },
+        "maintenance": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "分离走茎子株，防止过密。",
+          "en": "Separate runners to prevent crowding."
+        },
+        "water": {
+          "source": "sag",
+          "scope": "species_reference",
+          "zh": "来源耐受4–30℃，KH 2–30 dKH；非适温。",
+          "en": "Source tolerance 4–30°C, KH 2–30 dKH; not optimum."
+        }
+      }
+    }
+  ]
+}

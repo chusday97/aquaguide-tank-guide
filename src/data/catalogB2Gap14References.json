@@ -1,0 +1,170 @@
+{
+  "schema": "AQUA_B2_GAP14_REFERENCE_DRAFT_V1",
+  "batch": "B2-3",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "status": "source_reference_draft",
+  "compatibilityEligible": false,
+  "notes": [
+    "Independent supplement to frozen B2-1/B2-2 reference drafts. No runtime import, Field Authority, media rights or release approval.",
+    "11 reference candidates; 3 unresolved identity fields remain non-numeric holds. Source scope must be preserved."
+  ],
+  "sources": {
+    "sun": [
+      "Centridae",
+      "https://www.centridae.com/en/corals/sun-coral-care"
+    ],
+    "axolotl": [
+      "LafeberVet",
+      "https://lafeber.com/vet/basic-information-sheet-axolotl/"
+    ],
+    "newtPh": [
+      "Caudata Culture",
+      "https://www.caudata.org/cc/faq/FAQwat.shtml"
+    ],
+    "newtSocial": [
+      "Caudata Culture",
+      "https://www.caudata.org/cc/articles/waterquality.shtml"
+    ],
+    "frog": [
+      "Veterinary Partner / VIN",
+      "https://veterinarypartner.vin.com/default.aspx?catId=253989&id=8148512&ind=1736&objTypeID=1007&pid=19239"
+    ],
+    "worm": [
+      "LiveAquaria",
+      "https://www.liveaquaria.com/products/feather-duster"
+    ],
+    "sponge": [
+      "Saltcorner",
+      "https://www.saltcorner.com/AquariumLibrary/browsespecies.php?CritterID=3262"
+    ]
+  },
+  "records": [
+    {
+      "id": "sp_0331",
+      "field": "spacing",
+      "source": "sun",
+      "scope": "group_reference",
+      "zh": "为珊瑚群体展开留出约2.5–5厘米作为起始参考，随生长调整，避免接触邻近珊瑚。非品系专属数值。",
+      "en": "Allow roughly 2.5–5 cm as a group-level starting point; adjust with growth and avoid contact with neighbors. Not a morph-specific requirement.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0336",
+      "field": "spacing",
+      "source": "sun",
+      "scope": "group_reference",
+      "zh": "为珊瑚群体展开留出约2.5–5厘米作为起始参考，随生长调整，避免接触邻近珊瑚。非品系专属数值。",
+      "en": "Allow roughly 2.5–5 cm as a group-level starting point; adjust with growth and avoid contact with neighbors. Not a morph-specific requirement.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0405",
+      "field": "spacing",
+      "source": "sun",
+      "scope": "group_reference",
+      "zh": "为珊瑚群体展开留出约2.5–5厘米作为起始参考，随生长调整，避免接触邻近珊瑚。非品系专属数值。",
+      "en": "Allow roughly 2.5–5 cm as a group-level starting point; adjust with growth and avoid contact with neighbors. Not a morph-specific requirement.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0007",
+      "field": "ph",
+      "source": "axolotl",
+      "scope": "species_reference",
+      "zh": "优选7.4–7.6；6.5–8.0为可接受范围，不是调节目标。",
+      "en": "Preferred 7.4–7.6; acceptable 6.5–8.0, not an adjustment target.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0007",
+      "field": "ammonia_nitrite",
+      "source": "axolotl",
+      "scope": "species_reference",
+      "zh": "氨与亚硝酸盐均应为0 mg/L；异常时复测并检查过滤及水质。",
+      "en": "Ammonia and nitrite should both be 0 mg/L; retest and assess filtration and water quality if detected.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0008",
+      "field": "ph",
+      "source": "newtPh",
+      "scope": "group_reference",
+      "zh": "蝾螈一般参考pH 6–8；维持稳定，非本种独立测定范围。",
+      "en": "General newt reference pH 6–8; prioritize stability, not a species-specific measured range.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0008",
+      "field": "social",
+      "source": "newtSocial",
+      "scope": "group_reference",
+      "zh": "同类群养须有足够水体、躲避空间及稳定水质；观察争食和拥挤，不给固定群养数量。",
+      "en": "Conspecific groups require sufficient space, shelter and stable water quality; monitor feeding competition and crowding, without a fixed group size.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0009",
+      "field": "health",
+      "source": "frog",
+      "scope": "group_reference",
+      "zh": "出现异常肿胀、腹面发红或皮肤异常、抽搐时尽快联系有两栖动物经验的兽医；不自行用药。",
+      "en": "Seek an amphibian-experienced veterinarian promptly for abnormal swelling, skin redness or lesions, or twitching; do not self-medicate.",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0327",
+      "field": "temperature",
+      "source": "worm",
+      "scope": "group_reference",
+      "zh": "22–26℃（同属贸易管虫养护参考）。",
+      "en": "22–26°C (trade-group husbandry reference).",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0327",
+      "field": "specific_gravity",
+      "source": "worm",
+      "scope": "group_reference",
+      "zh": "1.023–1.025（同属贸易养护参考）。",
+      "en": "1.023–1.025 specific gravity (trade-group reference).",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0327",
+      "field": "ph",
+      "source": "worm",
+      "scope": "group_reference",
+      "zh": "8.1–8.4（同属贸易养护参考）。",
+      "en": "8.1–8.4 (trade-group reference).",
+      "status": "reference_candidate"
+    },
+    {
+      "id": "sp_0371",
+      "field": "temperature",
+      "source": "sponge",
+      "scope": "identity_unresolved_context",
+      "zh": "贸易蓝色海绵身份未核实，暂无适用的精确温度范围。",
+      "en": "Trade identity unresolved; no applicable precise temperature range.",
+      "status": "hold_exact_value"
+    },
+    {
+      "id": "sp_0371",
+      "field": "specific_gravity",
+      "source": "sponge",
+      "scope": "identity_unresolved_context",
+      "zh": "避免比重突变；其他蓝色海绵的数值不直接继承。",
+      "en": "Avoid abrupt salinity shifts; do not inherit numeric values from other blue sponges.",
+      "status": "hold_exact_value"
+    },
+    {
+      "id": "sp_0371",
+      "field": "ph",
+      "source": "sponge",
+      "scope": "identity_unresolved_context",
+      "zh": "贸易身份未核实，暂不使用其他Haliclona物种的pH数值。",
+      "en": "Trade identity unresolved; do not adopt another Haliclona species' pH values.",
+      "status": "hold_exact_value"
+    }
+  ]
+}

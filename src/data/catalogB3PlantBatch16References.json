@@ -1,0 +1,741 @@
+{
+  "schema": "AQUA_B3_PLANT_REFERENCE_DRAFT_V1",
+  "batch": "B3-2b",
+  "baseCommit": "95d750a1f31678cdd486bc4500d7c2751b75806c",
+  "sourceCheckedDate": "2026-12-16",
+  "status": "source_reference_draft",
+  "notes": [
+    "11 direct profiles and 5 same-name links. Link resolution retains source scope, risk, and null fields. No identity merge or runtime import.",
+    "Source-reference display candidates, no compatibility, dosing, release, or republication approval.",
+    "Ludwigia Cuba is a related cultivar, Blue Bucephalandra unresolved, Vesicularia sp. unidentified. Do not inherit exact water parameters.",
+    "Do not infer permission to buy, keep or release Myriophyllum aquaticum."
+  ],
+  "sources": {
+    "umb": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/micranthemum-umbrosum"
+    ],
+    "sword": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/echinodorus-grisebachii-amazonicus"
+    ],
+    "cuba": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/ludwigia-inclinata-var-verticillata-cuba"
+    ],
+    "bacopa": [
+      "Tropica",
+      "https://tropica.com/products/bacopa-caroliniana-043"
+    ],
+    "parrot": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/myriophyllum-aquaticum-normalform"
+    ],
+    "invasive": [
+      "University of Florida IFAS",
+      "https://plant-directory.ifas.ufl.edu/plant-directory/myriophyllum-aquaticum/"
+    ],
+    "blyxa": [
+      "Tropica",
+      "https://tropica.com/products/blyxa-japonica?variant=53816288772434"
+    ],
+    "riccia": [
+      "Tropica",
+      "https://tropica.com/products/riccia-fluitans"
+    ],
+    "moss": [
+      "Tropica",
+      "https://tropica.com/products/vesicularia-montagnei-christmas-moss-003a-tc"
+    ],
+    "fissidens": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/fissidens-fontanus"
+    ],
+    "crypt": [
+      "Flowgrow",
+      "https://www.flowgrow.de/db/aquaticplants/cryptocoryne-aponogetifolia"
+    ],
+    "blue": [
+      "Tropica",
+      "https://tropica.com/collections/all-products/products/bucephalandra-sordidula-blue"
+    ],
+    "planting": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/planting?_pos=12&_sid=d279632db&_ss=r"
+    ],
+    "nutrition": [
+      "Tropica",
+      "https://tropica.com/blogs/getting-started/fertiliser-and-co2"
+    ],
+    "trim": [
+      "Tropica",
+      "https://tropica.com/blogs/guides/trimming"
+    ]
+  },
+  "fieldKeys": [
+    "light",
+    "co2",
+    "position",
+    "growth",
+    "difficulty",
+    "substrate",
+    "nutrition",
+    "maintenance",
+    "water"
+  ],
+  "records": [
+    {
+      "id": "sp_0093",
+      "scientificName": "Micranthemum umbrosum",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "中高光，缺光会掉下部叶",
+          "en": "Medium to high; lower leaves may fall in shade"
+        },
+        "co2": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "可不注入，但生长减慢、叶片变小",
+          "en": "Injection optional; slower growth and smaller leaves without it"
+        },
+        "position": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "中后景，强光下可较低矮",
+          "en": "Midground or background; stronger light can promote lower growth"
+        },
+        "growth": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "适应后较易，需足够光",
+          "en": "Moderate during acclimation; light-demanding"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光空间。",
+          "en": "Plant individual stems with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱供肥，可结合根区营养；按生长调整。",
+          "en": "Water-column nutrients with optional root nutrition; adjust to growth."
+        },
+        "maintenance": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "茎尖剪插，留出通光空间。",
+          "en": "Replant stem tips and leave light gaps."
+        },
+        "water": {
+          "source": "umb",
+          "scope": "species_reference",
+          "zh": "适温22–24℃；耐受4–26℃，pH 5–7、KH 0–10 dKH为来源参考。",
+          "en": "Optimum 22–24°C; tolerance 4–26°C; reference pH 5–7 and KH 0–10 dKH."
+        }
+      }
+    },
+    {
+      "id": "sp_0094",
+      "scientificName": "Echinodorus amazonicus",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "sword",
+          "scope": "species_reference",
+          "zh": "中至高",
+          "en": "Medium to high"
+        },
+        "co2": null,
+        "position": {
+          "source": "sword",
+          "scope": "species_reference",
+          "zh": "大型缸中后景；注意叶展",
+          "en": "Midground or background in larger tanks; allow leaf spread"
+        },
+        "growth": {
+          "source": "sword",
+          "scope": "species_reference",
+          "zh": "快",
+          "en": "Fast"
+        },
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根系入底床，生长点露出。",
+          "en": "Root in substrate; leave growth point exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区营养结合水柱供肥。",
+          "en": "Root-zone nutrition with water-column feeding."
+        },
+        "maintenance": {
+          "source": "sword",
+          "scope": "species_reference",
+          "zh": "可分离花茎子株，勿压埋生长点。",
+          "en": "Separate plantlets from flower stalks; keep the crown exposed."
+        },
+        "water": {
+          "source": "sword",
+          "scope": "species_reference",
+          "zh": "适温22–26℃；耐受18–30℃。",
+          "en": "Optimum 22–26°C; tolerance 18–30°C."
+        }
+      },
+      "identityNote": "Flowgrow cross-references E. amazonicus with E. grisebachii 'Amazonicus'; stored catalog key retained, trade forms may vary."
+    },
+    {
+      "id": "sp_0095",
+      "scientificName": "Ludwigia inclinata var. verticillata",
+      "kind": "stem",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "较高（Cuba品系参考）",
+          "en": "High (Cuba cultivar reference)"
+        },
+        "co2": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "Cuba品系补充有益；具体贸易型待核",
+          "en": "Enrichment benefits Cuba cultivar; exact trade form unresolved"
+        },
+        "position": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "中后景，参考Cuba品系",
+          "en": "Midground/background, Cuba reference"
+        },
+        "growth": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "条件合适时快（Cuba参考）",
+          "en": "Fast under favorable conditions (Cuba reference)"
+        },
+        "difficulty": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "较难（Cuba参考）",
+          "en": "Demanding (Cuba reference)"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光空间。",
+          "en": "Plant individual stems with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱供肥，可结合根区营养；按生长调整。",
+          "en": "Water-column nutrients with optional root nutrition; adjust to growth."
+        },
+        "maintenance": {
+          "source": "cuba",
+          "scope": "group_reference",
+          "zh": "参考Cuba：避免重剪，健康茎尖重插；具体品系待核。",
+          "en": "Cuba reference: avoid severe trimming; replant healthy tops. Exact cultivar unresolved."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0096",
+      "scientificName": "Bacopa caroliniana",
+      "kind": "stem",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "低",
+          "en": "Low"
+        },
+        "co2": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "低需求",
+          "en": "Low demand"
+        },
+        "position": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "后景分组",
+          "en": "Background in groups"
+        },
+        "growth": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "慢",
+          "en": "Slow"
+        },
+        "difficulty": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "容易",
+          "en": "Easy"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光空间。",
+          "en": "Plant individual stems with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱供肥，可结合根区营养；按生长调整。",
+          "en": "Water-column nutrients with optional root nutrition; adjust to growth."
+        },
+        "maintenance": {
+          "source": "bacopa",
+          "scope": "species_reference",
+          "zh": "剪健康侧枝重插，不必高频修剪。",
+          "en": "Replant healthy side shoots; frequent trimming unnecessary."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0097",
+      "scientificName": "Myriophyllum aquaticum",
+      "kind": "stem",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "parrot",
+          "scope": "group_reference",
+          "zh": "中至高（常见型参考）",
+          "en": "Medium to high (standard form)"
+        },
+        "co2": {
+          "source": "parrot",
+          "scope": "group_reference",
+          "zh": "补充有助生长（常见型参考）",
+          "en": "Enrichment supports growth (standard form)"
+        },
+        "position": {
+          "source": "parrot",
+          "scope": "group_reference",
+          "zh": "后景，注意水面蔓延",
+          "en": "Background; monitor surface spread"
+        },
+        "growth": {
+          "source": "parrot",
+          "scope": "group_reference",
+          "zh": "很快（常见型参考）",
+          "en": "Very fast (standard form)"
+        },
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "逐茎插入底床，留通光空间。",
+          "en": "Plant individual stems with light gaps."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱供肥，可结合根区营养；按生长调整。",
+          "en": "Water-column nutrients with optional root nutrition; adjust to growth."
+        },
+        "maintenance": {
+          "source": "invasive",
+          "scope": "group_reference",
+          "zh": "收集所有断茎；不要排入自然水体。",
+          "en": "Collect all fragments; never release into natural waterways."
+        },
+        "water": {
+          "source": "parrot",
+          "scope": "group_reference",
+          "zh": "常见型适温15–25℃；耐受4–28℃；pH 5–7.5、KH 2–14 dKH参考。",
+          "en": "Standard form optimum 15–25°C, tolerance 4–28°C; reference pH 5–7.5 and KH 2–14 dKH."
+        }
+      },
+      "risk": {
+        "source": "invasive",
+        "scope": "species_reference",
+        "zh": "有外来入侵风险；勿放生，购买、持有前核对所在地规定。",
+        "en": "Invasion risk; never release and check local rules before purchase or possession."
+      }
+    },
+    {
+      "id": "sp_0098",
+      "scientificName": "Blyxa japonica",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "中等需求",
+          "en": "Medium demand"
+        },
+        "position": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "前景至中景",
+          "en": "Foreground to midground"
+        },
+        "growth": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Moderate"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根系入底床，生长点露出。",
+          "en": "Root in substrate; leave growth point exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区营养结合水柱供肥。",
+          "en": "Root-zone nutrition with water-column feeding."
+        },
+        "maintenance": {
+          "source": "blyxa",
+          "scope": "species_reference",
+          "zh": "分小丛栽植，保留生长点；不作挺水种植。",
+          "en": "Plant small groups with crown exposed; keep submerged."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0099",
+      "scientificName": "Riccia fluitans",
+      "kind": "moss",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "中",
+          "en": "Medium"
+        },
+        "co2": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "沉水培养时补充有益",
+          "en": "Enrichment benefits submerged growth"
+        },
+        "position": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "可漂浮或固定于前景石面",
+          "en": "Floating or secured to foreground stones"
+        },
+        "growth": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "沉水造景中等",
+          "en": "Moderate for submerged use"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "漂浮时无需底床；沉水造景固定于石面。",
+          "en": "No substrate when floating; attach to stone for submerged display."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，不需根肥。",
+          "en": "Water-column nutrition; no root fertilizer required."
+        },
+        "maintenance": {
+          "source": "riccia",
+          "scope": "species_reference",
+          "zh": "固定薄层，剪去向上生长的过多部分。",
+          "en": "Secure thin mats and trim excessive upward growth."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0100",
+      "scientificName": "Vesicularia sp.",
+      "kind": "moss",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": null,
+        "co2": null,
+        "position": {
+          "source": "moss",
+          "scope": "group_reference",
+          "zh": "木石表面（属内参考）",
+          "en": "Hardscape (genus reference)"
+        },
+        "growth": null,
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石表面，不埋底床。",
+          "en": "Attach to hardscape without burial."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，不需根肥。",
+          "en": "Water-column nutrition; no root fertilizer required."
+        },
+        "maintenance": {
+          "source": "moss",
+          "scope": "group_reference",
+          "zh": "薄层固定，过密时轻剪；具体贸易种待核。",
+          "en": "Attach thinly and trim overcrowding; exact trade species unresolved."
+        },
+        "water": null
+      }
+    },
+    {
+      "id": "sp_0101",
+      "scientificName": "Fissidens fontanus",
+      "kind": "moss",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "fissidens",
+          "scope": "species_reference",
+          "zh": "能耐低光，较明亮时形态更佳",
+          "en": "Tolerates low light; better form under brighter light"
+        },
+        "co2": null,
+        "position": {
+          "source": "fissidens",
+          "scope": "species_reference",
+          "zh": "枝条或石面，可作低矮草皮",
+          "en": "Branches or rocks; low mat on flat stone"
+        },
+        "growth": {
+          "source": "fissidens",
+          "scope": "species_reference",
+          "zh": "中等（数据库标注）",
+          "en": "Medium (database rating)"
+        },
+        "difficulty": null,
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "固定于木石表面，不埋底床。",
+          "en": "Attach to hardscape without burial."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养，不需根肥。",
+          "en": "Water-column nutrition; no root fertilizer required."
+        },
+        "maintenance": {
+          "source": "fissidens",
+          "scope": "species_reference",
+          "zh": "稳定附着后无需频繁重绑，分取成熟小丛固定。",
+          "en": "Once established, avoid frequent retying; attach divided tufts."
+        },
+        "water": null
+      },
+      "identityNote": "Source narrative and structured temperature/difficulty summaries differ; no numeric water or difficulty value asserted."
+    },
+    {
+      "id": "sp_0102",
+      "scientificName": "Cryptocoryne aponogetifolia",
+      "kind": "rosette",
+      "identityScope": "species_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "低至高",
+          "en": "Low to high"
+        },
+        "co2": null,
+        "position": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "大缸后景，成株可超过1米",
+          "en": "Large-tank background; leaves may exceed 1 m"
+        },
+        "growth": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "中等",
+          "en": "Medium"
+        },
+        "difficulty": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "较易，需足够空间",
+          "en": "Relatively easy with adequate space"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "根系入底床，生长点露出。",
+          "en": "Root in substrate; leave growth point exposed."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "根区营养结合水柱供肥。",
+          "en": "Root-zone nutrition with water-column feeding."
+        },
+        "maintenance": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "分离走茎子株或根茎，保留生长点。",
+          "en": "Separate rooted runners or divide rhizome; keep crown exposed."
+        },
+        "water": {
+          "source": "crypt",
+          "scope": "species_reference",
+          "zh": "适温21–27℃；耐受15–30℃；pH 6–8，KH 7–21 dKH。",
+          "en": "Optimum 21–27°C; tolerance 15–30°C; pH 6–8, KH 7–21 dKH."
+        }
+      }
+    },
+    {
+      "id": "sp_0301",
+      "scientificName": "Bucephalandra sp. Blue",
+      "kind": "rhizome",
+      "identityScope": "group_reference",
+      "compatibilityEligible": false,
+      "fields": {
+        "light": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "低至中（蓝色同属参考）",
+          "en": "Low to medium (related blue cultivar reference)"
+        },
+        "co2": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "低需求（同属参考）",
+          "en": "Low demand (related cultivar reference)"
+        },
+        "position": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "前中景木石",
+          "en": "Foreground or midground hardscape"
+        },
+        "growth": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "慢（同属参考）",
+          "en": "Slow (genus reference)"
+        },
+        "difficulty": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "较易（同属参考）",
+          "en": "Easy (genus reference)"
+        },
+        "substrate": {
+          "source": "planting",
+          "scope": "group_reference",
+          "zh": "木石固定，根茎不要埋。",
+          "en": "Attach to hardscape; expose rhizome."
+        },
+        "nutrition": {
+          "source": "nutrition",
+          "scope": "group_reference",
+          "zh": "水柱营养为主。",
+          "en": "Water-column nutrients."
+        },
+        "maintenance": {
+          "source": "blue",
+          "scope": "group_reference",
+          "zh": "固定根茎，少修剪；不把蓝调贸易名直接认定为 B. sordidula 'Blue'。",
+          "en": "Attach rhizome, trim sparingly; trade Blue is not confirmed as B. sordidula 'Blue'."
+        },
+        "water": null
+      }
+    }
+  ],
+  "reuse": [
+    {
+      "id": "sp_0308",
+      "scientificName": "Fissidens fontanus",
+      "referenceRecordId": "sp_0101",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0310",
+      "scientificName": "Echinodorus amazonicus",
+      "referenceRecordId": "sp_0094",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0315",
+      "scientificName": "Ludwigia inclinata var. verticillata",
+      "referenceRecordId": "sp_0095",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0316",
+      "scientificName": "Myriophyllum aquaticum",
+      "referenceRecordId": "sp_0097",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    },
+    {
+      "id": "sp_0317",
+      "scientificName": "Cryptocoryne aponogetifolia",
+      "referenceRecordId": "sp_0102",
+      "identityRelation": "same_stored_scientific_name",
+      "compatibilityEligible": false
+    }
+  ]
+}
