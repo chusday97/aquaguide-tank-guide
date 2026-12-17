@@ -18,7 +18,6 @@ import { evaluateCompatibilityDecision } from '../modules/knowledge/compatibilit
 import { buildSpeciesCarePresentation } from '../modules/knowledge/speciesCarePresentation';
 import { buildBeginnerSpeciesSummary } from '../modules/knowledge/speciesBeginnerSummary';
 import { getCompatibilitySpeciesOverview } from '../services/compatibility/compatibility-species-overview.service';
-import { SpeciesWaterMaintenanceGuide } from './encyclopedia/SpeciesWaterMaintenanceGuide';
 import { getRuntimeCompatibilityEvidenceRevision, subscribeRuntimeCompatibilityEvidence } from '../data/runtimeCompatibilityEvidence';
 import { resolveSpeciesFeedingPresentation } from '../modules/knowledge/speciesFeedingPresentation';
 import type { PreviewImage } from './common/ImagePreviewModal';
@@ -1119,11 +1118,6 @@ export function SpeciesDetailDialog({
                           <p className="mt-3 text-xs leading-relaxed text-slate-600">{beginnerSummary.mixingLine}</p>
                           <p className="mt-1.5 text-xs text-slate-500">{beginnerSummary.footnote}</p>
                         </section>
-                      )}
-                      {/* Same species-specific maintenance instructions as the main atlas.
-                          Keep the actionable steps visible outside advanced data. */}
-                      {getLifeType(fish) === 'fish' && (
-                        <SpeciesWaterMaintenanceGuide key={fish.id} fish={fish} isEn={isEn} />
                       )}
                       {/* Short reviewed feeding guidance stays visible; technical details may collapse. */}
                       {(() => {

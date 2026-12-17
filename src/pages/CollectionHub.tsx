@@ -31,7 +31,7 @@ import { careTopicsData } from '../data/careTopicsData';
 import { fishData } from '../data/fishData';
 import { getCareVisualSources } from '../lib/careVisual';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
-import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
+import { UnifiedSpeciesDetailDialog as SpeciesDetailDialog } from '../components/encyclopedia/UnifiedSpeciesDetailDialog';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { ResponsiveSideDrawer } from '../components/common/ResponsiveSideDrawer';
 import { setRouteLocale } from '../i18n';
@@ -1110,35 +1110,6 @@ export default function CollectionHub() {
                   );
                 })}
               </section>
-
-              {/* 待迎生态位混养推演操作栏 */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[20px] border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-150 shrink-0">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <div className="text-[12.5px] font-bold text-slate-900">
-                      {isEn ? 'Eco-compatibility Verification' : '待迎生态位混养推演'}
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      {isEn ? 'Check compatibility between saved wishlist species and current tank' : '一键将心愿单物种批量载入混养演算台，检验兼容性'}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCompatibilitySelection(wishlistIds);
-                    navigate(taskRoutes.compatibility.with({ speciesIds: wishlistIds, source: 'collection' }));
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1E3F4B] text-white px-4 py-2 text-[11.5px] font-bold shadow-xs hover:bg-[#1E3F4B]/90 transition-all cursor-pointer shrink-0"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>{isEn ? 'Verify in Sandbox' : '进入混养演算台'}</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
             </div>
           ) : (
             <section className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
@@ -1755,8 +1726,13 @@ export default function CollectionHub() {
           navigate(taskRoutes.compatibility.with({ speciesIds: [fish.id], source: 'collection' }));
         }}
         onToggleWishlist={(fishId) => {
-          const fish = fishData.find(item => item.id === fishId);
-          if (fish) setPendingFishRemoval(fish);
+          if (wishlistIds.includes(fishId)) {
+            const fish = fishData.find(item => item.id === fishId);
+            if (fish) setPendingFishRemoval(fish);
+          } else {
+            void toggleSpeciesFavorite(fishId);
+            setWishlistIds(ids => [fishId, ...ids]);
+          }
         }}
         onGoCalculator={() => {
           if (!selectedFish) return;

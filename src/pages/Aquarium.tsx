@@ -98,11 +98,6 @@ import { recordExistingLivestock, type RecordExistingResult } from '../services/
 import { addPlannedLivestock } from '../services/aquarium/planned-livestock.service';
 import { getCompatibilityDecision } from '../services/compatibility/compatibility.service';
 import { WaterQualityTrendDialog } from '../components/aquarium/WaterQualityTrendDialog';
-import {
-  createWaterQualityEvent, getWaterQualityReadings, localDayKey,
-  validateWaterQualityDraft, type WaterQualityDraft,
-} from '../services/aquarium/water-quality.service';
-import { getCompatibilitySpeciesOverview } from '../services/compatibility/compatibility-species-overview.service';
 import { createAquariumDraft, getAquariumSetupStatus, normalizeAquariumRecord } from '../services/aquarium/aquarium-setup.service';
 import { deriveAquariumCanonicalCompatibilityRisks } from '../services/aquarium/aquarium-compatibility-risk.service';
 import { getSpeciesFavoriteIds, setSpeciesFavoriteIds, subscribeToFavorites } from '../services/favorites/favorites.service';
@@ -2017,40 +2012,42 @@ export default function AquariumManager() {
     }
   };
 
-  const handleSaveWaterQualityReading = async (draft: WaterQualityDraft) => {
-    if (!activeAquarium) throw new Error('请先选择鱼缸。');
-    const values = validateWaterQualityDraft(draft);
-    // Care events are already persisted locally or through the authenticated
-    // repository. This is the only authoritative time series; do not write
-    // interpolated history or repurpose the heater target as a measurement.
-    const event = createWaterQualityEvent(
-      activeAquarium.id, draft, values, crypto.randomUUID(),
-    );
-    await persistCareTimelineEvent(event);
-
-    // Existing aquarium pH/GH fields remain useful for current mixing checks,
-    // but backfilled historical readings must never overwrite today's profile.
-    const previous = getWaterQualityReadings(careTimelineEvents, activeAquarium.id)[0];
-    if (draft.date === localDayKey()
-      && (!previous || previous.date <= draft.date)
-      && (values.ph !== undefined || values.ghDgh !== undefined)) {
+  const handleSaveParametersFromTrend = async (params: { targetTemperature?: string; ph?: string; hardnessDgh?: string }) => {
+    if (!activeAquarium) return;
+    const nextAquarium: Aquarium = {
+      ...activeAquarium,
+      ...params,
+    };
+    try {
+      const repository = await getCurrentAquaGuideRepository();
+      const saved = await repository.saveAquarium(nextAquarium);
+      setAquariums(curr => curr.map(a => a.id === activeId ? saved : a));
+      setSettingsForm(prev => ({
+        ...prev,
+        ...params,
+      }));
       try {
-        const repository = await getCurrentAquaGuideRepository();
-        const changes = {
-          ...(values.ph !== undefined ? { ph: String(values.ph) } : {}),
-          ...(values.ghDgh !== undefined ? { hardnessDgh: String(values.ghDgh) } : {}),
-        };
-        const saved = await repository.saveAquarium({ ...activeAquarium, ...changes });
-        setAquariums(curr => curr.map(a => a.id === activeId ? saved : a));
-        setSettingsForm(prev => ({ ...prev, ...changes }));
+        await persistCareTimelineEvent({
+          aquariumId: activeAquarium.id,
+          eventType: 'settings_updated',
+          title: '更新实测水质指标',
+          label: `已记录${params.targetTemperature ? ` 水温 ${params.targetTemperature}°C` : ''}${params.ph ? ` pH ${params.ph}` : ''}${params.hardnessDgh ? ` 水的软硬 ${params.hardnessDgh} dGH` : ''}`,
+          payload: {
+            ph: params.ph ? Number(params.ph) : null,
+            hardnessDgh: params.hardnessDgh ? Number(params.hardnessDgh) : null,
+          },
+          occurredAt: new Date().toISOString(),
+          sourceType: 'aquarium_settings',
+          sourceId: `${activeAquarium.id}:${Date.now()}`,
+          isInferred: false,
+        });
       } catch {
-        // The measured history already saved. Do not represent a secondary
-        // settings-snapshot failure as a failed or lost water-quality record.
-        showToast('水质检测记录已保存，但鱼缸当前参数同步失败，可在设置中复核。', 'error');
-        return;
+        // non-blocking
       }
+      showToast(isEn ? 'Water parameters updated' : '实测水质参数已更新并录入基线', 'success');
+    } catch (e) {
+      showToast(isEn ? 'Failed to update parameters' : '更新水质参数失败，请重试', 'error');
     }
-    showToast(isEn ? 'Measured water-quality reading saved' : '实测水质记录已保存', 'success');
   };
 
   const openSettingsPanel = (panel: NonNullable<typeof activeSettingsPanel>) => {
@@ -6341,24 +6338,7 @@ export default function AquariumManager() {
                 </span>
               </button>
 
-              {/* 5. 水质管理：真实检测入口，手机与桌面均直接可达。 */}
-              <button
-                type="button"
-                data-action-id="aquarium.open-water-quality"
-                onClick={() => setIsWaterTrendOpen(true)}
-                title={isEn ? 'Record and review measured water quality' : '记录真实水质检测与查看趋势'}
-                aria-label={isEn ? 'Water quality tests' : '水质检测'}
-                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
-              >
-                <div className="flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 shadow-2xs group-hover:scale-105 transition-all">
-                  <Activity className="h-4.5 w-4.5" />
-                </div>
-                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
-                  {isEn ? 'Water tests' : '测水质'}
-                </span>
-              </button>
-
-              {/* 6. 每日巡检 */}
+              {/* 5. 每日巡检 */}
               <button
                 type="button"
                 onClick={handleDailyActionPrimary}
@@ -6383,15 +6363,6 @@ export default function AquariumManager() {
                 </span>
               </button>
             </div>
-            <button
-              type="button"
-              data-action-id="aquarium.open-care-calendar"
-              onClick={() => setIsCalendarOpen(true)}
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-4 text-[12px] font-bold text-slate-700 shadow-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3F4B]"
-            >
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-              {isEn ? 'Care calendar' : '养护日历'}
-            </button>
           </div>
         )}
         mobileTopSlot={(
@@ -7135,20 +7106,9 @@ export default function AquariumManager() {
         open={isWaterTrendOpen}
         onOpenChange={setIsWaterTrendOpen}
         aquarium={activeAquarium}
-        readings={getWaterQualityReadings(careTimelineEvents, activeAquarium?.id || '')}
-        speciesNeeds={(activeAquarium?.fishes || []).flatMap(item => {
-          const fish = fishData.find(candidate => candidate.id === item.fishId);
-          if (!fish || item.quantity <= 0 || isAquaticPlantSpecies(fish) || isHardscapeSpecies(fish)) return [];
-          const overview = getCompatibilitySpeciesOverview(fish);
-          return [{
-            name: fish.name,
-            temperature: overview.reviewedRanges.temperature,
-            ph: overview.reviewedRanges.ph,
-          }];
-        })}
         latestWaterChangeDate={latestWaterChangeDate}
         daysUntilChange={daysUntilChange}
-        onSaveReading={handleSaveWaterQualityReading}
+        onSaveParameters={handleSaveParametersFromTrend}
         isEn={isEn}
       />
 

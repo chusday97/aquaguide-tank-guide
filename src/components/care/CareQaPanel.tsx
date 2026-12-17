@@ -645,6 +645,32 @@ export function CareQaPanel({
                       </div>
                     </div>
 
+                    {/漏电|触电|电线落水|电器进水|electrocution|electric shock|stray voltage/iu.test(turn.question) ? (
+                      <div role="alert" data-care-qa-safety-notice="electricity"
+                        className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-[12px] leading-relaxed text-amber-950">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{answerIsEn
+                          ? 'Possible electrical hazard: do not touch the water or powered equipment. Disconnect power only if you can do so safely from a dry location, and seek qualified help. Never open equipment while powered.'
+                          : '可能存在漏电或触电风险：不要触碰水体或带电设备。只有能从干燥、安全的位置操作时才断开电源，并联系专业人员；不要带电拆机。'}</span>
+                      </div>
+                    ) : /停电|断电|停泵|关泵|拆机|拆开|power outage|power failure|unplug|disassemble/iu.test(turn.question) ? (
+                      <div role="note" data-care-qa-safety-notice="power"
+                        className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-[12px] leading-relaxed text-amber-950">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{answerIsEn
+                          ? 'For power or equipment problems, keep yourself safe first. Check aeration and temperature when possible; do not open powered equipment or handle plugs with wet hands.'
+                          : '涉及停电或设备操作：请先确保自身安全，再观察供氧与水温；不要带电拆机，也不要湿手插拔电源。'}</span>
+                      </div>
+                    ) : /加药|下药|用药|药浴|药物|剂量|白点|治疗用药|medicat|dosage|dose|white spots|ich treatment/iu.test(turn.question) ? (
+                      <div role="note" data-care-qa-safety-notice="medication"
+                        className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-[12px] leading-relaxed text-amber-950">
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{answerIsEn
+                          ? 'Medication needs a confirmed product and label directions. Do not guess a dose or add multiple medicines at once. For widespread or worsening symptoms, consult an aquatic veterinarian or qualified local specialist.'
+                          : '涉及用药：请先核对药品说明、适用鱼种和实际水量，不要凭猜测加药或叠加药物。若多条鱼异常或持续恶化，建议咨询水族兽医或当地专业人士。'}</span>
+                      </div>
+                    ) : null}
+
                     {conciseLocalPreview&&isLatest&&['success','partial'].includes(progressOutcome)&&progress.length>0&&(
                       <CareQaExecutionTimeline
                         progress={progress}

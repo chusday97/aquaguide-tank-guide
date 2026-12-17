@@ -9,10 +9,9 @@ import { Fish, Aquarium } from '../types';
 import { runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
 import { fishData as seedFishData } from '../data/fishData';
 import { getHouseholdSourceOnlyBatchReference } from '../data/catalogHouseholdSourceOnlyBatchReferences';
-import { getAtlasHouseholdCareReferences } from '../data/householdCareFieldReferences';
-import { SpeciesWaterMaintenanceGuide } from '../components/encyclopedia/SpeciesWaterMaintenanceGuide';
-import { CategoryAtlasSourceLinks, PriorityAquaticCareFields, isUnifiedAtlasRecord as isPriorityAtlasRecord, isUnifiedAtlasReferenceOnly as isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
-import { normalizeHouseholdCareFact, HOUSEHOLD_CARE_FACTS_VERSION, type HouseholdCareField as Field } from '../data/householdCareFieldNormalization';
+
+import { PriorityAquaticCareFields, isPriorityAtlasRecord, isPriorityAtlasReferenceOnly } from '../components/encyclopedia/PriorityAquaticCareFields';
+const priorityAtlasNotice = (isEn: boolean) => isEn ? 'Care reference only · not supported by fish compatibility checks' : '仅供养护参考 · 暂不支持鱼类混养测算';
 import { getSharedFamilyHouseholdWaterReference } from '../data/catalogOpenLicensedHouseholdCareBatch';
 import { PublicIdentitySpeciesCard, PublicIdentitySpeciesDetail, normalizePublicIdentitySearch, usePublicIdentitySpecies, type PublicIdentitySpecies } from '../components/encyclopedia/PublicIdentityAtlas';
 import { HouseholdSourceReferencePanel } from '../components/encyclopedia/HouseholdSourceReferencePanel';import { encyclopediaService } from '../modules/encyclopedia/encyclopedia.service';
@@ -306,15 +305,6 @@ const getSpeciesEquipmentTags = (fish: Fish, tempRange: { min: number; max: numb
   };
 };
 
-// Exact presentation-only hold: catalog-bred balloon blue acaras still lack
-// independently identified cultivar lines and verified adult dimensions.
-// Never infer novice suitability from an inherited 'Easy' seed label.
-const isBalloonBlueAcaraDifficultyUnverified = (fish: Fish) =>
-  (fish.id === 'sp_0372' && fish.scientificName === 'Andinoacara pulcher var. Balloon') ||
-  (fish.id === 'sp_0416' && fish.scientificName === 'Andinoacara pulcher var. Super Balloon');
-
-const priorityAtlasNotice = (isEn: boolean) => isEn ? 'Care reference only · not supported by fish compatibility checks' : '仅供养护参考 · 暂不支持鱼类混养测算';
-
 const renderSpeciesEditorialChips = (
   fish: Fish,
   theme: ReturnType<typeof getFishTemperatureTheme>,
@@ -329,13 +319,11 @@ const renderSpeciesEditorialChips = (
     : /peaceful|温和|温顺/i.test(tempRaw)
       ? { label: isEn ? 'Peaceful' : '温和', cls: 'bg-emerald-50 text-emerald-700' }
       : { label: isEn ? 'Territorial' : '有领地性', cls: 'bg-amber-50 text-amber-700' };
-  const difficultyLabel = isBalloonBlueAcaraDifficultyUnverified(fish)
-    ? (isEn ? 'Care level unverified' : '难度待核')
-    : fish.difficulty === 'Easy'
-      ? (isEn ? 'Easy' : '易养')
-      : fish.difficulty === 'Medium'
-        ? (isEn ? 'Medium' : '中等')
-        : (isEn ? 'Hard' : '较难');
+  const difficultyLabel = fish.difficulty === 'Easy'
+    ? (isEn ? 'Easy' : '易养')
+    : fish.difficulty === 'Medium'
+      ? (isEn ? 'Medium' : '中等')
+      : (isEn ? 'Hard' : '较难');
 
   return (
     <div className="flex min-h-[26px] flex-wrap items-center gap-1.5">
@@ -571,8 +559,6 @@ const getFilteredSpecies = (
       matchesKeyword(fish, keyword)
       && matchesFunctionFilter(fish, filters.functionTag, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
       && matchesEnvironmentFilter(fish, filters.environment)
-      && !((filters.difficulty === 'Easy' || filters.difficulty === '简单' || filters.functionTag === '新手好养')
-        && isBalloonBlueAcaraDifficultyUnverified(fish))
       && matchesFunctionFilter(fish, filters.difficulty, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
       && matchesFunctionFilter(fish, filters.housing, fitEvaluations.get(fish.id), compatibilityEvaluations.get(fish.id))
     )
@@ -594,8 +580,8 @@ const getFilteredSpecies = (
 const getSpeciesFitText = (fish: Fish) => {
   const housing = getSpeciesHousingAuthority(fish);
   const suitable = [
-    isBalloonBlueAcaraDifficultyUnverified(fish) ? '难度待核' : fish.difficulty === 'Easy' ? '新手' : '有一定经验的玩家',
-    isBalloonBlueAcaraDifficultyUnverified(fish) ? '缸体条件待核' : fish.size === 'Small' ? '小型缸或草缸' : fish.size === 'Medium' ? '中型鱼缸' : '大缸',
+    fish.difficulty === 'Easy' ? '新手' : '有一定经验的玩家',
+    fish.size === 'Small' ? '小型缸或草缸' : fish.size === 'Medium' ? '中型鱼缸' : '大缸',
     ...(getToolFunctions(fish).slice(0, 1)),
   ].filter(Boolean);
   const unsuitable = [
@@ -1446,41 +1432,41 @@ export default function Encyclopedia() {
       {
         label: '温度',
         current: currentTemperature != null ? `${currentTemperature}℃` : '未记录',
-        requirement: tempRange ? `${tempRange.min}–${tempRange.max}℃（已核验）` : '物种水温范围待核验',
+        requirement: tempRange ? `${tempRange.min}–${tempRange.max}℃（推荐范围）` : '可靠水温资料待补',
         status: !aquarium || currentTemperature == null || !tempRange
           ? 'info'
           : currentTemperature >= tempRange.min && currentTemperature <= tempRange.max ? 'ok' : 'warning',
         advice: !aquarium || currentTemperature == null
           ? '先在鱼缸设置中记录稳定水温。'
           : !tempRange
-            ? '该物种的适温范围尚未审核，图鉴值不能作为适配依据。'
+            ? '还缺少该鱼的可靠适温数据，不能直接用图鉴参考值判断。'
             : currentTemperature >= tempRange.min && currentTemperature <= tempRange.max
-              ? '实测温度位于已核验范围；仍需核对其他入缸条件。'
-              : `实测温度超出已核验范围 ${tempRange.min}–${tempRange.max}℃，先复测并核对条件。`,
+              ? '实测水温符合推荐范围，仍需核对其他入缸条件。'
+              : `实测水温超出推荐范围 ${tempRange.min}–${tempRange.max}℃，先复测并核对环境。`,
       },
       {
         label: 'pH',
         current: currentPh != null ? `pH ${currentPh}` : '未记录',
-        requirement: phRange ? `pH ${phRange.min}–${phRange.max}（已核验）` : 'pH 范围待核验',
+        requirement: phRange ? `pH ${phRange.min}–${phRange.max}（推荐范围）` : '可靠 pH 资料待补',
         status: !aquarium || currentPh == null || !phRange ? 'info'
           : currentPh >= phRange.min && currentPh <= phRange.max ? 'ok' : 'warning',
         advice: !phRange
-          ? '该物种的 pH 范围尚待核验；不能用图鉴参考值判断鱼缸适合。'
+          ? '还缺少该鱼的可靠 pH 资料，不能凭图鉴参考值判断。'
           : currentPh == null
-            ? '当前鱼缸暂无 pH 实测数据，记录后再与已审核范围比较。'
+            ? '请记录鱼缸实际 pH，再与该鱼推荐范围比较。'
             : currentPh >= phRange.min && currentPh <= phRange.max
-              ? '实测 pH 位于已核验范围；仍需通过完整混养审核。'
-              : '实测 pH 超出已核验范围，先复测确认。',
+              ? '实测 pH 位于推荐范围，仍需确认整体混养条件。'
+              : '实测 pH 超出推荐范围，请先复测确认。',
       },
       {
         label: '缸体大小',
         current: tankLiters ? `约 ${tankLiters}L` : '未设置',
-        requirement: minLiters ? `最低 ≥${minLiters}L（已核验）` : '最低水体待核验',
+        requirement: minLiters ? `最低参考 ≥${minLiters}L` : '最低水体资料待补',
         status: !tankLiters || !minLiters ? 'info' : tankLiters >= minLiters ? 'ok' : 'warning',
         advice: !tankLiters ? '先完善鱼缸尺寸。'
-          : !minLiters ? '该物种的最低水体尚未核验，不能用图鉴估值确认空间足够。'
-            : tankLiters >= minLiters ? '已达到经审核的最低参考水体；仍需核对密度与习性。'
-              : '当前水体低于已审核最低参考，建议先调整条件。',
+          : !minLiters ? '还没有可靠的最低水体数值，不能用图鉴估值判断空间是否足够。'
+            : tankLiters >= minLiters ? '达到该鱼最低参考水体，仍需核对实际数量、缸长和习性。'
+              : '当前水体低于最低参考值，请先调整鱼缸条件。',
       },
       {
         label: '性情 / 混养',
@@ -1492,11 +1478,9 @@ export default function Encyclopedia() {
       {
         label: '养护难度',
         current: '新手参考',
-        requirement: isBalloonBlueAcaraDifficultyUnverified(fish) ? '难度待核' : getDifficultyLabel(fish.difficulty),
-        status: isBalloonBlueAcaraDifficultyUnverified(fish) ? 'info' : fish.difficulty === 'Hard' ? 'danger' : fish.difficulty === 'Medium' ? 'warning' : 'ok',
-        advice: isBalloonBlueAcaraDifficultyUnverified(fish)
-          ? '该球形品系的准确成体体长与独立养护条件仍待确认，不能按原目录的易养评级作为新手选鱼依据。'
-          : fish.difficulty === 'Easy' ? '适合作为入门选择。' : fish.difficulty === 'Medium' ? '需要稳定水质和观察。' : '不建议新手直接尝试。',
+        requirement: getDifficultyLabel(fish.difficulty),
+        status: fish.difficulty === 'Hard' ? 'danger' : fish.difficulty === 'Medium' ? 'warning' : 'ok',
+        advice: fish.difficulty === 'Easy' ? '适合作为入门选择。' : fish.difficulty === 'Medium' ? '需要稳定水质和观察。' : '不建议新手直接尝试。',
       },
       {
         label: '设备需求',
@@ -1505,7 +1489,7 @@ export default function Encyclopedia() {
         status: 'info',
         advice: tempRange
           ? '仅凭物种水温范围不能认定加热设备必需或不必需，请结合实测水温核对。'
-          : '适温范围待核验，不能依据图鉴原值判断是否需要加热。',
+          : '可靠适温范围待补，暂不能判断是否需要加热。',
       },
     ] as Array<{ label: string; current: string; requirement: string; status: 'ok' | 'warning' | 'danger' | 'info'; advice: string }>;
 
@@ -1637,7 +1621,6 @@ export default function Encyclopedia() {
 
   const handleAddToTank = (fish: Fish) => {
     if (isPriorityAtlasReferenceOnly(fish)) { setDetailFeedback(priorityAtlasNotice(isEn)); return; }
-
     if (availableAquariums.length === 0) {
       setDetailFeedback(t('encyclopedia.noTankError'));
       return;
@@ -1689,7 +1672,6 @@ export default function Encyclopedia() {
 
   const handleAddToCalculator = (fish: Fish, origin?: HTMLElement | null, openClashModal: boolean = false) => {
     if (isPriorityAtlasReferenceOnly(fish)) { setCalculatorFeedback(priorityAtlasNotice(isEn)); setDetailFeedback(priorityAtlasNotice(isEn)); return; }
-
     if (calculatorSpeciesIds.includes(fish.id)) {
       setCalculatorSpeciesIds(prev => prev.filter(id => id !== fish.id));
       setCalculatorFeedback(t('encyclopedia.removedFromCalc', { name: fish.name }));
@@ -1889,125 +1871,50 @@ export default function Encyclopedia() {
       <div
         data-scrolled={isToolbarScrolled}
         className={cn(
-          "atlas-mobile-toolbar sticky top-0 z-50 mx-auto flex w-full max-w-xl flex-col gap-1.5 bg-white transition-all duration-300 md:hidden",
-          isToolbarScrolled
-            ? "py-1.5 px-0 shadow-sm border-b border-slate-200"
-            : "py-2 px-0 shadow-2xs border-b border-slate-100"
+          "atlas-mobile-toolbar sticky top-0 z-50 mx-auto flex w-full max-w-xl items-center justify-between bg-[#F7F5F0]/95 backdrop-blur-md transition-all duration-200 md:hidden h-9 px-0",
+          isToolbarScrolled && "border-b border-black/6"
         )}
       >
-        {/* L1: 顶栏主标与心愿单（固定常驻，下滑时收缩为极紧凑状态） */}
-        <div
-          className={cn(
-            "flex items-center justify-between w-full transition-all duration-300",
-            isToolbarScrolled ? "py-0.5" : "py-1"
-          )}
-        >
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className={cn(
-              "flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800 transition-all",
-              isToolbarScrolled ? "h-5 w-5" : "h-6 w-6"
-            )}>
-              <BookOpen className={isToolbarScrolled ? "h-3 w-3" : "h-3.5 w-3.5"} />
-            </span>
-            <span className={cn(
-              "font-serif font-bold text-slate-900 tracking-tight whitespace-nowrap transition-all",
-              isToolbarScrolled ? "text-[15px]" : "text-[18px]"
-            )}>
-              {isEn ? 'Species Atlas' : '物种图鉴'}
-            </span>
-            <span className="font-mono rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500 border border-slate-200/60">
-              {isEn ? '500+' : '500+ 收录'}
-            </span>
-          </div>
-          {/* L1 右侧：搜索 + 混养 + 收藏 + 设置 (全局规范：每页右上角严格最多4个图标，设置搜索固定) */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleToggleSearch}
-              aria-label={isEn ? 'Search' : '搜索'}
-              title={isEn ? 'Search' : '搜索'}
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full border shadow-2xs active:scale-95 transition-all cursor-pointer",
-                isSearchOpen ? "border-[#1E3F4B] bg-[#EFF6F8] text-[#1E3F4B]" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              )}
-            >
-              <Search className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActive80Drawer('compatibility')}
-              aria-label={isEn ? 'Compatibility' : '混养测算'}
-              title={isEn ? 'Compatibility' : '混养测算'}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
-            >
-              <ArrowLeftRight className="h-4 w-4" />
-              {calculatorSpeciesIds.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8.5px] font-mono font-bold text-white">
-                  {calculatorSpeciesIds.length}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActive80Drawer('wishlist')}
-              aria-label={isEn ? 'Wishlist' : '种草清单'}
-              title={isEn ? 'Wishlist' : '种草清单'}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
-            >
-              <Heart className={cn("h-4 w-4", wishlistFishIds.size > 0 ? "fill-rose-500 text-rose-500" : "text-slate-700")} />
-              {wishlistFishIds.size > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8.5px] font-mono font-bold text-white">
-                  {wishlistFishIds.size}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={openSettings}
-              aria-label={isEn ? 'Settings' : '设置'}
-              title={isEn ? 'Settings' : '设置'}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="flex items-baseline gap-1.5 shrink-0">
+          <span className="text-[16px] font-bold tracking-tight text-[#18272D] whitespace-nowrap">
+            {isEn ? 'Aquarium Atlas' : '水族图鉴'}
+          </span>
+          <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+            {allFishes.length + publicIdentitySpecies.length}
+          </span>
         </div>
-
-        {/* L2: 统一模式切换器（下滑时收缩为极窄高度，始终常驻可见，随时切换模式） */}
-        <div
-          className={cn(
-            "grid min-w-0 grid-cols-3 gap-1 rounded-full p-0.5 border w-full transition-all duration-300",
-            isToolbarScrolled
-              ? "bg-slate-200/95 border-slate-300/80 shadow-2xs"
-              : "bg-slate-200/80 border-slate-300/40"
-          )}
-        >
-        {atlasModeItems.map(item => (
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
-            key={item.id}
-            id={item.id === 'compatibility' ? 'calculator-tab-target' : undefined}
             type="button"
-            onClick={() => changeViewMode(item.id as typeof viewMode)}
-            className={cn(
-              "rounded-full px-1 font-bold transition-all whitespace-nowrap truncate cursor-pointer",
-              isToolbarScrolled ? "h-6.5 text-[11px]" : "h-7.5 text-[12px]",
-              viewMode === item.id ? "bg-[#1E3F4B] text-white font-semibold shadow-xs" : "text-slate-600 font-medium hover:text-[#1E3F4B]"
-            )}
+            onClick={() => changeViewMode(viewMode === 'scene' ? 'browse' : 'scene')}
+            className="inline-flex h-6 items-center gap-1 rounded-full border border-black/8 bg-white px-2.5 text-[11px] font-semibold text-[#1E3F4B] shadow-2xs active:scale-95 transition-all cursor-pointer"
           >
-            {isEn ? getDifficultyLabelLocalized(item.id, true) : item.label}
-            {item.id === 'compatibility' && calculatorSpeciesIds.length > 0 && (
-              <span className={`ml-1 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-black transition-all ${
-                calculatorPulse
-                  ? 'scale-125 bg-emerald-300 text-emerald-950 shadow-sm'
-                  : viewMode === item.id
-                    ? 'bg-white/25 text-white'
-                    : 'bg-emerald-100 text-emerald-700'
-              }`}>
-                {calculatorSpeciesIds.length}
+            <Sparkles className="h-3 w-3 text-[#1E3F4B]" />
+            <span>{viewMode === 'scene' ? (isEn ? 'Grid' : '列表') : (isEn ? '3D' : '3D')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActive80Drawer('wishlist')}
+            aria-label={isEn ? 'Saved' : '我的收藏'}
+            title={isEn ? 'Saved' : '我的收藏'}
+            className="relative flex h-7 w-7 items-center justify-center rounded-full border border-black/8 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+          >
+            <Heart className={cn("h-3.5 w-3.5", wishlistFishIds.size > 0 ? "fill-rose-500 text-rose-500" : "text-slate-700")} />
+            {wishlistFishIds.size > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8.5px] font-bold text-white tabular-nums">
+                {wishlistFishIds.size}
               </span>
             )}
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={openSettings}
+            aria-label={isEn ? 'Settings' : '设置'}
+            title={isEn ? 'Settings' : '设置'}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-black/8 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+          >
+            <Settings className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
       )}
@@ -2195,41 +2102,24 @@ export default function Encyclopedia() {
           variant="external"
           hideBackButton={!new URLSearchParams(location.search).has('source')}
           eyebrow={null}
-          title={isEn ? 'Explore Species Atlas & Ecosystem.' : '沉浸探索水族生息全景图谱'}
-          subtitle={
-            isDetailDrawerOpen
-              ? undefined
-              : isEn
-                ? 'Complete scientific profiles, swimming behavior, compatibility matrix, and water requirements for 500+ aquatic species.'
-                : '收录 500+ 水族生物的科学参数、游水习性、混养禁忌与真实水景档案。'
-          }
+          title={isEn ? 'Aquarium Atlas' : '水族图鉴'}
+          subtitle={undefined}
           backFallbackPath="/aquarium"
-          className={cn("hidden md:flex mb-2", isDetailDrawerOpen && "!p-4 sm:!p-5")}
+          className={cn("hidden md:flex mb-1", isDetailDrawerOpen && "!p-4 sm:!p-5")}
           actions={
             !isDetailDrawerOpen ? (
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={handleToggleSearch}
-                  aria-label={isEn ? 'Search' : '搜索'}
-                  title={isEn ? 'Search' : '搜索'}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-full border shadow-2xs active:scale-95 transition-all cursor-pointer",
-                    isSearchOpen ? "border-[#1E3F4B] bg-[#EFF6F8] text-[#1E3F4B]" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                  )}
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
                   onClick={() => setActive80Drawer('compatibility')}
-                  aria-label={isEn ? 'Compatibility' : '混养测算'}
-                  title={isEn ? 'Compatibility' : '混养测算'}
-                  className="relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                  aria-label={isEn ? 'Compatibility' : '测混养'}
+                  title={isEn ? 'Compatibility' : '测混养'}
+                  className="relative inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-[12px] font-bold text-[#1E3F4B] shadow-2xs hover:bg-[#EFF6F8] active:scale-95 transition-all cursor-pointer"
                 >
-                  <ArrowLeftRight className="h-4 w-4" />
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Mix Check' : '测混养'}</span>
                   {calculatorSpeciesIds.length > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8.5px] font-mono font-bold text-white">
+                    <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9.5px] font-mono font-bold text-white">
                       {calculatorSpeciesIds.length}
                     </span>
                   )}
@@ -2237,8 +2127,8 @@ export default function Encyclopedia() {
                 <button
                   type="button"
                   onClick={() => setActive80Drawer('wishlist')}
-                  aria-label={isEn ? 'Wishlist' : '种草清单'}
-                  title={isEn ? 'Wishlist' : '种草清单'}
+                  aria-label={isEn ? 'Saved' : '我的收藏'}
+                  title={isEn ? 'Saved' : '我的收藏'}
                   className="relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
                 >
                   <Heart className={cn("h-4 w-4", wishlistFishIds.size > 0 ? "fill-rose-500 text-rose-500" : "text-slate-700")} />
@@ -2268,234 +2158,287 @@ export default function Encyclopedia() {
           data-workspace-sticky="true"
           data-scrolled={isToolbarScrolled}
           className={cn(
-            "atlas-sticky-toolbar relative z-10 md:z-20 scroll-mt-[76px] flex flex-wrap gap-2 md:gap-4 transition-all duration-200 md:items-center md:rounded-[22px] md:border md:border-white/80 md:bg-white/88 md:shadow-sm md:backdrop-blur-md px-0 md:px-3",
-            isToolbarScrolled
-              ? "py-1.5 md:gap-2.5 md:shadow-md md:border-[#1E3F4B]/15"
-              : "py-2 md:py-1.5 sm:p-3 md:gap-3"
+            "atlas-sticky-toolbar relative z-10 md:z-20 scroll-mt-[76px] flex flex-col gap-2 w-full transition-all duration-200",
+            isToolbarScrolled ? "items-center py-1" : "py-1"
           )}
         >
-          {isToolbarScrolled && (
-            <button
-              type="button"
-              data-scene-return
-              onClick={() => changeViewMode('scene')}
-              className="hidden shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 font-black text-emerald-800 shadow-sm transition hover:bg-emerald-100 md:inline-flex h-9 px-3 text-[11px]"
-            >
-              <Sparkles className="h-4 w-4 text-emerald-700" />{isEn ? '3D Scene' : '3D 场景'}
-            </button>
-          )}
-        <div style={{ flex: isToolbarScrolled ? '1 1 240px' : '1 1 420px' }} className={cn("min-w-0 md:mx-auto md:max-w-[620px] min-[1200px]:mx-0 min-[1200px]:max-w-[520px] transition-all", !isSearchOpen ? "hidden" : "w-full block")}>
-          <SearchAutocomplete
-            value={searchTerm}
-            suggestions={atlasSuggestionResult.suggestions}
-            selectedSpecies={null}
-            placeholder={t('encyclopedia.searchPlaceholder')}
-            inputLabel={t('encyclopedia.searchPlaceholder')}
-            submitLabel={t('encyclopedia.search')}
-            viewDetailsLabel={t('searchPage.viewDetails')}
-            reselectLabel={t('searchPage.chooseAgain')}
-            speciesGroupLabel={t('searchPage.speciesCandidates')}
-            careGroupLabel={t('searchPage.careCandidates')}
-            relatedGroupLabel={t('searchPage.relatedSearches')}
-            filterGroupLabel={t('searchPage.filterSuggestions')}
-            ownedLabel={quantity => t('searchPage.ownedQuantity', { count: quantity })}
-            totalSpeciesMatches={atlasSuggestionResult.totalSpeciesMatches}
-            viewAllSpeciesLabel={count => t('searchPage.viewAllSpecies', { count })}
-            compact={isToolbarScrolled}
-            onValueChange={handleSearchTermChange}
-            onSelectSuggestion={suggestion => {
-              setSelectedSearchSpecies(null);
-              if (suggestion.kind === 'species' && suggestion.targetId) {
-                const fish = allFishes.find(item => item.id === suggestion.targetId);
-                if (fish) {
-                  setSearchTerm(fish.name);
-                  setShowWishlistOnly(false);
-                  setActiveFilters({ ...emptyActiveFilters, keyword: fish.name });
-                  setResultPage(0);
-                  setFocusedCoverSpeciesId(fish.id);
-                  setIsSearchOpen(false);
-                  // A specific search result must open even when an onboarding
-                  // preset (e.g. Easy) excludes the fish from the grid.
-                  openSpeciesDetail(fish, `atlas-search-selected-${fish.id}`);
-                  return;
-                }
-              }
-              setSearchTerm(suggestion.query);
-              if (suggestion.kind === 'filter') {
-                applyFilterLabel(suggestion.query);
-                return;
-              }
-              setActiveFilters(prev => ({ ...prev, keyword: suggestion.query }));
-              setResultPage(0);
-              window.setTimeout(() => {
-                const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
-                grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 100);
-            }}
-            onSubmit={() => {
-              submitSearch();
-              window.setTimeout(() => {
-                const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
-                grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 100);
-            }}
-            onViewSelected={suggestion => {
-              const fish = allFishes.find(item => item.id === suggestion.targetId);
-              if (fish) openSpeciesDetail(fish, `atlas-search-selected-${fish.id}`);
-            }}
-            onReselect={() => setSelectedSearchSpecies(null)}
-            onViewAllSpecies={() => {
-              submitSearch();
-              window.setTimeout(() => {
-                const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
-                grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 100);
-            }}
-          />
-        </div>
-
-        <section style={{ flex: isToolbarScrolled ? '0 1 auto' : '1 1 420px' }} className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col gap-1.5 md:mx-0 md:max-w-none md:w-auto">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 w-full md:w-auto md:flex-wrap md:justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                setDraftFunctionTag(activeFilters.functionTag);
-                setDraftEnvironment(activeFilters.environment);
-                setDraftDifficulty(activeFilters.difficulty);
-                setDraftHousing(activeFilters.housing);
-                setFilterSheetMessage('');
-                setIsMoreFilterOpen(true);
-              }}
-              className={cn(
-                "inline-flex shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 shadow-2xs cursor-pointer",
-                isToolbarScrolled ? "h-8 w-8" : "h-9 w-9 md:h-10 md:w-10"
-              )}
-              aria-label={t('encyclopedia.moreFilters')}
-              title={t('encyclopedia.moreFilters')}
-              aria-expanded={isMoreFilterOpen}
-              aria-controls="atlas-inline-filter-panel"
-            >
-              <SlidersHorizontal className={isToolbarScrolled ? "h-3.5 w-3.5" : "h-4 w-4"} />
-            </button>
-            {primaryFunctionFilterOptions.map(({ label, count }) => {
-              const isActive = activeFilters.functionTag === label || activeFilters.environment === label;
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  data-encyclopedia-quick-filter={label}
-                  data-result-count={count}
-                  title={isEn ? String(count) + ' matching species' : '可筛选 ' + count + ' 种生物'}
-                  onClick={() => applyFilterLabel(label)}
-                  className={cn(
-                    "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11.5px] font-medium leading-none transition-colors cursor-pointer",
-                    isToolbarScrolled ? "h-8 px-2.5 text-[10px]" : "h-9 px-3 text-[11px] md:h-10 md:px-4 md:text-[12px]",
-                    isActive
-                      ? 'border-[#1E3F4B] bg-[#1E3F4B] text-white font-bold shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-[#1E3F4B]/30 hover:text-[#1E3F4B]'
-                  )}
-                >
-                  {filterLabelKeys[label] ? t('encyclopedia.' + filterLabelKeys[label]) : label}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {isToolbarScrolled && resultItemCount > resultPageSize && (
-          <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 ring-1 ring-slate-200">
-            <button
-              type="button"
-              onClick={() => goToResultPage(currentResultPage - 1)}
-              disabled={currentResultPage === 0}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-slate-700 transition hover:bg-white disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
-              aria-label={t('encyclopedia.prevGroup')}
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-            <span className="px-1 text-[11px] font-black text-slate-900">
-              {currentResultPage + 1} / {resultPageCount}
-            </span>
-            <button
-              type="button"
-              onClick={() => goToResultPage(currentResultPage + 1)}
-              disabled={currentResultPage >= resultPageCount - 1}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-slate-700 transition hover:bg-white disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
-              aria-label={t('encyclopedia.nextGroup')}
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
-
-        <div ref={inlineFilterHostRef} style={{ flex: '1 0 100%' }} className="w-full" />
-
-        <div
-          id="atlas-results"
-          style={{ flex: '1 0 100%' }}
-          className={cn(
-            "atlas-result-summary mx-0 md:mx-auto flex w-full items-center justify-between gap-2.5 rounded-[14px] bg-slate-50/80 border border-emerald-900/[0.06] px-3.5 py-1.5 transition-all duration-200",
-            isToolbarScrolled && "hidden !h-0 !p-0 !m-0 !border-0 overflow-hidden"
-          )}
-        >
-          {/* 左侧：精炼结果计数与轻量清空 */}
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-            <span className="text-[12px] font-bold text-slate-700 truncate">
-              {(filteredFishes.length + publicIdentityDisplayItems.length) > 0 ? (
+          {isToolbarScrolled ? (
+            /* Slim 36px floating scroll pill */
+            <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-2 shadow-[0_8px_22px_rgba(24,39,45,0.10)] backdrop-blur-md">
+              <button
+                type="button"
+                data-scene-return
+                onClick={() => changeViewMode('scene')}
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#EBF2F4] px-2.5 text-[12px] font-bold text-[#1E3F4B] hover:bg-[#DFECEF] transition-colors cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#1E3F4B]" />
+                <span>{isEn ? '3D View' : '3D 视图'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftFunctionTag(activeFilters.functionTag);
+                  setDraftEnvironment(activeFilters.environment);
+                  setDraftDifficulty(activeFilters.difficulty);
+                  setDraftHousing(activeFilters.housing);
+                  setFilterSheetMessage('');
+                  setIsMoreFilterOpen(true);
+                }}
+                className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] font-bold text-slate-600 hover:bg-slate-100 hover:text-[#1E3F4B] transition-colors cursor-pointer"
+                aria-label={t('encyclopedia.moreFilters')}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Filter' : '筛选'}</span>
+              </button>
+              {resultItemCount > resultPageSize && (
                 <>
-                  {isEn ? 'Total ' : '共 '}
-                  <span className="font-mono font-extrabold text-emerald-800">{filteredFishes.length + publicIdentityDisplayItems.length}</span>
-                  {isEn ? ' catalog records' : ' 种图鉴记录'}
-                  {publicIdentityDisplayItems.length > 0 && (
-                    <span className="ml-1.5 text-[10px] font-medium text-amber-700">
-                      {isEn ? `(${publicIdentityDisplayItems.length} care pending)` : `（${publicIdentityDisplayItems.length} 种资料待补）`}
+                  <span className="h-3.5 w-px bg-slate-200" aria-hidden="true" />
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => goToResultPage(currentResultPage - 1)}
+                      disabled={currentResultPage === 0}
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
+                      aria-label={t('encyclopedia.prevGroup')}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="px-1 font-mono text-[11px] font-bold text-[#1E3F4B] tabular-nums">
+                      {currentResultPage + 1} / {resultPageCount}
                     </span>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => goToResultPage(currentResultPage + 1)}
+                      disabled={currentResultPage >= resultPageCount - 1}
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:pointer-events-none disabled:opacity-30 cursor-pointer"
+                      aria-label={t('encyclopedia.nextGroup')}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </>
-              ) : (
-                <>{resultTitle}</>
               )}
-            </span>
-            {hasAnyActiveCriteria && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 hover:underline px-1.5 py-0.5 transition-colors cursor-pointer"
-              >
-                {t('encyclopedia.clear')}
-              </button>
-            )}
-          </div>
-
-          {/* 右侧：紧凑微型翻页胶囊 */}
-          {resultItemCount > resultPageSize && (
-            <div className="atlas-inline-pager flex items-center gap-1 shrink-0 rounded-full bg-white/95 border border-slate-200/80 px-1 py-0.5 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => goToResultPage(currentResultPage - 1)}
-                disabled={currentResultPage === 0}
-                className="flex h-5.5 w-5.5 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
-                aria-label={t('encyclopedia.prevGroup')}
-              >
-                <ChevronLeft className="h-3 w-3" />
-              </button>
-              <span className="px-1 font-mono text-[10.5px] font-bold text-slate-700 tabular-nums">
-                {currentResultPage + 1} / {resultPageCount}
-              </span>
-              <button
-                type="button"
-                onClick={() => goToResultPage(currentResultPage + 1)}
-                disabled={currentResultPage >= resultPageCount - 1}
-                className="flex h-5.5 w-5.5 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
-                aria-label={t('encyclopedia.nextGroup')}
-              >
-                <ChevronRight className="h-3 w-3" />
-              </button>
             </div>
+          ) : (
+            /* Clean borderless search + 2-row micro-chip filters */
+            <>
+              {/* Row 0: Always-visible Search + Real Count + Reset + Pager + Advanced Filter */}
+              <div className="flex flex-wrap items-center gap-2 w-full">
+                <div className="min-w-[200px] flex-1">
+                  <SearchAutocomplete
+                    value={searchTerm}
+                    suggestions={atlasSuggestionResult.suggestions}
+                    selectedSpecies={null}
+                    placeholder={isEn ? 'Search fish, traits, or tank use (e.g. Guppy, algae, nano)' : '搜鱼名、特点或用途，如 孔雀鱼、除藻、小缸'}
+                    inputLabel={isEn ? 'Search fish, traits, or tank use' : '搜鱼名、特点或用途'}
+                    submitLabel={t('encyclopedia.search')}
+                    viewDetailsLabel={t('searchPage.viewDetails')}
+                    reselectLabel={t('searchPage.chooseAgain')}
+                    speciesGroupLabel={t('searchPage.speciesCandidates')}
+                    careGroupLabel={t('searchPage.careCandidates')}
+                    relatedGroupLabel={t('searchPage.relatedSearches')}
+                    filterGroupLabel={t('searchPage.filterSuggestions')}
+                    ownedLabel={quantity => t('searchPage.ownedQuantity', { count: quantity })}
+                    totalSpeciesMatches={atlasSuggestionResult.totalSpeciesMatches}
+                    viewAllSpeciesLabel={count => t('searchPage.viewAllSpecies', { count })}
+                    compact
+                    hideSubmit
+                    onValueChange={handleSearchTermChange}
+                    onSelectSuggestion={suggestion => {
+                      setSelectedSearchSpecies(null);
+                      if (suggestion.kind === 'species' && suggestion.targetId) {
+                        const fish = allFishes.find(item => item.id === suggestion.targetId);
+                        if (fish) {
+                          setSearchTerm(fish.name);
+                          setShowWishlistOnly(false);
+                          setActiveFilters({ ...emptyActiveFilters, keyword: fish.name });
+                          setResultPage(0);
+                          setFocusedCoverSpeciesId(fish.id);
+                          setIsSearchOpen(false);
+                          return;
+                        }
+                      }
+                      setSearchTerm(suggestion.query);
+                      if (suggestion.kind === 'filter') {
+                        applyFilterLabel(suggestion.query);
+                        return;
+                      }
+                      setActiveFilters(prev => ({ ...prev, keyword: suggestion.query }));
+                      setResultPage(0);
+                      window.setTimeout(() => {
+                        const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
+                        grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 100);
+                    }}
+                    onSubmit={() => {
+                      submitSearch();
+                      window.setTimeout(() => {
+                        const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
+                        grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 100);
+                    }}
+                    onViewSelected={suggestion => {
+                      const fish = allFishes.find(item => item.id === suggestion.targetId);
+                      if (fish) openSpeciesDetail(fish, `atlas-search-selected-${fish.id}`);
+                    }}
+                    onReselect={() => setSelectedSearchSpecies(null)}
+                    onViewAllSpecies={() => {
+                      submitSearch();
+                      window.setTimeout(() => {
+                        const grid = document.getElementById('atlas-grid') || document.querySelector('[data-species-card]');
+                        grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 100);
+                    }}
+                  />
+                </div>
+
+                <div id="atlas-results" className="hidden md:flex items-center gap-1.5 shrink-0 ml-auto">
+                  <span className="text-[12px] font-bold text-slate-500 whitespace-nowrap">
+                    {(filteredFishes.length + publicIdentityDisplayItems.length) > 0 ? (
+                      <>
+                        {isEn ? '' : '共 '}
+                        <span className="font-mono font-extrabold text-[#1E3F4B]">
+                          {filteredFishes.length + publicIdentityDisplayItems.length}
+                        </span>
+                        {isEn ? ' species' : ' 种'}
+                      </>
+                    ) : (
+                      <>{resultTitle}</>
+                    )}
+                  </span>
+                  {hasAnyActiveCriteria && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="text-[11.5px] font-bold text-slate-500 hover:text-rose-600 px-1.5 py-0.5 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {isEn ? 'Reset' : '重置'}
+                    </button>
+                  )}
+                  {resultItemCount > resultPageSize && (
+                    <div className="atlas-inline-pager flex items-center gap-0.5 shrink-0 rounded-full bg-white border border-slate-200/80 px-1 py-0.5 shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => goToResultPage(currentResultPage - 1)}
+                        disabled={currentResultPage === 0}
+                        className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        aria-label={t('encyclopedia.prevGroup')}
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="px-1 font-mono text-[11px] font-bold text-[#1E3F4B] tabular-nums">
+                        {currentResultPage + 1} / {resultPageCount}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToResultPage(currentResultPage + 1)}
+                        disabled={currentResultPage >= resultPageCount - 1}
+                        className="flex h-6 w-6 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        aria-label={t('encyclopedia.nextGroup')}
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftFunctionTag(activeFilters.functionTag);
+                    setDraftEnvironment(activeFilters.environment);
+                    setDraftDifficulty(activeFilters.difficulty);
+                    setDraftHousing(activeFilters.housing);
+                    setFilterSheetMessage('');
+                    setIsMoreFilterOpen(true);
+                  }}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#1E3F4B] shadow-2xs cursor-pointer"
+                  aria-label={t('encyclopedia.moreFilters')}
+                  title={t('encyclopedia.moreFilters')}
+                  aria-expanded={isMoreFilterOpen}
+                  aria-controls="atlas-inline-filter-panel"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Row 1: Purpose / Traits — Ultra-compact 24px/11px colored-dot micro-chips */}
+              <div className="flex items-center gap-[5px] overflow-x-auto scrollbar-none py-0.5 w-full [mask-image:linear-gradient(to_right,black_92%,transparent)] md:[mask-image:none]">
+                {[
+                  { key: '全部', label: isEn ? 'All' : '全部', dot: null },
+                  { key: '新手好养', label: isEn ? 'Easy' : '新手', dot: '#10B981' },
+                  { key: '小缸适合', label: isEn ? 'Nano' : '小缸', dot: '#0EA5E9' },
+                  { key: '适合草缸', label: isEn ? 'Planted' : '草缸', dot: '#22C55E' },
+                  { key: '清洁工具', label: isEn ? 'Algae' : '除藻', dot: '#7C3AED' },
+                  { key: '观赏鱼', label: isEn ? 'Peaceful' : '观赏', dot: '#F43F5E' },
+                ].map(opt => {
+                  const isActive = opt.key === '全部' ? !activeFilters.functionTag : activeFilters.functionTag === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      data-encyclopedia-quick-filter={opt.key}
+                      onClick={() => applyFunctionFilter(opt.key)}
+                      className={cn(
+                        "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11px] leading-none transition-all cursor-pointer",
+                        isActive
+                          ? "bg-white text-[#1E3F4B] font-semibold border border-black/8 shadow-[0_1px_6px_rgba(24,39,45,0.10)]"
+                          : "bg-[#ECEFF1] text-[#475569] font-medium border border-transparent hover:bg-[#E1E6E9] hover:text-[#1E3F4B]"
+                      )}
+                    >
+                      {opt.dot && (
+                        <span className="h-[5px] w-[5px] rounded-full shrink-0" style={{ backgroundColor: opt.dot }} aria-hidden="true" />
+                      )}
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Row 2: Environment / Equipment — Ultra-compact 24px/11px icon micro-chips */}
+              <div className="flex items-center gap-[5px] overflow-x-auto scrollbar-none py-0.5 w-full [mask-image:linear-gradient(to_right,black_92%,transparent)] md:[mask-image:none]">
+                {[
+                  { key: '全部', label: isEn ? 'All Env' : '全部环境', icon: '' },
+                  { key: '淡水', label: isEn ? 'Fresh' : '淡水', icon: '💧' },
+                  { key: '海水', label: isEn ? 'Marine' : '海水', icon: '🌊' },
+                  { key: '需加热', label: isEn ? 'Heater' : '加热', icon: '🌡️' },
+                  { key: '不需加热', label: isEn ? 'No Heat' : '免加热', icon: '❄️' },
+                  { key: '草缸', label: isEn ? 'Planted' : '草缸', icon: '🌿' },
+                  { key: '小缸', label: isEn ? 'Small' : '小缸', icon: '📦' },
+                ].map(opt => {
+                  const isActive = opt.key === '全部' ? !activeFilters.environment : activeFilters.environment === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      data-encyclopedia-env-filter={opt.key}
+                      onClick={() => applyEnvironmentFilter(opt.key)}
+                      className={cn(
+                        "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] leading-none transition-all cursor-pointer",
+                        isActive
+                          ? "bg-[#EDF3F5] text-[#1E3F4B] font-semibold border border-[#1E3F4B]"
+                          : "bg-[#ECEFF1] text-[#475569] font-medium border border-transparent hover:bg-[#E1E6E9] hover:text-[#1E3F4B]"
+                      )}
+                    >
+                      {opt.icon && <span className="text-[11px]" aria-hidden="true">{opt.icon}</span>}
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+                {hasAnyActiveCriteria && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="md:hidden shrink-0 text-[11.5px] font-bold text-slate-500 hover:text-rose-600 px-2 py-0.5 cursor-pointer whitespace-nowrap"
+                  >
+                    {isEn ? 'Reset' : '重置'}
+                  </button>
+                )}
+              </div>
+            </>
           )}
+
+          <div ref={inlineFilterHostRef} className="w-full" />
         </div>
-      </div>
 
         <div id="atlas-grid" className="mt-4 grid scroll-mt-[178px] grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 w-full px-0">
           {pagedAtlasItems.map((item) => {
@@ -2627,9 +2570,7 @@ export default function Encyclopedia() {
                     {/* Bottom Action Dock: 主流行业标准按钮 (双向箭头混养 + 圆圈加号入缸) */}
                     <div className="mt-auto flex items-center justify-end gap-1.5 pt-1">
                       {isPriorityAtlasReferenceOnly(fish) ? <span data-atlas-reference-only={fish.id} className="text-[11px] text-slate-600 leading-snug">{isEn?'Care reference only':'仅养护参考'}</span> : <>
-                      {/* 1. 混养测算 (主流双向对比胶囊) */}
-                      <button
-                        type="button"
+                      <button                        type="button"
                         onClick={(event) => {
                           event.stopPropagation();
                           handleAddToCalculator(fish, event.currentTarget);
@@ -2662,8 +2603,7 @@ export default function Encyclopedia() {
                         aria-label={isEn ? "Add to Tank" : "选鱼入缸"}
                       >
                         <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
-                      </button>
-                      </>}                    </div>
+                      </button></>}                    </div>
                   </div>
                 </div>
               );
@@ -2753,10 +2693,8 @@ export default function Encyclopedia() {
                 {renderSpeciesEditorialChips(fish, theme, compactTags, isEn)}
                 {/* Bottom Pure Symbol Action Dock (Duotone Scale + Plus) */}
                 <div className="mt-auto flex items-center justify-end gap-1.5 pt-1">
-                  {/* 1. 混养测算 (主流双向对比胶囊) */}
                   {isPriorityAtlasReferenceOnly(fish) ? <span data-atlas-reference-only={fish.id} className="text-[11px] text-slate-600 leading-snug">{isEn?'Care reference only':'仅养护参考'}</span> : <>
-                  <button
-                    type="button"
+                  <button                    type="button"
                     onClick={(event) => {
                       event.stopPropagation();
                       handleAddToCalculator(fish, event.currentTarget);
@@ -2789,8 +2727,7 @@ export default function Encyclopedia() {
                     aria-label={isEn ? "Add to Tank" : "选鱼入缸"}
                   >
                     <Plus className="h-3.5 w-3.5 stroke-[2.2]" />
-                  </button>
-                  </>}                </div>
+                  </button></>}                </div>
               </div>
             </div>
           );
@@ -2820,7 +2757,7 @@ export default function Encyclopedia() {
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <div className="rounded-full bg-emerald-50 px-2 py-2 text-center text-[12px] font-black tabular-nums text-emerald-800 ring-1 ring-emerald-100">
+            <div className="rounded-full border border-slate-200/80 bg-white px-2 py-1.5 text-center text-[12px] font-bold tabular-nums text-[#1E3F4B]">
               {currentResultPage + 1} / {resultPageCount}
             </div>
             <button
@@ -2844,10 +2781,10 @@ export default function Encyclopedia() {
               <ChevronsRight className="h-4 w-4" />
             </button>
           </div>
-          <div className="hidden max-w-full items-center gap-2 rounded-full border border-white/80 bg-white/88 px-4 py-3 shadow-sm backdrop-blur-sm md:inline-flex">
-            <button type="button" onClick={() => goToResultPage(currentResultPage - 1)} disabled={currentResultPage === 0} className="flex h-11 min-w-[112px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-4 text-[13px] font-black text-ink/70 disabled:bg-bg disabled:text-ink/28"><ChevronLeft className="h-4 w-4" />{t('encyclopedia.prevGroup')}</button>
-            <div className="min-w-[104px] rounded-full bg-emerald-50 px-4 py-2 text-center text-[12px] font-black text-emerald-800 ring-1 ring-emerald-100">{t('encyclopedia.showingGroupCount', { current: currentResultPage + 1, total: resultPageCount })}</div>
-            <button type="button" onClick={() => goToResultPage(currentResultPage + 1)} disabled={currentResultPage >= resultPageCount - 1} className="flex h-11 min-w-[112px] items-center justify-center gap-1.5 rounded-full border border-border bg-white px-4 text-[13px] font-black text-ink/70 disabled:bg-bg disabled:text-ink/28">{t('encyclopedia.nextGroup')}<ChevronRight className="h-4 w-4" /></button>
+          <div className="hidden max-w-full items-center gap-2 rounded-full border border-slate-200/70 bg-white/95 px-2.5 py-1.5 shadow-sm backdrop-blur-sm md:inline-flex">
+            <button type="button" onClick={() => goToResultPage(currentResultPage - 1)} disabled={currentResultPage === 0} className="flex h-9 min-w-[96px] items-center justify-center gap-1 rounded-full border border-slate-200/80 bg-white px-3.5 text-[12.5px] font-bold text-[#1E3F4B] hover:bg-slate-50 disabled:bg-bg disabled:text-ink/28 cursor-pointer"><ChevronLeft className="h-4 w-4" />{t('encyclopedia.prevGroup')}</button>
+            <div className="min-w-[88px] rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-center text-[12px] font-bold text-[#1E3F4B] tabular-nums">{t('encyclopedia.showingGroupCount', { current: currentResultPage + 1, total: resultPageCount })}</div>
+            <button type="button" onClick={() => goToResultPage(currentResultPage + 1)} disabled={currentResultPage >= resultPageCount - 1} className="flex h-9 min-w-[96px] items-center justify-center gap-1 rounded-full border border-slate-200/80 bg-white px-3.5 text-[12.5px] font-bold text-[#1E3F4B] hover:bg-slate-50 disabled:bg-bg disabled:text-ink/28 cursor-pointer">{t('encyclopedia.nextGroup')}<ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
       )}
@@ -2948,29 +2885,22 @@ export default function Encyclopedia() {
       </div>
       ) : null}
       {viewMode === 'compatibility' && (
-        <div id="compatibility-calculator" className="scroll-mt-6 max-w-6xl mx-auto w-full flex flex-col gap-2 md:gap-6">
-          <StandardSubpageHeader
-            className="hidden md:flex"
-            variant="card"
-            eyebrow={isEn ? 'COMPATIBILITY ENGINE · 混养预测' : '智能混养计算器 · 科学裁决'}
-            title={isEn ? 'Cross-Species Compatibility & Risk Diagnosis' : '水族混养冲突与生态兼容诊断'}
-            subtitle={
-              isEn
-                ? 'Simulate predation risks, territorial boundaries, water parameters overlap, and temperature conflict before buying livestock.'
-                : '入缸前推演领地争端、体型吞食、水质酸碱温差与生态位冲突，防患于未然。'
-            }
-            backFallbackPath="/encyclopedia?mode=browse"
-            actions={
+        <div id="compatibility-calculator" className="scroll-mt-6 max-w-6xl mx-auto w-full flex flex-col gap-3">
+          <div className="hidden md:flex items-center justify-between gap-3 py-1">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => changeViewMode('browse')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-bold text-slate-700 shadow-2xs hover:border-[#1E3F4B]/40 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] transition-all cursor-pointer"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-slate-200/90 bg-white px-3 text-[12px] font-bold text-[#1E3F4B] shadow-2xs hover:bg-[#EFF6F8] transition-colors cursor-pointer"
               >
-                <ArrowLeft className="h-3.5 w-3.5 text-[#1E3F4B]" />
-                <span>{isEn ? 'Back to Atlas' : '返回浏览图鉴'}</span>
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Back' : '返回'}</span>
               </button>
-            }
-          />
+              <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[#1E3F4B]">
+                {isEn ? 'Can They Live Together?' : '能不能一起养'}
+              </h1>
+            </div>
+          </div>
         <CompatibilityRiskCalculator
           speciesIds={calculatorSpeciesIds}
           onSpeciesIdsChange={setCalculatorSpeciesIds}
@@ -3017,48 +2947,23 @@ export default function Encyclopedia() {
             const isInCalc = calculatorSpeciesIds.includes(selectedGroupVariant.id);
             const priorityProfile = isPriorityAtlasRecord(selectedGroupVariant);
             const referenceOnly = isPriorityAtlasReferenceOnly(selectedGroupVariant);
-
-            // Correct only exact stale publisher templates, using the matching
-            // catalog identity and an independently different local care explanation.
-            // Display-only: do not rewrite publication snapshots or T2 eligibility.
+            // Display-only mitigation for a provably miscopied plant-care template
+            // in older published species rows. Do not change API publication,
+            // Reviewer/Field Authority decisions, or the compatibility engine.
             const seedHousing = seedFishData.find(item => item.id === selectedGroupVariant.id);
-            const sameSeedTaxon = !!seedHousing &&
-              seedHousing.scientificName === selectedGroupVariant.scientificName;
             const mistakenPlantTemplate = '属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。';
-            const mistakenBettaTemplate = '斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。';
-            const trustedAlternateHousing = sameSeedTaxon &&
-              !!seedHousing?.housingReason?.trim() &&
-              seedHousing.housingReason.trim() !== selectedGroupVariant.housingReason?.trim();
-            const isSeedFish = !!seedHousing &&
-              !['水草', '硬景/底床', '虾螺蟹'].includes(seedHousing.category);
             const repairAtlasCopy = selectedGroupVariant.housingReason?.trim() === mistakenPlantTemplate &&
-              trustedAlternateHousing && isSeedFish;
-            const repairNonBettaCopy = selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
-              trustedAlternateHousing && isSeedFish &&
-              !selectedGroupVariant.scientificName?.startsWith('Betta ');
-            // An independently unmatched taxonomy must never inherit the seed's
-            // species-specific advice; show a neutral pending warning instead.
-            const unmatchedBettaCopy = selectedGroupVariant.id === 'sp_0177' &&
-              selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
-              !!seedHousing && !sameSeedTaxon;
+              !!seedHousing && seedHousing.housingMode === '谨慎混养' &&
+              /(?:不是|而非|并非)水草或造景/.test(seedHousing.housingReason || '') &&
+              seedHousing.scientificName === selectedGroupVariant.scientificName;
+            // Respect a stronger existing single-housing label while removing the
+            // invalid plant copy. This affects atlas presentation only.
             const existingRole = getSpeciesRole(selectedGroupVariant, isEn);
             const standaloneAdvice = repairAtlasCopy && (
               getSpeciesHousingAuthority(selectedGroupVariant, isEn).solitaryRequired ||
               existingRole.includes('Single Species') || existingRole.includes('建议单养'));
-            // Wrong 'plant = safe mixing' labels never become green merely because
-            // the reference species was previously classed as easy to keep.
-            const atlasHousingMode = standaloneAdvice ? '建议单养'
-              : repairAtlasCopy ? '谨慎混养' : selectedGroupVariant.housingMode;
-            const heldGeophagusCopy = ['sp_0217', 'sp_0270', 'sp_0414'].includes(selectedGroupVariant.id) &&
-              selectedGroupVariant.housingReason?.trim() === mistakenBettaTemplate &&
-              selectedGroupVariant.scientificName?.startsWith('Geophagus ') &&
-              sameSeedTaxon && seedHousing?.housingReason?.startsWith('慈鲷类常有领地意识');
-            const atlasHousingReason = heldGeophagusCopy
-              ? '【身份待核】该贸易品系的真实原种尚未确定，目前缺少可用于混养决策的专属行为证据。在确认身份、成体尺寸及空间需求之前，建议先独立规划缸位；属级养护资料仅供参考。'
-              : repairNonBettaCopy || repairAtlasCopy ? seedHousing!.housingReason
-              : unmatchedBettaCopy
-                ? '【身份待核】原有行为描述误用了斗鱼通用模板；本站目录与参考原种身份仍有差异，不能据此判断混养安全，须核对实际品系与同缸条件。'
-                : selectedGroupVariant.housingReason;
+            const atlasHousingMode = standaloneAdvice ? '建议单养' : repairAtlasCopy ? seedHousing!.housingMode : selectedGroupVariant.housingMode;
+            const atlasHousingReason = repairAtlasCopy ? seedHousing!.housingReason : selectedGroupVariant.housingReason;
             // Exact display guard for old published descriptions from the local
             // 291-species catalog. This does not change taxonomic authority,
             // care approvals, compatibility or the published API snapshot.
@@ -3146,7 +3051,7 @@ export default function Encyclopedia() {
                               }}
                               className={`relative flex h-7 w-7 sm:h-7.5 sm:w-7.5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                                 active
-                                  ? 'border-2 border-emerald-600 bg-white shadow-2xs ring-2 ring-emerald-500/25 scale-105'
+                                  ? 'border-2 border-[#1E3F4B] bg-white shadow-2xs ring-2 ring-[#1E3F4B]/20 scale-105'
                                   : 'border-slate-200/80 bg-slate-50 hover:bg-white hover:border-slate-300'
                               }`}
                             >
@@ -3158,7 +3063,7 @@ export default function Encyclopedia() {
                                 />
                               </span>
                               {active && (
-                                <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-emerald-600 ring-1 ring-white" />
+                                <span className="absolute -bottom-0.5 h-1.5 w-1.5 rounded-full bg-[#1E3F4B] ring-1 ring-white" />
                               )}
                             </button>
                           );
@@ -3190,11 +3095,11 @@ export default function Encyclopedia() {
                     <div className="rounded-[14px] border border-slate-200/80 bg-slate-50/80 p-2.5 shadow-2xs">
                       <div className="flex items-center justify-between mb-1.5 px-0.5">
                         <span className="text-[10.5px] font-bold text-slate-700 flex items-center gap-1.5">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B]" />
                           <span>{isEn ? 'Variants' : '品系 / 变种选择'}</span>
                           <span className="text-[9px] font-mono text-slate-400">({selectedGroup.variantCount})</span>
                         </span>
-                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50/80 border border-emerald-200/60 rounded-full px-2 py-0.5">
+                        <span className="text-[10px] font-semibold text-[#1E3F4B] bg-[#EFF6F8] border border-[#1E3F4B]/20 rounded-full px-2 py-0.5">
                           {selectedGroupVariant.name}
                         </span>
                       </div>
@@ -3216,7 +3121,7 @@ export default function Encyclopedia() {
                               }}
                               className={`group relative flex h-9.5 w-9.5 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-[10px] border transition-all cursor-pointer ${
                                 active
-                                  ? 'border-2 border-emerald-600 bg-white ring-2 ring-emerald-500/25 shadow-2xs scale-105'
+                                  ? 'border-2 border-[#1E3F4B] bg-white ring-2 ring-[#1E3F4B]/20 shadow-2xs scale-105'
                                   : 'border-slate-200 bg-white/70 hover:bg-white hover:border-slate-300'
                               }`}
                             >
@@ -3228,7 +3133,7 @@ export default function Encyclopedia() {
                                 />
                               </span>
                               {active && (
-                                <span className="absolute -bottom-1 h-1.5 w-1.5 rounded-full bg-emerald-600 ring-1 ring-white" />
+                                <span className="absolute -bottom-1 h-1.5 w-1.5 rounded-full bg-[#1E3F4B] ring-1 ring-white" />
                               )}
                             </button>
                           );
@@ -3267,34 +3172,21 @@ export default function Encyclopedia() {
                         {selectedGroupVariant.scientificName}
                         {['sp_0110','sp_0217','sp_0270','sp_0414'].includes(selectedGroupVariant.id) && (
                           <span data-atlas-scientific-identity-held={selectedGroupVariant.id}
-                            className="mt-0.5 inline-block text-[10px] font-semibold not-italic text-amber-700">
-                            {isEn ? 'Catalog scientific name unverified' : '目录学名待核 · 勿按此名直接配鱼'}
-                          </span>
-                        )}
-                        {selectedGroupVariant.id === 'sp_0177' &&
-                          selectedGroupVariant.scientificName === 'Pterophyllum scalare var. Blue' && (
-                          <span data-atlas-variety-identity-pending="sp_0177"
-                            className="mt-0.5 inline-block text-[10px] font-semibold not-italic text-amber-700">
-                            {isEn ? 'Trade strain unverified · Blue Diamond equivalence not established' : '品系命名待核 · 与 Blue Diamond 是否同品系尚未确认'}
+                            className="mt-0.5 block text-[10px] font-normal not-italic text-slate-400">
+                            {isEn ? 'Similar trade names exist; confirm before buying' : '市面同名品种较多，买前建议确认'}
                           </span>
                         )}
                       </p>
 
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
-                        <span
-                          data-atlas-care-difficulty-unverified={isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant) ? selectedGroupVariant.id : undefined}
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
-                            isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant)
-                              ? 'bg-amber-50 text-amber-800'
-                              : selectedGroupVariant.difficulty === 'Easy'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : selectedGroupVariant.difficulty === 'Medium'
-                                  ? 'bg-sky-100 text-sky-800'
-                                  : 'bg-amber-100 text-amber-800'
-                          }`}>
-                          {isBalloonBlueAcaraDifficultyUnverified(selectedGroupVariant)
-                            ? (isEn ? 'Care level unverified' : '难度待核')
-                            : getDifficultyLabel(selectedGroupVariant.difficulty)}
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
+                          selectedGroupVariant.difficulty === 'Easy'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : selectedGroupVariant.difficulty === 'Medium'
+                              ? 'bg-sky-100 text-sky-800'
+                              : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {getDifficultyLabel(selectedGroupVariant.difficulty)}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium text-slate-700">
                           {priorityProfile ? (isEn ? 'Category-specific care' : '分类养护资料') : <>{selectedGroupVariant.waterType === 'saltwater' ? '海水' : selectedGroupVariant.waterType === 'brackish' ? '汽水' : selectedGroupVariant.waterType === 'freshwater' ? '淡水' : `${getCareTaxonomyPath(selectedGroupVariant).waterType}（分类参考）`} · {selectedGroupVariant.temperament === 'Peaceful' ? '温和' : selectedGroupVariant.temperament === 'Aggressive' ? '好斗' : '有领地性'}</>}                        </span>
@@ -3320,15 +3212,9 @@ export default function Encyclopedia() {
                       const minTank = getMinimumTankLiters(selectedGroupVariant);
                       const sizeProfile = buildSpeciesKnowledgeProfile(selectedGroupVariant).knowledge.spaceAndGrowth;
                       const adult = sizeProfile?.evidence.reviewStatus === 'reviewed' ? sizeProfile.adultLengthCm : null;
-                      // One provenance-aware source projection for both inline cards
-                      // and the source archive; current records remain unchanged.
-                      const { source, exact, independentlyReferencedHeldLoach, heldOriginalSourcePreview,
-                        heldDomesticTradePreview, verifiedLegacySynonym, findReference } = getAtlasHouseholdCareReferences(
-                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
-                        reviewed.identityHeld,
-                      );
-                      // Identity-held genus/trade sources are contextual references only.
-                      // Never promote them to species-specific metrics or T2 authority.
+                      const source = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
+                      // Identity-held genus/trade facts are context for readers, never
+                      // species-specific husbandry limits or Compatibility evidence.
                       const genusContextOnly = !!source && reviewed.identityHeld &&
                         ['sp_0217', 'sp_0270', 'sp_0414'].includes(selectedGroupVariant.id) &&
                         source.speciesId === selectedGroupVariant.id &&
@@ -3342,8 +3228,142 @@ export default function Encyclopedia() {
                         source.publisherScientificName === 'Channa bipuli' &&
                         source.sourceReview !== 'insufficient' && !source.fieldAuthorityApproved &&
                         !source.compatibilityEligible && /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
-                      // Archived source-only facts never change the reviewed
-                      // knowledge ranges or compatibility / stocking eligibility.
+                      // Exact archived Yo-Yo Loach household care is visible as source-only
+                      // while its taxonomic/trade identity remains formally held.
+                      const independentlyReferencedHeldLoach = !!source &&
+                        selectedGroupVariant.id === 'sp_0127' &&
+                        selectedGroupVariant.scientificName === 'Botia almorhae' &&
+                        source.scientificName === 'Botia almorhae' &&
+                        source.sourceScope === 'exact_species' &&
+                        source.publisher === 'Fishkeeping' &&
+                        source.sourceUrl === 'https://www.fishkeeping.co.uk/modules/caresheets/caresheet.php?caresheetID=200' &&
+                        source.sourcePageSHA256 === '7bdedb214400c20b03e76e370587620a1aa570c456dea1343372ff2b895b1a70' &&
+                        source.fieldAuthorityApproved === false && source.compatibilityEligible === false;
+                      const exact = !!source && (!reviewed.identityHeld || independentlyReferencedHeldLoach) &&
+                        source.sourceReview !== 'insufficient' &&
+                        source.sourceScope === 'exact_species' &&
+                        source.publisher !== 'FishBase' && // FishBase environment/maximum records are not household husbandry guidance.
+                        source.scientificName.trim().toLowerCase() === (selectedGroupVariant.scientificName || '').trim().toLowerCase() &&
+                        /^[a-f0-9]{64}$/.test(source.sourcePageSHA256);
+                      const independentlyMatchedGuppy = !!source &&
+                        (selectedGroupVariant.id === 'sp_0145' || selectedGroupVariant.id === 'sp_0170') &&
+                        source.sourceScope === 'base_species_only' &&
+                        source.scientificName === 'Poecilia reticulata' &&
+                        source.priorityVarietyCareEvidence?.family === 'guppy' &&
+                        source.priorityVarietyCareEvidence.strictMetricEligible === true &&
+                        source.priorityVarietyCareEvidence.catalogScientificName === selectedGroupVariant.scientificName &&
+                        source.priorityVarietyCareEvidence.variantCareApproved === false &&
+                        source.priorityVarietyCareEvidence.compatibilityEligible === false &&
+                        /^[a-f0-9]{64}$/.test(source.priorityVarietyCareEvidence.primarySource.originalPageSHA256);
+                      // Identity-HOLD remains intact in Domain/T2. A separately archived,
+                      // exact taxon-linked original-species care page may only fill the
+                      // UI's source-reference layer, explicitly marked as identity pending.
+                      const heldOriginalSourcePreview=!!source && reviewed.identityHeld &&
+                        !!source.heldOriginalCareCandidate && source.sourceReview!=='insufficient' &&
+                        source.heldOriginalCareCandidate.catalogScientificName===selectedGroupVariant.scientificName &&
+                        (source.heldOriginalCareCandidate.evidenceScope==='identity_held_original_species_context' ||
+                         source.heldOriginalCareCandidate.evidenceScope==='identity_held_domestic_trade_context') &&                        source.heldOriginalCareCandidate.fieldAuthorityApproved===false &&
+                        source.heldOriginalCareCandidate.compatibilityEligible===false &&
+                        source.fieldAuthorityApproved===false && source.compatibilityEligible===false;
+                      const heldDomesticTradePreview=heldOriginalSourcePreview &&
+                        source?.heldOriginalCareCandidate?.evidenceScope==='identity_held_domestic_trade_context';
+                      type Field = 'temperature'|'ph'|'gh'|'adult_size'|'tank_size'|'group_size'|'temperament';
+                      const findReference = (field: Field) => {
+                        // Reviewed facts remain authoritative. Display the parent species'
+                        // documented HOME recommended water conditions when no review exists,
+                        // not a different biological tolerance range for each trade colour.
+                        if (source?.sourceReview==='insufficient' ||
+                            (reviewed.identityHeld && !independentlyMatchedGuppy && !independentlyReferencedHeldLoach && !heldOriginalSourcePreview)) return null;                        if(heldOriginalSourcePreview){
+                          const heldField=source?.heldOriginalCareCandidate?.fields.find(f=>
+                            f.field===field && f.sourceReview==='pending' &&
+                            f.fieldAuthorityApproved===false && f.compatibilityEligible===false &&
+                            f.sourceScope==='original_species_or_related_form_context' &&
+                            f.sourceUrl.startsWith('https://') && /^[a-f0-9]{64}$/.test(f.sourcePageSHA256));
+                          if (!heldField && field === 'adult_size' && selectedGroupVariant.id === 'sp_0374') {
+                            // Exact-name trade reference, NOT an independently approved
+                            // variant, HTML original, or eligibility for T2. Other six
+                            // identity-held original-species fields remain unchanged.
+                            const variant = source?.next25SourceOnlyCandidate;
+                            const match = variant?.fields.find(item =>
+                              item.field === 'adult_size' &&
+                              item.sourceScope === 'named_variant_trade_web_extract_not_raw_html' &&
+                              item.sourceReview === 'pending' &&
+                              item.fieldAuthorityApproved === false &&
+                              item.compatibilityEligible === false &&
+                              item.sourceUrl === 'https://www.mariolabali.com/catalog/freshwater-fish/american-cichlids/short-body-oscar' &&
+                              /^[a-f0-9]{64}$/.test(item.sourcePageSHA256));
+                            if (variant?.catalogScientificName === selectedGroupVariant.scientificName && match &&
+                                variant.fieldAuthorityApproved === false && variant.compatibilityEligible === false) {
+                              return {
+                                value:match.value,url:match.sourceUrl,publisher:match.publisher,
+                                scope:'shared' as const,
+                                sharedNote:'仅为 Short Body Oscar 商家品系参考；网页文本已归档并注明不是原始 HTML，不构成精确繁殖线身份批准、成体统一上限或混养许可。',
+                                directValue:null,directUrl:null,directPublisher:null,
+                              };
+                            }
+                          }
+                          if(!heldField)return null;
+                          return {
+                            value:heldField.value,url:heldField.sourceUrl,publisher:heldField.publisher,
+                            scope:'shared' as const,
+                            sharedNote:heldDomesticTradePreview
+                              ? '当前商品鱼的身份仍待核。本值只代表已注明范围的家养品系群或容易混称的贸易群体养护参考，不证明本品系或学名正确，也不进入混养判定。'                              : '当前品系身份尚未核实。本值只代表可追溯的原种／相应编号家庭养护参考，不是该品系专属阈值，也不参与入缸和混养判断。',                            directValue:null,directUrl:null,directPublisher:null,
+                          };
+                        }
+                        const direct = source?.priorityVarietyCareEvidence?.varietyHouseholdFields?.[field];
+                        const directValid = !!direct && direct.fieldAuthorityApproved===false &&
+                          /^[a-f0-9]{64}$/.test(direct.originalPageSHA256);
+                        const shared=(field==='temperature'||field==='ph'||field==='gh')
+                          ? getSharedFamilyHouseholdWaterReference({
+                              id:selectedGroupVariant.id,
+                              scientificName:selectedGroupVariant.scientificName || '',
+                              identityReadyForCareReference:!reviewed.identityHeld || independentlyMatchedGuppy,
+                            },field)
+                          :null;
+                        if (shared && !shared.fieldAuthorityApproved && !shared.compatibilityEligible &&
+                            !shared.strictMetricEligible && /^[a-f0-9]{64}$/.test(shared.originalPageSHA256))
+                          return {
+                            value:shared.value,url:shared.url,publisher:shared.publisher,
+                            scope:'shared' as const,sharedNote:shared.note,
+                            directValue:directValid ? direct.value : null,
+                            directUrl:directValid ? direct.sourceUrl : null,
+                            directPublisher:directValid ? direct.publisher : null,
+                          };
+                        if (directValid) return {
+                          value:direct.value,url:direct.sourceUrl,publisher:direct.publisher,
+                          scope:'direct' as const,sharedNote:null,
+                          directValue:null,directUrl:null,directPublisher:null,
+                        };
+                        const candidate = source?.next25SourceOnlyCandidate;
+                        const candidateMatched = !!candidate &&
+                          candidate.catalogScientificName.trim().toLowerCase() === (selectedGroupVariant.scientificName || '').trim().toLowerCase() &&
+                          candidate.fieldAuthorityApproved === false && candidate.compatibilityEligible === false;
+                        const candidateField = candidateMatched ? candidate.fields.find(item =>
+                          item.field === field && item.sourceReview === 'pending' &&
+                          item.fieldAuthorityApproved === false && item.compatibilityEligible === false &&
+                          item.sourceUrl.startsWith('https://') && /^[a-f0-9]{64}$/.test(item.sourcePageSHA256)) : null;
+                        // Never replace an earlier direct source with the new batch candidate.
+                        // All original-species and colour-cohort suggestions are contextual.
+                        if (candidateField && !(exact && source?.values[field]?.trim())) {
+                          const isNamed = candidateField.sourceScope === 'named_variant';
+                          return {
+                            value:candidateField.value,url:candidateField.sourceUrl,publisher:candidateField.publisher,
+                            scope:isNamed ? 'direct' as const : 'shared' as const,
+                            sharedNote:isNamed ? null : '本字段来自原种或相近品系的家庭养护来源，不是该品系独有的养护阈值。',
+                            directValue:null,directUrl:null,directPublisher:null,
+                          };
+                        }
+                        if (!exact || !source) return null;
+                        const value=source.values[field];
+                        if (!value?.trim()) return null;
+                        const own=source.supplementalFieldSources?.[field];
+                        if (own?.sourceArtifactKind==='parquet_table'||own?.publisher==='FishBase') return null;
+                        return {
+                          value,url:own?.sourceUrl||source.sourceUrl,publisher:own?.publisher||source.publisher,
+                          scope:'direct' as const,sharedNote:null,
+                          directValue:null,directUrl:null,directPublisher:null,
+                        };
+                      };
                       // Some audited "reviewed" size facts are published maximum
                       // records (TL/SL), not the typical adult size in a home tank.
                       // Preserve the reviewed number but disclose its measurement
@@ -3369,7 +3389,7 @@ export default function Encyclopedia() {
                         adult_size: adult?.max ? (minReportedMaxLength ? `≥${adult.max} cm（SL，来源记录）` : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`) : undefined,
                       };
                       if (isPriorityAtlasRecord(selectedGroupVariant)) {
-                        return <PriorityAquaticCareFields fish={selectedGroupVariant} isEn={isEn} reviewedValues={reviewed.identityHeld ? {} : verified} showSourceArchive={false} />;
+                        return <PriorityAquaticCareFields fish={selectedGroupVariant} isEn={isEn} reviewedValues={reviewed.identityHeld ? {} : verified} />;
                       }
                       const fields: Array<{key:Field,label:string,full?:boolean}> = [
                         {key:'temperature',label:isEn?'🌡️ Temperature':'🌡️ 适宜水温',full:true},
@@ -3380,6 +3400,46 @@ export default function Encyclopedia() {
                         {key:'group_size',label:isEn?'🐟 Group size':'🐟 群体数量'},
                         {key:'temperament',label:isEn?'🐠 Behaviour':'🐠 行为与性格',full:true},
                       ];
+                      const compactCare = (key: Field, raw: string): string => {
+                        const text = raw.replace(/（[^）]*(?:审核|批准|混养|阈值|来源参考)[^）]*）/g, '').trim();
+                        const range = (unit: string) => {
+                          const m = text.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*[–—-]\\s*(\\d+(?:\\.\\d+)?)\\s*'+unit, 'i'));
+                          return m ? `${m[1]}–${m[2]}` : null;
+                        };
+                        if (key === 'temperature') { const r=range('(?:°\\s*C|℃)'); if(r)return r+'°C'; }
+                        if (key === 'ph') {const m=text.match(/pH\s*(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/i)||text.match(/(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/);if(m)return `pH ${m[1]}–${m[2]}`; }
+                        if (key === 'gh') {
+                          const upper = text.match(/≤\s*(\d+(?:\.\d+)?)\s*dGH/i);
+                          if (upper) return `≤${upper[1]} dGH`;
+                          const r=range('dGH');if(r)return r+' dGH';
+                        }
+                        if (key === 'adult_size') {const m=text.match(/(\d+(?:\.\d+)?)(?:\s*[–—-]\s*(\d+(?:\.\d+)?))?\s*cm/i);if(m)return `${m[1]}${m[2]?'–'+m[2]:''} cm`;}
+                        if (key === 'tank_size') {
+                          // A minimum tank footprint is not a volume: never convert it to litres.
+                          const footprint=text.match(/缸底[^；。]*?≥\s*(\d+)\s*[×x]\s*(\d+)\s*cm/i);
+                          if(footprint)return `缸底≥${footprint[1]}×${footprint[2]}cm`;
+                          const m=text.match(/(\d+(?:\.\d+)?)\s*L\b/i);
+                          if(m)return `${/(?:≥|至少|不低于)\s*\d+\s*L/i.test(text)?'≥':'约'}${m[1]}L`;
+                        }
+                        if (key === 'group_size') {
+                          if (/雄鱼.*单养/.test(text)) return '雄鱼单养';
+                          if (/建议成对饲养/.test(text)) return '建议成对';
+                          if (/可成对[，；,;]/.test(text)) return '可成对';
+                          // When two publishers disagree, do not silently render only
+                          // "can be kept alone" while hiding the primary shoal suggestion.
+                          const disputedMin=text.match(/至少\s*(\d+)\s*尾/);
+                          if (disputedMin && /可单养/.test(text)) return `建议≥${disputedMin[1]}尾（来源有分歧）`;
+                          if (/可单养/.test(text)) return '可单养';
+                          // Preserve a breeder's recommended sex ratio; "2–3 females per male"
+                          // is NOT an independently verified schooling minimum of 2–3 fish.
+                          const ratio=text.match(/(\d+)\s*尾雄鱼.{0,12}?(\d+)\s*[–—-]\s*(\d+)\s*尾雌鱼/);
+                          if(ratio)return `${ratio[1]}雄＋${ratio[2]}–${ratio[3]}雌`;
+                          const m=text.match(/\d+\s*[–—-]\s*\d+\s*尾|\d+\s*尾(?:及以上|以上)?/);
+                          if(m)return '建议 '+m[0].replace(/\s+/g,' ').trim();
+                        }
+                        const first=text.split(key==='temperament' ? /[；;。，,]/ : /[；;。]/)[0].trim();
+                        return first.length>30?first.slice(0,29)+'…':(first||raw);
+                      };
                       const careExplanation: Record<Field,string> = {
                         temperature: isEn?'Keep the temperature stable; publishers may suggest different ranges.':'水温需尽量稳定，不同来源的建议区间可能不同。',
                         ph: isEn?'pH should be interpreted with actual water conditions.':'pH 是水的酸碱度，应结合实际水质和稳定性判断。',
@@ -3394,42 +3454,18 @@ export default function Encyclopedia() {
                       return (
                          <section data-atlas-unified-care={selectedGroupVariant.id} data-atlas-care-source-scope={source?.sourceScope || 'none'} data-atlas-care-source-matched={String(exact)} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {source && (genusContextOnly || tradeIdentityOnly) && (
-                            <aside data-atlas-context-reference={selectedGroupVariant.id} data-atlas-context-grade={genusContextOnly ? 'genus_only' : 'trade_identity_only'} className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
-                              <p className="font-semibold text-slate-800">{genusContextOnly
-                                ? (isEn ? 'Genus-level background is available' : '已有食土鲷属参考资料')
-                                : (isEn ? 'A possible trade-name identity is documented' : '已有蓝月光雷龙的贸易身份线索')}</p>
-                              <p className="mt-1">{genusContextOnly
-                                ? (isEn ? 'The original Geophagus species is unverified. Notes below describe the genus, not this variety’s confirmed care requirements.' : '具体母种尚未确定；下方是食土鲷属的参考信息，不是当前品系已确认的水质、缸容或体长要求。')
-                                : (isEn ? 'The trade name Blue Moon is linked to Channa bipuli, but this record still says Channa lorti. These may not describe the same fish.' : 'Blue Moon 等贸易名有资料关联 Channa bipuli，但本站记录仍为 Channa lorti；未核对实鱼前不能认定两者相同。')}</p>
-                              <p className="mt-1 font-medium text-amber-800">{isEn ? 'Reference only · Do not use for stocking or tankmate decisions.' : '仅供认识鱼种，不作为入缸、混养或品系安全阈值。'}</p>
-                              <a data-atlas-context-source-link={selectedGroupVariant.id} href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sky-800 underline underline-offset-2">{isEn ? `Original source: ${source.publisher}` : `查看来源：${source.publisher}`}</a>
-                            </aside>
-                          )}
-                          {verifiedLegacySynonym && (
-                            <aside data-atlas-verified-taxonomic-synonym="sp_0047"
-                              className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2.5 text-[11px] leading-relaxed text-slate-700">
-                              <p className="font-semibold text-slate-800">
-                                {isEn ? 'Verified species synonym · Original publication name preserved' : '同物异名已核对 · 旧目录名称暂保留'}
-                              </p>
-                              <p className="mt-1">
-                                {isEn
-                                  ? 'Pseudobagrus fulvidraco and Tachysurus fulvidraco refer to the same species. The source values below are attributed home-care references, not approved stocking or tankmate limits.'
-                                  : 'Pseudobagrus fulvidraco 与 Tachysurus fulvidraco 是同一物种的新旧学名。下方资料是带来源的家庭养护参考，不代表已批准的入缸或混养阈值。'}
-                              </p>
-                              <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=1234273"
-                                target="_blank" rel="noopener noreferrer"
-                                className="mt-1 inline-block text-sky-800 underline underline-offset-2">
-                                {isEn ? 'Taxonomy evidence (NCBI)' : '查看学名依据（NCBI）'}
-                              </a>
+                            <aside data-atlas-context-reference={selectedGroupVariant.id} data-atlas-context-grade={genusContextOnly ? 'genus_only' : 'trade_identity_only'} className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">
+                              <span>{isEn
+                                ? 'Similar trade names exist; specs below follow closely related varieties. Confirm adult size before buying.'
+                                : '市面上同名品种较多，以下参数按相近品种整理，买前建议向商家确认成体大小。'}</span>
+                              <a data-atlas-context-source-link={selectedGroupVariant.id} href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-sky-700 underline underline-offset-2">{isEn ? 'View source' : '查看来源'}</a>
                             </aside>
                           )}
                           {fields.map(({key,label,full}) => {
                             const approved = !!verified[key], ref = findReference(key);
-                            const parsedFact = ref ? normalizeHouseholdCareFact(key, ref.value) : null;
-                            const completeness = approved ? 'specific_value' : parsedFact?.availability || 'missing';
                             const status = approved?'reviewed':ref?'source_reference':'pending';
-                            // Inline source context may be read even while every precise
-                            // cultivar field remains pending and absent from the public API.
+                            // Show verified genus background inline without falsely filling
+                            // the 28 still-pending exact-identity care-field slots.
                             const genusBackground = genusContextOnly && !approved && !ref
                               ? source?.values[key]?.trim() || null : null;
                             const balloonAdultGap = key === 'adult_size' && !approved && !ref &&
@@ -3439,21 +3475,20 @@ export default function Encyclopedia() {
                             const left = range?Math.max(0,Math.min(100,(range.min-lower)/(upper-lower)*100)):0;
                             const width = range?Math.max(8,Math.min(100-left,(range.max-range.min)/(upper-lower)*100)):0;
                             return (
-                              <article key={key} data-atlas-care-field={key} data-atlas-care-status={status} data-atlas-care-completeness={completeness} data-atlas-care-source-data-version={HOUSEHOLD_CARE_FACTS_VERSION} data-atlas-care-reference-scope={ref?.scope || 'none'} data-atlas-care-identity-pending={heldOriginalSourcePreview?'true':undefined}                                data-atlas-reviewed-temperature={key==='temperature'?(approved?'reviewed':'pending'):undefined}
+                              <article key={key} data-atlas-care-field={key} data-atlas-care-status={status} data-atlas-care-reference-scope={ref?.scope || 'none'} data-atlas-care-identity-pending={heldOriginalSourcePreview?'true':undefined}                                data-atlas-reviewed-temperature={key==='temperature'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-ph={key==='ph'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-tank={key==='tank_size'?(approved?'reviewed':'pending'):undefined}
                                 data-atlas-reviewed-adult={key==='adult_size'?(approved?'reviewed':'pending'):undefined}
                                 className={`rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs ${full?'sm:col-span-2':''}`}>
                                 <div className="flex items-start justify-between gap-2">
                                   <span className="text-[11px] font-bold text-slate-700">{label}</span>
-                                  <div className="flex shrink-0 items-center gap-1">
-                                    <span className={`mr-0.5 text-[10px] font-semibold ${approved?'text-emerald-800':ref?'text-sky-800':'text-amber-800'}`}>
-                                      {approved?(isEn?'Reviewed':'已核验'):ref?(heldOriginalSourcePreview?(selectedGroupVariant.id==='sp_0374' && key==='adult_size'?(isEn?'Identity pending · Short-body trade reference':'身份待核·短体商家参考'):heldDomesticTradePreview?(isEn?'Identity pending · Trade-group care':'身份待核·品系群参考'):(isEn?'Identity pending · Species care':'身份待核·原种参考')):(ref.scope==='shared'?(isEn?'Species care':'原种参考'):(isEn?'Source':'来源参考'))):(isEn?'Pending':'待补')}                                    </span>                                    <Popover.Root>
+                                  <div className="flex shrink-0 items-center gap-0.5">
+                                    <Popover.Root>
                                       <Popover.Trigger type="button"
                                         data-atlas-care-help-trigger={key}
                                         aria-label={isEn?`${label} explanation`:`${label}说明`}
                                         title={isEn?'What does this mean?':'查看字段说明'}
-                                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                                       ><Info className="h-3.5 w-3.5"/></Popover.Trigger>
                                       <Popover.Portal>
                                         <Popover.Positioner side="bottom" align="end" sideOffset={6} className="z-[1200]">
@@ -3461,10 +3496,10 @@ export default function Encyclopedia() {
                                             <Popover.Title className="mb-1 font-semibold text-slate-900">{label}</Popover.Title>
                                             <Popover.Description>
                                               {approved
-                                                ? (isEn?'The independently reviewed value takes precedence.':'当前数值已核验，优先于来源方的其他建议。')
+                                                ? (isEn?'Common home-aquarium range; keep water stable.':'家庭常见推荐范围，日常保持稳定即可。')
                                                 : ref
-                                                  ? (isEn?'Publisher advice only, not an approved compatibility threshold.':'来源建议尚未获独立批准，不作为入缸或混养阈值。')
-                                                  : (isEn?'No reliable value for the current identity yet.':'当前身份暂无可靠养护值，不能据此判断是否适合入缸。')}
+                                                  ? (isEn?'Home-care reference from public aquarium sources.':'来自公开水族资料的养护参考。')
+                                                  : (isEn?'Not recorded yet; confirm with the seller if needed.':'该项参数暂未收录，买前可向商家确认。')}
                                             </Popover.Description>
                                             <p className="mt-1.5">{careExplanation[key]}</p>
                                           </Popover.Popup>
@@ -3519,7 +3554,7 @@ export default function Encyclopedia() {
                                   </div>
                                 </div>
                                 <p data-atlas-care-primary={key} className={`mt-1 text-slate-800 ${approved?'text-[13px] font-bold':'text-[12px] font-semibold leading-relaxed'}`}>
-                                  {verified[key] || (parsedFact?.display || (isEn?'No specific home-care value yet':'暂无具体养护值'))}
+                                  {verified[key] || (ref ? compactCare(key, ref.value) : (isEn?'Not recorded yet':'暂未收录'))}
                                 </p>
                                 {genusBackground && (
                                   <p data-atlas-care-genus-background={key} className="mt-1.5 text-[11px] leading-relaxed text-sky-800">
@@ -3531,17 +3566,6 @@ export default function Encyclopedia() {
                                     {isEn ? 'The adult size of this exact balloon variety is not established. Other sourced care context remains available above.' : '仅该短体品系的准确成体尺寸仍缺直接来源；其他已有来源参考可继续查看，不套用普通原种体长。'}
                                   </p>
                                 )}
-                                {!approved && ref && <p data-atlas-care-reference-type={key} className="mt-1 text-[10px] text-slate-500">
-                                  {parsedFact?.availability === 'specific_value'
-                                    ? (isEn?'Publisher reference · not a mixing limit':'来源具体值 · 非混养安全阈值')
-                                    : key === 'group_size'
-                                      ? (isEn?'Publisher group guidance · no universal minimum':'来源群养方式建议 · 非统一最低尾数')
-                                      : key === 'temperament'
-                                        ? (isEn?'Publisher behaviour notes · context matters':'来源行为描述 · 需结合个体与环境')
-                                        : key === 'tank_size'
-                                          ? (isEn?'Publisher space guidance · no verified volume':'来源空间规划建议 · 缸容数值待核')
-                                          : (isEn?'Publisher advice · no specific value':'来源文字建议 · 暂无固定数值')}
-                                </p>}
                                 {approved && range && (
                                   <div className="mt-2 relative h-2 overflow-hidden rounded-full bg-slate-100">
                                     <div className={`absolute inset-y-0 rounded-full ${key==='temperature'?'bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500':'bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500'}`}
@@ -3560,20 +3584,12 @@ export default function Encyclopedia() {
                       );
                     })()}
 
-                    {/* Practical water-care instructions for the selected species;
-                        reviewed and publisher-only values remain separate. */}
-                    {!priorityProfile && getLifeType(selectedGroupVariant) === 'fish' && <SpeciesWaterMaintenanceGuide key={selectedGroupVariant.id} fish={selectedGroupVariant} isEn={isEn} />}
-
                     {/* Source attribution is optional detail, not a second equal-status care panel. */}
                     <details data-atlas-care-source-details={selectedGroupVariant.id} className="text-right">
                       <summary className="ml-auto inline-flex cursor-pointer items-center gap-1 text-[10.5px] font-medium text-slate-500 hover:text-sky-800"><BookOpen className="h-3.5 w-3.5"/>{isEn?'All source records':'完整来源档案'}</summary>
                       <div className="mt-2 space-y-2">
-                    {priorityProfile && <CategoryAtlasSourceLinks fish={selectedGroupVariant}/>}
                     {(() => {
-                      const { source: reference, verifiedLegacySynonym: archiveVerifiedLegacySynonym } = getAtlasHouseholdCareReferences(
-                        { id: selectedGroupVariant.id, scientificName: selectedGroupVariant.scientificName || '' },
-                        getCompatibilitySpeciesOverview(selectedGroupVariant).identityHeld,
-                      );
+                      const reference = getHouseholdSourceOnlyBatchReference(selectedGroupVariant.id);
                       const atlasScientificName = (selectedGroupVariant.scientificName || '').trim().toLowerCase();
                       const publisherScientificName = reference?.scientificName.trim().toLowerCase() ?? '';
                       const isBaseSpeciesContext = reference?.sourceScope === 'base_species_only'
@@ -3634,7 +3650,6 @@ export default function Encyclopedia() {
                         );
                       }
                       const sourceMismatch = publisherScientificName !== atlasScientificName &&
-                        !archiveVerifiedLegacySynonym &&
                         !isBaseSpeciesContext && !isDomesticComplexContext && !isNonDecisionContext;
                       const identityWithheld = !isBaseSpeciesContext && !isDomesticComplexContext &&
                         !isNonDecisionContext && identityReviewHeld && !exactSpecialistLNumberReference;
@@ -3668,7 +3683,7 @@ export default function Encyclopedia() {
                           data-atlas-household-source-reference={reference.speciesId}
                           data-source-review={reference.sourceReview}
                           data-source-reference-field-count={presentSourceFieldCount}
-                          data-source-applicability={archiveVerifiedLegacySynonym ? 'documented_species_synonym_only' : isTradeIdentityContext ? 'trade_identity_context_only' : isGenusContext ? 'genus_context_only' : isHybridContext ? 'hybrid_group_context_only' : isDomesticComplexContext ? 'domestic_complex_context_only' : isBaseSpeciesContext ? 'base_species_only' : reference.sourceScope === 'exact_species' ? 'exact_species' : 'source_scope_pending'}
+                          data-source-applicability={isTradeIdentityContext ? 'trade_identity_context_only' : isGenusContext ? 'genus_context_only' : isHybridContext ? 'hybrid_group_context_only' : isDomesticComplexContext ? 'domestic_complex_context_only' : isBaseSpeciesContext ? 'base_species_only' : reference.sourceScope === 'exact_species' ? 'exact_species' : 'source_scope_pending'}
                           data-field-authority-approved="false"
                           data-compatibility-eligible="false"
                           className="rounded-[14px] border border-sky-200 bg-sky-50/60 p-3 shadow-2xs"
@@ -3734,9 +3749,7 @@ export default function Encyclopedia() {
                               </a>
                             </p>
                           )}
-                          {isBaseSpeciesContext && reference.priorityVarietyCareEvidence &&
-                            reference.priorityVarietyCareEvidence.catalogScientificName.trim().toLowerCase() ===
-                              atlasScientificName && (
+                          {isBaseSpeciesContext && reference.priorityVarietyCareEvidence && (
                             <section
                               data-variant-household-source={reference.speciesId}
                               data-variant-family={reference.priorityVarietyCareEvidence.family}
@@ -3990,12 +4003,12 @@ export default function Encyclopedia() {
                           <span className="font-semibold text-slate-700">食物与投喂：</span>
                           {resolveSpeciesFeedingPresentation(selectedGroupVariant)?.recommendedFoods ||
                             (resolveSpeciesFeedingPresentation(selectedGroupVariant)?.feedingType
-                              ? `已审食性：${resolveSpeciesFeedingPresentation(selectedGroupVariant)?.feedingType}，具体饵料待核验。`
-                              : '物种专属食谱待核验，不套用通用饵料推荐。')}
+                              ? `${resolveSpeciesFeedingPresentation(selectedGroupVariant)?.feedingType}，日常可投喂适配口型的鱼粮。`
+                              : '暂未收录专属食谱，可按体型选择常见鱼粮并少量多餐。')}
                         </div>
                         <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
-                          <span className="font-semibold text-slate-700">{['sp_0270','sp_0110'].includes(selectedGroupVariant.id) ? '身份核验与来源：' : '环境造景：'}</span>
-                          {atlasDescription ? `图鉴参考·尚未逐项核验：${atlasDescription}` : '物种专属造景条件待核验。'}
+                          <span className="font-semibold text-slate-700">环境造景：</span>
+                          {atlasDescription || '日常保持过滤稳定，适当提供水草或躲避物。'}
                           {selectedGroupVariant.id === 'sp_0110' && (
                             <div data-atlas-trade-identity-evidence="sp_0110" className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
                               <a href="https://fishbook.com.tw/%E5%85%A9%E7%A8%AE%E5%8D%B0%E5%BA%A6%E7%94%A2%E7%9A%84%E9%9B%B7%E9%BE%8D%E8%A2%AB%E6%8F%8F%E8%BF%B0%E7%82%BA%E6%96%B0%E7%A8%AE/"
@@ -4029,7 +4042,7 @@ export default function Encyclopedia() {
                         </div>
                         {(resolveSpeciesFeedingPresentation(selectedGroupVariant)?.specialNotes || resolveSpeciesFeedingPresentation(selectedGroupVariant)?.portionRule) && (
                           <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
-                            <span className="font-semibold text-slate-700">已审投喂注意：</span>
+                            <span className="font-semibold text-slate-700">投喂注意：</span>
                             {resolveSpeciesFeedingPresentation(selectedGroupVariant)?.specialNotes || resolveSpeciesFeedingPresentation(selectedGroupVariant)?.portionRule}
                           </div>
                         )}
@@ -4037,8 +4050,7 @@ export default function Encyclopedia() {
                     </div>
 
                     {/* Source-only profiles must not inherit generic fish cohabitation advice. */}
-                    {priorityProfile ? <div data-atlas-priority-mix-boundary={selectedGroupVariant.id} className="rounded-[14px] border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-700"><h4 className="font-semibold mb-1">{isEn?'Cohabitation boundary':'混养适用范围'}</h4><p>{referenceOnly ? priorityAtlasNotice(isEn) : (isEn?'Care references do not establish compatible tankmates. Use the separate fish risk check and verified evidence.':'养护参考不等于可以混养；请独立进行鱼类风险检查，并依据已核验条件判断。')}</p></div> : <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
-                      <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1 mb-2">
+                    {priorityProfile ? <div data-atlas-priority-mix-boundary={selectedGroupVariant.id} className="rounded-[14px] border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-700"><h4 className="font-semibold mb-1">{isEn?'Cohabitation boundary':'混养适用范围'}</h4><p>{referenceOnly ? priorityAtlasNotice(isEn) : (isEn?'Care references do not establish compatible tankmates. Use the separate fish risk check and verified evidence.':'养护参考不等于可以混养；请独立进行鱼类风险检查，并依据已核验条件判断。')}</p></div> : <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">                      <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1 mb-2">
                         <ArrowLeftRight className="h-3.5 w-3.5 text-[#1E3F4B]" />
                         <span>混养相容性与性格评估</span>
                       </h4>
@@ -4067,8 +4079,7 @@ export default function Encyclopedia() {
                           )}
                         </p>
                       </div>
-                    </div>}
-                  </section>
+                    </div>}                  </section>
                 </div>
 
                 {/* 3. 底部固定操作栏 */}
@@ -4088,8 +4099,7 @@ export default function Encyclopedia() {
                       <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
                     </button>
 
-                    {referenceOnly ? <p data-atlas-detail-reference-only={selectedGroupVariant.id} className="flex-1 text-xs leading-relaxed text-slate-700">{priorityAtlasNotice(isEn)}</p> : <button
-                      type="button"
+                    {referenceOnly ? <p data-atlas-detail-reference-only={selectedGroupVariant.id} className="flex-1 text-xs leading-relaxed text-slate-700">{priorityAtlasNotice(isEn)}</p> : <button                      type="button"
                       onClick={(e) => handleAddToCalculator(selectedGroupVariant, e.currentTarget, true)}
                       className={`flex flex-1 h-9 items-center justify-center gap-1.5 rounded-[10px] px-3 text-[11.5px] font-semibold tracking-wide transition-all shadow-xs cursor-pointer ${
                         isInCalc
@@ -4110,8 +4120,7 @@ export default function Encyclopedia() {
                       )}
                     </button>}
 
-                    {referenceAquarium && !referenceOnly && (
-                      <button
+                    {referenceAquarium && !referenceOnly && (                      <button
                         type="button"
                         onClick={() => handleAddToTank(selectedGroupVariant)}
                         className="flex h-9 items-center justify-center gap-1 rounded-[10px] border border-[#1E3F4B] bg-white px-3 text-[11.5px] font-semibold text-[#1E3F4B] hover:bg-[#EFF6F8] transition-all cursor-pointer"
@@ -4119,7 +4128,8 @@ export default function Encyclopedia() {
                         <Plus className="h-3.5 w-3.5" />
                         <span>入缸</span>
                       </button>
-                    )}                  </div>
+                    )}
+                  </div>
                 </DialogFooter>
               </div>
             );
@@ -4144,8 +4154,7 @@ export default function Encyclopedia() {
         referenceAquarium={currentAquarium}
         onViewFullAnalysis={(targetFish) => {
           const baseFish = compatibilityTargetFish || selectedGroupVariant;
-          if (!baseFish || isPriorityAtlasReferenceOnly(baseFish) || isPriorityAtlasReferenceOnly(targetFish)) return;
-          const pairIds = [baseFish.id, targetFish.id];
+          if (!baseFish || isPriorityAtlasReferenceOnly(baseFish) || isPriorityAtlasReferenceOnly(targetFish)) return;          const pairIds = [baseFish.id, targetFish.id];
           setCalculatorSpeciesIds(pairIds);
           setCompatibilitySelection(pairIds);
           closeAtlasDetail(false);
@@ -4470,7 +4479,7 @@ export default function Encyclopedia() {
                 </div>
                 <div className="grid grid-cols-3 gap-1.5 pt-1">
                   {[
-                    { id: 'scene', label: isEn ? '3D Scene' : '3D 场景' },
+                    { id: 'scene', label: isEn ? '3D View' : '3D 视图' },
                     { id: 'browse', label: isEn ? 'Grid' : '浏览图鉴' },
                     { id: 'compatibility', label: isEn ? 'Compat' : '混养测算' }
                   ].map(mode => (
@@ -4494,11 +4503,11 @@ export default function Encyclopedia() {
               </div>
 
               <div className="rounded-xl border border-slate-100 bg-[#F8FAFB] p-3.5 space-y-1.5">
-                <div className="font-bold text-slate-800">{isEn ? 'Scientific Baseline' : '科学数据与环境基准'}</div>
+                <div className="font-bold text-slate-800">{isEn ? 'Care Reference Note' : '图鉴参考说明'}</div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
                   {isEn
-                    ? 'Species and compatibility information is shown with its available source-review status. Missing or unreviewed data cannot authorize stocking decisions.'
-                    : '物种资料和混养判断以实际来源及审核状态为准。缺失或尚未审核的条件会保留为资料不足，不能据此直接批准入缸。'}
+                    ? 'Parameters shown are common home-aquarium references. Adjust flexibly based on your tank volume and fish condition.'
+                    : '图鉴参数为家庭常见养护参考，实际入缸请结合鱼缸水体与鱼体状态灵活调整。'}
                 </p>
               </div>
             </div>
@@ -4526,10 +4535,8 @@ export default function Encyclopedia() {
         onAddFishToTank={(fish) => handleAddToTank(fish)}
         onAddToCompatibility={(fish) => {
           if (isPriorityAtlasReferenceOnly(fish)) { setCalculatorFeedback(priorityAtlasNotice(isEn)); return; }
-
           setCalculatorSpeciesIds(prev => prev.includes(fish.id) ? prev : [...prev, fish.id]);
-          setActive80Drawer('compatibility');
-        }}
+          setActive80Drawer('compatibility');        }}
         calculatorSpeciesIds={calculatorSpeciesIds}
         onCalculatorSpeciesIdsChange={ids => setCalculatorSpeciesIds(ids.filter(id => fishData.some(fish => fish.id === id && !isPriorityAtlasReferenceOnly(fish))))}
         ownedFishIds={ownedFishIds}

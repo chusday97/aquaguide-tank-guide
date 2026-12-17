@@ -169,7 +169,7 @@ export default function Compatibility() {
             "font-serif font-bold text-slate-900 tracking-tight whitespace-nowrap transition-all",
             isHeaderScrolled ? "text-[15px]" : "text-[18px]"
           )}>
-            {isEn ? 'Compatibility' : '混养诊断'}
+            {isEn ? 'Can They Mix?' : '能不能一起养'}
           </span>
           <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[9px] font-bold text-slate-700 border border-slate-200/80 truncate max-w-[100px]">
             {activeAquarium?.name || (isEn ? 'My Tank' : '我的鱼缸')}
@@ -210,12 +210,8 @@ export default function Compatibility() {
         hideBackButton={false}
         backFallbackPath="/aquarium"
         eyebrow={null}
-        title={isEn ? 'Evaluate Species Compatibility' : '先看能不能一起养'}
-        subtitle={
-          isEn
-            ? 'Input desired species to cross-verify water tolerances, temperaments, swimming layers, and conflict mitigation.'
-            : '输入心仪物种，实时交叉验算水质耐受、性情水层与冲突化解方案。'
-        }
+        title={isEn ? 'Can They Live Together?' : '能不能一起养'}
+        subtitle={undefined}
         actions={
           <div className="interactive-tank-tools flex items-center gap-2">
             <button

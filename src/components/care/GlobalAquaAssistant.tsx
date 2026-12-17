@@ -274,6 +274,7 @@ export function GlobalAquaAssistant() {
       {hasOpenedAi && (
         <div
           aria-hidden={!isAiOpen}
+          inert={!isAiOpen}
           className={`fixed inset-0 z-[80] flex items-end md:items-end justify-center md:justify-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isAiOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
@@ -351,6 +352,7 @@ export function GlobalAquaAssistant() {
       {hasOpenedCompat && (
         <div
           aria-hidden={!isCompatOpen}
+          inert={!isCompatOpen}
           className={`fixed inset-0 z-[80] flex items-end md:items-end justify-center md:justify-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isCompatOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}

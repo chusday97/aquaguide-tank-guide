@@ -8,7 +8,7 @@ export interface PrimaryHubInfo {
 
 export const PRIMARY_HUBS: Record<PrimaryHubKey, PrimaryHubInfo> = {
   aquarium: { key: 'aquarium', path: '/', label: { zh: '鱼缸总览', en: 'Aquarium' } },
-  compatibility: { key: 'compatibility', path: '/compatibility', label: { zh: '混养计算', en: 'Compatibility' } },
+  compatibility: { key: 'compatibility', path: '/compatibility', label: { zh: '混养测算', en: 'Compatibility' } },
   encyclopedia: { key: 'encyclopedia', path: '/encyclopedia', label: { zh: '物种图鉴', en: 'Encyclopedia' } },
   care: { key: 'care', path: '/care', label: { zh: '养护指南', en: 'Care Guidance' } },
   collection: { key: 'collection', path: '/collection', label: { zh: '我的水族册', en: 'Collection' } },

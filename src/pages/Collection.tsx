@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailContent';
 import { ResilientImage } from '../components/common/ResilientImage';
 import type { PreviewImage } from '../components/common/ImagePreviewModal';
-import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
+import { UnifiedSpeciesDetailDialog as SpeciesDetailDialog } from '../components/encyclopedia/UnifiedSpeciesDetailDialog';
 import { useToast } from '../components/common/ToastProvider';
 import { useWorkspaceNavigation } from '../components/layout/WorkspaceNavigationProvider';
 import { SmartBackButton } from '../components/common/SmartBackButton';

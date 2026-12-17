@@ -387,13 +387,13 @@ button.font-serif {
 @media (max-width: 767px) {
   .aquaguide-app.desktop-shell-active .atlas-sticky-toolbar {
     position: sticky;
-    top: -16px;
-    z-index: 80;
-    margin-bottom: 12px;
-    padding: 24px 8px 12px;
-    border-radius: 18px;
-    background: #dfe8e5;
-    box-shadow: 0 16px 28px rgba(27, 77, 62, 0.1);
+    top: 0;
+    z-index: 40;
+    margin-bottom: 8px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
@@ -816,15 +816,15 @@ button.font-serif {
 
   .atlas-sticky-toolbar {
     position: sticky;
-    top: -24px;
-    z-index: 80;
+    top: 0;
+    z-index: 40;
     isolation: isolate;
     margin-top: 0;
-    margin-bottom: 16px;
-    padding: 36px 12px 16px;
-    background: #dfe8e5;
+    margin-bottom: 12px;
+    padding: 0;
+    background: transparent;
     backdrop-filter: none;
-    box-shadow: 0 22px 34px rgba(27, 77, 62, 0.12);
+    box-shadow: none;
   }
 
   .atlas-sticky-toolbar::before {
@@ -833,12 +833,11 @@ button.font-serif {
 
   .atlas-sticky-toolbar[data-scrolled="true"] {
     top: 8px !important;
-    padding: 8px 14px !important;
-    border-radius: 22px !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(14px) !important;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1) !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
   }
 
   .atlas-sticky-toolbar[data-scrolled="true"]::before {

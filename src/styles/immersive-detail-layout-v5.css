@@ -197,8 +197,7 @@
     overflow: hidden !important;
   }
 
-  [data-dialog-surface="task"]::before,
-  [data-detail-viewport="phone-sheet"]::before {
+  [data-dialog-surface="task"]::before {
     content: '';
     position: absolute;
     top: 8px;

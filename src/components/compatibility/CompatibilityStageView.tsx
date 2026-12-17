@@ -29,7 +29,7 @@ export type StageEvidenceSource = {
 
 type RangeResult =
   | { kind: 'overlap'; min: number; max: number }
-  | { kind: 'conflict' }
+  | { kind: 'conflict'; gap: number }
   | { kind: 'unknown' };
 
 // Only reviewed species-specific ranges may assert overlap/conflict.
@@ -40,13 +40,18 @@ const computeSharedRange = (species: Fish[], field: 'waterTemperature' | 'phLeve
   const ranges = species.map(fish => getCompatibilitySpeciesOverview(fish).reviewedRanges[key]);
   const approved = ranges.filter((range): range is { min: number; max: number } => range !== null);
   if (approved.length >= 2) {
-    if (Math.max(...approved.map(r => r.min)) > Math.min(...approved.map(r => r.max)))
-      return { kind: 'conflict' };
+    const maxMin = Math.max(...approved.map(r => r.min));
+    const minMax = Math.min(...approved.map(r => r.max));
+    if (maxMin > minMax) {
+      return { kind: 'conflict', gap: Number((maxMin - minMax).toFixed(2)) };
+    }
   }
   if (approved.length !== species.length) return { kind: 'unknown' };
   const min = Math.max(...approved.map(r => r.min));
   const max = Math.min(...approved.map(r => r.max));
-  return min <= max ? { kind: 'overlap', min, max } : { kind: 'conflict' };
+  return min <= max
+    ? { kind: 'overlap', min, max }
+    : { kind: 'conflict', gap: Number((min - max).toFixed(2)) };
 };
 const inferSwimmingLayer = (fish: Fish): 'top' | 'middle' | 'bottom' => {
   const layerText = `${fish.feedingProfile?.feedingLayer || ''} ${fish.name} ${fish.description || ''}`;
@@ -56,12 +61,16 @@ const inferSwimmingLayer = (fish: Fish): 'top' | 'middle' | 'bottom' => {
 };
 
 const formatRangeLabel = (range: RangeResult, unit: string, isEn: boolean): string => {
-  if (range.kind === 'unknown') return isEn ? 'Pending' : '待核对';
+  if (range.kind === 'unknown') return isEn ? 'Not enough data' : '数据待补';
   if (range.kind === 'conflict') return isEn ? 'No overlap' : '无交集';
-  if (range.min === range.max) return isEn
-    ? `${range.min}${unit} (narrow)`
-    : `${range.min}${unit}（偏窄）`;
-  const narrowTemp = unit === '°C' && range.max - range.min <= 2;
+  if (range.min === range.max) {
+    const isNeutralPh = unit === '' && range.min >= 6.5 && range.min <= 7.5;
+    if (isNeutralPh) {
+      return isEn ? `~${range.min}` : `${range.min} 左右`;
+    }
+    return isEn ? `${range.min}${unit} (narrow)` : `${range.min}${unit}（偏窄）`;
+  }
+  const narrowTemp = unit === '°C' && range.max - range.min < 2;
   return `${range.min}–${range.max}${unit}${narrowTemp ? (isEn ? ' (narrow)' : '（偏窄）') : ''}`;
 };
 
@@ -101,8 +110,8 @@ const getFishBadge = (
     };
   }
   return getCompatibilitySpeciesOverview(fish).temperament.reviewed
-    ? { text: isEn ? '✓ Reviewed traits' : '✓ 已审习性', tone: 'good' }
-    : { text: isEn ? 'Traits pending' : '习性待核', tone: 'warn' };};
+    ? { text: isEn ? '✓ Known behavior' : '✓ 已知习性', tone: 'good' }
+    : { text: isEn ? 'Behavior unknown' : '习性信息待补', tone: 'warn' };};
 
 export function CompatibilityStageView({
   isEn,
@@ -254,45 +263,84 @@ export function CompatibilityStageView({
           || (p.speciesA.id === b.fish.id && p.speciesB.id === a.fish.id),
       );
       const pairTemp = computeSharedRange([a.fish, b.fish], 'waterTemperature');
-      const narrowPairTemp = pairTemp.kind === 'overlap' && pairTemp.max - pairTemp.min <= 2;
+      const pairPh = computeSharedRange([a.fish, b.fish], 'phLevel');
+      const reasonTitle = decision?.primaryReason?.title || '';
+
+      // Realistic home-aquarium tolerance thresholds across all species
+      const tempHardConflict = pairTemp.kind === 'conflict' && pairTemp.gap > 2;
+      const tempSoftTight =
+        (pairTemp.kind === 'conflict' && pairTemp.gap <= 2) ||
+        (pairTemp.kind === 'overlap' && pairTemp.max - pairTemp.min < 2);
+      const phHardConflict = pairPh.kind === 'conflict' && pairPh.gap > 0.8;
+      const phNeutralTouch =
+        pairPh.kind === 'overlap' && pairPh.min >= 6.5 && pairPh.max <= 7.5;
+      const phSoftTight =
+        (pairPh.kind === 'conflict' && pairPh.gap <= 0.8) ||
+        (pairPh.kind === 'overlap' && pairPh.max - pairPh.min <= 0.3 && !phNeutralTouch);
 
       let tone: 'good' | 'warn' | 'bad' = 'good';
-      let label = selectedSpecies.length === 2
-        ? (isEn ? 'Pre-screen' : '初筛相容')
-        : (isEn ? 'Screened' : '初筛');
-      let detail = isEn
-        ? `${a.fish.name} × ${b.fish.name}: preliminary traits show no confirmed conflict, but stocking still requires reviewed tank and pair evidence.`
-        : `${a.fish.name} × ${b.fish.name}：基础习性初筛未见明确冲突，仍需核对真实鱼缸与配对证据，不能据此直接入缸。`;
-      if (decision?.status === 'not_recommended' || pairTemp.kind === 'conflict') {
+      let label = isEn ? 'No clear conflict in screening' : '初筛无冲突';
+      let detail = (() => {
+        const parts: string[] = [];
+        if (pairTemp.kind === 'overlap') {
+          parts.push(`水温 ${pairTemp.min}–${pairTemp.max}°C`);
+        }
+        if (pairPh.kind === 'overlap') {
+          const phText = pairPh.min === pairPh.max
+            ? (phNeutralTouch ? `中性 ${pairPh.min} 左右` : `${pairPh.min}`)
+            : `${pairPh.min}–${pairPh.max}`;
+          parts.push(`pH ${phText}`);
+        }
+        return parts.length > 0
+          ? `${a.fish.name} × ${b.fish.name}：基础条件暂未发现明确冲突（共同参考 ${parts.join(' · ')}）；仍需核对实际鱼缸、数量与行为风险。`
+          : `${a.fish.name} × ${b.fish.name}：初步未见明确冲突，资料不足时不能视为入缸许可。`;
+      })();
+
+      if (tempHardConflict) {
         tone = 'bad';
-        const reasonTitle = decision?.primaryReason?.title || '';
-        label = pairTemp.kind === 'conflict'
-          ? (isEn ? 'Temp clash' : '温差大')
-          : /咬|吃|吞|攻击|追|凶/u.test(reasonTitle)
-            ? (isEn ? 'Aggression' : '防追咬')
-            : (isEn ? 'Conflict' : '有冲突');
-        detail = pairTemp.kind === 'conflict'
-          ? (isEn
-              ? `${a.fish.name} and ${b.fish.name}: reviewed temperature ranges have no overlap; recheck tank conditions.`
-              : `${a.fish.name}与${b.fish.name}已核验的水温范围无交集，建议重新核对鱼缸条件，暂不混养。`)
-          : (decision?.primaryReason?.evidence || decision?.primaryReason?.title || detail);      } else if (!decision || decision.status === 'insufficient_data') {
+        label = isEn ? 'Temp clash' : '温差大';
+        detail = isEn
+          ? `${a.fish.name} and ${b.fish.name}: temperature ranges differ by ${pairTemp.gap}°C; keep in separate tanks.`
+          : `${a.fish.name}与${b.fish.name}适宜水温相差 ${pairTemp.gap}°C，建议分缸饲养。`;
+      } else if (phHardConflict) {
+        tone = 'bad';
+        label = isEn ? 'pH clash' : 'pH 冲突';
+        detail = isEn
+          ? `${a.fish.name} and ${b.fish.name}: pH ranges differ by ${pairPh.gap}; avoid keeping long term together.`
+          : `${a.fish.name}与${b.fish.name}适宜 pH 相差 ${pairPh.gap}，不建议长期同缸混养。`;
+      } else if (decision?.status === 'not_recommended') {
+        tone = 'bad';
+        label = /咬|吃|吞|攻击|追|凶/u.test(reasonTitle)
+          ? (isEn ? 'Aggression' : '防追咬')
+          : (isEn ? 'Conflict' : '有冲突');
+        detail = decision?.primaryReason?.evidence || decision?.primaryReason?.title || detail;
+      } else if (tempSoftTight) {
         tone = 'warn';
-        label = isEn ? 'Review' : '待核';
-        detail = isEn ? `${a.fish.name} × ${b.fish.name}: no approved direct pair conclusion; check conditions.`
-          : `${a.fish.name} × ${b.fish.name}：尚无可靠直接配对结论，请核对水质和饲养条件。`;
-      } else if (decision?.status === 'caution' || narrowPairTemp) {
+        label = isEn ? 'Check temp' : '留意水温';
+        detail = pairTemp.kind === 'overlap'
+          ? `${a.fish.name} × ${b.fish.name}：共同适温较窄（${pairTemp.min}–${pairTemp.max}°C），先确认能否长期维持稳定；达不到时应换鱼或分缸。`
+          : `${a.fish.name} × ${b.fish.name}：适宜水温相差约 ${pairTemp.gap}°C，不要为了合缸而骤然或强行折中调温。`;
+      } else if (phSoftTight) {
         tone = 'warn';
-        const reasonTitle = decision?.primaryReason?.title || '';
-        label = narrowPairTemp
-          ? (isEn ? 'Tight temp' : '温差窄')
-          : /咬|追|领地|鳍/u.test(reasonTitle)
-            ? (isEn ? 'May chase' : '防追逐')
-            : (isEn ? 'Caution' : '需留意');
-        detail = narrowPairTemp && pairTemp.kind === 'overlap'
-          ? (isEn
-              ? `${a.fish.name} × ${b.fish.name}: shared temperature is narrow (${pairTemp.min}–${pairTemp.max}°C).`
-              : `${a.fish.name} × ${b.fish.name}：共同水温仅重合 ${pairTemp.min}–${pairTemp.max}°C（偏窄），需控温或拆开养。`)
-          : (decision?.primaryReason?.evidence || decision?.primaryReason?.title || detail);
+        label = isEn ? 'Check pH' : '留意 pH';
+        detail = pairPh.kind === 'overlap'
+          ? `${a.fish.name} × ${b.fish.name}：共同 pH 区间很窄（${pairPh.min === pairPh.max ? pairPh.min : `${pairPh.min}–${pairPh.max}`}），必须确认长期稳定，不宜骤然调水。`
+          : `${a.fish.name} × ${b.fish.name}：适宜 pH 相差约 ${pairPh.gap}，不能直接认定两种鱼可以长期同缸。`;
+      } else if (
+        decision?.status === 'caution' &&
+        /咬|追|领地|鳍|吃|吞|凶|攻|空间|水温|pH/u.test(reasonTitle)
+      ) {
+        tone = 'warn';
+        label = /咬|追|领地|鳍/u.test(reasonTitle)
+          ? (isEn ? 'May chase' : '防追逐')
+          : (isEn ? 'Caution' : '需留意');
+        detail = decision?.primaryReason?.evidence || decision?.primaryReason?.title || detail;
+      } else if (pairTemp.kind === 'unknown' && pairPh.kind === 'unknown') {
+        tone = 'warn';
+        label = isEn ? 'More information needed' : '信息待补';
+        detail = isEn
+          ? `${a.fish.name} × ${b.fish.name}: insufficient reliable water ranges for a comparison.`
+          : `${a.fish.name} × ${b.fish.name}：缺少双方可靠的水温和 pH 数据，暂时无法判断是否适合一起养。`;
       }
 
       relationshipEdges.push({
@@ -313,7 +361,7 @@ export function CompatibilityStageView({
 
   const statusPill =
     level === 'compatible' && issueEdgeCount === 0
-      ? { dot: '🟢', text: isEn ? 'All Pairs Harmonious' : '生态与关系全部合拍', color: '#065F46' }
+      ? { dot: '🟢', text: isEn ? 'No clear conflict in initial screening' : '基础初筛未见明确冲突', color: '#065F46' }
       : level === 'not_recommended'
         ? {
             dot: '🔴',
@@ -536,9 +584,9 @@ export function CompatibilityStageView({
           <p className="text-[13.5px] leading-relaxed text-slate-600">
             {summary}
           </p>
-          {phRange.kind === 'overlap' && phRange.min === phRange.max && (
+          {phRange.kind === 'overlap' && phRange.min === phRange.max && (phRange.min < 6.5 || phRange.min > 7.5) && (
             <p data-ui-block="compatibility-ph-boundary-warning" className="text-[12px] font-bold leading-5 text-amber-800">
-              {isEn ? `pH ${phRange.min} is only a boundary point, not a stable shared range.` : `共同 pH 仅 ${phRange.min} 一个交点，长期混养没有调整余量；请核对已审核风险及真实鱼缸水质。`}
+              {isEn ? `pH ${phRange.min} is only a boundary point, not a stable shared range.` : `共同 pH 仅 ${phRange.min} 一个交点，非中性区间需特别留意水质稳定。`}
             </p>
           )}
         </div>
@@ -579,7 +627,7 @@ export function CompatibilityStageView({
                         {fish.name}
                       </div>
                       <div data-reviewed-temp={String(overview.temperature.reviewed)} data-reviewed-ph={String(overview.ph.reviewed)} className="text-[13px] text-slate-500 mt-0.5 truncate">
-                        {overview.temperature.reviewed ? overview.temperature.value : (isEn ? 'Temp pending' : '水温待核验')} · {overview.ph.reviewed ? overview.ph.value : (isEn ? 'pH pending' : 'pH待核验')} · {isEn ? 'Layer diagram' : '水层仅示意'} · {overview.temperament.reviewed ? overview.temperament.value : (isEn ? 'Behavior pending' : '习性待核验')}
+                        {overview.temperature.reviewed ? overview.temperature.value : (isEn ? 'Temp unknown' : '水温待补')} · {overview.ph.reviewed ? overview.ph.value : (isEn ? 'pH unknown' : 'pH 待补')} · {isEn ? 'Layer diagram' : '水层仅示意'} · {overview.temperament.reviewed ? overview.temperament.value : (isEn ? 'Behavior unknown' : '习性待补')}
                       </div>                    </div>
                   </button>
                   {onUpdateQuantity && (
@@ -618,8 +666,8 @@ export function CompatibilityStageView({
               <Sparkles className="h-3.5 w-3.5 text-[#1E3F4B]" />
               <span>
                 {alternativeTarget
-                  ? (isEn ? `Candidates to replace ${alternativeTarget.name} (recheck):` : `「${alternativeTarget.name}」的待核验替代候选（替换后重算）：`)
-                  : (isEn ? 'Alternatives requiring review:' : '待核验替代候选（替换后重算）：')}
+                  ? (isEn ? `Options to replace ${alternativeTarget.name} (compare again):` : `可以尝试替换「${alternativeTarget.name}」的鱼（替换后重新比较）：`)
+                  : (isEn ? 'Other fish to compare:' : '其他可以比较的鱼（替换后重新判断）：')}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -707,7 +755,7 @@ export function CompatibilityStageView({
           </summary>
 
           <div className="mt-3 space-y-4 rounded-2xl bg-white p-4 text-[12.5px] text-slate-600 shadow-[0_2px_12px_rgba(30,63,75,0.04)]">
-            <p className="text-[11.5px] leading-5 text-slate-500">{isEn ? 'Catalog ranges are only screening references. Reviewed risk rules and actual tank data control stocking decisions.' : '图鉴区间只供初步对比，不能替代已审核风险规则和真实鱼缸条件。'}</p>
+            <p className="text-[11.5px] leading-5 text-slate-500">{isEn ? 'Catalog ranges are for initial comparison only. Actual tank conditions and reliable risk rules determine whether fish may be added.' : '图鉴范围只供初步比较，真正入缸还要看鱼缸实际条件和可靠的风险依据。'}</p>
             {/* Concrete Action Steps */}
             {actionSteps.length > 0 && (
               <div className="space-y-2">

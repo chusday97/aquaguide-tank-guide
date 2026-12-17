@@ -11,6 +11,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { CareTopic } from '../data/careTopicsData';
 import { isRuntimeCarePublished, runtimeFishData as fishData, runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
 import { getLatestCareGuide } from '../data/latestCareGuideCatalog';
+import { getHouseholdCareGuide } from '../data/householdCareGuideCopy';
 import { isCareImageApprovedForPublication } from '../data/careImagePublication';
 import { getCanonicalRuntimeCareTopic } from '../data/runtimeRuleContent';
 import {
@@ -317,13 +318,17 @@ const canPreviewCareGuideStep = (id: string, index: number): boolean =>
 const getProcedureSteps = (topic: CareTopic): ProcedureStep[] => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const latestGuide = getLatestCareGuide(topic.id);
+  const household = getHouseholdCareGuide(topic.id);
   if (latestGuide) {
-    return latestGuide.steps.map(step => ({
-      title: isEn ? step.titleEn : step.title,
-      description: isEn ? step.howEn : step.how,
-      why: isEn ? step.whyEn : step.why,
-      imageUrl: step.imageUrl,
-    }));
+    return latestGuide.steps.map((step, idx) => {
+      const hStep = household?.steps[idx];
+      return {
+        title: hStep ? (isEn ? hStep.titleEn : hStep.title) : (isEn ? step.titleEn : step.title),
+        description: hStep ? (isEn ? hStep.howEn : hStep.how) : (isEn ? step.howEn : step.how),
+        why: hStep ? (isEn ? hStep.whyEn : hStep.why) : (isEn ? step.whyEn : step.why),
+        imageUrl: step.imageUrl,
+      };
+    });
   }
   const source = isEn && topic.firstStepsEn?.length ? topic.firstStepsEn : topic.firstSteps;
   return source.slice(0, 4).map(item => {
@@ -345,11 +350,17 @@ const getProcedureReminders = (topic: CareTopic): ProcedureReminder[] => (
 const getProcedureDetails = (topic: CareTopic): ProcedureDetail[] => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const latestGuide = getLatestCareGuide(topic.id);
+  const household = getHouseholdCareGuide(topic.id);
   if (latestGuide) {
-    return latestGuide.steps.map(step => ({
-      title: isEn ? `Why · ${step.titleEn}` : `为什么 · ${step.title}`,
-      description: isEn ? step.whyEn : step.why,
-    }));
+    return latestGuide.steps.map((step, idx) => {
+      const hStep = household?.steps[idx];
+      return {
+        title: hStep
+          ? (isEn ? `Why · ${hStep.titleEn}` : `为什么 · ${hStep.title}`)
+          : (isEn ? `Why · ${step.titleEn}` : `为什么 · ${step.title}`),
+        description: hStep ? (isEn ? hStep.whyEn : hStep.why) : (isEn ? step.whyEn : step.why),
+      };
+    });
   }
   return [
     ...topic.diagnoseWhen.map(item => ({ title: isEn ? 'Follow-up' : '后续观察', description: cleanCareSentence(item) })),
@@ -359,6 +370,10 @@ const getProcedureDetails = (topic: CareTopic): ProcedureDetail[] => {
 
 const getProcedureObservation = (topic: CareTopic) => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const household = getHouseholdCareGuide(topic.id);
+  if (household) {
+    return cleanCareSentence(isEn ? household.observationEn : household.observation);
+  }
   const explicit = isEn
     ? (topic.nextStepEn || topic.diagnoseWhenEn?.[0])
     : (topic.nextStep || topic.diagnoseWhen[0]);
@@ -890,6 +905,7 @@ const buildWarningSigns = (topic: CareTopic): CareGuideView['warningSigns'] => {
 
 const buildCareGuide = (topic: CareTopic): CareGuideView => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const household = getHouseholdCareGuide(topic.id);
   const todayActions = topic.firstSteps.slice(0, 4).map(item => {
     const action = splitActionText(item, isEn);
     return {
@@ -909,8 +925,8 @@ const buildCareGuide = (topic: CareTopic): CareGuideView => {
 
   return {
     title: getDisplayTitle(topic),
-    summary: topic.summary,
-    suitableFor: topic.symptoms.length > 0 ? cleanCareSentence(topic.symptoms[0]) : topic.summary,
+    summary: household ? (isEn ? household.summaryEn : household.summary) : topic.summary,
+    suitableFor: household ? (isEn ? household.summaryEn : household.summary) : (topic.symptoms.length > 0 ? cleanCareSentence(topic.symptoms[0]) : topic.summary),
     todayActions,
     avoidActions: buildAvoidActions(topic),
     warningSigns: buildWarningSigns(topic),
@@ -1126,6 +1142,10 @@ const getCareImage = (topic: CareTopic, isEn = false) => {
 
 const getDisplayTitle = (topic: CareTopic) => {
   const isEn = Boolean(i18n.language?.startsWith('en'));
+  const household = getHouseholdCareGuide(topic.id);
+  if (household) {
+    return (isEn ? household.titleEn : household.title).trim();
+  }
   return (isEn ? topic.titleEn : topic.title)?.trim() || topic.title.trim();
 };
 
@@ -2528,10 +2548,16 @@ export default function CareEncyclopedia() {
       const matchesView = careViewMode === 'all' || Boolean(favorites[topic.id]);
       const homeMeta = getCareHomeMeta(topic);
       const guide = getLatestCareGuide(topic.id);
+      const household = getHouseholdCareGuide(topic.id);
       const searchable = [
         getDisplayTitle(topic),
         topic.title,
         topic.category,
+        household?.title,
+        household?.titleEn,
+        household?.cardExcerpt,
+        household?.summary,
+        ...(household?.steps.map(s => `${s.title} ${s.how}`) || []),
         guide?.title,
         guide?.titleEn,
         guide?.condition,
@@ -2753,12 +2779,12 @@ export default function CareEncyclopedia() {
                 title={isEn ? 'Click to switch mode' : '点击切换模式'}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                <span>{mobileCareTab === 'simulator' ? (isEn ? 'Symptom' : '鱼缸透视') : (isEn ? 'Guides (34)' : '指南库 (34)')}</span>
+                <span>{mobileCareTab === 'simulator' ? (isEn ? 'Symptom' : '鱼缸透视') : (isEn ? `Guides (${careTopicsData.length})` : `指南库 (${careTopicsData.length})`)}</span>
                 <span className="text-[9px] text-emerald-600/70">▾</span>
               </button>
             ) : (
               <span className="font-mono rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500 border border-slate-200/60">
-                {isEn ? '34 Guides' : '34 篇实证'}
+                {isEn ? `${careTopicsData.length} Guides` : `共 ${careTopicsData.length} 篇`}
               </span>
             )}
           </div>
@@ -2827,7 +2853,7 @@ export default function CareEncyclopedia() {
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Care Guides (34)' : '养护指南库 (34)'}</span>
+                <span>{isEn ? `Guides (${careTopicsData.length})` : `养鱼指南 (${careTopicsData.length})`}</span>
               </button>
             </div>
           </div>
@@ -2841,17 +2867,12 @@ export default function CareEncyclopedia() {
         hideBackButton={!getNavigationBackTarget(location.pathname, location.search).hasHistory && !new URLSearchParams(location.search).has('source')}
         backFallbackPath="/aquarium"
         eyebrow={null}
-        title={
-          <>
-            <span className="sm:hidden">{isEn ? 'Care Encyclopedia' : '实证养护指南'}</span>
-            <span className="hidden sm:inline">{isEn ? 'Aquarium Care & Health Encyclopedia' : '实证养护指南与病症定位系统'}</span>
-          </>
-        }
+        title={isEn ? 'Fishkeeping Guides' : '养鱼指南'}
         subtitle={
           <span className="hidden sm:inline">
             {isEn
-              ? '34 verified care guides, 3/4 Physical aquarium symptom locator, and intelligent diagnostics for water stability.'
-              : '34 篇经过严格实证校准的图文指南 · 3/4 透视水族箱病症定位系统 · RAG 症状智能推演。'}
+              ? 'Troubleshooting · Water Care · Tank Setup'
+              : '鱼病排查 · 水质处理 · 开缸换水'}
           </span>
         }
         actions={
@@ -2864,10 +2885,7 @@ export default function CareEncyclopedia() {
               className="interactive-tank-tool cursor-pointer"
             >
               <Heart className={`h-4 w-4 ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-emerald-700'}`} />
-              <span>
-                <span className="sm:hidden">{isEn ? 'Saved' : '养护收藏'}</span>
-                <span className="hidden sm:inline">{t('care.savedCare')}</span>
-              </span>
+              <span>{isEn ? 'Saved' : '我的收藏'}</span>
               {favoriteCount > 0 && (
                 <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
                   {favoriteCount}
@@ -2941,7 +2959,7 @@ export default function CareEncyclopedia() {
                 setSearchTerm(e.target.value);
                 setCareResultPage(0);
               }}
-              placeholder={isEn ? "Search 34 care guides by disease, symptom, water crisis..." : "搜索 34 篇养护指南（如：白点、浮头、烂鳍、水浑、夹尾、打斗）..."}
+              placeholder={isEn ? 'Describe what happened: gasping, cloudy water, white spots...' : '直接说情况，如：鱼浮头、水变白、身上有白点'}
               className="w-full h-10 pl-10 pr-9 rounded-full border border-black/5 bg-white/85 text-[13px] text-[#1E2B2F] placeholder:text-[#8A959A] focus:bg-white focus:border-[#1E2B2F]/25 focus:outline-none transition-all"
             />
             {searchTerm && (
@@ -2955,6 +2973,43 @@ export default function CareEncyclopedia() {
               </button>
             )}
           </div>
+
+          {/* 6 Novice Scenario Quick Cards */}
+          {!searchTerm.trim() && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+              {[
+                { label: isEn ? 'Gasping at surface' : '浮头喘气', desc: isEn ? 'Low oxygen urgent fix' : '缺氧急救 · 几分钟内处理', query: '浮头', urgent: true, icon: '🚨' },
+                { label: isEn ? 'Swimming upside down' : '鱼翻肚了', desc: isEn ? 'Check swim bladder' : '先稳水温，排查失鳔', query: '失鳔', urgent: true, icon: '🚨' },
+                { label: isEn ? 'Cloudy white water' : '水变浑发白', desc: isEn ? 'New tank balance' : '硝化未稳怎么调', query: '水浑', urgent: false, icon: '💧' },
+                { label: isEn ? 'White spots' : '身上有白点', desc: isEn ? 'Heat & ich steps' : '升温与白点处理', query: '白点', urgent: false, icon: '⚪' },
+                { label: isEn ? 'Just bought fish' : '刚买回来', desc: isEn ? 'Acclimate safely' : '过温过水别直接倒', query: '过水', urgent: false, icon: '🐟' },
+                { label: isEn ? 'Not eating' : '不吃东西', desc: isEn ? 'Stress or water check' : '应激还是水质异常', query: '拒食', urgent: false, icon: '🍽' },
+              ].map(card => (
+                <button
+                  key={card.query}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory('all');
+                    setSelectedAreaId(undefined);
+                    setSearchTerm(card.query);
+                    setCareResultPage(0);
+                  }}
+                  className={cn(
+                    "text-left rounded-2xl border p-3 transition-all cursor-pointer",
+                    card.urgent
+                      ? "bg-[#FFF5F5] border-rose-200/70 hover:border-rose-300"
+                      : "bg-white/90 border-black/6 hover:border-[#1E3F4B]/25"
+                  )}
+                >
+                  <div className={cn("text-[13px] font-bold leading-tight", card.urgent ? "text-rose-700" : "text-[#18272D]")}>
+                    <span className="mr-1" aria-hidden="true">{card.icon}</span>
+                    {card.label}
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-500 truncate">{card.desc}</div>
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Scheme 1 Underline Category Tabs */}
           <div className="flex items-center justify-between gap-4 border-b border-black/8 overflow-x-auto scrollbar-none">
@@ -3671,6 +3726,9 @@ function CareArticleCard({
   onClick: () => void;
   onToggleFavorite: (source: HTMLElement) => void;
 }) {
+  const isEn = Boolean(i18n.language?.startsWith('en'));
+  const household = getHouseholdCareGuide(topic.id);
+  const excerpt = (household ? (isEn ? household.cardExcerptEn : household.cardExcerpt) : topic.summary).trim();
   return (
     <article className="group h-full">
       <button
@@ -3686,9 +3744,9 @@ function CareArticleCard({
           {getDisplayTitle(topic)}
         </h3>
         <p className="mt-1 line-clamp-1 text-[12px] text-[#7A868B]">
-          {topic.summary}
+          {excerpt}
         </p>
-        <span className="care-guide-card-excerpt sr-only">{topic.summary}</span>
+        <span className="care-guide-card-excerpt sr-only">{excerpt}</span>
       </button>
     </article>
   );
@@ -4929,10 +4987,97 @@ export function CareArticleDetail({
   const activeStepItem = stepsToDisplay[currentActiveStepIndex];
   const hasStepApprovedImage = Boolean(activeStepItem?.imageUrl && canPreviewCareGuideStep(topic.id, currentActiveStepIndex));
 
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const headerRowRef = useRef<HTMLDivElement | null>(null);
+  const roadmapRef = useRef<HTMLDivElement | null>(null);
+  const stickyStripRef = useRef<HTMLDivElement | null>(null);
+  const [showStickySteps, setShowStickySteps] = useState(false);
+  const [stickyActiveIdx, setStickyActiveIdx] = useState(0);
+
+  useEffect(() => {
+    setShowStickySteps(false);
+    setStickyActiveIdx(0);
+  }, [topic.id]);
+
+  useEffect(() => {
+    if (stepsToDisplay.length === 0) return;
+    const scrollEl = standalone ? null : scrollRef.current;
+    const target: HTMLElement | Window | null = standalone ? window : scrollEl;
+    if (!target) return;
+
+    let rafId = 0;
+    const updateStickyState = () => {
+      rafId = 0;
+      // Compare roadmap bottom against an edge invariant to Row-2 sticky expansion:
+      // - standalone: bottom of Row 1 (`headerRowRef`)
+      // - modal/sheet: top of `scrollRef` (shifts identically with `roadmapRef` when header expands)
+      const triggerEdge = standalone
+        ? (headerRowRef.current?.getBoundingClientRect().bottom ?? 56)
+        : (scrollEl?.getBoundingClientRect().top ?? 0);
+      const roadmapRect = roadmapRef.current?.getBoundingClientRect();
+      const shouldShow = roadmapRect ? roadmapRect.bottom <= triggerEdge + 6 : false;
+      setShowStickySteps(prev => (prev === shouldShow ? prev : shouldShow));
+
+      const activeLine = (headerRef.current?.getBoundingClientRect().bottom ?? triggerEdge) + 32;
+      let nextIdx = 0;
+      for (let i = 0; i < stepsToDisplay.length; i += 1) {
+        const stepEl = document.getElementById(`care-detail-step-${topic.id}-${i + 1}`);
+        if (stepEl && stepEl.getBoundingClientRect().top <= activeLine) {
+          nextIdx = i;
+        }
+      }
+      setStickyActiveIdx(prev => (prev === nextIdx ? prev : nextIdx));
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateStickyState);
+    };
+
+    updateStickyState();
+    target.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      target.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [topic.id, standalone, stepsToDisplay.length, scrollRef]);
+
+  useEffect(() => {
+    if (!showStickySteps) return;
+    const strip = stickyStripRef.current;
+    if (!strip) return;
+    const activeBtn = strip.children[stickyActiveIdx] as HTMLElement | undefined;
+    if (!activeBtn) return;
+    const targetLeft = activeBtn.offsetLeft - strip.clientWidth / 2 + activeBtn.clientWidth / 2;
+    strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [stickyActiveIdx, showStickySteps]);
+
+  const scrollToStep = (idx: number) => {
+    const el = document.getElementById(`care-detail-step-${topic.id}-${idx + 1}`);
+    if (!el) return;
+    setStickyActiveIdx(idx);
+    if (!standalone && scrollRef.current) {
+      const container = scrollRef.current;
+      const extraStickyHeight = showStickySteps ? 0 : 44;
+      const containerTop = container.getBoundingClientRect().top + extraStickyHeight;
+      const nextTop = container.scrollTop + (el.getBoundingClientRect().top - containerTop) - 12;
+      container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
+      return;
+    }
+    const headerHeight = (headerRowRef.current?.offsetHeight ?? 58) + 44;
+    const nextY = window.scrollY + el.getBoundingClientRect().top - headerHeight - 12;
+    window.scrollTo({ top: Math.max(0, nextY), behavior: 'smooth' });
+  };
+
+  const householdRecord = getHouseholdCareGuide(topic.id);
   const latestGuideRecord = getLatestCareGuide(topic.id);
-  const avoidDetailText = isEn
-    ? (latestGuideRecord?.avoidEn || careGuide.avoidActions.map(a => a.title).join('; '))
-    : (latestGuideRecord?.avoid || careGuide.avoidActions.map(a => a.title).join('；'));
+  const avoidDetailText = householdRecord
+    ? (isEn ? householdRecord.avoidEn : householdRecord.avoid)
+    : isEn
+      ? (latestGuideRecord?.avoidEn || careGuide.avoidActions.map(a => a.title).join('; '))
+      : (latestGuideRecord?.avoid || careGuide.avoidActions.map(a => a.title).join('；'));
   const finishObservation = getProcedureObservation(topic);
   // Reuse the existing evidence registry; source quality never grants permission
   // to perform a specific care, treatment or dosage action.
@@ -4950,43 +5095,100 @@ export function CareArticleDetail({
   };
 
   return (
-    <div className={standalone ? 'bg-white' : 'relative max-h-[88vh] overflow-y-auto bg-white'}>
-      {/* Sticky Minimal Exit Control */}
-      <div className="sticky top-0 z-10 flex items-center justify-end bg-white/90 backdrop-blur-sm px-5 py-3">
-        {onCloseModal ? (
-          <button
-            type="button"
-            onClick={onCloseModal}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
-            aria-label={isEn ? 'Close' : '关闭'}
+    <div className={standalone ? 'bg-white' : 'flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white'}>
+      {/* Fixed Top Header Bar (Title + Close Button pinned together, with collapsible Sticky Steps Strip) */}
+      <div ref={headerRef} className="sticky top-0 z-20 flex shrink-0 flex-col border-b border-black/6 bg-white/95 backdrop-blur-md">
+        <div ref={headerRowRef} className="flex items-center justify-between gap-3 px-5 py-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-[10.5px] font-bold tracking-wide text-slate-400">
+              {isEn ? `${stepsToDisplay.length}-step guide` : `${stepsToDisplay.length} 步处理指南`}
+            </div>
+            <h2 className="truncate text-[17px] sm:text-[19px] font-extrabold tracking-tight text-[#142228] leading-snug">
+              {careGuide.title}
+            </h2>
+          </div>
+          {onCloseModal ? (
+            <button
+              type="button"
+              onClick={onCloseModal}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
+              aria-label={isEn ? 'Close' : '关闭'}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="shrink-0 rounded-full bg-neutral-100 px-3.5 py-1.5 text-[12px] font-bold text-neutral-700 hover:bg-neutral-200 transition-colors cursor-pointer"
+            >
+              {isEn ? 'Back' : '← 返回'}
+            </button>
+          )}
+        </div>
+        {stepsToDisplay.length > 0 && (
+          <div
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+              showStickySteps
+                ? 'grid-rows-[1fr] border-t border-black/5 bg-[#FAF9F6]/95 opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] opacity-0'
+            )}
+            aria-hidden={!showStickySteps}
           >
-            <X className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="rounded-full bg-neutral-100 px-3.5 py-1.5 text-[12px] font-bold text-neutral-700 hover:bg-neutral-200 transition-colors cursor-pointer"
-          >
-            {isEn ? 'Back' : '← 返回'}
-          </button>
+            <div className="overflow-hidden">
+              <div
+                ref={stickyStripRef}
+                className="mx-auto flex max-w-[640px] items-center gap-1.5 overflow-x-auto px-5 py-2 sm:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {stepsToDisplay.map((step, idx) => {
+                  const isCurrent = idx === stickyActiveIdx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => scrollToStep(idx)}
+                      className={cn(
+                        'inline-flex h-7 max-w-[210px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] transition-all cursor-pointer',
+                        isCurrent
+                          ? 'bg-[#1E3F4B] font-bold text-white shadow-2xs'
+                          : 'bg-white font-semibold text-[#4E5D63] ring-1 ring-black/7 hover:bg-[#F0EFEA] hover:text-[#1E3F4B]'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'text-[10.5px] font-extrabold tabular-nums',
+                          isCurrent ? 'text-white/80' : 'text-[#1E3F4B]'
+                        )}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span className="truncate">{step.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
-      {/* Scheme 2 Vertical Story Flow (Top 3-Step Glance + Bulleted Steps + Clear Endpoint) */}
-      <div className="mx-auto max-w-[560px] px-5 sm:px-8 pb-12 pt-1" data-care-first-screen>
-        <h2 className="text-[22px] sm:text-[24px] font-black tracking-tight text-[#162024] leading-snug">
-          {careGuide.title}
-        </h2>
+      {/* Dedicated Scrollable Body */}
+      <div ref={scrollRef} className={standalone ? '' : 'min-h-0 flex-1 overflow-y-auto'}>
+      {/* Scannable Editorial Flow (No completion checkboxes, strong hierarchy) */}
+      <div className="mx-auto max-w-[640px] px-5 sm:px-8 pb-12 pt-4" data-care-first-screen>
         {careGuide.summary && (
-          <p className="mt-2 text-[14px] leading-relaxed text-[#5E6B71]">
-            {careGuide.summary}
-          </p>
+          <div className="mt-3.5 rounded-2xl border-l-[3px] border-[#1E3F4B] bg-[#F4F3EE] px-4 py-3 text-[13.5px] leading-relaxed text-[#1E2E34]">
+            <strong className="font-extrabold text-[#1E3F4B]">
+              {isEn ? 'Key takeaway: ' : '一句话结论：'}
+            </strong>
+            <span>{careGuide.summary}</span>
+          </div>
         )}
 
         {/* Top 3-Step Roadmap (Click row to scroll directly to that step) */}
         {stepsToDisplay.length > 0 && (
-          <div className="mt-5 rounded-[18px] bg-[#F7F5F0] px-4 py-3.5">
+          <div ref={roadmapRef} className="mt-5 rounded-[18px] bg-[#FAF9F6] px-4 py-3.5 border border-black/5">
             <div className="mb-2 text-[11.5px] font-extrabold tracking-wide text-[#6E7A80]">
               {isEn ? `${stepsToDisplay.length} Steps at a Glance` : `先看这 ${stepsToDisplay.length} 步`}
             </div>
@@ -4995,13 +5197,10 @@ export function CareArticleDetail({
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => {
-                    const el = document.getElementById(`care-detail-step-${topic.id}-${idx + 1}`);
-                    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-white/85 cursor-pointer"
+                  onClick={() => scrollToStep(idx)}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-white cursor-pointer"
                 >
-                  <span className="inline-flex h-[22px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#E4F2EE] text-[11.5px] font-black text-[#0F766E]">
+                  <span className="inline-flex h-[22px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[#EBF2F4] text-[11px] font-extrabold text-[#1E3F4B] tabular-nums">
                     0{idx + 1}
                   </span>
                   <span className="flex-1 text-[13.5px] font-bold text-[#1E2B2F] leading-snug">
@@ -5021,149 +5220,124 @@ export function CareArticleDetail({
           </div>
         )}
 
-        <div className="mt-8 space-y-10">
+        <div className="mt-7 divide-y divide-black/6">
           {stepsToDisplay.map((step, idx) => {
             const stepEvidence = immediateEvidence[idx];
             const executionRequiresReview = stepEvidence?.executionStatus === 'review_required';
-            const canCompleteArticleStep = hasArticleCompletionControls
-              && idx < articleActionDescriptions.length && stepEvidence?.executionStatus === 'executable';
-            const articleStepCompleted = completedGuideStepSet.has(idx) && canCompleteArticleStep;
             const hasImg = Boolean(step.imageUrl && canPreviewCareGuideStep(topic.id, idx));
-            const isUnapprovedDraftImage = hasImg && Boolean(step.imageUrl) &&
-              !isCareImageApprovedForPublication(step.imageUrl || '');
             const actionPoints = splitStepDescriptionPoints(step.description || '');
             return (
               <section
                 key={idx}
                 id={`care-detail-step-${topic.id}-${idx + 1}`}
-                className="scroll-mt-16"
+                className="scroll-mt-28 py-6 first:pt-2"
                 data-care-static-step={idx + 1}
-                data-step-state={articleStepCompleted ? 'done' : 'pending'}
               >
-                <div className="text-[12px] font-extrabold text-[#0F766E]">
-                  {isEn ? `Step ${idx + 1}` : `第 ${idx + 1} 步`}
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-[12px] font-extrabold text-white tabular-nums">
+                    0{idx + 1}
+                  </span>
+                  <h3 className="text-[17px] sm:text-[18px] font-extrabold text-[#142228] leading-snug">
+                    {step.title}
+                  </h3>
                 </div>
-                <h3 className="mt-1 text-[18px] font-extrabold text-[#162024] leading-snug">
-                  {step.title}
-                </h3>
 
-                <div
-                  className="mt-3 rounded-[20px] bg-[#FAF9F6] p-3.5 border border-[#F0EFEA] cursor-pointer"
-                  onClick={() => {
-                    if (hasImg) {
+                {hasImg && (
+                  <div
+                    className="mt-3.5 rounded-[18px] bg-white p-3 border border-black/6 cursor-pointer"
+                    onClick={() => {
                       setActiveGuideStep(idx);
                       onPreview();
-                    }
-                  }}
-                >
-                  {hasImg ? (
+                    }}
+                  >
                     <ResilientImage
-                      src={step.imageUrl}
+                      src={step.imageUrl ? `${step.imageUrl}${step.imageUrl.includes('?') ? '&' : '?'}v=20261215b` : step.imageUrl}
                       alt={step.title}
                       className="max-h-[340px] w-full object-contain mx-auto rounded-xl"
                       loading="lazy"
                     />
-                  ) : (
-                    <div className="flex h-[200px] w-full items-center justify-center text-center text-xs text-neutral-400" data-care-image-awaiting-review>
-                      {isEn ? 'Illustration pending' : '暂无图示'}
-                    </div>
-                  )}
-                  {isUnapprovedDraftImage && (
-                    <span data-care-image-draft-label className="mt-2 block text-[10px] font-medium text-amber-800">
-                      {isEn ? 'Draft illustration · not reviewed' : '草稿图 · 尚未审核'}
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {actionPoints.length > 0 && (
                   <ul className="mt-3.5 space-y-2">
-                    {actionPoints.map((pt, pIdx) => (
-                      <li key={pIdx} className="flex items-start gap-2 text-[14px] leading-[1.65] text-[#2D383D]">
-                        <span className="mt-[9px] h-[6px] w-[6px] shrink-0 rounded-full bg-[#162024]" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
+                    {actionPoints.map((pt, pIdx) => {
+                      const colonMatch = pt.match(/^([^：:]{2,8}[：:])\s*(.+)$/u);
+                      const isAvoid = /不要|切勿|避免|禁止|严禁|勿|忌/u.test(pt);
+                      const isCheck = pIdx === 0 && /确认|核对|观察|检查|排查|区分/u.test(pt);
+                      return (
+                        <li key={pIdx} className="flex items-start gap-2.5 text-[14px] leading-[1.65] text-[#24333A]">
+                          <span
+                            className={`mt-[10px] h-[5px] w-[5px] shrink-0 rounded-full ${
+                              isAvoid ? 'bg-amber-500' : 'bg-[#1E3F4B]'
+                            }`}
+                          />
+                          <span>
+                            {colonMatch ? (
+                              <>
+                                <b className={isAvoid ? 'font-extrabold text-amber-800' : 'font-extrabold text-[#0F1D22]'}>
+                                  {colonMatch[1]}
+                                </b>
+                                {colonMatch[2]}
+                              </>
+                            ) : isAvoid ? (
+                              <>
+                                <b className="font-extrabold text-amber-800">
+                                  {isEn ? 'Avoid: ' : '先避开：'}
+                                </b>
+                                {pt}
+                              </>
+                            ) : isCheck ? (
+                              <>
+                                <b className="font-extrabold text-[#0F1D22]">
+                                  {isEn ? 'Check: ' : '先确认：'}
+                                </b>
+                                {pt}
+                              </>
+                            ) : (
+                              <>
+                                <b className="font-extrabold text-[#0F1D22]">
+                                  {isEn ? 'Action: ' : '动手做：'}
+                                </b>
+                                {pt}
+                              </>
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
 
                 {step.why && (
-                  <p className="mt-3 border-l-2 border-[#D5E0DC] pl-3 text-[13px] leading-relaxed text-[#64737A]">
-                    <span className="font-bold text-[#1E2B2F]">{isEn ? 'Why do this: ' : '为什么这样做：'}</span>
+                  <p className="mt-3 text-[12px] leading-relaxed text-[#7A8990]">
+                    <b className="font-bold text-[#54646C]">{isEn ? 'Why: ' : '原理：'}</b>
                     <span>{step.why}</span>
                   </p>
                 )}
 
                 {executionRequiresReview && (
                   <div data-care-execution-review-gate data-care-action-execution-status="review_required"
-                    className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
-                    {isEn ? 'Treatment or dosage still requires review. Do not treat this as an approved action.'
-                      : '治疗、剂量或操作阈值仍待核验，不能当作已批准的操作。'}
+                    className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-800">
+                    {isEn ? 'For treatments or dosages, double-check product instructions first.'
+                      : '涉及用药或剂量时，请先核对产品说明或咨询水族店。'}
                   </div>
-                )}
-                {hasArticleCompletionControls && idx < articleActionDescriptions.length && (
-                  <button type="button"
-                    data-care-article-step-completion={idx + 1}
-                    data-care-action-execution-status={stepEvidence?.executionStatus || 'review_required'}
-                    data-step-state={articleStepCompleted ? 'done' : 'pending'}
-                    disabled={!canCompleteArticleStep}
-                    aria-pressed={articleStepCompleted}
-                    onClick={() => {
-                      if (!canCompleteArticleStep) return;
-                      setCompletedGuideSteps(previous => previous.includes(idx)
-                        ? previous.filter(index => index !== idx)
-                        : [...previous, idx]);
-                      setIsChecklistSaved(false);
-                      if (meta.guideType === 'careChecklist' && visibleActions[idx]) {
-                        onToggleAction(visibleActions[idx].description);
-                      }
-                    }}
-                    className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50 disabled:text-amber-800">
-                    {canCompleteArticleStep
-                      ? articleStepCompleted
-                        ? (isEn ? 'Completed · Undo' : '已完成 · 撤销')
-                        : (isEn ? 'I completed this step' : '我已完成这一步')
-                      : (isEn ? 'Pending evidence review · cannot mark completed' : '待证据核验 · 不可标记完成')}
-                  </button>
                 )}
               </section>
             );
           })}
         </div>
 
-        {hasArticleCompletionControls && (
-          <section data-care-article-progress className="mt-5 rounded-[16px] border border-emerald-100 bg-emerald-50/40 px-4 py-3">
-            <p className="text-xs font-semibold text-emerald-900">
-              {isEn ? safeArticleCompletedCount + ' steps completed · save to resume after refresh'
-                : '已完成 ' + safeArticleCompletedCount + ' 项 · 保存后可在刷新后恢复'}
-            </p>
-            <button type="button" data-care-save-progress
-              onClick={saveArticleProgress}
-              disabled={safeArticleCompletedCount === 0 || isChecklistSaved}
-              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-emerald-200 disabled:text-emerald-900">
-              {safeArticleCompletedCount === 0
-                ? (isEn ? 'Complete a safe step before saving' : '先标记已完成的操作')
-                : isChecklistSaved
-                  ? (isEn ? 'Saved ' + safeArticleCompletedCount + ' steps' : '已保存 ' + safeArticleCompletedCount + ' 项')
-                  : (isEn ? 'Save ' + safeArticleCompletedCount + ' completed steps' : '保存已完成的 ' + safeArticleCompletedCount + ' 项')}
-            </button>
-            {ctaFeedback && <p role="status" className="mt-2 text-xs font-semibold text-emerald-800">{ctaFeedback}</p>}
-            <p className="mt-2 text-[11px] leading-5 text-emerald-900/70">
-              {isEn ? 'Saved here on this device. The final observation is not counted as a completed action.'
-                : '记录保存在当前设备中；末尾的复查观察不计入已完成操作。'}
-            </p>
-          </section>
-        )}
-
-        {/* Clear Endpoint Finish Block */}
-        <div className="mt-9 flex items-start gap-3 rounded-[20px] bg-[#F1F6F3] px-5 py-4">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1F7A5C] text-[13px] font-black text-white">
+        {/* Calm Warm-Neutral Finish Block */}
+        <div className="mt-6 flex items-start gap-3 rounded-[18px] bg-[#F4F3EE] px-5 py-4">
+          <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-[12px] font-extrabold text-white">
             ✓
           </div>
           <div>
-            <h3 className="text-[15px] font-extrabold text-[#144937]">
-              {isEn ? "You're all set" : '做到这里就完成了'}
+            <h3 className="text-[14.5px] font-extrabold text-[#18272D]">
+              {isEn ? 'What to watch next' : '接下来留意观察'}
             </h3>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#345F50]">
+            <p className="mt-1 text-[12.5px] leading-relaxed text-[#64747C]">
               {finishObservation}
             </p>
           </div>
@@ -5196,6 +5370,7 @@ export function CareArticleDetail({
             </ul>
           </details>
         )}
+      </div>
       </div>
 
       {reminderSheet && (

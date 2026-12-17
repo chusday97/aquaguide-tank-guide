@@ -97,7 +97,13 @@ export function SearchAutocomplete({
 
   return (
     <div ref={containerRef} className={`relative min-w-0 ${className}`}>
-      <div className={`flex min-w-0 items-center gap-2 border border-white/80 bg-white shadow-sm ${compact ? 'rounded-2xl px-3' : 'rounded-[22px] p-2'}`}>
+      <div className={`flex min-w-0 items-center gap-2 border ${
+        compact && hideSubmit
+          ? 'rounded-full border-black/8 bg-white px-3.5 shadow-2xs'
+          : compact
+            ? 'border-white/80 bg-white shadow-sm rounded-2xl px-3'
+            : 'border-white/80 bg-white shadow-sm rounded-[22px] p-2'
+      }`}>
         <Search className="h-4 w-4 shrink-0 text-ink/35" />
         <input
           ref={inputRef}
@@ -141,7 +147,13 @@ export function SearchAutocomplete({
               onSubmit(value);
             }
           }}
-          className={`min-w-0 flex-1 bg-transparent font-bold text-ink outline-none placeholder:text-ink/30 ${compact ? 'h-11 text-xs' : 'h-11 text-sm'}`}
+          className={`min-w-0 flex-1 bg-transparent outline-none ${
+            compact && hideSubmit
+              ? 'h-[34px] text-[12.5px] font-normal text-[#18272D] placeholder:text-slate-400'
+              : compact
+                ? 'h-11 text-xs font-bold text-ink placeholder:text-ink/30'
+                : 'h-11 text-sm font-bold text-ink placeholder:text-ink/30'
+          }`}
         />
         {!hideSubmit && (
           <button

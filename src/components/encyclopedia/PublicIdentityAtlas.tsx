@@ -119,9 +119,6 @@ export function PublicIdentitySpeciesCard({
   return (
     <article data-atlas-identity-card={item.catalogKey} data-compatibility-eligible="false"
       className="relative isolate flex h-full min-h-[350px] min-w-0 flex-col gap-2 rounded-[20px] border border-emerald-950/[0.06] bg-white p-2.5 shadow-[0_6px_20px_-2px_rgba(20,50,40,0.05)]">
-      <span className="absolute left-4 top-4 z-10 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">
-        {isEn ? 'Care pending' : '资料待补'}
-      </span>
       <button type="button" id={`atlas-species-${item.catalogKey}`}
         data-species-card-image-area onClick={onOpen}
         aria-label={isEn ? `View ${label} profile` : `查看${label}档案`}
@@ -137,16 +134,21 @@ export function PublicIdentitySpeciesCard({
         </button>
         <p className="line-clamp-1 text-[10px] italic text-slate-500">{item.scientificName}</p>
         <p className="text-[11px] text-slate-600">{item.category}</p>
-        <div className="mt-1 flex flex-wrap gap-1">
-          <span className="rounded-full bg-teal-50 px-2 py-1 text-[10px] text-teal-800">
-            {item.reviewedTemperature ? `${item.reviewedTemperature.minC}–${item.reviewedTemperature.maxC}°C` : (isEn ? 'Temp pending' : '水温待补')}
-          </span>
-          <span className="rounded-full bg-sky-50 px-2 py-1 text-[10px] text-sky-700">
-            {item.reviewedPh ? `pH ${item.reviewedPh.min}–${item.reviewedPh.max}` : (isEn ? 'pH pending' : 'pH 待补')}
-          </span>
-        </div>
-        <div className="mt-auto flex items-center justify-between gap-1 pt-2">
-          <span className="text-[10px] font-semibold text-slate-500">{isEn ? 'Identity reviewed' : '身份已核验'}</span>
+        {(item.reviewedTemperature || item.reviewedPh) && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {item.reviewedTemperature && (
+              <span className="rounded-full bg-teal-50 px-2 py-1 text-[10px] text-teal-800">
+                {`${item.reviewedTemperature.minC}–${item.reviewedTemperature.maxC}°C`}
+              </span>
+            )}
+            {item.reviewedPh && (
+              <span className="rounded-full bg-sky-50 px-2 py-1 text-[10px] text-sky-700">
+                {`pH ${item.reviewedPh.min}–${item.reviewedPh.max}`}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="mt-auto flex items-center justify-end gap-1 pt-2">
           <button type="button" onClick={onOpen}
             className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 hover:bg-teal-50">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />{isEn ? 'Profile' : '查看档案'}

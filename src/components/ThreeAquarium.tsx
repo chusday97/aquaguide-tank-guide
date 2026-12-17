@@ -1219,14 +1219,14 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
         ))}
       </Canvas>
 
-      {/* 3D 缩放与视角微调按钮 */}
-      <div className="absolute bottom-3 right-3 z-20 flex flex-col items-center gap-1 rounded-xl bg-white/85 p-1 shadow-md backdrop-blur-md border border-white/70">
+      {/* 3D 缩放与视角微调按钮（左侧垂直居中，避免与右下角全局浮窗及底部操作栏重叠） */}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1 rounded-xl bg-white/85 p-1 shadow-md backdrop-blur-md border border-white/70">
         <button
           type="button"
           onClick={handleZoomIn}
           title="放大视角"
           aria-label="放大视角"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
         >
           +
         </button>
@@ -1235,7 +1235,7 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
           onClick={handleZoomOut}
           title="缩小视角"
           aria-label="缩小视角"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
         >
           -
         </button>
@@ -1244,7 +1244,7 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
           onClick={handleResetCamera}
           title="视角复位"
           aria-label="视角复位"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-[11px] font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-[11px] font-black cursor-pointer shadow-2xs"
         >
           ⟲
         </button>

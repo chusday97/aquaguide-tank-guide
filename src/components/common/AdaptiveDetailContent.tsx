@@ -152,10 +152,10 @@ export function AdaptiveDetailContent({
               handleDragStart(e.touches[0].clientY);
             }
           }}
-          className="flex items-center justify-center w-full pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none select-none shrink-0"
+          className="flex items-center justify-center w-full pt-2.5 pb-1 cursor-grab active:cursor-grabbing touch-none select-none shrink-0"
           title="上下拖拽调整弹窗"
         >
-          <div className="w-12 h-1.5 bg-[#C5C2B6] hover:bg-[#1F201D] active:bg-[#1F201D] rounded-full transition-colors" />
+          <div className="w-10 h-1 bg-slate-300/80 hover:bg-slate-400 rounded-full transition-colors" />
         </div>
       )}
       {children}
