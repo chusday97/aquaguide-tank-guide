@@ -46,6 +46,9 @@ const DOMAIN_RULE_EVIDENCE: Record<string, TankCompatibilityRule> = {
   predation_risk: {
     code: 'predation_risk', title: '捕食或吞食风险', evidence: '已审核资料显示组合存在捕食或吞食风险。', severity: 'high', basis: 'species_trait', confidence: 'high', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
+  review_pending_predation: {
+    code: 'review_pending_predation', title: '捕食范围尚无足够证据', evidence: '当前资料不能确认该物种的捕食对象；不能将缺少捕食证据视为无捕食风险。暂按谨慎处理，补充与目标鱼体型和阶段有关的直接证据后再决定。', severity: 'medium', basis: 'species_trait', confidence: 'unknown', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
+  },
   predation_scope_uncertain: {
     code: 'predation_scope_uncertain', title: '已确认食鱼，但当前猎物范围仍待核验', evidence: '已审核资料记录该物种可取食鱼类，但没有足够依据确认所选物种在当前体型和阶段下是否属于捕食对象；不能把粗粒度 Small 分类直接当作被证实猎物，也不能据此认为没有风险。', severity: 'medium', basis: 'species_trait', confidence: 'medium', reviewStatus: 'reviewed', affectedSpeciesIds: [], citations: [],
   },
@@ -293,6 +296,7 @@ export const applyCanonicalCompatibilityDecision = (
   const blockingCodes = new Set(['water_type_conflict', 'candidate_tank_water_type_conflict', 'temperature_range_conflict', 'gh_range_conflict', 'tank_temperature_conflict', 'fry_predation_risk', 'predation_risk', 'species_tank_required', 'single_housing_required', 'observed_emergency']);
   const warningCodes = new Set(['reviewed_pair_rule', 'temperature_contextual_overlap', 'tank_temperature_contextual_caution', 'ph_range_conflict', 'gh_range_edge_overlap', 'tank_ph_conflict', 'ph_range_edge_overlap', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_conflict', 'conspecific_pair_aggression_context', 'territorial_pressure_context', 'breeding_territory_active', 'juvenile_predation_risk', 'predation_scope_uncertain', 'observed_intervention', 'bioload_screening_high', 'bioload_screening_elevated', 'bioload_screening_high_stable_context', 'minimum_group_not_met', 'fin_nipping_group_pressure', 'fin_nipping_target_vulnerability', 'predation_vulnerability_context']);
   warningCodes.add('conspecific_group_behavior_without_minimum');
+  warningCodes.add('review_pending_predation');
   warningCodes.add('tank_gh_outside_reviewed_range');  const domainBlockingRules = domainRules.filter(rule => blockingCodes.has(rule.code));
   const hasConcreteReviewedPairRule = [
     ...result.blockingRules,

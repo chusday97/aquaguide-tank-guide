@@ -15,7 +15,7 @@ import {
 } from '../data/runtimeCompatibilityRegistry';
 import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS, type CompatibilityEvidenceDto } from '../../packages/contracts/src';
 import { speciesProfileFromFish } from '../services/catalog/species-profile.adapter';
-import { getPublicApprovedCatalogFieldReviews, getPublicApprovedCatalogGhReview, getPublicLatestReviewedFieldDecision, getPublicReviewedCatalogFieldDecisions, isPublicReviewedCatalogGhUnknown } from '../data/catalogReviewedPublicProjection';
+import { getPublicApprovedCatalogFieldReviews, getPublicApprovedCatalogGhReview, getPublicLatestReviewedFieldDecision, getPublicReviewedCatalogFieldDecisions, isPublicReviewedCatalogGhUnknown, hasWithdrawnCatalogPredationEvidence, applyWithdrawnCatalogPredationEvidence } from '../data/catalogReviewedPublicProjection';
 import { getReviewedSpeciesKnowledge, getReviewedSpeciesKnowledgeForFish } from '../modules/knowledge/speciesKnowledge';
 import { resolveKnowledgeSources } from '../modules/knowledge/knowledgeSources';
 import { resolveReviewedCompatibilityTaxonFact, type CompatibilityTaxonFactResolver } from '../data/compatibilityTaxonAuthority';
@@ -123,9 +123,10 @@ const resolveReviewedProfileById = (speciesId: string, provider: CompatibilityEv
   provider.getProfile(speciesId)
 );
 
-const resolveReviewedProfileForFish = (fish: Pick<Fish, 'id' | 'scientificName'>, provider: CompatibilityEvidenceProvider) => (
-  provider.getProfile(fish.id)
-);
+const resolveReviewedProfileForFish = (fish: Pick<Fish, 'id' | 'scientificName'>, provider: CompatibilityEvidenceProvider) => {
+  const profile = provider.getProfile(fish.id);
+  return profile ? applyWithdrawnCatalogPredationEvidence(fish.id, profile) : undefined;
+};
 
 const resolveReviewedPairRule = (leftId: string, rightId: string, provider: CompatibilityEvidenceProvider) => (
   provider.getPairRule(leftId, rightId)
@@ -326,6 +327,18 @@ const attachCanonicalReviewedSources = (
   );
 
   const attach = (rule: TankCompatibilityRule): TankCompatibilityRule => {
+    if (rule.code === 'review_pending_predation') {
+      const corrected = reviewedSpecies.filter(({ fish }) => hasWithdrawnCatalogPredationEvidence(fish.id));
+      if (corrected.length) {
+        return {
+          ...rule,
+          affectedSpeciesIds: corrected.map(({ fish }) => fish.id),
+          citations: dedupeReviewedCitations(corrected.flatMap(({ fish }) =>
+            resolveKnowledgeSources([...(getPublicLatestReviewedFieldDecision(fish.id, 'predation')?.citationIds || [])]))),
+        };
+      }
+      return rule;
+    }
     if (rule.code === 'conspecific_group_behavior_without_minimum') {
       // No fallback to unrelated species' sources or unsupported group size.
       const contributingSpecies = reviewedSpecies.filter(({ fish }) => {
@@ -1366,7 +1379,11 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     minTankLiters: mayUseReviewedNumericField('tank_size') ? (reviewedSpace?.minVolumeLiters ?? canonicalTankSpace?.minVolumeLiters ?? taxonPatch.minTankLiters ?? profile.minTankLiters) : null,
     minTankLengthCm: mayUseReviewedNumericField('tank_size') ? (reviewedSpace?.minTankLengthCm ?? canonicalTankSpace?.minTankLengthCm ?? taxonPatch.minTankLengthCm ?? profile.minTankLengthCm ?? null) : null,
     reviewed: Boolean(reviewed) || coverage.genericOnboardingReady,
-    compatibilityRequiredFacts: reviewed?.requiredFacts ?? (coverage.genericOnboardingReady ? [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS] : undefined),
+    // The withdrawn risk remains a decision gap, not an approved negative
+    // finding. Reuse the domain's existing review_pending_predation branch.
+    compatibilityRequiredFacts: hasWithdrawnCatalogPredationEvidence(fish.id)
+      ? [...new Set<CompatibilityRequiredFact>([...(reviewed?.requiredFacts ?? []), 'predation'])]
+      : reviewed?.requiredFacts ?? (coverage.genericOnboardingReady ? [...GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS] : undefined),
     compatibilityFactDispositions,
     compatibilityReviewedFacts,
     minimumGroupSize: reviewedCatalogGroupSize === null

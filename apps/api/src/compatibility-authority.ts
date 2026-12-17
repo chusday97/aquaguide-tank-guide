@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { applyWithdrawnCatalogPredationEvidence } from '../../../src/data/catalogReviewedPublicProjection';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS } from '../../../packages/contracts/src';
 import type { CompatibilityRequiredFact, DomainSpeciesFact } from '../../../packages/domain-rules/src';
@@ -105,7 +106,7 @@ export const loadReviewedCompatibilityAuthority = async (client: SupabaseClient)
     const catalogKey = keyBySpeciesId.get(row.species_id);
     const citations = reviewedSources(row.species_compatibility_profile_sources as any[]);
     if (!catalogKey || !citations.length || !Array.isArray(row.required_facts) || row.required_facts.length === 0) return [];
-    return [{
+    return [applyWithdrawnCatalogPredationEvidence(catalogKey, {
       catalogKey,
       behaviorTraits: row.behavior_traits || [],
       minimumGroupSize: row.minimum_group_size ?? undefined,
@@ -117,7 +118,7 @@ export const loadReviewedCompatibilityAuthority = async (client: SupabaseClient)
       ...(row.stocking_guidance ? { stockingGuidance: row.stocking_guidance } : {}),
       stageRiskRules: reviewedStageRisks(row.species_compatibility_profile_stage_risks as any[]),
       version: row.version,
-    }];
+    })];
   }).sort((left, right) => left.catalogKey.localeCompare(right.catalogKey));
   const pairRules: ReviewedCompatibilityPairRuleDto[] = (pairResult.data || []).flatMap(row => {
     const left = keyBySpeciesId.get(row.species_a_id);

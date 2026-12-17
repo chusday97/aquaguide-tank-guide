@@ -353,12 +353,9 @@
         "catalogKey": "sp_0129",
         "behaviorTraits": [
           "group_living",
-          "cool_flowing_water",
-          "predatory"
+          "cool_flowing_water"
         ],
-        "predationTargets": [
-          "small_fish"
-        ],
+        "predationTargets": [],
         "confidence": "high",
         "reviewStatus": "reviewed",
         "citations": [
@@ -395,7 +392,6 @@
           "temperature",
           "adult_size",
           "social_behavior",
-          "predation",
           "territoriality"
         ],
         "stageRiskRules": [],

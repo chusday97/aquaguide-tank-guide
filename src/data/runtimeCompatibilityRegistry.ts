@@ -5,7 +5,9 @@ import type {
   ReviewedCompatibilityStageRiskRuleDto,
   RuntimeEvidenceSourceDto,
 } from '../../packages/contracts/src';
-import type { CompatibilityRequiredFact, DomainSpeciesFact } from '../../packages/domain-rules/src';import { exactStringSet, getCompatibilityProfileAuthorityGeneration } from './compatibilityAuthorityRollout';
+import type { CompatibilityRequiredFact, DomainSpeciesFact } from '../../packages/domain-rules/src';
+import { applyWithdrawnCatalogPredationEvidence } from './catalogReviewedPublicProjection';
+import { exactStringSet, getCompatibilityProfileAuthorityGeneration } from './compatibilityAuthorityRollout';
 import {
   getCompatibilityEvidenceAudit,
   type ReviewedCompatibilityProfile,
@@ -261,7 +263,7 @@ export const applyReviewedCompatibilityBootstrap = (payload: CompatibilityBootst
     resetRuntimeCompatibilityEvidence('incomplete_or_mismatched_reviewed_authority');
     return getRuntimeCompatibilityStatus();
   }
-  runtimeProfiles = new Map(payload.profiles.map(profile => [profile.catalogKey, toRuntimeProfile(profile)]));
+  runtimeProfiles = new Map(payload.profiles.map(profile => [profile.catalogKey, toRuntimeProfile(applyWithdrawnCatalogPredationEvidence(profile.catalogKey, profile))]));
   runtimePairRules = new Map(payload.pairRules.map(rule => [pairKey(...rule.catalogKeys), toRuntimePairRule(rule)]));
   runtimeStageRisks = new Map(payload.profiles.map(profile => [
     profile.catalogKey,

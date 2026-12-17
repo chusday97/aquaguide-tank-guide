@@ -112,7 +112,7 @@ export const nextWaveUnified03DirectSubjects: NextWaveUnified03Subject[] = [
   { speciesId: 'sp_0122', scientificName: 'Panaque nigrolineatus', waterType: 'freshwater', sources: [S.panaqueFishBase, S.panaqueAtlas], temperature: { min: 22, max: 30 }, ph: { min: 6.5, max: 7.5 }, adultSizeMaxCm: 43, tankLiters: 700, socialMode: 'variable', socialNote: 'Usually peaceful to non-competing fish but can defend wood and bottom resources against conspecific or similar plecos.', territorialityTraits: ['resource_territoriality', 'similar_bottom_dweller_aggression'], predationTargets: [], behaviorTraits: ['bottom_dwelling', 'very_large_space_requirement', 'resource_territoriality'], confidence: 'medium' },
   { speciesId: 'sp_0123', scientificName: 'Pterygoplichthys gibbiceps', waterType: 'freshwater', sources: [S.pterygoplichthysFishBase, S.pterygoplichthysAtlas], temperature: { min: 23, max: 27 }, ph: { min: 6, max: 8 }, adultSizeMaxCm: 50, tankLiters: 454, socialMode: 'variable', socialNote: 'Peaceful toward many other species; disputes are concentrated around territory with other large plecos.', territorialityTraits: ['pleco_territorial_disputes'], predationTargets: [], behaviorTraits: ['bottom_dwelling', 'very_large_space_requirement', 'peaceful_to_dissimilar_fish'], confidence: 'medium' },
   { speciesId: 'sp_0125', scientificName: 'Hypancistrus inspector', waterType: 'freshwater', sources: [S.hypancistrusFishBase, S.hypancistrusSeriouslyFish], temperature: { min: 22, max: 30 }, ph: { min: 5, max: 7.5 }, adultSizeMaxCm: 16, tankLengthCm: 120, socialMode: 'variable', socialNote: 'A peaceful community option with appropriate tankmates; avoid other Hypancistrus where hybridisation is a concern.', behaviorTraits: ['bottom_dwelling', 'peaceful', 'hybridisation_risk_with_hypancistrus'], confidence: 'high' },
-  { speciesId: 'sp_0129', scientificName: 'Zacco platypus', waterType: 'freshwater', sources: [S.zaccoFishBase, S.zaccoSociabilityStudy], temperature: { min: 10, max: 22 }, adultSizeMaxCm: 22.5, socialMode: 'group', socialNote: 'Peer-reviewed behavioral work describes high sociability as a group-living species; no aquarium group minimum is inferred.', predationTargets: ['small_fish'], behaviorTraits: ['group_living', 'cool_flowing_water', 'predatory'], confidence: 'high' },
+  { speciesId: 'sp_0129', scientificName: 'Zacco platypus', waterType: 'freshwater', sources: [S.zaccoFishBase, S.zaccoSociabilityStudy], temperature: { min: 10, max: 22 }, adultSizeMaxCm: 22.5, socialMode: 'group', socialNote: 'Peer-reviewed behavioral work describes high sociability as a group-living species; no aquarium group minimum is inferred.', behaviorTraits: ['group_living', 'cool_flowing_water'], confidence: 'high' },
 
   { speciesId: 'sp_0140', scientificName: 'Serrasalmus rhombeus', waterType: 'freshwater', sources: [S.serrasalmusFishBase, S.serrasalmusSeriouslyFish], temperature: { min: 22.2, max: 27.8 }, ph: { min: 4.5, max: 7.5 }, adultSizeMaxCm: 45, tankLengthCm: 210, socialMode: 'solitary', socialNote: 'Reviewed husbandry authority recommends keeping the species alone; conspecifics can fight until a single fish remains.', territorialityTraits: ['species_tank_required', 'severe_conspecific_aggression'], predationTargets: ['small_fish'], behaviorTraits: ['solitary', 'species_tank_required', 'severe_conspecific_aggression', 'predatory'], confidence: 'high' },
 
@@ -196,9 +196,16 @@ export const nextWaveUnified03FieldReviews: CatalogFieldReview[] = nextWaveUnifi
     subject.territorialityTraits?.length
       ? supported(subject.speciesId, 'territoriality', { traits: subject.territorialityTraits }, primarySourceIds, [], subject.confidence)
       : unknown(subject.speciesId, 'territoriality', 'The reviewed sources do not establish a compatibility-relevant territoriality rule for this wave.', sourceIds),
-    subject.predationTargets !== undefined
-      ? supported(subject.speciesId, 'predation', { targets: subject.predationTargets }, primarySourceIds, subject.predationTargets.length === 0 ? ['Reviewed diet/community evidence supports no fish-predation target; aggression or grazing risks remain modeled separately.'] : [], subject.confidence)
-      : unknown(subject.speciesId, 'predation', 'The reviewed sources do not establish a fish-predation target that should be enforced by Compatibility.', sourceIds),
+    subject.speciesId === 'sp_0129'
+      ? {
+          ...unknown(subject.speciesId, 'predation',
+            'The sociability study concerns predation pressure ON Zacco platypus, not prey consumed BY it. Withdraw the unsupported small_fish target; this is not evidence of absence of predation. Separate direct prey evidence is required.',
+            [S.zaccoSociabilityStudy.id]),
+          reviewedAt: '2026-12-18T00:00:00+08:00',
+        }
+      : subject.predationTargets !== undefined
+        ? supported(subject.speciesId, 'predation', { targets: subject.predationTargets }, primarySourceIds, subject.predationTargets.length === 0 ? ['Reviewed diet/community evidence supports no fish-predation target; aggression or grazing risks remain modeled separately.'] : [], subject.confidence)
+        : unknown(subject.speciesId, 'predation', 'The reviewed sources do not establish a fish-predation target that should be enforced by Compatibility.', sourceIds),
     unknown(subject.speciesId, 'breeding_behavior', 'No separate breeding-context rule is promoted unless represented by reviewed territoriality traits.', sourceIds),
   ];
 });

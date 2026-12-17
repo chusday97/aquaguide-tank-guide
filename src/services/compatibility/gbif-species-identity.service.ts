@@ -116,3 +116,58 @@ export const createGbifSpeciesIdentityResolver = ({
     };
   },
 });
+
+/** Existing published digital catalog identity only. No physical specimen,
+ * variant inheritance, husbandry field, source-rights or pair approval follows.
+ * The current row must come from the authenticated server/database, not the
+ * client packet. The caller must use the original exact GBIF resolver.
+ */
+export type DigitalCatalogIdentityObject = {
+  id: string;
+  catalogKey: string;
+  scientificName: string;
+  version: number;
+  status: string;
+};
+
+export type ExpectedDigitalCatalogIdentity = {
+  speciesId: string;
+  catalogKey: string;
+  scientificName: string;
+  version: number;
+  externalId: string;
+};
+
+export const verifyExactDigitalCatalogIdentity = (
+  current: DigitalCatalogIdentityObject | null,
+  expected: ExpectedDigitalCatalogIdentity,
+  identity: CompatibilitySpeciesIdentityResolution,
+  providerId: string,
+): { accepted: boolean; reason: string; writesAuthority: false } => {
+  const result = (accepted: boolean, reason: string) => ({ accepted, reason, writesAuthority: false as const });
+  if (!current || current.status !== 'published') return result(false, 'published_catalog_object_required');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(expected.speciesId)
+    || !Number.isInteger(expected.version) || expected.version < 1
+    || current.id !== expected.speciesId || current.catalogKey !== expected.catalogKey
+    || current.version !== expected.version
+    || current.scientificName !== expected.scientificName) {
+    return result(false, 'catalog_object_or_version_mismatch');
+  }
+  // Binomial only: synonyms, trade labels, hybrids, varieties and incomplete
+  // names stay on the original independent identity review path.
+  if (!/^[A-Z][a-z]+ [a-z][a-z-]+$/.test(current.scientificName)) {
+    return result(false, 'non_exact_species_label_requires_review');
+  }
+  if (providerId !== 'gbif-species-match-v1'
+    || identity.status !== 'verified' || identity.reasonCode !== 'gbif_exact_accepted_species'
+    || identity.queriedScientificName !== current.scientificName
+    || identity.canonicalName !== current.scientificName
+    || !/^[1-9][0-9]*$/.test(expected.externalId)
+    || identity.externalId !== expected.externalId
+    || identity.sourceUrl !== 'https://www.gbif.org/species/' + expected.externalId
+    || typeof identity.confidence !== 'number' || !Number.isFinite(identity.confidence)
+    || identity.confidence < 95 || identity.confidence > 100) {
+    return result(false, 'gbif_exact_identity_mismatch');
+  }
+  return result(true, 'exact_digital_catalog_identity_verified');
+};

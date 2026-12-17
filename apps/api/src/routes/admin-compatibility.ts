@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import {
   compatibilityPairRuleRevisionInputSchema,
@@ -36,7 +37,7 @@ import {
   getCompatibilitySpeciesResearchProviderReadiness,
   researchCompatibilityGenusAuthority,
 } from '../compatibility-species-research-provider';
-import { createGbifSpeciesIdentityResolver } from '../../../../src/services/compatibility/gbif-species-identity.service';
+import { createGbifSpeciesIdentityResolver, verifyExactDigitalCatalogIdentity } from '../../../../src/services/compatibility/gbif-species-identity.service';
 import {
   assessCompatibilitySpeciesResearchPacket,
   buildReviewedCompatibilityFieldAuthority,
@@ -242,6 +243,13 @@ const compatibilityFieldAuthorityApprovalSchema = z.object({
   species: speciesAdminInputSchema,
   packet: compatibilityResearchPacketSchema,
   approvedFields: z.array(compatibilityOnboardingFieldSchema).min(1).max(8),
+  // Explicit owner/admin acceptance of an existing, exact published digital
+  // object. This does not bypass direct field evidence or source review.
+  existingDigitalIdentity: z.object({
+    speciesId: uuidSchema,
+    version: z.number().int().positive(),
+    gbifExternalId: z.string().regex(/^[1-9][0-9]*$/),
+  }).strict().optional(),
 }).strict();
 
 const compatibilityResearchBatchPreviewInputSchema = z.object({
@@ -332,7 +340,7 @@ adminCompatibilityRouter.post('/onboarding/approve-fields', asyncRoute(async (re
   }
 
   const idempotency = await beginIdempotentWrite(request);
-  const speciesId = deterministicUuid(`catalog:species:${species.catalogKey}`);
+  let speciesId = deterministicUuid(`catalog:species:${species.catalogKey}`);
   if (idempotency.replay?.resourceId) {
     return sendData(request, response, {
       status: 'field_authority_persisted' as const,
@@ -343,11 +351,41 @@ adminCompatibilityRouter.post('/onboarding/approve-fields', asyncRoute(async (re
     }, idempotency.replay.responseStatus);
   }
 
-  const identity = await createGbifSpeciesIdentityResolver().resolve(species.scientificName);
+  const exactBinding = parsed.data.existingDigitalIdentity;
+  let identitySourceResponseSha256: string | undefined;
+  const resolver = createGbifSpeciesIdentityResolver(exactBinding ? {
+    fetchImpl: async (input, init) => {
+      const response = await fetch(input, init);
+      if (response.ok) {
+        identitySourceResponseSha256 = createHash('sha256').update(Buffer.from(await response.clone().arrayBuffer())).digest('hex');
+      }
+      return response;
+    },
+  } : {});
+  const identity = await resolver.resolve(species.scientificName);
   if (identity.status !== 'verified' || !identity.canonicalName || !identity.externalId || !identity.sourceUrl) {
     throw new ApiError(409, 'MIGRATION_REJECTED', '当前 scientificName 无法重新通过 reviewed identity gate，请重新 Research。', {
       reasonCode: identity.reasonCode,
     });
+  }
+
+  if (exactBinding) {
+    const { data: current, error: bindingError } = await getAdminSupabase().from('species')
+      .select('id,catalog_key,scientific_name,version,status')
+      .eq('catalog_key', species.catalogKey).is('deleted_at', null).maybeSingle();
+    if (bindingError) throwDatabaseError(bindingError, '数字目录身份暂时无法核验。');
+    const binding = verifyExactDigitalCatalogIdentity(current ? {
+      id: current.id, catalogKey: current.catalog_key, scientificName: current.scientific_name,
+      version: current.version, status: current.status,
+    } : null, {
+      speciesId: exactBinding.speciesId, catalogKey: species.catalogKey,
+      scientificName: species.scientificName, version: exactBinding.version,
+      externalId: exactBinding.gbifExternalId,
+    }, identity, resolver.id);
+    if (!binding.accepted || !identitySourceResponseSha256) {
+      throw new ApiError(409, 'MIGRATION_REJECTED', '现有数字目录身份精确核验未通过，需重新核对或进入原独立身份审核。', { reasonCode: binding.reason });
+    }
+    speciesId = exactBinding.speciesId;
   }
 
   const assessment = assessCompatibilitySpeciesResearchPacket(packet);
@@ -388,6 +426,12 @@ adminCompatibilityRouter.post('/onboarding/approve-fields', asyncRoute(async (re
       queried_scientific_name: identity.queriedScientificName,
       confidence: identity.confidence,
       reason_code: identity.reasonCode,
+      ...(exactBinding ? {
+        binding_method: 'exact_digital_catalog_owner_accepted',
+        catalog_object_id: speciesId,
+        catalog_object_version: exactBinding.version,
+        source_response_sha256: identitySourceResponseSha256,
+      } : {}),
     },
     p_field_reviews: authority.reviewedFieldReviews.map(review => ({
       field: review.field,

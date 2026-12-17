@@ -139,6 +139,32 @@ export const getPublicLatestReviewedFieldDecision = (
   return null;
 };
 
+/** The existing sociability citation was explicitly withdrawn as prey evidence.
+ * An ordinary historical unknown is not a withdrawal. This exact correction
+ * must not be overridden by an older Git/DB profile or counted as no-risk.
+ */
+export const hasWithdrawnCatalogPredationEvidence = (speciesId: string): boolean => {
+  if (speciesId !== 'sp_0129') return false;
+  const latest = getPublicLatestReviewedFieldDecision(speciesId, 'predation');
+  return latest?.resolution === 'unknown'
+    && latest.reviewedAt === '2026-12-18T00:00:00+08:00'
+    && latest.citationIds.includes('journal-ethology-zacco-platypus-sociability');
+};
+
+export const applyWithdrawnCatalogPredationEvidence = <T extends {
+  behaviorTraits: string[];
+  predationTargets: string[];
+  requiredFacts?: readonly string[];
+}>(speciesId: string, profile: T): T => {
+  if (!hasWithdrawnCatalogPredationEvidence(speciesId)) return profile;
+  return {
+    ...profile,
+    behaviorTraits: profile.behaviorTraits.filter(trait => trait !== 'predatory'),
+    predationTargets: profile.predationTargets.filter(target => target !== 'small_fish'),
+    ...(profile.requiredFacts ? { requiredFacts: profile.requiredFacts.filter(fact => fact !== 'predation') } : {}),
+  };
+};
+
 /** Exact-species GH is OPTIONAL. A later reviewed unknown must override
  * a historically supported GH value, never silently "fall back" to it. */
 export const getPublicApprovedCatalogGhReview = (
