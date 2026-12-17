@@ -23,7 +23,7 @@ type ApiAquariumSpecies = {
   speciesCatalogKey: string;
   quantity: number;
   entryDate: string;
-  lastWaterChangeAt?: string;
+  lastWaterChangeAt?: string | null;
   version: number;
   batches: ApiAquariumSpeciesBatch[];
 };
@@ -33,18 +33,18 @@ type ApiAquariumSpeciesBatch = AquariumSpeciesBatch & { version: number };
 type ApiAquarium = {
   id: string;
   name: string;
-  waterType?: 'Freshwater' | 'Saltwater';
+  waterType?: 'Freshwater' | 'Saltwater' | null;
   lengthCm?: number;
   widthCm?: number;
   heightCm?: number;
   targetTemperatureC?: number;
   ph?: number | null;
   hardnessDgh?: number | null;
-  lastWaterChangeAt?: string;
-  lastWaterStoredAt?: string;
-  startedAt?: string;
-  startedAtSource?: 'created' | 'inferred' | 'user';
-  startedAtConfirmedAt?: string;
+  lastWaterChangeAt?: string | null;
+  lastWaterStoredAt?: string | null;
+  startedAt?: string | null;
+  startedAtSource?: 'created' | 'inferred' | 'user' | null;
+  startedAtConfirmedAt?: string | null;
   version: number;
   species: ApiAquariumSpecies[];
   equipment?: {
@@ -159,7 +159,7 @@ const toLegacyAquarium = (record: ApiAquarium): Aquarium => {
       fishId: item.speciesCatalogKey,
       quantity: item.quantity,
       entryDate: item.entryDate,
-      lastWaterChangeDate: item.lastWaterChangeAt,
+      lastWaterChangeDate: item.lastWaterChangeAt ?? undefined,
       batches: (item.batches || []).map(batch => ({
         id: batch.id,
         quantity: batch.quantity,
@@ -169,15 +169,15 @@ const toLegacyAquarium = (record: ApiAquarium): Aquarium => {
         stateUpdatedAt: batch.stateUpdatedAt,
       })),
     })),
-    lastWaterChangeDate: record.lastWaterChangeAt,
-    lastWaterStoredDate: record.lastWaterStoredAt,
-    startedAt: record.startedAt,
-    startedAtSource: record.startedAtSource,
-    startedAtConfirmedAt: record.startedAtConfirmedAt,
+    lastWaterChangeDate: record.lastWaterChangeAt ?? undefined,
+    lastWaterStoredDate: record.lastWaterStoredAt ?? undefined,
+    startedAt: record.startedAt ?? undefined,
+    startedAtSource: record.startedAtSource ?? undefined,
+    startedAtConfirmedAt: record.startedAtConfirmedAt ?? undefined,
     dimensions: record.lengthCm && record.widthCm && record.heightCm
       ? { length: String(record.lengthCm), width: String(record.widthCm), height: String(record.heightCm) }
       : undefined,
-    waterType: record.waterType,
+    waterType: record.waterType ?? undefined,
     targetTemperature: record.targetTemperatureC == null ? undefined : String(record.targetTemperatureC),
     ph: record.ph == null ? undefined : String(record.ph),
     hardnessDgh: record.hardnessDgh == null ? undefined : String(record.hardnessDgh),
@@ -194,6 +194,26 @@ const toLegacyAquarium = (record: ApiAquarium): Aquarium => {
 };
 
 type ApiAquariumFish = AquariumFish;
+
+// Keep unknown optional SQL values out of write payloads; pH/GH null explicitly clears a measurement.
+export const buildAquariumWriteInput = (aquarium: Aquarium) => {
+  const dimensions = aquarium.dimensions;
+  return {
+    name: aquarium.name,
+    waterType: aquarium.waterType ?? undefined,
+    lengthCm: dimensions?.length ? Number(dimensions.length) : undefined,
+    widthCm: dimensions?.width ? Number(dimensions.width) : undefined,
+    heightCm: dimensions?.height ? Number(dimensions.height) : undefined,
+    targetTemperatureC: aquarium.targetTemperature ? Number(aquarium.targetTemperature) : undefined,
+    ph: aquarium.ph !== undefined && aquarium.ph !== '' ? Number(aquarium.ph) : null,
+    hardnessDgh: aquarium.hardnessDgh !== undefined && aquarium.hardnessDgh !== '' ? Number(aquarium.hardnessDgh) : null,
+    lastWaterChangeAt: aquarium.lastWaterChangeDate ?? undefined,
+    lastWaterStoredAt: aquarium.lastWaterStoredDate ?? undefined,
+    startedAt: aquarium.startedAt ?? undefined,
+    startedAtSource: aquarium.startedAtSource ?? undefined,
+    startedAtConfirmedAt: aquarium.startedAtConfirmedAt ?? undefined,
+  };
+};
 
 export class ApiAquaGuideRepository implements AquaGuideRepository {
   private aquariumVersions = new Map<string, number>();
@@ -342,22 +362,7 @@ export class ApiAquaGuideRepository implements AquaGuideRepository {
   }
 
   async saveAquarium(aquarium: Aquarium) {
-    const dimensions = aquarium.dimensions;
-    const baseInput = {
-      name: aquarium.name,
-      waterType: aquarium.waterType,
-      lengthCm: dimensions?.length ? Number(dimensions.length) : undefined,
-      widthCm: dimensions?.width ? Number(dimensions.width) : undefined,
-      heightCm: dimensions?.height ? Number(dimensions.height) : undefined,
-      targetTemperatureC: aquarium.targetTemperature ? Number(aquarium.targetTemperature) : undefined,
-      ph: aquarium.ph !== undefined && aquarium.ph !== '' ? Number(aquarium.ph) : null,
-      hardnessDgh: aquarium.hardnessDgh !== undefined && aquarium.hardnessDgh !== '' ? Number(aquarium.hardnessDgh) : null,
-      lastWaterChangeAt: aquarium.lastWaterChangeDate,
-      lastWaterStoredAt: aquarium.lastWaterStoredDate,
-      startedAt: aquarium.startedAt,
-      startedAtSource: aquarium.startedAtSource,
-      startedAtConfirmedAt: aquarium.startedAtConfirmedAt,
-    };
+    const baseInput = buildAquariumWriteInput(aquarium);
 
     const version = this.aquariumVersions.get(aquarium.id);
     let saved = version && isUuid(aquarium.id)

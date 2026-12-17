@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { aquariumCreateSchema } from '../packages/contracts/src/business';
 import { evaluateCompatibility } from '../packages/domain-rules/src';
 import { fishData } from '../src/data/fishData';
+import { getApprovedCatalogGhReview } from '../src/data/catalogFieldReviews';
+import { getPublicApprovedCatalogGhReview } from '../src/data/catalogReviewedPublicProjection';
 import { evaluateSpeciesForAquarium } from '../src/lib/speciesFitEngine';
 import { aquariumSchema } from '../src/modules/aquarium/aquarium.schema';
 import type { Aquarium } from '../src/types';
@@ -78,13 +80,38 @@ const makeFitTank = (ph: string, hardnessDgh: string): Aquarium => ({
 
 const reviewedMatch = evaluateSpeciesForAquarium(redRainbowfish, makeFitTank('7.5', '15'));
 assert.ok(reviewedMatch.matchedItems.some(item => item.type === 'ph'), 'recorded pH inside reviewed range must be consumed');
-assert.ok(reviewedMatch.matchedItems.some(item => item.type === 'hardness'), 'recorded GH inside reviewed range must be consumed');
+// The legacy red rainbowfish fixture has descriptive hardness, not an approved exact GH field.
+// Do not silently turn that reference into decision authority.
+assert.equal(getApprovedCatalogGhReview(redRainbowfish.id), null);
+assert.equal(getPublicApprovedCatalogGhReview(redRainbowfish.id), null);
+assert.equal(reviewedMatch.matchedItems.some(item => item.type === 'hardness'), false);
+assert.equal(reviewedMatch.warnings.some(item => item.type === 'hardness_mismatch'), false);
 assert.equal(reviewedMatch.confirmations.some(item => item.type === 'missing_ph'), false);
 assert.equal(reviewedMatch.confirmations.some(item => item.type === 'missing_hardness'), false);
 
 const reviewedMismatch = evaluateSpeciesForAquarium(redRainbowfish, makeFitTank('6.5', '4'));
 assert.ok(reviewedMismatch.warnings.some(item => item.type === 'ph_mismatch'), 'out-of-range recorded pH must surface a warning');
-assert.ok(reviewedMismatch.warnings.some(item => item.type === 'hardness_mismatch'), 'out-of-range reviewed GH must surface a warning');
+assert.equal(reviewedMismatch.warnings.some(item => item.type === 'hardness_mismatch'), false, 'unapproved GH cannot trigger a mismatch');
+assert.equal(reviewedMismatch.matchedItems.some(item => item.type === 'hardness'), false);
+const samePhLowGh = evaluateSpeciesForAquarium(redRainbowfish, makeFitTank('7.5', '4'));
+assert.deepEqual(samePhLowGh, reviewedMatch, 'unapproved GH cannot affect fit score or conclusion');
+
+// Isolated synthetic reviewed range: exercise the real domain rule without
+// manufacturing a reviewed catalog entry or bypassing the source authority.
+const reviewedGhFixture = { ...domainSpecies, hardnessMinDgh: 8, hardnessMaxDgh: 12 };
+const withGh = (hardnessDgh?: number) => evaluateCompatibility({
+  intent: 'planned_addition',
+  tank: { waterType: 'freshwater', volumeLiters: 60, targetTemperatureC: 24, ph: 6.5, hardnessDgh },
+  existingSpecies: [],
+  candidateSpecies: reviewedGhFixture,
+});
+assert.equal(withGh(10).ruleCodes.includes('tank_gh_outside_reviewed_range'), false);
+assert.equal(withGh(8).ruleCodes.includes('tank_gh_outside_reviewed_range'), false);
+assert.equal(withGh(12).ruleCodes.includes('tank_gh_outside_reviewed_range'), false);
+assert.equal(withGh(7).ruleCodes.includes('tank_gh_outside_reviewed_range'), true);
+assert.equal(withGh(13).ruleCodes.includes('tank_gh_outside_reviewed_range'), true);
+assert.equal(withGh(7).status, 'caution');
+assert.equal(withGh().ruleCodes.includes('tank_gh_outside_reviewed_range'), false);
 
 const migration = readFileSync(resolve('supabase/migrations/20261017081435_aquarium_water_parameters.sql'), 'utf8');
 assert.match(migration, /add column if not exists ph numeric\(4, 2\)/);
@@ -101,7 +128,7 @@ assert.ok((apiSource.match(/target_temperature_c,ph,hardness_dgh/g) || []).lengt
 
 const pageSource = readFileSync(resolve('src/pages/Aquarium.tsx'), 'utf8');
 assert.match(pageSource, /Measured pH/);
-assert.match(pageSource, /GH \/ Hardness \(dGH\)/);
+assert.match(pageSource, /Water hardness \(GH, dGH\)/);
 assert.match(pageSource, /repository\.saveAquarium\(nextAquarium\)/);
 
-console.log('Aquarium water parameters PASS: pH/GH persist across contracts, measured pH informs deterministic caution, reviewed GH informs species fit, and missing optional values stay non-blocking.');
+console.log('Aquarium water parameters PASS: pH/GH persist across contracts, measured pH informs deterministic caution, unapproved GH cannot affect species fit, reviewed GH domain boundaries remain active, and missing optional values stay non-blocking.');
