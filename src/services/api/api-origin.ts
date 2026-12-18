@@ -42,3 +42,32 @@ export const resolveApiV1Url = (path: string, context: ApiOriginContext = {}) =>
   const baseUrl = resolveApiBaseUrl(context);
   return baseUrl ? baseUrl + normalizedPath : normalizedPath;
 };
+
+// The built atlas HTML can start public GETs before the entry module executes.
+// Consume each exact URL at most once. Never cache authenticated/fresh reads
+// or accept an expired, failed or differently routed response.
+type StartupRead = { expiresAt: number; response: Promise<Response | null> };
+export const takeStartupPublicResponse = async (url: string, signal?: AbortSignal): Promise<Response | null> => {
+  if (typeof window === 'undefined') return null;
+  const reads = (window as Window & { __aquaStartupReads?: Record<string, StartupRead> }).__aquaStartupReads;
+  if (!reads) return null;
+  const key = new URL(url, window.location.href).href;
+  const read = reads[key];
+  if (!read) return null;
+  delete reads[key];
+  if (Date.now() > read.expiresAt) return null;
+  signal?.throwIfAborted();
+  if (!signal) return read.response.catch(() => null);
+  let onAbort: (() => void) | undefined;
+  try {
+    return await Promise.race([
+      read.response.catch(() => null),
+      new Promise<never>((_resolve, reject) => {
+        onAbort = () => reject(signal.reason);
+        signal.addEventListener('abort', onAbort, { once: true });
+      }),
+    ]);
+  } finally {
+    if (onAbort) signal.removeEventListener('abort', onAbort);
+  }
+};

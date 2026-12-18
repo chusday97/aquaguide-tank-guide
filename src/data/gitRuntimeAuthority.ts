@@ -1,4 +1,5 @@
 import { careArticleAdminInputSchema, speciesAdminInputSchema, type GitRuntimeAuthoritySnapshot } from '../../packages/contracts/src';
+import { takeStartupPublicResponse } from '../services/api/api-origin';
 
 let cached: Promise<GitRuntimeAuthoritySnapshot | null> | null = null;
 
@@ -15,7 +16,9 @@ const parseSnapshot = (value: unknown): GitRuntimeAuthoritySnapshot | null => {
 
 export const loadGitRuntimeAuthoritySnapshot = async (fresh = false) => {
   if (fresh || !cached) {
-    cached = fetch(`/runtime-authority.json${fresh ? `?v=${Date.now()}` : ''}`, { cache: fresh ? 'no-store' : 'default' })
+    const url = `/runtime-authority.json${fresh ? `?v=${Date.now()}` : ''}`;
+    cached = (fresh ? Promise.resolve(null) : takeStartupPublicResponse(url))
+      .then(response => response || fetch(url, { cache: fresh ? 'no-store' : 'default' }))
       .then(async response => response.ok ? parseSnapshot(await response.json()) : null)
       .catch(() => null);
   }

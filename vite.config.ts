@@ -60,17 +60,17 @@ const browserReviewNoteProjection = () => ({
 });
 
 /**
- * On a direct atlas visit, fetch its existing lazy chunks alongside the entry
- * and bootstrap requests. modulepreload fetches/parses without evaluating the
- * modules: main.tsx still hydrates the catalog and reviewed evidence before
- * importing App and rendering. Leave all other routes and DEV admin alone.
+ * Start the exact anonymous public bootstrap GETs while HTML is parsed.
+ * The original authority barrier still selects/validates the responses.
+ * Restrict to the atlas on same-origin API deployments; DEV/admin and custom
+ * API origins retain their ordinary request path.
  */
-const atlasStartupModulePreload = (): import('vite').Plugin => ({
+const atlasStartupModulePreload = (explicitApiBase: string): import('vite').Plugin => ({
   name: 'aquaguide-atlas-startup-module-preload',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler(_html, context) {
+    handler(html, context) {
       if (!context.bundle) return;
       const chunks = Object.values(context.bundle).filter(
         (entry): entry is import('rollup').OutputChunk => entry.type === 'chunk',
@@ -80,19 +80,45 @@ const atlasStartupModulePreload = (): import('vite').Plugin => ({
       )?.fileName);
       if (files.some(file => !file)) throw new Error('Atlas startup preload: expected App and Encyclopedia chunks');
       const hrefs = JSON.stringify(files.map(file => '/' + file));
-      return [{
-        tag: 'script',
-        children: `if (location.pathname === '/encyclopedia' || location.pathname === '/encyclopedia/') {
+      const startupScript = `if (location.pathname === '/encyclopedia' || location.pathname === '/encyclopedia/') {
+          const configuredApi = ${JSON.stringify(explicitApiBase).replace(/</g, '\\u003c')};
+          const apiBase = configuredApi || (location.hostname === 'aquaguide.chusday.dpdns.org' ? 'https://aqua-tank-guide.vercel.app' : '');
+          if (!apiBase || new URL(apiBase, location.href).origin === location.origin && new URL(apiBase, location.href).pathname === '/') {
+            let locale;
+            try { locale = localStorage.getItem('aquaguide_locale'); } catch {}
+            if (locale !== 'zh-CN' && locale !== 'en') locale = navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en';
+            const reads = window.__aquaStartupReads = Object.create(null);
+            const paths = ['/runtime-authority.json', '/api/v1/content-bootstrap?locale=' + locale + '&view=runtime', '/api/v1/compatibility-bootstrap'];
+            if (locale === 'en') paths.push('/api/v1/content-bootstrap?locale=zh-CN&view=runtime');
+            for (const path of paths) {
+              const url = new URL(path, location.href).href;
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 45000);
+              reads[url] = { expiresAt: Date.now() + 60000, response: fetch(url, {
+                headers: { Accept: 'application/json' }, signal: controller.signal,
+                credentials: 'same-origin',
+              }).then(async r => {
+                if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) return null;
+                const text = await r.text();
+                const value = JSON.parse(text);
+                if (path !== '/runtime-authority.json' && (!value || !('data' in value))) return null;
+                return new Response(text, { status: r.status, headers: { 'Content-Type': 'application/json' } });
+              }).catch(() => null).finally(() => clearTimeout(timer)) };
+            }
+          }
           for (const href of ${hrefs}) {
             const link = document.createElement('link');
             link.rel = 'modulepreload';
             link.href = href;
             link.crossOrigin = 'anonymous';
+            link.setAttribute('fetchpriority', 'low');
             document.head.appendChild(link);
           }
-        }`,
-        injectTo: 'head',
-      }];
+        }`;
+      // Keep the UTF-8 declaration first, and run before the entry module.
+      const charset = /<meta charset="UTF-8"\s*\/?>/i;
+      if (!charset.test(html)) throw new Error('Atlas startup: expected UTF-8 meta tag');
+      return html.replace(charset, tag => tag + '\n    <script>' + startupScript + '</script>');
     },
   },
 });
@@ -118,7 +144,7 @@ export default defineConfig(({mode}) => {
       __AQUAGUIDE_PREVIEW_METADATA__: JSON.stringify(previewMetadata),
       __AQUAGUIDE_APPROVED_CARE_IMAGE_PATHS__: JSON.stringify(approvedCareImagePaths),
     },
-    plugins: [browserReviewNoteProjection(), atlasStartupModulePreload(), speciesMediaSafePreviewSourceMask(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
+    plugins: [browserReviewNoteProjection(), atlasStartupModulePreload((env.VITE_API_BASE_URL || '').trim()), speciesMediaSafePreviewSourceMask(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

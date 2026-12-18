@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabaseClient';
-import { resolveApiV1Url } from './api-origin';
+import { resolveApiV1Url, takeStartupPublicResponse } from './api-origin';
 
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
@@ -63,7 +63,16 @@ export const apiRequest = async <T>(path: string, options: ApiRequestOptions = {
 
   let response: Response;
   try {
-    response = await fetch(resolveApiV1Url(path), {
+    const url = resolveApiV1Url(path);
+    const canUseStartupRead = options.authenticated === false
+      && (!options.method || options.method.toUpperCase() === 'GET')
+      && options.body === undefined && !options.headers && !options.idempotencyKey
+      && !options.cache && !options.credentials && !options.mode && !options.integrity
+      && /^\/(?:content-bootstrap\?locale=(?:zh-CN|en)&view=runtime|compatibility-bootstrap)$/.test(path);
+    const prefetched = canUseStartupRead
+      ? await takeStartupPublicResponse(url, options.signal || undefined)
+      : null;
+    response = prefetched || await fetch(url, {
       ...options,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
