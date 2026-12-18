@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fishData } from '../src/data/fishData';
 import { careTopicsData } from '../src/data/careTopicsData';
-import type { SpeciesDetailDto } from '../packages/contracts/src/index';
-import { withAtlasReviewedCareDisplay, withLiveReviewedCompatibilityProfile } from '../apps/api/src/content-mappers';
+import type { SpeciesDetailDto, CareArticleDetailDto } from '../packages/contracts/src/index';
+import { withAtlasReviewedCareDisplay, withLiveReviewedCompatibilityProfile, projectRuntimeSpeciesContent, projectRuntimeCareContent } from '../apps/api/src/content-mappers';
+import { runtimeCanonicalFishData, runtimeCanonicalCareTopicsData } from '../src/data/runtimeRuleContent';
 import {
   hydratePublishedContentCatalog,
   runtimeCareTopicsData,
@@ -113,6 +114,29 @@ try {
   assert.match(compatibilitySource, /import \{ fishData \} from '\.\.\/data\/fishData';/);
   assert.doesNotMatch(compatibilitySource, /runtimeContentCatalog/,
     'Compatibility authority must not be bypassed by Product runtime hydration');
+
+  const snapshotRuntime = () => structuredClone({
+    fish: runtimeFishData, care: runtimeCareTopicsData,
+    canonicalFish: runtimeCanonicalFishData, canonicalCare: runtimeCanonicalCareTopicsData,
+  });
+  const fullRuntime = snapshotRuntime();
+  const fullEnvelope = await (await globalThis.fetch('/api/v1/content-bootstrap?locale=zh-CN')).json();
+  const compactEnvelope = { ...fullEnvelope, data: {
+    ...fullEnvelope.data,
+    species: (fullEnvelope.data.species as SpeciesDetailDto[]).map(projectRuntimeSpeciesContent),
+    careArticles: (fullEnvelope.data.careArticles as CareArticleDetailDto[]).map(projectRuntimeCareContent),
+  } };
+  assert.equal('compatibilityProfile' in compactEnvelope.data.species[0], false);
+  assert.deepEqual(compactEnvelope.data.careArticles[0].steps, [{ instruction: '测试步骤。' }]);
+  globalThis.fetch = async () => new Response(JSON.stringify(compactEnvelope), {
+    status: 200, headers: { 'Content-Type': 'application/json' },
+  });
+  await hydratePublishedContentCatalog('zh-CN');
+  assert.deepEqual(snapshotRuntime(), fullRuntime, 'Compact bootstrap must preserve the entire runtime and canonical catalogs');
+  const startup = readFileSync(resolve('src/main.tsx'), 'utf8');
+  assert.match(startup, /await hydrateLocalAdminFileStores\(\);[\s\S]*await Promise\.all\(\[hydratePublishedContentCatalog\(\), hydrateReviewedCompatibilityEvidence\(\)\]\);[\s\S]*await import\('\.\/App\.tsx'\)/,
+    'Do not render business routes before the original authority hydration barrier');
+  console.log('compact runtime projection: data equivalence and startup authority barrier PASS');
 
   console.log('published content isolation verified: runtime changes do not mutate compatibility/static authorities');
 } finally {

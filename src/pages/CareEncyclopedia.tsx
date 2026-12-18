@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import posthog from 'posthog-js';
+import { captureLegacyAnalytics } from '../services/analytics/session-events.service';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useGlobalSettings } from '../components/common/GlobalSettingsProvider';
@@ -2529,7 +2529,7 @@ export default function CareEncyclopedia() {
       await repository.updateFavorite({ type: 'care', catalogKey: topic.id, title: getDisplayTitle(topic), favorite: isAdding });
       showToast(isAdding ? '已收录到水族册' : '已从水族册移除');
       if (isAdding) {
-        try { posthog.capture('care_article_favorited', { topic_id: topic.id }); } catch (e) {}
+        captureLegacyAnalytics('care_article_favorited', { topic_id: topic.id });
       }
     } catch {
       setFavorites(previous);

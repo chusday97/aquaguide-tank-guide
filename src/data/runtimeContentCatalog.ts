@@ -1,4 +1,4 @@
-import type { CareArticleDetailDto, RuntimeAuthorityCareInput, RuntimeAuthoritySpeciesInput, SpeciesDetailDto } from '../../packages/contracts/src/index';
+import type { RuntimeCareContentDto, RuntimeAuthorityCareInput, RuntimeAuthoritySpeciesInput, RuntimeSpeciesContentDto } from '../../packages/contracts/src/index';
 import type { Fish } from '../types';
 import { apiRequest } from '../services/api/api-client';
 import { fishData as seedFishData } from './fishData';
@@ -7,8 +7,8 @@ import { loadGitRuntimeAuthoritySnapshot } from './gitRuntimeAuthority';
 import { replaceCanonicalRuntimeContent } from './runtimeRuleContent';
 
 type ContentBootstrapResponse = {
-  species: SpeciesDetailDto[];
-  careArticles: CareArticleDetailDto[];
+  species: RuntimeSpeciesContentDto[];
+  careArticles: RuntimeCareContentDto[];
   authority: 'publication-snapshot' | 'legacy-published';
   publicationCounts: { species: number; care: number };
 };
@@ -37,7 +37,7 @@ const cloneCareTopic = (topic: CareTopic): CareTopic => ({
   diagnoseWhen: [...topic.diagnoseWhen],
   keywords: [...topic.keywords],
 });
-const toFish = (detail: SpeciesDetailDto, fallback?: Fish): Fish => {
+const toFish = (detail: RuntimeSpeciesContentDto, fallback?: Fish): Fish => {
   const feeding = detail.feedingProfile as Partial<NonNullable<Fish['feedingProfile']>> | undefined;
   const image = detail.assets.find(asset => asset.variant === 'detail')?.url
     || detail.thumbnail?.url
@@ -118,7 +118,7 @@ const toCareTopicFromGitSnapshot = (input: RuntimeAuthorityCareInput, assets: Ar
   keywords: [...input.keywords],
 });
 
-const toCareTopic = (detail: CareArticleDetailDto, fallback?: CareTopic): CareTopic => ({
+const toCareTopic = (detail: RuntimeCareContentDto, fallback?: CareTopic): CareTopic => ({
   id: detail.catalogKey,
   title: detail.title,
   category: detail.category,
@@ -153,7 +153,7 @@ let runtimeContentStatus: RuntimeContentStatus = {
   speciesFallback: runtimeFishData.length,
   careFallback: runtimeCareTopicsData.length,
 };
-const mergeSpecies = (published: SpeciesDetailDto[]) => {
+const mergeSpecies = (published: RuntimeSpeciesContentDto[]) => {
   const publishedByKey = new Map(published.map(item => [item.catalogKey, item]));
   const seedKeys = new Set(seedFishData.map(item => item.id));
   const merged = seedFishData.map(seed => {
@@ -166,7 +166,7 @@ const mergeSpecies = (published: SpeciesDetailDto[]) => {
   return merged;
 };
 
-const mergeCare = (published: CareArticleDetailDto[]) => {
+const mergeCare = (published: RuntimeCareContentDto[]) => {
   const publishedByKey = new Map(published.map(item => [item.catalogKey, item]));
   return seedCareTopicsData.map(seed => {
     const detail = publishedByKey.get(seed.id);
@@ -236,7 +236,7 @@ const resetRuntimeContentCatalog = () => {
   };
 };
 
-const loadContentBootstrap = (locale: RuntimeContentLocale) => apiRequest<ContentBootstrapResponse>(`/content-bootstrap?locale=${encodeURIComponent(locale)}`, {
+const loadContentBootstrap = (locale: RuntimeContentLocale) => apiRequest<ContentBootstrapResponse>(`/content-bootstrap?locale=${encodeURIComponent(locale)}&view=runtime`, {
   authenticated: false,
   signal: AbortSignal.timeout(5000),
 });

@@ -1,6 +1,5 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import posthog from 'posthog-js';
 import { hydratePublishedContentCatalog } from './data/runtimeContentCatalog';
 import { hydrateReviewedCompatibilityEvidence } from './data/runtimeCompatibilityEvidence';
 import { getLocalAdminSafetySnapshot, getLocalAdminStartupRecoveryGuidance, hydrateLocalAdminFileStores, restoreLocalAdminBackup } from './services/admin/local-file-persistence';
@@ -9,7 +8,7 @@ import './services/navigation/history-navigation-guard.service';
 import './index.css';
 import './styles/aquarium-stage-layout-v4.css';
 import './styles/immersive-detail-layout-v5.css';
-import { initializeSessionAnalytics } from './services/analytics/session-events.service';
+import { configureSessionAnalyticsDelivery, setSessionAnalyticsSink, initializeSessionAnalytics } from './services/analytics/session-events.service';
 import { getSafeAnalyticsReadinessSummary, resolveAnalyticsRuntimeConfig } from './services/analytics/analytics-readiness.service';
 
 const isSyntheticTest = typeof window !== 'undefined' && window.location.search.includes('synthetic_test=1');
@@ -23,26 +22,41 @@ if (import.meta.env.PROD && !isSyntheticTest && analyticsConfig.readiness.status
   console.warn('[analytics-readiness]', getSafeAnalyticsReadinessSummary(analyticsConfig));
 }
 
-if (analyticsConfig.enabled) {
-  posthog.init(analyticsConfig.key, {
-    api_host: analyticsConfig.host,
-    autocapture: false,
-    capture_pageview: false,
-    loaded: (ph) => {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('synthetic_test') === '1') {
-        ph.register({
-          is_synthetic: true,
-          traffic_type: 'synthetic',
-          test_run_id: urlParams.get('test_run_id') || 'local_test',
-          persona_id: urlParams.get('persona_id') || 'unknown',
-          scenario_id: urlParams.get('scenario_id') || 'unknown',
-          test_version: urlParams.get('test_version') || '1.0.0',
-        });
-      }
-    }
-  });
-}
+// Queue the existing allowlisted events during startup, then load telemetry
+// after the application is ready. Never block catalog/authority reads.
+const initialAnalyticsParams = new URLSearchParams(window.location.search);
+configureSessionAnalyticsDelivery(analyticsConfig.enabled);
+const startDeferredAnalytics = () => {
+  if (!analyticsConfig.enabled) return;
+  const load = () => {
+    void import('posthog-js').then(({ default: posthog }) => {
+      posthog.init(analyticsConfig.key, {
+        api_host: analyticsConfig.host,
+        autocapture: false,
+        capture_pageview: false,
+        loaded: (ph) => {
+          if (initialAnalyticsParams.get('synthetic_test') === '1') {
+            ph.register({
+              is_synthetic: true,
+              traffic_type: 'synthetic',
+              test_run_id: initialAnalyticsParams.get('test_run_id') || 'local_test',
+              persona_id: initialAnalyticsParams.get('persona_id') || 'unknown',
+              scenario_id: initialAnalyticsParams.get('scenario_id') || 'unknown',
+              test_version: initialAnalyticsParams.get('test_version') || '1.0.0',
+            });
+          }
+          setSessionAnalyticsSink(({ name, properties, occurredAt }) =>
+            ph.capture(name, properties, { timestamp: new Date(occurredAt) }));
+        },
+      });
+    }).catch(() => configureSessionAnalyticsDelivery(false));
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(load, { timeout: 2000 });
+  } else {
+    window.setTimeout(load, 1000);
+  }
+};
 
 initializeSessionAnalytics();
 
@@ -55,6 +69,7 @@ const startApplication = async () => {
       <App />
     </StrictMode>,
   );
+  startDeferredAnalytics();
 };
 
 void startApplication().catch(async error => {

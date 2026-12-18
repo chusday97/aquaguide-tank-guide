@@ -99,8 +99,10 @@ assert.match(localCareSeoStore, /if \(value !== 'noindex'\)/,
   'Local Care SEO must keep indexStrategy locked to noindex.');
 assert.match(careSeoUi, /English（待接入）/,
   'Local Care SEO UI must surface the missing English source truthfully.');
-assert.match(runtimeCompatibility, /if \(isLocalBusinessAdminMode\) return applyReviewedCompatibilityBootstrap/,
-  'Runtime Compatibility hydration must explicitly select local authority only in local mode.');
+assert.match(runtimeCompatibility, /isLocalBusinessAdminMode = import\.meta\.env\?\.DEV === true && import\.meta\.env\.VITE_ADMIN_LOCAL_MODE === 'true'/,
+  'Runtime Compatibility must retain the explicit DEV-only local authority guard.');
+assert.match(runtimeCompatibility, /if \(isLocalBusinessAdminMode\) \{[\s\S]*await import\('\.\.\/services\/admin\/local-compatibility-admin\.store'\)[\s\S]*localCompatibilityAdminStore\.getBootstrap\(\)[\s\S]*applyReviewedCompatibilityBootstrap\(payload\)/,
+  'Runtime Compatibility must lazily load local authority only inside the DEV-only guard.');
 assert.match(operationsService, /isLocalBusinessAdminMode[\s\S]*rawProductAvailability/,
   'Operations must bypass cloud release readiness for Product/Care only in local mode.');
 assert.match(operationsService, /isLocalBusinessAdminMode[\s\S]*rawCompatibilityAvailability/,

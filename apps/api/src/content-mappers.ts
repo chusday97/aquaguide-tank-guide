@@ -4,6 +4,8 @@ import type {
   PublicAssetDto,
   SpeciesDetailDto,
   SpeciesSummaryDto,
+  RuntimeSpeciesContentDto,
+  RuntimeCareContentDto,
   SupportedLocale,
 } from '../../../packages/contracts/src/index';
 import { apiConfig } from './config';
@@ -224,6 +226,32 @@ export const withLiveReviewedCompatibilityProfile = (
     },
   };
 };
+// The runtime catalog only consumes these fields. Do not duplicate reviewed
+// profiles, source records or asset/step metadata in its bootstrap response.
+export const projectRuntimeSpeciesContent = (detail: SpeciesDetailDto): RuntimeSpeciesContentDto => ({
+  catalogKey: detail.catalogKey, name: detail.name, scientificName: detail.scientificName,
+  category: detail.category, difficulty: detail.difficulty,
+  waterTemperatureText: detail.waterTemperatureText, phLevelText: detail.phLevelText,
+  waterChangeCycleDays: detail.waterChangeCycleDays, description: detail.description,
+  diet: detail.diet, feedingProfile: detail.feedingProfile, tankSizeText: detail.tankSizeText,
+  temperament: detail.temperament, sizeClass: detail.sizeClass,
+  housingMode: detail.housingMode, housingReason: detail.housingReason,
+  assets: detail.assets.filter(asset => asset.variant === 'detail').slice(0, 1)
+    .map(({ variant, url }) => ({ variant, url })),
+  ...(detail.thumbnail ? { thumbnail: { url: detail.thumbnail.url } } : {}),
+});
+
+export const projectRuntimeCareContent = (detail: CareArticleDetailDto): RuntimeCareContentDto => ({
+  catalogKey: detail.catalogKey, title: detail.title, category: detail.category,
+  urgency: detail.urgency, summary: detail.summary, symptoms: detail.symptoms,
+  steps: detail.steps.map(({ instruction }) => ({ instruction })),
+  avoidActions: detail.avoidActions, observeItems: detail.observeItems,
+  diagnoseWhen: detail.diagnoseWhen, nextStep: detail.nextStep, keywords: detail.keywords,
+  assets: detail.assets.filter(asset => asset.variant === 'article_main').slice(0, 1)
+    .map(({ variant, url }) => ({ variant, url })),
+  ...(detail.image ? { image: { url: detail.image.url } } : {}),
+});
+
 export const mapCareArticleSummary = (row: DbRow, requestedLocale: SupportedLocale = 'zh-CN'): CareArticleSummaryDto => {
   const assets = currentAssets(row.care_article_assets);
   const translation = resolveTranslation(row.care_article_translations, requestedLocale);

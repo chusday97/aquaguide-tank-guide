@@ -1,7 +1,7 @@
 import { apiRequest } from '../services/api/api-client';
 import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS } from '../../packages/contracts/src/index';
-import { isLocalBusinessAdminMode } from '../services/admin/local-business-admin.store';
-import { localCompatibilityAdminStore } from '../services/admin/local-compatibility-admin.store';
+// Match the existing DEV-only Local Business Admin guard without importing its store.
+const isLocalBusinessAdminMode = import.meta.env?.DEV === true && import.meta.env.VITE_ADMIN_LOCAL_MODE === 'true';
 import { loadGitRuntimeAuthoritySnapshot } from './gitRuntimeAuthority';
 import {
   applyReviewedCompatibilityBootstrap,
@@ -81,6 +81,7 @@ export const hydrateReviewedCompatibilityEvidence = async (fresh = false) => {
   const requestId = ++hydrationRequestId;
   try {
     if (isLocalBusinessAdminMode) {
+      const { localCompatibilityAdminStore } = await import('../services/admin/local-compatibility-admin.store');
       const payload = await localCompatibilityAdminStore.getBootstrap();
       if (requestId !== hydrationRequestId) return getRuntimeCompatibilityStatus();
       const status = applyReviewedCompatibilityBootstrap(payload);

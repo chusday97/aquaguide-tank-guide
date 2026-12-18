@@ -1,5 +1,3 @@
-import posthog from 'posthog-js';
-
 export type AquaGuideEventName =
   | 'product_opened'
   | 'favorite_page_view'
@@ -93,6 +91,43 @@ const FIRST_OPEN_SESSION_KEY = 'aquaguide:first_open_session';
 const sessionEvents: AquaGuideEvent[] = [];
 let productOpenedInitialized = false;
 
+type DeferredAnalyticsEvent = { name: string; properties: Record<string, unknown>; occurredAt: string };
+let deliveryEnabled = false;
+let analyticsSink: ((event: DeferredAnalyticsEvent) => void) | null = null;
+const pendingAnalytics: DeferredAnalyticsEvent[] = [];
+
+export const configureSessionAnalyticsDelivery = (enabled: boolean) => {
+  deliveryEnabled = enabled;
+  if (!enabled) {
+    pendingAnalytics.length = 0;
+    analyticsSink = null;
+  }
+};
+
+const deliverAnalytics = (event: DeferredAnalyticsEvent) => {
+  if (!deliveryEnabled) return;
+  if (!analyticsSink) {
+    // Keep the queue bounded; local session evidence is recorded independently.
+    if (pendingAnalytics.length >= 100) pendingAnalytics.shift();
+    pendingAnalytics.push(event);
+    return;
+  }
+  try { analyticsSink(event); } catch { /* analytics is non-critical */ }
+};
+
+export const setSessionAnalyticsSink = (sink: (event: DeferredAnalyticsEvent) => void) => {
+  if (!deliveryEnabled) return;
+  analyticsSink = sink;
+  const pending = pendingAnalytics.splice(0);
+  for (const event of pending) deliverAnalytics(event);
+};
+
+// Preserve the existing three legacy UI event names and their narrow payloads.
+export const captureLegacyAnalytics = (
+  name: 'species_favorited' | 'care_article_favorited' | 'compatibility_check_run',
+  properties: { species_id: string } | { topic_id: string } | { species_count: number; result_status: string },
+) => deliverAnalytics({ name, properties, occurredAt: new Date().toISOString() });
+
 const appVersion = () => {
   const meta = import.meta as ImportMeta & { env?: { VITE_APP_VERSION?: string } };
   return meta.env?.VITE_APP_VERSION || 'local-preview';
@@ -166,11 +201,7 @@ export const trackSessionEvent = (
   const event: AquaGuideEvent = { name, ...safe, occurredAt: new Date().toISOString() };
   sessionEvents.push(event);
 
-  try {
-    posthog.capture(name, safe);
-  } catch {
-    // Analytics is non-critical. The local session record remains available when PostHog is not initialized.
-  }
+  deliverAnalytics({ name, properties: safe, occurredAt: event.occurredAt });
 
   return event;
 };
@@ -229,5 +260,6 @@ export const getSessionEvents = () => sessionEvents.map(event => ({ ...event }))
 
 export const resetSessionEvents = () => {
   sessionEvents.splice(0, sessionEvents.length);
+  pendingAnalytics.length = 0;
   productOpenedInitialized = false;
 };

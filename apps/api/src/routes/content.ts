@@ -6,7 +6,7 @@ import {
   supportedLocaleSchema,
 } from '../../../../packages/contracts/src/index';
 import { loadReviewedCompatibilityAuthority } from '../compatibility-authority';
-import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary, withLiveReviewedCompatibilityProfile } from '../content-mappers';
+import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary, withLiveReviewedCompatibilityProfile, projectRuntimeSpeciesContent, projectRuntimeCareContent } from '../content-mappers';
 import { getLocalizedPublication, type PublicationSnapshotPayload } from '../content-publications';
 import type { ReviewedCompatibilityProfileDto } from '../../../../packages/contracts/src/compatibility-runtime';
 import { ApiError, asyncRoute, sendData } from '../http';
@@ -418,6 +418,7 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
   const localeParsed = supportedLocaleSchema.safeParse(request.query.locale || 'zh-CN');
   if (!localeParsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '语言参数无效。');
   const locale = localeParsed.data;
+  const runtimeView = request.query.view === 'runtime';
   const client = getPublicSupabase();
 
   const [speciesPublications, carePublications, legacySpeciesResult, legacyCareResult, reviewedAuthority] = await Promise.all([
@@ -435,8 +436,9 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('catalog_key'),
-    // Fail closed on cached compatibility claims if the current reviewed source is unavailable.
-    loadReviewedCompatibilityAuthority(client).catch(() => null),
+    // The compact catalog does not consume embedded compatibility profiles.
+    // Its independent compatibility-bootstrap still applies the reviewed authority.
+    runtimeView ? Promise.resolve(null) : loadReviewedCompatibilityAuthority(client).catch(() => null),
   ]);
 
   if (legacySpeciesResult.error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种内容暂时无法加载。');
@@ -463,8 +465,8 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
 
   response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
   return sendData(request, response, {
-    species,
-    careArticles,
+    species: runtimeView ? species.map(projectRuntimeSpeciesContent) : species,
+    careArticles: runtimeView ? careArticles.map(projectRuntimeCareContent) : careArticles,
     authority: speciesPublications.length + carePublications.length > 0 ? 'publication-snapshot' : 'legacy-published',
     publicationCounts: { species: speciesPublications.length, care: carePublications.length },
   });

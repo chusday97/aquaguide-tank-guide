@@ -197,3 +197,21 @@ export interface CareArticleDetailDto extends CareArticleSummaryDto {
   }>;
   assets: PublicAssetDto[];
 }
+
+// Compact Product/Care bootstrap: retain exactly the existing runtime catalog
+// inputs. Reviewed compatibility is hydrated separately; detail APIs stay full.
+export type RuntimeSpeciesContentDto = Pick<SpeciesDetailDto,
+  'catalogKey' | 'name' | 'scientificName' | 'category' | 'difficulty' |
+  'waterTemperatureText' | 'phLevelText' | 'waterChangeCycleDays' |
+  'description' | 'diet' | 'feedingProfile' | 'tankSizeText' | 'temperament' |
+  'sizeClass' | 'housingMode' | 'housingReason'> & {
+  assets: Array<Pick<PublicAssetDto, 'variant' | 'url'>>;
+  thumbnail?: Pick<PublicAssetDto, 'url'>;
+};
+export type RuntimeCareContentDto = Pick<CareArticleDetailDto,
+  'catalogKey' | 'title' | 'category' | 'urgency' | 'summary' | 'symptoms' |
+  'avoidActions' | 'observeItems' | 'diagnoseWhen' | 'nextStep' | 'keywords'> & {
+  steps: Array<Pick<CareArticleDetailDto['steps'][number], 'instruction'>>;
+  assets: Array<Pick<PublicAssetDto, 'variant' | 'url'>>;
+  image?: Pick<PublicAssetDto, 'url'>;
+};

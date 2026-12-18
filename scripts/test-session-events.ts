@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getSessionEvents, resetSessionEvents, trackSessionEvent } from '../src/services/analytics/session-events.service';
+import { getSessionEvents, resetSessionEvents, trackSessionEvent, configureSessionAnalyticsDelivery, setSessionAnalyticsSink, captureLegacyAnalytics } from '../src/services/analytics/session-events.service';
 
 resetSessionEvents();
 const unsafeInput = {
@@ -95,5 +95,21 @@ assert.equal(events[5].badcaseCount, 3);
 
 resetSessionEvents();
 assert.equal(getSessionEvents().length, 0);
+
+configureSessionAnalyticsDelivery(true);
+const first = trackSessionEvent('product_opened', { action: 'open' });
+captureLegacyAnalytics('species_favorited', { species_id: 'sp_0017' });
+const delivered: Array<{ name: string; occurredAt: string; properties: Record<string, unknown> }> = [];
+setSessionAnalyticsSink(event => delivered.push(event));
+assert.deepEqual(delivered.map(event => event.name), ['product_opened', 'species_favorited']);
+assert.equal(delivered[0].occurredAt, first.occurredAt);
+trackSessionEvent('daily_check_completed', unsafeInput);
+assert.equal(delivered.length, 3);
+assert.equal(JSON.stringify(delivered).includes('明显异味'), false);
+configureSessionAnalyticsDelivery(false);
+trackSessionEvent('product_opened', { action: 'open' });
+assert.equal(delivered.length, 3);
+resetSessionEvents();
+console.log('deferred analytics: ordered delivery, original timestamp, sanitized payload and disabled state PASS');
 
 console.log('session events: allowlist, pair-key normalization, privacy rejection and memory-only reset passed');

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import posthog from 'posthog-js';
+import { captureLegacyAnalytics } from '../services/analytics/session-events.service';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
@@ -1036,7 +1036,7 @@ export default function Encyclopedia() {
       added: !wasFavorite,
     });
     if (!wasFavorite) {
-      try { posthog.capture('species_favorited', { species_id: fish.id }); } catch (e) {}
+      captureLegacyAnalytics('species_favorited', { species_id: fish.id });
     }
   };
 
@@ -1134,12 +1134,10 @@ export default function Encyclopedia() {
       status: miniCompatibilityResult.status,
       entry: 'encyclopedia',
     });
-    try {
-      posthog.capture('compatibility_check_run', {
-        species_count: calculatorSpeciesIds.length,
-        result_status: miniCompatibilityResult.status,
-      });
-    } catch (e) {}
+    captureLegacyAnalytics('compatibility_check_run', {
+      species_count: calculatorSpeciesIds.length,
+      result_status: miniCompatibilityResult.status,
+    });
   }, [calculatorSpeciesIds, miniCompatibilityResult]);
   const resetFilterState = () => {
     setShowWishlistOnly(false);
