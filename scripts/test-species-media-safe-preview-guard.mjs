@@ -6,7 +6,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  parseMediaSafePreview, quarantinePreviewSpeciesMedia, unapprovedSpeciesAssetRoots,
+  parseMediaSafePreview, resolveMediaPublicationMode, quarantinePreviewSpeciesMedia, unapprovedSpeciesAssetRoots,
   maskUnsignedPreviewMediaLiterals,
 } from './release/species-media-safe-preview-guard.ts';
 
@@ -68,6 +68,24 @@ try {
       VERCEL_ENV: 'preview',
     }), true,
   ));
+  ok('hosted preview and production preserve species only; legacy opt-in remains imageless', () => {
+    assert.equal(resolveMediaPublicationMode({}), 'local-default');
+    assert.equal(resolveMediaPublicationMode({ VERCEL_ENV: 'preview' }), 'species-only');
+    assert.equal(resolveMediaPublicationMode({ VERCEL_ENV: 'production' }), 'species-only');
+    assert.equal(resolveMediaPublicationMode({ VERCEL_ENV: 'preview', AQUA_MEDIA_SAFE_PREVIEW: '1', VITE_AQUA_MEDIA_SAFE_PREVIEW: '1' }), 'imageless-preview');
+    assert.throws(() => resolveMediaPublicationMode({ VERCEL_ENV: 'production', AQUA_MEDIA_SAFE_PREVIEW: '1', VITE_AQUA_MEDIA_SAFE_PREVIEW: '1' }), /CANNOT_DEPLOY_TO_PRODUCTION/);
+  });
+  ok('species-only output preserves responsive species bytes and removes all other quarantined roots', () => {
+    const split = join(root, 'split-dist');
+    for (const dir of unapprovedSpeciesAssetRoots) {
+      mkdirSync(join(split, dir), { recursive: true });
+      writeFileSync(join(split, dir, 'test.webp'), dir);
+    }
+    const result = quarantinePreviewSpeciesMedia(root, split, 'species-only');
+    assert.equal(result.removedRoots.length, unapprovedSpeciesAssetRoots.length - 1);
+    assert.equal(readFileSync(join(split, 'responsive/species/test.webp'), 'utf8'), 'responsive/species');
+    assert.ok(unapprovedSpeciesAssetRoots.filter(dir => dir !== 'responsive/species').every(dir => !existsSync(join(split, dir))));
+  });
   ok('refuse outputs outside project', () => assert.throws(
     () => quarantinePreviewSpeciesMedia(root, original),
     /OUTPUT_IS_SOURCE_DIRECTORY/,

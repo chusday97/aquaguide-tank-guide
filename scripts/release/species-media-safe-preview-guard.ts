@@ -57,6 +57,17 @@ export const parseMediaSafePreview = (env: MediaSafeEnvironment): boolean => {
  * Delimiters are explicitly captured to avoid rewriting arbitrary prose,
  * unrelated image paths, third-party URLs or JavaScript expressions.
  */
+export type MediaPublicationMode = 'local-default' | 'imageless-preview' | 'species-only';
+
+// Keep the legacy explicit imageless Preview unchanged. Hosted builds without
+// those flags publish the existing species derivatives only; unsigned Care/QA
+// assets remain quarantined. Local development retains its original behavior.
+export const resolveMediaPublicationMode = (env: MediaSafeEnvironment): MediaPublicationMode => {
+  if (parseMediaSafePreview(env)) return 'imageless-preview';
+  return env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'production'
+    ? 'species-only' : 'local-default';
+};
+
 export const maskUnsignedPreviewMediaLiterals = (source: string): string =>
   source.replace(
     /(["'`])\/(?:care-guides-handdrawn|assets\/qa|responsive\/care)\/[^"'`\r\n]*?\.(?:png|jpe?g|webp|gif|avif)(?:\?[^"'`\r\n]*)?\1/gi,
@@ -73,7 +84,7 @@ export const speciesMediaSafePreviewSourceMask = (): Plugin => {
     enforce: 'pre',
     configResolved(config: ResolvedConfig) {
       root = config.root.replace(/\\/g, '/');
-      enabled = parseMediaSafePreview({ ...config.env, ...process.env });
+      enabled = resolveMediaPublicationMode({ ...config.env, ...process.env }) !== 'local-default';
     },
     transform(source, inputId) {
       if (!enabled) return null;
@@ -92,7 +103,7 @@ const inside = (base: string, target: string): boolean => {
 };
 
 /** Remove only generated output media directories, preserving all input assets. */
-export const quarantinePreviewSpeciesMedia = (projectRoot: string, outputRoot: string): {
+export const quarantinePreviewSpeciesMedia = (projectRoot: string, outputRoot: string, mode: 'imageless-preview' | 'species-only' = 'imageless-preview'): {
   removedRoots: string[];
 } => {
   const canonicalProjectRoot = realpathSync(projectRoot);
@@ -110,7 +121,8 @@ export const quarantinePreviewSpeciesMedia = (projectRoot: string, outputRoot: s
     throw new Error('AQUA_MEDIA_PREVIEW_OUTPUT_IS_SOURCE_DIRECTORY');
   }
   const removedRoots: string[] = [];
-  for (const relativeRoot of unapprovedSpeciesAssetRoots) {
+  const roots = unapprovedSpeciesAssetRoots.filter(root => mode !== 'species-only' || root !== 'responsive/species');
+  for (const relativeRoot of roots) {
     const full = resolve(actualOutputRoot, relativeRoot);
     if (!inside(actualOutputRoot, full)) {
       throw new Error('AQUA_MEDIA_PREVIEW_UNSAFE_ROOT');
@@ -132,7 +144,7 @@ export const quarantinePreviewSpeciesMedia = (projectRoot: string, outputRoot: s
     rmSync(full, { recursive: true, force: false });
     removedRoots.push(relativeRoot);
   }
-  for (const relativeRoot of unapprovedSpeciesAssetRoots) {
+  for (const relativeRoot of roots) {
     try {
       lstatSync(join(actualOutputRoot, relativeRoot));
       throw new Error('AQUA_MEDIA_PREVIEW_UNQUARANTINED_ROOT:' + relativeRoot);
@@ -147,7 +159,7 @@ export const quarantinePreviewSpeciesMedia = (projectRoot: string, outputRoot: s
 export const speciesMediaSafePreviewGuard = (): Plugin => {
   let root = '';
   let outDir = '';
-  let enabled = false;
+  let mode: MediaPublicationMode = 'local-default';
   return {
     name: 'aquaguide-species-media-imageless-preview-guard',
     apply: 'build',
@@ -155,12 +167,12 @@ export const speciesMediaSafePreviewGuard = (): Plugin => {
     configResolved(config: ResolvedConfig) {
       root = config.root;
       outDir = resolve(root, config.build.outDir);
-      enabled = parseMediaSafePreview({ ...config.env, ...process.env });
+      mode = resolveMediaPublicationMode({ ...config.env, ...process.env });
     },
     closeBundle() {
-      if (!enabled) return;
-      const report = quarantinePreviewSpeciesMedia(root, outDir);
-      console.log('[Aqua local imageless Preview] Quarantined ' +
+      if (mode === 'local-default') return;
+      const report = quarantinePreviewSpeciesMedia(root, outDir, mode);
+      console.log('[Aqua media ' + mode + '] Quarantined ' +
         report.removedRoots.length + ' fish/Care asset roots; no media-rights grant implied.');
     },
   };
