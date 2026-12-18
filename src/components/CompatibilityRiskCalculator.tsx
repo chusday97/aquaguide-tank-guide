@@ -1528,15 +1528,16 @@ export function CompatibilityRiskCalculator({
   const plainReaderCause = /\bGH\b/i.test(plainPrimaryCause) && plainPrimaryCause.includes('没有交集')
     ? '这两种鱼适合的水质硬度范围不重合。'
     : plainPrimaryCause;
-  const suggestedRemoval = !hasRealResidents && result.level === 'not_recommended'
-    && clearlyBlockedPairs.length > 0
-    ? selectedSpecies.map((species, index) => ({
-        species, index,
-        hardConflicts: clearlyBlockedPairs.filter(pair =>
-          pair.speciesA.id === species.id || pair.speciesB.id === species.id
-        ).length,
-      })).sort((a,b) => b.hardConflicts - a.hardConflicts || b.index - a.index)[0]?.species
-    : null;
+  // Only a unique leading hard-conflict candidate merits a one-click suggestion.
+  // In a real tank, residents remain fixed; ties and tank-only blockers require manual review.
+  const removalCandidates = (hasRealResidents ? candidateSpecies : selectedSpecies)
+    .map(species => ({ species, hardConflicts: clearlyBlockedPairs.filter(pair =>
+      pair.speciesA.id === species.id || pair.speciesB.id === species.id).length }))
+    .sort((a, b) => b.hardConflicts - a.hardConflicts);
+  const suggestedRemoval = result.level === 'not_recommended'
+    && removalCandidates[0]?.hardConflicts > 0
+    && removalCandidates[0].hardConflicts > (removalCandidates[1]?.hardConflicts ?? 0)
+    ? removalCandidates[0].species : null;
   const alternativeTarget = suggestedRemoval || (hasRealResidents ? candidateSpecies[candidateSpecies.length - 1] : selectedSpecies[selectedSpecies.length - 1]) || null;
   const screenedAlternatives = useMemo(() => (
     alternativeTarget && selectedSpecies.length >= 2

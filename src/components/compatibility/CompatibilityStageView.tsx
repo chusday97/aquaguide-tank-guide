@@ -181,11 +181,11 @@ export function CompatibilityStageView({
   // Existing livestock is the fixed baseline; only prospective fish may
   // be removed from a comparison, never a resident already in the tank.
   const residentIds = new Set((selectedAquarium?.fishes || []).map(f => f.fishId));
-  const editableCandidates = selectedSpecies.filter(f => !residentIds.has(f.id));
-  const outlierFish = editableCandidates.find(f => {
-    const b = getFishBadge(f, selectedSpecies, level, tempRange, conflictFishIds, isEn);
-    return b.removable;
-  }) || (suggestedRemoval && !residentIds.has(suggestedRemoval.id) ? suggestedRemoval : null);
+  // Use the canonical ranked recommendation, not a display badge or selection order.
+  const outlierFish = level === 'not_recommended' && suggestedRemoval
+    && !residentIds.has(suggestedRemoval.id)
+    && selectedSpecies.some(fish => fish.id === suggestedRemoval.id)
+    ? suggestedRemoval : null;
   const tankBg =
     level === 'compatible'
       ? 'linear-gradient(180deg, #E6F4F7 0%, #CEE8EE 55%, #B8DCE3 100%)'
