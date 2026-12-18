@@ -59,6 +59,44 @@ const browserReviewNoteProjection = () => ({
   },
 });
 
+/**
+ * On a direct atlas visit, fetch its existing lazy chunks alongside the entry
+ * and bootstrap requests. modulepreload fetches/parses without evaluating the
+ * modules: main.tsx still hydrates the catalog and reviewed evidence before
+ * importing App and rendering. Leave all other routes and DEV admin alone.
+ */
+const atlasStartupModulePreload = (): import('vite').Plugin => ({
+  name: 'aquaguide-atlas-startup-module-preload',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, context) {
+      if (!context.bundle) return;
+      const chunks = Object.values(context.bundle).filter(
+        (entry): entry is import('rollup').OutputChunk => entry.type === 'chunk',
+      );
+      const files = ['App', 'Encyclopedia'].map(name => chunks.find(chunk =>
+        chunk.name === name || chunk.fileName.startsWith(`assets/${name}-`),
+      )?.fileName);
+      if (files.some(file => !file)) throw new Error('Atlas startup preload: expected App and Encyclopedia chunks');
+      const hrefs = JSON.stringify(files.map(file => '/' + file));
+      return [{
+        tag: 'script',
+        children: `if (location.pathname === '/encyclopedia' || location.pathname === '/encyclopedia/') {
+          for (const href of ${hrefs}) {
+            const link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.href = href;
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+          }
+        }`,
+        injectTo: 'head',
+      }];
+    },
+  },
+});
+
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   const apiPort = process.env.API_PORT || env.API_PORT || '8787';
@@ -80,7 +118,7 @@ export default defineConfig(({mode}) => {
       __AQUAGUIDE_PREVIEW_METADATA__: JSON.stringify(previewMetadata),
       __AQUAGUIDE_APPROVED_CARE_IMAGE_PATHS__: JSON.stringify(approvedCareImagePaths),
     },
-    plugins: [browserReviewNoteProjection(), speciesMediaSafePreviewSourceMask(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
+    plugins: [browserReviewNoteProjection(), atlasStartupModulePreload(), speciesMediaSafePreviewSourceMask(), react(), tailwindcss(), careImagePublicationGuard(), speciesMediaSafePreviewGuard()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
