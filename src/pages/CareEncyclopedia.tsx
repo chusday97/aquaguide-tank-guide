@@ -5175,7 +5175,7 @@ export function CareArticleDetail({
 
       {/* Dedicated Scrollable Body */}
       <div ref={scrollRef} className={standalone ? '' : 'min-h-0 flex-1 overflow-y-auto'}>
-      {/* Scannable Editorial Flow (No completion checkboxes, strong hierarchy) */}
+      {/* Scannable editorial flow with evidence-gated progress for actionable guides. */}
       <div className="mx-auto max-w-[640px] px-5 sm:px-8 pb-12 pt-4" data-care-first-screen>
         {careGuide.summary && (
           <div className="mt-3.5 rounded-2xl border-l-[3px] border-[#1E3F4B] bg-[#F4F3EE] px-4 py-3 text-[13.5px] leading-relaxed text-[#1E2E34]">
@@ -5224,6 +5224,9 @@ export function CareArticleDetail({
           {stepsToDisplay.map((step, idx) => {
             const stepEvidence = immediateEvidence[idx];
             const executionRequiresReview = stepEvidence?.executionStatus === 'review_required';
+            const canCompleteArticleStep = hasArticleCompletionControls
+              && idx < articleActionDescriptions.length && stepEvidence?.executionStatus === 'executable';
+            const articleStepCompleted = completedGuideStepSet.has(idx) && canCompleteArticleStep;
             const hasImg = Boolean(step.imageUrl && canPreviewCareGuideStep(topic.id, idx));
             const actionPoints = splitStepDescriptionPoints(step.description || '');
             return (
@@ -5232,6 +5235,7 @@ export function CareArticleDetail({
                 id={`care-detail-step-${topic.id}-${idx + 1}`}
                 className="scroll-mt-28 py-6 first:pt-2"
                 data-care-static-step={idx + 1}
+                data-step-state={articleStepCompleted ? 'done' : 'pending'}
               >
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-[12px] font-extrabold text-white tabular-nums">
@@ -5319,14 +5323,63 @@ export function CareArticleDetail({
                 {executionRequiresReview && (
                   <div data-care-execution-review-gate data-care-action-execution-status="review_required"
                     className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-800">
-                    {isEn ? 'For treatments or dosages, double-check product instructions first.'
-                      : '涉及用药或剂量时，请先核对产品说明或咨询水族店。'}
+                    {isEn ? 'Treatment, dosage or action thresholds still require evidence review. Do not treat this as an approved action.'
+                      : '治疗、剂量或操作阈值仍待证据核验，不能当作已批准的操作。'}
                   </div>
+                )}
+                {hasArticleCompletionControls && idx < articleActionDescriptions.length && (
+                  <button type="button"
+                    data-care-article-step-completion={idx + 1}
+                    data-care-action-execution-status={stepEvidence?.executionStatus || 'review_required'}
+                    data-step-state={articleStepCompleted ? 'done' : 'pending'}
+                    disabled={!canCompleteArticleStep}
+                    aria-pressed={articleStepCompleted}
+                    onClick={() => {
+                      if (!canCompleteArticleStep) return;
+                      setCompletedGuideSteps(previous => previous.includes(idx)
+                        ? previous.filter(index => index !== idx)
+                        : [...previous, idx]);
+                      setIsChecklistSaved(false);
+                      if (meta.guideType === 'careChecklist' && visibleActions[idx]) {
+                        onToggleAction(visibleActions[idx].description);
+                      }
+                    }}
+                    className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-[#1E3F4B] aria-pressed:bg-[#EBF2F4] disabled:cursor-not-allowed disabled:border-amber-200 disabled:bg-amber-50 disabled:text-amber-800">
+                    {canCompleteArticleStep
+                      ? articleStepCompleted
+                        ? (isEn ? 'Completed · Undo' : '已完成 · 撤销')
+                        : (isEn ? 'I completed this step' : '我已完成这一步')
+                      : (isEn ? 'Pending evidence review · cannot mark completed' : '待证据核验 · 不可标记完成')}
+                  </button>
                 )}
               </section>
             );
           })}
         </div>
+
+        {hasArticleCompletionControls && (
+          <section data-care-article-progress className="mt-5 rounded-[16px] border border-black/8 bg-[#F4F3EE] px-4 py-3">
+            <p className="text-xs font-semibold text-[#1E3F4B]">
+              {isEn ? safeArticleCompletedCount + ' steps completed · save to resume after refresh'
+                : '已完成 ' + safeArticleCompletedCount + ' 项 · 保存后可在刷新后恢复'}
+            </p>
+            <button type="button" data-care-save-progress
+              onClick={saveArticleProgress}
+              disabled={safeArticleCompletedCount === 0 || isChecklistSaved}
+              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1E3F4B] px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-[#EBF2F4] disabled:text-[#54646C]">
+              {safeArticleCompletedCount === 0
+                ? (isEn ? 'Complete a safe step before saving' : '先标记已完成的操作')
+                : isChecklistSaved
+                  ? (isEn ? 'Saved ' + safeArticleCompletedCount + ' steps' : '已保存 ' + safeArticleCompletedCount + ' 项')
+                  : (isEn ? 'Save ' + safeArticleCompletedCount + ' completed steps' : '保存已完成的 ' + safeArticleCompletedCount + ' 项')}
+            </button>
+            {ctaFeedback && <p role="status" className="mt-2 text-xs font-semibold text-[#1E3F4B]">{ctaFeedback}</p>}
+            <p className="mt-2 text-[11px] leading-5 text-[#64747C]">
+              {isEn ? 'Saved here on this device. The final observation is not counted as a completed action.'
+                : '记录保存在当前设备中；末尾的复查观察不计入已完成操作。'}
+            </p>
+          </section>
+        )}
 
         {/* Calm Warm-Neutral Finish Block */}
         <div className="mt-6 flex items-start gap-3 rounded-[18px] bg-[#F4F3EE] px-5 py-4">
