@@ -2,13 +2,15 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ArrowLeftRight, Sparkles, ChevronsUpDown, Heart, Settings, X, Plus, Check, ArrowRight, ExternalLink } from 'lucide-react';
 import { Draggable80Sheet } from '../common/Draggable80Sheet';
-import { CompatibilityRiskCalculator } from '../CompatibilityRiskCalculator';
-import { CareQaPanel } from '../care/CareQaPanel';
+import { lazyWithRecovery } from '../../lib/lazyWithRecovery';
 import { AquaMascotAvatar } from '../care/AquaMascotAvatar';
 import type { Fish, Aquarium } from '../../types';
 import { cn } from '@/lib/utils';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import { taskRoutes } from '../../services/navigation/task-routes';
+
+const CompatibilityRiskCalculator = lazyWithRecovery(() => import('../CompatibilityRiskCalculator').then(m => ({ default: m.CompatibilityRiskCalculator })), 'compatibility-calculator');
+const CareQaPanel = lazyWithRecovery(() => import('../care/CareQaPanel').then(m => ({ default: m.CareQaPanel })), 'aqua-care-qa');
 
 export interface Encyclopedia80DrawersProps {
   activeDrawer: 'search' | 'compatibility' | 'ai' | 'pagination' | 'wishlist' | 'settings' | null;
@@ -213,6 +215,7 @@ export function Encyclopedia80Drawers({
         }
       >
         <div className="py-1">
+          <React.Suspense fallback={<p role="status" className="p-6 text-center text-sm text-slate-500">{isEn ? 'Loading compatibility…' : '正在加载混养测算…'}</p>}>
           <CompatibilityRiskCalculator
             speciesIds={calculatorSpeciesIds}
             onSpeciesIdsChange={onCalculatorSpeciesIdsChange}
@@ -220,6 +223,7 @@ export function Encyclopedia80Drawers({
             aquariums={aquariumSnapshots}
             activeAquariumId={currentAquarium?.id || targetAquariumId}
           />
+          </React.Suspense>
         </div>
       </Draggable80Sheet>
     );
@@ -236,6 +240,7 @@ export function Encyclopedia80Drawers({
         icon={<AquaMascotAvatar size={32} variant="circle" />}
       >
         <div className="h-full min-h-[460px]">
+          <React.Suspense fallback={<p role="status" className="p-6 text-center text-sm text-slate-500">{isEn ? 'Loading Aqua…' : '正在加载 Aqua…'}</p>}>
           <CareQaPanel
             isEn={isEn}
             aquariumSummary={currentAquarium?.name || '图鉴水族箱'}
@@ -263,6 +268,7 @@ export function Encyclopedia80Drawers({
             }}
             onClose={onClose}
           />
+          </React.Suspense>
         </div>
       </Draggable80Sheet>
     );

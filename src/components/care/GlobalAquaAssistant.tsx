@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, Scale, X } from 'lucide-react';
 import type { Aquarium } from '../../types';
 import { fishData } from '../../data/fishData';
-import { CareQaPanel } from './CareQaPanel';
+import { lazyWithRecovery } from '../../lib/lazyWithRecovery';
 import { AquaMascotAvatar } from './AquaMascotAvatar';
-import { CompatibilityRiskCalculator } from '../CompatibilityRiskCalculator';
 import { getCurrentAquaGuideRepository } from '../../services/repository/repository-provider';
 import { getAquariumNavigationSnapshot } from '../../services/aquarium/aquarium-navigation.service';
 import { selectAquariumSnapshot } from '../../services/aquarium/aquarium-selection.service';
@@ -21,6 +20,9 @@ import { requireCompatibilityTargetTank } from '../../services/compatibility/com
 import { getCompatibilityTankSettingsPanel } from '../../services/compatibility/compatibility-missing-explanation.service';
 import { loadAppStateFromStorage } from '../../services/storage/local-app-state';
 import { taskRoutes } from '../../services/navigation/task-routes';
+
+const CareQaPanel = lazyWithRecovery(() => import('./CareQaPanel').then(m => ({ default: m.CareQaPanel })), 'aqua-care-qa');
+const CompatibilityRiskCalculator = lazyWithRecovery(() => import('../CompatibilityRiskCalculator').then(m => ({ default: m.CompatibilityRiskCalculator })), 'compatibility-calculator');
 
 export const AQUA_ASSISTANT_OPEN_EVENT = 'aquaguide:open-aqua-assistant';
 export const COMPATIBILITY_MODAL_OPEN_EVENT = 'aquaguide:open-compatibility-modal';
@@ -321,6 +323,7 @@ export function GlobalAquaAssistant() {
             </div>
 
             <div className="min-h-0 flex-1 overflow-hidden bg-[#F7F5F0]">
+              <Suspense fallback={<p role="status" className="p-6 text-center text-sm text-slate-500">{isEn ? 'Loading Aqua…' : '正在加载 Aqua…'}</p>}>
               <CareQaPanel
                 isEn={isEn}
                 aquariumSummary={aquariumSummary}
@@ -343,6 +346,7 @@ export function GlobalAquaAssistant() {
                 }}
                 onClose={closePanel}
               />
+              </Suspense>
             </div>
           </aside>
         </div>
@@ -426,6 +430,7 @@ export function GlobalAquaAssistant() {
                   {isEn ? 'Loading tanks...' : '正在读取鱼缸资料…'}
                 </div>
               ) : (
+                <Suspense fallback={<p role="status" className="p-6 text-center text-sm text-slate-500">{isEn ? 'Loading compatibility…' : '正在加载混养测算…'}</p>}>
                 <CompatibilityRiskCalculator
                   speciesIds={compatSpeciesIds}
                   onSpeciesIdsChange={handleCompatSpeciesChange}
@@ -462,6 +467,7 @@ export function GlobalAquaAssistant() {
                     navigate(taskRoutes.encyclopedia.species(id, 'compatibility-alternative'));
                   }}
                 />
+                </Suspense>
               )}
             </div>
           </aside>

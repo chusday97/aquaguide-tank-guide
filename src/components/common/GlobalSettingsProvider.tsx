@@ -1,11 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { Check, ChevronLeft, ChevronRight, Languages, MessageSquareText, Settings, Type } from 'lucide-react';
 import { ResponsiveSideDrawer } from './ResponsiveSideDrawer';
-import SettingsPage from '../../pages/Settings';
+import { lazyWithRecovery } from '../../lib/lazyWithRecovery';
 import { setLocale, type SupportedLocale } from '../../i18n';
 import { cn } from '@/lib/utils';
+
+const SettingsPage = lazyWithRecovery(() => import('../../pages/Settings'), 'settings');
 
 export type GlobalFontScale = 'standard' | 'large' | 'xlarge';
 export type GlobalFontStyle = 'sans' | 'serif';
@@ -108,7 +110,9 @@ export function GlobalSettingsProvider({ children }: { children: ReactNode }) {
               className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
               <ChevronLeft className="h-4 w-4" /> {isEn ? 'Back to global settings' : '返回全局设置'}
             </button>
-            <SettingsPage embedded registerDrawerClose={registerDrawerClose} />
+            <Suspense fallback={<p role="status" className="px-4 py-8 text-center text-sm text-slate-500">{isEn ? 'Loading settings…' : '正在加载设置…'}</p>}>
+              <SettingsPage embedded registerDrawerClose={registerDrawerClose} />
+            </Suspense>
           </div>
         ) : (
         <div className="space-y-4 pb-6 text-xs text-slate-600">

@@ -32,7 +32,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, X, Heart, HeartOff, Skull, CheckCircle2, Plus, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, AlertTriangle, Info, MoreHorizontal, BookOpen, Sparkles, ArrowUpDown, Scale, Check, ArrowLeftRight, Settings, ArrowLeft } from 'lucide-react';
-import { CompatibilityRiskCalculator } from '../components/CompatibilityRiskCalculator';
+import { lazyWithRecovery } from '../lib/lazyWithRecovery';
 import { VisualCompatibilityModal } from '../components/compatibility/VisualCompatibilityModal';
 import { VisualResultMini } from '../components/visual-results/VisualResultCard';
 import type { VisualResultSubject } from '../components/visual-results/visual-result.types';
@@ -103,6 +103,7 @@ import { buildBeginnerSpeciesSummary } from '../modules/knowledge/speciesBeginne
 import { buildSpeciesKnowledgeProfile } from '../modules/knowledge/speciesKnowledge';
 import { resolveSpeciesFeedingPresentation } from '../modules/knowledge/speciesFeedingPresentation';
 
+const CompatibilityRiskCalculator = lazyWithRecovery(() => import('../components/CompatibilityRiskCalculator').then(m => ({ default: m.CompatibilityRiskCalculator })), 'compatibility-calculator');
 const ImagePreviewModal = lazy(() => import('../components/common/ImagePreviewModal').then(module => ({ default: module.ImagePreviewModal })));
 
 
@@ -2899,6 +2900,7 @@ export default function Encyclopedia() {
               </h1>
             </div>
           </div>
+        <Suspense fallback={<p role="status" className="p-6 text-center text-sm text-slate-500">{isEn ? 'Loading compatibility…' : '正在加载混养测算…'}</p>}>
         <CompatibilityRiskCalculator
           speciesIds={calculatorSpeciesIds}
           onSpeciesIdsChange={setCalculatorSpeciesIds}
@@ -2933,6 +2935,7 @@ export default function Encyclopedia() {
             void navigateToSection('atlas-toolbar', { updateHash: false });
           }}
         />
+        </Suspense>
         </div>
       )}
         </div>
