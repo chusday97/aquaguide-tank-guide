@@ -2665,14 +2665,21 @@ export function CompatibilityRiskCalculator({
                   }
                 }
 
-                const hasRealBlocker = (activeRuleResult?.blockingRules || []).some(r => {
+                const realBlockingRules = (activeRuleResult?.blockingRules || []).filter(r => {
                   const code = r.code || "";
                   if (/^(positive_|ph_boundary|ph_overlap|insufficient_data)/i.test(code)) return false;
                   if (code === "temperature_range_conflict" && tempGap <= 2) return false;
                   if (code === "ph_range_conflict" && phGap <= 0.8) return false;
                   return true;
                 });
-
+                const hasRealBlocker = realBlockingRules.length > 0;
+                // A red verdict must explain its blocker before any adjustable water condition.
+                const redBlocker = realBlockingRules.find(rule => rule.code === "predation_risk" && rule.evidence)
+                  || realBlockingRules.find(rule => Boolean(rule.evidence));
+                const redEnvironmentPoints = tensionPoints.filter(point =>
+                  (isTempConflict && /^(Temperature gap|水温相差较大)/.test(point.title))
+                  || (isPhConflict && /^(pH gap|pH 相差较大)/.test(point.title))
+                );
                 const displayLevel: "compatible" | "caution" | "not_recommended" | "insufficient_data" =
                   isTempConflict || isPhConflict || hasRealBlocker
                     ? "not_recommended"
@@ -2703,8 +2710,7 @@ export function CompatibilityRiskCalculator({
                       ? (isEn ? "No clear conflict in the initial screening" : "初步看可以考虑混养")                      : (isEn ? "Some species parameters still pending" : "部分物种参数待补充，先核对水温与 pH");
 
                 const summary = displayLevel === "not_recommended"
-                  ? (tensionPoints[0]?.detail || cleanRules[0]?.evidence || activeRuleResult?.summary || "存在明确冲突，建议分缸饲养或替换冲突鱼种。")
-                  : displayLevel === "caution"
+                  ? (redBlocker?.evidence || redEnvironmentPoints[0]?.detail || (isEn ? "A confirmed conflict remains; separate the species or replace the conflicting candidate and recheck." : "存在明确冲突，建议分缸饲养或替换冲突鱼种后重新判断。"))                  : displayLevel === "caution"
                     ? (() => {
                         const parts: string[] = [];
                         if (isNarrowTemp && sharedTempMin !== null && sharedTempMax !== null) {
@@ -2740,11 +2746,17 @@ export function CompatibilityRiskCalculator({
                         ? `「${missingParamSpecies.join("、")}」的水温或 pH 缺少可靠参考，暂时无法判断是否有共同的适宜范围。`
                         : "还缺少关键养护信息，暂时不能确认是否适合一起养。";
 
-                const highlights = [
-                  ...tensionPoints,
-                  ...(mergedGroupTip ? [{ title: "建议成群养更壮胆", detail: mergedGroupTip }] : []),
-                ].slice(0, 3);
-
+                const highlights = (displayLevel === "not_recommended"
+                  ? [
+                      ...(redBlocker ? [{ title: redBlocker.title, detail: redBlocker.evidence }] : []),
+                      ...realBlockingRules.filter(rule => rule !== redBlocker && Boolean(rule.evidence))
+                        .map(rule => ({ title: rule.title, detail: rule.evidence })),
+                      ...redEnvironmentPoints,
+                    ]
+                  : [
+                      ...tensionPoints,
+                      ...(mergedGroupTip ? [{ title: "建议成群养更壮胆", detail: mergedGroupTip }] : []),
+                    ]).slice(0, 3);
                 const codes = new Set(cleanRules.map(r => r.code));
                 const actionSteps: Array<{ title: string; detail: string }> = [];
                 // Never derive a minimum tank volume from unreviewed catalog display text.

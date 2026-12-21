@@ -118,6 +118,11 @@ export default function SettingsPage({ embedded = false, registerDrawerClose }: 
         )}
 
         <div className="grid min-w-0 gap-4">
+          <section className="rounded-[18px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="settings-account-title">
+            <h2 id="settings-account-title" className="text-base font-black text-ink">{isEn ? 'Account' : '账号'}</h2>
+            <p className="mt-1 text-xs font-semibold leading-5 text-ink/55">{isEn ? 'Sign in or manage your account. Existing device records are not automatically migrated.' : '登录或管理账号，本机已有记录不会自动迁移。'}</p>
+            <button type="button" onClick={() => unsavedGuard.requestAction(() => navigate('/login'))} className="mt-3 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-black text-emerald-800">{isEn ? 'Sign in / manage account' : '登录 / 管理账号'}</button>
+          </section>
           {!embedded && (
           <section id="settings-general" tabIndex={-1} className="scroll-mt-6 rounded-[18px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="settings-language-title">
             <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">

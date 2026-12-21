@@ -1544,9 +1544,11 @@ export default function AquariumManager() {
 
   useEffect(() => {
     let active = true;
-    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {      let attemptedMode: 'local' | 'cloud' | null = mode ?? null;
-      setStorageReadStatus('checking');
-      try {
+    let loadSequence = 0;
+    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {
+      const sequence = ++loadSequence;
+      let attemptedMode: 'local' | 'cloud' | null = mode ?? null;
+      setStorageReadStatus('checking');      try {
         const resolvedMode = mode ?? await resolveRepositoryMode();        attemptedMode = resolvedMode;
         const repository = getAquaGuideRepository(resolvedMode);
         const localState = loadAppStateFromStorage();
@@ -1559,8 +1561,8 @@ export default function AquariumManager() {
         const repositoryDiagnosisRecords = (await Promise.all(
           repositoryAquariums.map(aquarium => repository.getDiagnosisRecords(aquarium.id, 100)),
         )).flat().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        if (!active) return;
-        if (resolvedMode === 'cloud') patchLocalAppState({ cloudMigrationConfirmed: true });
+        if (!active || sequence !== loadSequence) return;
+        // A successful cloud read is not proof that local records were migrated.
         const normalized = normalizeAquariumPlants(repositoryAquariums);
         setAquariums(normalized);        setStorageReadStatus(resolvedMode);
         setCareRemindersState(repositoryReminders);
@@ -1570,8 +1572,7 @@ export default function AquariumManager() {
         setObservationRecords(dailyRecords.observationRecords);
         setActiveId(current => normalized.some(item => item.id === current) ? current : normalized[0]?.id || '');
       } catch {
-        if (active) {
-          setStorageReadStatus('error');
+        if (active && sequence === loadSequence) {          setStorageReadStatus('error');
           showToast(attemptedMode === 'local'
             ? (isEn ? 'Local aquarium data could not be loaded.' : '本机鱼缸暂时无法读取。')
             : attemptedMode === 'cloud'
@@ -1580,8 +1581,17 @@ export default function AquariumManager() {
         }
       }    };
     void loadRepositoryAquariums();
-    const unsubscribe = subscribeToRepositoryMode(mode => void loadRepositoryAquariums(mode));
-    return () => { active = false; unsubscribe(); };
+    const unsubscribe = subscribeToRepositoryMode(mode => {
+      // Do not retain another session's aquarium data while the new read is pending.
+      setAquariums([]);
+      setActiveId('');
+      setCareRemindersState([]);
+      setCareTimelineEvents([]);
+      setDiagnosisRecords([]);
+      setFeedingRecords([]);
+      setObservationRecords([]);
+      void loadRepositoryAquariums(mode);
+    });    return () => { active = false; unsubscribe(); };
   }, [isEn, showToast]);
 
   useEffect(() => {
@@ -1696,6 +1706,7 @@ export default function AquariumManager() {
   }, [isEn, showToast]);
 
   const saveAquariums = (newAquariums: Aquarium[]) => {
+    if (storageReadStatus !== 'local') throw new Error('Local-only aquarium snapshot write blocked');
     const saved = persistAquariums(newAquariums, activeId || newAquariums[0]?.id || '');
     setAquariums(saved.aquariums);
   };
@@ -2801,6 +2812,10 @@ export default function AquariumManager() {
 
   const handleTankWaterChange = async (): Promise<boolean> => {
     if (!activeAquarium || isWaterChangeSaving) return false;
+    if (await resolveRepositoryMode() !== 'local' || storageReadStatus !== 'local') {
+      showToast(isEn ? 'Cloud water-change history editing is not available yet.' : '云端换水历史编辑暂未开放，本机记录不受影响。', 'error');
+      return false;
+    }
     const now = new Date().toISOString();
     const todayStr = format(new Date(), 'yyyy-MM-dd');
     const history = activeAquarium.waterChangeHistory || [];
@@ -2926,6 +2941,10 @@ export default function AquariumManager() {
 
   const handleToggleWaterChangeDate = (dateStr: string): boolean => {
     if (!activeAquarium || isFutureWaterChangeDate(dateStr)) return false;
+    if (storageReadStatus !== 'local') {
+      showToast(isEn ? 'Cloud water-change history editing is not available yet.' : '云端换水历史编辑暂未开放，本机记录不受影响。', 'error');
+      return false;
+    }
     const newHistory = toggleWaterChangeDate(activeAquarium.waterChangeHistory || [], dateStr);
     const nextAquarium = applyWaterChangeHistory(activeAquarium, newHistory);
     saveAquariums(aquariums.map(aquarium => aquarium.id === activeId ? nextAquarium : aquarium));

@@ -18,8 +18,9 @@ export const selectRepositoryMode = (
     || (state.careEvents?.length || 0) > 0
     || (state.compatibilityDrafts?.length || 0) > 0
     || hasIndependentLocalBusinessData;
-  return state.cloudMigrationConfirmed || !hasLocalBusinessData ? 'cloud' : 'local';
-};
+  // The legacy boolean was set by a successful cloud read, not an owner-bound migration.
+  // Until a lossless migration is implemented, never hide or upload existing local records.
+  return hasLocalBusinessData ? 'local' : 'cloud';};
 /**
  * A non-authorizing comparison. IDs created in local storage and by the API
  * need not be interchangeable, and a matching name is only a *possible*
