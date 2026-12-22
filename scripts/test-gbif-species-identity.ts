@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { createGbifSpeciesIdentityResolver } from '../src/services/compatibility/gbif-species-identity.service';
+import { createGbifSpeciesIdentityResolver, verifyExactDigitalCatalogIdentity } from '../src/services/compatibility/gbif-species-identity.service';
 
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -73,4 +73,41 @@ const unavailable = await unavailableResolver.resolve('Pseudomugil luminatus');
 assert.equal(unavailable.status, 'provider_unavailable');
 assert.equal(unavailable.reasonCode, 'gbif_http_503');
 
+// Exercise the current exact digital-object binding using the same verified
+// resolver response, with no database writes or external network requests.
+const current = {
+  id: 'a0d1b2c3-1234-4234-8234-123456789abc',
+  catalogKey: 'sp_gbif_fixture',
+  scientificName: 'Pseudomugil luminatus',
+  version: 3,
+  status: 'published',
+};
+const expected = {
+  speciesId: current.id, catalogKey: current.catalogKey,
+  scientificName: current.scientificName, version: current.version,
+  externalId: '987654',
+};
+assert.deepEqual(verifyExactDigitalCatalogIdentity(current, expected, exact, exactResolver.id), {
+  accepted: true, reason: 'exact_digital_catalog_identity_verified', writesAuthority: false,
+});
+for (const result of [
+  verifyExactDigitalCatalogIdentity(null, expected, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity({ ...current, status: 'draft' }, expected, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity({ ...current, version: 4 }, expected, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity({ ...current, id: 'a0d1b2c3-1234-4234-8234-123456789abd' }, expected, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity({ ...current, scientificName: 'Pseudomugil signifer' }, expected, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, { ...expected, catalogKey: 'other' }, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, { ...expected, externalId: '987655' }, exact, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, expected, fuzzy, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, expected, unavailable, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, expected, { ...exact, confidence: 94 }, exactResolver.id),
+  verifyExactDigitalCatalogIdentity(current, expected, exact, 'other-provider'),
+  verifyExactDigitalCatalogIdentity(
+    { ...current, scientificName: 'Pseudomugil luminatus var. Gold' },
+    { ...expected, scientificName: 'Pseudomugil luminatus var. Gold' }, exact, exactResolver.id),
+]) {
+  assert.equal(result.accepted, false);
+  assert.equal(result.writesAuthority, false);
+}
+console.log('GBIF digital catalog binding PASS: exact object accepted, 12 mismatch/failure cases denied; no authority writes.');
 console.log('GBIF species identity PASS: only exact accepted high-confidence species matches verify; fuzzy/synonym/no-match/provider failures fail closed.');

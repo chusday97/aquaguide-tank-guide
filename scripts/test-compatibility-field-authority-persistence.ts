@@ -43,7 +43,26 @@ assert.match(publicReadMigration, /s\.deleted_at is null/i);
 assert.equal(/grant\s+(insert|update|delete|truncate|references|trigger)[\s\S]*to\s+(anon|authenticated)/i.test(publicReadMigration), false, 'public field-authority migration must grant read-only access only');
 
 assert.match(adminRoute, /post\('\/onboarding\/approve-fields'/);
-assert.match(adminRoute, /createGbifSpeciesIdentityResolver\(\)\.resolve\(species\.scientificName\)/);
+// The exact digital catalog path injects a response-hashing fetch wrapper into
+// the original resolver; verify the same live recheck and fail-closed ordering.
+const approvalStart = adminRoute.indexOf("adminCompatibilityRouter.post('/onboarding/approve-fields'");
+const approvalEnd = adminRoute.indexOf("\nadminCompatibilityRouter.post(", approvalStart + 1);
+assert.ok(approvalStart >= 0 && approvalEnd > approvalStart);
+const approvalRoute = adminRoute.slice(approvalStart, approvalEnd);
+assert.match(approvalRoute, /packet\.catalogKey !== species\.catalogKey \|\| packet\.scientificName !== species\.scientificName/);
+assert.match(approvalRoute, /packet\.identityStatus !== 'verified'/);
+assert.match(approvalRoute, /const resolver = createGbifSpeciesIdentityResolver\(exactBinding \?/);
+assert.match(approvalRoute, /const identity = await resolver\.resolve\(species\.scientificName\)/);
+assert.match(approvalRoute, /if \(identity\.status !== 'verified' \|\| !identity\.canonicalName \|\| !identity\.externalId \|\| !identity\.sourceUrl\) \{\s*throw new ApiError\(409, 'MIGRATION_REJECTED'/);
+assert.match(approvalRoute, /createHash\('sha256'\)\.update\(Buffer\.from\(await response\.clone\(\)\.arrayBuffer\(\)\)\)\.digest\('hex'\)/);
+assert.match(approvalRoute, /if \(exactBinding\) \{[\s\S]*?\.from\('species'\)[\s\S]*?\.eq\('catalog_key', species\.catalogKey\)\.is\('deleted_at', null\)/);
+assert.match(approvalRoute, /verifyExactDigitalCatalogIdentity\(current \? \{[\s\S]*?identity, resolver\.id\)/);
+assert.match(approvalRoute, /if \(!binding\.accepted \|\| !identitySourceResponseSha256\) \{\s*throw new ApiError\(409, 'MIGRATION_REJECTED'/);
+assert.match(approvalRoute, /source_response_sha256: identitySourceResponseSha256/);
+const persistAt = approvalRoute.indexOf("client.rpc('persist_species_compatibility_field_authority'");
+const recheckAt = approvalRoute.indexOf('await resolver.resolve(species.scientificName)');
+const bindingGateAt = approvalRoute.indexOf('if (!binding.accepted || !identitySourceResponseSha256)');
+assert.ok(recheckAt >= 0 && bindingGateAt > recheckAt && persistAt > bindingGateAt, 'identity and optional exact binding must be checked before field persistence');
 assert.match(adminRoute, /assessCompatibilitySpeciesResearchPacket\(packet\)/);
 assert.match(adminRoute, /buildReviewedCompatibilityFieldAuthority\(assessment/);
 assert.match(adminRoute, /persist_species_compatibility_field_authority/);
