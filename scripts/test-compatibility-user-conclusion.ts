@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
 // User-facing evidence and decisions must pass through the canonical service.
-import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
+import { evaluateTankCompatibility, getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { getCompatibilityPresentation } from '../src/services/compatibility/compatibility-presentation.service';
 import { buildBeginnerCompatibilityAction } from '../src/services/compatibility/compatibility-action.service';
@@ -45,9 +45,13 @@ const goldRamWithPanda = evaluateTankCompatibility({
   candidateQuantity: 6,
 });
 assert.equal(goldRamWithPanda.status, 'caution');
-assert.equal(goldRamWithPanda.missingData.length, 0);
+// Restoring reviewed pH must not bypass the independent planned-addition proof gate.
+assert.deepEqual(goldRamWithPanda.missingData.map(rule => rule.code), ['positive_pair_direct_evidence_missing']);
 assert.ok(goldRamWithPanda.warningRules.some(rule => rule.code === 'territorial_pressure_context'));
-assert.ok(goldRamWithPanda.suggestions.some(item => item.includes('主要风险项')));
+assert.ok(goldRamWithPanda.warningRules.some(rule => rule.code === 'ph_range_edge_overlap'));
+assert.ok(!goldRamWithPanda.metadata.domainRuleCodes.includes('required_fact_ph_missing'));
+assert.equal(getCompatibilityDecision(goldRamWithPanda, 'planned_addition').addPolicy, 'complete_information');
+assert.ok(goldRamWithPanda.suggestions.some(item => item.includes('尚无已审核的直接正向混养证据')));
 assert.ok(goldRamWithPanda.suggestions.every(item => !item.includes('更换候选生物')));
 assert.ok(goldRamWithPanda.suggestions.every(item => !item.includes('资料尚未审核')));
 

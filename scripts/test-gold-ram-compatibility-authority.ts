@@ -57,4 +57,15 @@ assert.notEqual(
   'gold ram + panda cory must no longer fail only because gold ram lacked reviewed Compatibility authority',
 );
 
+assert.equal(decision.status, 'caution');
+assert.ok(decision.metadata.domainRuleCodes.includes('ph_range_edge_overlap'), 'reviewed exact Gold Ram pH 5–6 wins over the broader species knowledge range, touching Panda pH 6–8 only at the boundary');
+assert.ok(!decision.metadata.domainRuleCodes.includes('required_fact_ph_missing'));
+for (const id of ['sp_0219', 'sp_0147']) {
+  const held = fishData.find(fish => fish.id === id);
+  assert.ok(held);
+  const heldResult = evaluateSpeciesCombination([held, pandaCory]);
+  assert.equal(heldResult.status, 'insufficient_data', id + ' must remain identity-held');
+  assert.ok(heldResult.metadata.domainRuleCodes.includes('species_identity_unresolved'));
+}
+
 console.log('gold ram Compatibility authority passed: explicit reviewed variant bridges plus no silent promotion for unreviewed balloon variants');

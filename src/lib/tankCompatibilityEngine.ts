@@ -1340,14 +1340,20 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
   // Catalog Field Authority wins over a different legacy section-level range.
   const latestPhReview = getPublicLatestReviewedFieldDecision(fish.id, 'ph');
   const proposedPh = latestPhReview?.proposedValue as { min?: unknown; max?: unknown } | null;
+  // A reviewed canonical variant can use pH only through its existing field allowlist.
+  // Do not let canonical identity alone grant numeric authority or bypass a terminal hold.
+  const reviewedPhVariant = coverage.identityReadiness === 'reviewed_canonical_variant'
+    && canonicalIdentity?.identityStatus === 'reviewed'
+    && canonicalIdentity.inheritancePolicy.inheritedFacts.includes('ph')
+    && !canonicalIdentity.inheritancePolicy.blockedFacts.includes('ph');
   const phIdentityHeld = coverage.identityReadiness === 'unreviewed_new_object'
     || coverage.identityReadiness === 'unresolved_identity'
-    || Boolean(getCatalogCanonicalIdentity(fish.id))
+    || (Boolean(canonicalIdentity) && !reviewedPhVariant)
     || Boolean(getCatalogIdentityBoundary(fish.id));
   const unknownPhOverridesLegacy = latestPhReview?.resolution === 'unknown'
     && (!latestPhReview.reviewedAt || !reviewedEnvironment?.evidence.reviewedAt
       || Date.parse(latestPhReview.reviewedAt) >= Date.parse(reviewedEnvironment.evidence.reviewedAt));
-  const exactApprovedPh = coverage.identityReadiness === 'reviewed_direct_identity'
+  const exactApprovedPh = (coverage.identityReadiness === 'reviewed_direct_identity' || reviewedPhVariant)
     && !phIdentityHeld && mayUseReviewedNumericField('ph')
     && coverage.fields.ph.authoritySource === 'catalog_field_review'
     && latestPhReview?.resolution === 'supported' && latestPhReview.provenance === 'direct'
@@ -1357,13 +1363,22 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     && Number.isFinite(proposedPh.min) && Number.isFinite(proposedPh.max)
     && proposedPh.min <= proposedPh.max
     ? { min: proposedPh.min, max: proposedPh.max } : null;
+  const inheritedPh = canonicalPhEnvironment?.phRange;
+  const approvedInheritedPh = reviewedPhVariant
+    && coverage.fields.ph.authoritySource === 'canonical_inheritance'
+    && inheritedPh && Number.isFinite(inheritedPh.min) && Number.isFinite(inheritedPh.max)
+    && inheritedPh.min <= inheritedPh.max
+    && coverage.fields.ph.evidenceIds.every(id => canonicalPhEnvironment?.evidence.sourceIds.includes(id))
+    ? inheritedPh : null;
   const effectivePh = phIdentityHeld || unknownPhOverridesLegacy || !mayUseReviewedNumericField('ph')
-    ? null : {
-      min: exactApprovedPh?.min ?? reviewedEnvironment?.phRange?.min
-        ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
-      max: exactApprovedPh?.max ?? reviewedEnvironment?.phRange?.max
-        ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
-    };
+    ? null : reviewedPhVariant
+      ? exactApprovedPh ?? approvedInheritedPh
+      : {
+        min: exactApprovedPh?.min ?? reviewedEnvironment?.phRange?.min
+          ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
+        max: exactApprovedPh?.max ?? reviewedEnvironment?.phRange?.max
+          ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
+      };
   return {
     id: profile.catalogKey,
     waterType: reviewedEnvironmentWaterType ?? canonicalEnvironmentWaterType ?? taxonPatch.waterType ?? staticReviewed?.waterType ?? profile.waterType,
