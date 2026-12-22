@@ -575,6 +575,12 @@ export const buildCompatibilityReadableConclusion = (
   return {
     judgment: COMPATIBILITY_STATUS_LABELS.zh[decision.status],
     why: why.length > 0 ? why : [defaultReason(decision, assessmentMode)],
-    howTo: howTo.length > 0 ? howTo : ['先保持当前方案不变，补齐信息后再重新判断。'],
+    howTo: howTo.length > 0
+      ? howTo.map((step, index) => index === 0 && assessmentMode === 'planned_addition'
+        && decision.status === 'caution' && action.verdict === 'need_information'
+        && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+        && !step.includes('直接正向配对依据')
+        ? step + ' 缺少已审核的直接正向配对依据，先不要加入鱼缸。' : step)
+      : ['先保持当前方案不变，补齐信息后再重新判断。'],
   };
 };

@@ -9,6 +9,9 @@ import {
   type DomainSpeciesFact,
 } from '../packages/domain-rules/src/compatibility';
 import { fishData } from '../src/data/fishData';
+import { getCatalogCanonicalIdentity } from '../src/data/catalogCanonicalIdentity';
+import { getPublicLatestReviewedFieldDecision } from '../src/data/catalogReviewedPublicProjection';
+import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
 import { buildReviewedCompatibilityProfileFromCatalogFields, getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish, getReviewedPairRule } from '../src/data/compatibilityEvidence';
 import {
   applyReviewedCompatibilityBootstrap,
@@ -241,8 +244,28 @@ const pearlscaleReview = reviewSpeciesAdditions({
   speciesCatalog: fishData,
 });
 assert.ok(pearlscaleReview);
-assert.equal(pearlscaleReview.decision.metadata.decisionReadiness, 'reviewed');
-assert.notEqual(pearlscaleReview.decision.status, 'insufficient_data');
+assert.equal(pearlscaleReview.status, 'insufficient_data');
+assert.equal(pearlscaleReview.policy, 'complete_information');
+assert.deepEqual(pearlscaleReview.decision.missingData.map(rule=>rule.code), ['positive_pair_not_selected']);
+assert.ok(!pearlscaleReview.decision.metadata.domainRuleCodes.includes('required_fact_ph_missing'));
+// The inheritance blacklist is not a blacklist of independently approved
+// exact-object pH. Verify numerical behavior without claiming pair approval.
+for (const [id, min, max, temperature] of [['sp_0067',6.5,8,'22'],['sp_0065',6,8,'22'],['sp_0143',6.8,7.8,'25']] as const) {
+  const fish=fishData.find(item=>item.id===id)!;
+  assert.ok(getCatalogCanonicalIdentity(id)?.inheritancePolicy.blockedFacts.includes('ph'));
+  const approved=getPublicLatestReviewedFieldDecision(id,'ph');
+  assert.equal(approved?.resolution,'supported');
+  assert.equal(approved?.provenance,'direct');
+  assert.deepEqual(approved?.proposedValue,{min,max});
+  const baseTank={...pearlscaleAquarium,dimensions:{length:'180',width:'70',height:'60'},targetTemperature:temperature};
+  const inside=evaluateTankCompatibility({tank:{...baseTank,ph:'7'},existingSpecies:[],candidateSpecies:fish,candidateQuantity:6,candidateLifeStage:'adult'});
+  const outside=evaluateTankCompatibility({tank:{...baseTank,ph:'5.5'},existingSpecies:[],candidateSpecies:fish,candidateQuantity:6,candidateLifeStage:'adult'});
+  assert.ok(!inside.metadata.domainRuleCodes.includes('required_fact_ph_missing'));
+  assert.ok(!inside.metadata.domainRuleCodes.includes('tank_ph_conflict'));
+  assert.ok(outside.metadata.domainRuleCodes.includes('tank_ph_conflict'));
+  assert.notEqual(inside.status,'compatible');
+}
+
 for (const exactPromotedId of ['sp_0065', 'sp_0143']) {
   assert.equal(getReviewedCompatibilityProfile(exactPromotedId), undefined, `${exactPromotedId} must not depend on a duplicate static Profile`);
   const derived = buildReviewedCompatibilityProfileFromCatalogFields(exactPromotedId);
@@ -278,7 +301,10 @@ const productReview = reviewSpeciesAdditions({
   speciesCatalog: fishData,
 });
 assert.ok(productReview);
-assert.equal(productReview.decision.metadata.decisionReadiness, 'reviewed');
+assert.equal(productReview.status,'insufficient_data');
+assert.equal(productReview.policy,'complete_information');
+assert.equal(productReview.decision.metadata.decisionReadiness,'unknown');
+assert.deepEqual(productReview.decision.missingData.map(rule=>rule.code).sort(),['positive_life_stage_unverified','positive_pair_direct_evidence_missing','positive_tank_water_unverified'].sort());
 const action = buildBeginnerCompatibilityAction(productReview.decision);
 assert.ok(action.immediateAction.length > 0);
 assert.ok(action.observeAfterAction?.length);
@@ -293,5 +319,5 @@ assert.doesNotMatch(
 );
 
 console.log(
-  'generic species onboarding PASS: future reviewed Profile and exact 8/8 Catalog field authority join runtime without Pair Rules; partial facts fail closed; generic rules produce reviewed verdicts and sourced executable actions.',
+  'generic species onboarding PASS: reviewed object authority and exact variant pH enter runtime; missing pair/tank/stage proof remains blocked; partial facts and unreviewed inheritance fail closed.',
 );

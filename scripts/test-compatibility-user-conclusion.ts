@@ -333,4 +333,29 @@ assert.ok(splitDuplicateSpecies.warningRules.every(rule => (
 )));
 assert.equal(splitDuplicateSpecies.metadata.domainStatus, splitDuplicateSpecies.status);
 
+// Reviewed risk remediation must remain visible even when the independent
+// affirmative pair proof is missing. Recheck the actual space -> territory
+// progression without ever granting admission for either configuration.
+for (const [length,width,height,expectedFamily] of [[60,30,35,'space'],[100,30,35,'territory'],[120,50,40,'territory']] as const) {
+  const decision=evaluateCompatibilityDecision({
+    tank:tank(length,width,height,24),
+    items:[{species:byId('sp_0431'),quantity:10,origin:'existing'},
+      {species:byId('sp_0446'),quantity:2,origin:'candidate'}],
+  });
+  assert.equal(decision.status,'caution');
+  assert.ok(decision.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
+  assert.equal(getCompatibilityDecision(decision.aggregateResult,'planned_addition').addPolicy,'complete_information');
+  const action=buildBeginnerCompatibilityAction(decision);
+  const plan=buildCompatibilityDecisionPlan(decision);
+  const presentation=getCompatibilityPresentation(decision);
+  assert.equal(action.verdict,'need_information');
+  assert.equal(plan.verdict,'need_information');
+  assert.equal(plan.resolutionTargets[0]?.riskFamily,expectedFamily);
+  assert.match(action.immediateAction,expectedFamily==='space'?/100cm/:/遮挡|领地|分隔/);
+  assert.match(action.immediateAction,/先不要加入鱼缸/);
+  assert.match(presentation.primaryActionText,/先不要加入鱼缸/);
+  assert.match(plan.nextSteps[0]||'',/先不要加入鱼缸/);
+  assert.match(plan.expectedAfterAdjustment,/不能直接加入鱼缸/);
+}
+
 console.log('compatibility user conclusion contract passed: direct actions, multi-species aggregation, duplicate-species normalization, adjustment improvement, and user-facing dedupe');

@@ -136,11 +136,17 @@ const review = reviewSpeciesAdditions({
   evidenceProvider: provider,
 });
 assert.ok(review);
-assert.notEqual(review.status, 'insufficient_data');
-assert.equal(review.decision.metadata.decisionReadiness, 'reviewed');
+// All eight reviewed object fields make the injected authority usable, but
+// do not constitute reviewed pair/tank/life-stage approval.
+assert.equal(review.status, 'insufficient_data');
+assert.equal(review.policy, 'complete_information');
+assert.equal(review.decision.metadata.decisionReadiness, 'unknown');
+for (const code of ['positive_pair_direct_evidence_missing','positive_tank_water_unverified','positive_life_stage_unverified']) assert.ok(review.decision.missingData.some(rule=>rule.code===code));
+assert.ok(review.decision.evidenceIds?.includes('approval-source-a'));
+assert.ok(review.decision.metadata.domainRuleCodes.includes('compatibility_clear'));
 assert.ok(!review.decision.metadata.domainRuleCodes.includes('reviewed_pair_rule'));
 const plan = buildCompatibilityDecisionPlan(review.decision);
-assert.notEqual(plan.judgment, '需要关键信息');
+assert.equal(plan.verdict, 'need_information');
 assert.ok(plan.nextSteps.length > 0);
 assert.ok(plan.reviewCheckpoint.length > 0);
 assert.ok(plan.stopCondition.length > 0);

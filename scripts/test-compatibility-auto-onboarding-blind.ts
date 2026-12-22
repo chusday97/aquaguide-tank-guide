@@ -249,9 +249,11 @@ const compatible = evaluateCompatibility({
   candidateQuantity: 6,
 });
 assert.equal(blindFact.reviewed, false, 'research-complete preview must remain unreviewed until explicit approval');
-assert.equal(compatible.status, 'caution');
+assert.deepEqual(blindFact.compatibilityReviewedFacts, [], 'source-complete preview has no approved decision facts');
+assert.equal(compatible.status, 'insufficient_data');
+assert.equal(compatible.addPolicy, 'complete_information');
 assert.equal(compatible.decisionReadiness, 'partial');
-assert.ok(compatible.ruleCodes.includes('species_review_pending'));
+for (const field of ['water', 'temperature', 'adult_size']) assert.ok(compatible.ruleCodes.includes('required_fact_'+field+'_missing'));
 assert.equal(compatible.ruleCodes.includes('reviewed_pair_rule'), false);
 assert.ok(compatible.evidenceIds.includes('blind-source-a'));
 

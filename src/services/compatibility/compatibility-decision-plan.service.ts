@@ -820,6 +820,10 @@ const expectedOutcomeFor = (
     if (family === 'aggression') return '只有更换或分隔明确行为冲突的组合后，才重新评估；不能用“先试试看”替代已审核的直接冲突证据。';
     return '当前不是“观察看看”即可解决；先消除阻断风险或更换/分隔冲突物种，重新评估通过后再考虑混养。';
   }
+  if (mode === 'planned_addition' && verdict === 'need_information'
+    && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')) {
+    return '先完成上述风险调整并重新评估；即使已知风险解除，仍需审核直接配对依据，不能直接加入鱼缸。';
+  }
   if (verdict === 'wait') {
     return '先处理当前现实异常并重新评估；状态恢复稳定前不要继续扩大组合。';
   }
@@ -940,7 +944,12 @@ export const buildCompatibilityDecisionPlan = (
     verdict: action.verdict,
     fullyInformed,
     riskSummary: unique(readable.why).slice(0, 3),
-    nextSteps,
+    nextSteps: mode === 'planned_addition' && decision.status === 'caution'
+      && action.verdict === 'need_information'
+      && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+      ? nextSteps.map((step, index) => index === 0 && !step.includes('直接正向配对依据')
+        ? step + ' 这只是调整备选方案，缺少已审核的直接正向配对依据，先不要加入鱼缸。' : step)
+      : nextSteps,
     expectedAfterAdjustment: expectedOutcomeFor(decision, action.verdict, sourceRules, mode),
     reviewCheckpoint: reviewCheckpointFor(decision, sourceRules, action.observeAfterAction),
     stopCondition: stopConditionForPlan(decision, mode, sourceRules, action.stopCondition),

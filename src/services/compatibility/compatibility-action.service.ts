@@ -463,13 +463,39 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
     // The canonical T2 addPolicy requires verified positive direct pair evidence;
     // preserve the scientific caution result and keep this as a planned option.
     if (decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')) {
+      // Keep the confirmed, actionable risk visible. Risk mitigation changes a
+      // proposed plan, not its independent permission to add livestock.
+      const threshold = getExplicitCompatibilitySpaceThreshold(warningRules.filter(rule => SPACE_CODES.has(rule.code)));
+      const primaryGroupRule = warningRules.find(rule => getCompatibilityRuleFamily(rule.code) === 'group_size');
+      const minimum = getExplicitCompatibilityGroupMinimum(primaryGroupRule ? [primaryGroupRule] : []) ?? decision.stockingGuidance?.recommendedMin;
+      let headline = '混养配对依据还不完整';
+      let adjustment = '先保留到备选清单。';
+      if (primaryWarningFamily === 'space') {
+        headline = '先处理鱼缸空间不足';
+        adjustment = threshold ? `备选方案至少需要 ${threshold}；先调整空间并重新评估。` : '先按成体需求核对并调整最低缸长或水体。';
+      } else if (primaryWarningFamily === 'territory') {
+        headline = '先处理领地压迫风险';
+        adjustment = '先规划足够空间、遮挡和退让路线，准备可立即分隔的方案。';
+      } else if (primaryWarningFamily === 'group_size') {
+        headline = '先调整备选群体数量';
+        adjustment = minimum != null ? `先把备选方案的同种数量规划到至少 ${minimum} 条/只，并重新核对空间和负荷。` : '先按已审核的最低群体要求调整备选数量，并重新核对空间和负荷。';
+      } else if (primaryWarningFamily === 'ph') {
+        headline = '先核对实际水质';
+        adjustment = '测量当前稳定 pH，核对双方已审核的共同区间，不要为了勉强混养突然改变水质。';
+      } else if (primaryWarningFamily === 'predation' || primaryWarningFamily === 'aggression') {
+        headline = '先处理捕食或行为冲突风险';
+        adjustment = '核对成体体型和行为风险，优先规划分隔或更换冲突对象，不要靠试养验证安全。';
+      } else if (primaryWarningFamily === 'bioload') {
+        headline = '先降低备选方案负荷';
+        adjustment = '先减少计划新增数量，核对过滤与维护能力。';
+      }
       return {
         verdict: 'need_information',
-        headline: '混养配对依据还不完整',
-        immediateAction: '当前风险结论仍需谨慎，但缺少已审核的直接正向配对依据；先保留到备选清单，不要直接加入鱼缸。待来源通过原有审核后重新评估。',
-        primaryReason: '这组鱼的水温、水质等条件可能存在可调整空间，但目前还没有已审核的直接正向配对依据，不能仅凭黄灯或经验认定可以新增。',
-        observeAfterAction: '获得已审核的直接配对依据并重新判断后，再决定是否正式加入；已经实际饲养的鱼继续如实登记并观察风险。',
-        detailsLabel: '还缺什么配对证据？',
+        headline,
+        immediateAction: adjustment + '缺少已审核的直接正向配对依据，先不要加入鱼缸。',
+        primaryReason: firstText(warningRules, decision.summary || '当前存在需要管理的风险。') + ' 这些调整不能替代直接配对证据。',
+        observeAfterAction: '调整备选方案后重新评估；仍需获得已审核的直接配对依据才能决定是否新增。已经实际饲养的鱼继续如实登记并观察风险。',
+        detailsLabel: '查看风险与待补配对证据',
       };
     }
     if (hasEvidenceCeiling) {

@@ -1340,10 +1340,11 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
   // Catalog Field Authority wins over a different legacy section-level range.
   const latestPhReview = getPublicLatestReviewedFieldDecision(fish.id, 'ph');
   const proposedPh = latestPhReview?.proposedValue as { min?: unknown; max?: unknown } | null;
-  // A reviewed canonical variant can use pH only through its existing field allowlist.
-  // Do not let canonical identity alone grant numeric authority or bypass a terminal hold.
+  // Exact reviewed variant authority is independent of base-taxon inheritance.
+  // A blocked inherited field can still have its own reviewed, source-scoped value.
   const reviewedPhVariant = coverage.identityReadiness === 'reviewed_canonical_variant'
-    && canonicalIdentity?.identityStatus === 'reviewed'
+    && canonicalIdentity?.identityStatus === 'reviewed';
+  const mayInheritVariantPh = reviewedPhVariant
     && canonicalIdentity.inheritancePolicy.inheritedFacts.includes('ph')
     && !canonicalIdentity.inheritancePolicy.blockedFacts.includes('ph');
   const phIdentityHeld = coverage.identityReadiness === 'unreviewed_new_object'
@@ -1364,21 +1365,40 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
     && proposedPh.min <= proposedPh.max
     ? { min: proposedPh.min, max: proposedPh.max } : null;
   const inheritedPh = canonicalPhEnvironment?.phRange;
-  const approvedInheritedPh = reviewedPhVariant
+  const approvedInheritedPh = mayInheritVariantPh
     && coverage.fields.ph.authoritySource === 'canonical_inheritance'
     && inheritedPh && Number.isFinite(inheritedPh.min) && Number.isFinite(inheritedPh.max)
     && inheritedPh.min <= inheritedPh.max
     && coverage.fields.ph.evidenceIds.every(id => canonicalPhEnvironment?.evidence.sourceIds.includes(id))
     ? inheritedPh : null;
-  const effectivePh = phIdentityHeld || unknownPhOverridesLegacy || !mayUseReviewedNumericField('ph')
-    ? null : reviewedPhVariant
+  // Honor the same reviewed taxon fallback selected by field coverage. An
+  // older exact unknown is not a rejection of independently reviewed genus
+  // or family authority; it must still suppress legacy/unreviewed numbers.
+  const phCell = coverage.fields.ph;
+  const selectedTaxonPh = coverage.identityReadiness === 'reviewed_direct_identity'
+    && (phCell.authoritySource === 'genus_default' || phCell.authoritySource === 'family_default')
+    ? taxonFactResolver(fish, 'ph') : undefined;
+  const approvedTaxonPh = selectedTaxonPh?.reviewStatus === 'reviewed'
+    && selectedTaxonPh.field === 'ph'
+    && selectedTaxonPh.status === 'reviewed_supported'
+    && phCell.authoritySource === (selectedTaxonPh.rank === 'genus' ? 'genus_default' : 'family_default')
+    && selectedTaxonPh.evidenceIds.length > 0
+    && selectedTaxonPh.evidenceIds.every(id => phCell.evidenceIds.includes(id))
+    && typeof selectedTaxonPh.patch.phMin === 'number'
+    && typeof selectedTaxonPh.patch.phMax === 'number'
+    && Number.isFinite(selectedTaxonPh.patch.phMin) && Number.isFinite(selectedTaxonPh.patch.phMax)
+    && selectedTaxonPh.patch.phMin <= selectedTaxonPh.patch.phMax
+    ? { min: selectedTaxonPh.patch.phMin, max: selectedTaxonPh.patch.phMax } : null;
+  const effectivePh = phIdentityHeld || !mayUseReviewedNumericField('ph')
+    ? null : approvedTaxonPh ?? (unknownPhOverridesLegacy
+      ? null : reviewedPhVariant
       ? exactApprovedPh ?? approvedInheritedPh
       : {
         min: exactApprovedPh?.min ?? reviewedEnvironment?.phRange?.min
           ?? canonicalPhEnvironment?.phRange?.min ?? taxonPatch.phMin ?? profile.phMin,
         max: exactApprovedPh?.max ?? reviewedEnvironment?.phRange?.max
           ?? canonicalPhEnvironment?.phRange?.max ?? taxonPatch.phMax ?? profile.phMax,
-      };
+      });
   return {
     id: profile.catalogKey,
     waterType: reviewedEnvironmentWaterType ?? canonicalEnvironmentWaterType ?? taxonPatch.waterType ?? staticReviewed?.waterType ?? profile.waterType,
