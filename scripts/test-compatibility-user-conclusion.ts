@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
+import { getApprovedCatalogGhReview } from '../src/data/catalogFieldReviews';
+import { getPublicApprovedCatalogGhReview } from '../src/data/catalogReviewedPublicProjection';
 // User-facing evidence and decisions must pass through the canonical service.
 import { evaluateTankCompatibility, getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
@@ -304,10 +306,23 @@ const splitDuplicateSpecies = evaluateCompatibilityDecision({
     { species: byId('sp_0443'), quantity: 6 },
   ],
 });
-assert.equal(mergedDuplicateSpecies.status, 'caution');
-assert.ok(mergedDuplicateSpecies.warningRules.some(rule => rule.code === 'gh_range_edge_overlap'
-  && rule.reviewStatus === 'reviewed' && rule.citations.length >= 2),
-  'The exact boundary-only GH overlap remains a reviewed caution, never a green permission');
+// Descriptive Knowledge GH ranges are not exact public Field Authority.
+for (const id of ['sp_0431', 'sp_0443']) {
+  assert.equal(getApprovedCatalogGhReview(id), null);
+  assert.equal(getPublicApprovedCatalogGhReview(id), null);
+}
+const expectedAdmissionGaps = [
+  'positive_pair_direct_evidence_missing',
+  'positive_tank_water_unverified',
+  'positive_life_stage_unverified',
+];
+for (const result of [mergedDuplicateSpecies, splitDuplicateSpecies]) {
+  assert.equal(result.status, 'insufficient_data');
+  assert.ok(!result.metadata.domainRuleCodes.some(code => code.startsWith('gh_range_')));
+  assert.ok(![...result.warningRules, ...result.passedRules, ...result.blockingRules].some(rule => rule.code.startsWith('gh_range_')));
+  assert.deepEqual(result.missingData.map(rule => rule.code).sort(), [...expectedAdmissionGaps].sort());
+  assert.equal(getCompatibilityDecision(result, 'planned_addition').addPolicy, 'complete_information');
+}
 assert.equal(splitDuplicateSpecies.status, mergedDuplicateSpecies.status);
 assert.deepEqual(
   splitDuplicateSpecies.pairResults.map(pair => pair.pairId),
