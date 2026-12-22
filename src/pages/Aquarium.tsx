@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Aquarium, AquariumFish, Fish, type LifeStage, type SpeciesAdditionIntent } from '../types';
@@ -100,6 +101,8 @@ import { getCompatibilityDecision } from '../services/compatibility/compatibilit
 import { WaterQualityTrendDialog } from '../components/aquarium/WaterQualityTrendDialog';
 import { createAquariumDraft, getAquariumSetupStatus, normalizeAquariumRecord } from '../services/aquarium/aquarium-setup.service';
 import { deriveAquariumCanonicalCompatibilityRisks } from '../services/aquarium/aquarium-compatibility-risk.service';
+import { derivePersonalizedCarePreview } from '../services/aquarium/personalized-care-preview.service';
+import { PersonalizedCarePanel } from '../components/aquarium/PersonalizedCarePanel';
 import { getSpeciesFavoriteIds, setSpeciesFavoriteIds, subscribeToFavorites } from '../services/favorites/favorites.service';
 import { getCompatibilityPresentationForStatus } from '../services/compatibility/compatibility-presentation.service';
 import { getCompatibilityTankSettingsPanel } from '../services/compatibility/compatibility-missing-explanation.service';
@@ -1346,7 +1349,7 @@ export default function AquariumManager() {
   const [isTankCopilotOpen, setIsTankCopilotOpen] = useState(false);
   const [isQaDrawerOpen, setIsQaDrawerOpen] = useState(false);
   // In-place task drawer: never unmount or resize the live 3D camera.
-  const [sceneTaskDrawer, setSceneTaskDrawer] = useState<'compatibility' | 'timeline' | null>(null);
+  const [sceneTaskDrawer, setSceneTaskDrawer] = useState<'compatibility' | 'timeline' | 'care' | null>(null);
   const [sceneCompatibilityIds, setSceneCompatibilityIds] = useState<string[]>(() => getCompatibilitySelection());
   const [qaInitialPrompt, setQaInitialPrompt] = useState('');
   const [ragInputValue, setRagInputValue] = useState('');
@@ -2108,6 +2111,16 @@ export default function AquariumManager() {
   };
 
   const activeAquarium = aquariums.find(a => a.id === activeId);
+  const personalizedCare = useMemo(() => {
+    if (!activeAquarium || activeAquarium.fishes.length === 0 || !['local','cloud'].includes(storageReadStatus)) return null;
+    return derivePersonalizedCarePreview({aquarium:activeAquarium,speciesCatalog:fishData,diagnosisRecords,careEvents:careTimelineEvents,now:new Date()});
+  }, [activeAquarium, diagnosisRecords, careTimelineEvents, storageReadStatus]);
+  const renderPersonalizedCare = (speciesId?:string) => activeAquarium && personalizedCare && (
+    <PersonalizedCarePanel key={activeAquarium.id+':'+(speciesId||'tank')} aquarium={activeAquarium} tasks={personalizedCare.tasks}
+      events={careTimelineEvents} isEn={Boolean(isEn)} speciesId={speciesId}
+      onSave={persistCareTimelineEvent} onUndo={removeCareTimelineEventBySource}
+      onCheck={() => { setSceneTaskDrawer(null); setIsTankArchiveExpanded(false); setObservationChecks([]); setIsCohabitationObservationContext(false); setIsObservationOpen(true); }} />
+  );
   const openExistingCohabitationObservation = (aquariumId: string) => {
     const tank = aquariums.find(item => item.id === aquariumId);
     const stockedSpeciesCount = new Set((tank?.fishes || []).map(item => item.fishId)).size;
@@ -6277,6 +6290,7 @@ export default function AquariumManager() {
         )}
         actions={(
           <div className="w-auto flex flex-col items-center justify-center gap-2">
+            {personalizedCare && personalizedCare.tasks.length > 0 && <button type="button" data-testid="open-personalized-care" onClick={() => setSceneTaskDrawer('care')} className="flex min-h-10 items-center gap-2 rounded-full bg-white/95 px-4 text-xs font-bold text-[#1E3F4B] shadow-sm border border-slate-200"><Heart className="h-4 w-4" />{isEn ? 'Care priorities' : '当前养护重点'}<span className="text-slate-500">{personalizedCare.tasks.length}</span></button>}
             {/* 悬浮于鱼缸底部的半透毛玻璃快捷操作坞：统一中性高级配色与尺寸 */}
             <div className="flex items-center gap-2 sm:gap-3 py-2 px-3 sm:px-4 rounded-2xl bg-white/85 backdrop-blur-md border border-white/80 shadow-lg">
               {/* 1. 记录生物 */}
@@ -6508,12 +6522,12 @@ export default function AquariumManager() {
         <Draggable80Sheet
           isOpen={Boolean(sceneTaskDrawer)}
           onClose={() => setSceneTaskDrawer(null)}
-          title={sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Assessment' : '混养判断与替代方案') : (isEn ? 'Aquarium Timeline' : '鱼缸时间线')}
-          subtitle={`${activeAquarium.name} · ${sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Calculator' : '混养测算') : (isEn ? 'Lifecycle & Care Records' : '全周期变迁与养护轨迹')}`}
-          icon={sceneTaskDrawer === 'compatibility' ? <ArrowLeftRight className="h-5 w-5" /> : <History className="h-5 w-5" />}
+          title={sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Assessment' : '混养判断与替代方案') : (isEn ? 'Aquarium Timeline' : '鱼缸时间线')}
+          subtitle={sceneTaskDrawer === 'care' ? activeAquarium.name : `${activeAquarium.name} · ${sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Calculator' : '混养测算') : (isEn ? 'Lifecycle & Care Records' : '全周期变迁与养护轨迹')}`}
+          icon={sceneTaskDrawer === 'care' ? <Heart className="h-5 w-5" /> : sceneTaskDrawer === 'compatibility' ? <ArrowLeftRight className="h-5 w-5" /> : <History className="h-5 w-5" />}
         >
           <div className="aquarium-scene-task-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-            {sceneTaskDrawer === 'compatibility' ? (
+            {sceneTaskDrawer === 'care' ? renderPersonalizedCare() : sceneTaskDrawer === 'compatibility' ? (
               <CompatibilityRiskCalculator
                 speciesIds={sceneCompatibilityIds}
                 onSpeciesIdsChange={ids => {
@@ -6563,16 +6577,17 @@ export default function AquariumManager() {
           </div>
         </Draggable80Sheet>
       ) : (
+        ((drawer: ReactNode) => sceneTaskDrawer === 'care' ? createPortal(drawer, document.body) : drawer)(
         <div data-ui-block="aquarium-scene-task-layer"
           className="pointer-events-none fixed inset-0 z-[75] flex justify-end">
           <aside data-ui-block="aquarium-scene-task-drawer"
             role="dialog" aria-modal="false"
-            aria-label={sceneTaskDrawer === 'compatibility' ? '混养测算侧栏' : '鱼缸时间线侧栏'}
+            aria-label={sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? '混养测算侧栏' : '鱼缸时间线侧栏'}
             className="pointer-events-auto flex h-full w-[min(95vw,620px)] min-w-0 flex-col overflow-hidden border-l border-slate-200 bg-[#FAFBFA] shadow-[-18px_0_46px_rgba(15,23,42,0.20)] md:w-[min(46vw,650px)]">
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-[#1E3F4B]">
-                  {sceneTaskDrawer === 'compatibility' ? '混养判断与替代方案' : '鱼缸时间线'}
+                  {sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? '混养判断与替代方案' : '鱼缸时间线'}
                 </h2>
                 <p className="truncate text-xs text-slate-500">{activeAquarium.name} · {isEn ? 'In-place view · scene preserved' : '侧栏查看 · 3D 视角保持'}</p>
               </div>
@@ -6584,7 +6599,7 @@ export default function AquariumManager() {
               </button>
             </header>
             <div className="aquarium-scene-task-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-              {sceneTaskDrawer === 'compatibility' ? (
+              {sceneTaskDrawer === 'care' ? renderPersonalizedCare() : sceneTaskDrawer === 'compatibility' ? (
                 <CompatibilityRiskCalculator
                   speciesIds={sceneCompatibilityIds}
                   onSpeciesIdsChange={ids => {
@@ -6634,6 +6649,7 @@ export default function AquariumManager() {
             </div>
           </aside>
         </div>
+        )
       ))}
 
       {/* 模块化抽离的 Aquarium 弹窗群 (Phase 1 - Batch 1) */}
@@ -7049,6 +7065,7 @@ export default function AquariumManager() {
         activeAquarium={activeAquarium}
         onFocusSpecies={(sId) => setActive3DSpecies(sId)}
         onViewSpeciesDetail={(sId) => handleAquariumSpeciesSelect(sId)}
+        renderCare={personalizedCare ? renderPersonalizedCare : undefined}
         onAddSpecies={() => openSpeciesAddition('record_existing')}
         isEn={isEn}
       />

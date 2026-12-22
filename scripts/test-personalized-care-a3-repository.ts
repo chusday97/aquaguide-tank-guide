@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import type { DiagnosisRecord } from '../src/modules/diagnosis/diagnosis.types';
+import { fishData } from '../src/data/fishData';
+class MemoryStorage {
+  private values=new Map<string,string>();
+  getItem(k:string){return this.values.get(k)??null;}
+  setItem(k:string,v:string){this.values.set(k,v);}
+  removeItem(k:string){this.values.delete(k);}
+}
+const localStorage=new MemoryStorage();
+Object.defineProperty(globalThis,'window',{value:Object.assign(new EventTarget(),{localStorage,setTimeout,clearTimeout}),configurable:true});
+Object.defineProperty(globalThis,'localStorage',{value:localStorage,configurable:true});
+const {LocalAquaGuideRepository}=await import('../src/services/repository/local-aquaguide.repository');
+const {loadPersonalizedCarePreview,derivePersonalizedCarePreview}=await import('../src/services/aquarium/personalized-care-preview.service');
+const {updateSpeciesBatch}=await import('../src/services/aquarium/species-batches.service');
+const repository=new LocalAquaGuideRepository();
+const now=new Date('2026-12-22T12:00:00Z');
+const entry='2026-12-21T12:00:00Z';
+const tank=await repository.createAquarium({name:'A3 test A',startedAt:'2026-11-01',startedAtSource:'created',operationId:'A3-A'});
+const other=await repository.createAquarium({name:'A3 test B',startedAt:'2026-11-01',startedAtSource:'created',operationId:'A3-B'});
+await repository.saveAquarium({...tank,waterType:'Freshwater',targetTemperature:'25',equipment:{heater:true,filter:'海绵过滤'},dimensions:{length:'120',width:'45',height:'45'}});
+const read=()=>loadPersonalizedCarePreview({repository,aquariumId:tank.id,speciesCatalog:fishData,now});
+const add=async(id:string,q:number,op:string,lifeStage:'adult'|'fry'='adult')=>{
+ const a=await repository.addLivestock({aquariumId:tank.id,speciesCatalogKey:id,quantity:q,entryDate:entry,operationId:op,lifeStage,intent:'record_existing'});
+ const r=a.fishes.find(x=>x.fishId===id)!;const b=r.batches!.find(x=>x.id==='livestock_'+op)!;
+ await repository.saveCareEvent({operationId:'event-'+op,aquariumId:tank.id,eventType:'species_added',title:'加入生物',payload:{speciesId:id,quantity:q},occurredAt:entry,sourceType:'livestock_batch',sourceId:b.id,isInferred:false});
+ return {a,r,b};
+};
+const check=(name:string,fn:()=>void)=>{fn();console.log('PASS '+name);};
+let v=await read();
+check('empty aquarium has no species or feeding advice',()=>assert.ok(v.tasks.every(t=>t.subjects.length===0&&t.kind!=='feeding_access')));
+await add('sp_0443',3,'panda');
+v=await read();
+check('actual persisted stocking activates scoped food and batch observation',()=>{assert.ok(v.tasks.some(t=>t.kind==='feeding_access'&&t.subjects.some(s=>s.speciesId==='sp_0443')));assert.ok(v.tasks.some(t=>t.kind==='new_stock_observe'&&t.subjects[0].batchId==='livestock_panda'));});
+check('target temperature alone requests measurement',()=>assert.ok(v.tasks.some(t=>t.kind==='measure_temperature')));
+await add('sp_0014',4,'bronze');
+v=await read();
+check('two actual species share one food access task',()=>{const t=v.tasks.filter(t=>t.kind==='feeding_access');assert.equal(t.length,1);assert.equal(t[0].subjects.length,2);});
+await add('sp_0013',3,'oto');
+v=await read();
+check('reviewed group guidance with actual quantity',()=>assert.ok(v.tasks.some(t=>t.kind==='group_review'&&t.subjects[0].speciesId==='sp_0013')));
+await add('sp_0013',3,'oto-more');
+v=await read();
+check('quantity change cancels the obsolete group task',()=>assert.ok(!v.tasks.some(t=>t.kind==='group_review'&&t.subjects[0].speciesId==='sp_0013')));
+await add('sp_0436',2,'guppy-adult');
+await add('sp_0436',3,'guppy-fry','fry');
+// Use the existing batch update service to record a confirmed stage at the fixed fixture time.
+let a=(await repository.getAquariums()).find(x=>x.id===tank.id)!;
+await repository.saveAquarium({...a,fishes:a.fishes.map(r=>({...r,batches:r.batches?.map(b=>({...b,stateUpdatedAt:entry}))}))});
+v=await read();
+check('confirmed fry only affects exact batch',()=>{const t=v.tasks.filter(t=>t.kind==='fry_reference'&&t.subjects[0].speciesId==='sp_0436');assert.equal(t.length,1);assert.equal(t[0].subjects[0].batchId,'livestock_guppy-fry');});
+a=(await repository.getAquariums()).find(x=>x.id===tank.id)!;
+await repository.saveAquarium({...a,fishes:a.fishes.map(r=>r.fishId==='sp_0436'?{...updateSpeciesBatch(r,'livestock_guppy-fry',{lifeStage:'juvenile'}),batches:r.batches?.map(b=>b.id==='livestock_guppy-fry'?{...b,lifeStage:'juvenile',stateUpdatedAt:entry}:b)}:r)});
+v=await read();
+check('stage change removes obsolete fry reference',()=>assert.ok(!v.tasks.some(t=>t.kind==='fry_reference'&&t.subjects[0].speciesId==='sp_0436')));
+await repository.saveCareEvent({operationId:'feed',aquariumId:tank.id,eventType:'feeding',title:'记录喂食',payload:{},occurredAt:'2026-12-22T08:00:00Z',sourceType:'feeding_record',sourceId:'feed-1',isInferred:false});
+v=await read();
+check('feeding is recorded but not inferred intake',()=>{assert.equal(v.lastFeedingAt,'2026-12-22T08:00:00Z');assert.ok(v.tasks.some(t=>t.kind==='feeding_access'));});
+await repository.removeCareEventBySource({aquariumId:tank.id,sourceType:'feeding_record',sourceId:'feed-1',operationId:'undo-feed'});
+v=await read();
+check('undo feeding is reflected',()=>assert.equal(v.lastFeedingAt,null));
+const diagnosis=(aquariumId:string,id:string,answers:Record<string,string>):DiagnosisRecord=>({diagnosisId:id,aquariumId,createdAt:'2026-12-22T10:00:00Z',problemType:'巡检',answers,resultSummary:'测试记录',riskLevel:'测试',suggestedActions:[],missingInfo:[],followUpNotes:[]});
+await repository.saveDiagnosis(diagnosis(other.id,'other-urgent',{breathing:'呼吸明显急促'}));
+v=await read();
+check('other tank diagnosis does not leak',()=>assert.notEqual(v.state.state,'urgent'));
+await repository.saveCareEvent({operationId:'normal',aquariumId:tank.id,eventType:'observation',title:'记录观察',label:'未发现明显呼吸异常',payload:{},occurredAt:'2026-12-22T09:00:00Z',sourceType:'observation_record',sourceId:'normal-1',isInferred:false});
+v=await read();
+check('negative breathing phrase is not respiratory distress or health certification',()=>{assert.notEqual(v.state.state,'urgent');assert.ok(!v.state.activeSignals.includes('respiratory_distress'));});
+const panda=(await repository.getAquariums()).find(x=>x.id===tank.id)!.fishes.find(x=>x.fishId==='sp_0443')!;
+await repository.removeLivestock({aquariumId:tank.id,aquariumFishId:panda.id,batchId:panda.batches![0].id,quantity:3,operationId:'remove-panda'});
+v=await read();
+check('removal clears old batch and subject despite historical event',()=>assert.ok(v.tasks.every(t=>t.subjects.every(s=>s.speciesId!=='sp_0443'))));
+await repository.saveCareEvent({operationId:'ambiguous',aquariumId:tank.id,eventType:'observation',title:'记录观察',label:'拒食或抢食异常',payload:{},occurredAt:'2026-12-22T10:00:00Z',sourceType:'observation_record',sourceId:'ambiguous-1',isInferred:false});
+v=await read();
+check('ambiguous user option requests clarification not diagnosis',()=>{assert.ok(v.tasks.some(t=>t.kind==='observation_followup'&&t.subjects.length===0));assert.ok(!v.state.activeSignals.includes('feeding_exclusion'));});
+await repository.saveCareEvent({operationId:'urgent',aquariumId:tank.id,eventType:'observation',title:'记录观察',label:'呼吸明显急促',payload:{},occurredAt:'2026-12-22T11:00:00Z',sourceType:'observation_record',sourceId:'urgent-1',isInferred:false});
+v=await read();
+check('real observation event escalates through original Tank State and suppresses routine tasks',()=>{assert.equal(v.state.state,'urgent');assert.equal(v.tasks.length,1);assert.equal(v.tasks[0].priority,'urgent');assert.equal(v.tasks[0].subjects.length,0);});
+const first=await read(),second=await read();
+check('same inputs preserve tasks, state and canonical verdict, apart from calculation metadata',()=>{assert.deepEqual(first.tasks,second.tasks);assert.deepEqual(first.state,second.state);assert.equal(first.compatibilityDecision?.status,second.compatibilityDecision?.status);assert.deepEqual(first.compatibilityDecision?.metadata?.domainRuleCodes,second.compatibilityDecision?.metadata?.domainRuleCodes);assert.equal(first.lastFeedingAt,second.lastFeedingAt);assert.equal(first.lastObservationAt,second.lastObservationAt);});
+const snapshot=(await repository.getAquariums()).find(x=>x.id===tank.id)!;
+const direct=derivePersonalizedCarePreview({aquarium:snapshot,speciesCatalog:fishData,diagnosisRecords:[diagnosis(tank.id,'current-urgent',{breathing:'呼吸明显急促'})],careEvents:[],now});
+check('original diagnosis adapter also escalates',()=>assert.equal(direct.state.state,'urgent'));
+await assert.rejects(()=>loadPersonalizedCarePreview({repository,aquariumId:'missing',speciesCatalog:fishData,now}));
+console.log('PASS missing aquarium fails closed');
+console.log('A3 repository preview integration PASS; isolated memory storage, no live user, no cloud, no writes to production');

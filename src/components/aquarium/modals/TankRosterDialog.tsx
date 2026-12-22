@@ -24,6 +24,7 @@ export interface TankRosterDialogProps {
   onFocusSpecies?: (speciesId: string) => void;
   onViewSpeciesDetail?: (speciesId: string) => void;
   onAddSpecies?: () => void;
+  renderCare?: (speciesId: string) => React.ReactNode;
   isEn?: boolean;
 }
 
@@ -34,6 +35,7 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
   onFocusSpecies,
   onViewSpeciesDetail,
   onAddSpecies,
+  renderCare,
   isEn = false,
 }) => {
   if (!activeAquarium) return null;
@@ -110,7 +112,7 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
                 return (
                   <div
                     key={uId}
-                    className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs hover:border-slate-300 transition-all"
+                    className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs hover:border-slate-300 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-100 overflow-hidden p-1">
@@ -177,6 +179,10 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
                         </button>
                       )}
                     </div>
+                    {renderCare && <details className="w-full min-w-0 border-t border-slate-100 pt-2">
+                      <summary className="cursor-pointer text-xs font-semibold text-[#1E3F4B] py-2">{isEn ? 'Care for this species' : '专属养护'}</summary>
+                      <div className="mt-2">{renderCare(uId)}</div>
+                    </details>}
                   </div>
                 );
               })}
