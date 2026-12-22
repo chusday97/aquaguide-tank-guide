@@ -548,8 +548,34 @@ const unreviewedButSourceTracked = evaluateCompatibility({
     compatibilityFactDispositions: { territoriality: 'research_pending' },
   },
 });
-assert.equal(unreviewedButSourceTracked.status, 'caution', 'repository review work in progress must be conservative, not unavailable');
-assert.ok(unreviewedButSourceTracked.ruleCodes.includes('species_review_pending'));
+// Pending repository research is not a substitute for an available, reviewed
+// adult size. The old fixture omitted that decision-critical fact.
+assert.equal(unreviewedButSourceTracked.status, 'insufficient_data');
+assert.equal(unreviewedButSourceTracked.addPolicy, 'complete_information');
+assert.equal(unreviewedButSourceTracked.decisionReadiness, 'partial');
+assert.ok(unreviewedButSourceTracked.ruleCodes.includes('required_fact_adult_size_missing'));
+const reviewedCriticalFacts = {
+  adultLengthMaxCm: 5,
+  compatibilityReviewedFacts: ['water', 'temperature', 'adult_size'] as const,
+  compatibilityFactDispositions: { water: 'ready', temperature: 'ready', adult_size: 'ready' } as const,
+};
+const sourceTrackedCriticalReady = evaluateCompatibility({
+  intent: 'planned_addition',
+  tank: { waterType: 'freshwater', volumeLiters: 120, targetTemperatureC: 24 },
+  existingSpecies: [{ ...base, id: 'source-tracked-existing' }],
+  candidateSpecies: {
+    ...base, ...reviewedCriticalFacts,
+    compatibilityReviewedFacts: [...reviewedCriticalFacts.compatibilityReviewedFacts],
+    id: 'source-tracked-critical-ready', reviewed: false,
+    compatibilityFactDispositions: { ...reviewedCriticalFacts.compatibilityFactDispositions, territoriality: 'research_pending' },
+  },
+});
+assert.equal(sourceTrackedCriticalReady.status, 'compatible', 'optional risk research alone does not invent a domain risk');
+assert.equal(sourceTrackedCriticalReady.decisionReadiness, 'partial');
+assert.ok(sourceTrackedCriticalReady.ruleCodes.includes('risk_coverage_partial'));
+assert.ok(!sourceTrackedCriticalReady.ruleCodes.includes('required_fact_adult_size_missing'));
+// This is the domain verdict; the service-level actual stocking proof gate
+// separately requires direct pair and real tank/life-stage evidence.
 
 const publicEvidenceCeiling = evaluateCompatibility({
   intent: 'planned_addition',
@@ -562,10 +588,25 @@ const publicEvidenceCeiling = evaluateCompatibility({
     compatibilityFactDispositions: { predation: 'public_evidence_insufficient' },
   },
 });
-assert.equal(publicEvidenceCeiling.status, 'caution', 'manageable public evidence ceilings should preserve a usable conservative verdict');
-assert.equal(publicEvidenceCeiling.addPolicy, 'confirm');
+assert.equal(publicEvidenceCeiling.status, 'insufficient_data');
+assert.equal(publicEvidenceCeiling.addPolicy, 'complete_information');
 assert.equal(publicEvidenceCeiling.decisionReadiness, 'partial');
-assert.ok(publicEvidenceCeiling.ruleCodes.includes('species_evidence_ceiling'));
+assert.ok(publicEvidenceCeiling.ruleCodes.includes('required_fact_adult_size_missing'));
+const publicCeilingCriticalReady = evaluateCompatibility({
+  intent: 'planned_addition',
+  tank: { waterType: 'freshwater', volumeLiters: 120, targetTemperatureC: 24 },
+  existingSpecies: [{ ...base, id: 'public-evidence-existing' }],
+  candidateSpecies: {
+    ...base, ...reviewedCriticalFacts,
+    compatibilityReviewedFacts: [...reviewedCriticalFacts.compatibilityReviewedFacts],
+    id: 'public-evidence-critical-ready', reviewed: false,
+    compatibilityFactDispositions: { ...reviewedCriticalFacts.compatibilityFactDispositions, predation: 'public_evidence_insufficient' },
+  },
+});
+assert.equal(publicCeilingCriticalReady.status, 'caution', 'manageable public evidence ceilings with decision-critical authority retain a conservative verdict');
+assert.equal(publicCeilingCriticalReady.addPolicy, 'confirm');
+assert.equal(publicCeilingCriticalReady.decisionReadiness, 'partial');
+assert.ok(publicCeilingCriticalReady.ruleCodes.includes('species_evidence_ceiling'));
 
 const reviewedPredationCeiling = evaluateCompatibility({
   intent: 'planned_addition',

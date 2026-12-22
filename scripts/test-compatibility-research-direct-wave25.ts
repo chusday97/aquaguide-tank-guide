@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { getApprovedCatalogFieldReviews } from '../src/data/catalogFieldReviews';
+import { getPublicLatestReviewedFieldDecision, hasWithdrawnCatalogPredationEvidence } from '../src/data/catalogReviewedPublicProjection';
 import { getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
 import { buildCompatibilityCoreFieldCoverage } from '../src/services/compatibility/compatibility-field-coverage.service';
 import { compatibilityResearchDirectWave25AuthorityPatch } from '../src/data/compatibilityAuthorityPatches/research-direct-wave25-20261016';
@@ -30,7 +31,15 @@ assert.ok(amphiprion?.requiredFacts.includes('territoriality'));
 assert.ok(amphiprion?.behaviorTraits.includes('territorial'));
 assert.ok(zacco?.requiredFacts.includes('territoriality'));
 assert.equal(zacco?.behaviorTraits.includes('territorial'), false);
-assert.deepEqual(zacco?.predationTargets, ['small_fish'], 'territoriality review must not alter existing Zacco predation authority');
+// Wave25 territoriality is unchanged; the later exact Zacco predation
+// withdrawal must not be resurrected by the old snapshot contract.
+assert.equal(hasWithdrawnCatalogPredationEvidence('sp_0129'), true);
+assert.deepEqual(zacco?.predationTargets, []);
+assert.equal(zacco?.requiredFacts.includes('predation'), false);
+assert.equal(zacco?.behaviorTraits.includes('predatory'), false);
+const withdrawn = getPublicLatestReviewedFieldDecision('sp_0129', 'predation');
+assert.equal(withdrawn?.resolution, 'unknown');
+assert.deepEqual(withdrawn?.citationIds, ['journal-ethology-zacco-platypus-sociability']);
 assert.ok(paracanthurus?.requiredFacts.includes('temperature'));
 assert.ok(paracanthurus?.requiredFacts.includes('tank_size'));
 assert.ok(paracanthurus?.requiredFacts.includes('territoriality'));
@@ -56,6 +65,8 @@ assert.equal(coverage('sp_0452').fields.predation.status, 'reviewed_unknown');
 assert.equal(coverage('sp_0129').fields.territoriality.status, 'reviewed_neutral_or_negative');
 assert.equal(coverage('sp_0129').fields.ph.status, 'reviewed_unknown');
 assert.equal(coverage('sp_0129').fields.tank_size.status, 'reviewed_unknown');
+assert.equal(coverage('sp_0129').fields.predation.status, 'reviewed_unknown');
+assert.equal(coverage('sp_0129').fields.predation.authoritySource, 'catalog_field_review');
 assert.equal(coverage('sp_0024').fields.temperature.status, 'reviewed_supported');
 assert.equal(coverage('sp_0024').fields.tank_size.status, 'reviewed_supported');
 assert.equal(coverage('sp_0024').fields.territoriality.status, 'reviewed_neutral_or_negative');
