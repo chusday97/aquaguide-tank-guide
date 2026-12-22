@@ -121,7 +121,53 @@ const l240TerritorialityCandidate: CatalogEvidenceSource={
  url:'https://www.scotcat.com/loricariidae/leporacanthicus_sp_l240.htm',
  sourceType:'curated_husbandry',reviewStatus:'draft',
 };
+const longfinWhiteCloudSourceCandidates: CatalogEvidenceSource[]=[
+  {
+    id:'m2-longfin-white-cloud-jse-2026-genomic-identity',
+    title:'2026 chromosome-level genomics of long-fin and golden Tanichthys albonubes strains (DOI:10.1111/jse.70042)',
+    publisher:'Journal of Systematics and Evolution',
+    url:'https://www.jse.ac.cn/EN/abstract/article/1674-4918/102660',
+    sourceType:'peer_reviewed',reviewStatus:'draft',
+  },
+  {
+    id:'m2-longfin-white-cloud-oata-2026-husbandry',
+    title:'White cloud mountain minnow: long-finned variety and conspecific group care guidance',
+    publisher:'Ornamental Aquatic Trade Association (OATA)',
+    url:'https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-pick-and-look-after-fish-in-unheated-aquariums-tanks/',
+    sourceType:'professional_association',reviewStatus:'draft',
+  },
+  {
+    id:'m2-longfin-white-cloud-trade-object',
+    title:'Commercial longfin white cloud mountain minnow (Tanichthys albonubes) trade object identity',
+    publisher:'Aqua Imports',
+    url:'https://www.aqua-imports.com/product/longfin-white-cloud-minnow/',
+    sourceType:'curated_husbandry',reviewStatus:'draft',
+  },
+];
+
+const m2BanggaiHusbandrySource: CatalogEvidenceSource = {
+  id: 'm2-abwak-2008-banggai-conspecific-pair-aggression',
+  title: 'Apogonidae TAG 2008 Banggai Cardinalfish husbandry: conspecific pair aggression',
+  publisher: 'Apogonidae Taxon Advisory Group / Artis Royal Zoo',
+  url: 'https://abwak.org/wp-content/uploads/2020/06/Banggai-Cardinalfish-2008.pdf',
+  sourceType: 'professional_association',
+  reviewStatus: 'draft',
+};
+/** Independently authored practical breeding manual, hosted in NOAA library.
+ * Public text checked, but Mac original PDF download SSL timed out; SHA,
+ * explicit reuse permission and independent review remain unverified. */
+const m2BanggaiHawaiiSeaGrantCorroboration: CatalogEvidenceSource = {
+  id: 'm2-hawaii-seagrant-2005-banggai-pair-social-aggression-corroboration',
+  title: 'Hopkins, Ako & Tamaru 2005: Production of Banggai Cardinalfish in Hawaii, pp. 5-6',
+  publisher: 'University of Hawaii Sea Grant / NOAA Library',
+  url: 'https://repository.library.noaa.gov/view/noaa/41164/noaa_41164_DS1.pdf',
+  sourceType: 'curated_husbandry',
+  reviewStatus: 'draft',
+};
+
 const priorityRiskCandidates:Record<string,CatalogEvidenceSource[]>={
+ sp_0172:longfinWhiteCloudSourceCandidates,
+ sp_0025:[m2BanggaiHusbandrySource,m2BanggaiHawaiiSeaGrantCorroboration],
  sp_0259:[bettaVariantBridgeCandidate],
  sp_0260:[bettaVariantBridgeCandidate],
  sp_0147:[convictVariantBridgeCandidate],
