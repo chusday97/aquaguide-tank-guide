@@ -100,7 +100,20 @@ assert.ok(Object.values(heldCoverage.fields)
 const full = buildCompatibilityCoreFieldCoverage();
 const eligible = full.rows.filter(row => row.lifeType === 'fish');
 assert.equal(eligible.length, 308);
-assert.equal(eligible.filter(row => row.genericOnboardingReady).length, 121);
+// Later exact-object inheritance reviews keep pH held for these two
+// variants without losing their independently reviewed hard-decision fields.
+for (const id of ['sp_0266','sp_0411']) {
+  const row=eligible.find(item=>item.speciesId===id);
+  assert.ok(row?.decisionReady);
+  assert.equal(row.genericOnboardingReady,false);
+  assert.equal(row.fields.ph.status,'reviewed_unknown');
+  assert.equal(row.fields.ph.disposition,'terminal_hold');
+  assert.equal(row.fields.ph.reasonCode,'reviewed_inheritance_not_allowed');
+  assert.ok(row.fields.ph.evidenceIds.length>0);
+  assert.equal(Object.entries(row.fields).filter(([field,cell])=>field!=='ph'&&cell.disposition==='ready').length,7);
+}
+const completeCoreReviewCount=eligible.filter(row => row.genericOnboardingReady).length;
+assert.equal(completeCoreReviewCount,119);
 assert.equal(eligible.filter(row => row.decisionReady).length, 144);
 
 console.log('AQUA_M1M2_REAL_REVIEWED_SOURCE_TO_PRODUCT_ACCEPTANCE_PASS', JSON.stringify({
@@ -115,7 +128,7 @@ console.log('AQUA_M1M2_REAL_REVIEWED_SOURCE_TO_PRODUCT_ACCEPTANCE_PASS', JSON.st
     rule.code === 'positive_pair_direct_evidence_missing').length,
   userConfirmationCanOverrideScience: false,
   existingReviewedIdentityHeld: identityHeld.id,
-  speciesWithCompleteCoreReview: 121,
+  speciesWithCompleteCoreReview: completeCoreReviewCount,
   speciesDecisionReady: 144,
   newScientificFieldApprovals: 0,
   newCompatiblePairPermits: 0,
