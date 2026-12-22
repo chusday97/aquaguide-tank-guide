@@ -77,9 +77,9 @@ type Fixture = {
 const fixtures: Fixture[] = [
   {
     caseId: 'V4-SHADOW-3SP-COMPATIBLE',
-    description: 'Three small freshwater species pass deterministic reviewed authority; AI may be more conservative but cannot replace the compatible final decision.',
+    description: 'Historical compatible fixture has no direct reviewed affirmative pair proof, measured pH or recorded life stages; deterministic insufficient_data must skip AI.',
     ids: ['sp_0114', 'sp_0469', 'sp_0012'],
-    providerMode: 'more_conservative',
+    providerMode: 'must_skip',
   },
   {
     caseId: 'V4-SHADOW-3SP-CAUTION',

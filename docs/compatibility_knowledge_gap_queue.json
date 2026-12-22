@@ -4,6 +4,49 @@
   "uses_real_user_telemetry": false,
   "species_gaps": [
     {
+      "species_id": "sp_0002",
+      "common_name": "水晶虾",
+      "scientific_name": "Caridina cantonensis var.",
+      "score": 68,
+      "gap_kinds": [
+        "environment",
+        "space",
+        "social",
+        "compatibility_profile"
+      ],
+      "field_status": {
+        "environment": "reviewed_unknown",
+        "space": "reviewed_unknown",
+        "social": "reviewed_unknown"
+      },
+      "compatibility_profile": "none",
+      "boundary_codes": [
+        "trade_name_taxon_ambiguous"
+      ],
+      "identity_boundary": {
+        "code": "trade_name_taxon_ambiguous",
+        "resolved_granularity": "trade_name_only",
+        "candidate_taxa": [
+          "Caridina logemanni",
+          "Caridina cantonensis complex"
+        ],
+        "source_ids": [
+          "batch03-itis-caridina-cantonensis",
+          "identity-zootaxa-caridina-logemanni",
+          "identity-worms-caridina-logemanni"
+        ],
+        "note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
+        "reviewed_at": "2026-09-22"
+      },
+      "evidence_ceiling": null,
+      "compatibility_domain_boundary": null,
+      "research_disposition": "terminal_unknown_hold",
+      "resolution_mode": "identity_review",
+      "resolution_note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
+      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
+      "blocked_pair_count": 28
+    },
+    {
       "species_id": "sp_0428",
       "common_name": "斑马螺",
       "scientific_name": "Neritina natalensis",
@@ -45,49 +88,6 @@
       "blocked_pair_count": 28
     },
     {
-      "species_id": "sp_0002",
-      "common_name": "水晶虾",
-      "scientific_name": "Caridina cantonensis var.",
-      "score": 68,
-      "gap_kinds": [
-        "environment",
-        "space",
-        "social",
-        "compatibility_profile"
-      ],
-      "field_status": {
-        "environment": "reviewed_unknown",
-        "space": "reviewed_unknown",
-        "social": "reviewed_unknown"
-      },
-      "compatibility_profile": "none",
-      "boundary_codes": [
-        "trade_name_taxon_ambiguous"
-      ],
-      "identity_boundary": {
-        "code": "trade_name_taxon_ambiguous",
-        "resolved_granularity": "trade_name_only",
-        "candidate_taxa": [
-          "Caridina logemanni",
-          "Caridina cantonensis complex"
-        ],
-        "source_ids": [
-          "batch03-itis-caridina-cantonensis",
-          "identity-zootaxa-caridina-logemanni",
-          "identity-worms-caridina-logemanni"
-        ],
-        "note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
-        "reviewed_at": "2026-09-22"
-      },
-      "evidence_ceiling": null,
-      "compatibility_domain_boundary": null,
-      "research_disposition": "terminal_unknown_hold",
-      "resolution_mode": "identity_review",
-      "resolution_note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
-      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
-      "blocked_pair_count": 27
-    },
-    {
       "species_id": "sp_0021",
       "common_name": "迷你鹦鹉鱼",
       "scientific_name": "Amatitlania nigrofasciata var.",
@@ -102,7 +102,7 @@
         "space": "reviewed_supported",
         "social": "reviewed_unknown"
       },
-      "compatibility_profile": "direct_reviewed",
+      "compatibility_profile": "none",
       "boundary_codes": [
         "commercial_hybrid_identity_unresolved"
       ],
@@ -127,6 +127,41 @@
       "resolution_note": "“迷你鹦鹉鱼”是商业品系名。2026 年同行评审研究将 platinum/sapphire mini parrot cichlid 作为人工杂交观赏品系，并明确指出尚无系统分类研究确认其有效属种归属；因此当前只能保留 commercial-lineage 级身份，继续禁止把 Amatitlania nigrofasciata 基础种全部字段自动提升为该商业品系 authority。",
       "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
       "blocked_pair_count": 26
+    },
+    {
+      "species_id": "sp_0258",
+      "common_name": "糖果KOI斗鱼",
+      "scientific_name": "Betta splendens var. Koi",
+      "score": 25,
+      "gap_kinds": [
+        "social"
+      ],
+      "field_status": {
+        "environment": "reviewed_supported",
+        "space": "reviewed_supported",
+        "social": "reviewed_unknown"
+      },
+      "compatibility_profile": "inherited_reviewed",
+      "boundary_codes": [
+        "variant_social_not_established"
+      ],
+      "identity_boundary": null,
+      "evidence_ceiling": {
+        "field": "social",
+        "code": "variant_social_not_established",
+        "source_ids": [
+          "sciadv-betta-phenotypic-diversity",
+          "ygcen-betta-behavior-variation-2022"
+        ],
+        "note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
+        "reviewed_at": "2026-09-22"
+      },
+      "compatibility_domain_boundary": null,
+      "research_disposition": "terminal_unknown_hold",
+      "resolution_mode": "evidence_ceiling",
+      "resolution_note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
+      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
+      "blocked_pair_count": 5
     },
     {
       "species_id": "sp_0224",
@@ -164,41 +199,6 @@
       "resolution_note": "Base-species evidence exists, but current reviewed policy forbids automatic promotion to this ornamental variant; require direct variant evidence or an explicit reviewed bridge.",
       "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
       "blocked_pair_count": 3
-    },
-    {
-      "species_id": "sp_0258",
-      "common_name": "糖果KOI斗鱼",
-      "scientific_name": "Betta splendens var. Koi",
-      "score": 21,
-      "gap_kinds": [
-        "social"
-      ],
-      "field_status": {
-        "environment": "reviewed_supported",
-        "space": "reviewed_supported",
-        "social": "reviewed_unknown"
-      },
-      "compatibility_profile": "inherited_reviewed",
-      "boundary_codes": [
-        "variant_social_not_established"
-      ],
-      "identity_boundary": null,
-      "evidence_ceiling": {
-        "field": "social",
-        "code": "variant_social_not_established",
-        "source_ids": [
-          "sciadv-betta-phenotypic-diversity",
-          "ygcen-betta-behavior-variation-2022"
-        ],
-        "note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
-        "reviewed_at": "2026-09-22"
-      },
-      "compatibility_domain_boundary": null,
-      "research_disposition": "terminal_unknown_hold",
-      "resolution_mode": "evidence_ceiling",
-      "resolution_note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
-      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
-      "blocked_pair_count": 3
     }
   ],
   "pair_gaps": [
@@ -213,14 +213,22 @@
         "behavior_evidence_unreviewed",
         "prey_trade_identity_not_resolved"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "pair_identity_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 29,
       "priority_basis": "launch_cohort pair + reviewed terminal pair evidence boundary",
       "boundary_codes": [
         "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
         "variant_authority_not_promotable",
         "variant_husbandry_not_established"
       ],
@@ -250,11 +258,19 @@
         "behavior_evidence_unreviewed",
         "gastropod_predation_not_established"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient",
+        "pair_identity_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [],
       "score": 29,
       "priority_basis": "launch_cohort pair + reviewed terminal pair evidence boundary",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
         "variant_authority_not_promotable",
         "variant_husbandry_not_established"
       ],
@@ -282,13 +298,249 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0010",
+      "species_b_name": "黑裙鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met"
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "catalog_identity_unresolved",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0011",
+      "species_b_name": "月光鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0012",
+      "species_b_name": "樱桃灯",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0013",
+      "species_b_name": "小精灵",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0014",
+      "species_b_name": "咖啡鼠",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0016",
+      "species_b_name": "金波子",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0021",
+      "species_b_name": "迷你鹦鹉鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "commercial_hybrid_identity_unresolved"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0258",
+      "species_b_name": "糖果KOI斗鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "risk_coverage_partial"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate",
+        "variant_social_not_established"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -305,13 +557,494 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0431",
+      "species_b_name": "红绿灯",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met"
+        "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0432",
+      "species_b_name": "宝莲灯",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0433",
+      "species_b_name": "红鼻剪刀",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0434",
+      "species_b_name": "白云金丝",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0435",
+      "species_b_name": "斑马鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0436",
+      "species_b_name": "孔雀鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0437",
+      "species_b_name": "玛丽鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0438",
+      "species_b_name": "红剑鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0439",
+      "species_b_name": "虎皮鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0443",
+      "species_b_name": "熊猫鼠",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0444",
+      "species_b_name": "珍珠马甲",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0446",
+      "species_b_name": "天使鱼（神仙鱼）",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0447",
+      "species_b_name": "七彩神仙鱼（七彩鱼）",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0451",
+      "species_b_name": "地图鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0468",
+      "species_b_name": "金三角灯",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0001",
+      "species_a_name": "极火虾",
+      "species_b_id": "sp_0475",
+      "species_b_name": "高体鳑鲏",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -328,17 +1061,23 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "fin_nipping_group_pressure",
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
         "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "catalog_identity_unresolved",
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -355,15 +1094,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -380,14 +1124,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -404,6 +1154,12 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
         "minimum_group_not_met",
         "predation_vulnerability_context"
@@ -411,7 +1167,8 @@
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -428,14 +1185,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -452,14 +1215,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -476,10 +1245,15 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability"
+      ],
       "warning_codes": [
         "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
@@ -503,14 +1277,21 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
         "variant_social_not_established"
       ],
       "pair_evidence_ceiling": null,
@@ -528,15 +1309,18 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -553,14 +1337,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -577,15 +1367,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_edge_overlap",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -602,14 +1397,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -626,14 +1427,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -650,14 +1457,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -674,15 +1487,21 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
         "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -699,15 +1518,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -724,15 +1548,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -749,16 +1578,22 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "fin_nipping_group_pressure",
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
         "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -775,14 +1610,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -799,14 +1640,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -823,6 +1670,12 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
         "minimum_group_not_met",
         "predation_vulnerability_context"
@@ -830,7 +1683,38 @@
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0002",
+      "species_a_name": "水晶虾",
+      "species_b_id": "sp_0447",
+      "species_b_name": "七彩神仙鱼（七彩鱼）",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -847,14 +1731,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -871,13 +1761,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -894,14 +1788,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -918,15 +1818,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "trade_name_taxon_ambiguous"
+        "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -943,17 +1848,52 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "fin_nipping_group_pressure",
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
         "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
-        "ph_range_edge_overlap"
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
-        "catalog_identity_unresolved"
+        "catalog_identity_unresolved",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0010",
+      "species_a_name": "黑裙鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "catalog_identity_unresolved",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -970,11 +1910,45 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0011",
+      "species_a_name": "月光鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -991,13 +1965,45 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0012",
+      "species_a_name": "樱桃灯",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met"
+        "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1014,11 +2020,50 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient",
+        "minimum_group_not_met"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met"
+      ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0013",
+      "species_a_name": "小精灵",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "minimum_group_not_met"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1035,13 +2080,45 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0014",
+      "species_a_name": "咖啡鼠",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "minimum_group_not_met"
+        "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1058,13 +2135,72 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0016",
+      "species_a_name": "金波子",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
-        "ph_range_gap"
+        "predation_vulnerability_context"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0021",
+      "species_a_name": "迷你鹦鹉鱼",
+      "species_b_id": "sp_0258",
+      "species_b_name": "糖果KOI斗鱼",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "risk_coverage_partial"
+      ],
+      "warning_codes": [],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "commercial_hybrid_identity_unresolved",
+        "variant_social_not_established"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1081,6 +2217,12 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "public_evidence_water_insufficient",
+        "fin_nipping_target_vulnerability"
+      ],
       "warning_codes": [
         "fin_nipping_target_vulnerability"
       ],
@@ -1088,6 +2230,36 @@
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
+        "commercial_hybrid_identity_unresolved"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0021",
+      "species_a_name": "迷你鹦鹉鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
         "commercial_hybrid_identity_unresolved"
       ],
       "pair_evidence_ceiling": null,
@@ -1105,11 +2277,48 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
+        "variant_social_not_established"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0258",
+      "species_a_name": "糖果KOI斗鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "risk_coverage_partial"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate",
         "variant_social_not_established"
       ],
       "pair_evidence_ceiling": null,
@@ -1127,14 +2336,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_edge_overlap"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1151,14 +2363,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1175,14 +2390,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_edge_overlap"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1199,13 +2417,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1222,13 +2444,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1245,13 +2471,19 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [
         "minimum_group_not_met"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1268,11 +2500,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1289,11 +2527,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1310,15 +2554,20 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "fin_nipping_group_pressure",
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
         "fin_nipping_target_vulnerability",
-        "minimum_group_not_met"
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability"
       ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1335,13 +2584,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1358,11 +2611,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1379,11 +2638,19 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met"
+      ],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1400,13 +2667,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1423,11 +2694,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
+      ],
       "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1444,13 +2721,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1467,13 +2748,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1490,13 +2775,17 @@
       "missing_codes": [
         "behavior_evidence_unreviewed"
       ],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient"
       ],
+      "warning_codes": [],
       "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "accepted_taxon_alias_trade_ambiguous"
+        "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1504,23 +2793,453 @@
       "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
     },
     {
-      "species_a_id": "sp_0001",
-      "species_a_name": "极火虾",
-      "species_b_id": "sp_0021",
-      "species_b_name": "迷你鹦鹉鱼",
+      "species_a_id": "sp_0431",
+      "species_a_name": "红绿灯",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
-      "missing_codes": [],
-      "warning_codes": [
-        "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
-        "predation_vulnerability_context",
-        "territorial_pressure_context"
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
       ],
-      "score": 27,
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
-        "commercial_hybrid_identity_unresolved"
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0432",
+      "species_a_name": "宝莲灯",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0433",
+      "species_a_name": "红鼻剪刀",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0434",
+      "species_a_name": "白云金丝",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0435",
+      "species_a_name": "斑马鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0436",
+      "species_a_name": "孔雀鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "minimum_group_not_met"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0437",
+      "species_a_name": "玛丽鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0438",
+      "species_a_name": "红剑鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0439",
+      "species_a_name": "虎皮鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "fin_nipping_target_vulnerability",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "fin_nipping_target_vulnerability",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0443",
+      "species_a_name": "熊猫鼠",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0444",
+      "species_a_name": "珍珠马甲",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0446",
+      "species_a_name": "天使鱼（神仙鱼）",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "minimum_group_not_met"
+      ],
+      "warning_codes": [
+        "minimum_group_not_met",
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0447",
+      "species_a_name": "七彩神仙鱼（七彩鱼）",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0451",
+      "species_a_name": "地图鱼",
+      "species_b_id": "sp_0459",
+      "species_b_name": "黑壳虾",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0459",
+      "species_a_name": "黑壳虾",
+      "species_b_id": "sp_0468",
+      "species_b_name": "金三角灯",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
+      ],
+      "pair_evidence_ceiling": null,
+      "research_disposition": "actionable",
+      "resolution_mode": "boundary_blocked",
+      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
+    },
+    {
+      "species_a_id": "sp_0459",
+      "species_a_name": "黑壳虾",
+      "species_b_id": "sp_0475",
+      "species_b_name": "高体鳑鲏",
+      "status": "insufficient_data",
+      "direct_reviewed_pair_rule": false,
+      "missing_codes": [
+        "behavior_evidence_unreviewed"
+      ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient"
+      ],
+      "warning_codes": [
+        "predation_vulnerability_context"
+      ],
+      "score": 28,
+      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
+      "boundary_codes": [
+        "unsupported_compatibility_domain_invertebrate"
       ],
       "pair_evidence_ceiling": null,
       "research_disposition": "actionable",
@@ -1535,10 +3254,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "fin_nipping_group_pressure",
-        "minimum_group_not_met",
-        "ph_range_edge_overlap",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1560,6 +3281,11 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
         "territorial_pressure_context"
       ],
@@ -1581,8 +3307,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1603,8 +3333,17 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "predation_vulnerability_context",
+        "territorial_pressure_context",
+        "fin_nipping_target_vulnerability",
+        "minimum_group_not_met"
+      ],
       "warning_codes": [
         "fin_nipping_target_vulnerability",
+        "minimum_group_not_met",
         "predation_vulnerability_context",
         "territorial_pressure_context"
       ],
@@ -1626,8 +3365,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1648,8 +3391,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_conflict"
+      ],
       "warning_codes": [
-        "ph_range_gap",
         "territorial_conflict"
       ],
       "score": 27,
@@ -1665,34 +3412,17 @@
     {
       "species_a_id": "sp_0021",
       "species_a_name": "迷你鹦鹉鱼",
-      "species_b_id": "sp_0258",
-      "species_b_name": "糖果KOI斗鱼",
-      "status": "insufficient_data",
-      "direct_reviewed_pair_rule": false,
-      "missing_codes": [],
-      "warning_codes": [],
-      "score": 27,
-      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
-      "boundary_codes": [
-        "commercial_hybrid_identity_unresolved",
-        "variant_social_not_established"
-      ],
-      "pair_evidence_ceiling": null,
-      "research_disposition": "actionable",
-      "resolution_mode": "boundary_blocked",
-      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
-    },
-    {
-      "species_a_id": "sp_0021",
-      "species_a_name": "迷你鹦鹉鱼",
       "species_b_id": "sp_0431",
       "species_b_name": "红绿灯",
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_edge_overlap",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1713,9 +3443,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_conflict",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1736,9 +3469,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
-        "ph_range_edge_overlap",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1759,8 +3495,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1781,8 +3521,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1803,6 +3547,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context",
+        "fin_nipping_target_vulnerability"
+      ],
       "warning_codes": [
         "fin_nipping_target_vulnerability",
         "minimum_group_not_met",
@@ -1826,6 +3576,11 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
         "territorial_pressure_context"
       ],
@@ -1847,6 +3602,10 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved"
+      ],
       "warning_codes": [],
       "score": 27,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
@@ -1866,8 +3625,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1888,6 +3651,11 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
         "territorial_pressure_context"
       ],
@@ -1909,8 +3677,15 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_conflict",
+        "fin_nipping_target_vulnerability"
+      ],
       "warning_codes": [
         "fin_nipping_target_vulnerability",
+        "minimum_group_not_met",
         "territorial_conflict"
       ],
       "score": 27,
@@ -1931,8 +3706,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -1953,32 +3732,13 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
-      "warning_codes": [
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
         "territorial_conflict"
       ],
-      "score": 27,
-      "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
-      "boundary_codes": [
-        "commercial_hybrid_identity_unresolved"
-      ],
-      "pair_evidence_ceiling": null,
-      "research_disposition": "actionable",
-      "resolution_mode": "boundary_blocked",
-      "resolution_note": "At least one root species is blocked by a representation or reviewed-variant authority boundary; ordinary evidence search alone may not clear this pair."
-    },
-    {
-      "species_a_id": "sp_0021",
-      "species_a_name": "迷你鹦鹉鱼",
-      "species_b_id": "sp_0459",
-      "species_b_name": "黑壳虾",
-      "status": "insufficient_data",
-      "direct_reviewed_pair_rule": false,
-      "missing_codes": [],
       "warning_codes": [
-        "fin_nipping_target_vulnerability",
-        "minimum_group_not_met",
-        "predation_vulnerability_context",
-        "territorial_pressure_context"
+        "territorial_conflict"
       ],
       "score": 27,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
@@ -1998,8 +3758,12 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved",
+        "territorial_pressure_context"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "territorial_pressure_context"
       ],
       "score": 27,
@@ -2020,9 +3784,11 @@
       "status": "insufficient_data",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
-      "warning_codes": [
-        "minimum_group_not_met"
+      "domain_rule_codes": [
+        "species_identity_unresolved",
+        "identity_temperature_unresolved"
       ],
+      "warning_codes": [],
       "score": 27,
       "priority_basis": "launch_cohort pair + current insufficient_data + evidence gap",
       "boundary_codes": [
@@ -2041,6 +3807,11 @@
       "status": "caution",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_evidence_ceiling",
+        "pair_risk_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [
         "large_fish_outside_supported_prey_window"
       ],
@@ -2069,6 +3840,49 @@
   "actionable_species_queue": [],
   "terminal_species_holds": [
     {
+      "species_id": "sp_0002",
+      "common_name": "水晶虾",
+      "scientific_name": "Caridina cantonensis var.",
+      "score": 68,
+      "gap_kinds": [
+        "environment",
+        "space",
+        "social",
+        "compatibility_profile"
+      ],
+      "field_status": {
+        "environment": "reviewed_unknown",
+        "space": "reviewed_unknown",
+        "social": "reviewed_unknown"
+      },
+      "compatibility_profile": "none",
+      "boundary_codes": [
+        "trade_name_taxon_ambiguous"
+      ],
+      "identity_boundary": {
+        "code": "trade_name_taxon_ambiguous",
+        "resolved_granularity": "trade_name_only",
+        "candidate_taxa": [
+          "Caridina logemanni",
+          "Caridina cantonensis complex"
+        ],
+        "source_ids": [
+          "batch03-itis-caridina-cantonensis",
+          "identity-zootaxa-caridina-logemanni",
+          "identity-worms-caridina-logemanni"
+        ],
+        "note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
+        "reviewed_at": "2026-09-22"
+      },
+      "evidence_ceiling": null,
+      "compatibility_domain_boundary": null,
+      "research_disposition": "terminal_unknown_hold",
+      "resolution_mode": "identity_review",
+      "resolution_note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
+      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
+      "blocked_pair_count": 28
+    },
+    {
       "species_id": "sp_0428",
       "common_name": "斑马螺",
       "scientific_name": "Neritina natalensis",
@@ -2110,49 +3924,6 @@
       "blocked_pair_count": 28
     },
     {
-      "species_id": "sp_0002",
-      "common_name": "水晶虾",
-      "scientific_name": "Caridina cantonensis var.",
-      "score": 68,
-      "gap_kinds": [
-        "environment",
-        "space",
-        "social",
-        "compatibility_profile"
-      ],
-      "field_status": {
-        "environment": "reviewed_unknown",
-        "space": "reviewed_unknown",
-        "social": "reviewed_unknown"
-      },
-      "compatibility_profile": "none",
-      "boundary_codes": [
-        "trade_name_taxon_ambiguous"
-      ],
-      "identity_boundary": {
-        "code": "trade_name_taxon_ambiguous",
-        "resolved_granularity": "trade_name_only",
-        "candidate_taxa": [
-          "Caridina logemanni",
-          "Caridina cantonensis complex"
-        ],
-        "source_ids": [
-          "batch03-itis-caridina-cantonensis",
-          "identity-zootaxa-caridina-logemanni",
-          "identity-worms-caridina-logemanni"
-        ],
-        "note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
-        "reviewed_at": "2026-09-22"
-      },
-      "evidence_ceiling": null,
-      "compatibility_domain_boundary": null,
-      "research_disposition": "terminal_unknown_hold",
-      "resolution_mode": "identity_review",
-      "resolution_note": "“水晶虾/Crystal”是贸易层名称。2014 年分类修订描述了 Caridina logemanni，且现代数据库接受该种，但当前 catalog object 没有批次级来源证明所有“水晶虾”均对应同一 taxon，因此不把贸易名强制映射到单一物种。",
-      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
-      "blocked_pair_count": 27
-    },
-    {
       "species_id": "sp_0021",
       "common_name": "迷你鹦鹉鱼",
       "scientific_name": "Amatitlania nigrofasciata var.",
@@ -2167,7 +3938,7 @@
         "space": "reviewed_supported",
         "social": "reviewed_unknown"
       },
-      "compatibility_profile": "direct_reviewed",
+      "compatibility_profile": "none",
       "boundary_codes": [
         "commercial_hybrid_identity_unresolved"
       ],
@@ -2192,6 +3963,41 @@
       "resolution_note": "“迷你鹦鹉鱼”是商业品系名。2026 年同行评审研究将 platinum/sapphire mini parrot cichlid 作为人工杂交观赏品系，并明确指出尚无系统分类研究确认其有效属种归属；因此当前只能保留 commercial-lineage 级身份，继续禁止把 Amatitlania nigrofasciata 基础种全部字段自动提升为该商业品系 authority。",
       "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
       "blocked_pair_count": 26
+    },
+    {
+      "species_id": "sp_0258",
+      "common_name": "糖果KOI斗鱼",
+      "scientific_name": "Betta splendens var. Koi",
+      "score": 25,
+      "gap_kinds": [
+        "social"
+      ],
+      "field_status": {
+        "environment": "reviewed_supported",
+        "space": "reviewed_supported",
+        "social": "reviewed_unknown"
+      },
+      "compatibility_profile": "inherited_reviewed",
+      "boundary_codes": [
+        "variant_social_not_established"
+      ],
+      "identity_boundary": null,
+      "evidence_ceiling": {
+        "field": "social",
+        "code": "variant_social_not_established",
+        "source_ids": [
+          "sciadv-betta-phenotypic-diversity",
+          "ygcen-betta-behavior-variation-2022"
+        ],
+        "note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
+        "reviewed_at": "2026-09-22"
+      },
+      "compatibility_domain_boundary": null,
+      "research_disposition": "terminal_unknown_hold",
+      "resolution_mode": "evidence_ceiling",
+      "resolution_note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
+      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
+      "blocked_pair_count": 5
     },
     {
       "species_id": "sp_0224",
@@ -2229,41 +4035,6 @@
       "resolution_note": "Base-species evidence exists, but current reviewed policy forbids automatic promotion to this ornamental variant; require direct variant evidence or an explicit reviewed bridge.",
       "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
       "blocked_pair_count": 3
-    },
-    {
-      "species_id": "sp_0258",
-      "common_name": "糖果KOI斗鱼",
-      "scientific_name": "Betta splendens var. Koi",
-      "score": 21,
-      "gap_kinds": [
-        "social"
-      ],
-      "field_status": {
-        "environment": "reviewed_supported",
-        "space": "reviewed_supported",
-        "social": "reviewed_unknown"
-      },
-      "compatibility_profile": "inherited_reviewed",
-      "boundary_codes": [
-        "variant_social_not_established"
-      ],
-      "identity_boundary": null,
-      "evidence_ceiling": {
-        "field": "social",
-        "code": "variant_social_not_established",
-        "source_ids": [
-          "sciadv-betta-phenotypic-diversity",
-          "ygcen-betta-behavior-variation-2022"
-        ],
-        "note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
-        "reviewed_at": "2026-09-22"
-      },
-      "compatibility_domain_boundary": null,
-      "research_disposition": "terminal_unknown_hold",
-      "resolution_mode": "evidence_ceiling",
-      "resolution_note": "Koi/candy is a reviewed mosaic commercial phenotype of domesticated Betta splendens, but published aggression work shows substantial individual/strain variation and does not establish a Koi-specific stable social mode. Keep social authority fail-closed; this social ceiling does not block separately reviewed, field-scoped base-species space or trophic inheritance.",
-      "priority_basis": "launch_cohort_proxy + compatibility-critical evidence gap + pair-gap unlock impact",
-      "blocked_pair_count": 3
     }
   ],
   "actionable_pair_queue": [],
@@ -2279,14 +4050,22 @@
         "behavior_evidence_unreviewed",
         "prey_trade_identity_not_resolved"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "predation_vulnerability_context",
+        "public_evidence_temperature_insufficient",
+        "pair_identity_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [
-        "minimum_group_not_met",
         "predation_vulnerability_context"
       ],
       "score": 29,
       "priority_basis": "launch_cohort pair + reviewed terminal pair evidence boundary",
       "boundary_codes": [
         "trade_name_taxon_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
         "variant_authority_not_promotable",
         "variant_husbandry_not_established"
       ],
@@ -2316,11 +4095,19 @@
         "behavior_evidence_unreviewed",
         "gastropod_predation_not_established"
       ],
+      "domain_rule_codes": [
+        "species_public_evidence_insufficient",
+        "public_evidence_water_insufficient",
+        "public_evidence_temperature_insufficient",
+        "pair_identity_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [],
       "score": 29,
       "priority_basis": "launch_cohort pair + reviewed terminal pair evidence boundary",
       "boundary_codes": [
         "accepted_taxon_alias_trade_ambiguous",
+        "unsupported_compatibility_domain_invertebrate",
         "variant_authority_not_promotable",
         "variant_husbandry_not_established"
       ],
@@ -2346,6 +4133,11 @@
       "status": "caution",
       "direct_reviewed_pair_rule": false,
       "missing_codes": [],
+      "domain_rule_codes": [
+        "species_evidence_ceiling",
+        "pair_risk_evidence_ceiling",
+        "risk_coverage_partial"
+      ],
       "warning_codes": [
         "large_fish_outside_supported_prey_window"
       ],

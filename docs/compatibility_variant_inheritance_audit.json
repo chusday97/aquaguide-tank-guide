@@ -27,20 +27,22 @@
   },
   "summary": {
     "fishDomainSpecies": 308,
-    "genericOnboardingReadySpecies": 122,
+    "genericOnboardingReadySpecies": 119,
     "explicitReviewedCanonicalBridges": 21,
     "reviewedColorPolicyCanonicalRecords": 20,
     "reviewedColorTaxonRootRecords": 5,
-    "reviewedVariantFieldPolicyRecords": 16,
+    "reviewedVariantFieldPolicyRecords": 22,
     "reviewedVariantFieldResearchPolicies": 15,
     "baseTaxonCandidateFactSlots": 45,
     "exactObjectEvidenceFactSlots": 75,
     "totalCanonicalIdentityRecords": 57,
     "policyPromotedReadySpecies": 19,
-    "fieldPolicyReadySpecies": 3,
+    "fieldPolicyReadySpecies": 7,
     "directReviewedVariantObjects": 2,
-    "remainingReviewedVariantObjects": 0,
-    "remainingReviewedVariantsByClass": {}
+    "remainingReviewedVariantObjects": 1,
+    "remainingReviewedVariantsByClass": {
+      "other_reviewed_variant": 1
+    }
   },
   "promoted": [
     {
@@ -1836,6 +1838,232 @@
       ]
     },
     {
+      "speciesId": "sp_0221",
+      "name": "火焰红阿卡西短鲷",
+      "scientificName": "Apistogramma agassizii var. Fire Red",
+      "canonicalScientificName": "Apistogramma agassizii",
+      "relationshipType": "selectively_bred_variant",
+      "variantKey": "Fire Red",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "aquarium-glaser-apistogramma-agassizii-fire-red-wave25",
+        "aquarium-coop-apistogramma-fire-red-wave25"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_neutral_or_negative",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": true,
+      "authoritativeFieldCount": 8,
+      "terminalGapFields": []
+    },
+    {
+      "speciesId": "sp_0240",
+      "name": "白金神仙 (长鳍)",
+      "scientificName": "Pterophyllum scalare var. Platinum Longfin",
+      "canonicalScientificName": "Pterophyllum scalare",
+      "relationshipType": "longfin_variant",
+      "variantKey": "Platinum Veiltail / Longfin",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "aquatic-arts-pterophyllum-scalare-platinum-veiltail-wave29",
+        "quality-marine-pterophyllum-scalare-veil-catalog-wave29"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": true,
+      "authoritativeFieldCount": 8,
+      "terminalGapFields": []
+    },
+    {
       "speciesId": "sp_0258",
       "name": "糖果KOI斗鱼",
       "scientificName": "Betta splendens var. Koi",
@@ -1949,6 +2177,234 @@
       "terminalGapFields": [
         "social_behavior"
       ]
+    },
+    {
+      "speciesId": "sp_0266",
+      "name": "黄金珍珠虎 (改良)",
+      "scientificName": "Altolamprologus calvus var. Gold",
+      "canonicalScientificName": "Altolamprologus calvus",
+      "relationshipType": "geographic_variant",
+      "variantKey": "Gold / Nkamba Bay",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "france-cichlid-altolamprologus-calvus-gold-phase2-01",
+        "destin-tanganyika-altolamprologus-calvus-gold-phase2-01"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_unknown",
+          "disposition": "terminal_hold",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": "reviewed_inheritance_not_allowed",
+          "nextAction": "review_research_policy",
+          "grantsRuntimeAuthority": false
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_neutral_or_negative",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": false,
+      "authoritativeFieldCount": 7,
+      "terminalGapFields": [
+        "ph"
+      ]
+    },
+    {
+      "speciesId": "sp_0272",
+      "name": "长鳍神仙 (黑)",
+      "scientificName": "Pterophyllum scalare var. Black Longfin",
+      "canonicalScientificName": "Pterophyllum scalare",
+      "relationshipType": "longfin_variant",
+      "variantKey": "Black Veil / Longfin",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "aquaculture-pterophyllum-scalare-black-veil-wave29",
+        "quality-marine-pterophyllum-scalare-veil-catalog-wave29"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": true,
+      "authoritativeFieldCount": 8,
+      "terminalGapFields": []
     },
     {
       "speciesId": "sp_0348",
@@ -2598,6 +3054,234 @@
         "territoriality",
         "predation"
       ]
+    },
+    {
+      "speciesId": "sp_0407",
+      "name": "血红龙 (A级)",
+      "scientificName": "Scleropages formosus var. Blood Red A",
+      "canonicalScientificName": "Scleropages formosus",
+      "relationshipType": "trade_strain",
+      "variantKey": "Blood Red A",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "aquaculture-research-scleropages-blood-red-identity-wave22",
+        "kkp-scleropages-blood-red-first-grade-wave22"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": true,
+      "authoritativeFieldCount": 8,
+      "terminalGapFields": []
+    },
+    {
+      "speciesId": "sp_0411",
+      "name": "蓝宝石雷龙 (特级选育)",
+      "scientificName": "Channa stewartii var. Karbi Anglong",
+      "canonicalScientificName": "Channa stewartii",
+      "relationshipType": "geographic_variant",
+      "variantKey": "Karbi Anglong",
+      "registrySource": "reviewed_variant_field_policy",
+      "evidenceIds": [
+        "fishbook-channa-stewartii-karbi-anglong-phase2-07",
+        "golden-aquaria-channa-stewartii-karbi-anglong-phase2-07"
+      ],
+      "inheritedFacts": [],
+      "blockedFacts": [
+        "water",
+        "temperature",
+        "ph",
+        "adult_size",
+        "tank_size",
+        "social_behavior",
+        "territoriality",
+        "predation"
+      ],
+      "researchPolicyPresent": false,
+      "baseTaxonCandidateFacts": [],
+      "exactObjectEvidenceFacts": [],
+      "researchPolicyGrantsInheritance": false,
+      "fieldReviewRequirements": [
+        {
+          "field": "water",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "temperature",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "ph",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_unknown",
+          "disposition": "terminal_hold",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": "reviewed_inheritance_not_allowed",
+          "nextAction": "review_research_policy",
+          "grantsRuntimeAuthority": false
+        },
+        {
+          "field": "adult_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "tank_size",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "social_behavior",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "territoriality",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        },
+        {
+          "field": "predation",
+          "evidenceScope": "unclassified",
+          "status": "reviewed_neutral_or_negative",
+          "disposition": "ready",
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null,
+          "nextAction": "none_ready",
+          "grantsRuntimeAuthority": true
+        }
+      ],
+      "genericOnboardingReady": false,
+      "authoritativeFieldCount": 7,
+      "terminalGapFields": [
+        "ph"
+      ]
     }
   ],
   "directReviewedVariants": [
@@ -2628,5 +3312,21 @@
       "resolutionStrategy": "direct_reviewed_authority_no_inheritance"
     }
   ],
-  "remainingReviewedVariants": []
+  "remainingReviewedVariants": [
+    {
+      "speciesId": "sp_0201",
+      "name": "黑白双星异型 (L240)",
+      "scientificName": "Leporacanthicus cf. galaxias",
+      "baseSpeciesKey": "Leporacanthicus galaxias",
+      "variantKey": "L240 / upper Orinoco form",
+      "class": "other_reviewed_variant",
+      "activeIdentityBoundary": null,
+      "evidenceIds": [
+        "phase2-25-csg-leporacanthicus-galaxias-l240",
+        "phase2-25-eschmeyer-leporacanthicus-galaxias"
+      ],
+      "genericOnboardingReady": false,
+      "authoritativeFieldCount": 4
+    }
+  ]
 }

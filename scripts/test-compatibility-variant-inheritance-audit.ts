@@ -11,16 +11,16 @@ assert.equal(audit.summary.fishDomainSpecies, 308);
 assert.equal(audit.summary.explicitReviewedCanonicalBridges, 21);
 assert.equal(audit.summary.reviewedColorPolicyCanonicalRecords, 20);
 assert.equal(audit.summary.reviewedColorTaxonRootRecords, 5);
-assert.equal(audit.summary.reviewedVariantFieldPolicyRecords, 16);
+assert.equal(audit.summary.reviewedVariantFieldPolicyRecords, 22);
 assert.equal(audit.summary.reviewedVariantFieldResearchPolicies, 15);
 assert.equal(audit.summary.baseTaxonCandidateFactSlots, 45);
 assert.equal(audit.summary.exactObjectEvidenceFactSlots, 75);
 assert.equal(audit.summary.totalCanonicalIdentityRecords, 57);
-assert.equal(audit.summary.genericOnboardingReadySpecies, 122);
+assert.equal(audit.summary.genericOnboardingReadySpecies, 119);
 assert.equal(audit.summary.policyPromotedReadySpecies, 19);
-assert.equal(audit.summary.fieldPolicyReadySpecies, 3);
+assert.equal(audit.summary.fieldPolicyReadySpecies, 7);
 assert.equal(audit.summary.directReviewedVariantObjects, 2);
-assert.equal(audit.summary.remainingReviewedVariantObjects, 0);
+assert.equal(audit.summary.remainingReviewedVariantObjects, 1);
 assert.equal(audit.policy.pairRulesRequiredForPromotedColorMorphs, false);
 assert.equal(audit.policy.pairRulesRequiredForFieldScopedVariantPolicies, false);
 assert.equal(audit.policy.requiresCanonicalCatalogRoot, false);
@@ -57,7 +57,7 @@ assert.equal(blueGourami.variantKey, 'Blue');
 assert.equal(blueGourami.genericOnboardingReady, true);
 assert.equal(blueGourami.authoritativeFieldCount, 8);
 
-assert.deepEqual(audit.fieldScopedPolicies.map(item => item.speciesId), ['sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0149', 'sp_0155', 'sp_0180', 'sp_0258', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386']);
+assert.deepEqual(audit.fieldScopedPolicies.map(item => item.speciesId), ['sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0149', 'sp_0155', 'sp_0180', 'sp_0221', 'sp_0240', 'sp_0258', 'sp_0266', 'sp_0272', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386', 'sp_0407', 'sp_0411']);
 for (const speciesId of ['sp_0063', 'sp_0149', 'sp_0180', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0386']) {
   const policy = audit.fieldScopedPolicies.find(item => item.speciesId === speciesId);
   assert.ok(policy);
@@ -192,6 +192,20 @@ assert.equal(audit.directReviewedVariants[1]?.class, 'morphology_or_body_form_va
 assert.ok(audit.directReviewedVariants.every(item => item.authoritativeFieldCount === 8));
 assert.ok(audit.directReviewedVariants.every(item => item.resolutionStrategy === 'direct_reviewed_authority_no_inheritance'));
 
-assert.deepEqual(audit.remainingReviewedVariants, []);
+for(const id of ['sp_0221','sp_0240','sp_0272','sp_0407']){
+ const p=audit.fieldScopedPolicies.find(x=>x.speciesId===id)!;
+ assert.equal(p.genericOnboardingReady,true);assert.equal(p.authoritativeFieldCount,8);
+ assert.deepEqual(p.inheritedFacts,[]);assert.equal(p.blockedFacts.length,8);assert.ok(p.evidenceIds.length>0);
+}
+for(const id of ['sp_0266','sp_0411']){
+ const p=audit.fieldScopedPolicies.find(x=>x.speciesId===id)!;
+ assert.equal(p.genericOnboardingReady,false);assert.equal(p.authoritativeFieldCount,7);
+ assert.deepEqual(p.terminalGapFields,['ph']);assert.ok(p.blockedFacts.includes('ph'));
+ assert.ok(p.fieldReviewRequirements.some(x=>x.field==='ph'&&x.disposition==='terminal_hold'));
+}
+assert.deepEqual(audit.remainingReviewedVariants.map(x=>x.speciesId),['sp_0201']);
+assert.equal(audit.remainingReviewedVariants[0].activeIdentityBoundary,null);
+assert.equal(audit.remainingReviewedVariants[0].authoritativeFieldCount,4);
+assert.equal(audit.remainingReviewedVariants[0].genericOnboardingReady,false);
 
 console.log('Compatibility variant inheritance audit PASS:', JSON.stringify(audit.summary));

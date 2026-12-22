@@ -35,6 +35,9 @@ const report = JSON.parse(committedJson) as {
   identityUnknownPairsWithOneActiveBoundary: number;
   identityUnknownPairsWithTwoActiveBoundaries: number;
   identityUnknownPairsWithoutActiveBoundary: number;
+  identityUnknownPairsWithUnreviewedCatalogObject:number;
+  unexplainedIdentityUnknownPairs:number;
+  unreviewedIdentityPairImpact:Record<string,number>;
   autoMigratableCount: number;
   migrationPathCounts: Record<string, number>;
   migrationPathSoleBoundaryImpact: Record<string, number>;
@@ -78,6 +81,10 @@ const report = JSON.parse(committedJson) as {
   }>;
 };
 
+const severum = report.rows.find(row=>row.speciesId==='sp_0056');
+assert.equal(severum?.identityEvidenceStatus,'reviewed_identity_hold_present');
+assert.equal(severum?.boundaryCode,'trade_name_taxon_ambiguous');
+assert.ok(severum?.sourceIds.includes('seriouslyfish-heros-efasciatus-trade-boundary'));
 const active = fishData
   .map(species => ({ species, boundary: getCatalogIdentityBoundary(species.id) }))
   .filter(item => Boolean(item.boundary));
@@ -86,7 +93,9 @@ assert.equal(report.rows.length, active.length);
 assert.equal(new Set(report.rows.map(row => row.speciesId)).size, report.rows.length);
 assert.equal(report.autoMigratableCount, 0);
 assert.equal(report.terminalIdentityHoldCount, report.activeIdentityBoundaries);
-assert.equal(report.identityUnknownPairsWithoutActiveBoundary, 0);
+assert.equal(report.identityUnknownPairsWithoutActiveBoundary,report.identityUnknownPairsWithUnreviewedCatalogObject);
+assert.equal(report.unexplainedIdentityUnknownPairs,0);
+assert.ok(report.identityUnknownPairsWithUnreviewedCatalogObject>0);
 assert.ok(report.identityOnlyAfterExactEvidenceCount > 0);
 assert.ok(report.partialInheritanceReviewCount > 0);
 assert.equal(report.researchedHighImpactHoldCount, 15);
@@ -120,7 +129,7 @@ assert.equal(
   'a supported reviewed identity must supersede its active boundary instead of remaining in the debt queue',
 );
 assert.equal(
-  report.identityUnknownPairsWithOneActiveBoundary + report.identityUnknownPairsWithTwoActiveBoundaries,
+  report.identityUnknownPairsWithOneActiveBoundary + report.identityUnknownPairsWithTwoActiveBoundaries + report.identityUnknownPairsWithoutActiveBoundary,
   report.identityUnknownPairs,
 );
 
@@ -133,6 +142,12 @@ assert.equal(
 
 const coverage = buildCompatibilityCoreFieldCoverage();
 const coverageById = new Map(coverage.rows.map(row => [row.speciesId, row]));
+for(const [id,count] of Object.entries(report.unreviewedIdentityPairImpact)){
+ assert.equal(coverageById.get(id)?.identityReadiness,'unreviewed_new_object');
+ assert.equal(getCatalogIdentityBoundary(id),undefined);
+ assert.equal(getCatalogCanonicalIdentity(id),undefined);
+ assert.ok(count>0);
+}
 for (const row of report.rows) {
   assert.equal(row.autoMigrationAllowed, false, `${row.speciesId} active boundary must never auto-migrate`);
   assert.ok(row.sourceIds.length > 0, `${row.speciesId} active identity hold must retain reviewed source provenance`);

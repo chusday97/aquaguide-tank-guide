@@ -14,13 +14,13 @@
   },
   "summary": {
     "fishDomainSpecies": 308,
-    "predationResearchBacklogFields": 47,
+    "predationResearchBacklogFields": 45,
     "hardDecisionResearchDebtFields": 0,
-    "softRiskDiscoveryResearchDebtFields": 47,
-    "riskDiscoveryReadyCatalogObjects": 5,
-    "riskDiscoveryReadyUniqueTaxa": 5,
-    "blockedByIdentityOrVariantCatalogObjects": 40,
-    "blockedByOtherHardEvidenceCatalogObjects": 2,
+    "softRiskDiscoveryResearchDebtFields": 48,
+    "riskDiscoveryReadyCatalogObjects": 7,
+    "riskDiscoveryReadyUniqueTaxa": 7,
+    "blockedByIdentityOrVariantCatalogObjects": 37,
+    "blockedByOtherHardEvidenceCatalogObjects": 1,
     "currentPredationHardInsufficientDataBlockerFields": 0
   },
   "taxonResearchPriority": [
@@ -73,12 +73,36 @@
       "catalogObjectCount": 1
     },
     {
+      "scientificName": "Pseudogastromyzon fangi",
+      "catalogObjectIds": [
+        "sp_0039"
+      ],
+      "names": [
+        "方氏拟腹吸鳅"
+      ],
+      "maxRiskManagementReviewSurfacePairs": 0,
+      "maxSmallFishReviewSurfacePairs": 0,
+      "catalogObjectCount": 1
+    },
+    {
       "scientificName": "Sawbwa resplendens",
       "catalogObjectIds": [
         "sp_0111"
       ],
       "names": [
         "亚洲红鼻"
+      ],
+      "maxRiskManagementReviewSurfacePairs": 0,
+      "maxSmallFishReviewSurfacePairs": 0,
+      "catalogObjectCount": 1
+    },
+    {
+      "scientificName": "Zacco platypus",
+      "catalogObjectIds": [
+        "sp_0129"
+      ],
+      "names": [
+        "宽鳍鱲 (溪流之王)"
       ],
       "maxRiskManagementReviewSurfacePairs": 0,
       "maxSmallFishReviewSurfacePairs": 0,
@@ -106,7 +130,31 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 3
+        "currentPredationRulePairs": 4
+      }
+    },
+    {
+      "speciesId": "sp_0039",
+      "name": "方氏拟腹吸鳅",
+      "scientificName": "Pseudogastromyzon fangi",
+      "classification": "risk_discovery_ready",
+      "authoritativeFieldCount": 4,
+      "reviewedProfile": "none",
+      "hardHolds": [],
+      "softTerminalFields": [
+        "social_behavior",
+        "tank_size",
+        "territoriality"
+      ],
+      "pairSurface": {
+        "totalCounterpartPairs": 307,
+        "compatible": 0,
+        "caution": 0,
+        "not_recommended": 307,
+        "insufficient_data": 0,
+        "riskManagementReviewSurfacePairs": 0,
+        "smallFishReviewSurfacePairs": 0,
+        "currentPredationRulePairs": 51
       }
     },
     {
@@ -129,7 +177,7 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 3
+        "currentPredationRulePairs": 4
       }
     },
     {
@@ -152,7 +200,7 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 43
+        "currentPredationRulePairs": 51
       }
     },
     {
@@ -175,7 +223,30 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 3
+        "currentPredationRulePairs": 4
+      }
+    },
+    {
+      "speciesId": "sp_0129",
+      "name": "宽鳍鱲 (溪流之王)",
+      "scientificName": "Zacco platypus",
+      "classification": "risk_discovery_ready",
+      "authoritativeFieldCount": 5,
+      "reviewedProfile": "direct",
+      "hardHolds": [],
+      "softTerminalFields": [
+        "ph",
+        "tank_size"
+      ],
+      "pairSurface": {
+        "totalCounterpartPairs": 307,
+        "compatible": 0,
+        "caution": 0,
+        "not_recommended": 307,
+        "insufficient_data": 0,
+        "riskManagementReviewSurfacePairs": 0,
+        "smallFishReviewSurfacePairs": 0,
+        "currentPredationRulePairs": 307
       }
     },
     {
@@ -183,12 +254,11 @@
       "name": "人字蝶",
       "scientificName": "Chaetodon auriga",
       "classification": "risk_discovery_ready",
-      "authoritativeFieldCount": 3,
+      "authoritativeFieldCount": 4,
       "reviewedProfile": "none",
       "hardHolds": [],
       "softTerminalFields": [
         "ph",
-        "social_behavior",
         "tank_size",
         "territoriality"
       ],
@@ -200,7 +270,7 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 3
+        "currentPredationRulePairs": 4
       }
     }
   ],
@@ -398,93 +468,6 @@
       ],
       "softTerminalFields": [
         "ph",
-        "tank_size"
-      ]
-    },
-    {
-      "speciesId": "sp_0147",
-      "name": "蓝宝鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. Blue",
-      "classification": "blocked_by_identity_or_variant",
-      "authoritativeFieldCount": 2,
-      "reviewedProfile": "inherited",
-      "hardHolds": [
-        {
-          "field": "temperature",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        },
-        {
-          "field": "adult_size",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        }
-      ],
-      "softTerminalFields": [
-        "ph",
-        "social_behavior",
-        "tank_size"
-      ]
-    },
-    {
-      "speciesId": "sp_0148",
-      "name": "雪玉鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. White",
-      "classification": "blocked_by_identity_or_variant",
-      "authoritativeFieldCount": 2,
-      "reviewedProfile": "inherited",
-      "hardHolds": [
-        {
-          "field": "temperature",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        },
-        {
-          "field": "adult_size",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        }
-      ],
-      "softTerminalFields": [
-        "ph",
-        "social_behavior",
-        "tank_size"
-      ]
-    },
-    {
-      "speciesId": "sp_0222",
-      "name": "蓝宝鹦鹉 (球形)",
-      "scientificName": "Amatitlania nigrofasciata var. Jellybean",
-      "classification": "blocked_by_identity_or_variant",
-      "authoritativeFieldCount": 2,
-      "reviewedProfile": "inherited",
-      "hardHolds": [
-        {
-          "field": "temperature",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        },
-        {
-          "field": "adult_size",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
-        }
-      ],
-      "softTerminalFields": [
-        "ph",
-        "social_behavior",
         "tank_size"
       ]
     },
@@ -1600,29 +1583,6 @@
     }
   ],
   "blockedByOtherHardEvidence": [
-    {
-      "speciesId": "sp_0039",
-      "name": "方氏拟腹吸鳅",
-      "scientificName": "Pseudogastromyzon fangi",
-      "classification": "blocked_by_other_hard_evidence",
-      "authoritativeFieldCount": 2,
-      "reviewedProfile": "none",
-      "hardHolds": [
-        {
-          "field": "temperature",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "research_evidence_ceiling",
-          "reasonCode": "compatibility_field_source_strategy_exhausted"
-        }
-      ],
-      "softTerminalFields": [
-        "ph",
-        "social_behavior",
-        "tank_size",
-        "territoriality"
-      ]
-    },
     {
       "speciesId": "sp_0040",
       "name": "中华花鳅",

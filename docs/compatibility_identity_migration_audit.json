@@ -9,50 +9,100 @@
     "researchDebtSemantics": "identityResearchDebt records reviewed failed/insufficient evidence passes and known false bridges. It never grants authority; it can only keep or narrow a migration lane.",
     "terminalDispositionSemantics": "catalogIdentityBoundaries.researchDisposition=terminal_unknown_hold means the reviewed identity lane is closed to automatic re-search until new qualifying evidence or an explicit catalog correction reopens it."
   },
-  "activeIdentityBoundaries": 93,
-  "fishDomainIdentityBoundaries": 91,
-  "identityUnknownPairs": 16047,
-  "identityUnknownPairsWithOneActiveBoundary": 12392,
-  "identityUnknownPairsWithTwoActiveBoundaries": 3655,
-  "identityUnknownPairsWithoutActiveBoundary": 0,
-  "pairAttributionCount": 19702,
+  "activeIdentityBoundaries": 98,
+  "fishDomainIdentityBoundaries": 94,
+  "identityUnknownPairs": 23299,
+  "identityUnknownPairsWithOneActiveBoundary": 13425,
+  "identityUnknownPairsWithTwoActiveBoundaries": 4371,
+  "identityUnknownPairsWithoutActiveBoundary": 5503,
+  "identityUnknownPairsWithUnreviewedCatalogObject": 5503,
+  "unexplainedIdentityUnknownPairs": 0,
+  "unreviewedIdentityPairImpact": {
+    "sp_0040": 153,
+    "sp_0046": 128,
+    "sp_0061": 153,
+    "sp_0064": 153,
+    "sp_0106": 153,
+    "sp_0107": 153,
+    "sp_0113": 128,
+    "sp_0132": 153,
+    "sp_0134": 128,
+    "sp_0135": 128,
+    "sp_0137": 153,
+    "sp_0150": 153,
+    "sp_0152": 128,
+    "sp_0153": 153,
+    "sp_0161": 128,
+    "sp_0168": 153,
+    "sp_0169": 153,
+    "sp_0172": 128,
+    "sp_0203": 128,
+    "sp_0209": 153,
+    "sp_0213": 153,
+    "sp_0215": 153,
+    "sp_0233": 128,
+    "sp_0237": 153,
+    "sp_0252": 153,
+    "sp_0253": 153,
+    "sp_0254": 153,
+    "sp_0267": 153,
+    "sp_0292": 128,
+    "sp_0293": 128,
+    "sp_0295": 128,
+    "sp_0350": 153,
+    "sp_0364": 128,
+    "sp_0385": 153,
+    "sp_0387": 153,
+    "sp_0395": 153,
+    "sp_0406": 153,
+    "sp_0413": 153,
+    "sp_0419": 128,
+    "sp_0426": 128,
+    "sp_0458": 153,
+    "sp_0467": 128,
+    "sp_0470": 128,
+    "sp_0471": 128,
+    "sp_0472": 128,
+    "sp_0473": 128
+  },
+  "pairAttributionCount": 22167,
   "autoMigratableCount": 0,
   "boundaryCodeCounts": {
-    "commercial_hybrid_identity_unresolved": 3,
-    "catalog_parent_taxon_unresolved": 11,
-    "trade_name_taxon_ambiguous": 7,
+    "commercial_hybrid_identity_unresolved": 6,
+    "trade_name_taxon_ambiguous": 10,
     "catalog_scientific_name_unresolved": 12,
-    "catalog_variant_identity_unresolved": 59,
+    "catalog_parent_taxon_unresolved": 11,
+    "catalog_variant_identity_unresolved": 58,
     "accepted_taxon_alias_trade_ambiguous": 1
   },
   "migrationBucketCounts": {
-    "commercial_hybrid_hold": 3,
-    "parent_taxon_resolution_required": 11,
-    "trade_name_disambiguation_required": 7,
-    "catalog_structure_correction_required": 11,
-    "variant_object_evidence_required": 59,
+    "commercial_hybrid_hold": 6,
+    "trade_name_disambiguation_required": 10,
     "taxonomic_research_candidate": 1,
+    "parent_taxon_resolution_required": 11,
+    "catalog_structure_correction_required": 11,
+    "variant_object_evidence_required": 58,
     "accepted_alias_trade_disambiguation_required": 1
   },
   "migrationPathCounts": {
-    "hybrid_object_specific_hold": 3,
-    "base_authority_or_parent_resolution": 38,
-    "trade_name_disambiguation": 8,
+    "hybrid_object_specific_hold": 6,
+    "trade_name_disambiguation": 11,
+    "taxonomic_review": 1,
+    "base_authority_or_parent_resolution": 37,
     "catalog_structure_correction": 11,
     "exact_variant_label_disambiguation": 1,
     "partial_inheritance_review": 17,
-    "identity_only_after_exact_evidence": 14,
-    "taxonomic_review": 1
+    "identity_only_after_exact_evidence": 14
   },
   "migrationPathSoleBoundaryImpact": {
-    "hybrid_object_specific_hold": 461,
-    "base_authority_or_parent_resolution": 5599,
-    "trade_name_disambiguation": 809,
-    "catalog_structure_correction": 1602,
+    "hybrid_object_specific_hold": 873,
+    "trade_name_disambiguation": 953,
+    "taxonomic_review": 154,
+    "base_authority_or_parent_resolution": 5423,
+    "catalog_structure_correction": 1594,
     "exact_variant_label_disambiguation": 154,
-    "partial_inheritance_review": 1995,
-    "identity_only_after_exact_evidence": 1772,
-    "taxonomic_review": 0
+    "partial_inheritance_review": 2368,
+    "identity_only_after_exact_evidence": 1906
   },
   "catalogStructureSubtypeCounts": {
     "conflicting_candidate_lineages": 3,
@@ -61,15 +111,15 @@
     "morphology_modifier_requires_lineage": 1
   },
   "identityEvidenceStatusCounts": {
-    "no_object_identity_review": 90,
-    "reviewed_identity_hold_present": 3
+    "no_object_identity_review": 94,
+    "reviewed_identity_hold_present": 4
   },
   "researchDebtStatusCounts": {
     "exact_object_evidence_not_found": 14,
     "catalog_label_disambiguation_required": 1
   },
   "researchedHighImpactHoldCount": 15,
-  "terminalIdentityHoldCount": 93,
+  "terminalIdentityHoldCount": 98,
   "identityOnlyAfterExactEvidenceCount": 14,
   "partialInheritanceReviewCount": 17,
   "topPriority": [
@@ -114,9 +164,99 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "lifeType": "fish",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch09-fishbase-heros-severus",
+        "seriouslyfish-heros-efasciatus-trade-boundary"
+      ],
+      "reviewedAt": "2026-10-25",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Heros severus",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_scientific_name_unresolved",
+      "resolvedGranularity": "scientific_name_unresolved",
+      "migrationBucket": "taxonomic_research_candidate",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Channa lorti (catalog string; authoritative taxon unresolved)"
+      ],
+      "singleCandidateHint": "Channa lorti (catalog string; authoritative taxon unresolved)",
+      "sourceIds": [
+        "batch19-fishbase-channa-lorti"
+      ],
+      "reviewedAt": "2026-10-11",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Confirm the exact scientific taxon in an authoritative taxonomy source before identity review can graduate.",
+      "migrationPath": "taxonomic_review",
+      "nextAction": "Confirm the exact accepted taxon in an authoritative taxonomy source before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Channa lorti",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0124",
@@ -158,9 +298,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0127",
@@ -207,9 +347,55 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0147",
+      "name": "蓝宝鹦鹉鱼",
+      "scientificName": "Amatitlania nigrofasciata var. Blue",
+      "lifeType": "fish",
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "resolvedGranularity": "commercial_lineage_only",
+      "migrationBucket": "commercial_hybrid_hold",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch03-fishbase-amatitlania-nigrofasciata",
+        "biology-2026-mini-parrot-taxonomy-boundary"
+      ],
+      "reviewedAt": "2026-10-10",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Keep commercial hybrid lineage authority object-specific; do not coerce the object into a single parent taxon.",
+      "migrationPath": "hybrid_object_specific_hold",
+      "nextAction": "Keep this commercial hybrid object-specific; do not force it onto a single parent species without lineage evidence.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Amatitlania nigrofasciata",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0158",
@@ -292,9 +478,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0159",
@@ -336,9 +522,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0160",
@@ -380,9 +566,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0163",
@@ -424,9 +610,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0175",
@@ -508,9 +694,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0179",
@@ -552,9 +738,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0182",
@@ -596,53 +782,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "singleCandidateHint": "Leporacanthicus cf. galaxias L240 trade identity",
-      "sourceIds": [
-        "batch11-fishbase-leporacanthicus-cf-galaxias"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Leporacanthicus",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0210",
@@ -721,9 +863,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0211",
@@ -789,9 +931,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0217",
@@ -833,9 +975,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0230",
@@ -885,9 +1027,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0241",
@@ -945,9 +1087,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0243",
@@ -990,9 +1132,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0247",
@@ -1050,9 +1192,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0248",
@@ -1094,9 +1236,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0263",
@@ -1138,9 +1280,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0264",
@@ -1182,9 +1324,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0265",
@@ -1245,9 +1387,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0268",
@@ -1289,9 +1431,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0269",
@@ -1333,9 +1475,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0270",
@@ -1377,9 +1519,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0271",
@@ -1455,9 +1597,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0273",
@@ -1499,9 +1641,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0280",
@@ -1551,97 +1693,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0281",
-      "name": "白金胡子 (大帆)",
-      "scientificName": "Ancistrus sp. White Longfin",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_parent_taxon_unresolved",
-      "resolvedGranularity": "parent_taxon_unresolved",
-      "migrationBucket": "parent_taxon_resolution_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Ancistrus spp. ornamental White Longfin lineage"
-      ],
-      "singleCandidateHint": "Ancistrus spp. ornamental White Longfin lineage",
-      "sourceIds": [
-        "batch29-fishbase-ancistrus-sp-white-longfin"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Resolve the catalog object to one exact parent taxon before any base-species Compatibility authority can be inherited.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": true,
-      "strippedBaseScientificName": "Ancistrus sp. White Longfin",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0282",
-      "name": "黄金达摩 (改良)",
-      "scientificName": "Parancistrus aurantiacus var. Gold",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Parancistrus aurantiacus ornamental Gold lineage"
-      ],
-      "singleCandidateHint": "Parancistrus aurantiacus ornamental Gold lineage",
-      "sourceIds": [
-        "batch14-fishbase-parancistrus-aurantiacus-gold"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Parancistrus aurantiacus",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     }
   ],
   "rows": [
@@ -1686,9 +1740,99 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "lifeType": "fish",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch09-fishbase-heros-severus",
+        "seriouslyfish-heros-efasciatus-trade-boundary"
+      ],
+      "reviewedAt": "2026-10-25",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Heros severus",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_scientific_name_unresolved",
+      "resolvedGranularity": "scientific_name_unresolved",
+      "migrationBucket": "taxonomic_research_candidate",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Channa lorti (catalog string; authoritative taxon unresolved)"
+      ],
+      "singleCandidateHint": "Channa lorti (catalog string; authoritative taxon unresolved)",
+      "sourceIds": [
+        "batch19-fishbase-channa-lorti"
+      ],
+      "reviewedAt": "2026-10-11",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Confirm the exact scientific taxon in an authoritative taxonomy source before identity review can graduate.",
+      "migrationPath": "taxonomic_review",
+      "nextAction": "Confirm the exact accepted taxon in an authoritative taxonomy source before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Channa lorti",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0124",
@@ -1730,9 +1874,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0127",
@@ -1779,9 +1923,55 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0147",
+      "name": "蓝宝鹦鹉鱼",
+      "scientificName": "Amatitlania nigrofasciata var. Blue",
+      "lifeType": "fish",
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "resolvedGranularity": "commercial_lineage_only",
+      "migrationBucket": "commercial_hybrid_hold",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch03-fishbase-amatitlania-nigrofasciata",
+        "biology-2026-mini-parrot-taxonomy-boundary"
+      ],
+      "reviewedAt": "2026-10-10",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Keep commercial hybrid lineage authority object-specific; do not coerce the object into a single parent taxon.",
+      "migrationPath": "hybrid_object_specific_hold",
+      "nextAction": "Keep this commercial hybrid object-specific; do not force it onto a single parent species without lineage evidence.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Amatitlania nigrofasciata",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0158",
@@ -1864,9 +2054,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0159",
@@ -1908,9 +2098,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0160",
@@ -1952,9 +2142,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0163",
@@ -1996,9 +2186,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0175",
@@ -2080,9 +2270,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0179",
@@ -2124,9 +2314,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0182",
@@ -2168,53 +2358,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "singleCandidateHint": "Leporacanthicus cf. galaxias L240 trade identity",
-      "sourceIds": [
-        "batch11-fishbase-leporacanthicus-cf-galaxias"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Leporacanthicus",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0210",
@@ -2293,9 +2439,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0211",
@@ -2361,9 +2507,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0217",
@@ -2405,9 +2551,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0230",
@@ -2457,9 +2603,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0241",
@@ -2517,9 +2663,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0243",
@@ -2562,9 +2708,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0247",
@@ -2622,9 +2768,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0248",
@@ -2666,9 +2812,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0263",
@@ -2710,9 +2856,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0264",
@@ -2754,9 +2900,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0265",
@@ -2817,9 +2963,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0268",
@@ -2861,9 +3007,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0269",
@@ -2905,9 +3051,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0270",
@@ -2949,9 +3095,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0271",
@@ -3027,9 +3173,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0273",
@@ -3071,9 +3217,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0280",
@@ -3123,9 +3269,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0281",
@@ -3167,9 +3313,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0282",
@@ -3211,9 +3357,69 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0285",
+      "name": "黄金眼镜蛇雷龙 (改良)",
+      "scientificName": "Channa aurantimaculata var. Gold",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "resolvedGranularity": "variant_identity_unresolved",
+      "migrationBucket": "variant_object_evidence_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Channa aurantimaculata ornamental Gold lineage"
+      ],
+      "singleCandidateHint": "Channa aurantimaculata ornamental Gold lineage",
+      "sourceIds": [
+        "batch23-fishbase-channa-aurantimaculata-gold"
+      ],
+      "reviewedAt": "2026-10-12",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
+      "migrationPath": "identity_only_after_exact_evidence",
+      "nextAction": "Find exact-object identity evidence tying the named ornamental form to the ready canonical base; if confirmed, use canonical inheritance rather than copying base facts.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Channa aurantimaculata",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0109",
+          "name": "眼镜蛇雷龙",
+          "scientificName": "Channa aurantimaculata",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidates": [
+        {
+          "speciesId": "sp_0109",
+          "name": "眼镜蛇雷龙",
+          "scientificName": "Channa aurantimaculata",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidateCount": 1,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0286",
@@ -3255,9 +3461,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0296",
@@ -3334,9 +3540,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0365",
@@ -3413,9 +3619,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0366",
@@ -3482,9 +3688,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0372",
@@ -3542,9 +3748,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0373",
@@ -3602,9 +3808,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0374",
@@ -3662,9 +3868,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0376",
@@ -3750,9 +3956,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0392",
@@ -3794,9 +4000,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0399",
@@ -3876,9 +4082,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0409",
@@ -3920,9 +4126,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0410",
@@ -3964,9 +4170,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0412",
@@ -4008,9 +4214,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0414",
@@ -4052,9 +4258,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0415",
@@ -4112,9 +4318,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0416",
@@ -4172,9 +4378,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0418",
@@ -4216,9 +4422,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0420",
@@ -4260,9 +4466,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0021",
@@ -4306,9 +4512,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 238,
+      "affectedIdentityUnknownPairs": 246,
       "soleBoundaryIdentityUnknownPairs": 153,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0141",
@@ -4355,9 +4561,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0142",
@@ -4446,9 +4652,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0145",
@@ -4506,9 +4712,55 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0148",
+      "name": "雪玉鹦鹉鱼",
+      "scientificName": "Amatitlania nigrofasciata var. White",
+      "lifeType": "fish",
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "resolvedGranularity": "commercial_lineage_only",
+      "migrationBucket": "commercial_hybrid_hold",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch03-fishbase-amatitlania-nigrofasciata",
+        "biology-2026-mini-parrot-taxonomy-boundary"
+      ],
+      "reviewedAt": "2026-10-10",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Keep commercial hybrid lineage authority object-specific; do not coerce the object into a single parent taxon.",
+      "migrationPath": "hybrid_object_specific_hold",
+      "nextAction": "Keep this commercial hybrid object-specific; do not force it onto a single parent species without lineage evidence.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Amatitlania nigrofasciata",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0154",
@@ -4555,9 +4807,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0167",
@@ -4599,9 +4851,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0170",
@@ -4659,9 +4911,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0204",
@@ -4708,9 +4960,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0205",
@@ -4784,9 +5036,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0206",
@@ -4844,9 +5096,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0208",
@@ -4888,9 +5140,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0212",
@@ -4951,9 +5203,175 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0219",
+      "name": "球形金波子",
+      "scientificName": "Mikrogeophagus ramirezi var. Gold Balloon",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "resolvedGranularity": "variant_identity_unresolved",
+      "migrationBucket": "variant_object_evidence_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
+      ],
+      "singleCandidateHint": "Mikrogeophagus ramirezi ornamental gold-balloon lineage",
+      "sourceIds": [
+        "seriouslyfish-mikrogeophagus-ramirezi"
+      ],
+      "reviewedAt": "2026-10-12",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
+      "migrationPath": "partial_inheritance_review",
+      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": true,
+      "strippedBaseScientificName": "Mikrogeophagus ramirezi",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0448",
+          "name": "荷兰凤凰",
+          "scientificName": "Mikrogeophagus ramirezi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidates": [
+        {
+          "speciesId": "sp_0448",
+          "name": "荷兰凤凰",
+          "scientificName": "Mikrogeophagus ramirezi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidateCount": 1,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0220",
+      "name": "白金波子 (球形)",
+      "scientificName": "Mikrogeophagus ramirezi var. Platinum Balloon",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "resolvedGranularity": "variant_identity_unresolved",
+      "migrationBucket": "variant_object_evidence_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
+      ],
+      "singleCandidateHint": "Mikrogeophagus ramirezi ornamental platinum balloon lineage",
+      "sourceIds": [
+        "seriouslyfish-mikrogeophagus-ramirezi"
+      ],
+      "reviewedAt": "2026-10-12",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
+      "migrationPath": "partial_inheritance_review",
+      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": true,
+      "strippedBaseScientificName": "Mikrogeophagus ramirezi",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0448",
+          "name": "荷兰凤凰",
+          "scientificName": "Mikrogeophagus ramirezi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidates": [
+        {
+          "speciesId": "sp_0448",
+          "name": "荷兰凤凰",
+          "scientificName": "Mikrogeophagus ramirezi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidateCount": 1,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0222",
+      "name": "蓝宝鹦鹉 (球形)",
+      "scientificName": "Amatitlania nigrofasciata var. Jellybean",
+      "lifeType": "fish",
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "resolvedGranularity": "commercial_lineage_only",
+      "migrationBucket": "commercial_hybrid_hold",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch03-fishbase-amatitlania-nigrofasciata",
+        "biology-2026-mini-parrot-taxonomy-boundary"
+      ],
+      "reviewedAt": "2026-10-10",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Keep commercial hybrid lineage authority object-specific; do not coerce the object into a single parent taxon.",
+      "migrationPath": "hybrid_object_specific_hold",
+      "nextAction": "Keep this commercial hybrid object-specific; do not force it onto a single parent species without lineage evidence.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": true,
+      "strippedBaseScientificName": "Amatitlania nigrofasciata",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0225",
@@ -4995,9 +5413,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0226",
@@ -5039,9 +5457,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0227",
@@ -5099,9 +5517,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0228",
@@ -5159,9 +5577,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0232",
@@ -5219,9 +5637,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0235",
@@ -5263,9 +5681,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0244",
@@ -5323,9 +5741,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0245",
@@ -5383,9 +5801,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0246",
@@ -5443,9 +5861,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0255",
@@ -5487,9 +5905,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0256",
@@ -5547,9 +5965,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0287",
@@ -5591,9 +6009,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0288",
@@ -5651,9 +6069,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0294",
@@ -5711,9 +6129,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0297",
@@ -5755,9 +6173,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0339",
@@ -5815,9 +6233,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0340",
@@ -5859,9 +6277,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0341",
@@ -5919,9 +6337,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0358",
@@ -5987,9 +6405,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0359",
@@ -6031,9 +6449,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0360",
@@ -6107,9 +6525,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0375",
@@ -6159,9 +6577,9 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0393",
@@ -6219,9 +6637,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0394",
@@ -6279,386 +6697,9 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0421",
-      "name": "白金黑裙 (球形长鳍)",
-      "scientificName": "Gymnocorymbus ternetzi var. Platinum Balloon Longfin",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Gymnocorymbus ternetzi ornamental Platinum Balloon Longfin lineage"
-      ],
-      "singleCandidateHint": "Gymnocorymbus ternetzi ornamental Platinum Balloon Longfin lineage",
-      "sourceIds": [
-        "batch17-fishbase-gymnocorymbus-ternetzi-platinum-balloon-longfin"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "partial_inheritance_review",
-      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": true,
-      "strippedBaseScientificName": "Gymnocorymbus ternetzi",
-      "baseCandidates": [
-        {
-          "speciesId": "sp_0010",
-          "name": "黑裙鱼",
-          "scientificName": "Gymnocorymbus ternetzi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidates": [
-        {
-          "speciesId": "sp_0010",
-          "name": "黑裙鱼",
-          "scientificName": "Gymnocorymbus ternetzi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidateCount": 1,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0474",
-      "name": "观背青鳉",
-      "scientificName": "Oryzias latipes var.",
-      "lifeType": "fish",
-      "boundaryCode": "trade_name_taxon_ambiguous",
-      "resolvedGranularity": "trade_name_only",
-      "migrationBucket": "trade_name_disambiguation_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "ornamental Japanese medaka strains derived from the Oryzias latipes species complex",
-        "multiple distinct ornamental medaka strains; “top-view/观背青鳉” is not one exact variant identity"
-      ],
-      "singleCandidateHint": null,
-      "sourceIds": [
-        "batch39-fishbase-oryzias-latipes-var",
-        "phase2-16-mbe-ornamental-medaka-diversification"
-      ],
-      "reviewedAt": "2026-10-19",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
-      "migrationPath": "trade_name_disambiguation",
-      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": true,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Oryzias latipes",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0002",
-      "name": "水晶虾",
-      "scientificName": "Caridina cantonensis var.",
-      "lifeType": "invertebrate",
-      "boundaryCode": "trade_name_taxon_ambiguous",
-      "resolvedGranularity": "trade_name_only",
-      "migrationBucket": "trade_name_disambiguation_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Caridina logemanni",
-        "Caridina cantonensis complex"
-      ],
-      "singleCandidateHint": null,
-      "sourceIds": [
-        "batch03-itis-caridina-cantonensis",
-        "identity-zootaxa-caridina-logemanni",
-        "identity-worms-caridina-logemanni"
-      ],
-      "reviewedAt": "2026-09-22",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
-      "migrationPath": "trade_name_disambiguation",
-      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
-      "identityEvidenceStatus": "reviewed_identity_hold_present",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": true,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Caridina cantonensis",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0110",
-      "name": "蓝月光雷龙",
-      "scientificName": "Channa lorti",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_scientific_name_unresolved",
-      "resolvedGranularity": "scientific_name_unresolved",
-      "migrationBucket": "taxonomic_research_candidate",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Channa lorti (catalog string; authoritative taxon unresolved)"
-      ],
-      "singleCandidateHint": "Channa lorti (catalog string; authoritative taxon unresolved)",
-      "sourceIds": [
-        "batch19-fishbase-channa-lorti"
-      ],
-      "reviewedAt": "2026-10-11",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Confirm the exact scientific taxon in an authoritative taxonomy source before identity review can graduate.",
-      "migrationPath": "taxonomic_review",
-      "nextAction": "Confirm the exact accepted taxon in an authoritative taxonomy source before Compatibility onboarding.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Channa lorti",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0219",
-      "name": "球形金波子",
-      "scientificName": "Mikrogeophagus ramirezi var. Gold Balloon",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
-      ],
-      "singleCandidateHint": "Mikrogeophagus ramirezi ornamental gold-balloon lineage",
-      "sourceIds": [
-        "seriouslyfish-mikrogeophagus-ramirezi"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "partial_inheritance_review",
-      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": true,
-      "strippedBaseScientificName": "Mikrogeophagus ramirezi",
-      "baseCandidates": [
-        {
-          "speciesId": "sp_0448",
-          "name": "荷兰凤凰",
-          "scientificName": "Mikrogeophagus ramirezi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidates": [
-        {
-          "speciesId": "sp_0448",
-          "name": "荷兰凤凰",
-          "scientificName": "Mikrogeophagus ramirezi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidateCount": 1,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0220",
-      "name": "白金波子 (球形)",
-      "scientificName": "Mikrogeophagus ramirezi var. Platinum Balloon",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
-      ],
-      "singleCandidateHint": "Mikrogeophagus ramirezi ornamental platinum balloon lineage",
-      "sourceIds": [
-        "seriouslyfish-mikrogeophagus-ramirezi"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "partial_inheritance_review",
-      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": true,
-      "strippedBaseScientificName": "Mikrogeophagus ramirezi",
-      "baseCandidates": [
-        {
-          "speciesId": "sp_0448",
-          "name": "荷兰凤凰",
-          "scientificName": "Mikrogeophagus ramirezi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidates": [
-        {
-          "speciesId": "sp_0448",
-          "name": "荷兰凤凰",
-          "scientificName": "Mikrogeophagus ramirezi",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidateCount": 1,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0285",
-      "name": "黄金眼镜蛇雷龙 (改良)",
-      "scientificName": "Channa aurantimaculata var. Gold",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Channa aurantimaculata ornamental Gold lineage"
-      ],
-      "singleCandidateHint": "Channa aurantimaculata ornamental Gold lineage",
-      "sourceIds": [
-        "batch23-fishbase-channa-aurantimaculata-gold"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "identity_only_after_exact_evidence",
-      "nextAction": "Find exact-object identity evidence tying the named ornamental form to the ready canonical base; if confirmed, use canonical inheritance rather than copying base facts.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Channa aurantimaculata",
-      "baseCandidates": [
-        {
-          "speciesId": "sp_0109",
-          "name": "眼镜蛇雷龙",
-          "scientificName": "Channa aurantimaculata",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidates": [
-        {
-          "speciesId": "sp_0109",
-          "name": "眼镜蛇雷龙",
-          "scientificName": "Channa aurantimaculata",
-          "genericOnboardingReady": true,
-          "authoritativeFieldCount": 8
-        }
-      ],
-      "readyBaseCandidateCount": 1,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0417",
@@ -6716,6 +6757,159 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0421",
+      "name": "白金黑裙 (球形长鳍)",
+      "scientificName": "Gymnocorymbus ternetzi var. Platinum Balloon Longfin",
+      "lifeType": "fish",
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "resolvedGranularity": "variant_identity_unresolved",
+      "migrationBucket": "variant_object_evidence_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Gymnocorymbus ternetzi ornamental Platinum Balloon Longfin lineage"
+      ],
+      "singleCandidateHint": "Gymnocorymbus ternetzi ornamental Platinum Balloon Longfin lineage",
+      "sourceIds": [
+        "batch17-fishbase-gymnocorymbus-ternetzi-platinum-balloon-longfin"
+      ],
+      "reviewedAt": "2026-10-12",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
+      "migrationPath": "partial_inheritance_review",
+      "nextAction": "Verify exact object identity, then review a partial inheritance allowlist because morphology-changing forms must not inherit all Compatibility facts by default.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": true,
+      "strippedBaseScientificName": "Gymnocorymbus ternetzi",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0010",
+          "name": "黑裙鱼",
+          "scientificName": "Gymnocorymbus ternetzi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidates": [
+        {
+          "speciesId": "sp_0010",
+          "name": "黑裙鱼",
+          "scientificName": "Gymnocorymbus ternetzi",
+          "genericOnboardingReady": true,
+          "authoritativeFieldCount": 8
+        }
+      ],
+      "readyBaseCandidateCount": 1,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0474",
+      "name": "观背青鳉",
+      "scientificName": "Oryzias latipes var.",
+      "lifeType": "fish",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "ornamental Japanese medaka strains derived from the Oryzias latipes species complex",
+        "multiple distinct ornamental medaka strains; “top-view/观背青鳉” is not one exact variant identity"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch39-fishbase-oryzias-latipes-var",
+        "phase2-16-mbe-ornamental-medaka-diversification"
+      ],
+      "reviewedAt": "2026-10-19",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": true,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Oryzias latipes",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0002",
+      "name": "水晶虾",
+      "scientificName": "Caridina cantonensis var.",
+      "lifeType": "invertebrate",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Caridina logemanni",
+        "Caridina cantonensis complex"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch03-itis-caridina-cantonensis",
+        "identity-zootaxa-caridina-logemanni",
+        "identity-worms-caridina-logemanni"
+      ],
+      "reviewedAt": "2026-09-22",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": true,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Caridina cantonensis",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
       "affectedIdentityUnknownPairs": 0,
       "soleBoundaryIdentityUnknownPairs": 0,
       "sharedBoundaryIdentityUnknownPairs": 0
@@ -6761,6 +6955,114 @@
           "speciesId": "sp_0455",
           "name": "斑马螺",
           "scientificName": "Neritina natalensis",
+          "genericOnboardingReady": false,
+          "authoritativeFieldCount": 0
+        }
+      ],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0429",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch17-fishbase-pomacea-bridgesii",
+        "usfws-pomacea-diffusa-erss-2025"
+      ],
+      "reviewedAt": "2026-10-24",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Pomacea bridgesii",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0456",
+          "name": "神秘螺",
+          "scientificName": "Pomacea bridgesii",
+          "genericOnboardingReady": false,
+          "authoritativeFieldCount": 0
+        }
+      ],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0456",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch17-fishbase-pomacea-bridgesii-duplicate-catalog",
+        "usfws-pomacea-diffusa-erss-2025"
+      ],
+      "reviewedAt": "2026-10-24",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Pomacea bridgesii",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0429",
+          "name": "神秘螺",
+          "scientificName": "Pomacea bridgesii",
           "genericOnboardingReady": false,
           "authoritativeFieldCount": 0
         }

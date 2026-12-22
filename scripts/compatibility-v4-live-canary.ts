@@ -224,9 +224,14 @@ export const runCompatibilityV4LiveCanary = async (
   else if (unavailableReasons.has('access_denied')) outcome = 'blocked_provider_access';
   else if (unavailableReasons.has('rate_limited')) outcome = 'blocked_provider_rate_limit';
   else if (summary.unavailableAi > 0) outcome = 'fail_provider_unavailable';
-  else if (summary.acceptedReviewedCases < 3) outcome = 'fail_model_quality';
-  else if (summary.reviewedCasesWithReasons < 3) outcome = 'fail_model_quality';
-  else if (summary.reviewedRiskCasesWithAdjustments < 2) outcome = 'fail_model_quality';
+  // Fixed fixtures are intentionally retained. Two reviewed risk cases must
+  // be explained; both unproved/identity-held cases must never invoke AI.
+  // Do not allow a regression in deterministic readiness to lower the floor.
+  else if (cases.filter(item => item.deterministic.decisionReadiness === 'reviewed').length !== 2
+    || summary.acceptedReviewedCases !== 2
+    || summary.reviewedCasesWithReasons !== 2
+    || summary.reviewedRiskCasesWithAdjustments !== 2
+    || summary.skippedAi !== 2 || summary.providerCalls < 2) outcome = 'fail_model_quality';
   else outcome = 'pass_guarded';
 
   return {

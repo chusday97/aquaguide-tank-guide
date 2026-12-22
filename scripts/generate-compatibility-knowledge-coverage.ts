@@ -286,6 +286,7 @@ for (let leftIndex = 0; leftIndex < launchFish.length; leftIndex += 1) {
       status: result.status,
       direct_reviewed_pair_rule: directPair,
       missing_codes: missingCodes,
+      domain_rule_codes: result.metadata.domainRuleCodes || [],
       warning_codes: warningCodes,
       score,
       priority_basis: reviewedPairEvidenceCeiling
@@ -310,7 +311,14 @@ for (const item of pairGaps) {
   const rightId = String(item.species_b_id);
   const leftCodes = boundaryCodesBySpecies.get(leftId) || [];
   const rightCodes = boundaryCodesBySpecies.get(rightId) || [];
-  const boundaryCodes = Array.from(new Set([...leftCodes, ...rightCodes])).sort();
+  const domainCodes = item.domain_rule_codes as string[];
+  // A pair-level runtime boundary can exist even when the old completion
+  // matrix has no species gap entry. Preserve the reason on the pair itself.
+  const runtimeDomainBoundaries = [leftId,rightId].flatMap(id => {
+    const cells = Object.values(coreFieldCoverageBySpecies.get(id)?.fields || {});
+    return cells.filter(cell => cell.disposition === 'domain_extension_required' && cell.reasonCode).map(cell => cell.reasonCode!);
+  });
+  const boundaryCodes = Array.from(new Set([...leftCodes, ...rightCodes, ...(domainCodes.includes('species_public_evidence_insufficient') ? runtimeDomainBoundaries : [])])).sort();
   const pairEvidenceCeiling = getCompatibilityPairEvidenceCeiling(leftId, rightId);
   item.boundary_codes = boundaryCodes;
   item.pair_evidence_ceiling = pairEvidenceCeiling ? {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
 import { fishData } from '../src/data/fishData';
 import { getApprovedCatalogFieldReviews, getCatalogFieldReviews } from '../src/data/catalogFieldReviews';
 import { getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
@@ -27,10 +28,16 @@ for (const id of ids) {
 assert.equal(getReviewedCompatibilityProfile('sp_0047'), undefined, 'yellow catfish must remain fail-closed without a stable social/prey-size authority');
 assert.equal(getKnowledgeEvidenceCeiling('sp_0047', 'social')?.researchDisposition, 'terminal_unknown_hold');
 
-for (const id of ['sp_0048','sp_0050','sp_0051','sp_0054','sp_0056','sp_0057','sp_0058']) {
+for (const id of ['sp_0048','sp_0050','sp_0051','sp_0054','sp_0057','sp_0058']) {
   assert.ok(getReviewedCompatibilityProfile(id), id + ' must have direct reviewed Compatibility authority');
 }
 
+// Later reviewed trade-name ambiguity supersedes the frozen Wave04 Heros identity.
+const severumIdentity=getCatalogFieldReviews('sp_0056').filter(r=>r.field==='identity').at(-1);
+assert.equal(severumIdentity?.resolution,'unknown');
+assert.ok(severumIdentity?.citationIds.includes('seriouslyfish-heros-efasciatus-trade-boundary'));
+assert.equal(getCatalogIdentityBoundary('sp_0056')?.researchDisposition,'terminal_unknown_hold');
+assert.equal(getReviewedCompatibilityProfile('sp_0056'),undefined);
 const barca = byId('sp_0050');
 const largeOther = byId('sp_0451');
 const barcaHetero = evaluateTankCompatibility({

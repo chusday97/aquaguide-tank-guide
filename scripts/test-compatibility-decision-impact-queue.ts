@@ -110,11 +110,31 @@ assert.equal(audit.unknownReasons?.system_gap, 0, 'all UNKNOWN outcomes must map
 assert.equal(audit.unknownReasons?.missing_species_fact, 0, 'internal species-review backlog must never surface as a user-facing UNKNOWN');
 assert.equal(audit.unknownReasons?.missing_user_input, 0, 'complete synthetic tank inputs must not be mislabeled as missing user input');
 assert.equal(
-  (audit.unknownReasons?.unresolved_identity || 0) + (audit.unknownReasons?.public_evidence_insufficient || 0),
+  (audit.unknownReasons?.unresolved_identity || 0) + (audit.unknownReasons?.public_evidence_insufficient || 0)
+    + (audit.unknownReasons?.positive_admission_proof_missing || 0) + (audit.unknownReasons?.reviewed_field_hold || 0),
   audit.statuses?.insufficient_data,
-  'with complete tank inputs, every UNKNOWN must be explained only by unresolved identity or genuinely insufficient public evidence',
+  'every UNKNOWN must be explained by a concrete reviewed or affirmative-admission boundary',
 );
 
+const proofPatterns = Object.entries(audit.admissionProofPatterns || {});
+assert.ok(proofPatterns.length > 0);
+assert.equal(proofPatterns.reduce((n, [,count])=>n+Number(count),0),audit.unknownReasons.positive_admission_proof_missing);
+for (const [pattern] of proofPatterns) {
+  const codes = pattern.split('|');
+  assert.ok(codes.includes('positive_pair_direct_evidence_missing'));
+  assert.ok(codes.every(code=>['positive_pair_direct_evidence_missing','positive_life_stage_unverified','positive_tank_water_unverified','positive_species_risk_fields_unverified'].includes(code)));
+}
+const heldIds=Object.keys(audit.reviewedFieldHoldSpecies || {}).sort();
+assert.deepEqual(heldIds,['sp_0266','sp_0411']);
+for(const id of heldIds) {
+  const ph=rows.get(id)?.fields.ph;
+  assert.equal(ph?.status,'reviewed_unknown');
+  assert.equal(ph?.disposition,'terminal_hold');
+  assert.equal(ph?.reasonCode,'reviewed_inheritance_not_allowed');
+  assert.ok(ph?.evidenceIds.length);
+}
+assert.ok(audit.unknownReasons.reviewed_field_hold>0);
+assert.ok(Object.values(audit.reviewedFieldHoldSpecies).reduce((n:number,count)=>n+Number(count),0)>=audit.unknownReasons.reviewed_field_hold);
 console.log(
   'Compatibility decision-impact queue PASS:',
   JSON.stringify({

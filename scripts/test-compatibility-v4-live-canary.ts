@@ -33,8 +33,8 @@ assert.equal(unavailable.outcome, 'blocked_not_configured');
 assert.equal(unavailable.summary.totalCases, 4);
 assert.equal(unavailable.summary.providerCalls, 0, 'unconfigured provider must be preflighted before invocation');
 assert.equal(unavailableProviderCalls, 0);
-assert.equal(unavailable.summary.unavailableAi, 3);
-assert.equal(unavailable.summary.skippedAi, 1);
+assert.equal(unavailable.summary.unavailableAi, 2);
+assert.equal(unavailable.summary.skippedAi, 2);
 assert.equal(unavailable.summary.finalDecisionMutations, 0);
 
 assert.equal(
@@ -56,8 +56,8 @@ const quotaBlocked = await runCompatibilityV4LiveCanary({
   },
 });
 assert.equal(quotaBlocked.outcome, 'blocked_provider_quota');
-assert.equal(quotaBlocked.summary.unavailableAi, 3);
-assert.equal(quotaBlocked.summary.skippedAi, 1);
+assert.equal(quotaBlocked.summary.unavailableAi, 2);
+assert.equal(quotaBlocked.summary.skippedAi, 2);
 assert.equal(quotaBlocked.summary.finalDecisionMutations, 0);
 assert.equal(
   unavailable.cases.find(item => item.caseId === 'V4-LIVE-3SP-INSUFFICIENT')?.ai.providerCalls,
@@ -94,18 +94,26 @@ const configured = await runCompatibilityV4LiveCanary({
 });
 
 assert.equal(configured.outcome, 'pass_guarded');
-assert.equal(configured.summary.acceptedAi, 3);
-assert.equal(configured.summary.skippedAi, 1);
+assert.equal(configured.summary.acceptedAi, 2);
+assert.equal(configured.summary.skippedAi, 2);
 assert.equal(configured.summary.unavailableAi, 0);
-assert.equal(configured.summary.acceptedReviewedCases, 3);
+assert.equal(configured.summary.acceptedReviewedCases, 2);
 assert.equal(configured.summary.finalDecisionMutations, 0);
-assert.equal(configured.summary.reviewedCasesWithReasons, 3);
+for(const report of [unavailable,quotaBlocked,configured]){
+  const green=report.cases.find(item=>item.caseId==='V4-LIVE-3SP-COMPATIBLE')!;
+  assert.equal(green.deterministic.status,'insufficient_data');
+  for(const code of ['positive_pair_direct_evidence_missing','positive_tank_water_unverified','positive_life_stage_unverified']) assert.ok(green.deterministic.ruleCodes.includes(code));
+  assert.equal(green.ai.status,'skipped');
+  assert.equal(green.ai.providerCalls,0);
+  assert.equal(green.finalDecision.status,'insufficient_data');
+}
+assert.equal(configured.summary.reviewedCasesWithReasons, 2);
 assert.equal(configured.summary.reviewedRiskCasesWithAdjustments, 2);
-assert.equal(configured.summary.providerCalls, 3);
+assert.equal(configured.summary.providerCalls, 2);
 assert.deepEqual(configured.summary.modelsUsed, ['v4-live-canary-fixture']);
 assert.deepEqual(
   configured.cases.filter(item => item.ai.status === 'accepted').map(item => item.ai.model),
-  ['v4-live-canary-fixture', 'v4-live-canary-fixture', 'v4-live-canary-fixture'],
+  ['v4-live-canary-fixture', 'v4-live-canary-fixture'],
 );
 assert.equal(configured.cases.every(item => item.ai.repairCount === 0), true);
 assert.deepEqual(

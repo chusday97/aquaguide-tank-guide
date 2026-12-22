@@ -138,6 +138,12 @@ for (const item of queue.pair_gaps) {
   assert.ok(left && right);
   const result = evaluateSpeciesCombination([left, right]);
   assert.equal(result.status, item.status, 'pair-gap runtime status must match the current reviewed boundary impact');
+  assert.deepEqual(item.domain_rule_codes,result.metadata.domainRuleCodes || []);
+  if(item.boundary_codes.includes('unsupported_compatibility_domain_invertebrate') && !getCompatibilityPairEvidenceCeiling(left.id,right.id)){
+    assert.ok(['sp_0001','sp_0459'].some(id=>[left.id,right.id].includes(id)) || result.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'));
+    assert.equal(item.resolution_mode,'boundary_blocked');
+    assert.notEqual(result.status,'compatible');
+  }
   assert.ok(Array.isArray(item.boundary_codes));
   assert.ok(['boundary_blocked', 'evidence_research', 'evidence_ceiling'].includes(item.resolution_mode));
   assert.match(item.priority_basis, /launch_cohort/);
@@ -169,10 +175,11 @@ for (const [leftId, rightId, code, decisionImpact, status] of [
   assert.equal(evaluateSpeciesCombination([left, right]).status, status);
 }
 assert.equal(report.evidence_ceiling_pair_gap_count, 3);
-assert.equal(report.boundary_blocked_pair_gap_count, 76);
+// 76 historical boundary pairs + 48 runtime additions (43 newly classified by explicit domain boundary).
+assert.equal(report.boundary_blocked_pair_gap_count, 124);
 assert.equal(
   queue.pair_gaps.filter(item => item.resolution_mode === 'boundary_blocked').length,
-  76,
+  124,
   'identity/domain boundary pair gaps must remain visible without leaking into ordinary evidence research',
 );
 const boundaryBlockedPairKeys = new Set(

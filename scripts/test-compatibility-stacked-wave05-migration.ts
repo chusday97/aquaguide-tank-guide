@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { getCatalogFieldReviews } from '../src/data/catalogFieldReviews';
 import { readFileSync } from 'node:fs';
 import { getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
 import { nextWaveUnified05ProfileIds, nextWaveUnified05Sources } from '../src/data/catalogReviewBatches/next-wave-unified-05';
@@ -76,6 +77,13 @@ for (const member of batch.members.filter(item => !item.expectProfile)) {
     continue;
   }
   assert.equal(getReviewedCompatibilityProfile(member.speciesId), undefined);
+  if (member.speciesId === 'sp_0201') {
+    const identity=getCatalogFieldReviews('sp_0201').filter(r=>r.field==='identity').at(-1);
+    assert.equal(identity?.resolution,'supported');
+    assert.ok(identity?.citationIds.includes('phase2-25-csg-leporacanthicus-galaxias-l240'));
+    assert.equal(getCatalogIdentityBoundary('sp_0201'),undefined);
+    continue;
+  }
   assert.equal(getCatalogIdentityBoundary(member.speciesId)?.researchDisposition, 'terminal_unknown_hold');
 }
 

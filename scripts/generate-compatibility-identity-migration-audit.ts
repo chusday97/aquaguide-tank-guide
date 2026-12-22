@@ -134,11 +134,11 @@ const catalogStructureAction = (subtype: CatalogStructureSubtype | null) => {
 };
 
 const getExistingIdentityEvidenceStatus = (speciesId: string): ExistingIdentityEvidenceStatus => {
-  const identityReviews = getCatalogFieldReviews(speciesId).filter(review => review.field === 'identity');
-  if (identityReviews.some(review => review.status === 'reviewed' && review.resolution === 'supported')) {
+  const latestIdentityReview = getCatalogFieldReviews(speciesId).filter(review => review.field === 'identity' && review.status === 'reviewed').at(-1);
+  if (latestIdentityReview?.resolution === 'supported') {
     return 'supported_identity_review_present';
   }
-  if (identityReviews.some(review => review.status === 'reviewed')) {
+  if (latestIdentityReview) {
     return 'reviewed_identity_hold_present';
   }
   return 'no_object_identity_review';
@@ -263,6 +263,9 @@ let identityUnknownPairs = 0;
 let identityUnknownPairsWithOneActiveBoundary = 0;
 let identityUnknownPairsWithTwoActiveBoundaries = 0;
 let identityUnknownPairsWithoutActiveBoundary = 0;
+let identityUnknownPairsWithUnreviewedCatalogObject = 0;
+let unexplainedIdentityUnknownPairs = 0;
+const unreviewedIdentityPairImpact = new Map<string,number>();
 
 for (let leftIndex = 0; leftIndex < fishDomainSpecies.length; leftIndex += 1) {
   for (let rightIndex = leftIndex + 1; rightIndex < fishDomainSpecies.length; rightIndex += 1) {
@@ -285,7 +288,14 @@ for (let leftIndex = 0; leftIndex < fishDomainSpecies.length; leftIndex += 1) {
     const boundarySpeciesIds = [left.id, right.id].filter(id => activeBoundaryIds.has(id));
     if (boundarySpeciesIds.length === 1) identityUnknownPairsWithOneActiveBoundary += 1;
     else if (boundarySpeciesIds.length === 2) identityUnknownPairsWithTwoActiveBoundaries += 1;
-    else identityUnknownPairsWithoutActiveBoundary += 1;
+    else {
+      identityUnknownPairsWithoutActiveBoundary += 1;
+      const unreviewed = [left,right].filter(fish=>coverageById.get(fish.id)?.identityReadiness==='unreviewed_new_object' && !getCatalogCanonicalIdentity(fish.id));
+      if(unreviewed.length>0){
+        identityUnknownPairsWithUnreviewedCatalogObject++;
+        for(const fish of unreviewed) unreviewedIdentityPairImpact.set(fish.id,(unreviewedIdentityPairImpact.get(fish.id)||0)+1);
+      }else unexplainedIdentityUnknownPairs++;
+    }
 
     for (const speciesId of boundarySpeciesIds) {
       const impact = impactBySpecies.get(speciesId);
@@ -447,6 +457,9 @@ const report = {
   identityUnknownPairsWithOneActiveBoundary,
   identityUnknownPairsWithTwoActiveBoundaries,
   identityUnknownPairsWithoutActiveBoundary,
+  identityUnknownPairsWithUnreviewedCatalogObject,
+  unexplainedIdentityUnknownPairs,
+  unreviewedIdentityPairImpact:Object.fromEntries(unreviewedIdentityPairImpact),
   pairAttributionCount,
   autoMigratableCount: rows.filter(row => row.autoMigrationAllowed).length,
   boundaryCodeCounts,
@@ -479,6 +492,8 @@ const markdown = [
   '- Current unresolved-identity fish pairs: **' + report.identityUnknownPairs + '**',
   '- One-boundary pairs: **' + report.identityUnknownPairsWithOneActiveBoundary + '**',
   '- Two-boundary pairs: **' + report.identityUnknownPairsWithTwoActiveBoundaries + '**',
+  '- No explicit historical boundary; unreviewed catalog-object identity: **' + report.identityUnknownPairsWithUnreviewedCatalogObject + '**',
+  '- Unexplained identity pairs: **' + report.unexplainedIdentityUnknownPairs + '**',
   '- Auto-migratable active boundaries: **' + report.autoMigratableCount + '**',
   '',
   '## Migration buckets',

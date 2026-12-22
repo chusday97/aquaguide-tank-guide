@@ -8,6 +8,7 @@ import {
 } from '../src/services/compatibility/compatibility-field-coverage.service';
 import {
   buildCompatibilityDecisionPlan,
+  getCompatibilityDataLimitationCodes,
   isCompatibilityDecisionFullyInformed,
 } from '../src/services/compatibility/compatibility-decision-plan.service';
 import type { Aquarium } from '../src/types';
@@ -61,7 +62,19 @@ const unknownReasons: Record<string, number> = {
   public_evidence_insufficient: 0,
   missing_species_fact: 0,
   system_gap: 0,
+  positive_admission_proof_missing: 0,
+  reviewed_field_hold: 0,
 };
+// Audit-only categories: report actual proof/field boundaries rather than
+// changing the runtime verdict or claiming that missing facts were supplied.
+const positiveProofCodes = new Set([
+  'positive_pair_direct_evidence_missing',
+  'positive_life_stage_unverified',
+  'positive_tank_water_unverified',
+  'positive_species_risk_fields_unverified',
+]);
+const admissionPatterns = new Map<string, number>();
+const reviewedFieldHoldSpecies = new Map<string, number>();
 const unknownRuleCodes = new Map<string, number>();
 const unknownPairImpactBySpecies = new Map<string, number>();
 const unknownPairImpactByTaxon = new Map<string, number>();
@@ -99,7 +112,29 @@ for (let leftIndex = 0; leftIndex < fishDomainSpecies.length; leftIndex += 1) {
       }
       if (fullyInformed) fullyInformedUnknownPairs += 1;
       const plan = buildCompatibilityDecisionPlan(decision);
-      const reason = plan.unknownReason || 'system_gap';
+      let reason: string = plan.unknownReason || 'system_gap';
+      const missingCodes = [...new Set(decision.missingData.map(rule => rule.code))].sort();
+      const limitationCodes = getCompatibilityDataLimitationCodes(decision);
+      if (reason === 'system_gap' && missingCodes.includes('positive_pair_direct_evidence_missing')
+        && missingCodes.every(code => positiveProofCodes.has(code))
+        && limitationCodes.length === 0) {
+        reason = 'positive_admission_proof_missing';
+        const pattern = missingCodes.join('|');
+        admissionPatterns.set(pattern, (admissionPatterns.get(pattern) || 0) + 1);
+      } else if (reason === 'missing_species_fact'
+        && limitationCodes.includes('required_fact_ph_missing')
+        && limitationCodes.every(code => ['required_fact_ph_missing','behavior_evidence_unreviewed'].includes(code))
+        && missingCodes.every(code => code === 'behavior_evidence_unreviewed')) {
+        const held = [left,right].filter(fish => {
+          const cell = coverageRowsById.get(fish.id)?.fields.ph;
+          return cell?.status === 'reviewed_unknown' && cell.disposition === 'terminal_hold'
+            && cell.reasonCode === 'reviewed_inheritance_not_allowed' && cell.evidenceIds.length > 0;
+        });
+        if (held.length > 0) {
+          reason = 'reviewed_field_hold';
+          for (const fish of held) reviewedFieldHoldSpecies.set(fish.id,(reviewedFieldHoldSpecies.get(fish.id)||0)+1);
+        }
+      }
       unknownReasons[reason] = (unknownReasons[reason] || 0) + 1;
       for (const rule of decision.missingData) {
         unknownRuleCodes.set(rule.code, (unknownRuleCodes.get(rule.code) || 0) + 1);
@@ -216,7 +251,7 @@ const systemGapPct = fishPairs === 0 ? 0 : Number(((systemGapPairs / fishPairs) 
 const report = {
   auditPolicy: {
     scope: 'all unique fish-domain pairs under complete synthetic tank inputs',
-    note: 'The fixed large tank is a deterministic audit fixture, not a husbandry recommendation. Pair verdict distribution is diagnostic; with complete tank inputs the hard invariants are fully-informed UNKNOWN = 0, internal missing_species_fact/system_gap UNKNOWN = 0, and every remaining UNKNOWN must be unresolved identity or genuinely insufficient public evidence.',
+    note: 'The fixed large tank is a deterministic audit fixture, not a husbandry recommendation. Pair verdict distribution is diagnostic; with complete tank inputs the hard invariants are fully-informed UNKNOWN = 0, internal missing_species_fact/system_gap UNKNOWN = 0, and every remaining UNKNOWN must have an explicit identity, public evidence, reviewed field hold or positive admission proof boundary. Synthetic tank fixtures do not establish actual pH or life stages.',
   },
   catalogObjects: fishData.length,
   compatibilityDomainObjects: compatibilityDomainObjects.length,
@@ -235,6 +270,8 @@ const report = {
   fullyInformedPairs,
   fullyInformedUnknownPairs,
   unknownReasons,
+  admissionProofPatterns: Object.fromEntries(admissionPatterns),
+  reviewedFieldHoldSpecies: Object.fromEntries(reviewedFieldHoldSpecies),
   userPathExposure: {
     scope: 'uniform unique-pair exposure across species currently selectable in the fish Compatibility calculator',
     calculatorSelectableSpecies: calculatorSelectableSpecies.length,

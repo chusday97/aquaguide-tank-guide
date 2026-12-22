@@ -127,6 +127,12 @@ for (const batch of compatibilityUnifiedNextWave.releasedBatches) {
           assert.equal(domainBoundary.researchDisposition, 'terminal_unknown_hold');
         } else if (lifeType !== 'fish') {
           assert.equal(profile, undefined, 'correctly classified non-fish release member must remain outside fish Compatibility Profiles: ' + member.speciesId);
+        } else if (member.speciesId==='sp_0201') {
+          const identity=getCatalogFieldReviews(member.speciesId).filter(r=>r.field==='identity').at(-1);
+          assert.equal(identity?.resolution,'supported');
+          assert.ok(identity?.citationIds.includes('phase2-25-csg-leporacanthicus-galaxias-l240'));
+          assert.ok(catalogIdentityBoundaries[member.speciesId],'frozen historical identity hold remains auditable');
+          assert.equal(profile,undefined,'identity-only correction must not create a complete profile');
         } else if (getCatalogCanonicalIdentity(member.speciesId)?.identityStatus === 'reviewed') {
           assertHistoricalIdentityHoldAuditable(
             member.speciesId,
@@ -186,6 +192,13 @@ for (const speciesId of compatibilityUnifiedNextWave.identityBoundaryHoldSpecies
       'later reviewed identity correction may add a Profile without rewriting historical next-wave holds: ' + speciesId,
     );
     assert.equal(boundary, undefined, 'later reviewed object-level identity correction must supersede the historical identity hold: ' + speciesId);
+  } else if(speciesId==='sp_0201'){
+    const review=getCatalogFieldReviews(speciesId).filter(r=>r.field==='identity').at(-1);
+    assert.equal(review?.resolution,'supported');
+    assert.ok(review?.citationIds.includes('phase2-25-csg-leporacanthicus-galaxias-l240'));
+    assert.ok(catalogIdentityBoundaries[speciesId]);
+    assert.equal(boundary,undefined);
+    assert.equal(getReviewedCompatibilityProfile(speciesId),undefined);
   } else if (getCatalogCanonicalIdentity(speciesId)?.identityStatus === 'reviewed') {
     assertHistoricalIdentityHoldAuditable(
       speciesId,

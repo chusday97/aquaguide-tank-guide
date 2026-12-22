@@ -4,14 +4,18 @@ import { buildCompatibilityV4ShadowEval } from './compatibility-v4-shadow-eval-f
 
 const report = await buildCompatibilityV4ShadowEval();
 assert.equal(report.summary.totalCases, 4);
-assert.equal(report.summary.acceptedAi, 2);
+assert.equal(report.summary.acceptedAi, 1);
 assert.equal(report.summary.rejectedAi, 1);
-assert.equal(report.summary.skippedAi, 1);
+assert.equal(report.summary.skippedAi, 2);
 assert.equal(report.summary.finalDecisionMutations, 0);
 
 const byId = new Map(report.cases.map(item => [item.caseId, item]));
-assert.equal(byId.get('V4-SHADOW-3SP-COMPATIBLE')?.deterministic.status, 'compatible');
-assert.equal(byId.get('V4-SHADOW-3SP-COMPATIBLE')?.ai.status, 'accepted');
+const historicalGreen=byId.get('V4-SHADOW-3SP-COMPATIBLE')!;
+assert.equal(historicalGreen.deterministic.status,'insufficient_data');
+for(const code of ['positive_pair_direct_evidence_missing','positive_tank_water_unverified','positive_life_stage_unverified']) assert.ok(historicalGreen.deterministic.ruleCodes.includes(code));
+assert.equal(historicalGreen.ai.status,'skipped');
+assert.equal(historicalGreen.ai.providerCalls,0);
+assert.equal(historicalGreen.finalDecision.status,'insufficient_data');
 assert.equal(byId.get('V4-SHADOW-3SP-CAUTION')?.deterministic.status, 'caution');
 assert.equal(byId.get('V4-SHADOW-3SP-CAUTION')?.ai.status, 'accepted');
 assert.equal(byId.get('V4-SHADOW-3SP-BLOCKED')?.deterministic.status, 'not_recommended');

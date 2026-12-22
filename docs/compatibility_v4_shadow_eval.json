@@ -19,7 +19,7 @@
   "cases": [
     {
       "caseId": "V4-SHADOW-3SP-COMPATIBLE",
-      "description": "Three small freshwater species pass deterministic reviewed authority; AI may be more conservative but cannot replace the compatible final decision.",
+      "description": "Historical compatible fixture has no direct reviewed affirmative pair proof, measured pH or recorded life stages; deterministic insufficient_data must skip AI.",
       "species": [
         {
           "id": "sp_0114",
@@ -41,10 +41,13 @@
         }
       ],
       "deterministic": {
-        "status": "compatible",
-        "decisionReadiness": "reviewed",
+        "status": "insufficient_data",
+        "decisionReadiness": "unknown",
         "ruleCodes": [
-          "compatibility_clear"
+          "compatibility_clear",
+          "positive_pair_direct_evidence_missing",
+          "positive_tank_water_unverified",
+          "positive_life_stage_unverified"
         ],
         "evidenceIds": [
           "seriouslyfish-puntius-titteya",
@@ -56,14 +59,14 @@
         ]
       },
       "ai": {
-        "status": "accepted",
-        "attemptedVerdict": "caution",
-        "acceptedVerdict": "caution",
-        "reason": null,
-        "providerCalls": 1
+        "status": "skipped",
+        "attemptedVerdict": null,
+        "acceptedVerdict": null,
+        "reason": "deterministic_decision_not_fully_reviewed",
+        "providerCalls": 0
       },
       "finalDecision": {
-        "status": "compatible",
+        "status": "insufficient_data",
         "unchanged": true
       }
     },
@@ -94,7 +97,9 @@
         "status": "caution",
         "decisionReadiness": "reviewed",
         "ruleCodes": [
-          "predation_vulnerability_context"
+          "predation_vulnerability_context",
+          "minimum_group_not_met",
+          "positive_pair_direct_evidence_missing"
         ],
         "evidenceIds": [
           "fishbase-otocinclus-vittatus",
@@ -146,6 +151,7 @@
         "status": "not_recommended",
         "decisionReadiness": "reviewed",
         "ruleCodes": [
+          "predation_scope_uncertain",
           "territorial_pressure_context",
           "temperature_range_conflict",
           "tank_temperature_conflict"
@@ -199,7 +205,8 @@
         "decisionReadiness": "unknown",
         "ruleCodes": [
           "species_identity_unresolved",
-          "identity_water_unresolved"
+          "identity_water_unresolved",
+          "identity_temperature_unresolved"
         ],
         "evidenceIds": [
           "batch27-fishbase-ancistrus-sp",
@@ -222,9 +229,9 @@
   ],
   "summary": {
     "totalCases": 4,
-    "acceptedAi": 2,
+    "acceptedAi": 1,
     "rejectedAi": 1,
-    "skippedAi": 1,
+    "skippedAi": 2,
     "finalDecisionMutations": 0
   }
 }

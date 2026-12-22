@@ -4,7 +4,7 @@ import { catalogIdentityBoundaries, getCatalogIdentityBoundary } from '../src/da
 import { getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
 import { fishData } from '../src/data/fishData';
 
-assert.deepEqual(Object.keys(catalogIdentityBoundaries).sort(), ['sp_0002','sp_0021','sp_0055','sp_0065','sp_0066','sp_0067','sp_0068','sp_0077','sp_0089','sp_0110','sp_0120','sp_0124','sp_0127','sp_0141','sp_0142','sp_0143','sp_0144','sp_0145','sp_0154','sp_0155','sp_0158','sp_0159','sp_0160','sp_0162','sp_0163','sp_0167','sp_0170','sp_0175','sp_0176','sp_0177','sp_0178','sp_0179','sp_0182','sp_0201','sp_0204','sp_0205','sp_0206','sp_0208','sp_0210','sp_0211','sp_0212','sp_0216','sp_0217','sp_0219','sp_0220','sp_0221','sp_0225','sp_0226','sp_0227','sp_0228','sp_0229','sp_0230','sp_0231','sp_0232','sp_0234','sp_0235','sp_0236','sp_0240','sp_0241','sp_0242','sp_0243','sp_0244','sp_0245','sp_0246','sp_0247','sp_0248','sp_0255','sp_0256','sp_0257','sp_0263','sp_0264','sp_0265','sp_0266','sp_0268','sp_0269','sp_0270','sp_0271','sp_0272','sp_0273','sp_0280','sp_0281','sp_0282','sp_0284','sp_0285','sp_0286','sp_0287','sp_0288','sp_0294','sp_0296','sp_0297','sp_0334','sp_0338','sp_0339','sp_0340','sp_0341','sp_0358','sp_0359','sp_0360','sp_0361','sp_0365','sp_0366','sp_0372','sp_0373','sp_0374','sp_0375','sp_0376','sp_0388','sp_0392','sp_0393','sp_0394','sp_0399','sp_0407','sp_0408','sp_0409','sp_0410','sp_0411','sp_0412','sp_0414','sp_0415','sp_0416','sp_0417','sp_0418','sp_0420','sp_0421','sp_0428','sp_0442','sp_0445','sp_0474']);
+assert.deepEqual(Object.keys(catalogIdentityBoundaries).sort(), ['sp_0002','sp_0021','sp_0055','sp_0056','sp_0065','sp_0066','sp_0067','sp_0068','sp_0077','sp_0089','sp_0110','sp_0120','sp_0124','sp_0127','sp_0141','sp_0142','sp_0143','sp_0144','sp_0145','sp_0154','sp_0155','sp_0158','sp_0159','sp_0160','sp_0162','sp_0163','sp_0167','sp_0170','sp_0175','sp_0176','sp_0177','sp_0178','sp_0179','sp_0182','sp_0201','sp_0204','sp_0205','sp_0206','sp_0208','sp_0210','sp_0211','sp_0212','sp_0216','sp_0217','sp_0219','sp_0220','sp_0221','sp_0225','sp_0226','sp_0227','sp_0228','sp_0229','sp_0230','sp_0231','sp_0232','sp_0234','sp_0235','sp_0236','sp_0240','sp_0241','sp_0242','sp_0243','sp_0244','sp_0245','sp_0246','sp_0247','sp_0248','sp_0255','sp_0256','sp_0257','sp_0263','sp_0264','sp_0265','sp_0266','sp_0268','sp_0269','sp_0270','sp_0271','sp_0272','sp_0273','sp_0280','sp_0281','sp_0282','sp_0284','sp_0285','sp_0286','sp_0287','sp_0288','sp_0294','sp_0296','sp_0297','sp_0334','sp_0338','sp_0339','sp_0340','sp_0341','sp_0358','sp_0359','sp_0360','sp_0361','sp_0365','sp_0366','sp_0372','sp_0373','sp_0374','sp_0375','sp_0376','sp_0388','sp_0392','sp_0393','sp_0394','sp_0399','sp_0407','sp_0408','sp_0409','sp_0410','sp_0411','sp_0412','sp_0414','sp_0415','sp_0416','sp_0417','sp_0418','sp_0420','sp_0421','sp_0428','sp_0429','sp_0442','sp_0445','sp_0456','sp_0474']);
 
 const crystal = getCatalogIdentityBoundary('sp_0002');
 assert.equal(crystal?.code, 'trade_name_taxon_ambiguous');
@@ -454,13 +454,26 @@ assert.deepEqual(goldenCobraCorrection?.proposedValue, {
 assert.equal(getCatalogIdentityBoundary('sp_0216'), undefined, 'reviewed Golden Cobra same-taxon trade-name evidence must supersede the historical blank-var hold');
 assert.ok(getReviewedCompatibilityProfile('sp_0216'));
 
-for (const speciesId of ['sp_0163','sp_0175','sp_0179','sp_0182','sp_0201','sp_0208','sp_0219','sp_0220','sp_0227','sp_0228','sp_0235','sp_0247','sp_0248','sp_0256','sp_0263','sp_0264','sp_0268','sp_0269','sp_0270','sp_0273','sp_0282','sp_0285','sp_0286','sp_0288','sp_0294']) {
+for (const speciesId of ['sp_0163','sp_0175','sp_0179','sp_0182','sp_0208','sp_0219','sp_0220','sp_0227','sp_0228','sp_0235','sp_0247','sp_0248','sp_0256','sp_0263','sp_0264','sp_0268','sp_0269','sp_0270','sp_0273','sp_0282','sp_0285','sp_0286','sp_0288','sp_0294']) {
   const boundary = getCatalogIdentityBoundary(speciesId);
   assert.equal(boundary?.code, 'catalog_variant_identity_unresolved');
   assert.equal(boundary?.resolvedGranularity, 'variant_identity_unresolved');
   assert.equal(boundary?.researchDisposition, 'terminal_unknown_hold');
 }
 
+for(const id of ['sp_0056','sp_0429','sp_0456']){
+  const boundary=getCatalogIdentityBoundary(id);
+  assert.equal(boundary?.code,'trade_name_taxon_ambiguous');
+  assert.equal(boundary?.researchDisposition,'terminal_unknown_hold');
+  assert.ok(boundary?.sourceIds.length>=2);
+  assert.equal(getReviewedCompatibilityProfile(id),undefined);
+}
+const l240Review=getCatalogFieldReviews('sp_0201').filter(review=>review.field==='identity').at(-1);
+assert.equal(l240Review?.resolution,'supported');
+assert.equal(l240Review?.proposedValue?.scientificName,'Leporacanthicus galaxias');
+assert.ok(l240Review?.citationIds.includes('phase2-25-csg-leporacanthicus-galaxias-l240'));
+assert.equal(getCatalogIdentityBoundary('sp_0201'),undefined);
+assert.equal(getReviewedCompatibilityProfile('sp_0201'),undefined);
 const koiReview = getCatalogFieldReviews('sp_0258').find(review => review.field === 'identity');
 assert.equal(koiReview?.resolution, 'supported');
 assert.equal(getCatalogIdentityBoundary('sp_0258'), undefined);
