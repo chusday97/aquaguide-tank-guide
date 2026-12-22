@@ -2299,8 +2299,7 @@ export default function CareEncyclopedia() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
-        event.preventDefault();
+      if (import.meta.env.DEV && (event.metaKey || event.ctrlKey) && event.key === 'k') {        event.preventDefault();
         openBlankQaDrawer();
       }
       if (event.key === 'Escape' && isQaDrawerOpen) {
@@ -2656,14 +2655,14 @@ export default function CareEncyclopedia() {
             ? `${getCategoryLabel(activeCategory)} · 共 ${filteredTopics.length} 篇`
             : '养护知识');
   const careListSubtitle = isEn
-    ? (hasNoExactGuideTitleMatch ? 'No exact title match. Ask Aqua above for a natural-language answer.' : searchTerm.trim()
+    ? (hasNoExactGuideTitleMatch ? (import.meta.env.DEV ? 'No exact title match. Ask Aqua above for a natural-language answer.' : 'No exact title match. Browse the available care guides.') : searchTerm.trim()
         ? 'Filtered by title, summary, category, and keywords.'
         : careViewMode === 'favorites'
           ? 'Saved articles for quick reference.'
           : activeCategory !== 'all'
             ? `Current category: ${getCategoryLabel(activeCategory)}`
             : '')
-    : (hasNoExactGuideTitleMatch ? '标题未完全匹配。请直接在上方向 Aqua 提问，这里仍可浏览已收录指南。' : searchTerm.trim()
+    : (hasNoExactGuideTitleMatch ? (import.meta.env.DEV ? '标题未完全匹配。请直接在上方向 Aqua 提问，这里仍可浏览已收录指南。' : '标题未完全匹配，可浏览已收录的养护指南。') : searchTerm.trim()
         ? ''
         : careViewMode === 'favorites'
           ? ''
@@ -3128,7 +3127,7 @@ export default function CareEncyclopedia() {
       </div>
 
       {/* Slide-over Copilot Drawer (方案 B: 独立抽屉 + 桌面端急诊卡盘导诊台) */}
-      {isQaDrawerOpen && (
+      {import.meta.env.DEV && isQaDrawerOpen && (
         <div className="fixed inset-0 z-[45] flex justify-end">
           {/* Backdrop: 仅移动端暗色半透明遮罩 */}
           <div

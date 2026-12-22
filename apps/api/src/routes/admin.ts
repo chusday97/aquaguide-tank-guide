@@ -77,7 +77,10 @@ adminRouter.use((request, _response, next) => {
 adminRouter.use(adminFeedbackRouter);
 adminRouter.use('/compatibility', adminCompatibilityRouter);
 adminRouter.use('/releases', adminReleasesRouter);
-adminRouter.use('/aquarium-qa', adminAquariumQaRouter);
+// Keep unaccepted Q&A gap operations with the local Q&A quality task.
+if (!process.env.VERCEL && (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')) {
+  adminRouter.use('/aquarium-qa', adminAquariumQaRouter);
+}
 
 adminRouter.get('/session', asyncRoute(async (request, response) => {
   const authenticated = request as AuthenticatedRequest;

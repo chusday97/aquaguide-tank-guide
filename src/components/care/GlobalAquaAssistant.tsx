@@ -28,7 +28,7 @@ export const AQUA_ASSISTANT_OPEN_EVENT = 'aquaguide:open-aqua-assistant';
 export const COMPATIBILITY_MODAL_OPEN_EVENT = 'aquaguide:open-compatibility-modal';
 
 export function openGlobalAquaAssistant(prompt = '') {
-  if (typeof window === 'undefined') return;
+  if (!import.meta.env.DEV || typeof window === 'undefined') return;
   window.dispatchEvent(
     new CustomEvent<{ prompt?: string }>(AQUA_ASSISTANT_OPEN_EVENT, {
       detail: { prompt },
@@ -71,6 +71,7 @@ export function GlobalAquaAssistant() {
     location.pathname.startsWith('/_preview');
 
   const openAiPanel = (prompt = '') => {
+    if (!import.meta.env.DEV) return;
     setInitialPrompt(prompt);
     setHasOpenedAi(true);
     setActivePanel('ai');
@@ -258,6 +259,7 @@ export function GlobalAquaAssistant() {
         </button>
 
         {/* Bottom Pill: 问 Aqua */}
+        {import.meta.env.DEV && (
         <button
           type="button"
           onClick={() => openAiPanel('')}
@@ -270,10 +272,11 @@ export function GlobalAquaAssistant() {
             {isEn ? 'Ask Aqua' : '问 Aqua'}
           </span>
         </button>
+        )}
       </div>
 
       {/* Panel 1: Aqua AI Assistant Floating Popover (Desktop) / 90dvh Bottom Sheet (Mobile) */}
-      {hasOpenedAi && (
+      {import.meta.env.DEV && hasOpenedAi && (
         <div
           aria-hidden={!isAiOpen}
           inert={!isAiOpen}

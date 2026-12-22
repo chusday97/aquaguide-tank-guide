@@ -23,8 +23,11 @@ v1Router.get('/business-health', (request, response) => sendData(request, respon
 
 v1Router.use(contentRouter);
 v1Router.use(catalogRouter);
-v1Router.use(aquariumQaRouter);
-v1Router.use(aquaPrivateReadRouter);
+// Unaccepted Q&A is an independent local quality task, not a hosted release feature.
+if (!process.env.VERCEL && (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')) {
+  v1Router.use(aquariumQaRouter);
+  v1Router.use(aquaPrivateReadRouter);
+}
 v1Router.use(profileRouter);
 v1Router.use(aquariumsRouter);
 v1Router.use(userRecordsRouter);

@@ -150,7 +150,7 @@ export default function SearchPage() {
 
   const askAqua = async () => {
     const question = draft.trim();
-    if (!question || qaLoading) return;
+    if (!import.meta.env.DEV || !question || qaLoading) return;
     setQaLoading(true);
     setQaError('');
     setQaResult(null);
@@ -230,6 +230,7 @@ export default function SearchPage() {
         />
       </form>
 
+      {import.meta.env.DEV && (
       <div className="relative z-[130] mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs font-semibold leading-5 text-ink/50">
           {isEn ? 'Need a direct aquarium answer? Aqua will check the knowledge base first.' : '想直接问水族问题？Aqua 会先查知识库，再决定是否需要外部证据。'}
@@ -248,9 +249,9 @@ export default function SearchPage() {
         </button>
       </div>
 
-      {qaError && <p className="mt-4 text-sm font-bold text-red-600">{qaError}</p>}
-
-      {qaResult && (
+      )}
+      {import.meta.env.DEV && qaError && <p className="mt-4 text-sm font-bold text-red-600">{qaError}</p>}
+      {import.meta.env.DEV && qaResult && (
         <section className="mt-5 rounded-[24px] bg-white p-5 shadow-sm" aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-black text-ink">Aqua</span>
