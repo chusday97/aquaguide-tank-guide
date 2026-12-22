@@ -13,7 +13,8 @@ import {
 import { getCompatibilityPresentation } from '../src/services/compatibility/compatibility-presentation.service';
 import { buildLocalCompatibilityAssessment } from '../src/services/compatibility/compatibility-assessment.service';
 import { projectCompatibilityAssessmentForLocale } from '../src/services/compatibility/compatibility-assessment-presentation.service';
-import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
+import { evaluateTankCompatibility, getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
+import { getCompatibilityCoreFieldCoverageRow } from '../src/services/compatibility/compatibility-field-coverage.service';
 import type { Aquarium } from '../src/types';
 
 const REPORT_PATH = resolve('evaluation/product/compatibility-real-user-pressure.v1.json');
@@ -201,9 +202,14 @@ cases.push(makeCase(
   },
 ));
 
+// The historical loach fixture now has an independent identity limitation.
+// Preserve that boundary and separately exercise a still-current hard public
+// temperature ceiling on a reviewed-identity ranchu.
+const historicalCeilingIdentity = decisionFor([
+  ['sp_0010', quantityFor('sp_0010')], ['sp_0039', 6],
+], largeCoolTank);
 const evidenceCeiling = decisionFor([
-  ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0039', 6],
+  ['sp_0010', quantityFor('sp_0010')], ['sp_0063', 6],
 ], largeCoolTank);
 const evidenceCeilingPlan = buildCompatibilityDecisionPlan(evidenceCeiling);
 cases.push(makeCase(
@@ -212,6 +218,9 @@ cases.push(makeCase(
   'reviewed_facts',
   [
     probe('identity_resolution', 'identity is not misclassified as the blocker', () => {
+      assert.equal(getCompatibilityCoreFieldCoverageRow(byId('sp_0039')).identityReadiness, 'unreviewed_new_object');
+      assert.ok(historicalCeilingIdentity.metadata.domainRuleCodes.includes('species_identity_unresolved'));
+      assert.equal(buildCompatibilityDecisionPlan(historicalCeilingIdentity).unknownReason,'unresolved_identity');
       assert.equal(evidenceCeiling.metadata.domainRuleCodes.includes('species_identity_unresolved'), false);
     }),
     probe('reviewed_facts', 'public-evidence ceiling is explicit', () => {
@@ -363,24 +372,28 @@ const missingTank = decisionFor([
   ['sp_0012', quantityFor('sp_0012')],
 ], null);
 const missingTankPlan = buildCompatibilityDecisionPlan(missingTank);
+const actualMissingTank = evaluateTankCompatibility({scope:'tank',tank:null,existingSpecies:[byId('sp_0010')],candidateSpecies:byId('sp_0012'),candidateQuantity:quantityFor('sp_0012')});
 cases.push(makeCase(
   'missing-user-tank-input',
-  '用户没填鱼缸参数时明确要求补输入，不把它伪装成物种资料缺失',
+  '区分无目标缸的物种初筛与真实入缸缺少鱼缸信息，两者都不是入缸许可',
   'input_normalization',
   [
-    probe('input_normalization', 'missing tank input is explicit', () => {
-      assert.equal(missingTank.status, 'insufficient_data');
-      assert.ok(missingTank.metadata.domainRuleCodes.includes('tank_missing'));
-      assert.equal(getCompatibilityDataLimitationReason(missingTank), 'missing_user_input');
+    probe('input_normalization', 'species-only preview and missing actual tank input are separate', () => {
+      assert.equal(missingTank.metadata.scope,'species_only');
+      assert.equal(missingTank.status,'caution');
+      assert.ok(missingTank.warningRules.length>0);
+      assert.equal(actualMissingTank.status,'insufficient_data');
+      assert.ok(actualMissingTank.metadata.domainRuleCodes.includes('tank_missing'));
+      assert.equal(getCompatibilityDecision(actualMissingTank,'planned_addition').addPolicy,'complete_information');
     }),
     probe('reviewed_facts', 'reviewed species facts are not blamed for user input gap', () => {
       assert.equal(missingTank.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'), false);
       assert.equal(missingTank.metadata.domainRuleCodes.includes('species_identity_unresolved'), false);
     }),
-    probe('action_plan', 'plan asks for tank input before predicting safety', () => {
-      assert.equal(missingTankPlan.unknownReason, 'missing_user_input');
-      assert.equal(missingTankPlan.verdict, 'need_information');
-      assert.match(missingTankPlan.nextSteps.join(' '), /鱼缸|补齐|参数|信息/);
+    probe('action_plan', 'preview remains explicitly non-admitting and actual missing tank is a user input gap', () => {
+      assert.equal(missingTankPlan.unknownReason,null);
+      assert.match(buildBeginnerCompatibilityAction(missingTank).immediateAction,/初筛.*不是入缸许可/);
+      assert.equal(getCompatibilityDataLimitationReason(actualMissingTank),'missing_user_input');
     }),
     ...presentationProbes(missingTank),
   ],
@@ -418,7 +431,9 @@ cases.push(makeCase(
       assert.equal(minimalInputDecision.missingData.some(rule => /temperature|filter|ph/i.test(rule.code)), false);
     }),
     probe('action_plan', 'space threshold outranks generic territorial advice', () => {
-      assert.equal(minimalInputAction.verdict, 'add_with_conditions');
+      assert.equal(minimalInputAction.verdict, 'need_information');
+      assert.equal(getCompatibilityDecision(minimalInputDecision.aggregateResult,'planned_addition').addPolicy,'complete_information');
+      assert.match(minimalInputAction.immediateAction,/先不要加入鱼缸/);
       assert.match(minimalInputAction.immediateAction, /100cm/);
       assert.doesNotMatch(minimalInputAction.immediateAction, /换大|改善环境|补齐|测.*pH|水温/);
     }),
@@ -454,11 +469,12 @@ const adjusted = evaluateCompatibilityDecision({
 const overloadedPlan = buildCompatibilityDecisionPlan(overloaded);
 cases.push(makeCase(
   'adjustment-recheck-improves-outcome',
-  '降低总负荷后必须能重新计算出更好的结果，而不是只给静态建议',
+  '降低总负荷后重新计算并消除已知负荷风险，独立入缸缺证继续保留',
   null,
   [
     probe('whole_tank_aggregation', 'overload is detected at whole-tank level', () => {
-      assert.equal(overloaded.status, 'caution');
+      assert.equal(overloaded.status, 'insufficient_data');
+      assert.ok(overloaded.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
       assert.ok(overloaded.warningRules.some(rule => rule.code === 'bioload_screening_high'));
     }),
     probe('action_plan', 'adjustment has recheck and whole-tank target semantics', () => {
@@ -466,8 +482,10 @@ cases.push(makeCase(
       assert.match(overloadedPlan.reviewCheckpoint, /降低|重新运行|稳定|负荷/);
       assert.ok(overloadedPlan.resolutionTargets.some(target => target.riskFamily === 'bioload' && target.speciesIds.length === 0));
     }),
-    probe('whole_tank_aggregation', 'reduced quantities clear overload and improve verdict', () => {
-      assert.equal(adjusted.status, 'compatible');
+    probe('whole_tank_aggregation', 'reduced quantities clear overload but cannot manufacture positive admission proof', () => {
+      assert.equal(adjusted.status,'insufficient_data');
+      assert.ok(adjusted.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
+      assert.equal(getCompatibilityDecision(adjusted.aggregateResult,'planned_addition').addPolicy,'complete_information');
       assert.equal(adjusted.warningRules.some(rule => rule.code.includes('bioload')), false);
     }),
     ...presentationProbes(overloaded),
@@ -614,7 +632,11 @@ cases.push(makeCase(
     }),
     probe('action_plan', 'territory outranks generic soft-space warning in both human and machine action order', () => {
       assert.equal(competingAdjustablePlan.resolutionTargets[0]?.riskFamily, 'territory');
-      assert.equal(competingAdjustablePlan.resolutionTargets[1]?.riskFamily, 'space');
+      // An explicit reviewed minimum group requirement outranks a soft volume
+      // warning; territory remains the first action on both surfaces.
+      assert.equal(competingAdjustablePlan.resolutionTargets[1]?.riskFamily,'group_size');
+      const orderedFamilies=competingAdjustablePlan.actionSequence.map(step=>step.riskFamily);
+      assert.ok(orderedFamilies.indexOf('space')>orderedFamilies.indexOf('group_size'));
       assert.match(competingAdjustableAction.headline, /领地/);
       assert.match(competingAdjustableAction.immediateAction, /遮挡|退让|分隔/);
       assert.doesNotMatch(competingAdjustableAction.immediateAction, /最低缸长|水体要求/);
@@ -811,12 +833,15 @@ const orderedAdjustableDecision = evaluateCompatibilityDecision({
 const orderedAdjustablePlan = buildCompatibilityDecisionPlan(orderedAdjustableDecision);
 cases.push(makeCase(
   'multi-cause-ordered-action-sequence',
-  '三个以上可调风险同时存在时，机器层保留完整处理顺序而主层只推进当前一步',
+  '三个以上已知可调风险同时存在时，即使入缸证明不足也保留处理顺序，主层只推进当前一步',
   'action_plan',
   [
-    probe('whole_tank_aggregation', 'the tank is caution-only with at least three distinct adjustable families', () => {
+    probe('whole_tank_aggregation', 'admission proof is incomplete while at least three independently known adjustable families remain', () => {
       const families = new Set(orderedAdjustableDecision.warningRules.map(rule => getCompatibilityRuleFamily(rule.code)));
-      assert.equal(orderedAdjustableDecision.status, 'caution');
+      assert.equal(orderedAdjustableDecision.status,'insufficient_data');
+      assert.ok(orderedAdjustableDecision.missingData.every(rule=>rule.code.startsWith('positive_')));
+      assert.equal(orderedAdjustablePlan.verdict,'need_information');
+      assert.match(orderedAdjustablePlan.nextSteps[0]||'',/先不要加入鱼缸/);
       assert.ok(families.size >= 3);
       assert.equal(orderedAdjustableDecision.blockingRules.length, 0);
     }),
@@ -1080,17 +1105,21 @@ cases.push(makeCase(
   '5 个物种出现多个不同 pair 硬阻断时，内部保留全部 blocker，但用户主层仍只给一个 dominant 原因和一个动作',
   'presentation',
   [
-    probe('whole_tank_aggregation', 'multiple distinct pairs independently contribute hard blocks', () => {
+    probe('whole_tank_aggregation', 'multiple distinct pairs independently contribute hard blocks; territorial warnings stay deferred', () => {
       assert.equal(multipleHardPairDecision.status, 'not_recommended');
       assert.ok(new Set(hardPairIds).size >= 3);
       const families = new Set(multipleHardPairDecision.blockingRules.map(rule => getCompatibilityRuleFamily(rule.code)));
       assert.ok(families.has('predation'));
       assert.ok(families.has('housing'));
-      assert.ok(families.has('territory'));
+      assert.ok(!families.has('territory'));
+      assert.ok(multipleHardPairDecision.warningRules.some(rule=>rule.code==='territorial_conflict'));
+      assert.ok(multipleHardPairDecision.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
+      assert.equal(getCompatibilityDecision(multipleHardPairDecision.aggregateResult,'planned_addition').addPolicy,'block');
     }),
-    probe('action_plan', 'machine sequence retains multiple blocking families behind one current action', () => {
+    probe('action_plan', 'machine sequence retains actual blocking families and deferred territorial risks', () => {
       const hardSteps = multipleHardPairPlan.actionSequence.filter(step => !step.blockedByHardStop);
-      assert.ok(hardSteps.length >= 3);
+      assert.deepEqual(hardSteps.map(step=>step.riskFamily),['housing','predation']);
+      assert.ok(multipleHardPairPlan.actionSequence.some(step=>step.riskFamily==='territory'&&step.blockedByHardStop&&step.state==='deferred'));
       assert.equal(hardSteps[0]?.state, 'current');
       assert.equal(hardSteps.slice(1).every(step => step.state === 'next'), true);
     }),
@@ -1341,7 +1370,7 @@ const threeStageMiddlePlan = buildCompatibilityDecisionPlan(threeStageMiddle);
 const threeStageFinalPlan = buildCompatibilityDecisionPlan(threeStageFinal);
 cases.push(makeCase(
   'three-stage-recheck-advances-to-compatible',
-  '连续两次处理后必须按当前鱼缸重新推进：先清 hard block，再处理剩余 territory，最后才进入 compatible；任何旧动作都不能残留',
+  '连续调整后按当前鱼缸重算：清除硬阻断和领地风险后，只剩单一物种时提示尚未形成混养配对，不残留旧动作',
   'action_plan',
   [
     probe('whole_tank_aggregation', 'initial state is hard blocked', () => {
@@ -1354,8 +1383,11 @@ cases.push(makeCase(
       assert.equal(threeStageMiddlePlan.actionSequence.some(step => ['predation', 'housing'].includes(step.riskFamily)), false);
     }),
     probe('action_plan', 'after resolving the second conflict no stale action survives', () => {
-      assert.equal(threeStageFinal.status, 'compatible');
-      assert.equal(threeStageFinalPlan.actionSequence.length, 0);
+      assert.equal(threeStageFinal.status,'insufficient_data');
+      assert.deepEqual(threeStageFinal.missingData.map(rule=>rule.code),['positive_pair_not_selected']);
+      assert.deepEqual(threeStageFinalPlan.actionSequence.map(step=>step.sourceRuleCode),['positive_pair_not_selected']);
+      assert.equal(threeStageFinalPlan.unknownReason,'missing_user_input');
+      assert.match(buildBeginnerCompatibilityAction(threeStageFinal).immediateAction,/另一种生物|第二种生物/);
       assert.equal(threeStageFinal.blockingRules.length, 0);
       assert.equal(threeStageFinal.warningRules.length, 0);
       assert.doesNotMatch(threeStageFinalPlan.nextSteps.join(' '), /捕食|单养|领地|分隔/);
@@ -1454,7 +1486,9 @@ cases.push(makeCase(
     }),
     probe('action_plan', 'after dimensions are supplied, stale volume request disappears and the next real caution is evaluated fresh', () => {
       assert.equal(stagedInputAfter.status, 'caution');
-      assert.equal(stagedInputAfter.missingData.length, 0);
+      assert.deepEqual(stagedInputAfter.missingData.map(rule=>rule.code),['positive_pair_direct_evidence_missing']);
+      assert.equal(stagedInputAfterPlan.verdict,'need_information');
+      assert.match(stagedInputAfterAction.immediateAction,/先不要加入鱼缸/);
       assert.equal(stagedInputAfterPlan.actionSequence.some(step => step.sourceRuleCode === 'tank_volume_missing'), false);
       assert.equal(stagedInputAfterPlan.actionSequence[0]?.riskFamily, 'ph');
       assert.match(stagedInputAfterAction.immediateAction, /pH|水质/);

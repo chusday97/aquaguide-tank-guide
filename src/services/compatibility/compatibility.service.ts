@@ -129,6 +129,7 @@ export const getCompatibilityDecision = (
   // yellow planned addition without a reviewed positive PairRule is plan-only.
   // record_existing must continue to record factual livestock with warnings.
   addPolicy: intent === 'planned_addition'
+    && result.metadata.domainStatus !== 'not_recommended'
     && result.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
       ? 'complete_information'
       : getCompatibilityAddPolicy(intent, result.metadata.domainStatus),

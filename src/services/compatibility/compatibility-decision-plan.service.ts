@@ -1,6 +1,7 @@
 import type { CompatibilityDecision } from '../../modules/knowledge/knowledge.types';
 import {
   buildBeginnerCompatibilityAction,
+  hasKnownRisksWithAdmissionProofGaps,
   getExplicitCompatibilityGroupMinimum,
   getExplicitCompatibilitySpaceThreshold,
   getCompatibilityRuleFamily,
@@ -101,6 +102,7 @@ const MISSING_USER_INPUT_CODES = new Set([
   'candidate_missing',
   'missing_candidate_species',
   'missing_species_pair',
+  'positive_pair_not_selected',
   'empty_tank_no_existing_species',
   'tank_missing',
   'missing_tank',
@@ -193,7 +195,7 @@ const sourceRulesForPlan = (
         prioritizeDistinctCompatibilityRules(decision.blockingRules),
       )
   ).slice(0, 2);
-  if (decision.status === 'caution') return actionableCautionRules(decision.warningRules).slice(0, 2);
+  if (decision.status === 'caution' || (mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision))) return actionableCautionRules(decision.warningRules).slice(0, 2);
   if (decision.status === 'insufficient_data') return prioritizeDistinctCompatibilityRules(decision.missingData).slice(0, 2);
   // A compatible decision has no remediation source rules. Feeding passed
   // rules into the action planner can turn a positive water/temperature
@@ -437,6 +439,7 @@ const missingInputActionFor = (
   rule: TankCompatibilityRule,
 ): string => {
   const family = getCompatibilityRuleFamily(rule.code);
+  if (rule.code === 'positive_pair_not_selected') return '若要判断混养，请选择第二种生物，再重新评估；单种已养生物可如实登记。';
 
   if (family === 'space') {
     const threshold = getExplicitCompatibilitySpaceThreshold([
@@ -721,7 +724,7 @@ const actionSequenceRulesFor = (
     .map(rule => ({ rule, kind: 'missing' as const }));
 
   if (decision.status === 'not_recommended') return [...blocking, ...warning, ...missing].slice(0, 6);
-  if (decision.status === 'caution') return [...warning, ...missing].slice(0, 6);
+  if (decision.status === 'caution' || (mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision))) return [...warning, ...missing].slice(0, 6);
   if (decision.status === 'insufficient_data') {
     // Ask for exactly one decision-critical input at a time. All other missing
     // facts stay in decision.missingData/evidence and are reconsidered after
@@ -807,6 +810,9 @@ const expectedOutcomeFor = (
   }
   if (verdict === 'add') {
     return '当前无需为兼容性额外调整；维持现有条件并持续观察，结论应保持“可以养”。';
+  }
+  if (mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision)) {
+    return '先调整已知风险并重新评估；即使风险解除，仍需完成配对、鱼缸和生命阶段核验，不能直接加入鱼缸。';
   }
   if (decision.status === 'insufficient_data') {
     return '补齐缺失信息或证据后重新计算；在新结论生成前，不预测这组生物可以安全混养。';
@@ -927,7 +933,8 @@ export const buildCompatibilityDecisionPlan = (
   const specificActions = preExistingOnlyBlock
     ? [action.immediateAction]
     : sourceRules
-      .map(rule => specificActionForPresentation(decision, rule, mode))
+      .map(rule => specificActionForPresentation(mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision)
+        ? { ...decision, status: 'caution' } : decision, rule, mode))
       .filter((step): step is string => Boolean(step));
   const specificCoverageComplete = specificActions.length > 0 && specificActions.length >= sourceRules.length;
   const nextSteps = unique(specificCoverageComplete
@@ -944,14 +951,16 @@ export const buildCompatibilityDecisionPlan = (
     verdict: action.verdict,
     fullyInformed,
     riskSummary: unique(readable.why).slice(0, 3),
-    nextSteps: mode === 'planned_addition' && decision.status === 'caution'
+    nextSteps: mode === 'planned_addition' && (decision.status === 'caution' || hasKnownRisksWithAdmissionProofGaps(decision))
       && action.verdict === 'need_information'
       && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
       ? nextSteps.map((step, index) => index === 0 && !step.includes('直接正向配对依据')
         ? step + ' 这只是调整备选方案，缺少已审核的直接正向配对依据，先不要加入鱼缸。' : step)
       : nextSteps,
     expectedAfterAdjustment: expectedOutcomeFor(decision, action.verdict, sourceRules, mode),
-    reviewCheckpoint: reviewCheckpointFor(decision, sourceRules, action.observeAfterAction),
+    reviewCheckpoint: reviewCheckpointFor(decision, sourceRules, action.observeAfterAction)
+      + (mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision)
+        ? ' 风险解除后仍需完成配对资料审核，不能直接入缸。' : ''),
     stopCondition: stopConditionForPlan(decision, mode, sourceRules, action.stopCondition),
     unknownReason: getCompatibilityUnknownReason(decision),
     resolutionTargets: buildCompatibilityResolutionTargets(decision, mode),

@@ -1357,7 +1357,9 @@ const toDomainSpeciesFact = (fish: Fish, provider: CompatibilityEvidenceProvider
   const exactApprovedPh = (coverage.identityReadiness === 'reviewed_direct_identity' || reviewedPhVariant)
     && !phIdentityHeld && mayUseReviewedNumericField('ph')
     && coverage.fields.ph.authoritySource === 'catalog_field_review'
-    && latestPhReview?.resolution === 'supported' && latestPhReview.provenance === 'direct'
+    && latestPhReview?.resolution === 'supported'
+    && (latestPhReview.provenance === 'direct'
+      || (mayInheritVariantPh && latestPhReview.provenance === 'inherited'))
     && latestPhReview.citationIds.length > 0
     && latestPhReview.citationIds.every(id => coverage.fields.ph.evidenceIds.includes(id))
     && typeof proposedPh?.min === 'number' && typeof proposedPh.max === 'number'

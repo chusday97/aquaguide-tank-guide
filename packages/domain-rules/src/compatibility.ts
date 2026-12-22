@@ -314,7 +314,7 @@ const factDispositionFor = (species: DomainSpeciesFact, fact: CompatibilityRequi
 const hasCoverageMetadata = (species: DomainSpeciesFact) => Boolean(
   species.compatibilityFactDispositions && Object.keys(species.compatibilityFactDispositions).length > 0,
 );
-const hasDecisionAuthority = (species: DomainSpeciesFact) => {
+export const hasDecisionAuthority = (species: DomainSpeciesFact) => {
   if (species.reviewed) return true;
   if (!hasCoverageMetadata(species)) return false;
   const reviewedFacts = new Set(species.compatibilityReviewedFacts || []);

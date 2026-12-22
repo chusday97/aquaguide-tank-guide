@@ -158,6 +158,15 @@ export const prioritizePlannedAdditionBlockingRules = (
   return prioritizeIndependentBlockingCoverage(originOrdered);
 };
 
+// A known warning stays actionable even when affirmative admission proof is
+// incomplete. This is a presentation distinction, not a changed verdict.
+export const hasKnownRisksWithAdmissionProofGaps = (decision: CompatibilityDecision) =>
+  decision.status === 'insufficient_data'
+  && decision.blockingRules.length === 0
+  && decision.warningRules.length > 0
+  && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+  && decision.missingData.every(rule => rule.code.startsWith('positive_'));
+
 export const getCompatibilityDecisionDisplayRules = (
   decision: CompatibilityDecision,
   mode: CompatibilityAssessmentMode = 'planned_addition',
@@ -170,6 +179,7 @@ export const getCompatibilityDecisionDisplayRules = (
       );
   }
   if (decision.status === 'caution') return prioritizeDistinctCompatibilityRules(decision.warningRules);
+  if (mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision)) return prioritizeDistinctCompatibilityRules(decision.warningRules);
   if (decision.status === 'insufficient_data') {
     // A missing full profile remains the main action. Do not bury an
     // independently reviewed, source-cited conditional conspecific risk.
@@ -438,6 +448,16 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
         detailsLabel: '哪项资料无法确认？',
       };
     }
+    if (decision.missingData.length > 0 && decision.missingData.every(rule => rule.code === 'positive_pair_not_selected')) {
+      return {
+        verdict: 'need_information',
+        headline: '尚未形成混养配对',
+        immediateAction: '若要判断混养，请先选择另一种生物。单种已养生物可以如实登记，本次不构成入缸许可。',
+        primaryReason: '当前只剩一种生物，已解除的混养冲突不会继续显示，但还没有新的真实配对。',
+        observeAfterAction: '选择第二种生物后重新评估实际组合。',
+        detailsLabel: '为什么还不能判断混养？',
+      };
+    }
     if (hasMissingUserInput(codes)) {
       return {
         verdict: 'need_information',
@@ -484,7 +504,7 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
         adjustment = '测量当前稳定 pH，核对双方已审核的共同区间，不要为了勉强混养突然改变水质。';
       } else if (primaryWarningFamily === 'predation' || primaryWarningFamily === 'aggression') {
         headline = '先处理捕食或行为冲突风险';
-        adjustment = '核对成体体型和行为风险，优先规划分隔或更换冲突对象，不要靠试养验证安全。';
+        adjustment = '核对成体体型及行为风险，规划遮挡、退让、分隔或更换冲突对象，不要靠试养验证安全。';
       } else if (primaryWarningFamily === 'bioload') {
         headline = '先降低备选方案负荷';
         adjustment = '先减少计划新增数量，核对过滤与维护能力。';
@@ -493,7 +513,7 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
         verdict: 'need_information',
         headline,
         immediateAction: adjustment + '缺少已审核的直接正向配对依据，先不要加入鱼缸。',
-        primaryReason: firstText(warningRules, decision.summary || '当前存在需要管理的风险。') + ' 这些调整不能替代直接配对证据。',
+        primaryReason: firstText(warningRules, decision.summary || '当前存在需要管理的风险。') + ' 这些调整不能替代配对资料审核。',
         observeAfterAction: '调整备选方案后重新评估；仍需获得已审核的直接配对依据才能决定是否新增。已经实际饲养的鱼继续如实登记并观察风险。',
         detailsLabel: '查看风险与待补配对证据',
       };
@@ -630,7 +650,9 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
     return {
       verdict: 'add_with_conditions',
       headline: '可以，但有条件',
-      immediateAction: '先处理下面最重要的可调整条件，再少量加入。',
+      immediateAction: decision.metadata.scope === 'species_only'
+        ? '先核对已知风险和目标缸实际条件；本次只是物种初筛，不是入缸许可。'
+        : '先处理下面最重要的可调整条件，再少量加入。',
       primaryReason: firstText(warningRules, decision.summary || '当前存在需要管理的风险。'),
       observeAfterAction: '加入后持续观察追咬、躲藏、拒食和呼吸异常；出现持续异常就停止继续加鱼。',
       detailsLabel: '为什么有条件？',
@@ -640,7 +662,9 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
   return {
     verdict: 'add',
     headline: '可以混养',
-    immediateAction: '可以按当前计划加入；不需要为了这次判断额外调整鱼缸。',
+    immediateAction: decision.metadata.scope === 'species_only'
+      ? '物种初筛未发现明确冲突；正式入缸前仍须核对实际鱼缸和生命阶段，本次不是入缸许可。'
+      : '可以按当前计划加入；不需要为了这次判断额外调整鱼缸。',
     primaryReason: firstText(decision.passedRules, decision.summary || '当前没有发现明确阻断。'),
     observeAfterAction: '加入后持续观察追咬、拒食和呼吸异常。',
     detailsLabel: '为什么可以？',
@@ -849,7 +873,9 @@ export const buildBeginnerCompatibilityAction = (
   decision: CompatibilityDecision,
   mode: CompatibilityAssessmentMode = 'planned_addition',
 ): BeginnerCompatibilityAction => {
-  const plannedAction = buildPlannedAdditionCompatibilityAction(decision);
+  const riskOnlyPresentation = mode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision);
+  const plannedAction = buildPlannedAdditionCompatibilityAction(riskOnlyPresentation
+    ? { ...decision, status: 'caution' } : decision);
   // Missing positive proof prevents PLANNED additions, not factual recording of
   // already stocked livestock. Keep the current-tank monitoring advice intact.
   const existingTankAction = decision.status === 'caution'

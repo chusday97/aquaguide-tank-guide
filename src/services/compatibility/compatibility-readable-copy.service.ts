@@ -1,6 +1,7 @@
 import type { CompatibilityDecision } from '../../modules/knowledge/knowledge.types';
 import {
   buildBeginnerCompatibilityAction,
+  hasKnownRisksWithAdmissionProofGaps,
   getCompatibilityRuleFamily,
   getExplicitCompatibilityGroupMinimum,
   getExplicitCompatibilitySpaceThreshold,
@@ -66,6 +67,13 @@ export const getCompatibilityReadableRuleText = (
 ): string => {
   const code = rule.code;
 
+  if (code === 'positive_pair_direct_evidence_missing') return '当前组合还没有已审核的直接配对依据，不能把未发现冲突当成安全。';
+  if (code === 'positive_pair_not_selected') return '当前只有一种生物，还没有形成实际混养配对。';
+  if (code === 'positive_tank_context_unverified' || code === 'positive_tank_space_unverified') return '目标鱼缸的实际空间尚未核实。';
+  if (code === 'positive_tank_water_unverified') return '目标鱼缸的实际水质尚未完整核实。';
+  if (code === 'positive_life_stage_unverified') return '原住鱼或候选鱼的实际生命阶段尚未核实。';
+  if (code === 'positive_species_risk_fields_unverified') return '物种还有专业混养风险资料待审核。';
+  if (code === 'positive_species_identity_unverified') return '物种或品系身份尚未核实。';
   if (code === 'compatibility_clear') return '目前已审核的水体、温度、空间和行为条件里，没有发现明确冲突。';
   if (code.includes('water_type_conflict') || code === 'species_water_type_conflict') {
     return '这些生物需要的水体类型不同，长期放在同一缸不合适。';
@@ -82,6 +90,7 @@ export const getCompatibilityReadableRuleText = (
   if (code === 'predation_risk') {
     return '体型和捕食关系存在明显风险，较小的一方可能被追逐或吞食。';
   }
+  if (code === 'predation_scope_uncertain') return '已确认存在食鱼行为，但来源尚未明确猎物尺寸范围；应避免明显体型悬殊。';
   if (code === 'predation_vulnerability_context') {
     return '这组里有更容易被追食或啄咬的一方，需要先确认实际捕食风险。';
   }
@@ -228,7 +237,7 @@ const primaryRulesFor = (
     : prioritizeIndependentBlockingCoverage(
       prioritizeDistinctCompatibilityRules(decision.blockingRules),
     );
-  if (decision.status === 'caution') return prioritizeDistinctCompatibilityRules(decision.warningRules);
+  if (decision.status === 'caution' || (assessmentMode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision))) return prioritizeDistinctCompatibilityRules(decision.warningRules);
   if (decision.status === 'insufficient_data') return prioritizeDistinctCompatibilityRules(decision.missingData);
   return [{ code: 'compatibility_clear', title: '当前没有发现明确混养冲突。' }];
 };
@@ -389,7 +398,9 @@ const deterministicActionsFor = (
     return actions.length > 0 ? actions : [fallback];
   }
 
+  if (assessmentMode === 'planned_addition' && hasKnownRisksWithAdmissionProofGaps(decision)) return [fallback];
   if (decision.status === 'insufficient_data') {
+    if (decision.missingData.length > 0 && decision.missingData.every(rule => rule.code === 'positive_pair_not_selected')) return [fallback];
     if (codes.has('species_identity_unresolved') || [...codes].some(code => code.startsWith('identity_') && code.endsWith('_unresolved'))) {
       return [assessmentMode === 'current_tank'
         ? '先确认准确物种或品系，再重新判断当前组合。'
@@ -577,7 +588,7 @@ export const buildCompatibilityReadableConclusion = (
     why: why.length > 0 ? why : [defaultReason(decision, assessmentMode)],
     howTo: howTo.length > 0
       ? howTo.map((step, index) => index === 0 && assessmentMode === 'planned_addition'
-        && decision.status === 'caution' && action.verdict === 'need_information'
+        && (decision.status === 'caution' || hasKnownRisksWithAdmissionProofGaps(decision)) && action.verdict === 'need_information'
         && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
         && !step.includes('直接正向配对依据')
         ? step + ' 缺少已审核的直接正向配对依据，先不要加入鱼缸。' : step)

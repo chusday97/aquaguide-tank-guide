@@ -360,6 +360,16 @@ const fieldCell = (
 
   const exactReviews = reviewedFieldReviews(fish.id, field);
   const supported = [...exactReviews].reverse().find(review => review.resolution === 'supported');
+  // Align the coverage projection with the existing pH runtime boundary:
+  // a historical inherited review cannot supersede a current explicit
+  // field-inheritance block. Direct approved object fields remain usable.
+  const canonicalIdentity = getCatalogCanonicalIdentity(fish.id);
+  if (field === 'ph' && supported?.provenance === 'inherited' && canonicalIdentity
+    && !canInheritCompatibilityFact(fish.id, field)) {
+    return { status: 'reviewed_unknown', disposition: 'terminal_hold',
+      evidenceIds: [...supported.citationIds], authoritySource: 'catalog_field_review',
+      reasonCode: 'reviewed_inheritance_not_allowed' };
+  }
   if (supported) {
     const status = supportedValueStatus(supported);
     if (status !== 'reviewed_unknown') {

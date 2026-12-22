@@ -16,6 +16,8 @@ import { getReviewedSpeciesKnowledgeForFish } from '../../modules/knowledge/spec
 import { getPublicApprovedCatalogFieldReviews } from '../../data/catalogReviewedPublicProjection';
 import { getKnowledgeSource } from '../../modules/knowledge/knowledgeSources';
 import { getCompatibilityCoreFieldCoverageRow } from './compatibility-field-coverage.service';
+import { hasDecisionAuthority } from '../../../packages/domain-rules/src';
+import { getRuntimeReviewedFieldAuthority } from '../../data/runtimeCompatibilityRegistry';
 
 export type BasicCompatibilityScreeningField = 'waterTemperature' | 'phLevel' | 'size' | 'temperament';
 
@@ -321,13 +323,25 @@ export const enforceReviewedSpeciesBoundary = (
    });
  }
 
+ // Reuse Domain's reviewed-critical-field predicate for the same provider
+ // fact that the engine consumed. No profile is required merely to describe
+ // known risk; positive pair/tank/stage proof remains a separate gate.
+ const hasReviewedRuntimeFacts = (fish: Fish) => {
+  const fact = evidenceProvider
+   ? evidenceProvider.getReviewedSpeciesFact?.(fish)
+   : getRuntimeReviewedFieldAuthority(fish.id)?.fact;
+  return Boolean(fact && fact.id === fish.id && fact.evidenceIds?.length
+   && !Object.values(fact.compatibilityFactDispositions || {}).includes('identity_unresolved')
+   && hasDecisionAuthority({ ...fact, reviewed: false }));
+ };
  const absent = unique.filter(fish => Boolean(getCatalogIdentityBoundary(fish.id))
   || !(evidenceProvider?.getProfile(fish.id) || getReviewedCompatibilityProfileForFish(fish)
    // A fully evidence-backed DOMAIN decision may be assembled from several
    // independently reviewed field claims, not only one compiled profile.
    // Preserve those when identity is independently resolved. An incomplete
    // or merely generic field record still fails closed.
-   || getCompatibilityCoreFieldCoverageRow(fish).decisionReady));
+   || hasReviewedRuntimeFacts(fish)
+   || getCompatibilityCoreFieldCoverageRow(fish, { taxonFactResolver: evidenceProvider?.getTaxonFact }).decisionReady));
  if (!absent.length) return result;
  const names = absent.map(fish => fish.name);
  const missingRules: TankCompatibilityRule[] = absent.map(fish => {
