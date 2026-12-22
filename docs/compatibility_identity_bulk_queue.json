@@ -805,6 +805,18 @@
       "affectedIdentityUnknownPairs": 0
     },
     {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "queue": "manual_identity_review",
+      "automatedResearchAllowed": false,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "morphologyRisk": false,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "affectedIdentityUnknownPairs": 0
+    },
+    {
       "speciesId": "sp_0060",
       "name": "巧克力曼龙",
       "scientificName": "Sphaerichthys osphromenoides",
@@ -1204,18 +1216,6 @@
       "speciesId": "sp_0186",
       "name": "人字蝶",
       "scientificName": "Chaetodon auriga",
-      "queue": "manual_identity_review",
-      "automatedResearchAllowed": false,
-      "readyBaseSpeciesIds": [],
-      "baseCandidateSpeciesIds": [],
-      "morphologyRisk": false,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "affectedIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
       "queue": "manual_identity_review",
       "automatedResearchAllowed": false,
       "readyBaseSpeciesIds": [],
@@ -2044,7 +2044,7 @@
     },
     {
       "speciesId": "sp_0467",
-      "name": "黑尾大勾",
+      "name": "黑扯旗",
       "scientificName": "Hyphessobrycon megalopterus",
       "queue": "manual_identity_review",
       "automatedResearchAllowed": false,

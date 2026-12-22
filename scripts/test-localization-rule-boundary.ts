@@ -12,17 +12,17 @@ import { matchesCareCategory } from '../src/services/care/care-category.service'
 
 const marine = runtimeFishData.find(item => item.category === '海水鱼');
 const plant = runtimeFishData.find(item => item.category === '水草' && isAquaticPlantSpecies(item));
-const waterCare = runtimeCareTopicsData.find(item => item.id === 'guide_water_deteriorate');
+const waterCare = runtimeCareTopicsData.find(item => item.id === 'care_04');
 assert.ok(marine, 'fixture requires one marine species');
 assert.ok(plant, 'fixture requires one aquatic plant');
-assert.ok(waterCare, 'fixture requires guide_water_deteriorate');
+assert.ok(waterCare, 'fixture requires published water emergency care_04');
 
 const marineCanonicalBefore = getCanonicalRuntimeFish(marine);
 const careCanonicalBefore = getCanonicalRuntimeCareTopic(waterCare);
 assert.ok(marineCanonicalBefore);
 assert.ok(careCanonicalBefore);
 assert.equal(marineCanonicalBefore.category, '海水鱼');
-assert.equal(careCanonicalBefore.category, '水质异常');
+assert.equal(careCanonicalBefore.category, '水质与环境突发');
 
 const saltwaterTank = {
   id: 'locale-rule-tank',
@@ -47,12 +47,12 @@ const localizedMarine = runtimeFishData.find(item => item.id === marine.id)!;
 const localizedPlant = runtimeFishData.find(item => item.id === plant.id)!;
 const localizedCare = runtimeCareTopicsData.find(item => item.id === waterCare.id)!;
 assert.notEqual(localizedMarine.category, '海水鱼', 'presentation species should localize independently');
-assert.notEqual(localizedCare.category, '水质异常', 'presentation care content should localize independently');
+assert.notEqual(localizedCare.category, '水质与环境突发', 'presentation care content should localize independently');
 
 const marineCanonicalAfter = getCanonicalRuntimeFish(localizedMarine);
 const careCanonicalAfter = getCanonicalRuntimeCareTopic(localizedCare);
 assert.equal(marineCanonicalAfter?.category, '海水鱼', 'language switch must not mutate canonical species rules');
-assert.equal(careCanonicalAfter?.category, '水质异常', 'language switch must not mutate canonical care rules');
+assert.equal(careCanonicalAfter?.category, '水质与环境突发', 'language switch must not mutate canonical care rules');
 
 assert.equal(isSpeciesEligibleForHealthTriage(localizedMarine), baselineHealthEligibility);
 assert.equal(buildSpeciesDiagnosisContextAnswers(localizedMarine, saltwaterTank).water_fit, baselineWaterFit);

@@ -25,7 +25,12 @@ assert.match(care, /repository\.updateFavorite\(\{ type: 'care'/);
 assert.match(collection, /loadCurrentFavorites/);
 assert.match(collection, /repository\.updateFavorite\(\{ type: 'species'/);
 assert.match(collection, /repository\.updateFavorite\(\{ type: 'care'/);
-assert.match(hub, /loadCurrentFavorites/);
+assert.match(hub, /loadCurrentCollectionOverview\(\)/);
+assert.match(hub, /setWishlistIds\(overview.wishlistIds\)/);
+assert.match(hub, /setCareFavorites\(overview.careFavorites\)/);
+assert.match(hub, /repository\.updateFavorite\(\{ type: 'species'/);
+assert.match(hub, /repo\.updateFavorite\(\{ type: 'care'/);
+assert.match(collectionService, /const \[favorites, snapshot\] = await Promise.all\(\[\s*loadFavoritesFromRepository\(repository\)/);
 assert.match(collectionService, /repository\.getFavorites\('species'\)/);
 assert.match(collectionService, /repository\.getFavorites\('care'\)/);
 

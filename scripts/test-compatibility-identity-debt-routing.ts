@@ -7,8 +7,8 @@ const report = buildCompatibilityIdentityDebtRoutingReport();
 const { summary } = report;
 
 assert.equal(summary.identityFirstSpecies, 157);
-assert.equal(summary.variantLikeSpecies, 130);
-assert.equal(summary.exactOrUnparsedSpecies, 27);
+assert.equal(summary.variantLikeSpecies, 129);
+assert.equal(summary.exactOrUnparsedSpecies, 28);
 assert.equal(summary.reviewedEvidenceCeilingSpecies, 15);
 assert.equal(summary.actionableIdentityReviewSpecies, 142);
 assert.equal(summary.canonicalBridgePresentSpecies, 0, 'identity-first objects must not already have a reviewed canonical bridge');

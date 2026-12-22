@@ -54,11 +54,18 @@ for (const question of allQuestions.values()) {
 }
 
 const aquariumSource = readFileSync(resolve('src/pages/Aquarium.tsx'), 'utf8');
-assert.match(aquariumSource, /getDiagnosisQuestionPresentation\(question, isEn\)/);
-assert.match(aquariumSource, /handleDiagnosisChoice\(question\.id, option\.value\)/);
-assert.match(aquariumSource, /handleDiagnosisChoice\(activeDiagnosisQuestion\.id, option\.value\)/);
+const wizardSource = readFileSync(resolve('src/components/aquarium/modals/DiagnosisWizardDialog.tsx'), 'utf8');
+assert.match(aquariumSource, /getDiagnosisQuestionPresentation=\{getDiagnosisQuestionPresentation\}/);
+assert.match(aquariumSource, /activeDiagnosisQuestionPresentation=\{activeDiagnosisQuestionPresentation\}/);
+assert.match(aquariumSource, /handleDiagnosisChoice=\{handleDiagnosisChoice\}/);
+assert.match(aquariumSource, /diagnosisQuizAnswers=\{diagnosisQuizAnswers\}/);
+assert.match(aquariumSource, /diagnosisIssueTypes=\{diagnosisIssueTypes\}/);
+assert.match(aquariumSource, /diagnosisVisualModel=\{diagnosisVisualModel\}/);
+assert.match(wizardSource, /getDiagnosisQuestionPresentation\(question, isEn\)/);
+assert.match(wizardSource, /handleDiagnosisChoice\(question\.id, option\.value\)/);
+assert.match(wizardSource, /handleDiagnosisChoice\(activeDiagnosisQuestion\.id, option\.value\)/);
 assert.match(aquariumSource, /getDiagnosisProblemPresentation\(type\.id, true\)/);
-assert.doesNotMatch(aquariumSource, />\{question\.question\}<\/div>/);
-assert.doesNotMatch(aquariumSource, />\{option\}<\/button>/);
+assert.doesNotMatch(wizardSource, />\{question\.question\}<\/div>/);
+assert.doesNotMatch(wizardSource, />\{option\}<\/button>/);
 
 console.log(`diagnosis presentation i18n verified: ${diagnosisProblemTypes.length} problem types and ${allQuestions.size} question variants localize labels while preserving canonical rule values`);

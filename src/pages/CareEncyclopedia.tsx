@@ -310,7 +310,7 @@ export const isCareGuideStepImageApprovedForDisplay = (id: string, index: number
   const step = getLatestCareGuide(id)?.steps[index];
   return Boolean(step?.imageUrl && isCareImageApprovedForPublication(step.imageUrl));
 };
-const isCareDraftPreviewEnabled = import.meta.env.DEV;
+const isCareDraftPreviewEnabled = import.meta.env?.DEV === true;
 const canPreviewCareGuideStep = (id: string, index: number): boolean =>
   (isCareDraftPreviewEnabled && Boolean(getLatestCareGuide(id)?.steps[index]?.imageUrl)) ||
   isCareGuideStepImageApprovedForDisplay(id, index);

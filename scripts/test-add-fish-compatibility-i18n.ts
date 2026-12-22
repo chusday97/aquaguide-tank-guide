@@ -156,7 +156,13 @@ assert.deepEqual(chineseProjection?.why, ['中文原因']);
 const aquariumSource = readFileSync(new URL('../src/pages/Aquarium.tsx', import.meta.url), 'utf8');
 assert.doesNotMatch(aquariumSource, /main\.judgment !== '可以养'/, 'UI branching must use stable status, not Chinese judgment text');
 assert.doesNotMatch(aquariumSource, /addFishAssessmentView\?\.main\.why|addFishAssessmentView\?\.main\.howTo|addFishAssessmentView\.decisionPlan/);
-assert.match(aquariumSource, /addFishCompatibilityReview\.status !== 'compatible'/);
+const flowSource = readFileSync(new URL('../src/components/aquarium/modals/AddFishFlowDialog.tsx', import.meta.url), 'utf8');
+assert.match(aquariumSource, /const addPolicy = addFishCompatibilityReview\.policy/);
+assert.match(aquariumSource, /addPolicy === 'complete_information' \|\| missingDirectProof/);
+assert.match(flowSource, /addFishCompatibilityReview\.policy === 'complete_information'/);
+assert.match(flowSource, /addFishCompatibilityReview\.policy === 'block'/);
+assert.match(flowSource, /data-add-policy=\{addFishCompatibilityReview\.policy\}/);
+assert.match(flowSource, /addFishAssessmentPresentation\?\.judgment/);
 assert.match(aquariumSource, /projectCompatibilityAssessmentForLocale/);
 assert.match(aquariumSource, /getCompatibilityRuleFamilyEnglishReason/);
 

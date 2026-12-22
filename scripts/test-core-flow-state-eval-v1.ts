@@ -128,7 +128,8 @@ const cautionReview = executeSpeciesAddition({
 });
 assert.equal(cautionReview.added, false);
 assert.equal(cautionReview.reason, 'missing_information', 'a caution without reviewed positive pair evidence cannot authorize addition');
-assert.equal(cautionReview.review?.status, 'insufficient_data', 'cautionary pair without direct positive review remains insufficient');
+assert.equal(cautionReview.review?.status, 'caution', 'confirmed caution remains visible independently of admission proof');
+assert.equal(cautionReview.review?.policy, 'complete_information');
 
 const preyWordingExisting = makeFish({
   id: 'prey-wording-existing',

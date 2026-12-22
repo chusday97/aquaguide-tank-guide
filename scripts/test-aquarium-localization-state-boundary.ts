@@ -61,8 +61,12 @@ assert.equal(getRiskReminderStatusLabel('observed_normal', false), '已观察');
 
 const aquariumSource = readFileSync(new URL('../src/pages/Aquarium.tsx', import.meta.url), 'utf8');
 assert.doesNotMatch(aquariumSource, /task\.actionText\.startsWith\('已'\)/, 'completion cannot depend on Chinese display text');
-assert.match(aquariumSource, /const isDone = task\.isDone;/);
-assert.match(aquariumSource, /observationOptions\.map\(option =>/);
+const observationSource = readFileSync(new URL('../src/components/aquarium/modals/ObservationRecordDialog.tsx', import.meta.url), 'utf8');
+assert.match(aquariumSource, /observationOptions=\{observationOptions\}/);
+assert.match(aquariumSource, /getObservationOptionLabel=\{getObservationOptionLabel\}/);
+assert.doesNotMatch(observationSource, /task\.actionText\.startsWith\('已'\)/);
+assert.match(observationSource, /const isDone = task\.isDone;/);
+assert.match(observationSource, /observationOptions\.map\(\(option\) =>/);
 assert.match(aquariumSource, /markPriorityTask\('observeBreathing', 'observed_normal'\)/);
 assert.match(aquariumSource, /markPriorityTask\('observeBreathing', 'observed_abnormal'\)/);
 assert.match(aquariumSource, /markPriorityTask\('viewMixingRisk', 'reviewed'\)/);

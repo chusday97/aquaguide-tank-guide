@@ -11,15 +11,15 @@
     "territoriality",
     "predation"
   ],
-  "genericOnboardingReadySpecies": 122,
+  "genericOnboardingReadySpecies": 119,
   "decisionReadySpecies": 144,
-  "decisionReadyButRiskIncompleteSpecies": 22,
+  "decisionReadyButRiskIncompleteSpecies": 25,
   "hardDecisionHeldSpecies": 164,
-  "coreFieldCompleteSpecies": 122,
-  "oneFieldGapSpecies": 13,
-  "runtimeReviewedProfileSpecies": 172,
+  "coreFieldCompleteSpecies": 119,
+  "oneFieldGapSpecies": 16,
+  "runtimeReviewedProfileSpecies": 167,
   "fishCompatibilityDomainSpecies": 308,
-  "fishIdentityHeldSpecies": 91,
+  "fishIdentityHeldSpecies": 94,
   "unsupportedDomainSpecies": 167,
   "unsupportedDomainSpeciesByLifeType": {
     "plant": 66,
@@ -27,108 +27,108 @@
     "coral": 43,
     "reptile": 10
   },
-  "domainOrIdentityHeldSpecies": 258,
-  "visibleResearchDebtFields": 47,
+  "domainOrIdentityHeldSpecies": 261,
+  "visibleResearchDebtFields": 48,
   "completionEligibleResearchDebtFields": 0,
-  "deferredResearchDebtFields": 47,
+  "deferredResearchDebtFields": 48,
   "activeCompletionResearchDebtFields": 0,
-  "deferredResearchOpportunityFields": 47,
-  "deferredResearchOpportunitySpecies": 47,
+  "deferredResearchOpportunityFields": 48,
+  "deferredResearchOpportunitySpecies": 46,
   "hardDecisionResearchDebtFields": 0,
-  "softRiskDiscoveryResearchDebtFields": 47,
-  "predationRiskDiscoveryFields": 47,
-  "predationRiskDiscoveryHardReadySpecies": 5,
-  "predationRiskDiscoveryVariantIdentityHeldSpecies": 40,
-  "predationRiskDiscoveryOtherHardHeldSpecies": 2,
+  "softRiskDiscoveryResearchDebtFields": 48,
+  "predationRiskDiscoveryFields": 45,
+  "predationRiskDiscoveryHardReadySpecies": 7,
+  "predationRiskDiscoveryVariantIdentityHeldSpecies": 37,
+  "predationRiskDiscoveryOtherHardHeldSpecies": 1,
   "fieldCounts": {
     "water": {
-      "reviewed_supported": 180,
+      "reviewed_supported": 177,
       "reviewed_neutral_or_negative": 0,
       "reviewed_unknown": 37,
       "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "temperature": {
-      "reviewed_supported": 167,
+      "reviewed_supported": 168,
       "reviewed_neutral_or_negative": 0,
-      "reviewed_unknown": 50,
+      "reviewed_unknown": 46,
       "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "ph": {
-      "reviewed_supported": 159,
+      "reviewed_supported": 158,
       "reviewed_neutral_or_negative": 0,
-      "reviewed_unknown": 58,
+      "reviewed_unknown": 56,
       "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "adult_size": {
       "reviewed_supported": 169,
       "reviewed_neutral_or_negative": 0,
-      "reviewed_unknown": 48,
+      "reviewed_unknown": 45,
       "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "tank_size": {
-      "reviewed_supported": 158,
+      "reviewed_supported": 157,
       "reviewed_neutral_or_negative": 0,
-      "reviewed_unknown": 59,
-      "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "reviewed_unknown": 56,
+      "needs_research": 1,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "social_behavior": {
-      "reviewed_supported": 148,
+      "reviewed_supported": 149,
       "reviewed_neutral_or_negative": 0,
-      "reviewed_unknown": 69,
+      "reviewed_unknown": 65,
       "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "territoriality": {
-      "reviewed_supported": 93,
+      "reviewed_supported": 89,
       "reviewed_neutral_or_negative": 51,
       "reviewed_unknown": 73,
-      "needs_research": 0,
-      "missing_identity_or_domain": 258,
+      "needs_research": 1,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     },
     "predation": {
-      "reviewed_supported": 106,
-      "reviewed_neutral_or_negative": 40,
-      "reviewed_unknown": 24,
-      "needs_research": 47,
-      "missing_identity_or_domain": 258,
+      "reviewed_supported": 105,
+      "reviewed_neutral_or_negative": 39,
+      "reviewed_unknown": 26,
+      "needs_research": 44,
+      "missing_identity_or_domain": 261,
       "not_applicable": 11
     }
   },
   "fieldActionableGaps": [
     {
       "field": "predation",
-      "count": 47
+      "count": 45
+    },
+    {
+      "field": "territoriality",
+      "count": 1
+    },
+    {
+      "field": "tank_size",
+      "count": 1
+    },
+    {
+      "field": "social_behavior",
+      "count": 1
     },
     {
       "field": "water",
       "count": 0
     },
     {
-      "field": "territoriality",
-      "count": 0
-    },
-    {
       "field": "temperature",
-      "count": 0
-    },
-    {
-      "field": "tank_size",
-      "count": 0
-    },
-    {
-      "field": "social_behavior",
       "count": 0
     },
     {
@@ -1891,7 +1891,7 @@
       "name": "迷你鹦鹉鱼",
       "scientificName": "Amatitlania nigrofasciata var.",
       "lifeType": "fish",
-      "reviewedProfile": "direct",
+      "reviewedProfile": "none",
       "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
@@ -2251,9 +2251,9 @@
       "identityReadiness": "unreviewed_new_object",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 6,
+      "authoritativeFieldCount": 7,
       "actionableGapCount": 0,
-      "terminalGapCount": 2,
+      "terminalGapCount": 1,
       "fields": {
         "water": {
           "status": "reviewed_supported",
@@ -2301,13 +2301,13 @@
           "reasonCode": null
         },
         "social_behavior": {
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
             "batch31-fishbase-pterapogon-kauderni"
           ],
-          "authoritySource": "evidence_ceiling",
-          "reasonCode": "species_social_not_established"
+          "authoritySource": "species_knowledge",
+          "reasonCode": null
         },
         "territoriality": {
           "status": "reviewed_unknown",
@@ -3303,7 +3303,8 @@
           "status": "reviewed_supported",
           "disposition": "ready",
           "evidenceIds": [
-            "batch26-fishbase-acheilognathus-macropterus"
+            "batch26-fishbase-acheilognathus-macropterus",
+            "seriouslyfish-acheilognathus-macropterus-numeric-husbandry"
           ],
           "authoritySource": "species_knowledge",
           "reasonCode": null
@@ -3470,9 +3471,9 @@
       "identityReadiness": "unreviewed_new_object",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 2,
+      "authoritativeFieldCount": 4,
       "actionableGapCount": 1,
-      "terminalGapCount": 5,
+      "terminalGapCount": 3,
       "fields": {
         "water": {
           "status": "reviewed_supported",
@@ -3484,18 +3485,28 @@
           "reasonCode": null
         },
         "temperature": {
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "research_evidence_ceiling",
-          "reasonCode": "compatibility_field_source_strategy_exhausted"
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "evidenceIds": [
+            "batch31-fishbase-pseudogastromyzon-fangi",
+            "eschmeyer-labigastromyzon-fangi-2026",
+            "wiley-labigastromyzon-taxonomic-revision-2024",
+            "loaches-online-pseudogastromyzon-fangi"
+          ],
+          "authoritySource": "species_knowledge",
+          "reasonCode": null
         },
         "ph": {
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "research_evidence_ceiling",
-          "reasonCode": "compatibility_field_source_strategy_exhausted"
+          "status": "reviewed_supported",
+          "disposition": "ready",
+          "evidenceIds": [
+            "batch31-fishbase-pseudogastromyzon-fangi",
+            "eschmeyer-labigastromyzon-fangi-2026",
+            "wiley-labigastromyzon-taxonomic-revision-2024",
+            "loaches-online-pseudogastromyzon-fangi"
+          ],
+          "authoritySource": "species_knowledge",
+          "reasonCode": null
         },
         "adult_size": {
           "status": "reviewed_supported",
@@ -3636,7 +3647,8 @@
           "status": "reviewed_supported",
           "disposition": "ready",
           "evidenceIds": [
-            "batch26-fishbase-abbottina-rivularis"
+            "batch26-fishbase-abbottina-rivularis",
+            "seriouslyfish-abbottina-rivularis-numeric-husbandry"
           ],
           "authoritySource": "species_knowledge",
           "reasonCode": null
@@ -4147,8 +4159,8 @@
     },
     {
       "speciesId": "sp_0047",
-      "name": "长臀鮠",
-      "scientificName": "Pseudobagrus fulvidraco",
+      "name": "黄颡鱼（昂刺鱼）",
+      "scientificName": "Tachysurus fulvidraco",
       "lifeType": "fish",
       "reviewedProfile": "none",
       "identityReadiness": "reviewed_direct_identity",
@@ -4644,7 +4656,8 @@
           "status": "reviewed_supported",
           "disposition": "ready",
           "evidenceIds": [
-            "batch05-fishbase-gastrodermus-hastatus"
+            "batch05-fishbase-gastrodermus-hastatus",
+            "seriouslyfish-gastrodermus-hastatus"
           ],
           "authoritySource": "species_knowledge",
           "reasonCode": null
@@ -4662,7 +4675,8 @@
           "status": "reviewed_supported",
           "disposition": "ready",
           "evidenceIds": [
-            "batch05-fishbase-gastrodermus-hastatus"
+            "batch05-fishbase-gastrodermus-hastatus",
+            "seriouslyfish-gastrodermus-hastatus"
           ],
           "authoritySource": "species_knowledge",
           "reasonCode": null
@@ -4961,88 +4975,93 @@
       "name": "菠萝鱼",
       "scientificName": "Heros severus",
       "lifeType": "fish",
-      "reviewedProfile": "direct",
-      "identityReadiness": "reviewed_direct_identity",
-      "genericOnboardingReady": true,
-      "decisionReady": true,
-      "authoritativeFieldCount": 8,
+      "reviewedProfile": "none",
+      "identityReadiness": "unresolved_identity",
+      "genericOnboardingReady": false,
+      "decisionReady": false,
+      "authoritativeFieldCount": 0,
       "actionableGapCount": 0,
-      "terminalGapCount": 0,
+      "terminalGapCount": 8,
       "fields": {
         "water": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "batch09-fishbase-heros-severus"
+            "batch09-fishbase-heros-severus",
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "temperature": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
             "batch09-fishbase-heros-severus",
-            "fishipedia-heros-severus"
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "ph": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
             "batch09-fishbase-heros-severus",
-            "fishipedia-heros-severus"
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "adult_size": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
             "batch09-fishbase-heros-severus",
-            "fishipedia-heros-severus"
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "tank_size": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "fishipedia-heros-severus"
+            "batch09-fishbase-heros-severus",
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "social_behavior": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "fishipedia-heros-severus"
+            "batch09-fishbase-heros-severus",
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "territoriality": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "fishipedia-heros-severus"
+            "batch09-fishbase-heros-severus",
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         },
         "predation": {
-          "status": "reviewed_neutral_or_negative",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "fishipedia-heros-severus"
+            "batch09-fishbase-heros-severus",
+            "seriouslyfish-heros-efasciatus-trade-boundary"
           ],
-          "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "trade_name_taxon_ambiguous"
         }
       }
     },
@@ -5373,6 +5392,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-sphaerichthys-osphromenoides",
             "batch31-fishbase-sphaerichthys-osphromenoides"
           ],
           "authoritySource": "evidence_ceiling",
@@ -5460,6 +5480,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-semaprochilodus-insignis",
             "batch31-fishbase-semaprochilodus-insignis"
           ],
           "authoritySource": "evidence_ceiling",
@@ -8877,6 +8898,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-erpetoichthys-calabaricus",
             "batch31-fishbase-erpetichthys-calabaricus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -8964,6 +8986,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-semaprochilodus-taeniurus",
             "batch31-fishbase-semaprochilodus-taeniurus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -9316,6 +9339,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-sawbwa-resplendens",
             "batch27-fishbase-sawbwa-resplendens"
           ],
           "authoritySource": "evidence_ceiling",
@@ -9488,6 +9512,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-epiplatys-annulatus",
             "batch31-fishbase-epiplatys-annulatus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -10861,6 +10886,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-beaufortia-kweichowensis",
             "batch32-fishbase-beaufortia-kweichowensis"
           ],
           "authoritySource": "evidence_ceiling",
@@ -10893,8 +10919,8 @@
       "identityReadiness": "reviewed_direct_identity",
       "genericOnboardingReady": false,
       "decisionReady": true,
-      "authoritativeFieldCount": 6,
-      "actionableGapCount": 0,
+      "authoritativeFieldCount": 5,
+      "actionableGapCount": 1,
       "terminalGapCount": 2,
       "fields": {
         "water": {
@@ -10966,13 +10992,13 @@
           "reasonCode": null
         },
         "predation": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "reviewed_unknown",
+          "disposition": "targeted_source_expansion",
           "evidenceIds": [
             "journal-ethology-zacco-platypus-sociability"
           ],
           "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "reasonCode": "reviewed_field_unknown"
         }
       }
     },
@@ -11215,6 +11241,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-chanda-ranga",
             "batch32-fishbase-parambassis-ranga"
           ],
           "authoritySource": "evidence_ceiling",
@@ -11397,6 +11424,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-iriatherina-werneri",
             "batch32-fishbase-iriatherina-werneri"
           ],
           "authoritySource": "evidence_ceiling",
@@ -11484,6 +11512,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-pseudomugil-furcatus",
             "batch32-fishbase-pseudomugil-furcatus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -11571,6 +11600,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-sphaerichthys-osphromenoides",
             "batch32-fishbase-sphaerichthys-osphromenoides"
           ],
           "authoritySource": "evidence_ceiling",
@@ -11658,6 +11688,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-semaprochilodus-insignis",
             "batch32-fishbase-semaprochilodus-insignis"
           ],
           "authoritySource": "evidence_ceiling",
@@ -12523,75 +12554,93 @@
       "name": "蓝宝鹦鹉鱼",
       "scientificName": "Amatitlania nigrofasciata var. Blue",
       "lifeType": "fish",
-      "reviewedProfile": "inherited",
-      "identityReadiness": "legacy_reviewed_catalog_object",
+      "reviewedProfile": "none",
+      "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 2,
-      "actionableGapCount": 1,
-      "terminalGapCount": 5,
+      "authoritativeFieldCount": 0,
+      "actionableGapCount": 0,
+      "terminalGapCount": 8,
       "fields": {
         "water": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "temperature": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "ph": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "adult_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "tank_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "social_behavior": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
           "evidenceIds": [
-            "batch39-fishbase-amatitlania-nigrofasciata-blue"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "evidence_ceiling",
-          "reasonCode": "variant_social_not_established"
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "territoriality": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "predation": {
-          "status": "needs_research",
-          "disposition": "targeted_source_expansion",
-          "evidenceIds": [],
-          "authoritySource": "none",
-          "reasonCode": "missing_reviewed_field_authority"
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         }
       }
     },
@@ -12600,75 +12649,93 @@
       "name": "雪玉鹦鹉鱼",
       "scientificName": "Amatitlania nigrofasciata var. White",
       "lifeType": "fish",
-      "reviewedProfile": "inherited",
-      "identityReadiness": "legacy_reviewed_catalog_object",
+      "reviewedProfile": "none",
+      "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 2,
-      "actionableGapCount": 1,
-      "terminalGapCount": 5,
+      "authoritativeFieldCount": 0,
+      "actionableGapCount": 0,
+      "terminalGapCount": 8,
       "fields": {
         "water": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "temperature": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "ph": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "adult_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "tank_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "social_behavior": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
           "evidenceIds": [
-            "batch39-fishbase-amatitlania-nigrofasciata-white"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "evidence_ceiling",
-          "reasonCode": "variant_social_not_established"
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "territoriality": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "predation": {
-          "status": "needs_research",
-          "disposition": "targeted_source_expansion",
-          "evidenceIds": [],
-          "authoritySource": "none",
-          "reasonCode": "missing_reviewed_field_authority"
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         }
       }
     },
@@ -15953,9 +16020,9 @@
       "identityReadiness": "unreviewed_new_object",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 3,
+      "authoritativeFieldCount": 4,
       "actionableGapCount": 1,
-      "terminalGapCount": 4,
+      "terminalGapCount": 3,
       "fields": {
         "water": {
           "status": "reviewed_supported",
@@ -15999,13 +16066,13 @@
           "reasonCode": "compatibility_field_source_strategy_exhausted"
         },
         "social_behavior": {
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
             "batch32-fishbase-chaetodon-auriga"
           ],
-          "authoritySource": "evidence_ceiling",
-          "reasonCode": "species_social_not_established"
+          "authoritySource": "species_knowledge",
+          "reasonCode": null
         },
         "territoriality": {
           "status": "reviewed_unknown",
@@ -17278,84 +17345,83 @@
       "scientificName": "Leporacanthicus cf. galaxias",
       "lifeType": "fish",
       "reviewedProfile": "none",
-      "identityReadiness": "unresolved_identity",
+      "identityReadiness": "reviewed_direct_identity",
       "genericOnboardingReady": false,
-      "decisionReady": false,
-      "authoritativeFieldCount": 0,
-      "actionableGapCount": 0,
-      "terminalGapCount": 8,
+      "decisionReady": true,
+      "authoritativeFieldCount": 4,
+      "actionableGapCount": 3,
+      "terminalGapCount": 1,
       "fields": {
         "water": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
+            "phase2-25-fishbase-leporacanthicus-galaxias"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null
         },
         "temperature": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
+            "phase2-25-fishbase-leporacanthicus-galaxias"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null
         },
         "ph": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
+            "phase2-25-fishbase-leporacanthicus-galaxias"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null
         },
         "adult_size": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
+          "status": "reviewed_supported",
+          "disposition": "ready",
           "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
+            "phase2-25-fishbase-leporacanthicus-galaxias"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "catalog_field_review",
+          "reasonCode": null
         },
         "tank_size": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
-          "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
-          ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "status": "needs_research",
+          "disposition": "targeted_source_expansion",
+          "evidenceIds": [],
+          "authoritySource": "none",
+          "reasonCode": "missing_reviewed_field_authority"
         },
         "social_behavior": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
+          "status": "reviewed_unknown",
+          "disposition": "targeted_source_expansion",
           "evidenceIds": [
             "batch11-fishbase-leporacanthicus-cf-galaxias"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "species_knowledge",
+          "reasonCode": "reviewed_social_mode_unknown"
         },
         "territoriality": {
-          "status": "missing_identity_or_domain",
-          "disposition": "terminal_hold",
-          "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
-          ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "status": "needs_research",
+          "disposition": "targeted_source_expansion",
+          "evidenceIds": [],
+          "authoritySource": "none",
+          "reasonCode": "missing_reviewed_field_authority"
         },
         "predation": {
-          "status": "missing_identity_or_domain",
+          "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
-            "batch11-fishbase-leporacanthicus-cf-galaxias"
+            "l240-scotcat-husbandry-predation-review",
+            "l240-saburai-tankmate-predation-review",
+            "l240-jasonsplecos-predation-review",
+            "l240-aquariumsource-tankmate-review"
           ],
-          "authoritySource": "identity_boundary",
-          "reasonCode": "catalog_variant_identity_unresolved"
+          "authoritySource": "evidence_ceiling",
+          "reasonCode": "species_fish_predation_not_established"
         }
       }
     },
@@ -19154,75 +19220,93 @@
       "name": "蓝宝鹦鹉 (球形)",
       "scientificName": "Amatitlania nigrofasciata var. Jellybean",
       "lifeType": "fish",
-      "reviewedProfile": "inherited",
-      "identityReadiness": "legacy_reviewed_catalog_object",
+      "reviewedProfile": "none",
+      "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
-      "authoritativeFieldCount": 2,
-      "actionableGapCount": 1,
-      "terminalGapCount": 5,
+      "authoritativeFieldCount": 0,
+      "actionableGapCount": 0,
+      "terminalGapCount": 8,
       "fields": {
         "water": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "temperature": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "ph": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "adult_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "tank_size": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
-          "evidenceIds": [],
-          "authoritySource": "variant_evidence_ceiling",
-          "reasonCode": "variant_identity_research_exhausted"
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "social_behavior": {
-          "status": "reviewed_unknown",
+          "status": "missing_identity_or_domain",
           "disposition": "terminal_hold",
           "evidenceIds": [
-            "batch39-fishbase-amatitlania-nigrofasciata-jellybean"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "evidence_ceiling",
-          "reasonCode": "variant_social_not_established"
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "territoriality": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
           "evidenceIds": [
-            "convict-cichlid-territory-study"
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
           ],
-          "authoritySource": "compatibility_profile",
-          "reasonCode": null
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         },
         "predation": {
-          "status": "needs_research",
-          "disposition": "targeted_source_expansion",
-          "evidenceIds": [],
-          "authoritySource": "none",
-          "reasonCode": "missing_reviewed_field_authority"
+          "status": "missing_identity_or_domain",
+          "disposition": "terminal_hold",
+          "evidenceIds": [
+            "batch03-fishbase-amatitlania-nigrofasciata",
+            "biology-2026-mini-parrot-taxonomy-boundary"
+          ],
+          "authoritySource": "identity_boundary",
+          "reasonCode": "commercial_hybrid_identity_unresolved"
         }
       }
     },
@@ -22977,11 +23061,11 @@
       "lifeType": "fish",
       "reviewedProfile": "direct",
       "identityReadiness": "reviewed_canonical_variant",
-      "genericOnboardingReady": true,
+      "genericOnboardingReady": false,
       "decisionReady": true,
-      "authoritativeFieldCount": 8,
+      "authoritativeFieldCount": 7,
       "actionableGapCount": 0,
-      "terminalGapCount": 0,
+      "terminalGapCount": 1,
       "fields": {
         "water": {
           "status": "reviewed_supported",
@@ -23006,15 +23090,15 @@
           "reasonCode": null
         },
         "ph": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "reviewed_unknown",
+          "disposition": "terminal_hold",
           "evidenceIds": [
             "france-cichlid-altolamprologus-calvus-gold-phase2-01",
             "destin-tanganyika-altolamprologus-calvus-gold-phase2-01",
             "batch09-fishbase-altolamprologus-calvus"
           ],
           "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "reasonCode": "reviewed_inheritance_not_allowed"
         },
         "adult_size": {
           "status": "reviewed_supported",
@@ -27476,7 +27560,7 @@
     {
       "speciesId": "sp_0321",
       "name": "草皮珊瑚",
-      "scientificName": "Pachyclavularia violacea",
+      "scientificName": "Briareum violaceum",
       "lifeType": "coral",
       "reviewedProfile": "none",
       "identityReadiness": "unreviewed_new_object",
@@ -27563,7 +27647,7 @@
     {
       "speciesId": "sp_0322",
       "name": "蛙卵珊瑚",
-      "scientificName": "Euphyllia divisas",
+      "scientificName": "Fimbriaphyllia divisa",
       "lifeType": "coral",
       "reviewedProfile": "none",
       "identityReadiness": "unreviewed_new_object",
@@ -27824,7 +27908,7 @@
     {
       "speciesId": "sp_0325",
       "name": "紫点海葵",
-      "scientificName": "Heteractis crispa",
+      "scientificName": "Radianthus crispa",
       "lifeType": "coral",
       "reviewedProfile": "none",
       "identityReadiness": "unreviewed_new_object",
@@ -28520,7 +28604,7 @@
     {
       "speciesId": "sp_0333",
       "name": "蓝地毯海葵",
-      "scientificName": "Stichodactyla haddoni Blue",
+      "scientificName": "Stichodactyla haddoni",
       "lifeType": "coral",
       "reviewedProfile": "none",
       "identityReadiness": "unreviewed_new_object",
@@ -35066,11 +35150,11 @@
       "lifeType": "fish",
       "reviewedProfile": "direct",
       "identityReadiness": "reviewed_canonical_variant",
-      "genericOnboardingReady": true,
+      "genericOnboardingReady": false,
       "decisionReady": true,
-      "authoritativeFieldCount": 8,
+      "authoritativeFieldCount": 7,
       "actionableGapCount": 0,
-      "terminalGapCount": 0,
+      "terminalGapCount": 1,
       "fields": {
         "water": {
           "status": "reviewed_supported",
@@ -35097,8 +35181,8 @@
           "reasonCode": null
         },
         "ph": {
-          "status": "reviewed_supported",
-          "disposition": "ready",
+          "status": "reviewed_unknown",
+          "disposition": "terminal_hold",
           "evidenceIds": [
             "fishbook-channa-stewartii-karbi-anglong-phase2-07",
             "golden-aquaria-channa-stewartii-karbi-anglong-phase2-07",
@@ -35106,7 +35190,7 @@
             "seriouslyfish-channa-stewartii"
           ],
           "authoritySource": "catalog_field_review",
-          "reasonCode": null
+          "reasonCode": "reviewed_inheritance_not_allowed"
         },
         "adult_size": {
           "status": "reviewed_supported",
@@ -36535,7 +36619,7 @@
       "scientificName": "Pomacea bridgesii",
       "lifeType": "invertebrate",
       "reviewedProfile": "none",
-      "identityReadiness": "unreviewed_new_object",
+      "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
       "authoritativeFieldCount": 0,
@@ -38920,7 +39004,7 @@
       "scientificName": "Pomacea bridgesii",
       "lifeType": "invertebrate",
       "reviewedProfile": "none",
-      "identityReadiness": "unreviewed_new_object",
+      "identityReadiness": "unresolved_identity",
       "genericOnboardingReady": false,
       "decisionReady": false,
       "authoritativeFieldCount": 0,
@@ -39150,6 +39234,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-kryptopterus-vitreolus",
             "batch37-fishbase-kryptopterus-vitreolus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -39857,7 +39942,7 @@
     },
     {
       "speciesId": "sp_0467",
-      "name": "黑尾大勾",
+      "name": "黑扯旗",
       "scientificName": "Hyphessobrycon megalopterus",
       "lifeType": "fish",
       "reviewedProfile": "none",
@@ -39917,6 +40002,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-megalamphodus-megalopterus",
             "batch38-fishbase-hyphessobrycon-megalopterus"
           ],
           "authoritySource": "evidence_ceiling",
@@ -40184,6 +40270,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-hyphessobrycon-herbertaxelrodi",
             "batch38-fishbase-hyphessobrycon-herbertaxelrodi"
           ],
           "authoritySource": "evidence_ceiling",
@@ -40271,6 +40358,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-makunaima-pittieri",
             "batch38-fishbase-moenkhausia-pittieri"
           ],
           "authoritySource": "evidence_ceiling",
@@ -40359,6 +40447,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-thayeria-boehlkei",
             "batch38-fishbase-thayeria-boehlkei"
           ],
           "authoritySource": "evidence_ceiling",
@@ -40447,6 +40536,7 @@
           "status": "reviewed_unknown",
           "disposition": "terminal_hold",
           "evidenceIds": [
+            "seriouslyfish-nannostomus-beckfordi-husbandry",
             "batch39-fishbase-nannostomus-beckfordi"
           ],
           "authoritySource": "evidence_ceiling",

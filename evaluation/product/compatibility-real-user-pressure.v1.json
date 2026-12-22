@@ -80,7 +80,7 @@
         }
       ],
       "snapshot": {
-        "status": "compatible",
+        "status": "insufficient_data",
         "normalizedItems": [
           {
             "speciesId": "sp_0431",
@@ -138,7 +138,8 @@
         "unknownReason": "unresolved_identity",
         "ruleCodes": [
           "species_identity_unresolved",
-          "identity_water_unresolved"
+          "identity_water_unresolved",
+          "identity_temperature_unresolved"
         ]
       }
     },
@@ -183,7 +184,8 @@
         "status": "insufficient_data",
         "unknownReason": "public_evidence_insufficient",
         "ruleCodes": [
-          "species_public_evidence_insufficient"
+          "species_public_evidence_insufficient",
+          "public_evidence_temperature_insufficient"
         ]
       }
     },
@@ -350,19 +352,19 @@
         }
       ],
       "snapshot": {
-        "ordinaryStatus": "compatible",
+        "ordinaryStatus": "caution",
         "breedingStatus": "caution"
       }
     },
     {
       "id": "missing-user-tank-input",
-      "title": "用户没填鱼缸参数时明确要求补输入，不把它伪装成物种资料缺失",
+      "title": "区分无目标缸的物种初筛与真实入缸缺少鱼缸信息，两者都不是入缸许可",
       "expectedBoundaryStage": "input_normalization",
       "firstDivergence": null,
       "probes": [
         {
           "stage": "input_normalization",
-          "check": "missing tank input is explicit",
+          "check": "species-only preview and missing actual tank input are separate",
           "pass": true,
           "detail": null
         },
@@ -374,7 +376,7 @@
         },
         {
           "stage": "action_plan",
-          "check": "plan asks for tank input before predicting safety",
+          "check": "preview remains explicitly non-admitting and actual missing tank is a user input gap",
           "pass": true,
           "detail": null
         },
@@ -392,8 +394,8 @@
         }
       ],
       "snapshot": {
-        "status": "insufficient_data",
-        "unknownReason": "missing_user_input"
+        "status": "caution",
+        "unknownReason": null
       }
     },
     {
@@ -438,7 +440,7 @@
         "readiness": "partial",
         "judgment": "条件混养",
         "reason": "当前空间不足；按成体需求至少需要 200L 水体且 100cm 缸长。",
-        "action": "至少满足 200L 水体且 100cm 缸长后再考虑加入。",
+        "action": "至少满足 200L 水体且 100cm 缸长后再考虑加入。 缺少已审核的直接正向配对依据，先不要加入鱼缸。",
         "optionalInputSignals": [
           "tank_temperature_unreported"
         ]
@@ -446,7 +448,7 @@
     },
     {
       "id": "adjustment-recheck-improves-outcome",
-      "title": "降低总负荷后必须能重新计算出更好的结果，而不是只给静态建议",
+      "title": "降低总负荷后重新计算并消除已知负荷风险，独立入缸缺证继续保留",
       "expectedBoundaryStage": null,
       "firstDivergence": null,
       "probes": [
@@ -458,7 +460,7 @@
         },
         {
           "stage": "whole_tank_aggregation",
-          "check": "reduced quantities clear overload and improve verdict",
+          "check": "reduced quantities clear overload but cannot manufacture positive admission proof",
           "pass": true,
           "detail": null
         },
@@ -494,8 +496,8 @@
         }
       ],
       "snapshot": {
-        "before": "caution",
-        "after": "compatible",
+        "before": "insufficient_data",
+        "after": "insufficient_data",
         "clearedRisk": "bioload"
       }
     },
@@ -540,8 +542,7 @@
         "status": "not_recommended",
         "pairCount": 15,
         "blockingFamilies": [
-          "aggression",
-          "territory"
+          "aggression"
         ],
         "warningFamilies": [
           "aggression",
@@ -556,16 +557,6 @@
             "sourceRuleCode": "pair_rule_fin_nipping_long_fin_conflict",
             "speciesIds": [
               "sp_0436",
-              "sp_0439"
-            ]
-          },
-          {
-            "riskFamily": "territory",
-            "resolutionMode": "deterministic_clearance",
-            "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-            "sourceRuleCode": "territorial_conflict",
-            "speciesIds": [
-              "sp_0010",
               "sp_0439"
             ]
           }
@@ -630,7 +621,7 @@
       "snapshot": {
         "before": {
           "status": "caution",
-          "primaryAction": "当前鱼缸空间不够",
+          "primaryAction": "先处理鱼缸空间不足",
           "firstTarget": "space"
         },
         "after": {
@@ -674,6 +665,8 @@
       "snapshot": {
         "status": "caution",
         "warningFamilies": [
+          "group_size",
+          "predation",
           "space",
           "territory"
         ],
@@ -690,11 +683,12 @@
             ]
           },
           {
-            "riskFamily": "space",
+            "riskFamily": "group_size",
             "resolutionMode": "parameter_recheck",
-            "criterion": "调整鱼缸尺寸或数量后重新评估；相关 tank length / volume / space 规则必须不再触发，并继续确认实际活动与进食正常。",
-            "sourceRuleCode": "tank_volume_below_species_minimum",
+            "criterion": "天使鱼（神仙鱼） 数量达到至少 5 条/只，重新评估后 group_size 风险必须消失。",
+            "sourceRuleCode": "minimum_group_not_met",
             "speciesIds": [
+              "sp_0431",
               "sp_0446"
             ]
           }
@@ -758,17 +752,19 @@
       ],
       "snapshot": {
         "before": {
-          "primaryAction": "至少需要 200L 水体且 100cm 缸长再考虑加入。",
-          "firstNextStep": "至少需要 200L 水体且 100cm 缸长再考虑加入。",
+          "primaryAction": "备选方案至少需要 100cm 缸长；先调整空间并重新评估。缺少已审核的直接正向配对依据，先不要加入鱼缸。",
+          "firstNextStep": "至少需要 200L 水体且 100cm 缸长再考虑加入。 这只是调整备选方案，缺少已审核的直接正向配对依据，先不要加入鱼缸。",
           "firstTarget": "space"
         },
         "after": {
-          "primaryAction": "先保证有足够的可用空间、遮挡和退让路线，并准备可立即分隔的方案；不要因为暂时没有追逐就直接判定长期安全。",
-          "firstNextStep": "先不要加入 天使鱼（神仙鱼）；先为它与 红绿灯 规划遮挡、退让路线和可立即分隔的方案。",
+          "primaryAction": "先规划足够空间、遮挡和退让路线，准备可立即分隔的方案。缺少已审核的直接正向配对依据，先不要加入鱼缸。",
+          "firstNextStep": "先不要加入 天使鱼（神仙鱼）；先为它与 红绿灯 规划遮挡、退让路线和可立即分隔的方案。 这只是调整备选方案，缺少已审核的直接正向配对依据，先不要加入鱼缸。",
           "firstTarget": "territory",
           "remainingWarningCodes": [
             "territorial_pressure_context",
-            "tank_volume_below_species_minimum"
+            "minimum_group_not_met",
+            "tank_volume_below_species_minimum",
+            "predation_scope_uncertain"
           ]
         }
       }
@@ -819,7 +815,7 @@
       "snapshot": {
         "individualStatuses": {
           "firstCandidate": "caution",
-          "secondCandidate": "compatible"
+          "secondCandidate": "insufficient_data"
         },
         "combinedStatus": "not_recommended",
         "candidatePairStatus": "not_recommended",
@@ -831,16 +827,6 @@
             "sourceRuleCode": "predation_risk",
             "speciesIds": [
               "sp_0011",
-              "sp_0118"
-            ]
-          },
-          {
-            "riskFamily": "territory",
-            "resolutionMode": "deterministic_clearance",
-            "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-            "sourceRuleCode": "territorial_conflict",
-            "speciesIds": [
-              "sp_0015",
               "sp_0118"
             ]
           }
@@ -889,6 +875,7 @@
         "dataLimitation": "unresolved_identity",
         "missingCodes": [
           "behavior_evidence_unreviewed",
+          "species_identity_unresolved",
           "behavior_evidence_unreviewed"
         ],
         "blockingFamilies": [
@@ -900,13 +887,13 @@
     },
     {
       "id": "multi-cause-ordered-action-sequence",
-      "title": "三个以上可调风险同时存在时，机器层保留完整处理顺序而主层只推进当前一步",
+      "title": "三个以上已知可调风险同时存在时，即使入缸证明不足也保留处理顺序，主层只推进当前一步",
       "expectedBoundaryStage": "action_plan",
       "firstDivergence": null,
       "probes": [
         {
           "stage": "whole_tank_aggregation",
-          "check": "the tank is caution-only with at least three distinct adjustable families",
+          "check": "admission proof is incomplete while at least three independently known adjustable families remain",
           "pass": true,
           "detail": null
         },
@@ -936,7 +923,7 @@
         }
       ],
       "snapshot": {
-        "status": "caution",
+        "status": "insufficient_data",
         "warningFamilies": [
           "aggression",
           "group_size",
@@ -992,6 +979,60 @@
               "speciesIds": [
                 "sp_0010",
                 "sp_0436"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 4,
+            "state": "next",
+            "riskFamily": "positive_life_stage_unverified",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_life_stage_unverified",
+            "resolutionTarget": {
+              "riskFamily": "positive_life_stage_unverified",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_life_stage_unverified",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0431"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 5,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0010",
+                "sp_0012"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 6,
+            "state": "next",
+            "riskFamily": "positive_tank_water_unverified",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_tank_water_unverified",
+            "resolutionTarget": {
+              "riskFamily": "positive_tank_water_unverified",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_tank_water_unverified",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0431"
               ]
             },
             "blockedByHardStop": false
@@ -1066,6 +1107,42 @@
               ]
             },
             "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
+            "riskFamily": "group_size",
+            "action": "把 天使鱼（神仙鱼） 计划数量从 2 调整到至少 5 条/只，再重新判断是否加入。",
+            "sourceRuleCode": "minimum_group_not_met",
+            "resolutionTarget": {
+              "riskFamily": "group_size",
+              "resolutionMode": "parameter_recheck",
+              "criterion": "天使鱼（神仙鱼） 数量达到至少 5 条/只，重新评估后 group_size 风险必须消失。",
+              "sourceRuleCode": "minimum_group_not_met",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 4,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
           }
         ],
         "afterSequence": [
@@ -1090,6 +1167,24 @@
           {
             "order": 2,
             "state": "next",
+            "riskFamily": "group_size",
+            "action": "把 天使鱼（神仙鱼） 计划数量从 2 调整到至少 5 条/只，再重新判断是否加入。",
+            "sourceRuleCode": "minimum_group_not_met",
+            "resolutionTarget": {
+              "riskFamily": "group_size",
+              "resolutionMode": "parameter_recheck",
+              "criterion": "天使鱼（神仙鱼） 数量达到至少 5 条/只，重新评估后 group_size 风险必须消失。",
+              "sourceRuleCode": "minimum_group_not_met",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
             "riskFamily": "space",
             "action": "至少需要 200L 水体再考虑加入。",
             "sourceRuleCode": "tank_volume_below_species_minimum",
@@ -1099,6 +1194,24 @@
               "criterion": "调整鱼缸尺寸或数量后重新评估；相关 tank length / volume / space 规则必须不再触发，并继续确认实际活动与进食正常。",
               "sourceRuleCode": "tank_volume_below_species_minimum",
               "speciesIds": [
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 4,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0431",
                 "sp_0446"
               ]
             },
@@ -1155,24 +1268,6 @@
           },
           {
             "order": 2,
-            "state": "next",
-            "riskFamily": "territory",
-            "action": "当前存在明确领地冲突；不要继续执行这组混养计划，应先分隔或更换冲突组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
-            "resolutionTarget": {
-              "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
-              "speciesIds": [
-                "sp_0010",
-                "sp_0439"
-              ]
-            },
-            "blockedByHardStop": false
-          },
-          {
-            "order": 3,
             "state": "deferred",
             "riskFamily": "group_size",
             "action": "把 黑裙鱼 计划数量从 6 调整到至少 12 条/只，再重新判断是否加入。",
@@ -1189,7 +1284,7 @@
             "blockedByHardStop": true
           },
           {
-            "order": 4,
+            "order": 3,
             "state": "deferred",
             "riskFamily": "ph",
             "action": "先确认 黑裙鱼 与 孔雀鱼 有可长期维持的共同 pH 区间，再决定是否加入。",
@@ -1202,6 +1297,60 @@
               "speciesIds": [
                 "sp_0010",
                 "sp_0436"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 4,
+            "state": "deferred",
+            "riskFamily": "positive_life_stage_unverified",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_life_stage_unverified",
+            "resolutionTarget": {
+              "riskFamily": "positive_life_stage_unverified",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_life_stage_unverified",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0431"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 5,
+            "state": "deferred",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0010",
+                "sp_0012"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 6,
+            "state": "deferred",
+            "riskFamily": "positive_tank_water_unverified",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_tank_water_unverified",
+            "resolutionTarget": {
+              "riskFamily": "positive_tank_water_unverified",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_tank_water_unverified",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0431"
               ]
             },
             "blockedByHardStop": true
@@ -1263,21 +1412,22 @@
           },
           {
             "order": 2,
-            "state": "next",
+            "state": "deferred",
             "riskFamily": "territory",
-            "action": "当前存在明确领地冲突；不要继续执行这组混养计划，应先分隔或更换冲突组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
+            "action": "先不要加入 月光鱼；先为它与 接吻鱼 规划遮挡、退让路线和可立即分隔的方案。",
+            "sourceRuleCode": "territorial_pressure_context",
             "resolutionTarget": {
               "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
+              "resolutionMode": "behavioral_recheck",
+              "criterion": "为 月光鱼 与 接吻鱼 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
+              "sourceRuleCode": "territorial_pressure_context",
               "speciesIds": [
+                "sp_0011",
                 "sp_0015",
                 "sp_0118"
               ]
             },
-            "blockedByHardStop": false
+            "blockedByHardStop": true
           },
           {
             "order": 3,
@@ -1310,6 +1460,42 @@
               "sourceRuleCode": "hard_species",
               "speciesIds": [
                 "sp_0118"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 5,
+            "state": "deferred",
+            "riskFamily": "positive_life_stage_unverified",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_life_stage_unverified",
+            "resolutionTarget": {
+              "riskFamily": "positive_life_stage_unverified",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_life_stage_unverified",
+              "speciesIds": [
+                "sp_0015",
+                "sp_0118"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 6,
+            "state": "deferred",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0011",
+                "sp_0015"
               ]
             },
             "blockedByHardStop": true
@@ -1384,20 +1570,20 @@
             },
             {
               "order": 2,
-              "state": "next",
+              "state": "deferred",
               "riskFamily": "space",
               "action": "至少需要 432L 水体且 120cm 缸长再考虑加入。",
-              "sourceRuleCode": "volume_too_small",
+              "sourceRuleCode": "tank_length_below_species_minimum",
               "resolutionTarget": {
                 "riskFamily": "space",
                 "resolutionMode": "parameter_recheck",
                 "criterion": "调整鱼缸尺寸或数量后重新评估；相关 tank length / volume / space 规则必须不再触发，并继续确认实际活动与进食正常。",
-                "sourceRuleCode": "volume_too_small",
+                "sourceRuleCode": "tank_length_below_species_minimum",
                 "speciesIds": [
                   "sp_0048"
                 ]
               },
-              "blockedByHardStop": false
+              "blockedByHardStop": true
             },
             {
               "order": 3,
@@ -1571,6 +1757,24 @@
               ]
             },
             "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0015"
+              ]
+            },
+            "blockedByHardStop": false
           }
         ],
         "afterSequence": [
@@ -1585,6 +1789,24 @@
               "resolutionMode": "behavioral_recheck",
               "criterion": "为 樱桃灯 与 接吻鱼 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
               "sourceRuleCode": "territorial_pressure_context",
+              "speciesIds": [
+                "sp_0012",
+                "sp_0015"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 2,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
               "speciesIds": [
                 "sp_0012",
                 "sp_0015"
@@ -1635,9 +1857,11 @@
       "snapshot": {
         "status": "insufficient_data",
         "domainRuleCodes": [
+          "predation_scope_uncertain",
           "territorial_pressure_context",
           "tank_volume_missing",
-          "tank_temperature_unreported"
+          "tank_temperature_unreported",
+          "minimum_group_not_met"
         ],
         "missingCodes": [
           "tank_volume_missing"
@@ -1647,7 +1871,7 @@
             "order": 1,
             "state": "current",
             "riskFamily": "space",
-            "action": "请先填写鱼缸长度；当前组合涉及已审核的 100cm 缸长 条件，填写后再重新评估。",
+            "action": "请先补齐鱼缸尺寸或实际水体容量，再重新评估空间是否满足要求。",
             "sourceRuleCode": "tank_volume_missing",
             "resolutionTarget": {
               "riskFamily": "space",
@@ -1662,7 +1886,7 @@
             "blockedByHardStop": false
           }
         ],
-        "primaryAction": "先填写鱼缸长度；这次判断涉及已审核的 100cm 缸长 条件，填写后再算一次。"
+        "primaryAction": "先补齐鱼缸长宽高（缸长）或实际水体容量，再算一次。"
       }
     },
     {
@@ -1673,13 +1897,13 @@
       "probes": [
         {
           "stage": "whole_tank_aggregation",
-          "check": "multiple distinct pairs independently contribute hard blocks",
+          "check": "multiple distinct pairs independently contribute hard blocks; territorial warnings stay deferred",
           "pass": true,
           "detail": null
         },
         {
           "stage": "action_plan",
-          "check": "machine sequence retains multiple blocking families behind one current action",
+          "check": "machine sequence retains actual blocking families and deferred territorial risks",
           "pass": true,
           "detail": null
         },
@@ -1705,15 +1929,14 @@
       "snapshot": {
         "status": "not_recommended",
         "hardPairIds": [
-          "sp_0049__sp_0011",
-          "sp_0049__sp_0446",
+          "sp_0011__sp_0049",
+          "sp_0049__sp_0058",
           "sp_0049__sp_0431",
-          "sp_0049__sp_0058"
+          "sp_0049__sp_0446"
         ],
         "blockingFamilies": [
           "predation",
-          "housing",
-          "territory"
+          "housing"
         ],
         "actionSequence": [
           {
@@ -1753,24 +1976,48 @@
           },
           {
             "order": 3,
-            "state": "next",
+            "state": "deferred",
             "riskFamily": "territory",
-            "action": "不要加入 九间贝；它与 珍珠赤雷龙 存在明确领地冲突，应分隔或更换组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
+            "action": "先不要加入 月光鱼；先为它与 珍珠赤雷龙 规划遮挡、退让路线和可立即分隔的方案。",
+            "sourceRuleCode": "territorial_pressure_context",
             "resolutionTarget": {
               "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "珍珠赤雷龙 与 九间贝 已通过分隔或更换组合消除明确领地冲突，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
+              "resolutionMode": "behavioral_recheck",
+              "criterion": "为 月光鱼 与 珍珠赤雷龙 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
+              "sourceRuleCode": "territorial_pressure_context",
               "speciesIds": [
+                "sp_0011",
                 "sp_0049",
-                "sp_0058"
+                "sp_0058",
+                "sp_0431",
+                "sp_0446"
               ]
             },
-            "blockedByHardStop": false
+            "blockedByHardStop": true
           },
           {
             "order": 4,
+            "state": "deferred",
+            "riskFamily": "group_size",
+            "action": "群体数量达到该物种已审核最低要求，并重新评估确认 group_size 风险消失。",
+            "sourceRuleCode": "minimum_group_not_met",
+            "resolutionTarget": {
+              "riskFamily": "group_size",
+              "resolutionMode": "parameter_recheck",
+              "criterion": "群体数量达到该物种已审核最低要求，并重新评估确认 group_size 风险消失。",
+              "sourceRuleCode": "minimum_group_not_met",
+              "speciesIds": [
+                "sp_0011",
+                "sp_0049",
+                "sp_0058",
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 5,
             "state": "deferred",
             "riskFamily": "ph",
             "action": "先确认 九间贝 与 珍珠赤雷龙 有可长期维持的共同 pH 区间，再决定是否加入。",
@@ -1782,6 +2029,24 @@
               "sourceRuleCode": "ph_range_conflict",
               "speciesIds": [
                 "sp_0049",
+                "sp_0058"
+              ]
+            },
+            "blockedByHardStop": true
+          },
+          {
+            "order": 6,
+            "state": "deferred",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0011",
                 "sp_0058"
               ]
             },
@@ -1842,6 +2107,42 @@
               "resolutionMode": "behavioral_recheck",
               "criterion": "为 红绿灯 与 天使鱼（神仙鱼） 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
               "sourceRuleCode": "territorial_pressure_context",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 2,
+            "state": "next",
+            "riskFamily": "group_size",
+            "action": "把 天使鱼（神仙鱼） 计划数量从 2 调整到至少 5 条/只，再重新判断是否加入。",
+            "sourceRuleCode": "minimum_group_not_met",
+            "resolutionTarget": {
+              "riskFamily": "group_size",
+              "resolutionMode": "parameter_recheck",
+              "criterion": "天使鱼（神仙鱼） 数量达到至少 5 条/只，重新评估后 group_size 风险必须消失。",
+              "sourceRuleCode": "minimum_group_not_met",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0446"
+              ]
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
               "speciesIds": [
                 "sp_0431",
                 "sp_0446"
@@ -2009,6 +2310,24 @@
               "speciesIds": []
             },
             "blockedByHardStop": false
+          },
+          {
+            "order": 4,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0443"
+              ]
+            },
+            "blockedByHardStop": false
           }
         ],
         "afterSequence": [
@@ -2041,6 +2360,24 @@
               "criterion": "降低总负荷或提升过滤维护能力后重新评估；bioload 风险不再触发，且实际呼吸、进食与水质波动保持稳定。",
               "sourceRuleCode": "bioload_screening_high",
               "speciesIds": []
+            },
+            "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0443"
+              ]
             },
             "blockedByHardStop": false
           }
@@ -2118,18 +2455,42 @@
           },
           {
             "riskFamily": "territory",
-            "sourceRuleCode": "territorial_conflict",
+            "sourceRuleCode": "territorial_pressure_context",
             "speciesIds": [
+              "sp_0011",
               "sp_0049",
-              "sp_0058"
+              "sp_0058",
+              "sp_0431",
+              "sp_0446"
             ],
-            "state": "next"
+            "state": "deferred"
+          },
+          {
+            "riskFamily": "group_size",
+            "sourceRuleCode": "minimum_group_not_met",
+            "speciesIds": [
+              "sp_0011",
+              "sp_0049",
+              "sp_0058",
+              "sp_0431",
+              "sp_0446"
+            ],
+            "state": "deferred"
           },
           {
             "riskFamily": "ph",
             "sourceRuleCode": "ph_range_conflict",
             "speciesIds": [
               "sp_0049",
+              "sp_0058"
+            ],
+            "state": "deferred"
+          },
+          {
+            "riskFamily": "missing_information",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "speciesIds": [
+              "sp_0011",
               "sp_0058"
             ],
             "state": "deferred"
@@ -2141,7 +2502,7 @@
     },
     {
       "id": "three-stage-recheck-advances-to-compatible",
-      "title": "连续两次处理后必须按当前鱼缸重新推进：先清 hard block，再处理剩余 territory，最后才进入 compatible；任何旧动作都不能残留",
+      "title": "连续调整后按当前鱼缸重算：清除硬阻断和领地风险后，只剩单一物种时提示尚未形成混养配对，不残留旧动作",
       "expectedBoundaryStage": "action_plan",
       "firstDivergence": null,
       "probes": [
@@ -2204,12 +2565,12 @@
         "statuses": [
           "not_recommended",
           "caution",
-          "compatible"
+          "insufficient_data"
         ],
         "firstFamilies": [
           "housing",
           "territory",
-          null
+          "positive_pair_not_selected"
         ]
       }
     },
@@ -2293,6 +2654,24 @@
               "speciesIds": []
             },
             "blockedByHardStop": false
+          },
+          {
+            "order": 3,
+            "state": "next",
+            "riskFamily": "missing_information",
+            "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+            "sourceRuleCode": "positive_pair_direct_evidence_missing",
+            "resolutionTarget": {
+              "riskFamily": "missing_information",
+              "resolutionMode": "information_required",
+              "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "speciesIds": [
+                "sp_0431",
+                "sp_0443"
+              ]
+            },
+            "blockedByHardStop": false
           }
         ]
       }
@@ -2357,7 +2736,7 @@
               "order": 1,
               "state": "current",
               "riskFamily": "space",
-              "action": "请先填写鱼缸长度；当前组合涉及已审核的 75cm 缸长 条件，填写后再重新评估。",
+              "action": "请先补齐鱼缸尺寸或实际水体容量，再重新评估空间是否满足要求。",
               "sourceRuleCode": "tank_volume_missing",
               "resolutionTarget": {
                 "riskFamily": "space",
@@ -2372,11 +2751,13 @@
               "blockedByHardStop": false
             }
           ],
-          "action": "先填写鱼缸长度；这次判断涉及已审核的 75cm 缸长 条件，填写后再算一次。"
+          "action": "先补齐鱼缸长宽高（缸长）或实际水体容量，再算一次。"
         },
         "after": {
           "status": "caution",
-          "missingCodes": [],
+          "missingCodes": [
+            "positive_pair_direct_evidence_missing"
+          ],
           "exposedSequence": [
             {
               "order": 1,
@@ -2395,9 +2776,27 @@
                 ]
               },
               "blockedByHardStop": false
+            },
+            {
+              "order": 2,
+              "state": "next",
+              "riskFamily": "missing_information",
+              "action": "请先补齐这次判断真正缺少的关键信息，再重新运行混养判断。",
+              "sourceRuleCode": "positive_pair_direct_evidence_missing",
+              "resolutionTarget": {
+                "riskFamily": "missing_information",
+                "resolutionMode": "information_required",
+                "criterion": "补齐对应身份、公开证据、物种核心事实或鱼缸输入后重新运行混养判断；新结论生成前不得把风险视为已解除。",
+                "sourceRuleCode": "positive_pair_direct_evidence_missing",
+                "speciesIds": [
+                  "sp_0010",
+                  "sp_0011"
+                ]
+              },
+              "blockedByHardStop": false
             }
           ],
-          "action": "先测一次当前稳定 pH，并确认组合是否存在可长期维持的共同区间；如果只能卡在边界值，不要先加鱼再观察。"
+          "action": "测量当前稳定 pH，核对双方已审核的共同区间，不要为了勉强混养突然改变水质。缺少已审核的直接正向配对依据，先不要加入鱼缸。"
         }
       }
     }
