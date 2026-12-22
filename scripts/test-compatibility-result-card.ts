@@ -248,7 +248,8 @@ assert.match(resetMatch[1], /addFishAssessmentRequestRef\.current \+= 1/);
 assert.match(resetMatch[1], /setIsAddFishAssessmentLoading\(false\)/);
 assert.match(resetMatch[1], /setAddFishProductAssessment\(null\)/);
 assert.match(resetMatch[1], /setAddFishCompatibilityReview\(null\)/);
-assert.equal((aquariumSource.match(/setAddFishCompatibilityReview\(null\);/g) || []).length, 1, 'all exits/edits must clear review through the reset helper so stale async explanations cannot revive');
+assert.equal((aquariumSource.match(/setAddFishCompatibilityReview\(null\)/g) || []).length, 1, 'all exits/edits must clear review through the reset helper so stale async explanations cannot revive');
+assert.match(aquariumSource, /handleAddFishSubmit=\{addFishCompatibilityReview\s*\? addFishCompatibilityReview\.policy === 'block'\s*\? resetAddFishAssessmentState\s*:/, 'blocked footer action must use the shared reset helper');
 assert.match(cardSource,/onClick=\{resetAddFishAssessmentState\}/);
 
 const serviceSource = readFileSync(new URL('../src/services/compatibility/compatibility-assessment.service.ts', import.meta.url), 'utf8');
