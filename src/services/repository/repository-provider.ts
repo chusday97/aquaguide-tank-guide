@@ -27,10 +27,11 @@ const modeForSession = (hasSession: boolean) => selectRepositoryMode(
 );
 
 export const getAquaGuideRepository = (mode: RepositoryMode): AquaGuideRepository => (
-  mode === 'cloud' ? apiRepository : localRepository
+  mode === 'cloud' && import.meta.env?.DEV === true ? apiRepository : localRepository
 );
-
 export const resolveRepositoryMode = async (): Promise<RepositoryMode> => {
+  // Public builds keep the existing local-only product contract until cloud QA is accepted.
+  if (import.meta.env?.DEV !== true) return 'local';
   if (isInteractivePreviewActive()) return 'local';
   if (!supabase) return 'local';
   const { data, error } = await supabase.auth.getSession();
@@ -49,6 +50,7 @@ export type AquariumCloudMigrationPreflight =
   | { outcome: 'review_required'; comparison: AquariumMigrationComparison };
 
 export const inspectAquariumCloudMigrationReadOnly = async (): Promise<AquariumCloudMigrationPreflight> => {
+  if (import.meta.env?.DEV !== true) return { outcome: 'blocked', reason: 'preview_local_only' };
   if (isInteractivePreviewActive()) return { outcome: 'blocked', reason: 'preview_local_only' };
   if (!supabase) return { outcome: 'blocked', reason: 'auth_unavailable' };
 
@@ -93,7 +95,9 @@ export const inspectAquariumCloudMigrationReadOnly = async (): Promise<AquariumC
   }
 };
 
-export const subscribeToRepositoryMode = (listener: (mode: RepositoryMode) => void) => {  if (!supabase) return () => undefined;
+export const subscribeToRepositoryMode = (listener: (mode: RepositoryMode) => void) => {
+  if (import.meta.env?.DEV !== true) return () => undefined;
+  if (!supabase) return () => undefined;
   if (isInteractivePreviewActive()) return () => undefined;
   const { data } = supabase.auth.onAuthStateChange((_event, session) => listener(modeForSession(Boolean(session))));
   return () => data.subscription.unsubscribe();

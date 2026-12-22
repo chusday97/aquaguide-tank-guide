@@ -7,7 +7,30 @@ import { authService } from '../services/auth/auth.service';
 import { resolveRepositoryMode, type RepositoryMode } from '../services/repository/repository-provider';
 
 export default function Login() {
+  return import.meta.env.DEV ? <DevelopmentAccountLogin /> : <DeferredAccountLogin />;
+}
+
+function DeferredAccountLogin() {
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+  const isEn = Boolean(i18n.language?.startsWith('en'));
+  return (
+    <div className="workspace--standalone flex min-h-[100dvh] items-center justify-center bg-[#dfe8e5] px-4 py-8 text-ink">
+      <main className="w-full max-w-[460px] rounded-[30px] border border-white/80 bg-white p-6 shadow-[0_24px_70px_rgba(27,77,62,0.14)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-[18px] bg-emerald-800 text-white"><Cloud className="h-6 w-6" /></span>
+        <h1 className="mt-3 text-[24px] font-black">{isEn ? 'Cloud sync is not available yet' : '云端同步暂未开放'}</h1>
+        <p className="mt-2 text-sm font-semibold leading-6 text-ink/55">
+          {isEn ? 'You can use My Tank without an account. Your existing device records stay on this browser. They are not automatically uploaded or deleted.' : '无需登录即可使用我的鱼缸。已有本机记录继续保留在当前浏览器，不会自动上传或删除。'}
+        </p>
+        <button type="button" onClick={() => navigate('/aquarium', { replace: true })} className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-800 px-4 text-sm font-black text-white">
+          <ChevronLeft className="h-4 w-4" />{isEn ? 'Back to my tank' : '返回我的鱼缸'}
+        </button>
+      </main>
+    </div>
+  );
+}
+
+function DevelopmentAccountLogin() {  const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const [email, setEmail] = useState('');
