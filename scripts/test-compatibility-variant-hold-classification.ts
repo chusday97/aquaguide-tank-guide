@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS } from '../packages/contracts/src';
+import { getCatalogCanonicalIdentity } from '../src/data/catalogCanonicalIdentity';
+import { buildCompatibilityCoreFieldCoverage } from '../src/services/compatibility/compatibility-field-coverage.service';
 import {
   buildCompatibilityVariantHoldClassification,
   classifyCompatibilityVariantHold,
@@ -13,30 +16,45 @@ const disk = JSON.parse(readFileSync(resolve(process.cwd(), 'docs/compatibility_
 assert.deepEqual(disk, report, 'variant hold classification artifact must stay generated from current coverage');
 
 assert.equal(report.version, 3);
-assert.equal(report.summary.heldCatalogObjects, 40);
+const coverage = buildCompatibilityCoreFieldCoverage();
+const miniParrotTerminalIds = ['sp_0147','sp_0148','sp_0222'];
+for (const id of miniParrotTerminalIds) {
+  const held = coverage.rows.find(item => item.speciesId === id);
+  assert.ok(held);
+  assert.equal(getCatalogCanonicalIdentity(id), undefined);
+  assert.equal(held.genericOnboardingReady, false);
+  assert.equal(held.decisionReady, false);
+  for (const field of GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS) {
+    assert.equal(held.fields[field].status, 'missing_identity_or_domain');
+    assert.equal(held.fields[field].disposition, 'terminal_hold');
+    assert.equal(held.fields[field].reasonCode, 'commercial_hybrid_identity_unresolved');
+  }
+  assert.equal(report.items.some(item => item.speciesId === id), false);
+}
+assert.equal(report.summary.heldCatalogObjects, 40 - miniParrotTerminalIds.length);
 assert.equal(report.summary.color_only_identity_candidate, 4);
-assert.equal(report.summary.morphology_variant, 23);
-assert.equal(report.summary.trade_or_lineage_label, 12);
+assert.equal(report.summary.morphology_variant, 23 - 1);
+assert.equal(report.summary.trade_or_lineage_label, 12 - 2);
 assert.equal(report.summary.size_grade_or_trade_label, 1);
-assert.equal(report.summary.missingIdentityReviewCatalogObjects, 40);
+assert.equal(report.summary.missingIdentityReviewCatalogObjects, 40 - miniParrotTerminalIds.length);
 assert.equal(report.summary.reviewedSupportedIdentityCatalogObjects, 0);
 assert.equal(report.summary.canonicalBridgeCatalogObjects, 0);
 assert.equal(report.summary.fieldResearchPolicyCatalogObjects, 0);
 assert.deepEqual(report.summary.pipelineStages, {
   identity_review_pending: 0,
-  identity_evidence_ceiling: 40,
+  identity_evidence_ceiling: 40 - miniParrotTerminalIds.length,
   canonical_bridge_pending: 0,
   field_policy_pending: 0,
   field_review_pending: 0,
 });
-assert.equal(report.summary.candidateBaseTaxonClusters, 14);
-assert.equal(report.summary.multiObjectCandidateBaseTaxonClusters, 10);
+assert.equal(report.summary.candidateBaseTaxonClusters, 14 - 1);
+assert.equal(report.summary.multiObjectCandidateBaseTaxonClusters, 10 - 1);
 assert.equal(report.items.every(item => item.candidateForAutomaticInheritance === false), true);
 const reviewedGoldfishIdentityIds = ['sp_0063', 'sp_0149', 'sp_0180', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0386'];
 const reviewedGoldfishItems = report.items.filter(item => reviewedGoldfishIdentityIds.includes(item.speciesId));
 assert.equal(reviewedGoldfishItems.length, 0, 'Wave37 goldfish objects have completed field research and must leave the hold-classification execution queue');
 const stillMissingIdentityItems = report.items;
-assert.equal(stillMissingIdentityItems.length, 40);
+assert.equal(stillMissingIdentityItems.length, 40 - miniParrotTerminalIds.length);
 assert.equal(stillMissingIdentityItems.every(item => item.identityReviewState === 'missing'), true);
 assert.equal(stillMissingIdentityItems.every(item => item.identityEvidenceCeilingPresent === true), true);
 assert.equal(stillMissingIdentityItems.every(item => item.canonicalBridgePresent === false), true);
@@ -112,7 +130,7 @@ assert.deepEqual(bettaCluster?.pipelineStages, {
 assert.equal(bettaCluster?.nextAction, 'keep_terminal_identity_hold_unless_new_exact_evidence');
 
 assert.deepEqual(report.stageQueue.map(stage => [stage.stage, stage.catalogObjectCount]), [
-  ['identity_evidence_ceiling', 40],
+  ['identity_evidence_ceiling', 40 - miniParrotTerminalIds.length],
 ]);
 const ceilingQueue = report.stageQueue.find(stage => stage.stage === 'identity_evidence_ceiling');
 const carassiusBatch = ceilingQueue?.parentTaxonBatches.find(batch => batch.candidateBaseScientificName === 'Carassius auratus');
@@ -121,4 +139,4 @@ assert.equal(carassiusBatch?.catalogObjectCount, 5);
 assert.equal(bettaBatch?.catalogObjectCount, 7);
 assert.equal(report.stageQueue.some(stage => stage.stage === 'field_review_pending'), false);
 
-console.log('Compatibility variant intake v3 PASS: 40 unresolved identity objects remain explicit evidence ceilings; the seven reviewed goldfish field-review objects have exited executable research after Wave37 without automatic inheritance or pair precomputation.');
+console.log('Compatibility variant intake v3 PASS: 37 queue objects remain explicit evidence ceilings, 3 commercial mini-parrot objects remain terminal identity holds outside the queue; seven reviewed goldfish field-review objects have exited execution without automatic inheritance.');

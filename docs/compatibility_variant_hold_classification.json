@@ -13,24 +13,24 @@
     "pairPrecomputationRequired": false
   },
   "summary": {
-    "heldCatalogObjects": 40,
+    "heldCatalogObjects": 37,
     "color_only_identity_candidate": 4,
-    "morphology_variant": 23,
-    "trade_or_lineage_label": 12,
+    "morphology_variant": 22,
+    "trade_or_lineage_label": 10,
     "size_grade_or_trade_label": 1,
-    "missingIdentityReviewCatalogObjects": 40,
+    "missingIdentityReviewCatalogObjects": 37,
     "reviewedSupportedIdentityCatalogObjects": 0,
     "canonicalBridgeCatalogObjects": 0,
     "fieldResearchPolicyCatalogObjects": 0,
     "pipelineStages": {
       "identity_review_pending": 0,
-      "identity_evidence_ceiling": 40,
+      "identity_evidence_ceiling": 37,
       "canonical_bridge_pending": 0,
       "field_policy_pending": 0,
       "field_review_pending": 0
     },
-    "candidateBaseTaxonClusters": 14,
-    "multiObjectCandidateBaseTaxonClusters": 10
+    "candidateBaseTaxonClusters": 13,
+    "multiObjectCandidateBaseTaxonClusters": 9
   },
   "priority": [
     "color_only_identity_candidate",
@@ -41,11 +41,9 @@
   "stageQueue": [
     {
       "stage": "identity_evidence_ceiling",
-      "catalogObjectCount": 40,
+      "catalogObjectCount": 37,
       "speciesIds": [
         "sp_0064",
-        "sp_0147",
-        "sp_0148",
         "sp_0150",
         "sp_0152",
         "sp_0153",
@@ -57,7 +55,6 @@
         "sp_0209",
         "sp_0213",
         "sp_0215",
-        "sp_0222",
         "sp_0233",
         "sp_0237",
         "sp_0252",
@@ -124,17 +121,6 @@
             "sp_0209",
             "sp_0237",
             "sp_0292"
-          ]
-        },
-        {
-          "candidateBaseScientificName": "Amatitlania nigrofasciata",
-          "catalogObjectCount": 3,
-          "reviewedSupportedIdentityContext": 0,
-          "canonicalBridgeContext": 0,
-          "speciesIds": [
-            "sp_0147",
-            "sp_0148",
-            "sp_0222"
           ]
         },
         {
@@ -321,32 +307,6 @@
       "pipelineStages": {
         "identity_review_pending": 0,
         "identity_evidence_ceiling": 5,
-        "canonical_bridge_pending": 0,
-        "field_policy_pending": 0,
-        "field_review_pending": 0
-      },
-      "nextAction": "keep_terminal_identity_hold_unless_new_exact_evidence"
-    },
-    {
-      "candidateBaseScientificName": "Amatitlania nigrofasciata",
-      "catalogObjectCount": 3,
-      "speciesIds": [
-        "sp_0147",
-        "sp_0148",
-        "sp_0222"
-      ],
-      "classifications": {
-        "color_only_identity_candidate": 0,
-        "morphology_variant": 1,
-        "trade_or_lineage_label": 2,
-        "size_grade_or_trade_label": 0
-      },
-      "missingIdentityReviewCatalogObjects": 3,
-      "reviewedSupportedIdentityCatalogObjects": 0,
-      "canonicalBridgeCatalogObjects": 0,
-      "pipelineStages": {
-        "identity_review_pending": 0,
-        "identity_evidence_ceiling": 3,
         "canonical_bridge_pending": 0,
         "field_policy_pending": 0,
         "field_review_pending": 0
@@ -628,44 +588,6 @@
       "nextAction": "keep_terminal_identity_hold_unless_new_exact_evidence"
     },
     {
-      "speciesId": "sp_0147",
-      "name": "蓝宝鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. Blue",
-      "variantSuffix": "Blue",
-      "candidateBaseScientificName": "Amatitlania nigrofasciata",
-      "classification": "trade_or_lineage_label",
-      "morphologySignals": [],
-      "compoundVariantLabel": false,
-      "identityReviewState": "missing",
-      "identityEvidenceCeilingPresent": true,
-      "canonicalBridgePresent": false,
-      "researchPolicyPresent": false,
-      "pipelineStage": "identity_evidence_ceiling",
-      "activeFieldReviewFields": [],
-      "deferredFieldReviewFields": [],
-      "candidateForAutomaticInheritance": false,
-      "nextAction": "keep_terminal_identity_hold_unless_new_exact_evidence"
-    },
-    {
-      "speciesId": "sp_0148",
-      "name": "雪玉鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. White",
-      "variantSuffix": "White",
-      "candidateBaseScientificName": "Amatitlania nigrofasciata",
-      "classification": "trade_or_lineage_label",
-      "morphologySignals": [],
-      "compoundVariantLabel": false,
-      "identityReviewState": "missing",
-      "identityEvidenceCeilingPresent": true,
-      "canonicalBridgePresent": false,
-      "researchPolicyPresent": false,
-      "pipelineStage": "identity_evidence_ceiling",
-      "activeFieldReviewFields": [],
-      "deferredFieldReviewFields": [],
-      "candidateForAutomaticInheritance": false,
-      "nextAction": "keep_terminal_identity_hold_unless_new_exact_evidence"
-    },
-    {
       "speciesId": "sp_0150",
       "name": "短尾狮头金鱼",
       "scientificName": "Carassius auratus var. Oranda",
@@ -877,27 +799,6 @@
         "fin_shape"
       ],
       "compoundVariantLabel": false,
-      "identityReviewState": "missing",
-      "identityEvidenceCeilingPresent": true,
-      "canonicalBridgePresent": false,
-      "researchPolicyPresent": false,
-      "pipelineStage": "identity_evidence_ceiling",
-      "activeFieldReviewFields": [],
-      "deferredFieldReviewFields": [],
-      "candidateForAutomaticInheritance": false,
-      "nextAction": "keep_terminal_identity_hold_unless_new_exact_evidence"
-    },
-    {
-      "speciesId": "sp_0222",
-      "name": "蓝宝鹦鹉 (球形)",
-      "scientificName": "Amatitlania nigrofasciata var. Jellybean",
-      "variantSuffix": "Jellybean",
-      "candidateBaseScientificName": "Amatitlania nigrofasciata",
-      "classification": "morphology_variant",
-      "morphologySignals": [
-        "body_shape"
-      ],
-      "compoundVariantLabel": true,
       "identityReviewState": "missing",
       "identityEvidenceCeilingPresent": true,
       "canonicalBridgePresent": false,
