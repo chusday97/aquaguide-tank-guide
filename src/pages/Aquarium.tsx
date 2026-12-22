@@ -6937,7 +6937,7 @@ export default function AquariumManager() {
         selectedAddTotalQuantity={selectedAddTotalQuantity}
         handleAddFishSubmit={addFishCompatibilityReview
           ? addFishCompatibilityReview.policy === 'block'
-            ? () => setAddFishCompatibilityReview(null)
+            ? resetAddFishAssessmentState
             : () => void handleConfirmAddFishAfterReview()
           : () => void handleAddFish()}
         isRiskOverrideConfirmOpen={isRiskOverrideConfirmOpen}
