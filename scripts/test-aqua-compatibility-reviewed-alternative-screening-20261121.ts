@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {fishData} from '../src/data/fishData';
 import {getCompatibilityScreenedAlternatives} from '../src/services/compatibility/compatibility-alternative-screening.service';
-import {evaluateSpeciesCombination,getTankCompatibilityAddPolicy} from '../src/services/compatibility/compatibility.service';
+import {evaluateTankCompatibility,getCompatibilityDecision} from '../src/services/compatibility/compatibility.service';
 import {getReviewedCompatibilityProfileForFish,getReviewedPairRule} from '../src/data/compatibilityEvidence';
 import type {Fish,Aquarium} from '../src/types';
 const f=(id:string)=>{const fish=fishData.find(x=>x.id===id);assert.ok(fish);return fish};
@@ -32,7 +32,18 @@ for(const option of alt){
  assert.ok(option.unverifiedDirectPairs>=1);
  assert.ok(!getReviewedPairRule(chosen[0].id,option.species.id)
    ||getReviewedPairRule(chosen[0].id,option.species.id)?.verdict!=='compatible');
- assert.notEqual(getTankCompatibilityAddPolicy(evaluateSpeciesCombination([chosen[0],option.species]).status),'allow');
+ // Species-only screening is not the admission policy. Test the actual tank intent
+ // with explicit adult stages and real tank dimensions; missing pairing proof must block.
+ const planned = evaluateTankCompatibility({
+  tank, intent:'planned_addition',
+  existingSpecies: chosen.map(species => ({species,record:{quantity:8,batches:[{
+   id:'screening-'+species.id,quantity:8,entryDate:'2026-11-01T00:00:00Z',
+   lifeStage:'adult' as const,reproductiveState:'normal' as const,stateUpdatedAt:'2026-11-20T00:00:00Z',
+  }]}})),
+  candidateSpecies:option.species,candidateQuantity:option.assumedCandidateGroupSize,candidateLifeStage:'adult',
+ });
+ assert.notEqual(getCompatibilityDecision(planned,'planned_addition').addPolicy,'allow');
+ assert.ok(planned.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
  assert.notEqual(option.species.scientificName,chosen[0].scientificName);
  assert.ok(!getReviewedCompatibilityProfileForFish(option.species)?.behaviorTraits.some(x=>/predatory|single_housing/u.test(x)));
 }

@@ -78,8 +78,12 @@ const incomplete=getPositiveCompatibilityProofGaps([agassizi,neon],undefined,{
 for(const code of ['positive_pair_direct_evidence_missing','positive_tank_space_unverified',
  'positive_tank_water_unverified','positive_life_stage_unverified'])
  assert.ok(incomplete.some(g=>g.code===code),code+' must be explicit');
-assert.equal(evaluateSpeciesCombination([agassizi,neon,panda]).status==='compatible',false,
- 'species-only advice cannot become an unconditional add permission');
+const preliminary = evaluateSpeciesCombination([agassizi,neon,panda]);
+assert.equal(preliminary.status, 'compatible');
+assert.equal(preliminary.metadata.scope, 'species_only');
+assert.ok(preliminary.metadata.domainRuleCodes.includes('species_only_basic_screening'));
+assert.match(preliminary.summary, /不是当前鱼缸或正式入缸许可/);
+// The explicit planned-addition and execute assertions below remain mandatory.
 
 // Real existing reviewed harm MUST NOT be softened or reclassified as green.
 const directHard=evaluateCompatibilityDecision({tank,items:[

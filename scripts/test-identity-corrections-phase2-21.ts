@@ -74,10 +74,26 @@ assert.deepEqual(
     .map(item => item.speciesId),
   stillHeldColorCandidates,
 );
-assert.equal(holdReport.summary.heldCatalogObjects, 40);
+// The later reviewed-public catalog boundary moves these three unresolved mini-parrot
+// trade objects out of the variant research queue, NOT into the eligible population.
+const miniParrotTerminalIds = ['sp_0147', 'sp_0148', 'sp_0222'];
+for (const id of miniParrotTerminalIds) {
+  assert.equal(getCatalogCanonicalIdentity(id), undefined);
+  const held = row(id);
+  assert.ok(held, id + ' must remain in the coverage ledger');
+  assert.equal(held.genericOnboardingReady, false);
+  assert.equal(held.decisionReady, false);
+  for (const fact of GENERIC_COMPATIBILITY_ONBOARDING_REQUIRED_FACTS) {
+    assert.equal(held.fields[fact].status, 'missing_identity_or_domain');
+    assert.equal(held.fields[fact].disposition, 'terminal_hold');
+    assert.equal(held.fields[fact].reasonCode, 'commercial_hybrid_identity_unresolved');
+  }
+  assert.equal(holdReport.items.some(item => item.speciesId === id), false);
+}
+assert.equal(holdReport.summary.heldCatalogObjects, 40 - miniParrotTerminalIds.length);
 assert.equal(holdReport.summary.color_only_identity_candidate, 4);
-assert.equal(holdReport.summary.morphology_variant, 23);
-assert.equal(holdReport.summary.trade_or_lineage_label, 12);
+assert.equal(holdReport.summary.morphology_variant, 23 - 1);
+assert.equal(holdReport.summary.trade_or_lineage_label, 12 - 2);
 assert.equal(holdReport.summary.size_grade_or_trade_label, 1);
 
 assert.equal(
