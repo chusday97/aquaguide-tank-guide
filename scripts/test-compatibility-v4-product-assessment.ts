@@ -10,6 +10,7 @@ import {
 } from '../apps/api/src/compatibility-ai-reasoner';
 import { buildCompatibilityProductAssessment } from '../apps/api/src/compatibility-ai-product';
 import { COMPATIBILITY_PRODUCT_SCHEMA_VERSION } from '../src/services/compatibility/compatibility-product-contract';
+import { getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import { getCompatibilityDataLimitationCodes } from '../src/services/compatibility/compatibility-decision-plan.service';
 import {
   parseCompatibilityPlannedItems,
@@ -32,9 +33,12 @@ const tank: Aquarium = {
   targetTemperature: '25',
 };
 
+// The original three-species planned addition is retained below in the API
+// fixture. It lacks positive proof. Exercise AI on a genuinely reviewed
+// three-species risk case, not by granting the original missing authority.
 const cautionItems = [
-  { species: byId('sp_0114'), quantity: 8, origin: 'existing' as const },
-  { species: byId('sp_0469'), quantity: 8, origin: 'existing' as const },
+  { species: byId('sp_0010'), quantity: 8, origin: 'existing' as const },
+  { species: byId('sp_0011'), quantity: 8, origin: 'existing' as const },
   { species: byId('sp_0013'), quantity: 1, origin: 'planned' as const },
 ];
 const cautionDecision = evaluateCompatibilityDecision({
@@ -47,6 +51,8 @@ const cautionDecision = evaluateCompatibilityDecision({
 });
 assert.equal(cautionDecision.status, 'caution');
 assert.equal(cautionDecision.metadata.decisionReadiness, 'reviewed');
+assert.ok(cautionDecision.warningRules.some(r=>r.code==='predation_vulnerability_context'));
+assert.equal(getCompatibilityDecision(cautionDecision.aggregateResult,'planned_addition').addPolicy,'complete_information');
 
 let providerCalls = 0;
 const provider: CompatibilityAiReasoningProvider = async ({ user }) => {
@@ -66,7 +72,7 @@ const provider: CompatibilityAiReasoningProvider = async ({ user }) => {
     output: {
       suggestedVerdict: 'caution',
       reasons: [{ text: '组合里有更容易被追食的一方，需要先确认实际捕食风险。', ruleCodes: [ruleCode] }],
-      adjustments: [{ text: '先观察实际追食、躲藏和进食；若持续异常就立即分隔，再决定是否加入。', ruleCodes: [ruleCode] }],
+      adjustments: [{ text: '先核对成体体型，规划遮挡与分隔；缺少直接配对依据前不要加入。', ruleCodes: [ruleCode] }],
       uncertainties: [],
       confidence: 'high',
       evidenceIds: cautionDecision.aggregateResult.evidenceIds || [],
@@ -90,7 +96,7 @@ assert.equal(product.main.judgment, '条件混养');
 assert.ok(product.main.why.length > 0);
 assert.ok(product.main.howTo.length > 0);
 assert.equal(product.main.why[0], '组合里有更容易被追食的一方，需要先确认实际捕食风险。');
-assert.equal(product.main.howTo[0], '先观察实际追食、躲藏和进食；若持续异常就立即分隔，再决定是否加入。');
+assert.match(product.main.howTo.join(' '),/不要加入|先不要加入/);
 assert.equal(product.details.label, '查看依据');
 assert.equal(product.details.explanation.source, 'ai_grounded');
 assert.equal(product.details.explanation.narrativeAccepted, true);
@@ -210,7 +216,7 @@ const blockedWithPublicEvidence = evaluateCompatibilityDecision({
   items: [
     { species: byId('sp_0431'), quantity: 10, origin: 'existing' },
     { species: byId('sp_0049'), quantity: 1, origin: 'existing' },
-    { species: byId('sp_0039'), quantity: 6, origin: 'candidate' },
+    { species: byId('sp_0001'), quantity: 6, origin: 'candidate' },
   ],
 });
 assert.equal(blockedWithPublicEvidence.status, 'not_recommended');
@@ -296,7 +302,28 @@ const combinationContext = await readPublishedCatalogCombinationContext({
 });
 assert.equal(combinationContext.items.length, 3);
 assert.equal(combinationContext.decision.pairResults.length, 3);
-assert.equal(combinationContext.decision.status, 'caution');
+assert.equal(combinationContext.decision.status, 'insufficient_data');
+assert.ok(combinationContext.decision.warningRules.some(r=>r.code==='predation_vulnerability_context'));
+assert.ok(combinationContext.decision.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.equal(getCompatibilityDecision(combinationContext.decision.aggregateResult,'planned_addition').addPolicy,'complete_information');
+let historicalCalls=0;
+const historicalShadow=await createCompatibilityAiCombinationAssessment({deterministicResult:combinationContext.decision.aggregateResult,tank:combinationContext.tank,items:combinationContext.items},async()=>{historicalCalls++;throw Error('unproved stocking case must skip provider');});
+assert.equal(historicalCalls,0);
+assert.equal(historicalShadow.ai.status,'skipped');
+const historicalProduct=buildCompatibilityProductAssessment(combinationContext.decision,historicalShadow);
+assert.equal(historicalProduct.main.judgment,'需要关键信息');
+assert.equal(historicalProduct.details.explanation.source,'deterministic_fallback');
+assert.match(historicalProduct.main.howTo.join(' '),/不要|不能/);
+// The former public-evidence test object now has an unreviewed catalog identity.
+// Preserve the hard block and the distinct identity limitation as well.
+const historicalIdentity=evaluateCompatibilityDecision({tank:mixedBoundaryTank,items:[
+  {species:byId('sp_0431'),quantity:10,origin:'existing'},
+  {species:byId('sp_0049'),quantity:1,origin:'existing'},
+  {species:byId('sp_0039'),quantity:6,origin:'candidate'},
+]});
+assert.equal(historicalIdentity.status,'not_recommended');
+assert.ok(getCompatibilityDataLimitationCodes(historicalIdentity).includes('species_identity_unresolved'));
+assert.ok(buildCompatibilityProductAssessment(historicalIdentity,blockedWithUnknownShadow).details.uncertainties.some(item=>item.ruleCodes.includes('species_identity_unresolved')));
 
 const routeSource = readFileSync(new URL('../apps/api/src/routes/aquariums.ts', import.meta.url), 'utf8');
 const productRouteStart = routeSource.indexOf("aquariumsRouter.get('/aquariums/:id/compatibility-assessment'");

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
 import { getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
+import { getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import type { CompatibilityDecision } from '../src/modules/knowledge/knowledge.types';
@@ -78,8 +79,10 @@ const compatible = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
   ['sp_0012', quantityFor('sp_0012')],
 ]);
-assert.equal(compatible.status, 'compatible');
-assertActionContract('compatible', compatible);
+assert.equal(compatible.status, 'insufficient_data');
+assert.ok(compatible.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.equal(getCompatibilityDecision(compatible.aggregateResult,'planned_addition').addPolicy,'complete_information');
+assertActionContract('reviewed species without stocking proof', compatible);
 
 // 2) A solitary predator remains a hard block; the strongest independent blocker owns the primary action while predation remains traceable.
 const predation = decisionFor([
@@ -107,7 +110,10 @@ assert.equal(territory.status, 'caution');
 assert.ok(territory.warningRules.some(rule => rule.code === 'territorial_pressure_context'));
 const territoryAction = assertActionContract('territorial pressure', territory);
 assert.ok(territoryAction.sourceRuleCodes.includes('territorial_pressure_context'));
-assert.match(territoryAction.observeAfterAction || '', /追逐|躲藏|进食|分隔/);
+assert.match(territoryAction.immediateAction,/空间|遮挡|退让|分隔/);
+assert.match(territoryAction.observeAfterAction || '', /重新评估.*直接配对依据/);
+assert.match(territoryAction.stopCondition || '', /追逐|躲藏|进食|拒食|分隔/);
+assert.equal(getCompatibilityDecision(territory.aggregateResult,'planned_addition').addPolicy,'complete_information');
 assert.match(territoryAction.stopCondition || '', /停止|分隔|重新评估/);
 
 // 4) Breeding-only defense must activate only when the real reproductive context says spawning/guarding.
@@ -128,49 +134,57 @@ const missingTank = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
   ['sp_0012', quantityFor('sp_0012')],
 ], null);
-assert.equal(missingTank.status, 'insufficient_data');
-assert.ok(missingTank.metadata.domainRuleCodes.includes('tank_missing'));
+assert.equal(missingTank.status, 'caution');
+assert.equal(missingTank.metadata.scope,'species_only');
+assert.ok(missingTank.warningRules.some(r=>r.code==='reviewed_behavior_fin_nipping_context'));
 const missingTankAction = assertActionContract('missing tank input', missingTank);
 const missingTankPlan = buildCompatibilityDecisionPlan(missingTank);
-assert.equal(missingTankAction.authorityLevel, 'information_required');
-assert.ok(missingTankAction.sourceRuleCodes.includes('tank_missing'));
-assert.equal(missingTankPlan.unknownReason, 'missing_user_input');
-assert.match(missingTankAction.immediateAction, /补齐|鱼缸|再算|再判断/);
+assert.equal(missingTankAction.authorityLevel, 'risk_management');
+assert.ok(missingTankAction.sourceRuleCodes.includes('reviewed_behavior_fin_nipping_context'));
+assert.equal(missingTankPlan.unknownReason, null);
+assert.match(missingTankAction.immediateAction, /初筛.*不是入缸许可/);
 
 const resolvedSpeciesAuthority = decisionFor([
   ['sp_0014', quantityFor('sp_0014')],
   ['sp_0362', quantityFor('sp_0362')],
 ], largeTank);
-assert.equal(resolvedSpeciesAuthority.status, 'compatible');
-assert.equal(resolvedSpeciesAuthority.metadata.decisionReadiness, 'reviewed');
+assert.equal(resolvedSpeciesAuthority.status, 'insufficient_data');
+assert.equal(resolvedSpeciesAuthority.metadata.decisionReadiness, 'unknown');
+assert.ok(resolvedSpeciesAuthority.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.ok(!resolvedSpeciesAuthority.blockingRules.length);
 assert.equal(resolvedSpeciesAuthority.metadata.domainRuleCodes.includes('water_type_unknown'), false);
 const resolvedSpeciesAuthorityPlan = buildCompatibilityDecisionPlan(resolvedSpeciesAuthority);
-assert.equal(resolvedSpeciesAuthorityPlan.unknownReason, null);
-assert.equal(
-  resolvedSpeciesAuthorityPlan.nextSteps.some(step => /不要加入|水体需求不一致|分缸/.test(step)),
-  false,
-  'a compatible reviewed decision must never inherit conflict-remediation copy from passed rules',
-);
+assert.equal(resolvedSpeciesAuthorityPlan.verdict,'need_information');
+assert.equal(resolvedSpeciesAuthorityPlan.nextSteps.some(step=>/水体需求不一致|分缸/.test(step)),false,'passed water checks must not become conflict-remediation copy');
+assert.match(resolvedSpeciesAuthorityPlan.nextSteps.join(' '),/不要|证据|审核|核对/);
 
 // 6a) A manageable evidence ceiling should preserve a usable caution verdict instead of collapsing to 暂时无法判断.
+const historicalSoft = decisionFor([['sp_0010',quantityFor('sp_0010')],['sp_0467',6]],largeTank);
+assert.equal(historicalSoft.status,'insufficient_data');
+assert.equal(getCompatibilityDataLimitationReason(historicalSoft),'unresolved_identity');
 const softEvidenceCeiling = decisionFor([
-  ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0467', 6],
-], largeTank);
+  ['sp_0010', 6],
+  ['sp_0066', 6],
+], largeCoolTank);
 assert.equal(softEvidenceCeiling.status, 'caution');
 assert.equal(softEvidenceCeiling.metadata.decisionReadiness, 'partial');
 assert.ok(softEvidenceCeiling.metadata.domainRuleCodes.includes('species_evidence_ceiling'));
 const softEvidenceAction = assertActionContract('soft evidence ceiling', softEvidenceCeiling);
-assert.equal(softEvidenceAction.authorityLevel, 'risk_management');
+assert.equal(softEvidenceAction.authorityLevel, 'information_required');
+assert.ok(softEvidenceCeiling.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.equal(getCompatibilityDecision(softEvidenceCeiling.aggregateResult,'planned_addition').addPolicy,'complete_information');
 assert.ok(softEvidenceAction.sourceRuleCodes.includes('species_evidence_ceiling'));
-assert.match(softEvidenceAction.primaryReason, /证据|公开|保守/);
+assert.match(softEvidenceAction.primaryReason, /资料|审核|证据/);
 assert.match(softEvidenceAction.immediateAction, /保守|不要|证据|安全余量/);
 assert.equal(getCompatibilityDataLimitationReason(softEvidenceCeiling), 'public_evidence_insufficient');
 
 // 6b) A decision-critical public-evidence ceiling must still say the limitation is the evidence, not user configuration.
+const formerHardEvidence=decisionFor([['sp_0010',quantityFor('sp_0010')],['sp_0039',6]],largeCoolTank);
+assert.equal(formerHardEvidence.status,'insufficient_data');
+assert.equal(getCompatibilityDataLimitationReason(formerHardEvidence),'unresolved_identity');
 const hardEvidenceCeiling = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0039', 6],
+  ['sp_0001', 6],
 ], largeCoolTank);
 assert.equal(hardEvidenceCeiling.status, 'insufficient_data');
 assert.equal(hardEvidenceCeiling.metadata.decisionReadiness, 'unknown');
@@ -204,7 +218,7 @@ assert.equal(getCompatibilityDataLimitationReason(unresolvedIdentity), 'unresolv
 const hardBlockWithPublicEvidence = decisionFor([
   ['sp_0431', 10],
   ['sp_0049', 1],
-  ['sp_0039', 6],
+  ['sp_0001', 6],
 ], largeCoolTank);
 assert.equal(hardBlockWithPublicEvidence.status, 'not_recommended');
 assert.ok(hardBlockWithPublicEvidence.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'));
@@ -260,7 +274,9 @@ const overloaded = evaluateCompatibilityDecision({
   tank: { ...fullTank, dimensions: { length: '60', width: '30', height: '35' }, targetTemperature: '24' },
   items: loadItems.map(id => ({ species: byId(id), quantity: 12 })),
 });
-assert.equal(overloaded.status, 'caution');
+assert.equal(overloaded.status, 'insufficient_data');
+assert.ok(overloaded.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.match(assertActionContract('overload with proof gap',overloaded).immediateAction,/减少.*数量/);
 assert.ok(
   overloaded.warningRules.some(rule => rule.code === 'bioload_screening_high' || rule.code === 'bioload_over_limit'),
   'overloaded case must retain the canonical bioload warning even if legacy aliases are deduped',
@@ -269,12 +285,16 @@ const adjusted = evaluateCompatibilityDecision({
   tank: { ...fullTank, dimensions: { length: '60', width: '30', height: '35' }, targetTemperature: '24' },
   items: loadItems.map(id => ({ species: byId(id), quantity: 8 })),
 });
-assert.equal(adjusted.status, 'compatible');
+assert.equal(adjusted.status, 'insufficient_data');
+assert.ok(adjusted.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+assert.deepEqual([...new Set(adjusted.missingData.map(r=>r.code))].sort(),[...new Set(overloaded.missingData.map(r=>r.code))].sort());
+assert.equal(getCompatibilityDecision(adjusted.aggregateResult,'planned_addition').addPolicy,'complete_information');
 assert.ok(adjusted.warningRules.every(rule => !rule.code.includes('bioload')));
 
 // Unknown results in this release acceptance are limited to explicit missing input, identity, or decision-critical public-evidence ceiling causes.
 for (const [label, decision, allowed] of [
-  ['missing input', missingTank, ['tank_missing']],
+  ['positive proof missing',compatible,['positive_pair_direct_evidence_missing']],
+  ['historical unreviewed identity',formerHardEvidence,['species_identity_unresolved']],
   ['identity', unresolvedIdentity, ['species_identity_unresolved']],
   ['hard public evidence', hardEvidenceCeiling, ['species_public_evidence_insufficient']],
 ] as const) {

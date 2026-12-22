@@ -58,7 +58,7 @@ interface AddFishFlowDialogProps {
   handlePostRecordPrimaryAction: () => void;
   handleContinueAddFish: () => void;
   addFishCompatibilityReview: any;
-  addFishAssessmentPresentation: any;
+  addFishAssessmentPresentation: import('@/src/services/compatibility/compatibility-assessment-presentation.service').CompatibilityAssessmentPresentation | null;
   isAddFishAssessmentLoading: boolean;
   addFishAssessmentView: import('@/src/services/compatibility/compatibility-assessment.service').CompatibilityAssessmentUiModel | null;
   addFishEvaluationPresentations: Map<string, import('@/src/services/compatibility/compatibility-presentation.service').CompatibilityPresentation>;
@@ -255,7 +255,7 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
             </div>
           ) : addFishCompatibilityReview ? (
             /* 混养相容性核查结果面板 */
-            <div className="rounded-[22px] bg-white p-5 border border-white/90 outline outline-1 outline-slate-200/80 shadow-[0_8px_24px_rgba(30,63,75,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] space-y-4">
+            <div data-add-fish-compatibility-result className="rounded-[22px] bg-white p-5 border border-white/90 outline outline-1 outline-slate-200/80 shadow-[0_8px_24px_rgba(30,63,75,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] space-y-4">
               <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
@@ -265,12 +265,18 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
                     {addFishAssessmentPresentation?.judgment || getCompatibilityStatusLabelLocalized(addFishCompatibilityReview.status, isEn)}
                   </div>
                 </div>
-                <span className="rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#99F6E4] px-3 py-1 text-[11px] font-black">
-                  {addFishCompatibilityReview.policy === 'complete_information'
-                    ? (isEn ? 'NEEDS EVIDENCE' : '证据待补')
-                    : addFishCompatibilityReview.policy === 'block'
-                      ? (isEn ? 'HIGH RISK' : '明确风险')
-                      : (isEn ? 'REVIEWED' : '已核验')}
+                <span data-compatibility-risk-level={addFishCompatibilityReview.status} className={`rounded-full border px-3 py-1 text-[11px] font-black ${
+                  addFishCompatibilityReview.status === 'not_recommended' ? 'border-red-200 bg-red-50 text-red-800'
+                  : addFishCompatibilityReview.policy === 'complete_information' ? 'border-slate-200 bg-slate-100 text-slate-700'
+                  : addFishCompatibilityReview.status === 'caution' ? 'border-amber-100 bg-amber-50 text-amber-800'
+                  : addFishCompatibilityReview.status === 'compatible' ? 'border-emerald-100 bg-emerald-50 text-emerald-800'
+                  : 'border-slate-200 bg-slate-50 text-slate-700'
+                }`}>
+                  {addFishCompatibilityReview.policy === 'block' ? (isEn ? 'HIGH RISK' : '高风险')
+                    : addFishCompatibilityReview.policy === 'complete_information' ? (isEn ? 'NEEDS EVIDENCE' : '信息不足')
+                    : addFishCompatibilityReview.status === 'caution' ? (isEn ? 'NEEDS ADJUSTMENT' : '需要调整')
+                    : addFishCompatibilityReview.status === 'compatible' ? (isEn ? 'COMPATIBLE' : '可混养')
+                    : (isEn ? 'NEEDS EVIDENCE' : '信息不足')}
                 </span>
               </div>
               <div data-ui-block="aquarium-planned-add-review-next-action"
@@ -296,14 +302,53 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
                       : 'Aqua 尚缺这组鱼已审核的直接正向配对证据；反复填写水质不能代替系统审核。'}
                   </p>
                 )}
-                {addFishCompatibilityReview.keyRules.length > 0 && (
-                  <div className="space-y-1">
-                    <p className="font-bold">{isEn ? 'Key reasons' : '主要原因'}</p>
-                    {addFishCompatibilityReview.keyRules.slice(0, 3).map(rule => (
-                      <p key={rule.code + rule.title}>· {rule.title}</p>
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold text-slate-500">{isEn ? 'Current aquarium included' : '已结合当前鱼缸'}</p>
+                  {(addFishAssessmentPresentation?.why || []).slice(0, 1).map((text, index) => (
+                    <p key={index} className="font-semibold">{text}</p>
+                  ))}
+                  <div data-compatibility-primary-action className="border-t border-slate-100 pt-2">
+                    <p className="text-[11px] font-bold text-slate-500">{isEn ? 'What to do' : '怎么做'}</p>
+                    {(addFishAssessmentPresentation?.howTo || []).slice(0, 1).map((text, index) => (
+                      <p key={index} className="mt-1 font-semibold">{text}</p>
                     ))}
                   </div>
-                )}
+                </div>
+                <details className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <summary className="cursor-pointer font-bold">{addFishAssessmentPresentation?.details.label || (isEn ? 'View evidence' : '查看依据')}</summary>
+                  <div className="mt-3 space-y-3">
+                    {addFishAssessmentPresentation?.plan && addFishCompatibilityReview.status !== 'compatible' && (
+                      <div data-compatibility-secondary-plan className="space-y-2">
+                        {addFishAssessmentPresentation.plan.actionSequence.filter(step => step.state !== 'deferred').length > 1 && (
+                          <div data-compatibility-action-sequence className="space-y-1">
+                            <p className="font-bold">{isEn ? 'Action order' : '处理顺序'}</p>
+                            {addFishAssessmentPresentation.plan.actionSequence.filter(step => step.state !== 'deferred').slice(0, 3).map((step, index) => (
+                              <p key={step.sourceRuleCode + index}>{index + 1}. {step.action}</p>
+                            ))}
+                          </div>
+                        )}
+                        <p>{addFishAssessmentPresentation.plan.expectedAfterAdjustment}</p>
+                        <p>{addFishAssessmentPresentation.plan.reviewCheckpoint}</p>
+                        <p>{addFishAssessmentPresentation.plan.stopCondition}</p>
+                      </div>
+                    )}
+                    {addFishAssessmentPresentation?.details.reasons.slice(0, 3).map((item, index) => (
+                      <div key={index} className="space-y-1">
+                        <p>{item.text}</p>
+                        {item.citations?.length ? (
+                          <div className="flex flex-wrap gap-2 text-[11px]">
+                            {item.citations.slice(0, 2).map(citation => (
+                              <a key={citation.id} href={citation.url} target="_blank" rel="noreferrer" title={citation.title} className="underline underline-offset-2">{citation.publisher}</a>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                    {!addFishAssessmentPresentation?.details.reasons.length && addFishCompatibilityReview.keyRules.slice(0, 3).map(rule => (
+                      <p key={rule.code + rule.title}>{rule.title}</p>
+                    ))}
+                  </div>
+                </details>
                 <button
                   type="button"
                   data-action-id="aquarium.planned-review-adjust"

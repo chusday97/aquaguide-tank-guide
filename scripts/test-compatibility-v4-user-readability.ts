@@ -3,6 +3,8 @@ import { fishData } from '../src/data/fishData';
 import { getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish } from '../src/data/compatibilityEvidence';
 import { getLifeType } from '../src/modules/species/species.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
+import { getCompatibilityDataLimitationCodes } from '../src/services/compatibility/compatibility-decision-plan.service';
+import { getCompatibilityCoreFieldCoverageRow } from '../src/services/compatibility/compatibility-field-coverage.service';
 import { getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import {
   isCompatibilityUserReadableText,
@@ -21,29 +23,33 @@ type Fixture = {
 };
 
 const fixtures: Fixture[] = [
-  { id: 'R-COMP-01', ids: ['sp_0010', 'sp_0012'], expected: 'compatible', reviewed: true },
-  { id: 'R-COMP-02', ids: ['sp_0010', 'sp_0014'], expected: 'compatible', reviewed: true },
-  { id: 'R-COMP-03', ids: ['sp_0010', 'sp_0017'], expected: 'compatible', reviewed: true },
-  { id: 'R-COMP-04', ids: ['sp_0010', 'sp_0020'], expected: 'compatible', reviewed: true },
-  { id: 'R-COMP-05', ids: ['sp_0010', 'sp_0114'], expected: 'compatible', reviewed: true },
+  { id: 'R-COMP-01', ids: ['sp_0010', 'sp_0012'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-COMP-02', ids: ['sp_0010', 'sp_0014'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-COMP-03', ids: ['sp_0010', 'sp_0017'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-COMP-04', ids: ['sp_0010', 'sp_0020'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-COMP-05', ids: ['sp_0010', 'sp_0114'], expected: 'insufficient_data', reviewed: false },
 
-  { id: 'R-CAUTION-01', ids: ['sp_0001', 'sp_0015'], expected: 'caution', reviewed: true },
-  { id: 'R-CAUTION-02', ids: ['sp_0001', 'sp_0010'], expected: 'caution', reviewed: true },
-  { id: 'R-CAUTION-03', ids: ['sp_0001', 'sp_0011'], expected: 'caution', reviewed: true },
-  { id: 'R-CAUTION-04', ids: ['sp_0001', 'sp_0012'], expected: 'caution', reviewed: true },
-  { id: 'R-CAUTION-05', ids: ['sp_0001', 'sp_0013'], expected: 'caution', reviewed: true },
+  { id: 'R-CAUTION-01', ids: ['sp_0001', 'sp_0015'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-CAUTION-02', ids: ['sp_0001', 'sp_0010'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-CAUTION-03', ids: ['sp_0001', 'sp_0011'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-CAUTION-04', ids: ['sp_0001', 'sp_0012'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-CAUTION-05', ids: ['sp_0001', 'sp_0013'], expected: 'insufficient_data', reviewed: false },
 
-  { id: 'R-BLOCK-01', ids: ['sp_0001', 'sp_0019'], expected: 'not_recommended', reviewed: true },
-  { id: 'R-BLOCK-02', ids: ['sp_0001', 'sp_0022'], expected: 'not_recommended', reviewed: true },
-  { id: 'R-BLOCK-03', ids: ['sp_0001', 'sp_0023'], expected: 'not_recommended', reviewed: true },
-  { id: 'R-BLOCK-04', ids: ['sp_0001', 'sp_0024'], expected: 'not_recommended', reviewed: true },
-  { id: 'R-BLOCK-05', ids: ['sp_0001', 'sp_0043'], expected: 'not_recommended', reviewed: true },
+  { id: 'R-BLOCK-01', ids: ['sp_0001', 'sp_0019'], expected: 'not_recommended', reviewed: false },
+  { id: 'R-BLOCK-02', ids: ['sp_0001', 'sp_0022'], expected: 'not_recommended', reviewed: false },
+  { id: 'R-BLOCK-03', ids: ['sp_0001', 'sp_0023'], expected: 'not_recommended', reviewed: false },
+  { id: 'R-BLOCK-04', ids: ['sp_0001', 'sp_0024'], expected: 'not_recommended', reviewed: false },
+  { id: 'R-BLOCK-05', ids: ['sp_0001', 'sp_0043'], expected: 'not_recommended', reviewed: false },
 
   { id: 'R-UNKNOWN-01', ids: ['sp_0001', 'sp_0004'], expected: 'insufficient_data', reviewed: false },
   { id: 'R-UNKNOWN-02', ids: ['sp_0001', 'sp_0005'], expected: 'insufficient_data', reviewed: false },
   { id: 'R-UNKNOWN-03', ids: ['sp_0001', 'sp_0006'], expected: 'insufficient_data', reviewed: false },
-  { id: 'R-UNKNOWN-04', ids: ['sp_0001', 'sp_0009'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-UNKNOWN-04', ids: ['sp_0001', 'sp_0009'], expected: 'not_recommended', reviewed: false },
   { id: 'R-UNKNOWN-05', ids: ['sp_0114', 'sp_0158'], expected: 'insufficient_data', reviewed: false },
+  // Retain real reviewed risk explanation coverage without pretending shrimp temperature evidence exists.
+  { id: 'R-REVIEWED-FIN', ids: ['sp_0010', 'sp_0436'], expected: 'caution', reviewed: true },
+  { id: 'R-REVIEWED-TERRITORY', ids: ['sp_0016', 'sp_0443'], expected: 'caution', reviewed: true },
+  { id: 'R-REVIEWED-PREDATION', ids: ['sp_0010', 'sp_0013'], expected: 'caution', reviewed: true },
 ];
 
 const expectedJudgment: Record<ExpectedStatus, string> = {
@@ -96,11 +102,29 @@ for (const [index, fixture] of fixtures.entries()) {
   );
 
   const finalDecision = getCompatibilityDecision(decision.aggregateResult, 'planned_addition');
+  if(fixture.id.startsWith('R-COMP-')){
+    for(const code of ['positive_pair_direct_evidence_missing','positive_tank_water_unverified','positive_life_stage_unverified']) assert.ok(decision.missingData.some(rule=>rule.code===code),fixture.id+' '+code);
+    assert.equal(finalDecision.addPolicy,'complete_information');
+  }
+  if(fixture.id.startsWith('R-CAUTION-')){
+    assert.ok(decision.metadata.domainRuleCodes.includes('public_evidence_temperature_insufficient'));
+    assert.equal(finalDecision.addPolicy,'complete_information');
+  }
+  if(fixture.id.startsWith('R-BLOCK-')||fixture.id==='R-UNKNOWN-04'){
+    assert.ok(decision.blockingRules.length>0);
+    assert.equal(finalDecision.addPolicy,'block');
+    if(fixture.id==='R-UNKNOWN-04') assert.ok(decision.blockingRules.some(rule=>rule.code==='predation_risk'));
+  }
+  if(fixture.id.startsWith('R-REVIEWED-')){
+    const code=fixture.id==='R-REVIEWED-FIN'?'fin_nipping_target_vulnerability':fixture.id==='R-REVIEWED-TERRITORY'?'territorial_pressure_context':'predation_vulnerability_context';
+    assert.ok(decision.warningRules.some(rule=>rule.code===code));
+    assert.equal(finalDecision.addPolicy,'complete_information','risk explanation is not stocking authority');
+  }
   const technicalAi = index % 2 === 0;
   const shadow = {
     mode: 'shadow',
     finalDecision,
-    ai: fixture.expected === 'insufficient_data'
+    ai: !fixture.reviewed
       ? {
           status: 'skipped',
           reason: 'deterministic_decision_not_fully_reviewed',
@@ -156,7 +180,7 @@ for (const [index, fixture] of fixtures.entries()) {
     assert.doesNotMatch(text, /ruleCodes|evidenceIds|finalDecision|decisionReadiness|deterministic|domainStatus|provider|schema|model|sp_\d+|[a-z0-9]+_[a-z0-9_]+/i);
   }
 
-  if (technicalAi && fixture.expected !== 'insufficient_data') {
+  if (technicalAi && fixture.reviewed) {
     assert.equal(
       product.main.why.some(text => text.includes('predation_vulnerability_context')),
       false,
@@ -184,10 +208,10 @@ for (const [index, fixture] of fixtures.entries()) {
 }
 
 assert.deepEqual(statusCounts, {
-  compatible: 5,
-  caution: 5,
-  not_recommended: 5,
-  insufficient_data: 5,
+  compatible: 0,
+  caution: 3,
+  not_recommended: 6,
+  insufficient_data: 14,
 });
 
 const reviewedFish = fishData.filter(fish => getLifeType(fish) === 'fish' && getReviewedCompatibilityProfileForFish(fish));
@@ -223,10 +247,15 @@ for (let left = 0; left < reviewedFish.length; left += 1) {
       || code.startsWith('identity_')
       || code.startsWith('public_evidence_')
     ));
-    if (!allowedExceptionalReason) disallowedUnknowns.push({ pair: `${first.id}+${second.id}`, codes });
+    const limitations=getCompatibilityDataLimitationCodes(auditDecision);
+    const missing=auditDecision.missingData.map(r=>r.code);
+    const admissionProofOnly=limitations.length===0 && missing.includes('positive_pair_direct_evidence_missing') && missing.every(code=>['positive_pair_direct_evidence_missing','positive_life_stage_unverified','positive_tank_water_unverified','positive_species_risk_fields_unverified'].includes(code));
+    const reviewedFieldHold=limitations.includes('required_fact_ph_missing') && [first,second].some(f=>{const ph=getCompatibilityCoreFieldCoverageRow(f).fields.ph;return ph.disposition==='terminal_hold'&&ph.reasonCode==='reviewed_inheritance_not_allowed'&&ph.evidenceIds.length>0;}) && limitations.every(code=>['required_fact_ph_missing','behavior_evidence_unreviewed','species_evidence_ceiling'].includes(code));
+    assert.equal(getCompatibilityDecision(auditDecision.aggregateResult,'planned_addition').addPolicy,'complete_information');
+    if (!allowedExceptionalReason && !admissionProofOnly && !reviewedFieldHold) disallowedUnknowns.push({ pair: `${first.id}+${second.id}`, codes });
   }
 }
 assert.deepEqual(disallowedUnknowns, [], 'reviewed fish pairs must not become 暂时无法判断 solely because internal review work is pending');
 assert.ok(reviewedPairCount > 1000, 'readiness audit should cover a broad real-catalog pair set');
 
-console.log(`Compatibility V4 readability audit PASS: 20 fixed cases plus ${reviewedPairCount} reviewed-fish pairs; 暂时无法判断 is limited to ${exceptionalUnknownCount} exceptional identity/public-evidence cases, while internal review backlog stays actionable/cautious.`);
+console.log(`Compatibility V4 readability audit PASS: 23 cases (20 retained, 3 reviewed risk cases) plus ${reviewedPairCount} reviewed-fish pairs; 暂时无法判断 is limited to ${exceptionalUnknownCount} explicit identity, public evidence, field-hold or affirmative admission proof boundaries.`);

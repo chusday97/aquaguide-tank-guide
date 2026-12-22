@@ -470,7 +470,7 @@ for(const id of ['sp_0056','sp_0429','sp_0456']){
 }
 const l240Review=getCatalogFieldReviews('sp_0201').filter(review=>review.field==='identity').at(-1);
 assert.equal(l240Review?.resolution,'supported');
-assert.equal(l240Review?.proposedValue?.scientificName,'Leporacanthicus galaxias');
+assert.equal((l240Review?.proposedValue as {scientificName?:string}|null)?.scientificName,'Leporacanthicus galaxias');
 assert.ok(l240Review?.citationIds.includes('phase2-25-csg-leporacanthicus-galaxias-l240'));
 assert.equal(getCatalogIdentityBoundary('sp_0201'),undefined);
 assert.equal(getReviewedCompatibilityProfile('sp_0201'),undefined);

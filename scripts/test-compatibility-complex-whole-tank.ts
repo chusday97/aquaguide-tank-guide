@@ -57,15 +57,23 @@ const reviewCase = (
 };
 
 const compatible = reviewCase(['sp_0010', 'sp_0012'], ['sp_0014', 'sp_0020']);
-assert.equal(compatible.status, 'compatible');
+assert.equal(compatible.status, 'insufficient_data');
+assert.equal(compatible.policy,'complete_information');
+assert.ok(!compatible.decision.blockingRules.length);
+for(const code of ['positive_pair_direct_evidence_missing','positive_tank_water_unverified','positive_life_stage_unverified']) assert.ok(compatible.decision.missingData.some(rule=>rule.code===code));
 assert.equal(compatible.decision.pairResults.length, 6);
 const compatibleMain = buildCompatibilityReadableConclusion(compatible.decision);
-assert.equal(compatibleMain.judgment, '可以混养');
-assert.equal(compatibleMain.why.length, 1, 'compatible main copy should state the conclusion once instead of listing passed checks');
+assert.equal(compatibleMain.judgment, '需要关键信息');
+assert.ok(compatibleMain.why.length<=2);
+assert.match(compatibleMain.why.join(' '),/直接配对依据/);
+assert.match(compatibleMain.howTo.join(' '),/不要加入/);
 assert.doesNotMatch(compatibleMain.why.join(' '), /压力偏高/);
 
 const caution = reviewCase(['sp_0001', 'sp_0012'], ['sp_0014', 'sp_0431']);
-assert.equal(caution.status, 'caution');
+assert.equal(caution.status, 'insufficient_data');
+assert.equal(caution.policy,'complete_information');
+assert.ok(caution.decision.metadata.domainRuleCodes.includes('public_evidence_temperature_insufficient'));
+assert.ok(caution.decision.warningRules.some(rule=>rule.code==='predation_vulnerability_context'));
 assert.equal(caution.decision.pairResults.length, 6);
 assert.ok(caution.keyRules.length >= 1);
 assert.equal(
@@ -127,10 +135,13 @@ const arowanaSmallTank = reviewCase(['sp_0431'], ['sp_0116'], {
 assert.equal(arowanaSmallTank.status, 'not_recommended');
 const arowanaSmallTankMain = buildCompatibilityReadableConclusion(arowanaSmallTank.decision);
 assert.match(arowanaSmallTankMain.why[0] || '', /捕食|吞食/);
-assert.match(arowanaSmallTankMain.why[1] || '', /480L/);
-assert.match(arowanaSmallTankMain.howTo[1] || '', /480L/);
-assert.match(arowanaSmallTankMain.howTo[1] || '', /200cm/);
-assert.doesNotMatch(arowanaSmallTankMain.howTo[1] || '', /再考虑加入/);
+// A larger tank does not cancel a hard predator/prey conflict. Retain the
+// exact space/volume evidence in detail, with the hard-stop action first.
+assert.equal(arowanaSmallTankMain.why.length,1);
+assert.match(arowanaSmallTankMain.howTo.join(' '),/不要直接混养/);
+assert.ok(arowanaSmallTank.decision.warningRules.some(r=>r.code==='volume_too_small'&&/480L/.test(r.evidence)));
+assert.ok(arowanaSmallTank.decision.warningRules.some(r=>r.code==='tank_length_below_species_minimum'&&/200cm/.test(r.evidence)));
+assert.equal(arowanaSmallTank.policy,'block');
 
 const congoShortTank = reviewCase(['sp_0012'], ['sp_0020'], {
   length: '80',
@@ -280,14 +291,14 @@ assert.equal(blocked.decision.pairResults.length, 10, 'five distinct species mus
 
 const keyFamilies = blocked.keyRules.map(rule => getCompatibilityRuleFamily(rule.code));
 assert.deepEqual(
-  keyFamilies.slice(0, 4),
-  ['water_type', 'temperature', 'territory', 'space'],
-  'top blocking evidence should maximize independent resolution coverage instead of repeating a second risk on the same pair',
+  keyFamilies,
+  ['water_type', 'temperature', 'predation'],
+  'top blocking evidence must retain all three actual hard families, not promote soft space or legacy territorial warnings',
 );
 assert.equal(
   blocked.decision.blockingRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'predation'),
   true,
-  'deferred predation blockers must remain in deterministic detail even when they do not consume a top-level slot',
+  'predation blockers must remain in deterministic detail',
 );
 assert.equal(
   keyFamilies.includes('housing'),
@@ -340,7 +351,7 @@ const blockedProduct = buildCompatibilityProductAssessment(blocked.decision, gen
 const productFamilies = blockedProduct.details.reasons
   .slice(0, 3)
   .map(item => getCompatibilityRuleFamily(item.ruleCodes[0] || ''));
-assert.deepEqual(productFamilies, ['water_type', 'temperature', 'territory']);
+assert.deepEqual(productFamilies, ['water_type', 'temperature', 'predation']);
 assert.equal(new Set(productFamilies).size, 3);
 assert.equal(blockedProduct.details.explanation.source, 'deterministic_fallback');
 assert.equal(blockedProduct.details.explanation.narrativeAccepted, false);
@@ -402,33 +413,48 @@ assert.deepEqual(
   { quantity: 10, origin: 'mixed', existingQuantity: 8, plannedQuantity: 2 },
 );
 
+assert.equal(mixedContext.decision.status,'insufficient_data');
+assert.equal(mixedContext.decision.metadata.decisionReadiness,'unknown');
+assert.ok(mixedContext.decision.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
+let historicalMixedCalls=0;
+const historicalMixedShadow=await createCompatibilityAiCombinationAssessment({deterministicResult:mixedContext.decision.aggregateResult,tank:mixedContext.tank,items:mixedContext.items},async()=>{historicalMixedCalls++;throw Error('unproved original mixed case cannot call provider');});
+assert.equal(historicalMixedCalls,0);
+assert.equal(historicalMixedShadow.ai.status,'skipped');
+assert.equal(historicalMixedShadow.finalDecision.addPolicy,'complete_information');
+// Real reviewed mixed-origin risk fixture retains the original prompt provenance contract.
+const reviewedMixedClient={from:(table:string)=>{assert.equal(table,'aquariums');return query({data:{water_type:'Freshwater',length_cm:120,width_cm:50,height_cm:50,target_temperature_c:25,aquarium_species:[{species_catalog_key:'sp_0010',quantity:8,deleted_at:null}]},error:null})}} as unknown as CombinationClient;
+const reviewedMixed=await readPublishedCatalogCombinationContext({client:reviewedMixedClient,aquariumId:'reviewed-mixed-source-tank',catalogVersion:LOCAL_CATALOG_VERSION,plannedItems:[{speciesCatalogKey:'sp_0010',quantity:2},{speciesCatalogKey:'sp_0011',quantity:8},{speciesCatalogKey:'sp_0013',quantity:1}]});
+assert.equal(reviewedMixed.decision.status,'caution');
+assert.equal(reviewedMixed.decision.metadata.decisionReadiness,'reviewed');
+assert.ok(reviewedMixed.decision.warningRules.some(r=>r.code==='predation_vulnerability_context'));
+assert.equal(getCompatibilityDecision(reviewedMixed.decision.aggregateResult,'planned_addition').addPolicy,'complete_information');
 let capturedPrompt: any;
 const mixedProvider: CompatibilityAiReasoningProvider = async ({ user }) => {
   capturedPrompt = JSON.parse(user);
-  const ruleCode = mixedContext.decision.aggregateResult.warningRules[0]?.code
-    || mixedContext.decision.aggregateResult.metadata.domainRuleCodes[0];
+  const ruleCode = reviewedMixed.decision.aggregateResult.warningRules[0]?.code
+    || reviewedMixed.decision.aggregateResult.metadata.domainRuleCodes[0];
   assert.ok(ruleCode);
   return {
     model: 'mixed-source-fixture',
     output: {
-      suggestedVerdict: mixedContext.decision.status,
+      suggestedVerdict: reviewedMixed.decision.status,
       reasons: [{ text: '按整缸已审核风险解释。', ruleCodes: [ruleCode] }],
       adjustments: [{ text: '先按风险项调整计划。', ruleCodes: [ruleCode] }],
       uncertainties: [],
       confidence: 'high',
-      evidenceIds: mixedContext.decision.aggregateResult.evidenceIds || [],
+      evidenceIds: reviewedMixed.decision.aggregateResult.evidenceIds || [],
     },
   };
 };
 const mixedShadow = await createCompatibilityAiCombinationAssessment({
-  deterministicResult: mixedContext.decision.aggregateResult,
-  tank: mixedContext.tank,
-  items: mixedContext.items,
+  deterministicResult: reviewedMixed.decision.aggregateResult,
+  tank: reviewedMixed.tank,
+  items: reviewedMixed.items,
 }, mixedProvider);
 assert.equal(mixedShadow.ai.status, 'accepted');
-const promptMixed = capturedPrompt.quantities.find((item: any) => item.catalogKey === 'sp_0114');
+const promptMixed = capturedPrompt.quantities.find((item: any) => item.catalogKey === 'sp_0010');
 assert.deepEqual(promptMixed, {
-  catalogKey: 'sp_0114',
+  catalogKey: 'sp_0010',
   quantity: 10,
   origin: 'mixed',
   existingQuantity: 8,
@@ -478,35 +504,50 @@ const currentOnlyContext = await readPublishedCatalogCombinationContext({
   catalogVersion: LOCAL_CATALOG_VERSION,
   plannedItems: [],
 });
-assert.equal(currentOnlyContext.decision.status, 'caution');
+assert.equal(currentOnlyContext.decision.status, 'insufficient_data');
+assert.equal(currentOnlyContext.decision.metadata.decisionReadiness,'unknown');
+assert.ok(currentOnlyContext.decision.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
 assert.equal(currentOnlyContext.decision.pairResults.length, 6);
 assert.ok(currentOnlyContext.items.every(item => item.origin === 'existing'));
 assert.ok(currentOnlyContext.items.every(item => item.plannedQuantity === 0));
 
+let historicalCurrentCalls=0;
+const historicalCurrentShadow=await createCompatibilityAiCombinationAssessment({deterministicResult:currentOnlyContext.decision.aggregateResult,tank:currentOnlyContext.tank,items:currentOnlyContext.items,assessmentMode:'current_tank'},async()=>{historicalCurrentCalls++;throw Error('unreviewed current tank must skip provider');});
+assert.equal(historicalCurrentCalls,0);
+assert.equal(historicalCurrentShadow.ai.status,'skipped');
+const historicalCurrentProduct=buildCompatibilityProductAssessment(currentOnlyContext.decision,historicalCurrentShadow,'current_tank');
+assert.equal(historicalCurrentProduct.assessmentMode,'current_tank');
+assert.equal(historicalCurrentProduct.details.presentation.primaryAction,'none');
+assert.doesNotMatch(historicalCurrentProduct.main.howTo.join(' '),/再加入|继续加鱼|愿望单/);
+const reviewedCurrentIds=['sp_0010','sp_0011','sp_0013'];
+const reviewedCurrent=await readPublishedCatalogCombinationContext({client:combinationClientFor(reviewedCurrentIds.map(species_catalog_key=>({species_catalog_key,quantity:quantityFor(species_catalog_key),deleted_at:null}))),aquariumId:'reviewed-current-only-tank',catalogVersion:LOCAL_CATALOG_VERSION,plannedItems:[]});
+assert.equal(reviewedCurrent.decision.status,'caution');
+assert.equal(reviewedCurrent.decision.metadata.decisionReadiness,'reviewed');
+assert.ok(reviewedCurrent.decision.warningRules.some(r=>r.code==='predation_vulnerability_context'));
 let currentTankPrompt: any;
 let currentTankSystem = '';
 const currentTankProvider: CompatibilityAiReasoningProvider = async ({ system, user }) => {
   currentTankSystem = system;
   currentTankPrompt = JSON.parse(user);
-  const ruleCode = currentOnlyContext.decision.aggregateResult.warningRules[0]?.code
-    || currentOnlyContext.decision.aggregateResult.metadata.domainRuleCodes[0];
+  const ruleCode = reviewedCurrent.decision.aggregateResult.warningRules[0]?.code
+    || reviewedCurrent.decision.aggregateResult.metadata.domainRuleCodes[0];
   assert.ok(ruleCode);
   return {
     model: 'current-tank-fixture',
     output: {
-      suggestedVerdict: currentOnlyContext.decision.status,
+      suggestedVerdict: reviewedCurrent.decision.status,
       reasons: [{ text: '当前整缸存在一项已审核的可调整风险。', ruleCodes: [ruleCode] }],
       adjustments: [{ text: '先调整当前组合并继续观察，不新增生物。', ruleCodes: [ruleCode] }],
       uncertainties: [],
       confidence: 'high',
-      evidenceIds: currentOnlyContext.decision.aggregateResult.evidenceIds || [],
+      evidenceIds: reviewedCurrent.decision.aggregateResult.evidenceIds || [],
     },
   };
 };
 const currentTankShadow = await createCompatibilityAiCombinationAssessment({
-  deterministicResult: currentOnlyContext.decision.aggregateResult,
-  tank: currentOnlyContext.tank,
-  items: currentOnlyContext.items,
+  deterministicResult: reviewedCurrent.decision.aggregateResult,
+  tank: reviewedCurrent.tank,
+  items: reviewedCurrent.items,
   assessmentMode: 'current_tank',
 }, currentTankProvider);
 assert.equal(currentTankShadow.ai.status, 'accepted');
@@ -516,7 +557,7 @@ assert.match(currentTankSystem, /already in the aquarium/);
 assert.ok(currentTankPrompt.quantities.every((item: any) => item.origin === 'existing'));
 
 const currentTankProduct = buildCompatibilityProductAssessment(
-  currentOnlyContext.decision,
+  reviewedCurrent.decision,
   currentTankShadow,
   'current_tank',
 );
@@ -547,7 +588,10 @@ const eightSpeciesContext = await readPublishedCatalogCombinationContext({
 assert.equal(eightSpeciesContext.items.length, 8);
 assert.equal(eightSpeciesContext.decision.pairResults.length, 28, 'eight species must evaluate all 28 unordered pairs');
 assert.equal(eightSpeciesContext.decision.aggregateResult.metadata.domainStatus, eightSpeciesContext.decision.status);
-assert.equal(eightSpeciesContext.decision.metadata.decisionReadiness, 'reviewed');
+assert.equal(eightSpeciesContext.decision.status,'not_recommended');
+assert.equal(eightSpeciesContext.decision.metadata.decisionReadiness, 'unknown');
+assert.ok(eightSpeciesContext.decision.blockingRules.some(r=>r.code==='temperature_range_conflict'));
+assert.ok(eightSpeciesContext.decision.missingData.some(r=>r.code==='positive_pair_direct_evidence_missing'));
 assert.ok(eightSpeciesContext.items.every(item => item.origin === 'existing' && item.plannedQuantity === 0));
 
 console.log('Compatibility complex whole-tank PASS: compatible/caution/block/unknown combinations, semantic risk priority, exact mixed provenance, fail-closed existing quantities, current-tank-only copy/authority, and eight-species 28-pair aggregation all hold.');

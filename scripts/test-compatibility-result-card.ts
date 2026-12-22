@@ -38,18 +38,21 @@ assert.ok(review);
 assert.equal(review.status, review.decision.status);
 assert.equal(review.decision.pairResults.length, 3, 'whole-tank result must evaluate all three pair relationships');
 assert.ok(review.decision.tankAggregateResult, 'whole-tank aggregate must be available for 3+ species');
-assert.equal(review.status, 'caution');
+assert.equal(review.status, 'insufficient_data');
+assert.equal(review.policy,'complete_information');
+assert.ok(review.decision.warningRules.some(rule=>rule.code==='predation_vulnerability_context'));
+assert.ok(review.decision.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
 
 const local = buildLocalCompatibilityAssessment(review.decision);
 assert.equal(local.source, 'local_deterministic');
-assert.equal(local.main.judgment, '条件混养');
+assert.equal(local.main.judgment, '需要关键信息');
 assert.ok(local.main.why.length >= 1 && local.main.why.length <= 2);
 assert.ok(local.main.howTo.length >= 1 && local.main.howTo.length <= 2);
 assert.equal(local.details.label, '查看依据');
 assert.equal(local.details.authorityStatus, review.status);
 assert.equal(local.assessmentMode, 'planned_addition');
 assert.equal(local.decisionPlan.judgment, local.main.judgment);
-assert.equal(local.decisionPlan.verdict, 'add_with_conditions');
+assert.equal(local.decisionPlan.verdict, 'need_information');
 assert.ok(local.decisionPlan.nextSteps.length >= 1);
 assert.ok(local.decisionPlan.expectedAfterAdjustment.length > 0);
 assert.ok(local.decisionPlan.reviewCheckpoint.length > 0);
@@ -173,10 +176,12 @@ assert.equal(
 );
 
 const aquariumSource = readFileSync(new URL('../src/pages/Aquarium.tsx', import.meta.url), 'utf8');
-const cardStart = aquariumSource.indexOf(') : addFishCompatibilityReview ? (');
-const cardEnd = aquariumSource.indexOf('\n                </section>\n              ) : (', cardStart + 10);
+const dialogSource=readFileSync(new URL('../src/components/aquarium/modals/AddFishFlowDialog.tsx', import.meta.url),'utf8');
+assert.match(aquariumSource,/addFishAssessmentPresentation={addFishAssessmentPresentation}/);
+const cardStart = dialogSource.indexOf('/* 混养相容性核查结果面板 */');
+const cardEnd = dialogSource.indexOf('/* 方案3：', cardStart + 10);
 assert.ok(cardStart >= 0 && cardEnd > cardStart, 'add-species compatibility result card must exist');
-const cardSource = aquariumSource.slice(cardStart, cardEnd);
+const cardSource = dialogSource.slice(cardStart, cardEnd);
 
 assert.match(cardSource, /addFishAssessmentPresentation\?\.judgment/);
 assert.match(cardSource, /addFishAssessmentPresentation\?\.why/);
@@ -216,7 +221,7 @@ assert.match(cardSource, /已结合当前鱼缸/);
 const defaultResultEnd = cardSource.indexOf('<details');
 assert.ok(defaultResultEnd > 0);
 const defaultResultSource = cardSource.slice(0, defaultResultEnd);
-assert.doesNotMatch(defaultResultSource, /keyRules|rule\.code|details\.model|details\.aiStatus/);
+assert.doesNotMatch(defaultResultSource, /keyRules|\{rule\.code\}|details\.model|details\.aiStatus/);
 assert.doesNotMatch(defaultResultSource, /expectedAfterAdjustment|reviewCheckpoint|stopCondition|data-compatibility-secondary-plan/);
 assert.doesNotMatch(defaultResultSource, /plan\.nextSteps|现在先做|必须停止|复查点/);
 const detailsResultSource = cardSource.slice(defaultResultEnd);
@@ -227,10 +232,14 @@ assert.match(detailsResultSource, /处理顺序/);
 assert.match(detailsResultSource, /step\.state !== 'deferred'/, 'hard-stop deferred soft risks must stay out of the user-visible action order');
 assert.match(detailsResultSource, /\.slice\(0, 3\)/, 'expanded action order must remain bounded');
 
-const riskFooterStart = aquariumSource.indexOf("addFishCompatibilityReview?.status === 'not_recommended'");
-const riskFooterEnd = aquariumSource.indexOf("!addFishSuccess && addFishCompatibilityReview?.status !== 'not_recommended'", riskFooterStart);
+const riskFooterStart = dialogSource.indexOf('const sheetFooter =');
+const riskFooterEnd = dialogSource.indexOf('  return (',riskFooterStart);
 assert.ok(riskFooterStart >= 0 && riskFooterEnd > riskFooterStart);
-const riskFooterSource = aquariumSource.slice(riskFooterStart, riskFooterEnd);
+const riskFooterSource = dialogSource.slice(riskFooterStart, riskFooterEnd);
+assert.match(riskFooterSource,/policy === 'complete_information'/);
+assert.match(riskFooterSource,/保存备选（不入缸）/);
+assert.match(riskFooterSource,/policy === 'block'/);
+assert.match(riskFooterSource,/返回调整/);
 assert.doesNotMatch(riskFooterSource, /aquaguide:feature-preview|AI 建议|AI advice/);
 
 const resetMatch = aquariumSource.match(/const resetAddFishAssessmentState = \(\) => \{([\s\S]*?)\n  \};/);
@@ -240,7 +249,7 @@ assert.match(resetMatch[1], /setIsAddFishAssessmentLoading\(false\)/);
 assert.match(resetMatch[1], /setAddFishProductAssessment\(null\)/);
 assert.match(resetMatch[1], /setAddFishCompatibilityReview\(null\)/);
 assert.equal((aquariumSource.match(/setAddFishCompatibilityReview\(null\);/g) || []).length, 1, 'all exits/edits must clear review through the reset helper so stale async explanations cannot revive');
-assert.match(aquariumSource, /if \(addFishCompatibilityReview\) \{\s*resetAddFishAssessmentState\(\);\s*return;/s);
+assert.match(cardSource,/onClick=\{resetAddFishAssessmentState\}/);
 
 const serviceSource = readFileSync(new URL('../src/services/compatibility/compatibility-assessment.service.ts', import.meta.url), 'utf8');
 assert.match(serviceSource, /if \(mode !== 'cloud'\) return fallback/);
