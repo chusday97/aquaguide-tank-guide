@@ -233,7 +233,7 @@ assert.equal(byId.get('sp_0110')?.automatedResearchAllowed, false);
 assert.equal(byId.get('sp_0110')?.researchDisposition, 'terminal_unknown_hold');
 assert.ok((byId.get('sp_0110')?.reopenRequirement || '').length > 0);
 const structuralOpenParentIds = [
-  'sp_0124', 'sp_0159', 'sp_0160', 'sp_0182', 'sp_0201', 'sp_0217', 'sp_0230',
+  'sp_0124', 'sp_0159', 'sp_0160', 'sp_0182', 'sp_0217', 'sp_0230',
   'sp_0280', 'sp_0281', 'sp_0297', 'sp_0392', 'sp_0414', 'sp_0418',
 ];
 for (const id of structuralOpenParentIds) {
@@ -242,10 +242,20 @@ for (const id of structuralOpenParentIds) {
   assert.match(byId.get(id)?.researchBlockedReason || '', /structurally open/i);
   assert.ok((byId.get(id)?.reopenRequirement || '').length > 0);
 }
+// The current audit adds six held objects and resolves the exact identity of sp_0201.
+assert.equal(byId.has('sp_0201'), false);
+for (const id of ['sp_0056', 'sp_0429', 'sp_0456']) {
+  assert.equal(byId.get(id)?.queue, 'trade_name_disambiguation');
+  assert.equal(byId.get(id)?.researchDisposition, 'terminal_unknown_hold');
+}
+for (const id of ['sp_0147', 'sp_0148', 'sp_0222']) {
+  assert.equal(byId.get(id)?.queue, 'hybrid_object_hold');
+  assert.equal(byId.get(id)?.researchDisposition, 'terminal_unknown_hold');
+}
 assert.equal(current.summary.automatedResearchEligible, 0);
-assert.equal(current.summary.manualReviewOnly, 93);
-assert.equal(current.summary.fishIdentityBoundaries, 91);
-assert.equal(current.summary.nonFishIdentityBoundaries, 2);
+assert.equal(current.summary.manualReviewOnly, 98);
+assert.equal(current.summary.fishIdentityBoundaries, 94);
+assert.equal(current.summary.nonFishIdentityBoundaries, 4);
 assert.equal(current.summary.blankVariantCatalogCorrections, 0);
 assert.deepEqual(current.summary.catalogStructureSubtypeCounts, {
   conflicting_candidate_lineages: 3,
@@ -258,7 +268,7 @@ assert.equal(current.summary.readyBaseMorphologySafeBoundaries, 18);
 assert.equal(current.summary.readyBaseMorphologyRiskBoundaries, 19);
 assert.equal(current.summary.evidenceCeilingHolds, 68);
 assert.equal(current.summary.terminalEvidenceCeilingHolds, 68);
-assert.equal(current.summary.actionableManualIntervention, 25);
+assert.equal(current.summary.actionableManualIntervention, 30);
 assert.equal(current.summary.classifiedBoundaryCoveragePct, 100);
 assert.equal(current.summary.unclassifiedBoundaries, 0);
 assert.equal(current.summary.partialInheritanceReview, 0);
@@ -268,9 +278,9 @@ assert.equal(current.summary.byQueue.base_or_parent_resolution, 0);
 assert.equal(current.summary.byQueue.taxonomic_review, 0);
 assert.equal(current.summary.byQueue.manual_label_disambiguation, 1);
 assert.equal(current.summary.byQueue.catalog_structure_correction, 0);
-assert.equal(current.summary.byQueue.trade_name_disambiguation, 21);
+assert.equal(current.summary.byQueue.trade_name_disambiguation, 23);
 assert.equal(current.summary.byQueue.evidence_ceiling_hold, 68);
-assert.equal(current.summary.byQueue.hybrid_object_hold, 3);
+assert.equal(current.summary.byQueue.hybrid_object_hold, 6);
 assert.equal(current.items.every(item => item.researchDisposition === 'terminal_unknown_hold'), true);
 assert.equal(current.items.every(item => item.automatedResearchAllowed === false), true);
 assert.equal(

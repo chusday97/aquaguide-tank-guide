@@ -120,6 +120,19 @@ for (const identity of Object.values(catalogCanonicalIdentities)) {
           'identity-only variant may synthesize a Compatibility Profile only after exact-object reviews make all 8 core fields ready: ' + identity.catalogSpeciesId,
         );
         assert.equal(resolvedProfile.speciesId, identity.catalogSpeciesId);
+      } else if (['sp_0266', 'sp_0411'].includes(identity.catalogSpeciesId)) {
+        // Directly reviewed profile records remain useful, but do not authorize a held pH field.
+        assert.ok(resolvedProfile);
+        assert.equal(resolvedProfile.speciesId, identity.catalogSpeciesId);
+        assert.ok(resolvedProfile.requiredFacts?.includes('ph'));
+        assert.equal(coreCoverage.authoritativeFieldCount, 7);
+        assert.equal(coreCoverage.terminalGapCount, 1);
+        assert.equal(coreCoverage.decisionReady, true);
+        assert.equal(coreCoverage.genericOnboardingReady, false);
+        assert.equal(coreCoverage.fields.ph.status, 'reviewed_unknown');
+        assert.equal(coreCoverage.fields.ph.disposition, 'terminal_hold');
+        assert.equal(coreCoverage.fields.ph.reasonCode, 'reviewed_inheritance_not_allowed');
+        assert.ok(coreCoverage.fields.ph.evidenceIds.length > 0);
       } else {
         assert.equal(
           resolvedProfile,
@@ -539,7 +552,7 @@ const blueGouramiCoverage = coverage.rows.find(item => item.speciesId === 'sp_04
 assert.ok(blueGouramiCoverage);
 assert.equal(blueGouramiCoverage.genericOnboardingReady, true);
 assert.equal(blueGouramiCoverage.authoritativeFieldCount, 8);
-const identityOnlyVariantIds = ['sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0155', 'sp_0361'];
+const identityOnlyVariantIds = ['sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0155', 'sp_0361', 'sp_0266', 'sp_0411'];
 const identityResolvedFieldCeilingIds = ['sp_0063', 'sp_0149', 'sp_0180', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0386'];
 for (const speciesId of Object.keys(catalogCanonicalIdentities)) {
   const row = coverage.rows.find(item => item.speciesId === speciesId);

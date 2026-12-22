@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "compatibility_identity_review_queue",
-  "generatedAt": "2026-10-23T05:13:39.343Z",
+  "generatedAt": "2026-12-22T11:54:33.021Z",
   "generatedFrom": "docs/compatibility_identity_migration_audit.json",
   "sourceSchemaVersion": 4,
   "promotionAllowed": false,
@@ -13,9 +13,9 @@
     "researchDebtIsTerminalUntilNewEvidence": true
   },
   "summary": {
-    "total": 93,
-    "fishIdentityBoundaries": 91,
-    "nonFishIdentityBoundaries": 2,
+    "total": 98,
+    "fishIdentityBoundaries": 94,
+    "nonFishIdentityBoundaries": 4,
     "blankVariantCatalogCorrections": 0,
     "catalogStructureSubtypeCounts": {
       "conflicting_candidate_lineages": 3,
@@ -26,12 +26,12 @@
     "readyBaseIdentityBoundaries": 37,
     "readyBaseMorphologySafeBoundaries": 18,
     "readyBaseMorphologyRiskBoundaries": 19,
-    "sourceActiveIdentityBoundaries": 93,
-    "sourceIdentityUnknownPairs": 16047,
+    "sourceActiveIdentityBoundaries": 98,
+    "sourceIdentityUnknownPairs": 23299,
     "automatedResearchEligible": 0,
-    "manualReviewOnly": 93,
+    "manualReviewOnly": 98,
     "terminalEvidenceCeilingHolds": 68,
-    "actionableManualIntervention": 25,
+    "actionableManualIntervention": 30,
     "classifiedBoundaryCoveragePct": 100,
     "unclassifiedBoundaries": 0,
     "evidenceCeilingHolds": 68,
@@ -42,9 +42,9 @@
       "manual_label_disambiguation": 1,
       "base_or_parent_resolution": 0,
       "taxonomic_review": 0,
-      "trade_name_disambiguation": 21,
+      "trade_name_disambiguation": 23,
       "evidence_ceiling_hold": 68,
-      "hybrid_object_hold": 3,
+      "hybrid_object_hold": 6,
       "catalog_structure_correction": 0
     },
     "soleBoundaryPairImpactByQueue": {
@@ -53,9 +53,9 @@
       "manual_label_disambiguation": 154,
       "base_or_parent_resolution": 0,
       "taxonomic_review": 0,
-      "trade_name_disambiguation": 2788,
-      "evidence_ceiling_hold": 8989,
-      "hybrid_object_hold": 461,
+      "trade_name_disambiguation": 2776,
+      "evidence_ceiling_hold": 9622,
+      "hybrid_object_hold": 873,
       "catalog_structure_correction": 0
     }
   },
@@ -96,9 +96,87 @@
         "Cichlasoma spp. trade attribution is not a resolved taxon"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "migrationPath": "trade_name_disambiguation",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "queue": "trade_name_disambiguation",
+      "gate": "manual_disambiguation",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Heros severus",
+        "菠萝鱼",
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0110",
+      "name": "蓝月光雷龙",
+      "scientificName": "Channa lorti",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "catalog_scientific_name_unresolved",
+      "migrationPath": "taxonomic_review",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Channa lorti (catalog string; authoritative taxon unresolved)"
+      ],
+      "queue": "evidence_ceiling_hold",
+      "gate": "evidence_ceiling",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Channa lorti",
+        "蓝月光雷龙",
+        "Channa lorti (catalog string; authoritative taxon unresolved)"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0124",
@@ -134,9 +212,9 @@
         "Ancistrus spp. trade lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0127",
@@ -180,9 +258,49 @@
         "aquarium-trade hybrids"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0147",
+      "name": "蓝宝鹦鹉鱼",
+      "scientificName": "Amatitlania nigrofasciata var. Blue",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "migrationPath": "hybrid_object_specific_hold",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "queue": "hybrid_object_hold",
+      "gate": "object_specific_hold",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Amatitlania nigrofasciata var. Blue",
+        "蓝宝鹦鹉鱼",
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0158",
@@ -226,9 +344,9 @@
         "Apple Red Swordtail"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0159",
@@ -264,9 +382,9 @@
         "Ancistrus spp. ornamental Gold lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0160",
@@ -302,9 +420,9 @@
         "Ancistrus spp. ornamental Longfin Platinum lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0163",
@@ -340,9 +458,9 @@
         "Cyprinus carpio ornamental Kohaku lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0175",
@@ -385,9 +503,9 @@
         "Blood Red Angelfish"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0179",
@@ -423,9 +541,9 @@
         "Trichopodus trichopterus ornamental balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0182",
@@ -461,47 +579,9 @@
         "Panaque sp. L191 trade identity"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "queue": "trade_name_disambiguation",
-      "gate": "manual_disambiguation",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": false,
-      "readyBaseCandidateCount": 0,
-      "readyBaseSpeciesIds": [],
-      "baseCandidateSpeciesIds": [],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Catalog scientific label is structurally open (sp./cf./aff.) and does not identify one accepted parent species.",
-      "reopenRequirement": "Provide lineage/provenance or an authoritative exact-object source that links this catalog object to one accepted parent taxon.",
-      "researchLabels": [
-        "Leporacanthicus cf. galaxias",
-        "黑白双星异型 (L240)",
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0210",
@@ -542,9 +622,9 @@
         "Kuhli Golden"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0211",
@@ -582,9 +662,9 @@
         "Spotted Firemouth Cichlid"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0217",
@@ -620,9 +700,9 @@
         "Geophagus spp. (32 recognized species; exact parent taxon unresolved)"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0230",
@@ -660,9 +740,9 @@
         "Ancistrus spp. ornamental Gold Longfin lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0241",
@@ -702,9 +782,9 @@
         "Pterophyllum scalare ornamental Marble Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0243",
@@ -742,9 +822,9 @@
         "Cichlasoma var. trade attribution is not a resolved taxon"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0247",
@@ -784,9 +864,9 @@
         "Pterophyllum scalare ornamental Blue Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0248",
@@ -822,9 +902,9 @@
         "Osphronemus goramy ornamental Gold lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0263",
@@ -860,9 +940,9 @@
         "Maylandia estherae ornamental Albino lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0264",
@@ -898,9 +978,9 @@
         "Sciaenochromis fryeri ornamental White lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0265",
@@ -938,9 +1018,9 @@
         "Red Livingstonii Cichlid"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0268",
@@ -976,9 +1056,9 @@
         "Trichopodus trichopterus ornamental Blue Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0269",
@@ -1014,9 +1094,9 @@
         "Trichopodus trichopterus ornamental Gold Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0270",
@@ -1052,9 +1132,9 @@
         "Geophagus surinamensis ornamental Albino lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0271",
@@ -1096,9 +1176,9 @@
         "Albino Red Jewel Cichlid"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0273",
@@ -1134,9 +1214,9 @@
         "Apistogramma cacatuoides ornamental Super Red lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0280",
@@ -1174,9 +1254,9 @@
         "Ancistrus spp. ornamental Gold Longfin lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0281",
@@ -1212,9 +1292,9 @@
         "Ancistrus spp. ornamental White Longfin lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0282",
@@ -1250,9 +1330,51 @@
         "Parancistrus aurantiacus ornamental Gold lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0285",
+      "name": "黄金眼镜蛇雷龙 (改良)",
+      "scientificName": "Channa aurantimaculata var. Gold",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "migrationPath": "identity_only_after_exact_evidence",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Channa aurantimaculata ornamental Gold lineage"
+      ],
+      "queue": "evidence_ceiling_hold",
+      "gate": "evidence_ceiling",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 1,
+      "readyBaseSpeciesIds": [
+        "sp_0109"
+      ],
+      "baseCandidateSpeciesIds": [
+        "sp_0109"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Channa aurantimaculata var. Gold",
+        "黄金眼镜蛇雷龙 (改良)",
+        "Channa aurantimaculata ornamental Gold lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 247,
+      "soleBoundaryIdentityUnknownPairs": 154,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0286",
@@ -1288,9 +1410,9 @@
         "Channa andrao ornamental Super Blue lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0296",
@@ -1333,9 +1455,9 @@
         "Improved Bluestripe Snapper"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0365",
@@ -1378,9 +1500,9 @@
         "Longfin Bluestripe Snapper"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0366",
@@ -1419,9 +1541,9 @@
         "Improved Synchiropus splendidus"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0372",
@@ -1461,9 +1583,9 @@
         "Andinoacara pulcher ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0373",
@@ -1503,9 +1625,9 @@
         "Hemichromis bimaculatus ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0374",
@@ -1545,9 +1667,9 @@
         "Astronotus ocellatus ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0376",
@@ -1589,9 +1711,9 @@
         "Super Gold L134"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0392",
@@ -1627,9 +1749,9 @@
         "Ancistrus spp. ornamental Snowflake Gold lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0399",
@@ -1672,9 +1794,9 @@
         "Platinum Blue Devil Damselfish"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0409",
@@ -1710,9 +1832,9 @@
         "Potamotrygon leopoldi ornamental Albino lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0410",
@@ -1748,9 +1870,9 @@
         "Potamotrygon leopoldi ornamental Eclipse lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0412",
@@ -1786,9 +1908,9 @@
         "Channa andrao ornamental Red lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0414",
@@ -1824,9 +1946,9 @@
         "Geophagus spp. ornamental Longfin Platinum lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0415",
@@ -1866,9 +1988,9 @@
         "Xiphophorus hellerii ornamental Red-eye Albino High Fin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0416",
@@ -1908,9 +2030,9 @@
         "Andinoacara pulcher ornamental Super Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0418",
@@ -1946,9 +2068,9 @@
         "Ancistrus spp. ornamental Albino Longfin lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0420",
@@ -1984,9 +2106,9 @@
         "Trichopodus trichopterus ornamental Balloon Gold XL lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 239,
+      "affectedIdentityUnknownPairs": 247,
       "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0021",
@@ -2024,9 +2146,9 @@
         "commercial parrot/convict hybrid lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 238,
+      "affectedIdentityUnknownPairs": 246,
       "soleBoundaryIdentityUnknownPairs": 153,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0141",
@@ -2066,9 +2188,9 @@
         "Hyphessobrycon cf. pulchripinnis (Chinese aquarium-trade attribution)"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0142",
@@ -2113,9 +2235,9 @@
         "Poecilia sphenops Balloon"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0145",
@@ -2155,9 +2277,49 @@
         "Poecilia reticulata ornamental Dumbo lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0148",
+      "name": "雪玉鹦鹉鱼",
+      "scientificName": "Amatitlania nigrofasciata var. White",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "migrationPath": "hybrid_object_specific_hold",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "queue": "hybrid_object_hold",
+      "gate": "object_specific_hold",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Amatitlania nigrofasciata var. White",
+        "雪玉鹦鹉鱼",
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0154",
@@ -2197,9 +2359,9 @@
         "Petitella georgiae (false rummy-nose tetra)"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0167",
@@ -2235,9 +2397,9 @@
         "Hemigrammus bleheri ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0170",
@@ -2277,9 +2439,9 @@
         "Poecilia reticulata ornamental Full Black lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0204",
@@ -2319,9 +2481,9 @@
         "Petitella georgiae (false rummy-nose tetra)"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0205",
@@ -2361,9 +2523,9 @@
         "Purple Red Black Neon Tetra"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0206",
@@ -2403,9 +2565,9 @@
         "Paracheirodon innesi ornamental Diamond lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0208",
@@ -2441,9 +2603,9 @@
         "Aphyocharax anisitsi ornamental balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0212",
@@ -2485,9 +2647,133 @@
         "Hyphessobrycon saizi (similar species reported in the aquarium trade under Gold Tetra)"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0219",
+      "name": "球形金波子",
+      "scientificName": "Mikrogeophagus ramirezi var. Gold Balloon",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "migrationPath": "partial_inheritance_review",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
+      ],
+      "queue": "evidence_ceiling_hold",
+      "gate": "evidence_ceiling",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": true,
+      "readyBaseCandidateCount": 1,
+      "readyBaseSpeciesIds": [
+        "sp_0448"
+      ],
+      "baseCandidateSpeciesIds": [
+        "sp_0448"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Mikrogeophagus ramirezi var. Gold Balloon",
+        "球形金波子",
+        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0220",
+      "name": "白金波子 (球形)",
+      "scientificName": "Mikrogeophagus ramirezi var. Platinum Balloon",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "migrationPath": "partial_inheritance_review",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
+      ],
+      "queue": "evidence_ceiling_hold",
+      "gate": "evidence_ceiling",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": true,
+      "readyBaseCandidateCount": 1,
+      "readyBaseSpeciesIds": [
+        "sp_0448"
+      ],
+      "baseCandidateSpeciesIds": [
+        "sp_0448"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Mikrogeophagus ramirezi var. Platinum Balloon",
+        "白金波子 (球形)",
+        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0222",
+      "name": "蓝宝鹦鹉 (球形)",
+      "scientificName": "Amatitlania nigrofasciata var. Jellybean",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "commercial_hybrid_identity_unresolved",
+      "migrationPath": "hybrid_object_specific_hold",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "queue": "hybrid_object_hold",
+      "gate": "object_specific_hold",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": true,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Amatitlania nigrofasciata var. Jellybean",
+        "蓝宝鹦鹉 (球形)",
+        "Amatitlania nigrofasciata lineage",
+        "commercial parrot/convict hybrid lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0225",
@@ -2523,9 +2809,9 @@
         "Hemigrammus bleheri ornamental Longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0226",
@@ -2561,9 +2847,9 @@
         "Hemigrammus bleheri ornamental Platinum lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0227",
@@ -2603,9 +2889,9 @@
         "Gymnocorymbus ternetzi ornamental longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0228",
@@ -2645,9 +2931,9 @@
         "Gymnocorymbus ternetzi ornamental balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0232",
@@ -2687,9 +2973,9 @@
         "Corydoras aeneus ornamental Platinum lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0235",
@@ -2725,9 +3011,9 @@
         "Nematobrycon palmeri ornamental platinum lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0244",
@@ -2767,9 +3053,9 @@
         "Poecilia reticulata ornamental Yellow Grass lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0245",
@@ -2809,9 +3095,9 @@
         "Poecilia reticulata ornamental Kohaku lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0246",
@@ -2851,9 +3137,9 @@
         "Poecilia reticulata ornamental Albino Kohaku lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0255",
@@ -2889,9 +3175,9 @@
         "Hyphessobrycon sweglesi ornamental Longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0256",
@@ -2931,9 +3217,9 @@
         "Gymnocorymbus ternetzi ornamental Albino Red Eye lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0287",
@@ -2969,9 +3255,9 @@
         "Hemigrammus bleheri ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0288",
@@ -3011,9 +3297,9 @@
         "Gymnocorymbus ternetzi ornamental Platinum Longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0294",
@@ -3053,9 +3339,9 @@
         "Gymnocorymbus ternetzi ornamental Albino Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0297",
@@ -3091,9 +3377,9 @@
         "Pseudochromis spp. ornamental Gold lineage"
       ],
       "nextAction": "Keep fail-closed until exact lineage/provenance identifies one accepted parent taxon; do not repeat generic automated parent search.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0339",
@@ -3133,9 +3419,9 @@
         "Hemigrammus rodwayi ornamental Gold lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0340",
@@ -3171,9 +3457,9 @@
         "Aphyocharax anisitsi ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0341",
@@ -3213,9 +3499,9 @@
         "Gymnocorymbus ternetzi ornamental Longfin White lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0358",
@@ -3254,9 +3540,9 @@
         "Improved Prionobrama filigera"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0359",
@@ -3292,9 +3578,9 @@
         "Boehlkea fredcochui ornamental Blue lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0360",
@@ -3334,9 +3620,9 @@
         "Platinum Black Neon Tetra"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0375",
@@ -3374,9 +3660,9 @@
         "Hyphessobrycon herbertaxelrodi ornamental Balloon lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0393",
@@ -3416,9 +3702,9 @@
         "Gymnocorymbus ternetzi ornamental Platinum Longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0394",
@@ -3458,9 +3744,51 @@
         "Gymnocorymbus ternetzi ornamental Glo Orange lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
+    },
+    {
+      "speciesId": "sp_0417",
+      "name": "血钻波子 (球形)",
+      "scientificName": "Mikrogeophagus ramirezi var. Super Red Balloon",
+      "lifeType": "fish",
+      "blankVariantSuffix": false,
+      "boundaryCode": "catalog_variant_identity_unresolved",
+      "migrationPath": "partial_inheritance_review",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Mikrogeophagus ramirezi ornamental Super Red Balloon lineage"
+      ],
+      "queue": "evidence_ceiling_hold",
+      "gate": "evidence_ceiling",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": true,
+      "readyBaseCandidateCount": 1,
+      "readyBaseSpeciesIds": [
+        "sp_0448"
+      ],
+      "baseCandidateSpeciesIds": [
+        "sp_0448"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Mikrogeophagus ramirezi var. Super Red Balloon",
+        "血钻波子 (球形)",
+        "Mikrogeophagus ramirezi ornamental Super Red Balloon lineage"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0421",
@@ -3500,9 +3828,9 @@
         "Gymnocorymbus ternetzi ornamental Platinum Balloon Longfin lineage"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0474",
@@ -3540,9 +3868,9 @@
         "multiple distinct ornamental medaka strains; “top-view/观背青鳉” is not one exact variant identity"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
-      "sharedBoundaryIdentityUnknownPairs": 85
+      "affectedIdentityUnknownPairs": 222,
+      "soleBoundaryIdentityUnknownPairs": 129,
+      "sharedBoundaryIdentityUnknownPairs": 93
     },
     {
       "speciesId": "sp_0002",
@@ -3585,212 +3913,6 @@
       "sharedBoundaryIdentityUnknownPairs": 0
     },
     {
-      "speciesId": "sp_0110",
-      "name": "蓝月光雷龙",
-      "scientificName": "Channa lorti",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_scientific_name_unresolved",
-      "migrationPath": "taxonomic_review",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Channa lorti (catalog string; authoritative taxon unresolved)"
-      ],
-      "queue": "evidence_ceiling_hold",
-      "gate": "evidence_ceiling",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": false,
-      "readyBaseCandidateCount": 0,
-      "readyBaseSpeciesIds": [],
-      "baseCandidateSpeciesIds": [],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
-      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
-      "researchLabels": [
-        "Channa lorti",
-        "蓝月光雷龙",
-        "Channa lorti (catalog string; authoritative taxon unresolved)"
-      ],
-      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0219",
-      "name": "球形金波子",
-      "scientificName": "Mikrogeophagus ramirezi var. Gold Balloon",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "migrationPath": "partial_inheritance_review",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
-      ],
-      "queue": "evidence_ceiling_hold",
-      "gate": "evidence_ceiling",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": true,
-      "readyBaseCandidateCount": 1,
-      "readyBaseSpeciesIds": [
-        "sp_0448"
-      ],
-      "baseCandidateSpeciesIds": [
-        "sp_0448"
-      ],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
-      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
-      "researchLabels": [
-        "Mikrogeophagus ramirezi var. Gold Balloon",
-        "球形金波子",
-        "Mikrogeophagus ramirezi ornamental gold-balloon lineage"
-      ],
-      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0220",
-      "name": "白金波子 (球形)",
-      "scientificName": "Mikrogeophagus ramirezi var. Platinum Balloon",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "migrationPath": "partial_inheritance_review",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
-      ],
-      "queue": "evidence_ceiling_hold",
-      "gate": "evidence_ceiling",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": true,
-      "readyBaseCandidateCount": 1,
-      "readyBaseSpeciesIds": [
-        "sp_0448"
-      ],
-      "baseCandidateSpeciesIds": [
-        "sp_0448"
-      ],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
-      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
-      "researchLabels": [
-        "Mikrogeophagus ramirezi var. Platinum Balloon",
-        "白金波子 (球形)",
-        "Mikrogeophagus ramirezi ornamental platinum balloon lineage"
-      ],
-      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0285",
-      "name": "黄金眼镜蛇雷龙 (改良)",
-      "scientificName": "Channa aurantimaculata var. Gold",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "migrationPath": "identity_only_after_exact_evidence",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Channa aurantimaculata ornamental Gold lineage"
-      ],
-      "queue": "evidence_ceiling_hold",
-      "gate": "evidence_ceiling",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": false,
-      "readyBaseCandidateCount": 1,
-      "readyBaseSpeciesIds": [
-        "sp_0109"
-      ],
-      "baseCandidateSpeciesIds": [
-        "sp_0109"
-      ],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
-      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
-      "researchLabels": [
-        "Channa aurantimaculata var. Gold",
-        "黄金眼镜蛇雷龙 (改良)",
-        "Channa aurantimaculata ornamental Gold lineage"
-      ],
-      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
-      "speciesId": "sp_0417",
-      "name": "血钻波子 (球形)",
-      "scientificName": "Mikrogeophagus ramirezi var. Super Red Balloon",
-      "lifeType": "fish",
-      "blankVariantSuffix": false,
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "migrationPath": "partial_inheritance_review",
-      "catalogStructureSubtype": null,
-      "candidateTaxa": [
-        "Mikrogeophagus ramirezi ornamental Super Red Balloon lineage"
-      ],
-      "queue": "evidence_ceiling_hold",
-      "gate": "evidence_ceiling",
-      "automatedResearchAllowed": false,
-      "requiresHumanReview": true,
-      "fullInheritanceAllowed": false,
-      "promotionAllowed": false,
-      "writesAuthority": false,
-      "morphologyRisk": true,
-      "readyBaseCandidateCount": 1,
-      "readyBaseSpeciesIds": [
-        "sp_0448"
-      ],
-      "baseCandidateSpeciesIds": [
-        "sp_0448"
-      ],
-      "identityEvidenceStatus": "no_object_identity_review",
-      "researchDisposition": "terminal_unknown_hold",
-      "researchDebtStatus": null,
-      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
-      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
-      "researchLabels": [
-        "Mikrogeophagus ramirezi var. Super Red Balloon",
-        "血钻波子 (球形)",
-        "Mikrogeophagus ramirezi ornamental Super Red Balloon lineage"
-      ],
-      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
-      "affectedIdentityUnknownPairs": 0,
-      "soleBoundaryIdentityUnknownPairs": 0,
-      "sharedBoundaryIdentityUnknownPairs": 0
-    },
-    {
       "speciesId": "sp_0428",
       "name": "斑马螺",
       "scientificName": "Neritina natalensis",
@@ -3826,6 +3948,90 @@
         "斑马螺",
         "Vittina natalensis",
         "other aquarium-trade zebra nerites"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0429",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "blankVariantSuffix": false,
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "migrationPath": "trade_name_disambiguation",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "queue": "trade_name_disambiguation",
+      "gate": "manual_disambiguation",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [
+        "sp_0456"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Pomacea bridgesii",
+        "神秘螺",
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0456",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "blankVariantSuffix": false,
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "migrationPath": "trade_name_disambiguation",
+      "catalogStructureSubtype": null,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "queue": "trade_name_disambiguation",
+      "gate": "manual_disambiguation",
+      "automatedResearchAllowed": false,
+      "requiresHumanReview": true,
+      "fullInheritanceAllowed": false,
+      "promotionAllowed": false,
+      "writesAuthority": false,
+      "morphologyRisk": false,
+      "readyBaseCandidateCount": 0,
+      "readyBaseSpeciesIds": [],
+      "baseCandidateSpeciesIds": [
+        "sp_0429"
+      ],
+      "identityEvidenceStatus": "no_object_identity_review",
+      "researchDisposition": "terminal_unknown_hold",
+      "researchDebtStatus": null,
+      "researchBlockedReason": "Source-controlled catalog identity review is a terminal_unknown_hold; prior reviewed evidence did not establish exact catalog-object identity.",
+      "reopenRequirement": "Provide new authoritative exact-object, taxonomy, or lineage evidence, or an explicit catalog identity correction, before reopening automated identity research.",
+      "researchLabels": [
+        "Pomacea bridgesii",
+        "神秘螺",
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
       ],
       "nextAction": "Keep fail-closed and do not retry automated identity research until the reopen requirement is satisfied.",
       "affectedIdentityUnknownPairs": 0,

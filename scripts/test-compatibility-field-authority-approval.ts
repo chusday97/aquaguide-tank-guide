@@ -140,7 +140,7 @@ assert.equal(review.decision.metadata.decisionReadiness, 'partial');
 assert.ok(review.decision.evidenceIds?.includes(sourceId));
 assert.ok(review.decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'));
 assert.ok(!review.decision.metadata.domainRuleCodes.includes('species_identity_unresolved'));
-assert.ok(review.decision.missingData.some(rule => rule.code === 'species_runtime_profile_missing'));
+assert.ok(review.decision.missingData.some(rule => rule.code === 'positive_species_risk_fields_unverified'), 'partial reviewed fields cannot authorize stocking without complete positive risk evidence');
 assert.ok(review.decision.metadata.domainRuleCodes.includes('risk_coverage_partial'));
 assert.equal(review.decision.metadata.domainRuleCodes.includes('reviewed_pair_rule'), false);
 
