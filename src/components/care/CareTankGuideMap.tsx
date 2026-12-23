@@ -479,7 +479,9 @@ export function CareTankGuideMap({
                         loading="lazy"
                       />
                       <div className="absolute top-2 left-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[9px] font-bold text-amber-300 shadow-xs">
-                        {isHighPriority ? '● P0 致命' : isUrgent ? '● P1 尽快' : '● P2 护理'}
+                        {isEn
+                          ? (isHighPriority ? '● P0 Urgent' : isUrgent ? '● P1 Soon' : '● P2 Care')
+                          : (isHighPriority ? '● P0 优先' : isUrgent ? '● P1 尽快' : '● P2 护理')}
                       </div>
                     </div>
 
