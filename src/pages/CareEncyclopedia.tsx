@@ -5157,7 +5157,7 @@ export function CareArticleDetail({
                     >
                       <span
                         className={cn(
-                          'text-[10.5px] font-extrabold tabular-nums',
+                          'shrink-0 whitespace-nowrap text-[10.5px] font-extrabold tabular-nums',
                           isCurrent ? 'text-white/80' : 'text-[#1E3F4B]'
                         )}
                       >
