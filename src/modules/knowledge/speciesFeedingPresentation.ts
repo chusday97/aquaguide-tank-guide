@@ -248,3 +248,35 @@ export const resolveSpeciesFeedingPresentation = (fish: Fish): SpeciesFeedingPre
 );
 
 export const hasReviewedFeedingPresentation = (fish: Fish) => Boolean(resolveSpeciesFeedingPresentation(fish));
+
+const INTERNAL_AUDIT_NOTE_PATTERN = /身份桥|reviewed|exact-species|本条仅|本批|本轮不|不推导|不自动继承|不自动导入|不自动等于|不把[^。；]+升级为|feeding bridge|husbandry|taxonomy bridge|SeaLifeBase|Coral Trait Database|AFCD|CMFRI|FishBase|Seriously Fish|Loaches Online|Eschmeyer|历史组合名|同行评议|同一来源支持|不支持固定|通用禁食清单|不设固定|删除[^。；]+模板|无统一权威|生命周期边界|品系身份已有|对象身份已有/i;
+
+export const formatUserFacingFeedingText = (
+  value?: string,
+  mode: 'food' | 'note' = 'food',
+): string => {
+  const raw = clean(value);
+  if (!raw) return '';
+
+  if (mode === 'note') {
+    if (INTERNAL_AUDIT_NOTE_PATTERN.test(raw)) return '';
+    return raw;
+  }
+
+  let text = raw
+    .replace(/^沿用已审核\s+[^：:；;]+[：:；;]\s*/u, '')
+    .replace(/^exact-species\s*资料确认/i, '')
+    .replace(/^自然资料支持/u, '')
+    .replace(
+      /[；;，,]\s*(?:不因|不为|本批不|本轮不|这里不把|不把通用|不把海水鱼颗粒|不指定固定|现有来源不支持|不设固定|以缸内自然附着物为基础，本批不|补充性海洋动物组织仅作为来源支持的喂养上下文)[^。]*$/u,
+      '',
+    )
+    .replace(/[；;，,]\s*$/u, '')
+    .trim();
+
+  if (!text || INTERNAL_AUDIT_NOTE_PATTERN.test(text)) {
+    return '';
+  }
+
+  return text;
+};

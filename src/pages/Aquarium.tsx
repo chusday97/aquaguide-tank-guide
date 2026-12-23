@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Aquarium, AquariumFish, Fish, type LifeStage, type SpeciesAdditionIntent } from '../types';
@@ -15,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { format, differenceInDays, addDays, isPast, startOfMonth, endOfMonth, eachDayOfInterval, getDay, subMonths, addMonths, isSameDay } from 'date-fns';
-import { Plus, Trash2, AlertTriangle, Edit2, Calendar, Droplets, Sparkles, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Settings, BookOpen, Info, Crown, Activity, HelpCircle, Skull, Heart, HeartOff, RefreshCw, X, Layers3, Maximize2, CheckCircle2, MoreHorizontal, History, Loader2, FishSymbol, GripHorizontal, Utensils, Scale, ArrowLeftRight } from 'lucide-react';
+import { Plus, Trash2, AlertTriangle, Edit2, Calendar, Droplets, Sparkles, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Settings, BookOpen, Info, Crown, Activity, HelpCircle, Skull, Heart, HeartOff, RefreshCw, X, Layers3, Maximize2, CheckCircle2, MoreHorizontal, History, Loader2, FishSymbol, GripHorizontal, Utensils, Scale, ArrowLeftRight, Ruler, Thermometer } from 'lucide-react';
 import { DeceasedRecord } from '../types';
 import { useLayoutMode } from '../components/layout/LayoutModeProvider';
 import {
@@ -95,9 +96,15 @@ import {
   type SpeciesAdditionReview,
 } from '../services/aquarium/species-addition.service';
 import { recordExistingLivestock, type RecordExistingResult } from '../services/aquarium/livestock-recording.service';
+import { addPlannedLivestock } from '../services/aquarium/planned-livestock.service';
+import { getCompatibilityDecision } from '../services/compatibility/compatibility.service';
 import { WaterQualityTrendDialog } from '../components/aquarium/WaterQualityTrendDialog';
 import { createAquariumDraft, getAquariumSetupStatus, normalizeAquariumRecord } from '../services/aquarium/aquarium-setup.service';
 import { deriveAquariumCanonicalCompatibilityRisks } from '../services/aquarium/aquarium-compatibility-risk.service';
+import { derivePersonalizedCarePreview } from '../services/aquarium/personalized-care-preview.service';
+import { PersonalizedCarePanel } from '../components/aquarium/PersonalizedCarePanel';
+import { deriveTankSmartCareOverview } from '../services/aquarium/tank-smart-care.service';
+import { TankSmartCareSummaryCard } from '../components/aquarium/TankSmartCareSummaryCard';
 import { getSpeciesFavoriteIds, setSpeciesFavoriteIds, subscribeToFavorites } from '../services/favorites/favorites.service';
 import { getCompatibilityPresentationForStatus } from '../services/compatibility/compatibility-presentation.service';
 import { getCompatibilityTankSettingsPanel } from '../services/compatibility/compatibility-missing-explanation.service';
@@ -131,6 +138,7 @@ import {
   type CareReminderRecord,
 } from '../services/care/care-activity.service';
 import { CareQaPanel } from '../components/care/CareQaPanel';
+import { AquaMascotAvatar } from '../components/care/AquaMascotAvatar';
 import { buildAquariumTimeline } from '../services/care/care-timeline.service';
 import { completeCareReminderWithHistory } from '../services/care/care-reminder-completion.service';
 import { getCareReminderTitlePresentation, presentCareTimelineItem } from '../services/care/care-timeline-presentation.service';
@@ -277,100 +285,117 @@ function AquariumZoneHeader({ index, title, subtitle, titleId }: { index: number
 }
 
 function AquariumWorkspace({
-  observeTitle,
-  observeSubtitle,
-  manageTitle,
-  manageSubtitle,
-  learnTitle,
-  learnSubtitle,
-  tank,
-  status,
-  archive,
-  actions,
-  discovery,
-  headerTools,
-  mobileTopSlot,
-  isDrawerOpen = false,
-  isScrolled = false,
+  tank, status, tankChips, actions, overview, archive, care, records, headerTools, tankTools,
 }: {
-  observeTitle: string;
-  observeSubtitle: string;
-  manageTitle: string;
-  manageSubtitle: string;
-  learnTitle?: string;
-  learnSubtitle?: string;
   tank: ReactNode;
   status: ReactNode;
-  archive?: ReactNode;
+  tankChips?: ReactNode;
   actions: ReactNode;
-  discovery?: ReactNode;
+  overview: ReactNode;
+  archive: ReactNode;
+  care: ReactNode;
+  records: ReactNode;
   headerTools?: ReactNode;
-  mobileTopSlot?: ReactNode;
-  isDrawerOpen?: boolean;
-  isScrolled?: boolean;
+  tankTools?: ReactNode;
 }) {
   const location = useLocation();
   const { i18n } = useTranslation();
   const isEn = Boolean(i18n.language?.startsWith('en'));
-
+  const [section, setSection] = useState<'overview' | 'livestock' | 'records'>('overview');
+  const sections = [
+    { id: 'overview', label: isEn ? 'Care' : '照护' },
+    { id: 'livestock', label: isEn ? 'Livestock' : '生物' },
+    { id: 'records', label: isEn ? 'Records' : '记录' },
+  ] as const;
   useEffect(() => {
     const target = `${location.hash} ${location.search}`;
-    const targetId = /manage|add-species|settings|livestock/i.test(target)
-      ? 'aquarium-manage-zone'
-      : '';
-    if (!targetId) return;
-    const frame = window.requestAnimationFrame(() => {
-      const element = document.getElementById(targetId);
-      if (!element) return;
-      element.classList.add('aquarium-zone-target');
-      element.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      element.focus({ preventScroll: true });
-      window.setTimeout(() => element.classList.remove('aquarium-zone-target'), 1200);
-    });
-    return () => window.cancelAnimationFrame(frame);
+    if (/livestock/i.test(target)) setSection('livestock');
+    if (/manage|add-species|settings/i.test(target)) {
+      const frame = window.requestAnimationFrame(() => {
+        const element = document.getElementById('aquarium-manage-zone');
+        element?.scrollIntoView({ block: 'nearest' });
+        element?.focus({ preventScroll: true });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
   }, [location.hash, location.search]);
-
   return (
-    <div className="flex flex-col w-full h-[calc(100dvh-150px-env(safe-area-inset-bottom))] md:h-[100dvh] relative overflow-hidden rounded-2xl md:rounded-none border-none shadow-none">
-      {/* 3D 鱼缸作为沉浸式全屏主舞台 */}
-      <section
-        className={cn(
-          "relative w-full h-full min-h-0 overflow-hidden bg-slate-900 transition-all duration-300 ease-out rounded-2xl md:rounded-none border-none shadow-none",
-          isDrawerOpen && "md:w-[calc(100%-33.333vw)] md:max-w-[calc(100%-33.333vw)]"
-        )}
-      >
-        {/* 3D 鱼缸全景画布 */}
-        <div className="aquarium-stage-3d-backdrop absolute inset-0 z-0 h-full w-full">
-          {tank}
+    <div data-testid="aquarium-management-workspace" className="mx-auto w-full max-w-[1280px] min-w-0 pb-24 pt-2.5 sm:px-6 sm:pt-4">
+      {/* Unified Single-Row Top Header */}
+      <header className="mb-2 flex h-12 items-center justify-between gap-2 px-4 sm:px-0">
+        <div className="min-w-0 max-w-[72%]">{status}</div>
+        <div className="flex shrink-0 items-center gap-2">
+          {tankTools}
+          {headerTools}
         </div>
+      </header>
 
-        {/* 手机端：悬浮于 3D 鱼缸上方空白处的 AI 鱼缸助手入口，周围留白区域设为 pointer-events-none 保证 3D 鱼缸随意旋转与缩放 */}
-        {mobileTopSlot && (
-          <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-30 pointer-events-none w-full flex justify-center px-3.5 md:hidden">
-            <div className="pointer-events-auto w-full max-w-[360px]">
-              {mobileTopSlot}
-            </div>
-          </div>
-        )}
+      {/* Immersive 3D Stage Hero */}
+      <section aria-label={isEn ? '3D aquarium' : '3D鱼缸'} className="relative min-w-0">
+        <div
+          data-testid="aquarium-management-3d-stage"
+          className="aquarium-immersive-scene-container relative h-[clamp(300px,44dvh,420px)] w-full min-w-0 overflow-hidden bg-[#E5F0EE] sm:rounded-[32px] sm:shadow-[0_18px_48px_rgba(30,63,75,0.10)] lg:h-[clamp(440px,58dvh,560px)]"
+        >
+          <div className="aquarium-stage-3d-backdrop absolute inset-0">{tank}</div>
+          {/* Soft mist bottom fade */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FAF9F6]/70 via-[#EBF1F3]/15 to-transparent" />
 
-        {/* 覆盖在 3D 水面区域上方的极轻量通透 HUD：左侧状态与右侧操作坞同级 Flex 排布，杜绝 absolute 互相遮挡 */}
-        <div className="relative z-20 hidden md:flex w-full flex-wrap items-center justify-between gap-2.5 p-3 sm:p-4 pointer-events-none">
-          {/* 左侧水面状态药丸 */}
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {status}
-          </div>
-          {/* 右侧轻量控制胶囊 */}
-          {headerTools && (
-            <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 ml-auto">
-              {headerTools}
+          {/* Floating Bottom-Left Tank Vitals Chips */}
+          {tankChips && (
+            <div className="pointer-events-auto absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center gap-1.5 sm:bottom-4 sm:left-5">
+              {tankChips}
             </div>
           )}
         </div>
 
-        {/* 悬浮于 3D 鱼缸正底部的半透毛玻璃快捷操作坞：确保在所有视口高度下始终安全可见 */}
-        <div className="absolute bottom-2.5 sm:bottom-8 left-1/2 -translate-x-1/2 z-30 pointer-events-auto max-w-[96vw] sm:max-w-[92vw]">
-          <section id="aquarium-manage-zone" tabIndex={-1} className="w-full flex items-center justify-center">
+        {/* Clean Content Area (No Fake Drag Handle) */}
+        <div className="min-w-0 px-4 pb-6 pt-4 sm:px-0 sm:pt-5">
+          {/* Clear Primary / Secondary Action Hierarchy */}
+          <section
+            id="aquarium-manage-zone"
+            tabIndex={-1}
+            aria-label={isEn ? 'Quick actions' : '快捷操作'}
+            className="min-w-0"
+          >
             {actions}
+          </section>
+
+          {/* Borderless Editorial Underline Navigation (Anti-Boxy) */}
+          <section className="mt-4 min-w-0" aria-label={isEn ? 'Aquarium management' : '鱼缸管理'}>
+            <nav
+              aria-label={isEn ? 'Management sections' : '管理栏目'}
+              className="flex items-center gap-6 overflow-x-auto border-b border-[#1E3F4B]/10 sm:gap-8"
+            >
+              {sections.map(item => {
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-testid={`aquarium-workspace-${item.id}`}
+                    aria-pressed={active}
+                    onClick={() => setSection(item.id)}
+                    className={cn(
+                      'relative min-h-10 shrink-0 px-0.5 pb-2.5 text-[14px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1E3F4B]',
+                      active
+                        ? 'font-bold text-[#1E3F4B]'
+                        : 'font-medium text-[#7A9197] hover:text-[#1E3F4B]',
+                    )}
+                  >
+                    {item.label}
+                    {active && (
+                      <span className="absolute inset-x-0 -bottom-px h-[2.5px] rounded-full bg-[#1E3F4B]" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="min-w-0 space-y-5 pt-4 sm:pt-5">
+              {section === 'overview' && overview}
+              {section === 'livestock' && archive}
+              {section === 'records' && records}
+            </div>
           </section>
         </div>
       </section>
@@ -419,8 +444,8 @@ function DraggableDiscoveryPanel({
             <div className="flex items-center gap-1.5 text-[11px] font-bold">
               {isRoutine ? (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-emerald-950 font-bold">{isEn ? 'Daily Check Done' : '今日巡检已完成'}</span>
+                  <span className="h-2 w-2 rounded-full bg-[#1E3F4B]" />
+                  <span className="text-[#1E3F4B] font-bold">{isEn ? 'Daily Check Done' : '今日巡检已完成'}</span>
                 </>
               ) : (
                 <>
@@ -431,7 +456,7 @@ function DraggableDiscoveryPanel({
               )}
             </div>
             <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-              isRoutine ? 'bg-emerald-50 text-emerald-800 border-emerald-200/70' : 'bg-slate-100 text-slate-700 border-slate-200/70'
+              isRoutine ? 'bg-[#F4F7F8] text-[#1E3F4B] border-[#1E3F4B]/18/70' : 'bg-slate-100 text-slate-700 border-slate-200/70'
             }`}>
               {isRoutine ? `🔥 连续守护 ${patrolStreak || 1} 天` : '待记录'}
             </span>
@@ -451,7 +476,7 @@ function DraggableDiscoveryPanel({
 
         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
           <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-            <Droplets className="h-3.5 w-3.5 text-emerald-700" />
+            <Droplets className="h-3.5 w-3.5 text-[#1E3F4B]" />
             <span>日常巡检与生态观察</span>
           </div>
           <Button
@@ -1318,7 +1343,9 @@ export default function AquariumManager() {
   const { showToast } = useToast();
   const [mobileAquariumTab, setMobileAquariumTab] = useState<'tank' | 'daily'>('tank');
   const [aquariums, setAquariums] = useState<Aquarium[]>([]);
-  const [activeId, setActiveId] = useState<string>('');
+  const [activeId, setActiveId] = useState<string>('');  // This is the actual repository used for the last successful read, NOT merely the login state.
+  const [storageReadStatus, setStorageReadStatus] = useState<'checking' | 'local' | 'cloud' | 'error'>('checking');
+
   const [pendingDeleteAquariumId, setPendingDeleteAquariumId] = useState<string | null>(null);
   
   // UI States
@@ -1341,7 +1368,7 @@ export default function AquariumManager() {
   const [isTankCopilotOpen, setIsTankCopilotOpen] = useState(false);
   const [isQaDrawerOpen, setIsQaDrawerOpen] = useState(false);
   // In-place task drawer: never unmount or resize the live 3D camera.
-  const [sceneTaskDrawer, setSceneTaskDrawer] = useState<'compatibility' | 'timeline' | null>(null);
+  const [sceneTaskDrawer, setSceneTaskDrawer] = useState<'compatibility' | 'timeline' | 'care' | null>(null);
   const [sceneCompatibilityIds, setSceneCompatibilityIds] = useState<string[]>(() => getCompatibilitySelection());
   const [qaInitialPrompt, setQaInitialPrompt] = useState('');
   const [ragInputValue, setRagInputValue] = useState('');
@@ -1402,6 +1429,7 @@ export default function AquariumManager() {
   const settingsBodyRef = useRef<HTMLDivElement | null>(null);
   const settingPanelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const handledAddSpeciesRequestRef = useRef('');
+  const handledExistingObservationRouteRef = useRef('');
   const handledOnboardingActionRef = useRef('');
   const handledSettingsRouteRef = useRef('');
   
@@ -1507,6 +1535,7 @@ export default function AquariumManager() {
   const [isCarePlanExpanded, setIsCarePlanExpanded] = useState(false);
   const [isRiskReminderOpen, setIsRiskReminderOpen] = useState(false);
   const [isObservationOpen, setIsObservationOpen] = useState(false);
+  const [isCohabitationObservationContext, setIsCohabitationObservationContext] = useState(false);
   const [observationChecks, setObservationChecks] = useState<ObservationOptionValue[]>([]);
   const [feedingRecords, setFeedingRecords] = useState<LocalEventRecord[]>([]);
   const [observationRecords, setObservationRecords] = useState<LocalEventRecord[]>([]);
@@ -1537,9 +1566,10 @@ export default function AquariumManager() {
 
   useEffect(() => {
     let active = true;
-    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {
+    const loadRepositoryAquariums = async (mode?: 'local' | 'cloud') => {      let attemptedMode: 'local' | 'cloud' | null = mode ?? null;
+      setStorageReadStatus('checking');
       try {
-        const resolvedMode = mode ?? await resolveRepositoryMode();
+        const resolvedMode = mode ?? await resolveRepositoryMode();        attemptedMode = resolvedMode;
         const repository = getAquaGuideRepository(resolvedMode);
         const localState = loadAppStateFromStorage();
         const [repositoryAquariums, repositoryReminders, repositoryEvents] = resolvedMode === 'cloud'
@@ -1554,17 +1584,23 @@ export default function AquariumManager() {
         if (!active) return;
         if (resolvedMode === 'cloud') patchLocalAppState({ cloudMigrationConfirmed: true });
         const normalized = normalizeAquariumPlants(repositoryAquariums);
-        setAquariums(normalized);
+        setAquariums(normalized);        setStorageReadStatus(resolvedMode);
         setCareRemindersState(repositoryReminders);
         setCareTimelineEvents(repositoryEvents);
         setDiagnosisRecords(repositoryDiagnosisRecords);
         setFeedingRecords(dailyRecords.feedingRecords);
         setObservationRecords(dailyRecords.observationRecords);
         setActiveId(current => normalized.some(item => item.id === current) ? current : normalized[0]?.id || '');
-      } catch (error) {
-        if (active) showToast((isEn ? 'Cloud aquarium data could not be loaded.' : '云端鱼缸暂时无法读取。'), 'error');
-      }
-    };
+      } catch {
+        if (active) {
+          setStorageReadStatus('error');
+          showToast(attemptedMode === 'local'
+            ? (isEn ? 'Local aquarium data could not be loaded.' : '本机鱼缸暂时无法读取。')
+            : attemptedMode === 'cloud'
+              ? (isEn ? 'Cloud aquarium data could not be loaded.' : '云端鱼缸暂时无法读取。')
+              : (isEn ? 'Aquarium storage location could not be verified.' : '无法确认鱼缸存储位置。'), 'error');
+        }
+      }    };
     void loadRepositoryAquariums();
     const unsubscribe = subscribeToRepositoryMode(mode => void loadRepositoryAquariums(mode));
     return () => { active = false; unsubscribe(); };
@@ -1949,7 +1985,7 @@ export default function AquariumManager() {
       return;
     }
     if (hardnessValue != null && (!Number.isFinite(hardnessValue) || hardnessValue < 0 || hardnessValue > 100)) {
-      showToast(isEn ? 'GH must be between 0 and 100 dGH.' : 'GH 需要填写 0–100 dGH 之间的数值。', 'error');
+      showToast(isEn ? 'Enter a measured water hardness value between 0–100 dGH, or leave it blank.' : '水的软硬程度（GH）仅填写实测值（0–100 dGH），不测可留空。', 'error');
       return;
     }
 
@@ -2017,7 +2053,7 @@ export default function AquariumManager() {
           aquariumId: activeAquarium.id,
           eventType: 'settings_updated',
           title: '更新实测水质指标',
-          label: `已记录${params.targetTemperature ? ` 水温 ${params.targetTemperature}°C` : ''}${params.ph ? ` pH ${params.ph}` : ''}${params.hardnessDgh ? ` GH ${params.hardnessDgh}` : ''}`,
+          label: `已记录${params.targetTemperature ? ` 水温 ${params.targetTemperature}°C` : ''}${params.ph ? ` pH ${params.ph}` : ''}${params.hardnessDgh ? ` 水的软硬 ${params.hardnessDgh} dGH` : ''}`,
           payload: {
             ph: params.ph ? Number(params.ph) : null,
             hardnessDgh: params.hardnessDgh ? Number(params.hardnessDgh) : null,
@@ -2083,6 +2119,37 @@ export default function AquariumManager() {
   };
 
   const activeAquarium = aquariums.find(a => a.id === activeId);
+  const personalizedCare = useMemo(() => {
+    if (!activeAquarium || activeAquarium.fishes.length === 0 || !['local','cloud'].includes(storageReadStatus)) return null;
+    return derivePersonalizedCarePreview({aquarium:activeAquarium,speciesCatalog:fishData,diagnosisRecords,careEvents:careTimelineEvents,now:new Date()});
+  }, [activeAquarium, diagnosisRecords, careTimelineEvents, storageReadStatus]);
+  const tankSmartCare = useMemo(() => {
+    if (!activeAquarium || activeAquarium.fishes.length === 0) return null;
+    return deriveTankSmartCareOverview(activeAquarium, fishData, new Date());
+  }, [activeAquarium]);
+  const renderPersonalizedCare = (speciesId?:string) => activeAquarium && personalizedCare && (
+    <PersonalizedCarePanel key={activeAquarium.id+':'+(speciesId||'tank')} aquarium={activeAquarium} tasks={personalizedCare.tasks}
+      events={careTimelineEvents} isEn={Boolean(isEn)} speciesId={speciesId}
+      onSave={persistCareTimelineEvent} onUndo={removeCareTimelineEventBySource}
+      onCheck={() => { setSceneTaskDrawer(null); setIsTankArchiveExpanded(false); setObservationChecks([]); setIsCohabitationObservationContext(false); setIsObservationOpen(true); }} />
+  );
+  const openExistingCohabitationObservation = (aquariumId: string) => {
+    const tank = aquariums.find(item => item.id === aquariumId);
+    const stockedSpeciesCount = new Set((tank?.fishes || []).map(item => item.fishId)).size;
+    if (!tank || stockedSpeciesCount < 2) {
+      showToast(isEn
+        ? 'Record at least two actual stocked species in this tank before logging cohabitation.'
+        : '请先在这个鱼缸登记至少两种实际饲养的生物，再记录混养观察。', 'error');
+      return;
+    }
+    // Observation is a statement about existing residents, never candidates.
+    setActiveId(tank.id);
+    setSceneTaskDrawer(null);
+    setObservationChecks([]);
+    setIsCohabitationObservationContext(true);
+    setIsObservationOpen(true);
+  };
+
 
   const addFishAssessmentView = useMemo(() => (
     addFishProductAssessment
@@ -2157,6 +2224,23 @@ export default function AquariumManager() {
   }, [activeAquarium, activeId, aquariums, routeLocation.search, routeNavigate, showToast]);
 
   useEffect(() => {
+    const params = new URLSearchParams(routeLocation.search);
+    if (params.get('action') !== 'observe-existing') {
+      handledExistingObservationRouteRef.current = '';
+      return;
+    }
+    const requestedTankId = params.get('tank') || '';
+    if (!activeAquarium || (requestedTankId && requestedTankId !== activeAquarium.id)) return;
+    const key = activeAquarium.id + ':observe-existing';
+    if (handledExistingObservationRouteRef.current === key) return;
+    handledExistingObservationRouteRef.current = key;
+    openExistingCohabitationObservation(activeAquarium.id);
+    // Consume once to avoid re-opening on refresh.
+    routeNavigate('/aquarium', { replace: true });
+  }, [activeAquarium, routeLocation.search, routeNavigate]);
+
+
+  useEffect(() => {
     if (!activeAquarium) return;
     const params = new URLSearchParams(routeLocation.search);
     // The asynchronous tank selection must resolve before opening an editor.
@@ -2200,8 +2284,12 @@ export default function AquariumManager() {
 
   useEffect(() => {
     if (!activeId) return;
-    const today = format(new Date(), 'yyyy-MM-dd');
-    setFedToday(feedingRecords.some(record => record.aquariumId === activeId && record.createdAt.startsWith(today)));
+    const todayKey = getLocalDayKey(new Date());
+    setFedToday(feedingRecords.some(record => {
+      if (record.aquariumId !== activeId) return false;
+      const d = new Date(record.createdAt);
+      return Number.isFinite(d.getTime()) && getLocalDayKey(d) === todayKey;
+    }));
   }, [activeId, feedingRecords]);
 
   type TankRiskItem = {
@@ -2475,20 +2563,41 @@ export default function AquariumManager() {
     await Promise.all(operations);
   };
 
-  const recordSelectedFishItems = async (normalizedItems: SpeciesAdditionItem[]) => {
+  const recordSelectedFishItems = async (normalizedItems: SpeciesAdditionItem[], intent: 'record_existing' | 'planned_addition' = 'record_existing') => {
     if (!activeAquarium || normalizedItems.length === 0 || isAddFishSaving) return false;
     setIsAddFishSaving(true);
     if (!addFishOperationIdRef.current) addFishOperationIdRef.current = `livestock-add:${crypto.randomUUID()}`;
     const before = activeAquarium;
     try {
       const repository = await getCurrentAquaGuideRepository();
-      const result = await recordExistingLivestock({
-        repository,
-        aquarium: before,
-        items: normalizedItems,
-        speciesCatalog: fishData,
-        operationId: addFishOperationIdRef.current,
-      });
+      // Only an explicit plan confirmation takes the separate planned_addition
+      // transport; factual existing livestock always uses record_existing.
+      const result: RecordExistingResult = intent === 'planned_addition'
+        ? await addPlannedLivestock({
+            repository,
+            aquarium: before,
+            items: normalizedItems,
+            speciesCatalog: fishData,
+            operationId: addFishOperationIdRef.current,
+            confirmedCaution: true,
+          }).then(planned => ({
+            aquarium: planned.aquarium,
+            assessment: {
+              ...planned.review,
+              warnings: planned.review.decision.warningRules,
+              missingInformation: planned.review.decision.missingData,
+            },
+            policy: planned.review.policy,
+            savedItems: planned.savedItems,
+            failedItems: planned.failedItems,
+          }))
+        : await recordExistingLivestock({
+            repository,
+            aquarium: before,
+            items: normalizedItems,
+            speciesCatalog: fishData,
+            operationId: addFishOperationIdRef.current,
+          });
       setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
       try {
         await recordAddedSpeciesBatches(before, result.aquarium);
@@ -2524,7 +2633,10 @@ export default function AquariumManager() {
         : (isEn ? 'Livestock recorded. Risk guidance is ready.' : '已记录缸内生物，并生成风险提示'));
       return true;
     } catch (error) {
-      showToast((isEn ? 'Livestock was not recorded.' : '缸内生物没有保存成功。'), 'error');
+      const detail = error instanceof Error ? error.message : '';
+      showToast(intent === 'planned_addition'
+        ? (detail || (isEn ? 'Planned addition was not saved.' : '规划加入未保存，请先核对混养依据。'))
+        : (isEn ? 'Livestock was not recorded.' : '缸内生物没有保存成功。'), 'error');
       return false;
     } finally {
       setIsAddFishSaving(false);
@@ -2570,12 +2682,15 @@ export default function AquariumManager() {
 
   const handleConfirmAddFishAfterReview = async () => {
     if (!addFishCompatibilityReview) return;
-    const addPolicy = getTankCompatibilityAddPolicy(addFishCompatibilityReview.status);
+    const addPolicy = addFishCompatibilityReview.policy;
     if (addPolicy === 'block') {
       setTankActionMessage(Boolean(i18n.language?.startsWith('en')) ? 'Current stocking mix is not recommended, please adjust.' : '当前组合不建议加入，请先返回调整。');
       return;
     }
-    if (addPolicy === 'complete_information') {
+    const missingDirectProof = addFishCompatibilityReview.evaluations.some(evaluation =>
+      getCompatibilityDecision(evaluation.result, 'planned_addition').addPolicy === 'complete_information'
+    );
+    if (addPolicy === 'complete_information' || missingDirectProof) {
       const next = new Set(wishlistFishIds);
       addFishCompatibilityReview.items.forEach(item => next.add(item.fishId));
       syncWishlistFishIds(next);
@@ -2584,7 +2699,7 @@ export default function AquariumManager() {
       setTankActionMessage(Boolean(i18n.language?.startsWith('en')) ? 'Saved to your wishlist. Revisit this mix after more review.' : '已加入种草清单，资料完善后可以再回来判断。');
       return;
     }
-    await recordSelectedFishItems(addFishCompatibilityReview.items);
+    await recordSelectedFishItems(addFishCompatibilityReview.items, 'planned_addition');
   };
 
   const handleRecordExistingFromPlan = async () => {
@@ -2647,13 +2762,18 @@ export default function AquariumManager() {
     }
 
     const review = reviewSpeciesAdditions({ aquarium: activeAquarium, items: normalizedItems, speciesCatalog: fishData });
-    const addPolicy = review ? getTankCompatibilityAddPolicy(review.status) : null;
+    const addPolicy = review?.policy ?? null;
     if (!review || addPolicy === 'block' || addPolicy === 'complete_information') {
       throw new Error(addPolicy === 'complete_information'
-        ? (Boolean(i18n.language?.startsWith('en')) ? 'Please complete aquarium details before adding.' : '请先补充鱼缸信息后再添加。')
+        ? (Boolean(i18n.language?.startsWith('en')) ? 'Aqua still needs reviewed pairing evidence; save as a candidate.' : 'Aqua 尚缺已审核配对依据，请先保存备选，不要直接入缸。')
         : addPolicy === 'block'
           ? (Boolean(i18n.language?.startsWith('en')) ? 'Stocking mix is not recommended for this aquarium.' : '当前组合不建议加入鱼缸。')
           : (Boolean(i18n.language?.startsWith('en')) ? 'Could not assess this addition.' : '暂时无法评估这次加入。'));
+    }
+    if (addPolicy === 'confirm') {
+      throw new Error(Boolean(i18n.language?.startsWith('en'))
+        ? 'This cautious combination needs explicit confirmation in Plan Fish before stocking.'
+        : '谨慎混养须先在「规划想养」里明确确认风险，不能从计算器直接入缸。');
     }
     const operationKey = `${activeAquarium.id}:${normalizedItems
       .map(item => `${item.fishId}:${item.quantity}`)
@@ -2666,12 +2786,14 @@ export default function AquariumManager() {
       };
     }
     const repository = await getCurrentAquaGuideRepository();
-    const result = await recordExistingLivestock({
+    // Calculator additions are proposals, never factual record_existing.
+    const result = await addPlannedLivestock({
       repository,
       aquarium: activeAquarium,
       items: normalizedItems,
       speciesCatalog: fishData,
       operationId: compatibilityRecordOperationRef.current.id,
+      confirmedCaution: false,
     });
     setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
     await recordAddedSpeciesBatches(activeAquarium, result.aquarium);
@@ -3002,6 +3124,16 @@ export default function AquariumManager() {
       showToast(message, 'error');
       return;
     }
+    // A real simulation is a plan, not a claim that fish are already stocked.
+    if (review.evaluations.some(evaluation =>
+      getCompatibilityDecision(evaluation.result, 'planned_addition').addPolicy === 'complete_information'
+    )) {
+      const next = new Set(wishlistFishIds);
+      next.add(species.id);
+      syncWishlistFishIds(next);
+      showToast('仍缺已审核的直接配对证据；已保存到种草清单，未写入缸内活体。', 'success');
+      return;
+    }
     setIsSmartSimulationSaving(true);
     try {
       const operationKey = `${activeAquarium.id}:${species.id}:${smartAddQuantity}`;
@@ -3012,12 +3144,13 @@ export default function AquariumManager() {
         };
       }
       const repository = await getCurrentAquaGuideRepository();
-      const result = await recordExistingLivestock({
+      const result = await addPlannedLivestock({
         repository,
         aquarium: activeAquarium,
         items,
         speciesCatalog: fishData,
         operationId: smartSimulationOperationRef.current.id,
+        confirmedCaution: true,
       });
       smartSimulationOperationRef.current = { key: '', id: '' };
       setAquariums(current => current.map(aquarium => aquarium.id === result.aquarium.id ? result.aquarium : aquarium));
@@ -4042,7 +4175,7 @@ export default function AquariumManager() {
       template,
       status,
       statusLabel,
-      statusTone: status === 'suitable' ? 'bg-emerald-100 text-emerald-700' : status === 'caution' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600',
+      statusTone: status === 'suitable' ? 'bg-[#1E3F4B]/10 text-[#1E3F4B]' : status === 'caution' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600',
       currentVolumeLiters: volumeLiters,
       currentLengthCm: tankLengthCm,
       volumeRatio,
@@ -4343,7 +4476,7 @@ export default function AquariumManager() {
   const renderSettingsPanel = (panel: NonNullable<typeof activeSettingsPanel>) => {
     if (panel === 'size') {
       return (
-        <ConfigSection title={isEn ? "Dimensions" : "尺寸"} subtitle={isEn ? "Used for volume estimation and care advice." : "用于估算容量和后续养护建议。"}>
+        <ConfigSection subtitle={isEn ? "Used for volume estimation and care advice." : "用于估算容量和后续养护建议。"}>
           <div className="mb-3 grid gap-2">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[11px] font-black text-ink/55">{isEn ? 'Common size presets' : '常用尺寸预设'}</div>
@@ -4357,7 +4490,7 @@ export default function AquariumManager() {
                 { label: '60×30×35 · 63L', length: '60', width: '30', height: '35' },
                 { label: '75×40×30 · 90L', length: '75', width: '40', height: '30' },
               ].map(preset => (
-                <button key={preset.label} type="button" onClick={() => setSettingsForm({ ...settingsForm, dimensions: { length: preset.length, width: preset.width, height: preset.height } })} className="min-h-10 rounded-full border border-emerald-100 bg-emerald-50 px-3 text-[10px] font-black text-emerald-800">
+                <button key={preset.label} type="button" onClick={() => setSettingsForm({ ...settingsForm, dimensions: { length: preset.length, width: preset.width, height: preset.height } })} className="min-h-9 rounded-full border border-[#1E3F4B]/12 bg-white px-3 text-[11px] font-semibold text-[#1E3F4B] transition hover:border-[#1E3F4B] hover:bg-[#1E3F4B] hover:text-white">
                   {preset.label}
                 </button>
               ))}
@@ -4385,14 +4518,14 @@ export default function AquariumManager() {
               </div>
             ))}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 rounded-[14px] bg-emerald-50/70 p-3">
+          <div className="mt-3 grid grid-cols-2 gap-2 rounded-[14px] bg-[#F3F6F6] p-3">
             <div>
-              <div className="text-[10px] font-black text-ink/45">{isEn ? 'Gross Capacity' : '理论容量'}</div>
-              <div className="mt-1 text-2xl font-black text-ink">{settingsGrossVolumeLiters > 0 ? `${settingsGrossVolumeLiters}L` : '--'}</div>
+              <div className="text-[10px] font-bold text-[#6A8389]">{isEn ? 'Gross Capacity' : '理论容量'}</div>
+              <div className="mt-1 text-2xl font-black text-[#1E3F4B]">{settingsGrossVolumeLiters > 0 ? `${settingsGrossVolumeLiters}L` : '--'}</div>
             </div>
             <div>
-              <div className="text-[10px] font-black text-ink/45">{isEn ? 'Estimated Water Volume' : '估算实际水量'}</div>
-              <div className="mt-1 text-2xl font-black text-emerald-700">{settingsEstimatedWaterLiters > 0 ? `${settingsEstimatedWaterLiters}L` : '--'}</div>
+              <div className="text-[10px] font-bold text-[#6A8389]">{isEn ? 'Estimated Water Volume' : '估算实际水量'}</div>
+              <div className="mt-1 text-2xl font-black text-[#1E3F4B]">{settingsEstimatedWaterLiters > 0 ? `${settingsEstimatedWaterLiters}L` : '--'}</div>
             </div>
           </div>
         </ConfigSection>
@@ -4401,7 +4534,7 @@ export default function AquariumManager() {
 
     if (panel === 'parameters') {
       return (
-        <ConfigSection title={isEn ? "Parameters" : "参数"} subtitle={isEn ? "Keep water parameters stable. Avoid frequent drastic changes." : "新手优先保持稳定，不要频繁大幅调整。"}>
+        <ConfigSection subtitle={isEn ? "Keep water parameters stable. Avoid frequent drastic changes." : "新手优先保持稳定，不要频繁大幅调整。"}>
           <div className="grid grid-cols-3 gap-2">
             {[
               { value: 'Freshwater', label: '淡水', description: '常见观赏鱼' },
@@ -4429,7 +4562,7 @@ export default function AquariumManager() {
                   key={temp}
                   type="button"
                   onClick={() => setSettingsForm({ ...settingsForm, targetTemperature: String(temp) })}
-                  className={`min-h-10 rounded-full border px-3 text-[11px] font-black ${settingsForm.targetTemperature === String(temp) ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-border bg-white text-ink/55'}`}
+                  className={`min-h-10 rounded-full border px-3 text-[11px] font-black ${settingsForm.targetTemperature === String(temp) ? 'border-[#1E3F4B]/45 bg-[#F4F7F8] text-[#1E3F4B]' : 'border-border bg-white text-ink/55'}`}
                 >
                   {temp}°C
                 </button>
@@ -4465,7 +4598,7 @@ export default function AquariumManager() {
             </div>
             <div className="grid gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <Label className="text-[11px] font-bold text-ink/55">{isEn ? 'GH / Hardness (dGH)' : 'GH / 硬度 (dGH)'}</Label>
+                <Label className="text-[11px] font-bold text-ink/55">{isEn ? 'Water hardness (GH, dGH)' : '水的软硬程度（GH，dGH）'}</Label>
                 <span className="text-[9px] font-bold text-ink/35">{isEn ? 'Optional' : '选填'}</span>
               </div>
               <Input
@@ -4476,11 +4609,11 @@ export default function AquariumManager() {
                 step="0.5"
                 value={settingsForm.hardnessDgh || ''}
                 onChange={e => setSettingsForm({ ...settingsForm, hardnessDgh: e.target.value })}
-                placeholder="6"
+                placeholder={isEn ? 'Optional' : '不测可留空'}
                 className="h-10 rounded-[12px] bg-bg text-sm font-bold"
               />
               <p className="text-[10px] font-medium leading-relaxed text-ink/42">
-                {isEn ? 'Used only when the species has a reviewed GH range; missing GH never creates an automatic hard block.' : '仅在物种有已审核 GH 范围时参与适配；未填写不会自动变成硬性阻断。'}
+                {isEn ? 'GH reflects calcium and magnesium minerals. Optional for basic fish compatibility screening; measure it if a species is hardness-sensitive or a reviewed conflict needs checking.' : 'GH 反映水中钙、镁等矿物质的含量。普通混养初筛可不测；硬度敏感鱼或已确认硬度冲突时再补测。'}
               </p>
             </div>
           </div>
@@ -4598,7 +4731,7 @@ export default function AquariumManager() {
     }
 
     return (
-      <ConfigSection title={isEn ? "Equipment" : "设备"} subtitle={isEn ? "Select one filter. Enable heater & aeration as needed." : "过滤单选，加热与氧气按需开启。"}>
+      <ConfigSection subtitle={isEn ? "Select one filter. Enable heater & aeration as needed." : "过滤单选，加热与氧气按需开启。"}>
         <div className="grid gap-3">
           <div className="grid grid-cols-2 gap-2">
             {['无', '瀑布过滤', '桶滤', '上滤', '海绵过滤'].map(option => (
@@ -5208,8 +5341,13 @@ export default function AquariumManager() {
           return;
         }
         const next = !fedToday;
-        const today = format(new Date(), 'yyyy-MM-dd');
-        const todayRecords = feedingRecords.filter(record => record.aquariumId === activeId && record.createdAt.startsWith(today));
+        const todayKey = getLocalDayKey(new Date());
+        const isRecordToday = (record: LocalEventRecord) => {
+          if (record.aquariumId !== activeId) return false;
+          const d = new Date(record.createdAt);
+          return Number.isFinite(d.getTime()) && getLocalDayKey(d) === todayKey;
+        };
+        const todayRecords = feedingRecords.filter(isRecordToday);
         const createdRecord: LocalEventRecord = {
           id: Math.random().toString(36).substring(2, 9),
           aquariumId: activeId,
@@ -5234,11 +5372,15 @@ export default function AquariumManager() {
           }
           const nextRecords = next
             ? [...feedingRecords, createdRecord]
-            : feedingRecords.filter(record => !(record.aquariumId === activeId && record.createdAt.startsWith(today)));
+            : feedingRecords.filter(record => !isRecordToday(record));
           setFeedingRecords(nextRecords);
           setFedToday(next);
           if (await resolveRepositoryMode() === 'local') patchLocalAppState({ feedingRecords: nextRecords });
-          setTankActionMessage(next ? (isEn ? `Recorded feeding: ${format(new Date(), 'HH:mm')}` : `已记录喂食：${format(new Date(), 'HH:mm')}`) : (isEn ? 'Undid feeding record' : '已撤回今日喂食记录'));
+          const msg = next
+            ? (isEn ? `Recorded feeding: ${format(new Date(), 'HH:mm')}` : `已记录今日喂食（${format(new Date(), 'HH:mm')}）`)
+            : (isEn ? 'Undid feeding record' : '已撤回今日喂食记录');
+          setTankActionMessage(msg);
+          showToast(msg, 'success');
         } catch {
           showToast(isEn ? 'Feeding record could not be saved.' : '喂食记录没有保存成功。', 'error');
         }
@@ -5501,15 +5643,21 @@ export default function AquariumManager() {
         items={timelineItems}
         reminders={careReminders.filter(reminder => !reminder.aquariumId || reminder.aquariumId === activeAquarium.id)}
         isEn={Boolean(isEn)}
-        onBack={() => navigateToRoute('/aquarium')}
+        onBack={() => {
+          if (window.history.length > 1) {
+            routeNavigate(-1);
+          } else {
+            navigateToRoute('/aquarium');
+          }
+        }}
         onCreateRecurrence={handleCreateRecurrence}
         onChangeRecurrence={handleChangeRecurrence}
       />
     );
   }
   return (
-    <div data-workspace-layout="immersive" className="aquarium-immersive-page w-full flex min-w-0 flex-col overflow-hidden text-[13px] leading-relaxed">
-      <div className="interactive-tank-page-wrap w-full h-full">
+    <div data-workspace-layout="management" className="aquarium-management-page w-full min-w-0 text-[13px] leading-relaxed">
+      <div className="w-full min-w-0">
       <aside className="aquarium-side hidden">
         <div className="grid gap-2">
           <div className="relative">
@@ -5546,11 +5694,11 @@ export default function AquariumManager() {
                           setIsAquariumMenuOpen(false);
                         }}
                         className={`flex w-full min-w-0 items-center gap-2 rounded-[15px] p-1.5 text-left transition-colors ${
-                          isActiveAquarium ? 'bg-emerald-50' : 'hover:bg-bg'
+                          isActiveAquarium ? 'bg-[#F4F7F8]' : 'hover:bg-bg'
                         }`}
                       >
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                          isActiveAquarium ? 'bg-emerald-700 text-white' : 'bg-bg text-ink/45'
+                          isActiveAquarium ? 'bg-[#1E3F4B] text-white' : 'bg-bg text-ink/45'
                         }`}>
                           <Droplets className="h-4 w-4" />
                         </span>
@@ -5595,8 +5743,8 @@ export default function AquariumManager() {
       {/* 顶部统一排版：全屏沉浸模式下桌面端隐藏外部大标题，集成至水面 HUD */}
       <header className="interactive-tank-external-header hidden">
         <div className="interactive-tank-copy">
-          <div className="interactive-tank-eyebrow text-emerald-800 text-[11px] font-extrabold uppercase tracking-[0.14em]">
-            <Droplets className="h-4 w-4 text-emerald-700" />
+          <div className="interactive-tank-eyebrow text-[#1E3F4B] text-[11px] font-extrabold uppercase tracking-[0.14em]">
+            <Droplets className="h-4 w-4 text-[#1E3F4B]" />
             {isEn ? 'Aquarium Workspace' : '鱼缸主页 · AQUARIUM WORKSPACE'}
           </div>
           <h1 className="font-serif text-[26px] sm:text-[34px] md:text-[38px] font-bold tracking-tight text-slate-900 leading-tight">
@@ -5641,7 +5789,7 @@ export default function AquariumManager() {
                 }}
                 aria-label={isEn ? "Rename Aquarium" : "重命名鱼缸"}
                 title={isEn ? "Rename Aquarium" : "重命名鱼缸"}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/60 hover:text-emerald-700"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/60 hover:text-[#1E3F4B]"
               >
                 <Edit2 className="h-3 w-3" />
               </button>
@@ -5684,9 +5832,7 @@ export default function AquariumManager() {
       </header>
       {/* Aquarium Tabs */}
             {/* ── 移动端统一顶栏：严谨 L1 字阶，消除同义反复，以当前鱼缸名称为核心主体 ── */}
-      <div className={cn(
-        "aquarium-mobile-header sticky top-0 z-40 flex md:hidden items-center justify-between gap-2 bg-white/95 backdrop-blur-md transition-all duration-300 w-full py-2 px-0 mb-1 border-b border-slate-200/60 shadow-2xs"
-      )}>
+      <div className="hidden">
         {/* L1 左侧：水族指南入口 + 鱼缸切换下拉胶囊（作为唯一的 L1 页面核心标题，17px 粗体） */}
         <div className="flex items-center gap-2 shrink-0 min-w-0">
           <button
@@ -5796,562 +5942,269 @@ export default function AquariumManager() {
           });
           return (
         <AquariumWorkspace
-          observeTitle={t('aquarium.zoneObserve')}
-          observeSubtitle={t('aquarium.zoneObserveHint')}
-          manageTitle={t('aquarium.zoneManage')}
-          manageSubtitle={t('aquarium.zoneManageHint')}
-          isScrolled={isScrolledPastTank}
-          isDrawerOpen={Boolean(
-            isDiagnosisOpen ||
-            isAddFishOpen ||
-            isSettingsOpen ||
-            isTankCopilotOpen ||
-            isBuildPlanOpen ||
-            isWaterTrendOpen
-          )}
           status={(
-            <div className="pointer-events-auto flex items-center gap-2">
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsAquariumMenuOpen(prev => !prev)}
-                  className="flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 backdrop-blur-md px-3 py-1.5 text-[12px] font-extrabold text-slate-900 shadow-sm hover:bg-white transition-all cursor-pointer"
-                  title={isEn ? "Switch Tank" : "切换鱼缸"}
-                >
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{getLocalizedAquariumName(activeAquarium?.name, isEn)}</span>
-                  <ChevronDown className={`h-3 w-3 text-slate-500 transition-transform ${isAquariumMenuOpen ? 'rotate-180' : ''}`} />
+            <div className="min-w-0">
+              <div className="relative inline-block max-w-full">
+                <button type="button" title={isEn ? 'Switch Tank' : '切换鱼缸'} aria-expanded={isAquariumMenuOpen} onClick={() => setIsAquariumMenuOpen(prev => !prev)} className="flex min-h-9 max-w-full items-center gap-1.5 text-left font-serif text-[19px] font-bold tracking-tight text-[#1E3F4B] transition hover:opacity-80">
+                  <span className="min-w-0 truncate">{getLocalizedAquariumName(activeAquarium.name, isEn)}</span><ChevronDown className="h-4 w-4 shrink-0 text-[#7A9197]" />
                 </button>
-                {isAquariumMenuOpen && (
-                  <div className="absolute left-0 top-[calc(100%+8px)] z-[70] w-[240px] overflow-hidden rounded-2xl border border-white/80 bg-white/95 backdrop-blur-md shadow-xl p-1.5 text-left">
-                    <div className="border-b border-slate-100 px-2.5 py-1.5 text-[11px] font-black text-slate-900">
-                      {isEn ? 'Switch Tank' : '切换当前鱼缸'}
-                    </div>
-                    <div className="max-h-[220px] overflow-y-auto py-1">
-                      {aquariums.map(aq => (
-                        <button
-                          key={aq.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveId(aq.id);
-                            setIsAquariumMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold text-left transition-colors ${
-                            aq.id === activeAquarium.id ? 'bg-emerald-50 text-emerald-800' : 'hover:bg-slate-50 text-slate-700'
-                          }`}
-                        >
-                          <span className="truncate">{getLocalizedAquariumName(aq.name, isEn)}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">{aq.fishes.length}种</span>
-                        </button>
-                      ))}
-                    </div>
+                {isAquariumMenuOpen && <div className="absolute left-0 top-full z-[80] mt-2 w-[min(280px,calc(100vw-32px))] rounded-2xl border border-white/80 bg-white/95 p-2 shadow-xl backdrop-blur-xl">
+                  <div className="max-h-[240px] overflow-y-auto">
+                    {aquariums.map(aq => <button key={aq.id} type="button" onClick={() => { setActiveId(aq.id); setIsAquariumMenuOpen(false); }} className={cn('flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-sm', aq.id === activeId ? 'bg-[#E8F2EF] font-semibold text-[#1E3F4B]' : 'hover:bg-slate-50/80 text-slate-700')}><span className="truncate">{getLocalizedAquariumName(aq.name, isEn)}</span><span className="shrink-0 text-xs text-slate-500">{new Set(aq.fishes.map(f => f.fishId)).size} {isEn ? 'species' : '种'}</span></button>)}
                   </div>
-                )}
+                  <button type="button" disabled={isCreatingAquarium} onClick={() => { setIsAquariumMenuOpen(false); void handleAddAquarium(); }} className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-xl border-t border-slate-100 px-3 text-sm font-semibold text-[#1E3F4B] hover:bg-slate-50/80"><Plus className="h-4 w-4" />{isEn ? 'New aquarium' : '新建鱼缸'}</button>
+                </div>}
               </div>
-              <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-white/80 bg-white/75 backdrop-blur-md px-3 py-1.5 text-[11px] font-bold text-slate-700 shadow-sm">
-                <span>{dimsLabel}</span>
-                <span className="text-slate-300">·</span>
-                <span>{safeVolume} L 容积</span>
-                <span className="text-slate-300">·</span>
-                <span>{stockedSpeciesCount} 种 · {activeAquarium.fishes.reduce((sum, f) => sum + (f.quantity || 1), 0)} 只</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEcoDrawerOpen(true)}
-                className="flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 backdrop-blur-md px-3 py-1.5 text-[11px] font-extrabold text-slate-800 shadow-sm hover:bg-white transition-all cursor-pointer"
-                title={isEn ? "Ecosystem & Timeline Details" : "查看生态相容性与养护记录"}
-              >
-                <Layers3 className="h-3.5 w-3.5 text-sky-600" />
-                <span>{isEn ? "Ecosystem Report" : "生态档案"}</span>
-                {conflicts.length > 0 && (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[9px] font-mono font-bold text-white">
-                    {conflicts.length}
-                  </span>
-                )}
-              </button>
+              <span data-testid={isPhoneLayout ? 'aquarium-storage-mode-mobile' : 'aquarium-storage-mode-desktop'} data-storage-mode={storageReadStatus} role="status" aria-live="polite" className="sr-only">{storageReadStatus === 'local' ? (isEn ? 'This browser only · Not synced' : '仅本机保存 · 未同步云端') : storageReadStatus === 'cloud' ? (isEn ? 'Cloud data loaded' : '云端数据已读取') : storageReadStatus === 'error' ? (isEn ? 'Storage status unavailable' : '存储状态未确认') : (isEn ? 'Checking storage location' : '正在确认保存位置')}</span>
             </div>
           )}
           headerTools={(
-            <>
-              <Button
-                type="button"
-                aria-label={isEn ? 'Compatibility' : '混养测算'}
-                title={isEn ? 'Compatibility Calculator' : '混养测算'}
-                onClick={openSceneCompatibility}
-                className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full border border-white/80 bg-white/80 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-white hover:text-slate-950 transition-all cursor-pointer"
-              >
-                <ArrowLeftRight className="h-3.5 w-3.5 text-slate-700" />
-                <span className="hidden sm:inline">{isEn ? 'Compatibility' : '混养测算'}</span>
-              </Button>
-              <Button
-                type="button"
-                aria-label={isEn ? 'New Tank' : '新建鱼缸'}
-                title={isEn ? 'New Tank' : '新建鱼缸'}
-                onClick={handleAddAquarium}
-                disabled={isCreatingAquarium}
-                className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full border border-white/80 bg-white/80 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-white hover:text-slate-950 transition-all cursor-pointer"
-              >
-                {isCreatingAquarium ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{isEn ? 'New Tank' : '新建鱼缸'}</span>
-              </Button>
-              <Button
-                type="button"
-                aria-label={isEn ? 'Timeline' : '鱼缸时间线'}
-                title={isEn ? 'Timeline' : '鱼缸时间线'}
-                onClick={openSceneTimeline}
-                className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full border border-white/80 bg-white/80 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-white hover:text-slate-950 transition-all cursor-pointer"
-              >
-                <History className="h-3.5 w-3.5 text-slate-600" />
-                <span className="hidden sm:inline">{isEn ? 'Timeline' : '时间线'}</span>
-              </Button>
-              <Button
-                type="button"
-                aria-label={isEn ? "Ask AI Assistant" : "AI 问答助手"}
-                title={isEn ? "Ask AI Assistant" : "AI 问答助手"}
-                onClick={() => { setSceneTaskDrawer(null); setQaInitialPrompt(''); setIsQaDrawerOpen(true); }}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-full border border-slate-200/90 bg-white/90 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-slate-900 hover:text-white transition-all cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-slate-700" />
-                <span>{isEn ? 'AI Copilot' : 'AI 问答'}</span>
-              </Button>
-              <Button
-                type="button"
-                aria-label={isEn ? "Fullscreen Preview" : "全屏视角"}
-                title={isEn ? "Fullscreen Preview" : "全屏视角"}
-                onClick={() => { setShouldLoadThreeAquarium(true); setRequiresManualThreeLoad(false); setIsTankPreviewOpen(true); }}
-                className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full border border-white/80 bg-white/80 text-[11px] font-bold text-slate-800 shadow-sm backdrop-blur-md hover:bg-white hover:text-slate-950 transition-all cursor-pointer"
-              >
-                <Maximize2 className="h-3.5 w-3.5 text-slate-700" />
-                <span className="hidden sm:inline">{isEn ? 'Fullscreen' : '全屏'}</span>
-              </Button>
-              <Button
-                type="button"
-                data-action-id="aquarium.edit-tank-details"
-                aria-label={isEn ? 'Edit tank details' : '编辑鱼缸资料'}
-                title={isEn ? 'Edit tank details' : '编辑鱼缸资料'}
-                onClick={() => openAquariumSettings(
-                  !activeAquarium?.dimensions?.length || !activeAquarium?.dimensions?.width || !activeAquarium?.dimensions?.height
-                    ? 'size' : 'parameters'
-                )}
-                className="flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-full border border-white/80 bg-white/90 text-[11px] font-bold text-[#1E3F4B] shadow-sm backdrop-blur-md hover:bg-white transition-all cursor-pointer"
-              >
-                <Settings className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Edit details' : '编辑鱼缸资料'}</span>
-              </Button>
-            </>
+            <button type="button" data-action-id="aquarium.edit-tank-details" aria-label={isEn ? 'Edit tank details' : '编辑鱼缸资料'} onClick={() => openAquariumSettings(hasValidDims ? 'parameters' : 'size')} className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs transition hover:bg-[#F4F7F8] active:scale-95 sm:w-auto sm:gap-1.5 sm:px-3.5 sm:text-xs sm:font-semibold"><Settings className="h-4 w-4" /><span className="hidden sm:inline">{isEn ? 'Settings' : '鱼缸设置'}</span></button>
           )}
-        discovery={(
-          <div className="w-full max-w-2xl mx-auto flex flex-col gap-3 px-1 sm:px-3 pt-1">
-            {/* 1. 混养相容性分析展开专区 */}
-            <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs text-left">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700 border border-sky-100">
-                    <Layers3 className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
-                      {isEn ? 'Ecosystem & Compatibility' : '混养相容性分析'}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      {isEn ? 'Space bioload and species cohabitation' : '空间负荷与物种混养冲突实时评估'}
-                    </p>
-                  </div>
-                </div>
-
-                {conflicts.length > 0 ? (
+          tankTools={(
+            <button type="button" aria-label={isEn ? 'Fullscreen Preview' : '全屏视角'} onClick={() => { setShouldLoadThreeAquarium(true); setRequiresManualThreeLoad(false); setIsTankPreviewOpen(true); }} className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs transition hover:bg-[#F4F7F8] active:scale-95 sm:w-auto sm:gap-1.5 sm:px-3 sm:text-xs sm:font-semibold"><Maximize2 className="h-4 w-4" /><span className="hidden sm:inline">{isEn ? 'Fullscreen' : '全屏'}</span></button>
+          )}
+          tankChips={(() => {
+            const chipClass = 'inline-flex !h-7 !min-h-0 items-center gap-1 rounded-full bg-white/92 px-2.5 !text-[11px] font-semibold leading-none text-[#1E3F4B] shadow-2xs ring-1 ring-[#1E3F4B]/8 backdrop-blur-md transition hover:bg-white';
+            const waterChangeLabel = (() => {
+              if (!lastChangeDate || !Number.isFinite(lastChangeDate.getTime())) return null;
+              const nowDate = new Date();
+              if (getLocalDayKey(lastChangeDate) === getLocalDayKey(nowDate)) {
+                return isEn ? 'Changed today' : '今日已换水';
+              }
+              const diffDays = Math.max(1, Math.floor((nowDate.getTime() - lastChangeDate.getTime()) / 86_400_000));
+              return isEn ? `Changed ${diffDays}d ago` : `${diffDays}天前换水`;
+            })();
+            return (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAquariumSettings(hasValidDims ? 'parameters' : 'size')}
+                  className={chipClass}
+                >
+                  <Ruler className="h-3 w-3 shrink-0 text-[#526D74]" />
+                  <span>{hasValidDims ? `${Math.round(tankLength * tankWidth * tankHeight / 1000)}L` : (isEn ? 'Set size' : '设尺寸')}</span>
+                </button>
+                {activeAquarium.targetTemperature && (
                   <button
                     type="button"
-                    onClick={() => setIsConflictDialogOpen(true)}
-                    className="flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition-colors cursor-pointer"
+                    onClick={() => openAquariumSettings('parameters')}
+                    className={chipClass}
                   >
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                    <span>{isEn ? `${conflicts.length} Risks` : `${conflicts.length} 处冲突预警`}</span>
+                    <Thermometer className="h-3 w-3 shrink-0 text-[#526D74]" />
+                    <span>{activeAquarium.targetTemperature}°C</span>
                   </button>
-                ) : activeAquarium.fishes.length === 0 ? (
-                  <span className="rounded-full bg-slate-50 border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600">
-                    {isEn ? 'Ready for fish' : '待添加生物'}
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsTankArchiveExpanded(true)}
+                  className={chipClass}
+                >
+                  <FishSymbol className="h-3 w-3 shrink-0 text-[#526D74]" />
+                  <span>
+                    {totalStockedQuantity > 0
+                      ? (isEn ? `${totalStockedQuantity} fish` : `${totalStockedQuantity} 条鱼`)
+                      : (isEn ? '0 fish' : '暂无鱼')}
                   </span>
-                ) : (
-                  <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>{isEn ? 'Balanced' : '生态良好 · 无冲突'}</span>
+                </button>
+                {waterChangeLabel && (
+                  <span className={chipClass}>
+                    <Droplets className="h-3 w-3 shrink-0 text-[#526D74]" />
+                    <span>{waterChangeLabel}</span>
                   </span>
                 )}
-              </div>
-
-              <div className="mt-3.5 space-y-3">
-                {conflicts.length > 0 ? (
-                  <div className="space-y-2">
-                    {tankRiskItems.filter(item => item.severity !== 'info').map((risk, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 text-left"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-bold text-amber-900 flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            {risk.title}
-                          </span>
-                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200/60">
-                            {risk.group}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[12px] text-amber-800/90 leading-relaxed">
-                          {risk.detail}
-                        </p>
-                        {risk.nextStep && (
-                          <div className="mt-2 text-[11px] font-medium text-amber-700 bg-white/70 rounded-lg px-2.5 py-1.5 border border-amber-200/40">
-                            💡 解决建议：{risk.nextStep}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : activeAquarium.fishes.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-xl bg-slate-50 p-2.5 text-center border border-slate-100">
-                      <div className="text-[11px] font-medium text-slate-500">{isEn ? 'Species Count' : '在养品种'}</div>
-                      <div className="mt-1 text-base font-extrabold text-slate-900 font-mono">
-                        {activeAquarium.fishes.length} <span className="text-[11px] font-sans font-medium text-slate-500">种</span>
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 text-center border border-slate-100">
-                      <div className="text-[11px] font-medium text-slate-500">{isEn ? 'Livestock Total' : '生物总数'}</div>
-                      <div className="mt-1 text-base font-extrabold text-slate-900 font-mono">
-                        {totalStockedQuantity} <span className="text-[11px] font-sans font-medium text-slate-500">只/尾</span>
-                      </div>
-                    </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 text-center border border-slate-100">
-                      <div className="text-[11px] font-medium text-slate-500">{isEn ? 'Bioload Status' : '生物负荷'}</div>
-                      <div className="mt-1 text-base font-extrabold text-emerald-700 font-mono">
-                        {totalStockedQuantity === 0 ? '极轻' : totalStockedQuantity < 15 ? '适中' : '充沛'}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-slate-50/70 border border-dashed border-slate-200 p-4 text-center">
-                    <p className="text-[12px] text-slate-500 font-medium leading-relaxed">
-                      {isEn
-                        ? 'No fish in the tank yet. Add livestock to unlock real-time water load and cohabitation checks.'
-                        : '当前鱼缸暂无生物。点击上方【记录生物】添加后，系统将自动核算水质温酸度、体型与水层混养相容性。'}
-                    </p>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={openSceneCompatibility}
-                    className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 px-3 text-[12px] font-bold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
-                  >
-                    <Search className="h-3.5 w-3.5 text-slate-500" />
-                    <span>{isEn ? 'Test New Species' : '测算新鱼能否入缸'}</span>
-                  </button>
-                  {activeAquarium.fishes.length > 0 && conflicts.length > 0 && (
+              </>
+            );
+          })()}
+          actions={(
+            <div className="flex items-center justify-between gap-2">
+              {/* Left: 4 Circular Iconic Quick Triggers With Live Done-State Feedback */}
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                {visibleAquariumActions.filter(a => a.id === 'recordWaterChange' || a.id === 'recordFeeding').map(a => {
+                  const isFeeding = a.id === 'recordFeeding';
+                  const isDoneToday = isFeeding
+                    ? fedToday
+                    : Boolean(lastChangeDate && Number.isFinite(lastChangeDate.getTime()) && getLocalDayKey(lastChangeDate) === getLocalDayKey(new Date()));
+                  const iconEl = isFeeding ? <Utensils className="h-4 w-4" /> : <Droplets className="h-4 w-4" />;
+                  return (
                     <button
+                      key={a.id}
                       type="button"
-                      onClick={() => setIsConflictDialogOpen(true)}
-                      className="flex items-center justify-center gap-1 rounded-xl bg-amber-600 text-white py-2 px-3 text-[12px] font-bold hover:bg-amber-700 transition-colors shadow-2xs"
+                      disabled={isFeeding && !hasStockedAnimals}
+                      onClick={a.onClick}
+                      aria-label={a.label}
+                      title={a.label}
+                      className="group flex flex-col items-center gap-1 transition active:scale-95 disabled:opacity-40"
                     >
-                      <span>{isEn ? 'View Solutions' : '查看化解方案'}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* 2. 缸内生物与养护时间线 (默认展示) */}
-            <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs text-left">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-700 border border-slate-200/70">
-                    <History className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
-                      {isEn ? 'Aquarium Timeline' : '缸内生物与养护时间线'}
-                    </h3>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      {isEn ? 'Livestock additions, water changes & health checks' : '记录生物入缸、换水、巡检与成长历程'}
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-mono font-bold text-slate-600">
-                  {tankTimelineItems.length} {isEn ? 'events' : '条记录'}
-                </span>
-              </div>
-
-              <div className="mt-4">
-                {tankTimelineItems.length > 0 ? (
-                  <ol className="relative grid gap-0">
-                    {tankTimelineItems.slice(0, isTimelineExpanded ? 50 : 6).map((item, index, arr) => {
-                      const isLast = index === arr.length - 1;
-                      return (
-                        <li key={item.id} className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-3 pb-3.5 last:pb-0">
-                          {!isLast && (
-                            <span
-                              className="absolute left-[17px] top-8 h-[calc(100%-20px)] w-px bg-slate-200"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs">
-                            {item.eventType === 'water_change' ? (
-                              <Droplets className="h-4 w-4 text-blue-600" />
-                            ) : item.eventType === 'species_added' ? (
-                              <FishSymbol className="h-4 w-4 text-emerald-600" />
-                            ) : item.eventType === 'daily_check' ? (
-                              <Activity className="h-4 w-4 text-rose-500" />
-                            ) : item.eventType === 'feeding' ? (
-                              <Utensils className="h-4 w-4 text-amber-600" />
-                            ) : (
-                              <CheckCircle2 className="h-4 w-4 text-slate-600" />
-                            )}
+                      <span
+                        className={cn(
+                          'relative flex h-10 w-10 items-center justify-center rounded-full shadow-[0_3px_12px_rgba(30,63,75,0.08)] transition',
+                          isDoneToday
+                            ? 'bg-[#1E3F4B] text-white'
+                            : 'bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/8 group-hover:bg-[#F2F6F6]',
+                        )}
+                      >
+                        {iconEl}
+                        {isDoneToday && (
+                          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#1E3F4B] shadow-xs">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                           </span>
-                          <div className="min-w-0 rounded-xl bg-slate-50/80 border border-slate-100 px-3 py-2 text-left">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[13px] font-bold text-slate-900 truncate">
-                                {presentCareTimelineItem(item, Boolean(isEn)).title}
-                              </span>
-                              <time className="shrink-0 text-[10.5px] font-mono text-slate-400">
-                                {new Intl.DateTimeFormat(isEn ? 'en' : 'zh-CN', {
-                                  month: 'numeric',
-                                  day: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                }).format(new Date(item.occurredAt))}
-                              </time>
-                            </div>
-                            {presentCareTimelineItem(item, Boolean(isEn)).label && (
-                              <p className="mt-0.5 text-[11.5px] text-slate-600 leading-snug">
-                                {presentCareTimelineItem(item, Boolean(isEn)).label}
-                              </p>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                ) : (
-                  <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 py-6 text-center">
-                    <p className="text-[12px] text-slate-500 font-medium">
-                      {isEn ? 'No timeline records yet.' : '暂无时间线记录'}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      {isEn
-                        ? 'Click Add Species or Log Water Change above to begin.'
-                        : '点击上方【记录生物】或【登记换水】即可生成第一条足迹'}
-                    </p>
-                  </div>
-                )}
-
-                {tankTimelineItems.length > 6 && (
-                  <button
-                    type="button"
-                    onClick={() => setIsTimelineExpanded(prev => !prev)}
-                    className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 py-2 text-center text-[12px] font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                  >
-                    {isTimelineExpanded
-                      ? (isEn ? 'Collapse' : '收起时间线')
-                      : (isEn ? `Show all ${tankTimelineItems.length} records` : `展开全部 ${tankTimelineItems.length} 条记录`)}
-                  </button>
-                )}
+                        )}
+                      </span>
+                      <span className={cn('text-[10.5px]', isDoneToday ? 'font-bold text-[#1E3F4B]' : 'font-medium text-[#526D74]')}>
+                        {isFeeding
+                          ? (isDoneToday ? (isEn ? 'Fed' : '已喂食') : (isEn ? 'Feed' : '喂食'))
+                          : (isDoneToday ? (isEn ? 'Changed' : '已换水') : (isEn ? 'Water' : '换水'))}
+                      </span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => { setObservationChecks([]); setIsCohabitationObservationContext(false); setIsObservationOpen(true); }}
+                  aria-label={isEn ? 'Log observation' : '记录观察'}
+                  title={isEn ? 'Log observation' : '记录观察'}
+                  className="group flex flex-col items-center gap-1 transition active:scale-95"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1E3F4B] shadow-[0_3px_12px_rgba(30,63,75,0.08)] ring-1 ring-[#1E3F4B]/6 transition group-hover:bg-[#F2F6F6]">
+                    <Activity className="h-4 w-4" />
+                  </span>
+                  <span className="text-[10.5px] font-medium text-[#526D74]">{isEn ? 'Check' : '观察'}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="aqua-plan-livestock"
+                  onClick={() => openSpeciesAddition('planned_addition')}
+                  aria-label={isEn ? 'Plan prospective livestock' : '规划想养的生物'}
+                  title={isEn ? 'Plan prospective livestock' : '规划想养'}
+                  className="group flex flex-col items-center gap-1 transition active:scale-95"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#1E3F4B] shadow-[0_3px_12px_rgba(30,63,75,0.08)] ring-1 ring-[#1E3F4B]/6 transition group-hover:bg-[#F2F6F6]">
+                    <BookOpen className="h-4 w-4" />
+                  </span>
+                  <span className="text-[10.5px] font-medium text-[#526D74]">{isEn ? 'Plan' : '想养'}</span>
+                </button>
               </div>
-            </section>
-          </div>
-        )}
-        actions={(
-          <div className="w-auto flex flex-col items-center justify-center gap-2">
-            {/* 悬浮于鱼缸底部的半透毛玻璃快捷操作坞：统一中性高级配色与尺寸 */}
-            <div className="flex items-center gap-2 sm:gap-3 py-2 px-3 sm:px-4 rounded-2xl bg-white/85 backdrop-blur-md border border-white/80 shadow-lg">
-              {/* 1. 记录生物 */}
+
+              {/* Right: Single Pill Primary CTA */}
               <button
                 type="button"
                 onClick={() => openSpeciesAddition('record_existing')}
                 title={isEn ? 'Record new species' : '记录生物入缸'}
-                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
+                className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#1E3F4B] px-4 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_rgba(30,63,75,0.20)] transition hover:bg-[#162F38] active:scale-95 sm:px-5"
               >
-                <div className="relative flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl bg-[#1E3F4B] text-white shadow-2xs group-hover:bg-[#2A5B6C] group-hover:scale-105 transition-all">
-                  <Plus className="h-4.5 w-4.5 stroke-[2.5]" />
-                </div>
-                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
-                  {isEn ? 'Add' : '记录生物'}
-                </span>
-              </button>
-
-              {/* 混养入口保留在各视口的鱼缸顶部；底部不再重复展示。 */}
-              {/* 3. 缸内名册 */}
-              <button
-                type="button"
-                onClick={() => setIsTankArchiveExpanded(true)}
-                title={isEn ? 'Livestock roster' : '查看缸内在养名册'}
-                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
-              >
-                <div className="relative flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-700 shadow-2xs group-hover:bg-white group-hover:scale-105 transition-all">
-                  <FishSymbol className="h-4.5 w-4.5 text-slate-700" />
-                  {totalStockedQuantity > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-3.5 min-w-[14px] px-1 items-center justify-center rounded-full bg-[#1E3F4B] text-[8.5px] font-mono font-bold text-white ring-1 ring-white">
-                      {totalStockedQuantity}
-                    </span>
-                  )}
-                </div>
-                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
-                  {isEn ? 'Roster' : '缸内名册'}
-                </span>
-              </button>
-
-              {/* 4. 登记换水 */}
-              <button
-                type="button"
-                onClick={() => void handleTankWaterChange().catch(() => showToast('换水记录保存失败', 'error'))}
-                title={isEn ? 'Log water change' : '登记今日换水'}
-                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
-              >
-                <div className={cn(
-                  "relative flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl border shadow-2xs group-hover:scale-105 transition-all",
-                  waterChangedToday
-                    ? "border-[#1E3F4B] bg-[#1E3F4B] text-white"
-                    : "border-slate-200 bg-slate-50/80 text-slate-700"
-                )}>
-                  <Droplets className="h-4.5 w-4.5" />
-                  {waterChangedToday && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1E3F4B] text-white text-[8px] font-bold ring-2 ring-white">
-                      ✓
-                    </span>
-                  )}
-                </div>
-                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
-                  {waterChangedToday ? (isEn ? 'Changed' : '已换水') : (isEn ? 'Water' : '登记换水')}
-                </span>
-              </button>
-
-              {/* 5. 每日巡检 */}
-              <button
-                type="button"
-                onClick={handleDailyActionPrimary}
-                title={isEn ? 'Daily tank check' : '完成每日观察巡检'}
-                className="group flex flex-col items-center justify-center min-w-0 cursor-pointer p-0.5"
-              >
-                <div className={cn(
-                  "relative flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-xl border shadow-2xs group-hover:scale-105 transition-all",
-                  todayDailyCheckRecord
-                    ? "border-[#1E3F4B] bg-[#1E3F4B] text-white"
-                    : "border-slate-200 bg-slate-50/80 text-slate-700"
-                )}>
-                  <Activity className="h-4.5 w-4.5" />
-                  {todayDailyCheckRecord && (
-                    <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1E3F4B] text-white text-[8px] font-bold ring-2 ring-white">
-                      ✓
-                    </span>
-                  )}
-                </div>
-                <span className="mt-1.5 text-[11px] sm:text-[11.5px] font-medium text-slate-700 tracking-tight truncate w-full text-center">
-                  {todayDailyCheckRecord ? (isEn ? 'Checked' : '已巡检') : (isEn ? 'Check' : '每日巡检')}
-                </span>
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>{isEn ? 'Add fish' : '添鱼'}</span>
               </button>
             </div>
+          )}
+          overview={(
+            <>
+              {activeAquarium.fishes.length === 0 ? (
+                <section className="rounded-[22px] bg-white p-4 shadow-[0_4px_16px_rgba(30,63,75,0.04)] ring-1 ring-[#1E3F4B]/8">
+                  <p className="text-sm font-semibold text-[#1E3F4B]">{isEn ? 'No residents recorded yet' : '缸里还没有登记生物'}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#526D74]">
+                    {isEn
+                      ? 'Tap "+ Add fish" above to unlock shared temperature, feeding strategy, and 7-day acclimation tips.'
+                      : '点击上方「＋ 添鱼」后，这里会自动生成共同舒适水温、分层喂食建议与新鱼 7 天照护提醒。'}
+                  </p>
+                  {!hasValidDims && (
+                    <button type="button" onClick={() => openAquariumSettings('size')} className="mt-3 inline-flex min-h-8 items-center rounded-full bg-[#F4F7F8] px-3 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#E8F2EF]">
+                      {isEn ? 'Set tank size & temp ›' : '补充鱼缸尺寸与水温 ›'}
+                    </button>
+                  )}
+                </section>
+              ) : (
+                <>
+                  {tankSmartCare && (
+                    <TankSmartCareSummaryCard
+                      overview={tankSmartCare}
+                      targetTemperature={activeAquarium.targetTemperature}
+                      isEn={Boolean(isEn)}
+                      onOpenCareGuide={(guideId) => routeNavigate(`/care?topic=${guideId}`)}
+                    />
+                  )}
 
-            {/* RAG 养护诊断 AI 快捷输入条（桌面端保留在底部操作坞内） */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (ragInputValue.trim()) {
-                  setQaInitialPrompt(ragInputValue.trim());
-                  setIsQaDrawerOpen(true);
-                  setRagInputValue('');
-                } else {
-                  setQaInitialPrompt('');
-                  setIsQaDrawerOpen(true);
-                }
-              }}
-              className="hidden md:flex mt-1.5 sm:mt-2.5 items-center justify-between gap-2 w-[340px] sm:w-[480px] max-w-[92vw] rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg px-3 py-1.5 sm:px-3.5 sm:py-2 transition-all hover:bg-white"
-            >
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1E3F4B] text-white shadow-2xs">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </div>
-                <input
-                  type="text"
-                  value={ragInputValue}
-                  onChange={(e) => setRagInputValue(e.target.value)}
-                  placeholder={isEn ? 'Ask AI Assistant (water, disease, compatibility)...' : '问问 AI 鱼缸助手（水质浑浊、鱼病、混养、造景）...'}
-                  className="w-full bg-transparent text-[12px] font-medium text-slate-800 placeholder:text-slate-400 outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="shrink-0 flex items-center gap-1 px-3 py-1 rounded-xl bg-[#1E3F4B] text-white text-[11px] font-bold hover:bg-[#2A5B6C] transition-colors cursor-pointer"
-              >
-                <span>{isEn ? 'Ask' : '提问'}</span>
-                <ChevronRight className="h-3 w-3" />
-              </button>
-            </form>
-          </div>
-        )}
-        mobileTopSlot={(
-          <div className="flex w-full flex-col gap-2">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (ragInputValue.trim()) {
-                setQaInitialPrompt(ragInputValue.trim());
-                setIsQaDrawerOpen(true);
-                setRagInputValue('');
-              } else {
-                setQaInitialPrompt('');
-                setIsQaDrawerOpen(true);
-              }
-            }}
-            className="flex items-center justify-between gap-2 w-full rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-md px-3.5 py-1.5 transition-all hover:bg-white hover:shadow-lg focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1E3F4B]/10"
-          >
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1E3F4B] text-white shadow-2xs">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-              <input
-                type="text"
-                value={ragInputValue}
-                onChange={(e) => setRagInputValue(e.target.value)}
-                placeholder={isEn ? 'Ask AI Assistant (water, disease, compatibility)...' : '问问 AI 鱼缸助手（水质浑浊、鱼病、混养、造景）...'}
-                className="w-full bg-transparent text-[12px] font-medium text-slate-800 placeholder:text-slate-400 outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="shrink-0 flex items-center gap-1 px-3 py-1 rounded-xl bg-[#1E3F4B] text-white text-[11px] font-bold hover:bg-[#2A5B6C] active:scale-95 transition-all cursor-pointer"
-            >
-              <span>{isEn ? 'Ask' : '提问'}</span>
-              <ChevronRight className="h-3 w-3" />
-            </button>
-          </form>
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur-md">
-            <span className="min-w-0 truncate text-[11px] font-semibold text-slate-700" title={getLocalizedAquariumName(activeAquarium?.name, isEn)}>
-              {isEn ? 'Current:' : '当前鱼缸：'}{getLocalizedAquariumName(activeAquarium?.name, isEn)}
-            </span>
-            <button type="button" data-action-id="aquarium.open-timeline-drawer"
-              onClick={openSceneTimeline} aria-label="鱼缸时间线"
-              className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-[#1E3F4B]/20 bg-white px-2.5 text-[11px] font-bold text-[#1E3F4B] shadow-xs">
-              <History className="h-3.5 w-3.5" />时间线
-            </button>
-            <button type="button" data-action-id="aquarium.edit-tank-details"
-              aria-label={isEn ? 'Edit tank details' : '编辑鱼缸资料'}
-              onClick={() => openAquariumSettings(
-                !activeAquarium?.dimensions?.length || !activeAquarium?.dimensions?.width || !activeAquarium?.dimensions?.height
-                  ? 'size' : 'parameters'
+                  {personalizedCare && personalizedCare.tasks.length > 0 && sceneTaskDrawer !== 'care' && (
+                    <section className="space-y-2.5 rounded-[22px] bg-white p-4 shadow-[0_4px_16px_rgba(30,63,75,0.04)] ring-1 ring-[#1E3F4B]/6">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="font-serif text-[15px] font-bold text-[#1E3F4B]">{isEn ? 'Actionable checks' : '专项提醒'}</h2>
+                        <button type="button" data-testid="open-personalized-care" onClick={() => setSceneTaskDrawer('care')} className="text-xs font-semibold text-[#2A5B6C]">{isEn ? 'All' : '全部'} ({personalizedCare.tasks.length}) ›</button>
+                      </div>
+                      {personalizedCare.tasks.slice(0, 2).map(task => (
+                        <div key={task.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF9F6] px-3.5 py-2.5">
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#1E3F4B]">{task.subjects.length ? task.subjects.map(s => s.name).join('、') : (isEn ? 'Tank check' : '建议补充观察')}</p>
+                            <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[#526D74]">
+                              {task.kind === 'state_check'
+                                ? (isEn ? 'Log a quick visual check of fish breathing & activity.' : '顺手记一次鱼只呼吸与游动状态，方便判断鱼缸是否稳定。')
+                                : (isEn ? 'Open Care for details.' : task.action)}
+                            </p>
+                          </div>
+                          {task.kind === 'state_check' && (
+                            <button
+                              type="button"
+                              onClick={() => { setObservationChecks([]); setIsCohabitationObservationContext(false); setIsObservationOpen(true); }}
+                              className="shrink-0 rounded-full bg-[#1E3F4B] px-3 py-1.5 text-[11px] font-semibold text-white"
+                            >
+                              {isEn ? 'Log' : '去记录'}
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </section>
+                  )}
+                </>
               )}
-              className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#1E3F4B]/20 bg-white px-3 text-[11px] font-bold text-[#1E3F4B] shadow-xs transition-colors hover:bg-[#EFF6F8]">
-              <Settings className="h-3.5 w-3.5" />
-              {isEn ? 'Edit details' : '编辑鱼缸资料'}
-            </button>
-          </div>
-          </div>
-        )}
+            </>
+          )}
+          archive={(
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-serif text-base font-bold text-[#1E3F4B]">{isEn ? 'Livestock' : '在养生物'} · {stockedSpeciesCount}</h2><button type="button" onClick={() => setIsTankArchiveExpanded(true)} className="min-h-8 rounded-full bg-white px-3.5 text-xs font-semibold text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 transition hover:bg-[#F4F7F8]">{isEn ? 'Manage' : '管理名册'}</button></div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from(new Set(activeAquarium.fishes.map(f => f.fishId))).map(id => {const fish = fishData.find(f => f.id === id);const rows = activeAquarium.fishes.filter(f => f.fishId === id);const smart = tankSmartCare?.speciesGuidesById[id];return <div key={id} className="rounded-[22px] bg-white p-4 shadow-[0_4px_16px_rgba(30,63,75,0.04)] ring-1 ring-[#1E3F4B]/6"><div className="flex items-center gap-3.5">{fish && <img src={getSpeciesDisplayImage(fish)} alt="" className="h-14 w-18 shrink-0 object-contain" />}<div className="min-w-0 flex-1"><p className="break-words font-serif text-[15px] font-bold text-[#1E3F4B]">{fish?.name || id} × {rows.reduce((n,f)=>n+(f.quantity||1),0)}</p><div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6A8389]">{smart?.isNewResident && <span className="rounded-full bg-[#1E3F4B] px-2 py-0.5 text-[10px] font-bold text-white">{isEn ? `Day ${smart.daysInTank}` : `第 ${smart.daysInTank} 天`}</span>}{smart?.tempText && <span className="rounded-full bg-[#F4F7F8] px-2 py-0.5 font-medium text-[#1E3F4B]">{smart.tempText}</span>}{smart && <span className="rounded-full bg-[#FAF9F6] px-2 py-0.5 font-medium text-[#4E6970] ring-1 ring-[#1E3F4B]/8">{isEn ? smart.feedingTagEn : smart.feedingTagZh}</span>}</div></div><button type="button" onClick={() => {setActive3DSpecies(id);setIsTankArchiveExpanded(true);}} className="min-h-8 rounded-full bg-[#F4F7F8] px-3 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#1E3F4B] hover:text-white">{isEn ? 'Details' : '详情'}</button></div>{smart && <div className="mt-3 rounded-xl bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-[#425A61]"><p>{isEn ? smart.actionTipEn : smart.actionTipZh}</p><button type="button" onClick={() => routeNavigate(`/care?topic=${smart.recommendedGuide.guideId}`)} className="mt-1 inline-flex items-center gap-1 font-semibold text-[#1E3F4B] underline underline-offset-2">{isEn ? `Guide: ${smart.recommendedGuide.labelEn}` : `对应指南：${smart.recommendedGuide.labelZh}`}</button></div>}</div>;})}
+              </div>
+              {!activeAquarium.fishes.length && <p className="rounded-[20px] bg-white px-5 py-6 text-center text-xs text-[#6A8389] ring-1 ring-[#1E3F4B]/6">{isEn ? 'Tap "+ Add fish" above to record your first resident.' : '点击上方「＋ 添鱼」登记第一种生物。'}</p>}
+
+              {activeAquarium.fishes.length > 0 && (
+                <div className="flex items-center justify-between gap-3 rounded-[22px] bg-white p-4 shadow-[0_4px_16px_rgba(30,63,75,0.04)] ring-1 ring-[#1E3F4B]/6">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-[15px] font-bold text-[#1E3F4B]">{isEn ? 'Compatibility' : '混养状态'}</h3>
+                    <p className="mt-0.5 text-xs text-[#526D74]">
+                      {conflicts.length
+                        ? (isEn ? `${conflicts.length} alerts to review` : `发现 ${conflicts.length} 条风险提醒`)
+                        : (isEn ? 'No alerts · Check before adding new fish' : '暂无冲突 · 添新鱼前可先测')}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button" onClick={openSceneCompatibility} className="min-h-8 rounded-full bg-[#1E3F4B] px-3.5 text-xs font-semibold text-white transition hover:bg-[#162F38]">{isEn ? 'Mix' : '测混养'}</button>
+                    <button type="button" onClick={() => setIsEcoDrawerOpen(true)} className="min-h-8 rounded-full bg-[#F4F7F8] px-3 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#E8F2EF]">{isEn ? 'Report' : '分析'}</button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+          care={(
+            <section className="space-y-4 rounded-[26px] bg-white/65 p-5 shadow-[0_6px_24px_rgba(30,63,75,0.04)] backdrop-blur-md"><h2 className="font-serif text-lg font-semibold text-[#1E3F4B]">{isEn ? 'Care' : '日常养护'}</h2>
+              {personalizedCare && sceneTaskDrawer !== 'care' ? renderPersonalizedCare() : <p className="text-sm leading-relaxed text-[#526D74]">{isEn ? 'Care suggestions use available tank records and reviewed references.' : '根据已有鱼缸记录和审核资料提供建议。'}</p>}
+              <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setIsGuideOpen(true)} className="min-h-10 rounded-full bg-[#F4F7F8] px-4 text-sm font-medium text-[#1E3F4B] transition hover:bg-[#E8F2EF]">{isEn ? 'Care guide' : '换水与养护指南'}</button><button type="button" onClick={handleDailyActionPrimary} className="min-h-10 rounded-full bg-[#F4F7F8] px-4 text-sm font-medium text-[#1E3F4B] transition hover:bg-[#E8F2EF]">{isEn ? 'Review daily priority' : '查看日常任务'}</button></div>
+            </section>
+          )}
+          records={(
+            <section className="space-y-4 rounded-[26px] bg-white/65 p-5 shadow-[0_6px_24px_rgba(30,63,75,0.04)] backdrop-blur-md"><h2 className="font-serif text-lg font-semibold text-[#1E3F4B]">{isEn ? 'Care records' : '养护记录'}</h2>
+              <div className="divide-y divide-[#1E3F4B]/8">
+                {tankTimelineItems.slice(0, 6).map(item => <div key={item.id} className="flex items-center justify-between gap-3 py-3"><p className="min-w-0 break-words text-sm font-medium text-[#1E3F4B]">{presentCareTimelineItem(item, Boolean(isEn)).title}</p><p className="shrink-0 text-xs text-[#6A8389]">{new Intl.DateTimeFormat(isEn ? 'en' : 'zh-CN', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }).format(new Date(item.occurredAt))}</p></div>)}
+              </div>
+              {!tankTimelineItems.length && <p className="text-sm text-[#6A8389]">{isEn ? 'No records yet.' : '暂无记录。'}</p>}
+              <div className="flex flex-wrap gap-2 pr-14 sm:pr-0"><button type="button" data-action-id="aquarium.open-timeline-drawer" onClick={openSceneTimeline} aria-label={isEn ? 'Aquarium timeline' : '鱼缸时间线'} className="min-h-9 rounded-full bg-[#F4F7F8] px-3.5 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#1E3F4B] hover:text-white">{isEn ? 'Timeline' : '全部时间线'}</button><button type="button" onClick={() => setIsCalendarOpen(true)} className="min-h-9 rounded-full bg-[#F4F7F8] px-3.5 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#1E3F4B] hover:text-white">{isEn ? 'Calendar' : '养护日历'}</button><button type="button" onClick={() => setIsWaterTrendOpen(true)} className="min-h-9 rounded-full bg-[#F4F7F8] px-3.5 text-xs font-semibold text-[#1E3F4B] transition hover:bg-[#1E3F4B] hover:text-white">{isEn ? 'Water trends' : '水质趋势'}</button></div>
+            </section>
+          )}
         tank={(
       <div id="aquarium-tank" tabIndex={-1} className="aquarium-tank relative h-full w-full overflow-hidden" data-aquarium-hierarchy-item="tank">
         {shouldLoadThreeAquarium ? (
           <Suspense
             fallback={
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-sky-100 to-emerald-100 text-xs font-bold text-accent">
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-sky-100 to-[#E5F0EE] text-xs font-bold text-accent">
                 正在加载鱼缸画面...
               </div>
             }
@@ -6367,9 +6220,9 @@ export default function AquariumManager() {
           <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(180deg,#dff4f6,#a9d7cf)]">
             {currentFishesDetails[0] ? (
               <div className="h-40 w-56 opacity-85"><ResilientImage src={getSpeciesVisualSources(currentFishesDetails[0]).thumbnail} alt={currentFishesDetails[0].name} className="h-full w-full object-contain" /></div>
-            ) : <span className="text-xs font-black text-emerald-900/55">{isEn ? 'Aquarium view will load when idle' : '鱼缸画面将在空闲时加载'}</span>}
+            ) : <span className="text-xs font-black text-[#1E3F4B]/55">{isEn ? 'Aquarium view will load when idle' : '鱼缸画面将在空闲时加载'}</span>}
             {requiresManualThreeLoad && (
-              <Button type="button" onClick={() => { setShouldLoadThreeAquarium(true); setRequiresManualThreeLoad(false); }} className="absolute bottom-3 left-1/2 h-9 -translate-x-1/2 rounded-full bg-white px-4 text-[11px] font-black text-emerald-800 shadow-sm hover:bg-white">
+              <Button type="button" onClick={() => { setShouldLoadThreeAquarium(true); setRequiresManualThreeLoad(false); }} className="absolute bottom-3 left-1/2 h-9 -translate-x-1/2 rounded-full bg-white px-4 text-[11px] font-black text-[#1E3F4B] shadow-sm hover:bg-white">
                 加载 3D 鱼缸
               </Button>
             )}
@@ -6381,7 +6234,7 @@ export default function AquariumManager() {
           <div className="absolute top-2.5 left-2.5 right-14 sm:right-auto z-20 bg-white/75 backdrop-blur-md border border-white/80 rounded-2xl shadow-sm p-1.5 max-w-[calc(100%-60px)] sm:w-32 custom-scrollbar">
             <div className="flex items-center justify-between px-1 mb-1">
               <span className="text-[10px] font-extrabold text-slate-800 tracking-wide uppercase">{isEn ? 'LIVESTOCK' : '🐟 缸内居民'}</span>
-              <span className="text-[9px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded-full border border-emerald-200/50">
+              <span className="text-[9px] font-bold text-[#1E3F4B] bg-[#F4F7F8] px-1.5 py-0.2 rounded-full border border-[#1E3F4B]/18/50">
                 {activeAquarium.fishes.reduce((sum, f) => sum + (f.quantity || 1), 0)}只
               </span>
             </div>
@@ -6439,12 +6292,12 @@ export default function AquariumManager() {
         <Draggable80Sheet
           isOpen={Boolean(sceneTaskDrawer)}
           onClose={() => setSceneTaskDrawer(null)}
-          title={sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Assessment' : '混养判断与替代方案') : (isEn ? 'Aquarium Timeline' : '鱼缸时间线')}
-          subtitle={`${activeAquarium.name} · ${sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Calculator' : '混养测算') : (isEn ? 'Lifecycle & Care Records' : '全周期变迁与养护轨迹')}`}
-          icon={sceneTaskDrawer === 'compatibility' ? <ArrowLeftRight className="h-5 w-5" /> : <History className="h-5 w-5" />}
+          title={sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? (isEn ? 'Compatibility Assessment' : '混养判断与替代方案') : (isEn ? 'Aquarium Timeline' : '鱼缸时间线')}
+          subtitle={activeAquarium.name}
+          icon={sceneTaskDrawer === 'care' ? <Heart className="h-5 w-5" /> : sceneTaskDrawer === 'compatibility' ? <ArrowLeftRight className="h-5 w-5" /> : <History className="h-5 w-5" />}
         >
           <div className="aquarium-scene-task-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-            {sceneTaskDrawer === 'compatibility' ? (
+            {sceneTaskDrawer === 'care' ? renderPersonalizedCare() : sceneTaskDrawer === 'compatibility' ? (
               <CompatibilityRiskCalculator
                 speciesIds={sceneCompatibilityIds}
                 onSpeciesIdsChange={ids => {
@@ -6471,6 +6324,7 @@ export default function AquariumManager() {
                   return { message: '已按照当前鱼缸的独立准入规则保存实际记录。' };
                 }}
                 onViewAquarium={() => setSceneTaskDrawer(null)}
+                onRecordExistingObservation={openExistingCohabitationObservation}
               />
             ) : (
               <AquariumTimeline
@@ -6493,16 +6347,17 @@ export default function AquariumManager() {
           </div>
         </Draggable80Sheet>
       ) : (
+        ((drawer: ReactNode) => sceneTaskDrawer === 'care' ? createPortal(drawer, document.body) : drawer)(
         <div data-ui-block="aquarium-scene-task-layer"
           className="pointer-events-none fixed inset-0 z-[75] flex justify-end">
           <aside data-ui-block="aquarium-scene-task-drawer"
             role="dialog" aria-modal="false"
-            aria-label={sceneTaskDrawer === 'compatibility' ? '混养测算侧栏' : '鱼缸时间线侧栏'}
+            aria-label={sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? '混养测算侧栏' : '鱼缸时间线侧栏'}
             className="pointer-events-auto flex h-full w-[min(95vw,620px)] min-w-0 flex-col overflow-hidden border-l border-slate-200 bg-[#FAFBFA] shadow-[-18px_0_46px_rgba(15,23,42,0.20)] md:w-[min(46vw,650px)]">
             <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-[#1E3F4B]">
-                  {sceneTaskDrawer === 'compatibility' ? '混养判断与替代方案' : '鱼缸时间线'}
+                  {sceneTaskDrawer === 'care' ? (isEn ? 'Current care priorities' : '当前养护重点') : sceneTaskDrawer === 'compatibility' ? '混养判断与替代方案' : '鱼缸时间线'}
                 </h2>
                 <p className="truncate text-xs text-slate-500">{activeAquarium.name} · {isEn ? 'In-place view · scene preserved' : '侧栏查看 · 3D 视角保持'}</p>
               </div>
@@ -6514,7 +6369,7 @@ export default function AquariumManager() {
               </button>
             </header>
             <div className="aquarium-scene-task-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-              {sceneTaskDrawer === 'compatibility' ? (
+              {sceneTaskDrawer === 'care' ? renderPersonalizedCare() : sceneTaskDrawer === 'compatibility' ? (
                 <CompatibilityRiskCalculator
                   speciesIds={sceneCompatibilityIds}
                   onSpeciesIdsChange={ids => {
@@ -6541,6 +6396,7 @@ export default function AquariumManager() {
                     return { message: '已按照当前鱼缸的独立准入规则保存实际记录。' };
                   }}
                   onViewAquarium={() => setSceneTaskDrawer(null)}
+                  onRecordExistingObservation={openExistingCohabitationObservation}
                 />
               ) : (
                 <AquariumTimeline
@@ -6563,6 +6419,7 @@ export default function AquariumManager() {
             </div>
           </aside>
         </div>
+        )
       ))}
 
       {/* 模块化抽离的 Aquarium 弹窗群 (Phase 1 - Batch 1) */}
@@ -6675,18 +6532,31 @@ export default function AquariumManager() {
         setIsRiskReminderOpen={setIsRiskReminderOpen}
         riskReminders={riskReminders}
         isObservationOpen={isObservationOpen}
-        setIsObservationOpen={setIsObservationOpen}
+        observationContext={isCohabitationObservationContext ? 'cohabitation' : 'routine'}
+        setIsObservationOpen={open => {
+          setIsObservationOpen(open);
+          if (!open) setIsCohabitationObservationContext(false);
+        }}
         observationOptions={observationOptions}
         observationChecks={observationChecks}
         setObservationChecks={setObservationChecks}
         getObservationOptionLabel={getObservationOptionLabel}
         onRecordObservationNormal={async () => {
+          // Snapshot only fish actually registered in this tank; never pending candidates.
+          const stockedSnapshot = (activeAquarium?.fishes || []).map(record => ({
+            fishId: record.fishId,
+            name: fishData.find(fish => fish.id === record.fishId)?.name || record.fishId,
+            quantity: Math.max(1, record.quantity || 1),
+          }));
+          const snapshotLabel = stockedSnapshot.map(item => item.name + '×' + item.quantity).join('、');
           const createdRecord: LocalEventRecord = {
             id: Math.random().toString(36).substring(2, 9),
             aquariumId: activeId,
             createdAt: new Date().toISOString(),
             type: 'observation',
-            note: '未发现明显呼吸异常',
+            note: isCohabitationObservationContext
+              ? `已混养观察（${snapshotLabel}）：本次暂未发现明显异常（用户记录，非安全证明）`
+              : '未发现明显呼吸异常',
           };
           try {
             await persistCareTimelineEvent({
@@ -6694,8 +6564,9 @@ export default function AquariumManager() {
               eventType: 'observation',
               title: '记录观察',
               label: createdRecord.note,
-              payload: {},
-              occurredAt: createdRecord.createdAt,
+              payload: isCohabitationObservationContext
+                ? { observationContext: 'existing_cohabitation', stockedSnapshot, outcome: 'no_obvious_abnormality', changesCompatibility: false }
+                : {},              occurredAt: createdRecord.createdAt,
               sourceType: 'observation_record',
               sourceId: createdRecord.id,
               isInferred: false,
@@ -6704,23 +6575,34 @@ export default function AquariumManager() {
             setObservationRecords(nextRecords);
             if (await resolveRepositoryMode() === 'local') patchLocalAppState({ observationRecords: nextRecords }, { debounce: true });
             setObservationChecks([]);
-            markPriorityTask('observeBreathing', 'observed_normal');
-            setTankActionMessage(isEn
-              ? `Observation logged: ${format(new Date(), 'HH:mm')} no obvious breathing abnormality`
-              : `已记录观察：${format(new Date(), 'HH:mm')} 未发现明显呼吸异常`);
+            if (!isCohabitationObservationContext) markPriorityTask('observeBreathing', 'observed_normal');
+            setTankActionMessage(isCohabitationObservationContext
+              ? (isEn ? 'Current cohabitation observation saved. Compatibility warnings still apply.'
+                : '已记录当前混养观察；原有专业风险仍然有效。')
+              : (isEn ? `Observation logged: ${format(new Date(), 'HH:mm')} no obvious breathing abnormality`
+                : `已记录观察：${format(new Date(), 'HH:mm')} 未发现明显呼吸异常`));
             setIsObservationOpen(false);
+            setIsCohabitationObservationContext(false);
           } catch {
             showToast(isEn ? 'Observation history could not be saved.' : '观察记录没有保存成功。', 'error');
           }
         }}
         onRecordObservationAbnormal={async () => {
           const note = normalizeObservationNote(observationChecks.length > 0 ? observationChecks.join('、') : '发现异常');
+          const stockedSnapshot = (activeAquarium?.fishes || []).map(record => ({
+            fishId: record.fishId,
+            name: fishData.find(fish => fish.id === record.fishId)?.name || record.fishId,
+            quantity: Math.max(1, record.quantity || 1),
+          }));
+          const snapshotLabel = stockedSnapshot.map(item => item.name + '×' + item.quantity).join('、');
           const createdRecord: LocalEventRecord = {
             id: Math.random().toString(36).substring(2, 9),
             aquariumId: activeId,
             createdAt: new Date().toISOString(),
             type: 'observation',
-            note,
+            note: isCohabitationObservationContext
+              ? `已混养观察（${snapshotLabel}）：${note}（用户观察，非科学判定）`
+              : note,
           };
           try {
             await persistCareTimelineEvent({
@@ -6728,8 +6610,9 @@ export default function AquariumManager() {
               eventType: 'observation',
               title: '记录观察',
               label: createdRecord.note,
-              payload: {},
-              occurredAt: createdRecord.createdAt,
+              payload: isCohabitationObservationContext
+                ? { observationContext: 'existing_cohabitation', stockedSnapshot, outcome: 'abnormal_observed', changesCompatibility: false }
+                : {},              occurredAt: createdRecord.createdAt,
               sourceType: 'observation_record',
               sourceId: createdRecord.id,
               isInferred: false,
@@ -6737,11 +6620,14 @@ export default function AquariumManager() {
             const nextRecords = [...observationRecords, createdRecord];
             setObservationRecords(nextRecords);
             if (await resolveRepositoryMode() === 'local') patchLocalAppState({ observationRecords: nextRecords }, { debounce: true });
-            markPriorityTask('observeBreathing', 'observed_abnormal');
-            setTankActionMessage(isEn
-              ? 'Breathing abnormality logged. Continue with the livestock health check.'
-              : '已记录呼吸异常，建议继续完成鱼只异常诊断。');
+            if (!isCohabitationObservationContext) markPriorityTask('observeBreathing', 'observed_abnormal');
+            setTankActionMessage(isCohabitationObservationContext
+              ? (isEn ? 'Current tank abnormality saved; continue diagnosis. Compatibility warning unchanged.'
+                : '已记录实际混养异常；请继续诊断，原混养风险不变。')
+              : (isEn ? 'Breathing abnormality logged. Continue with the livestock health check.'
+                : '已记录呼吸异常，建议继续完成鱼只异常诊断。'));
             setIsObservationOpen(false);
+            setIsCohabitationObservationContext(false);
             handleOpenDiagnosisWithType('鱼只异常');
           } catch {
             showToast(isEn ? 'Observation history could not be saved.' : '观察记录没有保存成功。', 'error');
@@ -6801,7 +6687,7 @@ export default function AquariumManager() {
         getTankCompatibilityAddPolicy={getTankCompatibilityAddPolicy}
         selectedAddTotalQuantity={selectedAddTotalQuantity}
         handleAddFishSubmit={addFishCompatibilityReview
-          ? getTankCompatibilityAddPolicy(addFishCompatibilityReview.status) === 'block'
+          ? addFishCompatibilityReview.policy === 'block'
             ? () => setAddFishCompatibilityReview(null)
             : () => void handleConfirmAddFishAfterReview()
           : () => void handleAddFish()}
@@ -6930,6 +6816,7 @@ export default function AquariumManager() {
         activeAquarium={activeAquarium}
         onFocusSpecies={(sId) => setActive3DSpecies(sId)}
         onViewSpeciesDetail={(sId) => handleAquariumSpeciesSelect(sId)}
+        renderCare={personalizedCare ? renderPersonalizedCare : undefined}
         onAddSpecies={() => openSpeciesAddition('record_existing')}
         isEn={isEn}
       />
@@ -6957,18 +6844,16 @@ export default function AquariumManager() {
               <div className="h-1.5 w-10 rounded-full bg-slate-300/80" />
             </div>
 
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-white px-5 py-3">
+            {/* Drawer Header (Frameless) */}
+            <div className="flex items-center justify-between bg-[#FAF9F6] px-5 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs">
-                  <Sparkles className="h-4 w-4 text-sky-400" />
-                </span>
+                <AquaMascotAvatar size={34} variant="circle" />
                 <div>
-                  <h2 className="text-[15px] font-extrabold tracking-tight text-slate-900">
-                    {isEn ? 'Aqua AI · Diagnostic Copilot' : '问 Aqua · 智能养护急诊'}
+                  <h2 className="text-[15.5px] font-bold tracking-tight text-slate-900">
+                    {isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
                   </h2>
                   <p className="text-[11px] font-normal text-slate-500">
-                    {isEn ? 'Multi-turn answers · source details when available' : '连续追问 · 资料来源可查看（如有）'}
+                    {isEn ? 'Practical fishkeeping advice & closed-loop guides' : '大白话养鱼解答 · 关联图文指南直达'}
                   </p>
                 </div>
               </div>
@@ -6976,14 +6861,14 @@ export default function AquariumManager() {
                 type="button"
                 onClick={() => setIsQaDrawerOpen(false)}
                 aria-label={isEn ? 'Close Copilot' : '关闭抽屉'}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-slate-500 transition-colors hover:bg-white hover:text-slate-900 shadow-2xs cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Drawer Body (CareQaPanel) */}
-            <div className="min-h-0 flex-1 overflow-hidden bg-[#FAFBFA]">
+            <div className="min-h-0 flex-1 overflow-hidden bg-[#FAF9F6]">
               <CareQaPanel
                 isEn={isEn}
                 aquariumSummary={activeAquarium ? (activeAquarium.name + " · " + tankVolumeLiters + "L · " + (activeAquarium.fishes || []).length + "种") : "默认鱼缸"}

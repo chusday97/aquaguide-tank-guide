@@ -120,7 +120,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 1,
         title: '立刻用隔板或隔离盒分开',
         titleEn: 'Separate Fighters Immediately',
-        how: '立即分开：用稳固且有水交换的安全隔板，或已准备好稳定过滤供氧的隔离缸；检查伤情：留意破鳍、掉鳞、出血和呼吸；维持水质：两侧均保持合适温度、水质和供氧。',
+        how: '立即分开：用稳固且有水交换的安全隔板，或已准备好稳定过滤供氧的隔离盒或静养小盒；检查伤情：留意破鳍、掉鳞、出血和呼吸；维持水质：两侧均保持合适温度、水质和供氧。',
         howEn: 'Separate now with a secure divider allowing water exchange or a prepared stable aerated filtered tank; Check wounds, scale loss, bleeding and breathing; Maintain suitable water, temperature and oxygen on both sides.',
         why: '先物理隔开才能立刻止损，避免弱鱼一直挨打受伤加重。',
         whyEn: 'Immediate separation stops further injury and gives the weak fish rest.',
@@ -199,7 +199,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     titleEn: 'Caring for Your Tank While Away on a Trip',
     cardExcerpt: '出门前检查设备，按鱼种和阶段安排投喂，提前测试喂食器。',
     cardExcerptEn: 'Check equipment and arrange feeding for each species and life stage before travel.',
-    summary: '外出前完成常规维护并检查设备，按鱼种、年龄、健康和行程安排投喂。可耐短时少喂的健康成鱼与需要频繁摄食的鱼苗不同，不把停喂当作通用方案。',
+    summary: '出门前先换一次小量新水并检查过滤和定时灯。健康成鱼短期外出几天不喂也没事，但小鱼苗或长途外出超过一周，建议用提前测试好的自动喂食器或请亲友按分装小份帮忙喂。',
     summaryEn: 'Before traveling, finish routine maintenance and check equipment. Arrange feeding by species, age, health and trip length. Healthy adults that tolerate brief feed reduction differ from fry that need frequent feeding; fasting is not a universal plan.',
     avoid:
       '别放慢慢融化的“假日粮块”，容易把整缸水泡臭；别临行前大换水大洗滤材，更别把没试过的新喂食器直接挂上就走。',
@@ -280,7 +280,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '严重或持续打转立即求助',
         titleEn: 'Seek urgent help for severe or persistent spinning',
-        how: '安全隔离：只有能减少伤害且有稳定匹配隔离水体时才轻柔转移；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时联系水生动物兽医。',
+        how: '安全隔离：只有能减少伤害且有稳定匹配隔离水体时才轻柔转移；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时咨询靠谱水族店或专业水族顾问。',
         howEn: 'Separate safely: move only when it reduces harm and a stable matched tank is ready; Avoid trial treatment: do not guess medications or salt or treat fasting as a cure; Seek urgent help: contact an aquatic veterinarian for persistent rolling, inability to swim normally or respiratory distress.',
         why: '持续失衡可能需要紧急诊断，不应为观察视频或试药耽误。',
         whyEn: 'Persistent loss of balance may need urgent diagnosis; recording or trying treatment should not delay help.',
@@ -328,7 +328,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '根据鱼种调整喂法，持续异常求助',
         titleEn: 'Adjust feeding by species and seek help for ongoing signs',
-        how: '核对习性：先确认头朝下是否为该鱼种正常姿态；合理喂食：仅在鱼能正常摄食且适合时调整到沉水饲料，鱼苗及虚弱鱼不固定停食；及时求助：持续失衡、腹胀或呼吸异常时联系水生动物专业人员。',
+        how: '核对习性：先确认头朝下是否为该鱼种正常姿态；合理喂食：仅在鱼能正常摄食且适合时调整到沉水饲料，鱼苗及虚弱鱼别盲目硬饿；及时求助：持续失衡、腹胀或呼吸异常时咨询靠谱水族店或专业水族顾问。',
         howEn: 'Check behavior: distinguish abnormal tilt from the species\' normal posture; Feed appropriately: use suitable sinking feed only if the fish can eat normally and the species benefits; avoid fixed fasting for fry or weak fish; Seek help: contact a qualified aquatic professional for persistent imbalance, swelling or breathing changes.',
         why: '浮力问题病因多，改变喂法不等同治疗。',
         whyEn: 'Buoyancy problems have many causes; changing food is not a cure.',
@@ -398,7 +398,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not assume white poop means one cause or mix home dewormers blindly. Avoid heavy rich meals or keeping weak fish in strong current.',
     observation:
-      '记录摄食、吞吐、体形、排便和同缸鱼变化；持续消瘦、拒食或多鱼出现类似症状时尽快联系水生动物兽医，不自行试驱虫药。',
+      '记录摄食、吞吐、体形、排便和同缸鱼变化；持续消瘦、拒食或多鱼出现类似症状时尽快拍清视频咨询靠谱水族店或专业水族顾问，别自己胡乱试驱虫药。',
     observationEn:
       'Record intake, spitting, body condition, feces and tankmates; seek prompt aquatic veterinary assessment for ongoing weight loss, refusal to eat or multiple affected fish rather than trial dewormers.',
     steps: [
@@ -415,7 +415,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 2,
         title: '弱鱼先隔离，顺手把水质测清楚',
         titleEn: 'Isolate Weak Fish and Test Water',
-        how: '分开休养：要是太弱抢不到食或被欺负，轻轻移到水流缓、有打氧的隔离小缸；排查水质：测一下氨、亚硝酸盐、pH和温度，排除水质长期不好导致的消瘦；保持安静：减少频繁捞动和强光刺激。',
+        how: '分开休养：要是太弱抢不到食或被欺负，轻轻移到水流缓、有打氧的缸内隔离盒或水流缓的静养小盒；排查水质：测一下氨、亚硝酸盐、pH和温度，排除水质长期不好导致的消瘦；保持安静：减少频繁捞动和强光刺激。',
         howEn: 'Gentle isolation: move weak fish struggling to eat into a calm, aerated small tank; Test water: check ammonia, nitrite, pH, and temperature for chronic stress; Keep calm: dim harsh light and avoid repeated netting.',
         why: '隔离能保证弱鱼安静歇着并独享食物，不被健康的鱼抢光。',
         whyEn: 'A calm isolation tank lets weak fish rest and eat without competition.',
@@ -424,7 +424,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '按鱼种补充营养并寻求病因确认',
         titleEn: 'Provide suitable nutrition and seek diagnosis',
-        how: '适口饵料：还能正常摄食时按鱼种需要少量分餐；保持清洁：及时清掉残饵并监测水质；尽快求助：持续消瘦带记录联系水生动物兽医，不因白便或变瘦自行选驱虫药。',
+        how: '适口饵料：还能正常摄食时按鱼种需要少量分餐；保持清洁：及时清掉残饵并监测水质；尽快求助：持续消瘦带着记录和照片咨询靠谱水族店或专业水族顾问，别一看到白便就随便拌驱虫药。',
         howEn: 'Offer species-appropriate portions if the fish can eat normally; Remove leftovers and monitor water; Seek prompt aquatic veterinary advice for continued weight loss rather than choosing dewormers by appearance.',
         why: '先帮鱼慢慢吃进营养，再在有人把关后决定要不要用药更稳妥。',
         whyEn: 'Gentle nutrition plus informed advice is far safer than guessing with dewormers.',
@@ -446,7 +446,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Never squeeze a pregnant female’s belly, never use cold or hot water shocks to force birth, and stop netting or moving her repeatedly.',
     observation:
-      '记录呼吸、游姿、腹胀变化及是否有鱼苗；腹胀加重、炸鳞、拒食、侧翻或喘气时及时寻求水生动物兽医，不把所有腹胀视作待产。',
+      '记录呼吸、游姿、腹胀变化及是否有鱼苗；腹胀加重、炸鳞、拒食、侧翻或喘气时及时咨询靠谱水族店或专业水族顾问，别把所有肚子鼓都当成快生了。',
     observationEn:
       'Record breathing, swimming, swelling and any fry; seek qualified aquatic veterinary help for worsening swelling, raised scales, refusal to eat, rolling or gasping. Not every swollen abdomen indicates pregnancy.',
     steps: [
@@ -494,7 +494,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not add random meds or supplements just because the back curves. Never touch wet damaged cords in water—unplug power safely first.',
     observation:
-      '用同角度照片记录弯曲进展及进食情况；新出现或持续加重、不能摄食、游动困难或多鱼异常时及时联系水生动物兽医。',
+      '用同角度照片记录弯曲进展及进食情况；新出现或持续加重、不能摄食、游动困难或多鱼异常时及时拍清视频咨询靠谱水族店或专业水族顾问。',
     observationEn:
       'Compare photos and feeding ability; seek qualified aquatic veterinary help for new or progressive curvature, inability to eat, swimming difficulty or several affected fish.',
     steps: [

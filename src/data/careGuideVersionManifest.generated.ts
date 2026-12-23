@@ -4,8 +4,8 @@
 // Candidate source IDs and action-binding fingerprints are NOT approval; human action review remains separate.
 export const careGuideVersionManifest = {
   "care_01": {
-    "textSha256": "e29e4f807ec55cac4aaeae68b7f026a24283c31ea4a38a54a9e88d5e772c6001",
-    "actionEvidenceSha256": "fca52a707c67e3c6c960f0d8de2fdb25271de5dfdc8006aa3a6a0adf27ca3ad4",
+    "textSha256": "6e4135912cd6d1896b10ace572b9491be868c51acb2d57c304d71eed6e03a945",
+    "actionEvidenceSha256": "0f9c0908feae984e8e3e0a87f575c22272a9d33923de139ee2b20ade3a5e5d79",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -42,13 +42,17 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_03": {
-    "textSha256": "851d55940c1f0128348ed21e3073cbc66a0716656e42afe15b3511142734941e",
-    "actionEvidenceSha256": "8b860a77ad8288acf23935a767f8bd65da97aa710717173af7776145ee47df59",
+    "textSha256": "dd4089af736ed273109356ae76b69fee6f8820f6cf9ed5403ad6687f539499bd",
+    "actionEvidenceSha256": "81d4ddac99c23843a9193d97c1460b46d9c24ee1ebe2b25d8063b238f37ac0ba",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
       "merck-aquarium-management",
+      "merck-aquatic-environmental-disease",
+      "merck-fish-nutrition",
       "merck-providing-fish-home",
+      "merck-routine-fish-health",
+      "ncsu-aquarium-power-outage",
       "rspca-fish-environment"
     ],
     "sourceCatalog": "householdCareGuideCopy",
@@ -58,8 +62,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_04": {
-    "textSha256": "df2c68121372780d427ea0b93a2792a2f34d7b3ae8f80fccd2ac98ba780e7418",
-    "actionEvidenceSha256": "165f26a606f16379219b6adc68435003c51581521f8c02c9d23b2a1b717b1bb2",
+    "textSha256": "c1eda92d5fc4513def1b37ec9d0b87ed5d58b57bcd3ad8dbf049a447bffb5778",
+    "actionEvidenceSha256": "80911676b31e9a5a9f2e98ad0f5df6ffc83fc6d5851affe53f01aca386162c55",
     "stepCount": 3,
     "actionCount": 7,
     "candidateSourceIds": [
@@ -159,8 +163,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_09": {
-    "textSha256": "ba06b99c5617efc1bdc5acda07d46b4d9008f6967d68a427f44d699bb7f04a82",
-    "actionEvidenceSha256": "79721d0c899cd8558aa485b673f2cd4bc9ad1a8af6d924df7590e0250a95b258",
+    "textSha256": "b4811b4aafac33c262c8c975fab183bd285c95b3b0645f02aa01dd0bcd028f6c",
+    "actionEvidenceSha256": "3a40479ba96251f9be38ce3157dcf7ae4c9b1704dab907773d3848ec4d6d730f",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -182,8 +186,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_10": {
-    "textSha256": "b7d8891e8373b76bafdd9665e4aaf1f84ef6b46c85f28bd1663e26797dbe39cf",
-    "actionEvidenceSha256": "0b40ed1609790fb53885057db0db49135868cbf0b4822eee8e2825cefc1acc34",
+    "textSha256": "19689e356468d3c77d17744dd8e4ba516fcdd5f22b613818a3b2457ce09d723f",
+    "actionEvidenceSha256": "b161f64a5474da9bfc70f85626c7c6753e9634557325005f1523061bc60f38c6",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -203,8 +207,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_11": {
-    "textSha256": "a996f87058ce2cbc4ff3811828d830c77b8e5f2301aa8e86eb0e0ba2ea37c12f",
-    "actionEvidenceSha256": "700a2a1dfc030ae87217efd64b05c446ae4df9239417290bdbc59ab194d3a3ae",
+    "textSha256": "587869b09cce8a44a0dda4c81071b9925101a14b5af29c0a543e5feaa6952fe7",
+    "actionEvidenceSha256": "1921b4a31181e66f1c5918c9b43bfb828ac3bd1cf71e3140bc38a13bd9a832c7",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -227,8 +231,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_12": {
-    "textSha256": "12fe6aea19b729a33ed3b6aae2550bbde21095a23ecaf68806b8e65a961889e9",
-    "actionEvidenceSha256": "552fe3440eb155ac47db11aba2039b90a1b40cf18874762e119ce9ad138edf2f",
+    "textSha256": "d27431302a914b864c6d0f76aaeb04bb1749857d777cae62192cb2ea6fce8199",
+    "actionEvidenceSha256": "9f4710969b8089bb0e56afa665a3ea3d000c93c61beb719639a280f3422a5d7c",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -252,8 +256,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_13": {
-    "textSha256": "b7e1a694cfc57e34462d1f71f73b7a41134e9bf0e001f341dfb86f7e36afcc22",
-    "actionEvidenceSha256": "c34ca3a287c5ce9ff79fa8b8cc2e70fcf7adc68041e3dd231b9e69951c01ff34",
+    "textSha256": "42d9e9b65052d120a3d77b835267eec15b94af9b6778222e4bc7df06df7ed3b7",
+    "actionEvidenceSha256": "35e2a693b927bdb523ac0d0b7f04e2440675856fbdc380ea91c1773a4c30d7df",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -273,8 +277,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_14": {
-    "textSha256": "cdfb68a108ecac86c798ae7b453847e318f385c78a89ece56de77b04545cae52",
-    "actionEvidenceSha256": "a6d068e04ae1d4c9bc317960af2e8a4205eb86eff9782e922099665e03c7496f",
+    "textSha256": "8e1499505efeb8eb67ee5e64296971e05ff3e54f0a432a41b2fea1e5fc62f567",
+    "actionEvidenceSha256": "5372f3b872288362652a6f93ed7d04f3c6e4c8c39017b49d4c6522dbbb27b0d4",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -366,8 +370,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_18": {
-    "textSha256": "a140a339342476da0c931a1a3900738cac272209ba4fe032b4de98a1fce4069f",
-    "actionEvidenceSha256": "32ae01d5eab87399841234242c98236a5ab1c51eb21e8d4454a19b69fd75f836",
+    "textSha256": "16373557d0c4d9ee85e8cecf0c4611ad3264f1502df2e75c91bd6a0627a8b692",
+    "actionEvidenceSha256": "6e62e411d2f13095095dc3550d38061cc86403a66db7d281c6ac906dbca5f66d",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -408,8 +412,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_20": {
-    "textSha256": "e8ac56ea968510c59c859ee74e62397fb953bf935d87d82934562bc47edb5750",
-    "actionEvidenceSha256": "a930b6566e2924c52eeba5b1459630f06b22b78b6548194837c3958d443d12b1",
+    "textSha256": "312b303f70fde86b397899b9813c2eaa40cda68f476896d3af46a3415f77b2b2",
+    "actionEvidenceSha256": "ad7204ae2d9f53e0a587131a305ce8f1c03d257d23e15bf8b3d26dbf7da84238",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -432,8 +436,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_21": {
-    "textSha256": "3ced0792f090638a13a7ccb02a2e60743fbe64fffb5b85ead2e3407778960175",
-    "actionEvidenceSha256": "216fec82c8c6ded866c39dc4e762c5b8bfeee0ca6df8c426fd04db6a2d8a7451",
+    "textSha256": "cb7a98768cf22437a4a2d3b29365bf54fae3d306ae205a74408c3e35b7526058",
+    "actionEvidenceSha256": "f7e2998c6a877665c93751df57705ea718ada4c66d5ee1912a4511f321415337",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -453,8 +457,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_22": {
-    "textSha256": "186e8581eaca51c0c3fa93f571156c8323e914d54a0f58ae816dd1b472e6ce52",
-    "actionEvidenceSha256": "315c195066a9299fb51a6a0747542b46e1d2bf15cc5b1323b7bc61cf03e1f1bf",
+    "textSha256": "d8d6515d87771a7f574048294bf6265be33b27b478f45e4b8b276f32f5a95fb4",
+    "actionEvidenceSha256": "2db67ff684c05f357c3cc1eb92d33202b26eec4876a221e4fe5ee946ba4c242a",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -477,8 +481,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_23": {
-    "textSha256": "823fc1e99e6f61f8097268e226c77707fa880b85b9a43f62046640f1834c6f3a",
-    "actionEvidenceSha256": "2552a3237679b5d168ec4a2a2183d183e0a048bc2bbe0a2ad634fb48fa10b474",
+    "textSha256": "f9f77af2b0bbb23191e544cfd8d1db9e22222c00c19ecbedebd95186bd8da98d",
+    "actionEvidenceSha256": "7ddc5d3d6b9de83dc7b03e1112eeac32b55580a6767fc3af3600b06d5a13df88",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -500,8 +504,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_24": {
-    "textSha256": "562bb52a24e31dbec072ebefd77a9ef5f4fa7c20652ed05797ec210de875c477",
-    "actionEvidenceSha256": "ad5a8f2fc224acaf37e0c2fc4482325af31bc43f60e9535509e461649daa7ed7",
+    "textSha256": "ebf47f9b474daca6f4e458fb9e53de4d6d65fcd5aa4028011d6cb9fee0b3ac19",
+    "actionEvidenceSha256": "97f558f1417997aea2bc5f64f6e75c105039d2a64ba27486c489c8b75d6e13d6",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -540,8 +544,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_26": {
-    "textSha256": "f74b5df7f487fd1b7d20c07350540e8a415ad81b53a94ee19cb61519d865a690",
-    "actionEvidenceSha256": "ebccb27048f1fd48211303f6744edc40e5bbeb4c8f46ee07cb20db4494b077d7",
+    "textSha256": "f04082967bea8f487df2200cdff5b91cba341573a72ad46268e04d2e56a8f92a",
+    "actionEvidenceSha256": "3a65f980fca0f5c89810a78f3748ac8901205b2af81664f4b804b67390ef578c",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -559,8 +563,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_27": {
-    "textSha256": "ca181d44ce23db128e8e5f4c63def9ba63b34ed9b8e1e809ba4bc81cd3c35b1c",
-    "actionEvidenceSha256": "6b06390cf34e3a2e00a98b054df62b84fbc6d327831399d861b7b7255a7c16a8",
+    "textSha256": "7abbc214a8282ba42ef21360b93489953db03c87411a3075643b16afebf903c8",
+    "actionEvidenceSha256": "db18e3141089268d68af4df702b901b3fe679c600e54ac2de3bd2a79979ef2b5",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -579,8 +583,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_28": {
-    "textSha256": "1156fca9afe77a6eb0dd4df2049c1fd35625eb67f24aca0147f6647ef77bf706",
-    "actionEvidenceSha256": "bc2e930c844938a2d9bfe17ca0f57feb695d78c6b545d275c4d0c172a554ef91",
+    "textSha256": "d811a0c5cd39d2ac617f012cb81bb0ca6fc8299b64de2d5c07f80c2c4a108293",
+    "actionEvidenceSha256": "839ded02c5b729b91e80c1f4160891bde3346ae166a0353f614e90a280fb696e",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -600,8 +604,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_29": {
-    "textSha256": "ca60a6759c894f05792df2e71f45e6af09f8957ac0af29c0c9e01711075cba90",
-    "actionEvidenceSha256": "bc9787d45cf1a14d78f723da5c8fcad1590b2f3f5bbece0119a4a658675daa14",
+    "textSha256": "ffb7fab377d5dfb5fd55550c208359d455451c6bca50a28d7235bb6b59648e4d",
+    "actionEvidenceSha256": "38a3dcd34cc9d5f9c60807494d6407e4553ff0ff59e40e09520716b3dc7f5843",
     "stepCount": 3,
     "actionCount": 5,
     "candidateSourceIds": [
@@ -620,8 +624,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_30": {
-    "textSha256": "9965068bb8ba0f822e6e1e61dcdf926fe26285b980f837a949fb7e9b809c356b",
-    "actionEvidenceSha256": "7a3cf6f47f60fdb11f77a015c7fd933733aa8d9944adc8f866090a657ec83c5a",
+    "textSha256": "21b37267f2576f2ecc63a183d2315afd0313196406b898f86d28a67f18e7a327",
+    "actionEvidenceSha256": "faeaff1630deb617bba2318aed3242c10419d1ea2f27761b852f6d2b07ee0b15",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -668,8 +672,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_32": {
-    "textSha256": "733de46c8346cd3a1f5d3516845999390e4b6d5ec06587cacf19eee2346807c6",
-    "actionEvidenceSha256": "9b13b5a5d73358b85d6fdcac273005ad504af29745b16d9e12693c0613ed3e48",
+    "textSha256": "f0b9f87174d7f62ae5b9b7dc5c5a267f722359c542175612dcc16d737cc3b6c6",
+    "actionEvidenceSha256": "39af18d8d65d7004fdb59e83d797ecb4ab6eec3727a9dbb2584f9c7cda74914b",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -688,8 +692,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_33": {
-    "textSha256": "9bb83c9c5c13e31331c08bae4183fa039f1f2ea0323b103996a1c0875247eb41",
-    "actionEvidenceSha256": "6e5734693db7d5d4640fa84e38138ae44c3121fabb21ba4c0ceacb68e78644fa",
+    "textSha256": "f52fe96a0607098d6ddd5ad23617e502d50aff16dc8b2b114c4bd30bf9f62001",
+    "actionEvidenceSha256": "04b2d69ebb0cc9e2217681421a4e7bb024fdbc9a36a068841b33aa14c0d4bceb",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [
@@ -717,8 +721,8 @@ export const careGuideVersionManifest = {
     "reviewStatus": "unverified"
   },
   "care_34": {
-    "textSha256": "4a526227616a113500228b8876e32357624d869ffb16c4774af09553994cc74a",
-    "actionEvidenceSha256": "1213c96bee7d06404f378d34506749152ffe22cb46f0d5057202490a7b45d6df",
+    "textSha256": "dcce167a8535d408c5182ee49ebadb779ca72c08564aba8868e1d5a27c067d99",
+    "actionEvidenceSha256": "a0425da708c277a46b917829f5c7cae8cbbbc154ffa232f583552faad5e648e0",
     "stepCount": 3,
     "actionCount": 6,
     "candidateSourceIds": [

@@ -2421,14 +2421,18 @@ export default function CareEncyclopedia() {
 
   useEffect(() => {
     if (!canonicalLocale || activeRuntimeLocale === canonicalLocale) return;
+    const previousLocale = activeRuntimeLocale;
     let cancelled = false;
     void setRouteLocale(canonicalLocale).then(() => {
       if (cancelled || !routeTopicId) return;
       const refreshedTopic = careTopicsData.find(item => item.id === routeTopicId);
       if (refreshedTopic) setSelectedTopic(refreshedTopic);
     });
-    return () => { cancelled = true; };
-  }, [activeRuntimeLocale, canonicalLocale, routeTopicId]);
+    return () => {
+      cancelled = true;
+      void setRouteLocale(previousLocale);
+    };
+  }, [canonicalLocale, routeTopicId]);
 
   useEffect(() => {
     const topicId = routeTopicId || new URLSearchParams(location.search).get('topic');
@@ -2721,7 +2725,7 @@ export default function CareEncyclopedia() {
               <button type="button" aria-label={isEn ? 'Back to Care' : '返回养护百科'} onClick={closeCareDetail} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-white text-ink/65">
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              <div className="min-w-0"><div className="text-[10px] font-black uppercase tracking-[0.12em] text-emerald-700">Care guide</div><div className="truncate text-xs font-bold text-ink/45">{careSeoPublicPath(selectedTopic.id, canonicalLocale || 'en')}</div></div>
+              <div className="min-w-0"><div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#1E3F4B]">{isEn ? 'Care guide' : '养护指南'}</div><div className="truncate text-xs font-medium text-[#6A8389]">{careSeoPublicPath(selectedTopic.id, canonicalLocale || 'en')}</div></div>
             </div>
             <CareArticleDetail
               key={`canonical-${selectedTopic.id}`}
@@ -2748,61 +2752,46 @@ export default function CareEncyclopedia() {
           </section>
         )
       ) : (<>
-      {/* 移动端专属单顶栏：遵循 Header Token，支持下滑紧凑收缩与吸顶常驻，同时整合模式切换器 */}
+      {/* 移动端专属单顶栏：全站统一 Header 规范 */}
       <div className={cn(
-        "care-mobile-header sticky top-0 z-40 flex flex-col md:hidden bg-bg/95 backdrop-blur-md transition-all duration-300 w-full overflow-hidden",
+        "care-mobile-header sticky top-0 z-40 flex flex-col md:hidden bg-[#FAF9F6]/95 backdrop-blur-md transition-all duration-200 w-full overflow-hidden",
         isHeaderScrolled || isSwitcherCollapsed
-          ? "py-1 px-1.5 shadow-sm border-b border-slate-200/60"
-          : "py-1.5 px-0 mb-1"
+          ? "py-1 px-0 border-b border-[#1E3F4B]/8"
+          : "py-1 px-0 mb-1"
       )}>
-        {/* Row 1: 标题 + 收起模式快速切换胶囊 + 右侧三操作 */}
-        <div className="flex items-center justify-between gap-2 w-full">
-          <div className="flex items-center gap-1.5 shrink-0 min-w-0">
-            <span className={cn(
-              "flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800 transition-all",
-              isHeaderScrolled || isSwitcherCollapsed ? "h-6 w-6" : "h-7 w-7"
-            )}>
-              <BookOpen className={isHeaderScrolled || isSwitcherCollapsed ? "h-3 w-3" : "h-4 w-4"} />
-            </span>
-            <span className={cn(
-              "font-serif font-bold text-slate-900 tracking-tight whitespace-nowrap transition-all",
-              isHeaderScrolled || isSwitcherCollapsed ? "text-[15px]" : "text-[18px]"
-            )}>
+        <div className="flex h-11 items-center justify-between gap-2 w-full">
+          <div className="flex items-baseline gap-1.5 shrink-0 min-w-0">
+            <span className="font-serif text-[19px] font-bold text-[#1E3F4B] tracking-tight whitespace-nowrap">
               {isEn ? 'Care Guide' : '养护百科'}
             </span>
-            {/* 收起时展示的当前模式快速切换胶囊 */}
             {isSwitcherCollapsed ? (
               <button
                 type="button"
                 onClick={() => setMobileCareTab(prev => prev === 'simulator' ? 'catalog' : 'simulator')}
-                className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800 shadow-2xs hover:bg-emerald-100 transition-all cursor-pointer"
+                className="flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1E3F4B] ring-1 ring-[#1E3F4B]/12 shadow-2xs transition-all cursor-pointer"
                 title={isEn ? 'Click to switch mode' : '点击切换模式'}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                <span>{mobileCareTab === 'simulator' ? (isEn ? 'Symptom' : '鱼缸透视') : (isEn ? `Guides (${careTopicsData.length})` : `指南库 (${careTopicsData.length})`)}</span>
-                <span className="text-[9px] text-emerald-600/70">▾</span>
+                <span>{mobileCareTab === 'simulator' ? (isEn ? 'Symptom' : '鱼缸透视') : (isEn ? 'Guides' : '指南库')}</span>
+                <span className="text-[9px] opacity-60">▾</span>
               </button>
             ) : (
-              <span className="font-mono rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500 border border-slate-200/60">
-                {isEn ? `${careTopicsData.length} Guides` : `共 ${careTopicsData.length} 篇`}
+              <span className="text-[11px] font-semibold text-[#7A9197] tabular-nums">
+                {careTopicsData.length}
               </span>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               ref={favoriteShelfRef}
               onClick={() => setIsCareFavoritesDrawerOpen(true)}
               aria-label={t('care.savedCare')}
               title={t('care.savedCare')}
-              className={cn(
-                "relative flex items-center justify-center rounded-full border border-slate-200 bg-white text-emerald-800 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
-                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
-              )}
+              className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 cursor-pointer transition-all"
             >
-              <Heart className={`${isHeaderScrolled || isSwitcherCollapsed ? "h-3.5 w-3.5" : "h-4 w-4"} ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-emerald-700'}`} />
+              <Heart className={cn("h-4 w-4", favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-[#1E3F4B]')} />
               {favoriteCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow-2xs">
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow-2xs">
                   {favoriteCount}
                 </span>
               )}
@@ -2812,12 +2801,9 @@ export default function CareEncyclopedia() {
               onClick={openSettings}
               aria-label={t('common.settings')}
               title={t('common.settings')}
-              className={cn(
-                "flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs hover:bg-slate-50 cursor-pointer transition-all",
-                isHeaderScrolled || isSwitcherCollapsed ? "h-7 w-7" : "h-8 w-8"
-              )}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 cursor-pointer transition-all"
             >
-              <Settings className={isHeaderScrolled || isSwitcherCollapsed ? "h-3 w-3" : "h-3.5 w-3.5"} />
+              <Settings className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -5139,7 +5125,7 @@ export function CareArticleDetail({
             <div className="overflow-hidden">
               <div
                 ref={stickyStripRef}
-                className="mx-auto flex max-w-[640px] items-center gap-1.5 overflow-x-auto px-5 py-2 sm:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="mx-auto flex max-w-[640px] flex-col gap-0.5 px-5 py-2 sm:px-8"
               >
                 {stepsToDisplay.map((step, idx) => {
                   const isCurrent = idx === stickyActiveIdx;
@@ -5149,18 +5135,19 @@ export function CareArticleDetail({
                       type="button"
                       onClick={() => scrollToStep(idx)}
                       className={cn(
-                        'inline-flex h-7 max-w-[210px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] transition-all cursor-pointer',
+                        'flex w-full items-center gap-2 py-1 text-left text-[12px] leading-snug transition-colors cursor-pointer',
                         isCurrent
-                          ? 'bg-[#1E3F4B] font-bold text-white shadow-2xs'
-                          : 'bg-white font-semibold text-[#4E5D63] ring-1 ring-black/7 hover:bg-[#F0EFEA] hover:text-[#1E3F4B]'
+                          ? 'font-bold text-[#1E3F4B]'
+                          : 'font-medium text-[#7A9197] hover:text-[#1E3F4B]'
                       )}
                     >
                       <span
                         className={cn(
-                          'shrink-0 whitespace-nowrap text-[10.5px] font-extrabold tabular-nums',
-                          isCurrent ? 'text-white/80' : 'text-[#1E3F4B]'
+                          'h-1.5 w-1.5 shrink-0 rounded-full transition-colors',
+                          isCurrent ? 'bg-[#1E3F4B]' : 'bg-[#1E3F4B]/20'
                         )}
-                      >
+                      />
+                      <span className="shrink-0 whitespace-nowrap text-[11px] font-bold tabular-nums opacity-75">
                         0{idx + 1}
                       </span>
                       <span className="truncate">{step.title}</span>

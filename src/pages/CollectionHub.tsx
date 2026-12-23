@@ -734,34 +734,23 @@ export default function CollectionHub() {
       className="collection-hub"
     >
       <div className="flex w-full min-w-0 flex-col gap-5">
-      {/* ─── 移动端专属单顶栏：遵循 Header Token，支持下滑紧凑收缩与吸顶常驻 ─── */}
+      {/* ─── 移动端专属单顶栏：全站统一 Header 规范 ─── */}
       <div className={cn(
-        "collection-mobile-header sticky top-0 z-40 flex md:hidden items-center justify-between gap-2 bg-white/95 backdrop-blur-md transition-all duration-300 w-full",
-        isHeaderScrolled
-          ? "py-1.5 px-0 shadow-sm border-b border-slate-200"
-          : "py-2 px-0 mb-1 border-b border-slate-100"
+        "collection-mobile-header sticky top-0 z-40 flex h-12 md:hidden items-center justify-between gap-2 bg-[#FAF9F6]/95 backdrop-blur-md transition-all duration-200 w-full px-0",
+        isHeaderScrolled && "border-b border-[#1E3F4B]/8"
       )}>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className={cn(
-            "flex shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-800 transition-all",
-            isHeaderScrolled ? "h-5.5 w-5.5" : "h-6.5 w-6.5"
-          )}>
-            <BookHeart className={isHeaderScrolled ? "h-3 w-3 text-[#1E3F4B]" : "h-3.5 w-3.5 text-[#1E3F4B]"} />
-          </span>
-          <span className="font-serif font-bold text-slate-900 tracking-tight whitespace-nowrap transition-all">
+        <div className="flex items-baseline gap-1.5 shrink-0">
+          <span className="font-serif text-[19px] font-bold text-[#1E3F4B] tracking-tight whitespace-nowrap">
             {isEn ? 'Collection' : '我的水族册'}
           </span>
-          <span className="font-mono rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-medium text-slate-500 border border-slate-200/60">
-            {isEn ? '3 Modules' : '3 大模块'}
-          </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setIsExploreDrawerOpen(true)}
             aria-label={isEn ? 'Explore Species' : '探索物种'}
             title={isEn ? 'Explore Species' : '探索物种'}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 transition-all cursor-pointer"
           >
             <Compass className="h-4 w-4" />
           </button>
@@ -771,15 +760,15 @@ export default function CollectionHub() {
             aria-label={isEn ? 'Wishlist' : '种草清单'}
             title={isEn ? 'Wishlist' : '种草清单'}
             className={cn(
-              "relative flex h-8 w-8 items-center justify-center rounded-full border shadow-2xs active:scale-95 transition-all cursor-pointer",
+              "relative flex h-9 w-9 items-center justify-center rounded-full ring-1 shadow-2xs active:scale-95 transition-all cursor-pointer",
               isWishlistDrawerOpen
-                ? "border-[#1E3F4B] bg-[#EFF6F8] text-[#1E3F4B]"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "ring-[#1E3F4B] bg-[#EFF6F8] text-[#1E3F4B]"
+                : "ring-[#1E3F4B]/10 bg-white text-[#1E3F4B] hover:bg-[#F4F7F8]"
             )}
           >
-            <Heart className={cn("h-4 w-4", wishlistIds.length > 0 ? "fill-rose-500 text-rose-500" : "text-slate-700")} />
+            <Heart className={cn("h-4 w-4", wishlistIds.length > 0 ? "fill-rose-500 text-rose-500" : "text-[#1E3F4B]")} />
             {wishlistIds.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[8.5px] font-mono font-bold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white tabular-nums">
                 {wishlistIds.length}
               </span>
             )}
@@ -789,7 +778,7 @@ export default function CollectionHub() {
             onClick={openSettings}
             aria-label={t('common.settings')}
             title={t('common.settings')}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 transition-all cursor-pointer"
           >
             <Settings className="h-4 w-4" />
           </button>

@@ -1,12 +1,17 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, BookOpen, MessageCircle, ShieldAlert, RotateCcw, Sparkles, Loader2, CheckCircle2, Info } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, MessageCircle, ShieldAlert, RotateCcw, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon } from 'lucide-react';
 import { assistantService } from '../../modules/assistant/assistant.service';
 import type { AssistantAskOutput } from '../../modules/assistant/assistant.schema';
 import {parseAquaClarification,shouldProbeAquaClarification,withAquaSelectedObservation,type AquaClarification} from '../../modules/assistant/assistant.clarification';
 import { QA_PROGRESS_LABELS, type QaProgressStage, type QaKnowledgeSummary } from '../../modules/assistant/assistant.stream';
 import { CareAnswerView, CareAnswerActions } from './CareAnswerView';
+import { AquaMascotAvatar } from './AquaMascotAvatar';
 import {getCareAnswerObservationBranches} from './care-answer-presentation';
 import { CareQaExecutionTimeline } from './CareQaExecutionTimeline';
+import { CareQaDisambiguationCard, CareQaInlineSpeciesCard, CareQaInlineGuideCard } from './CareQaInlineVisualCard';
+import { CareQaAttachedSpeciesChips, CareQaSpeciesReferencePicker } from './CareQaSpeciesReferencePicker';
+import { fishData } from '../../data/fishData';
+import type { Fish } from '../../types';
 import { careTopicsData } from '../../data/careTopicsData';
 import { getBreedingObservationChoices, getFilterNoFlowObservationChoices, getFilterOutageObservationChoices, getGaspingObservationChoices, getHeaterTemperatureObservationChoices, type CareObservationChoice } from './care-observation-choices';
 import {clearCareQaConversation, getCareQaRequestHistory, readCareQaConversation, writeCareQaConversation, MAX_VISIBLE_TURNS, type CareQaTurn} from './care-qa-session';
@@ -16,7 +21,7 @@ type Props = {
   aquariumSummary: string;
   selectedSpeciesIds: string[];
   onOpenGuide: (guideId: string) => void;
-  onOpenCompatibility: () => void;
+  onOpenCompatibility: (speciesIds?: string[]) => void;
   onOpenAquarium: () => void;
   onOpenSpecies: (speciesId: string) => void;
   initialQuestion?: string;
@@ -43,7 +48,8 @@ export function CareQaPanel({
   const [clarificationNote,setClarificationNote]=useState('');
   const intakeLockRef=useRef(false);
   const intakeAbortRef=useRef<AbortController|null>(null);
-  const [conversation, setConversation] = useState<CareQaTurn[]>(readCareQaConversation);
+  const [conversation, setConversation] = useState<CareQaTurn[]>([]);
+  const [savedTurns, setSavedTurns] = useState<CareQaTurn[]>(() => readCareQaConversation());
   const [pendingQuestion, setPendingQuestion] = useState('');
   const result=conversation.length?conversation[conversation.length-1].response:null;
   const askedQuestion=conversation.length?conversation[conversation.length-1].question:'';
@@ -58,11 +64,14 @@ export function CareQaPanel({
   const [progress, setProgress] = useState<QaProgressStage[]>([]);
   const [progressDetails,setProgressDetails]=useState<Partial<Record<QaProgressStage,string>>>({});
   const [heartbeatMs, setHeartbeatMs] = useState<number | null>(null);
+  const [liveElapsedMs, setLiveElapsedMs] = useState<number>(0);
+  const [streamingText, setStreamingText] = useState<string>('');
   const [completedRequestMs,setCompletedRequestMs]=useState<number|null>(null);
   const [knowledgeSummary, setKnowledgeSummary] = useState<QaKnowledgeSummary|null>(null);
   const [progressOutcome, setProgressOutcome] = useState<'idle'|'working'|'success'|'partial'|'failed'>('idle');
   const [isHistoryExpanded, setIsHistoryExpanded] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const retryRef=useRef<{value:string;extraContext:string;supplemental:boolean;displayQuestion:string}|null>(null);
@@ -80,9 +89,17 @@ export function CareQaPanel({
       setQuestion(initialQuestion.trim());
     }
   }, [initialQuestion]);
-  // Count passages actually cited in the returned answer, not search hits.
+  // Count passages actually cited in the returned answer or suggested closed-loop care actions.
+  const suggestedGuideIds = new Set(
+    (result?.suggestedActions ?? [])
+      .filter(a => a.type === 'open_care' && a.careGuideId)
+      .map(a => a.careGuideId!),
+  );
   const usedCareGuides = result
-    ? careTopicsData.filter(topic=>result.grounding.canonicalUnitIds.some(id=>id.startsWith('care:'+topic.id+':')))
+    ? careTopicsData.filter(topic =>
+        suggestedGuideIds.has(topic.id) ||
+        result.grounding.canonicalUnitIds.some(id => id.startsWith('care:' + topic.id + ':')),
+      )
     : [];
   const canonicalCount = result?.grounding.canonicalUnitIds.length ?? 0;
   const externalCount = result?.sources.filter(source=>source.sourceOrigin==='external_ephemeral').length ?? 0;
@@ -109,23 +126,70 @@ export function CareQaPanel({
   },[]);
   // A Guide drawer or route transition may unmount this panel; keep the
   // completed turns in this tab, never auto-scroll the page away from them.
-  useEffect(()=>{writeCareQaConversation(conversation);},[conversation]);
+  useEffect(()=>{if(conversation.length>0){writeCareQaConversation(conversation);setSavedTurns([]);}},[conversation]);
 
-  // 打开或产生新轮次/思考状态时，自动平滑滚至最底部的最新消息
   useEffect(() => {
-    const scrollToBottom = () => {
-      if (messagesEndRef.current) {
-        messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
-      } else if (outputRef.current) {
-        outputRef.current.scrollTo({ top: outputRef.current.scrollHeight, behavior: 'smooth' });
+    if (!loading) return;
+    const start = Date.now();
+    setLiveElapsedMs(0);
+    const timer = setInterval(() => {
+      setLiveElapsedMs(Date.now() - start);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  // Scroll only the message pane. scrollIntoView also scrolls ancestors and
+  // used to shake the surrounding care page when opening/finishing answers.
+  // Respect people reading earlier messages instead of dragging them down.
+  useEffect(() => {
+    if (!conversation.length && !pendingQuestion && !loading) return;
+    const timer = window.setTimeout(() => {
+      const output = outputRef.current;
+      if (!output) return;
+      const distanceFromBottom = output.scrollHeight - output.clientHeight - output.scrollTop;
+      if (pendingQuestion || distanceFromBottom <= 96) {
+        output.scrollTo({ top: output.scrollHeight, behavior: 'auto' });
       }
-    };
-    // 延时等待 DOM 渲染后平滑滚到最新消息
-    const timer = setTimeout(scrollToBottom, 60);
-    return () => clearTimeout(timer);
+    }, 60);
+    return () => window.clearTimeout(timer);
   }, [conversation.length, pendingQuestion, loading, isHistoryExpanded]);
 
-  const submitQuestion = async (value: string, extraContext = '', supplemental = false, displayQuestion = value) => {
+  const [attachedSpecies, setAttachedSpecies] = useState<Fish[]>([]);
+  const [refPickerOpen, setRefPickerOpen] = useState(false);
+
+  const toggleAttachedSpecies = (fish: Fish) => {
+    setAttachedSpecies(prev => {
+      if (prev.some(f => f.id === fish.id)) return prev.filter(f => f.id !== fish.id);
+      if (prev.length >= 4) return prev;
+      return [...prev, fish];
+    });
+  };
+
+  useEffect(() => {
+    const handleAttachSpecies = (e: Event) => {
+      const customEvent = e as CustomEvent<{ speciesIds?: string[] }>;
+      const ids = customEvent.detail?.speciesIds;
+      if (!ids?.length) return;
+      const matched = ids
+        .map(id => fishData.find(f => f.id === id))
+        .filter((f): f is Fish => Boolean(f))
+        .slice(0, 4);
+      if (matched.length > 0) {
+        setAttachedSpecies(matched);
+        window.setTimeout(() => inputRef.current?.focus(), 80);
+      }
+    };
+    window.addEventListener('aquaguide:care-qa-attach-species', handleAttachSpecies);
+    return () => window.removeEventListener('aquaguide:care-qa-attach-species', handleAttachSpecies);
+  }, []);
+
+  const submitQuestion = async (
+    value: string,
+    extraContext = '',
+    supplemental = false,
+    displayQuestion = value,
+    referencedSpeciesIds: string[] = [],
+  ) => {
     if (!value || loading) return;
     const requestStartedAt=Date.now();
     setCompletedRequestMs(null);
@@ -135,30 +199,40 @@ export function CareQaPanel({
     setProgress([]);
     setProgressDetails({});
     setHeartbeatMs(null);
+    setLiveElapsedMs(0);
+    setStreamingText('');
     setKnowledgeSummary(null);
     setProgressOutcome('working');
     setPendingQuestion(displayQuestion);
     retryRef.current={value,extraContext,supplemental,displayQuestion};
     const controller=new AbortController();
     abortRef.current=controller;
+    const mergedSpeciesIds = Array.from(new Set([...referencedSpeciesIds, ...selectedSpeciesIds])).slice(0, 20);
     try {
       const response = await assistantService.askWithProgress({
         question: value,
         history: getCareQaRequestHistory(conversation),
-        context: {aquariumSummary: [aquariumSummary,extraContext].filter(Boolean).join('；').slice(0,1200), selectedSpeciesIds: selectedSpeciesIds.slice(0,20)},
+        context: {aquariumSummary: [aquariumSummary,extraContext].filter(Boolean).join('；').slice(0,1200), selectedSpeciesIds: mergedSpeciesIds},
       },(stage,detail)=>{
         setProgress(previous=>previous.includes(stage)?previous:[...previous,stage]);
         if(detail)setProgressDetails(previous=>({...previous,[stage]:detail}));
       },controller.signal,
-      (_stage,elapsedMs)=>setHeartbeatMs(elapsedMs),summary=>setKnowledgeSummary(summary));
+      (_stage,elapsedMs)=>setHeartbeatMs(elapsedMs),summary=>setKnowledgeSummary(summary),
+      token=>setStreamingText(prev=>prev+token));
+      const enrichedResponse: AssistantAskOutput = referencedSpeciesIds.length > 0
+        ? {
+            ...response,
+            mentionedSpeciesIds: Array.from(new Set([...referencedSpeciesIds, ...(response.mentionedSpeciesIds ?? [])])),
+          }
+        : response;
       // Every completed reply is a real conversation turn, including
       // preliminary/safety answers and rechecks. Never replace the last
       // visible answer or lose its context while starting another request.
       const historyQuestion=extraContext
         ? [value,'用户补充情况：'+extraContext].join('；').slice(0,1200)
         : value;
-      setConversation(previous=>[...previous,{question:value,displayQuestion,historyQuestion,response}].slice(-MAX_VISIBLE_TURNS));
-      setQuestion('');
+      setConversation(previous=>[...previous,{question:value,displayQuestion,historyQuestion,response:enrichedResponse}].slice(-MAX_VISIBLE_TURNS));
+      // Do not clear a new draft typed while the previous answer was pending.
       setCompletedRequestMs(Date.now()-requestStartedAt);
       // A safely returned partial explanation is not a product-quality PASS.
       const gate=response.qualityGate;
@@ -180,6 +254,7 @@ export function CareQaPanel({
       if(abortRef.current===controller)abortRef.current=null;
       setLoading(false);
       setPendingQuestion('');
+      setStreamingText('');
     }
   };
 
@@ -198,8 +273,24 @@ export function CareQaPanel({
   const ask = (event: FormEvent) => {
     event.preventDefault();
     const original=question.trim();
-    if(!original||loading||intakeLockRef.current)return;
+    if((!original&&attachedSpecies.length===0)||loading||intakeLockRef.current)return;
+    const currentRefs = [...attachedSpecies];
+    const refIds = currentRefs.map(f => f.id);
+    const refNames = currentRefs.map(f => f.name).join('、');
+    const refFacts = currentRefs.length > 0
+      ? '用户明确引用的物种：' + currentRefs.map(f => `${f.name}（水温 ${f.waterTemperature || '未知'}，pH ${f.phLevel || '未知'}，${f.temperament || '温和'}）`).join('；')
+      : '';
+    const rawUserText = original || (currentRefs.length >= 2 ? '这几种鱼能一起混养吗？' : '帮我看看这种鱼怎么养');
+    const effectiveQuestion = currentRefs.length > 0 && !currentRefs.every(f => rawUserText.includes(f.name))
+      ? `关于 ${refNames}：${rawUserText}`
+      : rawUserText;
+    const displayText = currentRefs.length > 0
+      ? `[${refNames}] ${rawUserText}`
+      : rawUserText;
+
     setQuestion('');
+    setAttachedSpecies([]);
+    setRefPickerOpen(false);
     setQuickAnswers([]);
     setSelectedObservation(null);
     setBackgroundText('');
@@ -210,8 +301,8 @@ export function CareQaPanel({
     // 3132 always answers immediately; no intake modal even when the query has a legacy clarify flag.
     const localPreview=!conciseLocalPreview&&window.location.hostname==='127.0.0.1'
       &&(window.location.port==='3121'||new URLSearchParams(window.location.search).has('qa_preview_clarify'));
-    if(!localPreview||!shouldProbeAquaClarification(original)){
-      void submitQuestion(original);return;
+    if(!localPreview||!shouldProbeAquaClarification(effectiveQuestion)){
+      void submitQuestion(effectiveQuestion, refFacts, false, displayText, refIds);return;
     }
     intakeLockRef.current=true;
     setClarificationChecking(true);
@@ -317,6 +408,7 @@ export function CareQaPanel({
   const clearConversation = () => {
     if(loading)return;
     setConversation([]);
+    setSavedTurns([]);
     clearCareQaConversation();
     setSelectedObservation(null);
     setQuickAnswers([]);
@@ -336,19 +428,57 @@ export function CareQaPanel({
     if (action.type === 'open_species' && action.speciesId) onOpenSpecies(action.speciesId);
   };
 
-  const quickPrompts = [
-    isEn ? 'Water cloudy / white bloom' : '水质浑浊发白怎么处理',
-    isEn ? 'Fish gasping at surface' : '鱼群浮头大口喘气急救',
-    isEn ? 'White spots on fish' : '鱼身白点病与蹭缸',
-    isEn ? 'Algae outbreak on plants' : '水草缸暴藻/黑毛藻治理',
+  const [promptBatch, setPromptBatch] = useState(() => Math.floor(Math.random() * 2));
+  const scenarioPool = [
+    {
+      icon: '💧',
+      title: isEn ? 'Cloudy Water' : '水质发白起雾',
+      prompt: isEn ? 'Water turned cloudy and milky. Should I change water or wait?' : '鱼缸水发白雾蒙蒙的，该换水还是静养？',
+    },
+    {
+      icon: '⚠️',
+      title: isEn ? 'Fish Gasping' : '鱼群浮头喘气',
+      prompt: isEn ? 'Fish keep gasping at the water surface. What should I do right now?' : '鱼一直在水面大口喘气，现在怎么急救？',
+    },
+    {
+      icon: '🩺',
+      title: isEn ? 'White Spots' : '白点病·蹭缸',
+      prompt: isEn ? 'Fish has tiny white spots and rubs on rocks. How to handle safely?' : '鱼身上长了小白点还爱蹭缸，怎么安全处理？',
+    },
+    {
+      icon: '🌿',
+      title: isEn ? 'Algae Control' : '黑毛藻·除藻',
+      prompt: isEn ? 'Algae growing on plants and driftwood. How to clean without hurting fish?' : '水草和沉木长满黑毛藻，怎么在不伤鱼的情况下除藻？',
+    },
+    {
+      icon: '🌡️',
+      title: isEn ? 'Heater & Temp' : '水温与加热棒',
+      prompt: isEn ? 'Do tropical fish need a heater in winter and what temperature is safest?' : '冬天养热带鱼一定要加热棒吗？定多少度最稳？',
+    },
+    {
+      icon: '🍽️',
+      title: isEn ? 'Feeding Guide' : '一天喂几次',
+      prompt: isEn ? 'How often should I feed my fish so they stay healthy without fouling water?' : '观赏鱼一天喂几次、喂多少才不会把水弄浑？',
+    },
+    {
+      icon: '🤝',
+      title: isEn ? 'Tank Mates' : '混养避坑',
+      prompt: isEn ? 'Which peaceful fish are easiest to keep together for beginners?' : '新手最推荐哪几种性格温和、不容易打架的鱼混养？',
+    },
+    {
+      icon: '🫧',
+      title: isEn ? 'Water Change' : '换水频率',
+      prompt: isEn ? 'How often and how much water should I change each week?' : '平时多久换一次水、每次换多少最安全？',
+    },
   ];
+  const visibleScenarios = scenarioPool.slice((promptBatch % 2) * 4, (promptBatch % 2) * 4 + 4);
 
   return (
     <section data-care-qa-panel data-care-qa-expanded={loading||Boolean(result)||Boolean(error)} className="flex h-full min-h-0 min-w-0 flex-col gap-2 p-3 sm:p-4 bg-[#FAF9F6]" aria-label={isEn ? 'Ask Aqua about care' : '向 Aqua 提问养护问题'}>
-      {/* Optional conversation reset bar when turns exist */}
-      {conversation.length > 0 && (
-        <div className="flex items-center justify-between border-b border-neutral-200/60 pb-2 px-1">
-          <span className="text-[11px] font-medium text-neutral-500">
+      {/* Optional conversation reset / restore bar */}
+      {conversation.length > 0 ? (
+        <div className="flex items-center justify-between pb-1.5 px-1">
+          <span className="text-[11px] font-medium text-slate-400">
              {conciseLocalPreview
               ? (isEn ? 'Conversation · '+conversation.length+' turns' : '对话记录 · '+conversation.length+' 轮')
               : (isEn ? 'Active session ('+conversation.length+' turns)'
@@ -359,85 +489,91 @@ export function CareQaPanel({
             data-care-qa-new-conversation
             disabled={loading}
             onClick={clearConversation}
-            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 transition-colors shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
             {isEn ? 'New Chat' : '清空并新提问'}
           </button>
         </div>
-      )}
+      ) : savedTurns.length > 0 && !loading ? (
+        <div className="flex items-center justify-end pb-1 px-1">
+          <button
+            type="button"
+            data-care-qa-restore-conversation
+            onClick={() => {
+              setConversation(savedTurns);
+              setSavedTurns([]);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#1E3F4B]/15 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#1E3F4B] hover:bg-white transition-colors shadow-2xs cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" />
+            {isEn ? `Restore previous chat (${savedTurns.length} turns)` : `恢复上次对话（${savedTurns.length} 轮）`}
+          </button>
+        </div>
+      ) : null}
 
       {/* Answer & History Conversation Stream (大模型/社媒聊天流质感) */}
       <div data-care-qa-output ref={outputRef} className="flex min-h-0 flex-1 min-w-0 flex-col gap-3 sm:gap-4 overflow-y-auto overscroll-contain pb-4 sm:pb-8 pt-1.5 app-scrollbar-hidden" aria-label={isEn?'Aqua conversation':'Aqua 对话区'}>
       
       {/* Empty State Welcome Guidance */}
       {conversation.length === 0 && !loading && (
-        <div className="my-auto py-2 sm:py-4 space-y-2.5 sm:space-y-4 text-center max-w-md mx-auto">
-          <div className="inline-flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-[#1E3F4B] text-white shadow-md mx-auto">
-            <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-sky-300" />
+        <div className="my-auto py-2 sm:py-4 space-y-3 sm:space-y-4 text-center max-w-md mx-auto">
+          <div className="flex justify-center">
+            <AquaMascotAvatar size={52} variant="rounded" />
           </div>
           <div>
             <h3 className="text-sm sm:text-base font-bold text-neutral-900">
-              {isEn ? 'Aqua care assistant' : 'Aqua 水族养护助手'}
+              {isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
             </h3>
             <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-neutral-500 leading-relaxed px-3">
               {isEn
-                ? 'Describe your aquarium symptoms. Aqua AI analyzes pathology, water parameters, and produces immediate rescue protocols.'
-                : '直接提问鱼类、水草、水质或设备问题。Aqua 优先解释有依据的可能原因与区分方法；资料不足时会明确说明。'}
+                ? 'Ask anything about fish behavior, water quality, or tank setup. Aqua gives clear, practical advice.'
+                : '直接提问鱼类、水草、水质或设备问题，Aqua 用大白话为你快速梳理原因和应对办法。'}
             </p>
           </div>
 
-          {/* Quick Scenario Cards (2x2 Bento Grid on Mobile & Desktop) */}
-          <div className="grid grid-cols-2 gap-2 text-left pt-0.5">
-            {[
-              {
-                icon: '💧',
-                title: isEn ? 'Cloudy Water' : '水质发白起雾',
-                prompt: isEn ? 'Water cloudy and smells fishy after setup. Is cycle broken? Should I change water or leave it?' : '新开缸水体发白发雾蒙蒙的，是硝化系统崩溃了吗？应该换水还是静养？'
-              },
-              {
-                icon: '⚠️',
-                title: isEn ? 'Fish Gasping' : '鱼群浮头喘气',
-                prompt: isEn ? 'Fish clustering at water surface gasping. Is it lack of oxygen or nitrite spike? Need emergency help.' : '鱼群聚集在水面浮头大口喘气，是缺氧还是亚硝酸盐中毒？如何紧急处理？'
-              },
-              {
-                icon: '🩺',
-                title: isEn ? 'White Spots' : '白点病·蹭缸',
-                prompt: isEn ? 'Fish has tiny white salt-like spots and rubs against rocks. How to treat Ich safely?' : '鱼身上出现细碎白点而且频繁在沉木底砂上蹭痒，是小瓜虫白点病吗？'
-              },
-              {
-                icon: '🌿',
-                title: isEn ? 'Algae Outbreak' : '黑毛藻·除藻',
-                prompt: isEn ? 'Black beard algae spreading on driftwood and plants melting. How to control without harming fish?' : '水草缸沉木和老叶上长满了黑毛藻与褐藻，如何在不伤鱼虾的情况下除藻？'
-              }
-            ].map(item => (
+          {/* Quick Scenario Cards (2x2 Borderless Soft Bento, rotating pool) */}
+          <div className="space-y-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2.5 text-left">
+              {visibleScenarios.map(item => (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => {
+                    void submitQuestion(item.prompt);
+                  }}
+                  className="group flex flex-col justify-between rounded-2xl bg-white/90 p-3 hover:bg-white hover:shadow-[0_4px_16px_rgba(30,63,75,0.08)] transition-all text-left shadow-[0_2px_10px_rgba(30,63,75,0.04)] cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-sm sm:text-base">{item.icon}</span>
+                    <span className="text-[11.5px] sm:text-xs font-extrabold text-slate-800 group-hover:text-slate-900 transition-colors truncate">
+                      {item.title}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] sm:text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                    {item.prompt}
+                  </p>
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-center">
               <button
-                key={item.title}
                 type="button"
-                onClick={() => {
-                  setQuestion(item.prompt);
-                }}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-2.5 sm:p-3 hover:border-slate-400 hover:shadow-xs transition-all text-left shadow-2xs"
+                onClick={() => setPromptBatch(prev => prev + 1)}
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium text-slate-400 hover:bg-white/70 hover:text-slate-600 transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-sm sm:text-base">{item.icon}</span>
-                  <span className="text-[11.5px] sm:text-xs font-extrabold text-slate-800 group-hover:text-slate-900 transition-colors truncate">
-                    {item.title}
-                  </span>
-                </div>
-                <p className="text-[10.5px] sm:text-[11px] text-slate-500 line-clamp-2 leading-snug">
-                  {item.prompt}
-                </p>
+                <RotateCcw className="h-3 w-3" />
+                {isEn ? 'More ideas' : '换一批问题'}
               </button>
-            ))}
+            </div>
           </div>
         </div>
       )}
       {/* 统一会话时间流 (Chronological Conversational Chat Stream) */}
       {conversation.length > 0 && (
         <div data-care-qa-history className="min-w-0 space-y-4">
-          {/* 当轮次超过 1 轮时，智能折叠收纳历史旧问题，只完整保留当次最新对话 */}
-          {conversation.length > 1 && (
+          {/* 当轮次超过 6 轮时，折叠更早的历史对话，保持连续对话流 */}
+          {conversation.length > 6 && (
             <div className="flex justify-center pt-1 pb-1">
               <button
                 type="button"
@@ -448,7 +584,7 @@ export function CareQaPanel({
                 <span>
                   {isHistoryExpanded
                     ? (isEn ? 'Collapse earlier conversations' : '收起较早的历史对话')
-                    : (isEn ? `Expand earlier questions (${conversation.length - 1} turns)` : `展开已折叠的 ${conversation.length - 1} 条历史问答`)}
+                    : (isEn ? `Expand earlier questions (${conversation.length - 6} turns)` : `展开更早的 ${conversation.length - 6} 条历史问答`)}
                 </span>
               </button>
             </div>
@@ -456,8 +592,8 @@ export function CareQaPanel({
 
           {conversation.map((turn, index) => {
             const isLatest = index === conversation.length - 1;
-            // 未展开状态下隐藏旧问答，优先让用户看见并聚焦最新问题
-            if (conversation.length > 1 && !isLatest && !isHistoryExpanded) {
+            // 保留最近 6 轮连续对话，仅隐藏更早轮次
+            if (conversation.length > 6 && index < conversation.length - 6 && !isHistoryExpanded) {
               return null;
             }
 
@@ -486,43 +622,43 @@ export function CareQaPanel({
                   </div>
                 </div>
 
-                {/* 2. Aqua AI 消息流 (左对齐 · 头像 + 处方卡片) */}
-                <div className="flex items-start gap-2.5 pr-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white shadow-xs ring-2 ring-[#1E3F4B]/10 mt-0.5">
-                    <Sparkles className="h-4 w-4 text-sky-400" />
-                  </span>
+                {/* 2. Aqua 顾问无框流式回复 (Frameless Editorial Stream on #FAF9F6) */}
+                <div className="flex items-start gap-2.5 pr-1 pt-1">
+                  <AquaMascotAvatar size={32} variant="circle" className="mt-0.5" />
                   
                   <div
                     data-care-qa-result={isLatest ? true : undefined}
                     aria-live={isLatest ? 'polite' : undefined}
-                    className="flex-1 min-w-0 rounded-[22px] rounded-tl-[6px] border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-sm space-y-3 text-left"
+                    className="flex-1 min-w-0 space-y-2.5 text-left"
                   >
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-bold text-slate-900">
-                          {conciseLocalPreview ? 'Aqua AI' : (isEn ? 'Aqua AI' : 'Aqua 养鱼助手')}
+                        <span className="text-[13.5px] font-bold text-slate-900">
+                          {isEn ? 'Aqua Advisor' : 'Aqua 顾问'}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                          {isEn ? 'Expert Protocol' : '依据核验回答'}
+                        <span
+                          data-care-qa-answer-completeness={turn.response.qualityGate?.status==='pass'&&turn.response.qualityGate.questionCoverage==='pass'?'complete':turn.response.qualityGate?'partial':'unrated'}
+                          className="text-[11px] text-slate-400 font-medium"
+                        >
+                          {isEn?`Turn ${index + 1}`:`第 ${index + 1} 轮`}
                         </span>
                       </div>
-                      <span data-care-qa-answer-completeness={turn.response.qualityGate?.status==='pass'&&turn.response.qualityGate.questionCoverage==='pass'?'complete':turn.response.qualityGate?'partial':'unrated'}
-                        className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[10.5px] text-slate-600 font-medium">
-                        {turn.response.qualityGate?.status!=='pass'&&turn.response.qualityGate
-                          ?(isEn?'Some questions remain':'还有些情况不能确定')
-                          :(isEn?`Turn ${index + 1}`:`第 ${index + 1} 轮`)}
-                      </span>
                     </div>
 
-                    {conciseLocalPreview&&turn.response.sources.length===0
-                     &&turn.response.answerMode===null
-                     &&!turn.response.answer.includes('非水族养护的新话题')&&(
-                       <div data-care-qa-unverified-source
-                         className="flex items-start gap-2 rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 text-[11.5px] leading-relaxed text-slate-500">
-                         <Info className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-                         <span>这次还没找到足够可靠的资料，下面只是初步判断，不能当作确定的病因。</span>
-                       </div>
-                     )}
+                    {conciseLocalPreview&&isLatest&&['success','partial'].includes(progressOutcome)&&progress.length>0&&(
+                      <CareQaExecutionTimeline
+                        progress={progress}
+                        stageDetails={progressDetails}
+                        elapsedMs={completedRequestMs}
+                        knowledgeSummary={knowledgeSummary}
+                        completed
+                        taskPassed={progressOutcome==='success'
+                          &&turn.response.qualityGate?.status==='pass'
+                          &&turn.response.qualityGate?.questionCoverage==='pass'}
+                        isEn={answerIsEn}
+                      />
+                    )}
+
                     {conciseLocalPreview&&turn.response.sources.length>0
                      &&turn.response.answer.includes('原HTML指纹与独立专家签核尚未完成')&&(
                        <div data-care-qa-source-verification-level
@@ -531,8 +667,27 @@ export function CareQaPanel({
                          <span>找到了一些公开资料，但还没完成全部核对，不能据此认定具体原因。</span>
                        </div>
                      )}
+                    <CareQaDisambiguationCard
+                      question={turn.question}
+                      isEn={answerIsEn}
+                      onPickSpecies={isLatest ? (speciesName => {
+                        void submitQuestion(`我养的是「${speciesName}」，按这个重新帮我判断`);
+                      }) : undefined}
+                      onDescribeOwn={isLatest ? (() => {
+                        setQuestion('它长得像：');
+                        inputRef.current?.focus();
+                      }) : undefined}
+                    />
+                    <CareQaInlineSpeciesCard
+                      question={turn.question}
+                      mentionedSpeciesIds={turn.response.mentionedSpeciesIds}
+                      isEn={answerIsEn}
+                      onOpenSpecies={onOpenSpecies}
+                      onOpenCompatibility={onOpenCompatibility}
+                    />
                     <CareAnswerView
                       answer={turn.response.answer}
+                      currentQuestion={turn.question}
                       isEn={answerIsEn}
                       compact
                       concisePreview={conciseLocalPreview}
@@ -561,9 +716,30 @@ export function CareQaPanel({
                         </section>
                       ):null}
                       operationLimitProminent={/(?:加药|下药|用药|药浴|剂量|隔离|换水|转缸|捞走|捞出|关泵|停泵|拔电|断电|漏电|触电|拆机|拆开|调温|关灯|调光|怎么治疗|如何治疗|用什么药|该怎么救|怎么急救)/u.test(turn.question)}
-                      hideFollowUp={true}
+                      hideFollowUp={false}
+                      onFollowUpClick={q => {
+                        if (q && q.trim()) {
+                          void submitQuestion(q.trim());
+                        } else {
+                          setQuestion(prev => prev || (answerIsEn ? 'Details: ' : '补充：'));
+                          inputRef.current?.focus();
+                          inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                      }}
+                      onFocusInput={() => {
+                        setQuestion(prev => prev || (answerIsEn ? 'Details: ' : '补充：'));
+                        inputRef.current?.focus();
+                        inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                      }}
                     />
-                     {conciseLocalPreview&&turn.response.qualityGate
+                    <CareQaInlineGuideCard
+                      question={turn.question}
+                      answer={turn.response.answer}
+                      mentionedSpeciesIds={turn.response.mentionedSpeciesIds}
+                      isEn={answerIsEn}
+                      onOpenGuide={onOpenGuide}
+                    />
+                     {false && conciseLocalPreview&&turn.response.qualityGate
                       &&turn.response.qualityGate.status!=='pass'
                       &&!(turn.response.sources.length===0
                        &&turn.response.answerMode===null
@@ -667,9 +843,11 @@ export function CareQaPanel({
                         not the Gemini layout or any source authority. */}
                     {turn.response.sources.some(source=>
                       /^https:\/\/[^/@]+/u.test(source.url)) && (                      <details data-care-qa-cited-sources
-                        className="border-t border-slate-100 pt-2 text-left text-[12px] text-slate-600">
-                        <summary className="cursor-pointer font-medium">
-                          {answerIsEn?'Reference links · verify':'参考来源 · 展开核对'}
+                        className="pt-1 text-left text-[12px] text-slate-500">
+                        <summary className="cursor-pointer font-medium hover:text-slate-700">
+                          {answerIsEn
+                            ?`Reference links (${turn.response.sources.filter(source=>/^https:\/\/[^/@]+/u.test(source.url)).length})`
+                            :`📚 参考资料来源 (${turn.response.sources.filter(source=>/^https:\/\/[^/@]+/u.test(source.url)).length})`}
                         </summary>
                         <ul className="mt-2 space-y-1.5">
                           {turn.response.sources.filter(source=>
@@ -683,19 +861,6 @@ export function CareQaPanel({
                           ))}
                         </ul>
                       </details>
-                    )}
-                    {conciseLocalPreview&&isLatest&&['success','partial'].includes(progressOutcome)&&progress.length>0&&(
-                      <CareQaExecutionTimeline
-                        progress={progress}
-                        stageDetails={progressDetails}
-                        elapsedMs={completedRequestMs}
-                        knowledgeSummary={knowledgeSummary}
-                        completed
-                        taskPassed={progressOutcome==='success'
-                          &&turn.response.qualityGate?.status==='pass'
-                          &&turn.response.qualityGate?.questionCoverage==='pass'}
-                        isEn={answerIsEn}
-                      />
                     )}
 
                     {/* 兼容自动化测试的微型静默锚点 */}
@@ -726,34 +891,35 @@ export function CareQaPanel({
             </div>
           </div>
 
-          {/* 4. 聊天流中的思考状态占位气泡 (Thinking placeholder inside message stream) */}
-          <div className="flex items-start gap-2.5 pr-2 pt-1">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white shadow-xs ring-2 ring-[#1E3F4B]/10 mt-0.5 animate-pulse">
-              <Sparkles className="h-4 w-4 text-sky-400" />
-            </span>
-            <div className="flex-1 min-w-0 rounded-[22px] rounded-tl-[6px] border border-slate-200/90 bg-white/95 p-3.5 sm:p-4 shadow-sm space-y-2.5 text-left">
-              <div className="flex items-center justify-between">
-                <span className="text-[12.5px] font-bold text-slate-800 flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-slate-800 animate-ping" />
-                  <span>{isEn ? 'Aqua AI is researching...' : 'Aqua AI 正在检索文献与处方...'}</span>
-                </span>
-                {heartbeatMs !== null && heartbeatMs >= 0 && (
-                  <span className="text-[10.5px] font-mono text-slate-400">
-                    {(heartbeatMs / 1000).toFixed(1)}s
-                  </span>
-                )}
-              </div>
-              <p className="text-[12px] text-slate-600 font-medium">
-                {progress.length > 0
-                  ? (answerIsEn ? QA_PROGRESS_LABELS[progress[progress.length - 1]].en : QA_PROGRESS_LABELS[progress[progress.length - 1]].zh)
-                  : (answerIsEn ? 'Searching verified veterinary & water care protocols...' : '正在匹配水质与鱼病临床处置方案...')}
-              </p>
-              {/* 思考中打字律动动效 */}
-              <div className="flex items-center gap-1.5 pt-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-slate-600/70 animate-bounce [animation-delay:-0.3s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-slate-600/70 animate-bounce [animation-delay:-0.15s]" />
-                <span className="h-1.5 w-1.5 rounded-full bg-slate-600/70 animate-bounce" />
-              </div>
+          {/* 4. 聊天流中的思考状态与实时无框流式输出 */}
+          <div className="flex items-start gap-2.5 pr-1 pt-1">
+            <AquaMascotAvatar size={32} variant="circle" thinking={true} className="mt-0.5" />
+            <div className="flex-1 min-w-0 space-y-2.5 text-left">
+              <CareQaExecutionTimeline
+                progress={progress}
+                stageDetails={progressDetails}
+                elapsedMs={liveElapsedMs || heartbeatMs}
+                knowledgeSummary={knowledgeSummary}
+                completed={false}
+                isEn={answerIsEn}
+              />
+              {streamingText ? (
+                <div data-care-qa-streaming-preview className="pt-0.5 space-y-2">
+                  <CareAnswerView
+                    answer={streamingText}
+                    isEn={answerIsEn}
+                    concisePreview={true}
+                    hideFollowUp={true}
+                  />
+                  <span className="inline-block w-1.5 h-4 ml-0.5 align-middle rounded-xs bg-[#1E3F4B] animate-pulse" />
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 pt-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B]/50 animate-bounce [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B]/50 animate-bounce [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B]/50 animate-bounce" />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -799,38 +965,30 @@ export function CareQaPanel({
           )}
 
           {usedCareGuides.length > 0 && (
-            <section data-care-qa-illustrated-guides className="rounded-[20px] border border-slate-200/80 bg-white p-3.5 shadow-2xs space-y-2">
-              <h4 className="text-[12px] font-bold text-slate-800">
-                {answerIsEn ? 'Related Visual Care Guides' : '相关养护图文指南'}
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {usedCareGuides.slice(0, 2).map(topic => (
-                  <button
-                    type="button"
-                    key={topic.id}
-                    data-care-qa-illustrated-guide={topic.id}
-                    onClick={() => onOpenGuide(topic.id)}
-                    className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/60 p-2 text-left hover:border-slate-400 hover:bg-white transition-all cursor-pointer"
-                  >
-                    <img
-                      src={topic.imageUrl}
-                      alt={answerIsEn ? (topic.titleEn || topic.title) : topic.title}
-                      className="h-12 w-14 shrink-0 rounded-lg object-cover"
-                      loading="lazy"
-                      onError={e => { e.currentTarget.style.visibility = "hidden"; }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <span className="block text-[12px] font-bold text-slate-900 truncate">
-                        {answerIsEn ? (topic.titleEn || topic.title) : topic.title}
-                      </span>
-                      <span className="text-[10.5px] text-slate-600 font-semibold flex items-center gap-0.5 mt-0.5">
-                        <span>{isEn ? "View steps" : "查看操作步骤"}</span>
-                        <ArrowRight className="h-2.5 w-2.5" />
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+            <section data-care-qa-illustrated-guides className="space-y-2 pl-10">
+              {usedCareGuides.slice(0, 2).map(topic => (
+                <button
+                  type="button"
+                  key={topic.id}
+                  data-care-qa-illustrated-guide={topic.id}
+                  onClick={() => onOpenGuide(topic.id)}
+                  className="flex w-full items-center gap-3 rounded-2xl bg-[#EEF4F6] hover:bg-[#E2ECEF] px-3 py-2.5 text-left transition-colors cursor-pointer"
+                >
+                  <img
+                    src={topic.imageUrl}
+                    alt={answerIsEn ? (topic.titleEn || topic.title) : topic.title}
+                    className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                    loading="lazy"
+                    onError={e => { e.currentTarget.style.visibility = "hidden"; }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] font-semibold text-[#1E3F4B] truncate">
+                      {(isEn ? 'Care Guide · ' : '相关图文指南 · ') + (answerIsEn ? (topic.titleEn || topic.title) : topic.title)}
+                    </span>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#1E3F4B]/60" />
+                </button>
+              ))}
             </section>
           )}
 
@@ -911,60 +1069,116 @@ export function CareQaPanel({
       )}
       <div ref={messagesEndRef} className="h-6 shrink-0 w-full" aria-hidden="true" />
       </div>
-        {/* Composer: Modern Floating Conversational Capsule */}
-        <form onSubmit={event => void ask(event)} data-care-qa-composer className="relative shrink-0 space-y-2 border-t border-slate-200/70 bg-white/95 backdrop-blur-md px-3 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] rounded-b-[24px] z-10">
-          {conversation.length === 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto app-scrollbar-hidden whitespace-nowrap pb-0.5 touch-pan-x">
-              <span className="text-[11px] font-bold text-slate-400 shrink-0">{isEn ? 'Suggested:' : '大家都在问:'}</span>
-              {quickPrompts.map(prompt => (
-                <button
-                  type="button"
-                  key={prompt}
-                  onClick={() => {
-                    setQuestion(prompt);
-                  }}
-                  className="shrink-0 rounded-full border border-slate-200/80 bg-slate-50/90 px-3 py-1 text-[11.5px] font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition-all cursor-pointer"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          )}
+        {/* Composer: Borderless Floating Conversational Pill + @ Species Reference Picker */}
+        <form onSubmit={event => void ask(event)} data-care-qa-composer className="relative shrink-0 space-y-2 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/95 to-transparent px-3 pt-2.5 pb-[calc(12px+env(safe-area-inset-bottom))] z-10">
+          <CareQaSpeciesReferencePicker
+            open={refPickerOpen}
+            isEn={isEn}
+            attachedIds={attachedSpecies.map(f => f.id)}
+            tankSpeciesIds={selectedSpeciesIds}
+            onToggleSpecies={toggleAttachedSpecies}
+            onClose={() => setRefPickerOpen(false)}
+          />
+
+          <CareQaAttachedSpeciesChips
+            species={attachedSpecies}
+            onRemove={id => setAttachedSpecies(prev => prev.filter(f => f.id !== id))}
+          />
 
           <label className="sr-only" htmlFor="care-qa-question">{isEn ? 'Aquarium care question' : '养护问题'}</label>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 min-w-0 flex items-center rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-1 focus-within:border-[#1E3F4B] focus-within:ring-2 focus-within:ring-[#1E3F4B]/15 transition-all shadow-xs">
-              <input
-                id="care-qa-question"
-                type="text"
-                aria-label={isEn ? 'Aquarium care question' : '养护问题'}
-                value={question}
-                disabled={loading}
-                maxLength={800}
-                autoFocus
-                onChange={event => setQuestion(event.target.value)}
-                placeholder={loading ? (isEn ? 'Aqua is analyzing...' : 'Aqua 正在分析生成中...') : (isEn ? 'Describe symptoms (e.g. gasping, cloudy)...' : '描述鱼缸异常症状（如浮头、水浑）…')}
-                className="w-full bg-transparent py-1.5 text-[13.5px] text-slate-900 placeholder:text-slate-400 outline-none disabled:text-slate-400"
-              />
-              {loading ? (
-                <button
-                  data-care-qa-cancel
-                  type="button"
-                  onClick={() => abortRef.current?.abort('user-cancel')}
-                  className="ml-1.5 flex h-7 px-2.5 items-center justify-center rounded-full bg-slate-200 text-slate-700 text-[11.5px] font-bold hover:bg-slate-300 transition-colors"
-                >
-                  {isEn ? 'Cancel' : '取消'}
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={!question.trim() || loading || clarificationChecking}
-                  aria-label={isEn ? 'Send' : '发送'}
-                  className="ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white shadow-xs hover:bg-[#162F38] active:scale-90 disabled:opacity-25 disabled:bg-slate-300 transition-all cursor-pointer"
-                >
-                  <ArrowUp className="h-4 w-4 stroke-[2.5]" />
-                </button>
-              )}
+          <div className="rounded-[22px] border border-slate-200/80 bg-white px-3.5 pt-2.5 pb-2 shadow-[0_6px_24px_rgba(30,63,75,0.08)] focus-within:border-[#1E3F4B]/40 focus-within:ring-2 focus-within:ring-[#1E3F4B]/12 transition-all">
+            {/* Row 1: Auto-growing readable textarea */}
+            <textarea
+              ref={inputRef}
+              id="care-qa-question"
+              data-care-qa-question
+              rows={1}
+              aria-label={isEn ? 'Aquarium care question' : '养护问题'}
+              value={question}
+              maxLength={800}
+              autoFocus
+              onChange={event => {
+                const el = event.target;
+                el.style.height = 'auto';
+                el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+                const nextVal = el.value;
+                if (nextVal.endsWith('@')) {
+                  setQuestion(nextVal.slice(0, -1));
+                  setRefPickerOpen(true);
+                } else {
+                  setQuestion(nextVal);
+                }
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  if ((question.trim() || attachedSpecies.length > 0) && !loading && !clarificationChecking) {
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }
+              }}
+              placeholder={
+                loading
+                  ? (isEn ? 'Draft your next follow-up…' : '可以先输入下一条追问…')
+                  : attachedSpecies.length > 0
+                    ? (isEn ? 'Ask about the referenced fish...' : '针对已引用的鱼提问（如：能一起养吗？）…')
+                    : (isEn ? 'Ask anything or type @ to reference a fish...' : '输入问题，或点下方引用鱼 / 输入 @…')
+              }
+              className="w-full resize-none bg-transparent py-1 text-[14.5px] leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none max-h-[120px] overflow-y-auto"
+            />
+
+            {/* Row 2: Species reference on left + Modern animated loading/stop/send button on right */}
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-action-id="care-qa.toggle-species-reference"
+                onClick={() => setRefPickerOpen(prev => !prev)}
+                title={isEn ? 'Reference a species (or type @)' : '引用物种到提问（也可输入 @）'}
+                aria-label={isEn ? 'Reference a species' : '引用物种'}
+                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                  refPickerOpen || attachedSpecies.length > 0
+                    ? 'bg-[#1E3F4B] text-white'
+                    : 'bg-[#EFF5F7] text-[#1E3F4B] hover:bg-[#E1EEF2]'
+                }`}
+              >
+                <FishIcon className="h-3.5 w-3.5" />
+                <span>{attachedSpecies.length > 0 ? `${attachedSpecies.length}` : (isEn ? 'Fish' : '引用鱼')}</span>
+              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {(loading || clarificationChecking) ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1E3F4B]/70 whitespace-nowrap">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B] animate-pulse" />
+                      <span>{isEn ? 'Thinking' : '生成中'}</span>
+                    </span>
+                    <button
+                      data-care-qa-cancel
+                      type="button"
+                      onClick={() => abortRef.current?.abort('user-cancel')}
+                      aria-label={isEn ? 'Stop generating' : '停止生成'}
+                      title={isEn ? 'Stop generating' : '停止生成'}
+                      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B]/10 text-[#1E3F4B] hover:bg-[#1E3F4B]/18 transition-all cursor-pointer"
+                    >
+                      <span className="absolute inset-0 rounded-full border-2 border-[#1E3F4B]/20 border-t-[#1E3F4B] animate-spin" />
+                      <span className="h-2.5 w-2.5 rounded-[2.5px] bg-[#1E3F4B]" />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!question.trim() && attachedSpecies.length === 0}
+                    aria-label={isEn ? 'Send' : '发送'}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
+                      question.trim() || attachedSpecies.length > 0
+                        ? 'bg-[#1E3F4B] text-white shadow-sm hover:bg-[#152D36] hover:scale-[1.04] active:scale-95 cursor-pointer'
+                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <ArrowUp className="h-4 w-4 stroke-[2.5]" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

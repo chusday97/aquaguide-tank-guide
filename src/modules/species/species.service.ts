@@ -77,7 +77,7 @@ export const getTemperatureBand = (fish: Fish) => {
   const range = parseTemperatureRange(fish.waterTemperature);
   if (!range) return '广温';
   if (range.max <= 24 && range.min <= 20) return '冷水';
-  if (range.min >= 22) return '热带';
+  if (range.min >= 22 || (range.min >= 20 && range.max >= 25)) return '热带';
   return '广温';
 };
 

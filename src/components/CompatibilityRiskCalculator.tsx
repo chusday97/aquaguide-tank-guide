@@ -2124,7 +2124,31 @@ export function CompatibilityRiskCalculator({
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-                {selectedSpeciesOverview.map(({ fish, facts }) => (
+                {selectedSpeciesOverview.map(({ fish, facts }) => {
+                  const baseBinomial = fish.scientificName?.includes(' var.')
+                    ? fish.scientificName.split(' var.')[0].trim().toLowerCase()
+                    : null;
+                  const parentFish = baseBinomial
+                    ? fishData.find(candidate => candidate.id !== fish.id && candidate.scientificName?.trim().toLowerCase() === baseBinomial)
+                    : undefined;
+                  const parentFacts = parentFish ? getCompatibilitySpeciesOverview(parentFish) : null;
+                  const resolveField = <T extends { value: string; reviewed: boolean }>(field: T, parentField?: T) => {
+                    if (field.value !== '待核验') return { ...field, fromParent: false };
+                    if (parentField && parentField.value !== '待核验') {
+                      return { value: parentField.value, reviewed: false, fromParent: true };
+                    }
+                    return { ...field, fromParent: false };
+                  };
+                  const displayFields = ([
+                    ['水温', 'temperature', resolveField(facts.temperature, parentFacts?.temperature)],
+                    ['pH', 'ph', resolveField(facts.ph, parentFacts?.ph)],
+                    ['GH', 'gh', resolveField(facts.gh, parentFacts?.gh)],
+                    ['生活环境', 'environment', resolveField(facts.environment, parentFacts?.environment)],
+                    ['性格习性', 'temperament', resolveField(facts.temperament, parentFacts?.temperament)],
+                    ['饲养空间', 'space', resolveField(facts.space, parentFacts?.space)],
+                  ] as const);
+                  const hasParentFallback = displayFields.some(([, , f]) => f.fromParent);
+                  return (
                   <article key={fish.id} data-ui-block="compatibility-species-basic-card"
                     data-species-id={fish.id}
                     className="min-w-0 rounded-[16px] border border-slate-200 bg-slate-50/60 p-3.5">
@@ -2140,23 +2164,19 @@ export function CompatibilityRiskCalculator({
                         <p className="truncate text-[10px] italic text-slate-500">{fish.scientificName}</p>
                       </div>
                       {facts.identityHeld && (
-                        <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-1 text-[10px] font-semibold text-amber-800">请确认品系</span>                      )}
+                        <span className="shrink-0 rounded-md bg-[#F4F7F8] px-2 py-1 text-[10px] font-semibold text-[#1E3F4B]">
+                          {hasParentFallback && parentFish ? `参考${parentFish.name}` : '请确认品系'}
+                        </span>
+                      )}
                     </div>
                     <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-                      {([
-                        ['水温', 'temperature', facts.temperature],
-                        ['pH', 'ph', facts.ph],
-                        ['GH', 'gh', facts.gh],
-                        ['生活环境', 'environment', facts.environment],
-                        ['性格习性', 'temperament', facts.temperament],
-                        ['饲养空间', 'space', facts.space],
-                      ] as const).map(([label, key, field]) => (
+                      {displayFields.map(([label, key, field]) => (
                         <div key={key} data-species-field={key} className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-500">
                             <span>{label}</span>
                             {!field.reviewed && (
-                              <span className="text-[9px] text-amber-700">
-                                {field.value === '待核验' ? '待补' : '参考'}
+                              <span className={`text-[9px] ${field.fromParent ? 'text-[#526D74]' : 'text-amber-700'}`}>
+                                {field.fromParent ? '原种参考' : field.value === '待核验' ? '待补' : '参考'}
                               </span>
                             )}
                           </div>
@@ -2173,7 +2193,8 @@ export function CompatibilityRiskCalculator({
                       ))}
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
               {sharedWaterConditions.length > 0 && (
                 <div data-ui-block="compatibility-reviewed-water-compare"

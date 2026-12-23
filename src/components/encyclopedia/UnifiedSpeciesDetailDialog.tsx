@@ -28,12 +28,16 @@ import { getSharedFamilyHouseholdWaterReference } from '../../data/catalogOpenLi
 import {
   getCareTaxonomyPath,
   getSpeciesRoleLabel as getSpeciesRole,
+  isSaltwaterSpecies,
 } from '../../modules/species/species.service';
 import { getSpeciesHousingAuthority } from '../../modules/knowledge/speciesHousingAuthority';
 import { getCompatibilitySpeciesOverview } from '../../services/compatibility/compatibility-species-overview.service';
 import { buildBeginnerSpeciesSummary } from '../../modules/knowledge/speciesBeginnerSummary';
 import { buildSpeciesKnowledgeProfile } from '../../modules/knowledge/speciesKnowledge';
-import { resolveSpeciesFeedingPresentation } from '../../modules/knowledge/speciesFeedingPresentation';
+import {
+  formatUserFacingFeedingText,
+  resolveSpeciesFeedingPresentation,
+} from '../../modules/knowledge/speciesFeedingPresentation';
 import {
   deriveSpeciesGroups,
   findGroupForSpecies,
@@ -995,8 +999,22 @@ export function UnifiedSpeciesDetailDialog({
                     tank_size: minTank ? `≥${minTank}L` : undefined,
                     adult_size: adult?.max
                       ? minReportedMaxLength
-                        ? `≥${adult.max} cm（SL，来源记录）`
+                        ? `≥${adult.max} cm`
                         : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`
+                      : undefined,
+                  };
+                  const catalogFallback: Partial<Record<Field, string>> = {
+                    temperature: selectedGroupVariant.waterTemperature || undefined,
+                    ph: selectedGroupVariant.phLevel
+                      ? selectedGroupVariant.phLevel.toLowerCase().startsWith('ph')
+                        ? selectedGroupVariant.phLevel
+                        : `pH ${selectedGroupVariant.phLevel}`
+                      : undefined,
+                    tank_size: selectedGroupVariant.tankSize || undefined,
+                    temperament: selectedGroupVariant.temperament
+                      ? isEn
+                        ? selectedGroupVariant.temperament
+                        : ({ Peaceful: '温和', 'Semi-aggressive': '半攻击性', Aggressive: '偏凶猛' } as Record<string, string>)[selectedGroupVariant.temperament] || selectedGroupVariant.temperament
                       : undefined,
                   };
                   const fields: Array<{
@@ -1004,47 +1022,13 @@ export function UnifiedSpeciesDetailDialog({
                     label: string;
                     full?: boolean;
                   }> = [
-                    {
-                      key: 'temperature',
-                      label: isEn ? '🌡️ Temperature' : '🌡️ 适宜水温',
-                      full: true,
-                    },
-                    {
-                      key: 'ph',
-                      label: isEn ? '💧 pH' : '💧 酸碱度 (pH)',
-                      full: true,
-                    },
-                    {
-                      key: 'tank_size',
-                      label: isEn ? '📦 Tank' : '📦 最低水体',
-                    },
-                    {
-                      key: 'adult_size',
-                      label: recordedResearchAdultLength
-                        ? minReportedMaxLength
-                          ? isEn
-                            ? '📏 Source-reported maximum'
-                            : '📏 来源报告最大体长'
-                          : isEn
-                            ? '📏 Recorded maximum length'
-                            : '📏 来源最大体长'
-                        : isEn
-                          ? '📏 Adult length'
-                          : '📏 成体体长',
-                    },
-                    {
-                      key: 'gh',
-                      label: isEn ? '💧 GH' : '💧 总硬度 (GH)',
-                    },
-                    {
-                      key: 'group_size',
-                      label: isEn ? '🐟 Group size' : '🐟 群体数量',
-                    },
-                    {
-                      key: 'temperament',
-                      label: isEn ? '🐠 Behaviour' : '🐠 行为与性格',
-                      full: true,
-                    },
+                    { key: 'temperature', label: isEn ? '🌡️ Temperature' : '🌡️ 适宜水温' },
+                    { key: 'ph', label: isEn ? '💧 pH' : '💧 酸碱度 (pH)' },
+                    { key: 'tank_size', label: isEn ? '📦 Tank' : '📦 最低水体' },
+                    { key: 'adult_size', label: isEn ? '📏 Adult length' : '📏 成体体长' },
+                    { key: 'gh', label: isEn ? '💧 GH' : '💧 总硬度 (GH)' },
+                    { key: 'group_size', label: isEn ? '🐟 Group size' : '🐟 群体数量' },
+                    { key: 'temperament', label: isEn ? '🐠 Behaviour' : '🐠 行为与性格', full: true },
                   ];
 
                   const compactCare = (key: Field, raw: string): string => {
@@ -1194,287 +1178,57 @@ export function UnifiedSpeciesDetailDialog({
                           </a>
                         </aside>
                       )}
+                      {isSaltwaterSpecies(selectedGroupVariant) && (
+                        <article className="col-span-2 rounded-[16px] border border-[#1E3F4B]/10 bg-[#FAF9F6] p-3">
+                          <span className="text-[11px] font-semibold text-[#526D74]">
+                            {isEn ? '🌊 Salinity / SG' : '🌊 盐度 / 比重'}
+                          </span>
+                          <p className="mt-1 text-[13px] font-bold text-[#1E3F4B]">
+                            {isEn
+                              ? '1.020–1.025 SG (Fish-only 1.017–1.023 · Reef 1.024–1.026)'
+                              : '纯鱼缸 1.017–1.023 · 珊瑚/无脊椎 1.024–1.026'}
+                          </p>
+                        </article>
+                      )}
                       {fields.map(({ key, label, full }) => {
                         const approved = !!verified[key];
                         const ref = findReference(key);
-                        const status = approved
-                          ? 'reviewed'
-                          : ref
-                            ? 'source_reference'
-                            : 'pending';
-                        const genusBackground =
-                          genusContextOnly && !approved && !ref
-                            ? sourceRef?.values[key]?.trim() || null
-                            : null;
-                        const balloonAdultGap =
-                          key === 'adult_size' &&
-                          !approved &&
-                          !ref &&
-                          ['sp_0372', 'sp_0416'].includes(
-                            selectedGroupVariant.id
-                          );
-                        const range =
-                          key === 'temperature'
-                            ? temp
-                            : key === 'ph'
-                              ? ph
-                              : null;
+                        const fallbackVal = catalogFallback[key];
+                        const displayVal = verified[key] || (ref ? compactCare(key, ref.value) : fallbackVal);
+                        if (!displayVal) return null;
+                        const status = approved ? 'reviewed' : ref ? 'source_reference' : 'catalog_reference';
+                        const range = key === 'temperature' ? temp : key === 'ph' ? ph : null;
                         const lower = key === 'temperature' ? 16 : 4.5;
                         const upper = key === 'temperature' ? 34 : 9;
-                        const left = range
-                          ? Math.max(
-                              0,
-                              Math.min(
-                                100,
-                                ((range.min - lower) / (upper - lower)) * 100
-                              )
-                            )
-                          : 0;
-                        const width = range
-                          ? Math.max(
-                              8,
-                              Math.min(
-                                100 - left,
-                                ((range.max - range.min) / (upper - lower)) *
-                                  100
-                              )
-                            )
-                          : 0;
+                        const left = range ? Math.max(0, Math.min(100, ((range.min - lower) / (upper - lower)) * 100)) : 0;
+                        const width = range ? Math.max(8, Math.min(100 - left, ((range.max - range.min) / (upper - lower)) * 100)) : 0;
 
                         return (
                           <article
                             key={key}
                             data-atlas-care-field={key}
                             data-atlas-care-status={status}
-                            data-atlas-care-reference-scope={
-                              ref?.scope || 'none'
-                            }
-                            data-atlas-care-identity-pending={
-                              heldOriginalSourcePreview ? 'true' : undefined
-                            }
-                            className={`rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs ${
-                              full ? 'sm:col-span-2' : ''
+                            className={`rounded-[16px] border border-[#1E3F4B]/8 bg-white p-3 shadow-2xs ${
+                              full ? 'col-span-2' : ''
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <span className="text-[11px] font-bold text-slate-700">
-                                {label}
-                              </span>
-                              <div className="flex shrink-0 items-center gap-0.5">
-                                <Popover.Root>
-                                  <Popover.Trigger
-                                    type="button"
-                                    data-atlas-care-help-trigger={key}
-                                    aria-label={
-                                      isEn
-                                        ? `${label} explanation`
-                                        : `${label}说明`
-                                    }
-                                    title={
-                                      isEn
-                                        ? 'What does this mean?'
-                                        : '查看字段说明'
-                                    }
-                                    className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-                                  >
-                                    <Info className="h-3.5 w-3.5" />
-                                  </Popover.Trigger>
-                                  <Popover.Portal>
-                                    <Popover.Positioner
-                                      side="bottom"
-                                      align="end"
-                                      sideOffset={6}
-                                      className="z-[1200]"
-                                    >
-                                      <Popover.Popup
-                                        data-atlas-care-help-popup={key}
-                                        className="w-[min(19rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-3 text-left text-[12px] leading-relaxed text-slate-700 shadow-xl outline-none"
-                                      >
-                                        <Popover.Title className="mb-1 font-semibold text-slate-900">
-                                          {label}
-                                        </Popover.Title>
-                                        <Popover.Description>
-                                          {approved
-                                            ? isEn
-                                              ? 'Common home-aquarium range; keep water stable.'
-                                              : '家庭常见推荐范围，日常保持稳定即可。'
-                                            : ref
-                                              ? isEn
-                                                ? 'Home-care reference from public aquarium sources.'
-                                                : '来自公开水族资料的养护参考。'
-                                              : isEn
-                                                ? 'Not recorded yet; confirm with the seller if needed.'
-                                                : '该项参数暂未收录，买前可向商家确认。'}
-                                        </Popover.Description>
-                                        <p className="mt-1.5">
-                                          {careExplanation[key]}
-                                        </p>
-                                      </Popover.Popup>
-                                    </Popover.Positioner>
-                                  </Popover.Portal>
-                                </Popover.Root>
-                                {ref && (
-                                  <Popover.Root>
-                                    <Popover.Trigger
-                                      type="button"
-                                      data-atlas-care-source-trigger={key}
-                                      aria-label={
-                                        isEn ? `${label} sources` : `${label}来源`
-                                      }
-                                      title={
-                                        isEn
-                                          ? 'Source and differences'
-                                          : '查看来源和差异'
-                                      }
-                                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-sky-50 hover:text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-                                    >
-                                      <BookOpen className="h-3.5 w-3.5" />
-                                    </Popover.Trigger>
-                                    <Popover.Portal>
-                                      <Popover.Positioner
-                                        side="bottom"
-                                        align="end"
-                                        sideOffset={6}
-                                        className="z-[1200]"
-                                      >
-                                        <Popover.Popup
-                                          data-atlas-care-source-popup={key}
-                                          className="w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-3 text-left text-[12px] leading-relaxed text-slate-700 shadow-xl outline-none"
-                                        >
-                                          <Popover.Title className="mb-1 font-semibold text-slate-900">
-                                            {isEn ? 'Care source' : '养护来源'} ·{' '}
-                                            {label}
-                                          </Popover.Title>
-                                          {independentlyReferencedHeldLoach && (
-                                            <p className="mb-2 text-[11px] text-amber-800">
-                                              {isEn
-                                                ? 'Species identity is still under review; this sheet also names Botia lohachata.'
-                                                : '物种身份仍待核验；该来源同时列出 Botia lohachata。以下仅为该名义物种的养护参考。'}
-                                            </p>
-                                          )}
-                                          {approved && (
-                                            <p className="mb-1.5">
-                                              <strong>
-                                                {isEn ? 'Reviewed' : '已核验'}：
-                                              </strong>
-                                              {verified[key]}
-                                            </p>
-                                          )}
-                                          <p>
-                                            <strong>
-                                              {selectedGroupVariant.id ===
-                                                'sp_0374' &&
-                                              key === 'adult_size'
-                                                ? isEn
-                                                  ? 'Short-body trade reference'
-                                                  : '短体商家参考'
-                                                : ref.scope === 'shared'
-                                                  ? isEn
-                                                    ? 'Shared home-care reference'
-                                                    : '同原种家庭养护参考'
-                                                  : isEn
-                                                    ? 'Publisher advice'
-                                                    : '来源参考'}
-                                              ：
-                                            </strong>
-                                            {ref.value}
-                                          </p>
-                                          {ref.scope === 'shared' && (
-                                            <p className="mt-1.5 text-[11px] text-slate-600">
-                                              {ref.sharedNote}
-                                            </p>
-                                          )}
-                                          {ref.directValue && ref.directUrl && (
-                                            <div className="mt-2 border-t border-slate-100 pt-2">
-                                              <p>
-                                                <strong>
-                                                  {isEn
-                                                    ? 'Named-strain publisher advice'
-                                                    : '品系原来源另有建议'}
-                                                  ：
-                                                </strong>
-                                                {ref.directValue}
-                                              </p>
-                                              <a
-                                                href={ref.directUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="mt-1 inline-block break-all text-sky-800 underline underline-offset-2"
-                                              >
-                                                {ref.directPublisher}
-                                              </a>
-                                            </div>
-                                          )}
-                                          <a
-                                            href={ref.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="mt-2 inline-block break-all text-sky-800 underline underline-offset-2"
-                                          >
-                                            {isEn ? 'Source' : '来源'}：
-                                            {ref.publisher}
-                                          </a>
-                                        </Popover.Popup>
-                                      </Popover.Positioner>
-                                    </Popover.Portal>
-                                  </Popover.Root>
-                                )}
-                              </div>
-                            </div>
-                            <p
-                              data-atlas-care-primary={key}
-                              className={`mt-1 text-slate-800 ${
-                                approved
-                                  ? 'text-[13px] font-bold'
-                                  : 'text-[12px] font-semibold leading-relaxed'
-                              }`}
-                            >
-                              {verified[key] ||
-                                (ref
-                                  ? compactCare(key, ref.value)
-                                  : isEn
-                                    ? 'Not recorded yet'
-                                    : '暂未收录')}
+                            <span className="text-[11px] font-semibold text-[#6A8389]">{label}</span>
+                            <p data-atlas-care-primary={key} className="mt-1 text-[13.5px] font-bold leading-snug text-[#1E3F4B]">
+                              {displayVal}
                             </p>
-                            {genusBackground && (
-                              <p className="mt-1.5 text-[11px] leading-relaxed text-sky-800">
-                                <span className="font-semibold">
-                                  {isEn
-                                    ? 'Genus context (not this variety): '
-                                    : '属级资料参考（非本品系数值）：'}
-                                </span>
-                                {genusBackground}
-                              </p>
-                            )}
-                            {balloonAdultGap && (
-                              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-                                {isEn
-                                  ? 'The adult size of this exact balloon variety is not established.'
-                                  : '仅该短体品系的准确成体尺寸仍缺直接来源，不套用普通原种体长。'}
-                              </p>
-                            )}
                             {approved && range && (
-                              <div className="mt-2 relative h-2 overflow-hidden rounded-full bg-slate-100">
+                              <div className="mt-2 relative h-1.5 overflow-hidden rounded-full bg-[#1E3F4B]/10">
                                 <div
-                                  className={`absolute inset-y-0 rounded-full ${
-                                    key === 'temperature'
-                                      ? 'bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500'
-                                      : 'bg-gradient-to-r from-amber-400 via-emerald-400 to-teal-500'
-                                  }`}
+                                  className="absolute inset-y-0 rounded-full bg-[#1E3F4B]"
                                   style={{ left: `${left}%`, width: `${width}%` }}
                                 />
                               </div>
                             )}
                             {approved && key === 'tank_size' && minTank && (
-                              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#1E3F4B]/10">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-teal-400 to-emerald-600"
-                                  style={{
-                                    width: `${Math.max(
-                                      10,
-                                      Math.min(100, (minTank / 160) * 100)
-                                    )}%`,
-                                  }}
+                                  className="h-full rounded-full bg-[#1E3F4B]"
+                                  style={{ width: `${Math.max(12, Math.min(100, (minTank / 160) * 100))}%` }}
                                 />
                               </div>
                             )}
@@ -1486,40 +1240,55 @@ export function UnifiedSpeciesDetailDialog({
                 })()}
 
                 {/* 生态习性与造景饲喂 */}
-                <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
-                  <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1 mb-2">
-                    <span>🌿</span>
-                    <span>{isEn ? 'Habitat & Feeding' : '生态习性与造景饲喂'}</span>
-                  </h4>
-                  <div className="space-y-1.5 text-[10.5px] text-slate-600 leading-relaxed">
-                    <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
-                      <span className="font-semibold text-slate-700">
-                        {isEn ? 'Diet: ' : '食物与投喂：'}
-                      </span>
-                      {feedingPresentation?.recommendedFoods ||
-                        (feedingPresentation?.feedingType
-                          ? `${feedingPresentation.feedingType}，日常可投喂适配口型的鱼粮。`
-                          : '暂未收录专属食谱，可按体型选择常见鱼粮并少量多餐。')}
-                    </div>
-                    <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
-                      <span className="font-semibold text-slate-700">
-                        {isEn ? 'Habitat: ' : '环境造景：'}
-                      </span>
-                      {atlasDescription ||
-                        '日常保持过滤稳定，适当提供水草或躲避物。'}
-                    </div>
-                    {(feedingPresentation?.specialNotes ||
-                      feedingPresentation?.portionRule) && (
-                      <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
-                        <span className="font-semibold text-slate-700">
-                          {isEn ? 'Feeding note: ' : '投喂注意：'}
-                        </span>
-                        {feedingPresentation.specialNotes ||
-                          feedingPresentation.portionRule}
+                {(() => {
+                  const cleanRecommendedFoods = formatUserFacingFeedingText(
+                    feedingPresentation?.recommendedFoods,
+                    'food',
+                  );
+                  const cleanFeedingNote =
+                    formatUserFacingFeedingText(
+                      feedingPresentation?.specialNotes,
+                      'note',
+                    ) ||
+                    formatUserFacingFeedingText(
+                      feedingPresentation?.portionRule,
+                      'note',
+                    );
+                  return (
+                    <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
+                      <h4 className="text-[11px] font-bold text-slate-800 flex items-center gap-1 mb-2">
+                        <span>🌿</span>
+                        <span>{isEn ? 'Habitat & Feeding' : '生态习性与造景饲喂'}</span>
+                      </h4>
+                      <div className="space-y-1.5 text-[10.5px] text-slate-600 leading-relaxed">
+                        <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
+                          <span className="font-semibold text-slate-700">
+                            {isEn ? 'Diet: ' : '食物与投喂：'}
+                          </span>
+                          {cleanRecommendedFoods ||
+                            (feedingPresentation?.feedingType
+                              ? `${feedingPresentation.feedingType}，日常可投喂适配口型的鱼粮。`
+                              : '暂未收录专属食谱，可按体型选择常见鱼粮并少量多餐。')}
+                        </div>
+                        <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
+                          <span className="font-semibold text-slate-700">
+                            {isEn ? 'Habitat: ' : '环境造景：'}
+                          </span>
+                          {atlasDescription ||
+                            '日常保持过滤稳定，适当提供水草或躲避物。'}
+                        </div>
+                        {cleanFeedingNote && (
+                          <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
+                            <span className="font-semibold text-slate-700">
+                              {isEn ? 'Feeding note: ' : '投喂注意：'}
+                            </span>
+                            {cleanFeedingNote}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
+                    </div>
+                  );
+                })()}
 
                 {/* 混养相容性与性格评估 */}
                 <div className="rounded-[14px] border border-slate-200/90 bg-white p-3 shadow-2xs">
