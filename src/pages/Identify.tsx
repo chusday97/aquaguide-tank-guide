@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, Fish as FishIcon, HeartPulse, Loader2, ShieldAlert, Sparkles, X } from 'lucide-react';
+import { SmartBackButton } from '../components/common/SmartBackButton';
 import type {
   SpeciesDiagnosisStepInput,
   SpeciesDiagnosisStepOutput,
@@ -22,7 +23,7 @@ import { getSpeciesDisplayImage } from '../lib/speciesVisual';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { VisualResultCard } from '../components/visual-results/VisualResultCard';
 import type { VisualResultStatus, VisualResultViewModel } from '../components/visual-results/visual-result.types';
-import { SpeciesDetailDialog } from '../components/SpeciesDetailDialog';
+import { UnifiedSpeciesDetailDialog as SpeciesDetailDialog } from '../components/encyclopedia/UnifiedSpeciesDetailDialog';
 import { useToast } from '../components/common/ToastProvider';
 import { getSpeciesFavoriteIds, setSpeciesFavoriteIds } from '../services/favorites/favorites.service';
 import { setCompatibilitySelection } from '../services/compatibility/compatibility-selection.service';
@@ -493,15 +494,15 @@ export default function Identify() {
 
   return (
     <main ref={pageRef} className="workspace--content page-frame-wide min-w-0 pb-24 pt-4 md:pb-8" data-identify-stage={stage}>
-      <header className="mb-5 flex items-center justify-between gap-3">
+      <header className="mb-5 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <SmartBackButton fallbackPath="/encyclopedia" currentPageTitle={t('identify.title')} />
+          {stage !== 'upload' && <button type="button" onClick={requestReset} className="min-h-9 shrink-0 rounded-full border border-border bg-white px-3.5 text-xs font-bold text-ink/70 hover:bg-slate-50">{t('identify.startOver')}</button>}
+        </div>
         <div className="min-w-0">
-          <button type="button" onClick={() => requestNavigation('/encyclopedia')} className="mb-2 inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-xs font-black text-emerald-800 hover:bg-emerald-50">
-            <ChevronLeft className="h-4 w-4" />{t('identify.backToGuide')}
-          </button>
           <h1 className="text-[26px] font-black text-ink md:text-[32px]">{t('identify.title')}</h1>
           <p className="mt-1 max-w-[640px] text-sm font-medium leading-6 text-ink/55">{t('identify.subtitle')}</p>
         </div>
-        {stage !== 'upload' && <button type="button" onClick={requestReset} className="min-h-11 shrink-0 rounded-full border border-border bg-white px-4 text-xs font-black text-ink/60">{t('identify.startOver')}</button>}
       </header>
 
       <div className="mx-auto grid w-full max-w-[980px] gap-4">

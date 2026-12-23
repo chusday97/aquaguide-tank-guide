@@ -1,9 +1,12 @@
 import { latestCareGuides } from './latestCareGuideCatalog';
+import { getHouseholdCareGuide } from './householdCareGuideCopy';
 
 export type CareTopic = {
   id: string;
   title: string;
   titleEn?: string;
+  /** Original directory title, retained for stable risk classification and discovery only. */
+  sourceTitle?: string;
   category: string;
   categoryEn?: string;
   urgency: '日常' | '尽快处理' | '高优先级';
@@ -50,34 +53,36 @@ const inferInteractionType = (title: string, category: string): NonNullable<Care
 };
 
 const toCareTopic = (guide: (typeof latestCareGuides)[number]): CareTopic => {
-  const firstSteps = guide.steps.map(step => `${step.title}：${step.how}`);
-  const firstStepsEn = guide.steps.map(step => `${step.titleEn}: ${step.howEn}`);
-  const avoid = splitAvoid(guide.avoid);
-  const avoidEn = splitAvoid(guide.avoidEn);
+  const copy = getHouseholdCareGuide(guide.id);
+  if (!copy) throw new Error('Missing household Care copy: ' + guide.id);
+  const firstSteps = copy.steps.map(step => `${step.title}：${step.how}`);
+  const firstStepsEn = copy.steps.map(step => `${step.titleEn}: ${step.howEn}`);
   return {
     id: guide.id,
-    title: guide.title,
-    titleEn: guide.titleEn,
+    title: copy.title,
+    titleEn: copy.titleEn,
+    sourceTitle: guide.title,
     category: guide.category,
     categoryEn: guide.categoryEn,
     urgency: inferUrgency(guide.title, guide.category),
-    summary: guide.condition,
-    summaryEn: guide.conditionEn,
-    symptoms: [guide.condition],
-    symptomsEn: [guide.conditionEn],
+    summary: copy.summary,
+    summaryEn: copy.summaryEn,
+    symptoms: [copy.summary],
+    symptomsEn: [copy.summaryEn],
     firstSteps,
     firstStepsEn,
-    avoid,
-    avoidEn,
-    observe: [],
-    observeEn: [],
+    avoid: splitAvoid(copy.avoid),
+    avoidEn: splitAvoid(copy.avoidEn),
+    observe: [copy.observation],
+    observeEn: [copy.observationEn],
     diagnoseWhen: [],
     diagnoseWhenEn: [],
-    nextStep: '',
-    nextStepEn: '',
+    nextStep: copy.observation,
+    nextStepEn: copy.observationEn,
     imageUrl: guide.coverUrl || guide.imageUrl,
-    keywords: Array.from(new Set([guide.category, guide.title, ...guide.steps.map(step => step.title)])),
-    keywordsEn: Array.from(new Set([guide.categoryEn, guide.titleEn, ...guide.steps.map(step => step.titleEn)])),
+    // Retain the original topic name as a discovery alias, not superseded action headings.
+    keywords: Array.from(new Set([guide.category, guide.title, copy.title, ...copy.steps.map(step => step.title)])),
+    keywordsEn: Array.from(new Set([guide.categoryEn, guide.titleEn, copy.titleEn, ...copy.steps.map(step => step.titleEn)])),
     interactionType: inferInteractionType(guide.title, guide.category),
   };
 };
@@ -85,11 +90,10 @@ const toCareTopic = (guide: (typeof latestCareGuides)[number]): CareTopic => {
 /**
  * Canonical Care catalog.
  *
- * The former 41-topic qa_gen_/guide_* catalog has been retired. Care now has one
- * active content source: the 34 Antigravity latest guides (care_01..care_34).
- * The CareTopic shape is retained temporarily as a runtime interface so current
- * search/collection surfaces can migrate without reintroducing deleted legacy content.
- * Antigravity guides are illustrated step-by-step guides by design; only true
- * stage-care guides opt into checklist persistence.
+ * The former 41-topic qa_gen_/guide_* catalog has been retired. The original
+ * 34-guide directory supplies stable identity, taxonomy, and imagery; the
+ * household copy supplies the actual text shared with the Care detail page.
+ * Legacy discovery aliases remain searchable, not executable advice.
+ * Only true stage-care guides opt into checklist persistence.
  */
 export const careTopicsData: CareTopic[] = latestCareGuides.map(toCareTopic);
