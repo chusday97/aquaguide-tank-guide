@@ -368,7 +368,7 @@ const renderSpeciesEditorialChips = (
 const getDifficultyBadgeClass = (difficulty: string) => {
   switch (difficulty) {
     case 'Easy':
-      return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      return 'bg-[#F4F7F8] text-[#1E3F4B] border-[#1E3F4B]/15';
     case 'Medium':
       return 'bg-amber-50 text-amber-700 border-amber-200';
     case 'Hard':
@@ -412,7 +412,7 @@ const getSizeLabel = (size: Fish['size']) => (
 const getFitStatusClass = (status: 'ok' | 'warning' | 'danger' | 'info') => {
   switch (status) {
     case 'ok':
-      return 'border-emerald-100 bg-emerald-50 text-emerald-700';
+      return 'border-[#1E3F4B]/12 bg-[#F4F7F8] text-[#1E3F4B]';
     case 'warning':
       return 'border-amber-100 bg-amber-50 text-amber-700';
     case 'danger':
@@ -431,7 +431,7 @@ const getFitCurrentClass = (status: 'ok' | 'warning' | 'danger' | 'info') => {
     case 'info':
       return 'text-sky-700';
     default:
-      return 'text-emerald-700';
+      return 'text-[#1E3F4B]';
   }
 };
 
@@ -1927,9 +1927,9 @@ export default function Encyclopedia() {
       </div>
       )}
       {lastAddedToTankMessage && (
-        <div className="flex items-center justify-between gap-3 rounded-[16px] border border-emerald-100 bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-800">
+        <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[#1E3F4B]/12 bg-[#F4F7F8] px-3 py-2 text-[12px] font-bold text-[#1E3F4B]">
           <span>{lastAddedToTankMessage}</span>
-          <button type="button" onClick={() => setLastAddedToTankMessage('')} className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black text-emerald-700">
+          <button type="button" onClick={() => setLastAddedToTankMessage('')} className="shrink-0 rounded-full bg-white/70 px-2 py-1 text-[10px] font-black text-[#1E3F4B]">
             {t('encyclopedia.dismiss')}
           </button>
         </div>
@@ -1953,7 +1953,7 @@ export default function Encyclopedia() {
             ) : wishlistFeedback.added ? (
               <Heart className="h-4 w-4 shrink-0 fill-rose-400 text-rose-400" />
             ) : (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-white/85" />
             )}
             <span className="truncate">{wishlistFeedback.message}</span>
             {wishlistFeedback.added && (
@@ -1996,14 +1996,14 @@ export default function Encyclopedia() {
                     className={`rounded-[20px] px-3 py-3 text-left transition-colors ${
                       isActive
                         ? 'bg-accent text-white shadow-[0_12px_26px_rgba(27,77,62,0.18)]'
-                        : 'bg-bg/60 text-ink/56 hover:bg-emerald-50 hover:text-accent'
+                        : 'bg-bg/60 text-ink/56 hover:bg-[#F4F7F8] hover:text-accent'
                     }`}
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-[14px] font-black">{isEn ? getDifficultyLabelLocalized(item.id, true) : item.label}</span>
                       {item.id === 'compatibility' && calculatorSpeciesIds.length > 0 && (
                         <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-black ${
-                          isActive ? 'bg-white/22 text-white' : 'bg-emerald-100 text-emerald-700'
+                          isActive ? 'bg-white/22 text-white' : 'bg-[#E6EFF1] text-[#1E3F4B]'
                         }`}>
                           {calculatorSpeciesIds.length}
                         </span>
@@ -2487,14 +2487,14 @@ export default function Encyclopedia() {
                   data-focused-cover-species={isSelected && focusedCoverSpeciesId ? focusedCoverSpeciesId : undefined}
                   className={`relative isolate flex min-h-[350px] h-full flex-col gap-2 rounded-[20px] bg-white p-2.5 transition-all duration-300 md:w-full ${
                     isSelected
-                      ? 'border border-emerald-500/80 ring-2 ring-emerald-500/20 shadow-[0_12px_28px_-6px_rgba(16,84,65,0.18)] bg-emerald-50/15'
+                      ? 'border border-[#1E3F4B]/60 ring-2 ring-[#1E3F4B]/15 shadow-[0_12px_28px_-6px_rgba(16,84,65,0.18)] bg-[#F4F7F8]'
                       : isInCalculator
-                        ? 'border border-emerald-500/60 ring-2 ring-emerald-100 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.12)]'
+                        ? 'border border-[#1E3F4B]/45 ring-2 ring-[#1E3F4B]/12 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.12)]'
                         : isMarine
                           ? 'border border-sky-200/70 shadow-[0_8px_24px_-4px_rgba(14,116,144,0.08)] hover:border-sky-300'
                           : isOwned
-                            ? 'border border-emerald-300/60 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.08)]'
-                            : 'border border-emerald-950/[0.06] shadow-[0_6px_20px_-2px_rgba(20,50,40,0.05),0_2px_6px_-1px_rgba(20,50,40,0.03)] hover:shadow-[0_14px_30px_-4px_rgba(16,84,65,0.12)] hover:border-emerald-300/50'
+                            ? 'border border-[#1E3F4B]/25 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.08)]'
+                            : 'border border-slate-200/80 shadow-[0_6px_20px_-2px_rgba(20,50,40,0.05),0_2px_6px_-1px_rgba(20,50,40,0.03)] hover:shadow-[0_14px_30px_-4px_rgba(16,84,65,0.12)] hover:border-[#1E3F4B]/30'
                   }`}
                 >
                   <button
@@ -2521,7 +2521,7 @@ export default function Encyclopedia() {
                     data-species-card-image-area
                     className={`w-full aspect-square min-h-[150px] flex items-center justify-center overflow-visible relative rounded-[16px] border md:min-h-[170px] ${
                       isInCalculator
-                        ? `border-emerald-100 bg-emerald-50/18 ${getSpeciesImageSurfaceClass(fish)}`
+                        ? `border-[#1E3F4B]/12 bg-[#FAF9F6] ${getSpeciesImageSurfaceClass(fish)}`
                         : isMarine
                           ? 'border-sky-100 bg-sky-50/20'
                           : `border-transparent bg-transparent ${getSpeciesImageSurfaceClass(fish)}`
@@ -2563,7 +2563,7 @@ export default function Encyclopedia() {
                   <div className="flex min-h-0 flex-1 flex-col gap-1.5">
                     <div className="min-w-0">
                       <button type="button" onClick={() => openSpeciesGroup(group, undefined, `atlas-group-${group.groupId}`)} className="block w-full text-left cursor-pointer">
-                        <h2 className="font-serif text-[13.5px] leading-tight text-slate-800 font-semibold whitespace-normal break-words [overflow-wrap:anywhere] hover:text-emerald-800 transition-colors">
+                        <h2 className="font-serif text-[13.5px] leading-tight text-slate-800 font-semibold whitespace-normal break-words [overflow-wrap:anywhere] hover:text-[#1E3F4B] transition-colors">
                           {focusedCoverSpeciesId === fish.id ? fish.name : group.groupName}
                         </h2>
                       </button>
@@ -2631,12 +2631,12 @@ export default function Encyclopedia() {
                 data-focused-cover-species={focusedCoverSpeciesId === fish.id ? fish.id : undefined}
                 className={`relative isolate flex min-h-[350px] h-full flex-col gap-2 rounded-[20px] bg-white p-2.5 transition-all duration-300 md:w-full ${
                   isInCalculator
-                    ? 'border border-emerald-500/60 ring-2 ring-emerald-100 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.12)]'
+                    ? 'border border-[#1E3F4B]/45 ring-2 ring-[#1E3F4B]/12 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.12)]'
                     : isMarine
                       ? 'border border-sky-200/70 shadow-[0_8px_24px_-4px_rgba(14,116,144,0.08)] hover:border-sky-300'
                       : isOwned
-                        ? 'border border-emerald-300/60 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.08)]'
-                        : 'border border-emerald-950/[0.06] shadow-[0_6px_20px_-2px_rgba(20,50,40,0.05),0_2px_6px_-1px_rgba(20,50,40,0.03)] hover:shadow-[0_14px_30px_-4px_rgba(16,84,65,0.12)] hover:border-emerald-300/50'
+                        ? 'border border-[#1E3F4B]/25 shadow-[0_8px_24px_-4px_rgba(16,84,65,0.08)]'
+                        : 'border border-slate-200/80 shadow-[0_6px_20px_-2px_rgba(20,50,40,0.05),0_2px_6px_-1px_rgba(20,50,40,0.03)] hover:shadow-[0_14px_30px_-4px_rgba(16,84,65,0.12)] hover:border-[#1E3F4B]/30'
                 }`}
               >
                 <button
@@ -2661,14 +2661,14 @@ export default function Encyclopedia() {
                   data-species-card-image-area
                   className={`w-full aspect-square min-h-[150px] flex items-center justify-center overflow-visible relative rounded-[16px] border md:min-h-[170px] cursor-pointer ${
                   isInCalculator
-                    ? `border-emerald-100 bg-emerald-50/18 ${getSpeciesImageSurfaceClass(fish)}`
+                    ? `border-[#1E3F4B]/12 bg-[#FAF9F6] ${getSpeciesImageSurfaceClass(fish)}`
                     : isMarine
                       ? 'border-sky-100 bg-sky-50/20'
                       : `border-transparent bg-transparent ${getSpeciesImageSurfaceClass(fish)}`
                 }`}
                 >
                   {isInCalculator && (
-                    <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
+                    <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-[#1E3F4B] px-1.5 py-0.5 text-[9px] font-black text-white shadow-sm">
                       {t('encyclopedia.selectedInCalc')}
                     </span>
                   )}
@@ -2692,7 +2692,7 @@ export default function Encyclopedia() {
               <div className="flex min-h-0 flex-1 flex-col gap-1.5">
                 <div className="min-w-0">
                   <button type="button" onClick={() => openSpeciesDetail(fish, `atlas-species-${fish.id}`)} className="block w-full text-left cursor-pointer">
-                    <h2 className="font-serif text-[13.5px] leading-tight text-slate-800 font-semibold whitespace-normal break-words [overflow-wrap:anywhere] hover:text-emerald-800 transition-colors">
+                    <h2 className="font-serif text-[13.5px] leading-tight text-slate-800 font-semibold whitespace-normal break-words [overflow-wrap:anywhere] hover:text-[#1E3F4B] transition-colors">
                       {getSpeciesNameLocalized(fish, isEn)}
                     </h2>
                   </button>
@@ -2878,7 +2878,7 @@ export default function Encyclopedia() {
       )}
       {flyingThumbnail && (
         <div
-          className="pointer-events-none fixed z-[90] flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-300 bg-white p-1.5 shadow-2xl transition-all duration-700 ease-out"
+          className="pointer-events-none fixed z-[90] flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#1E3F4B]/25 bg-white p-1.5 shadow-2xl transition-all duration-700 ease-out"
           style={{
             left: 0,
             top: 0,
@@ -3057,7 +3057,7 @@ export default function Encyclopedia() {
                                 e.stopPropagation();
                                 setSelectedVariantId(variant.id);
                               }}
-                              className={`relative flex h-7 w-7 sm:h-7.5 sm:w-7.5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                                 active
                                   ? 'border-2 border-[#1E3F4B] bg-white shadow-2xs ring-2 ring-[#1E3F4B]/20 scale-105'
                                   : 'border-slate-200/80 bg-slate-50 hover:bg-white hover:border-slate-300'
@@ -3082,7 +3082,7 @@ export default function Encyclopedia() {
                     <button
                       type="button"
                       onClick={() => closeAtlasDetail()}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
                       aria-label="关闭"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -3189,7 +3189,7 @@ export default function Encyclopedia() {
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
                         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
                           selectedGroupVariant.difficulty === 'Easy'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-[#F0F5F6] text-[#1E3F4B]'
                             : selectedGroupVariant.difficulty === 'Medium'
                               ? 'bg-sky-100 text-sky-800'
                               : 'bg-amber-100 text-amber-800'
@@ -3935,7 +3935,7 @@ export default function Encyclopedia() {
                               {cleanRecommendedFoods ||
                                 (feedingPresentation?.feedingType
                                   ? `${feedingPresentation.feedingType}，日常可投喂适配口型的鱼粮。`
-                                  : '暂未收录专属食谱，可按体型选择常见鱼粮并少量多餐。')}
+                                  : '日常可按体型选择适口小颗粒或薄片鱼粮，少量多餐喂食。')}
                             </div>
                             <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
                               <span className="font-semibold text-slate-700">环境造景：</span>
@@ -3994,7 +3994,7 @@ export default function Encyclopedia() {
                               ? 'bg-rose-100 text-rose-800'
                               : atlasHousingMode === '谨慎混养'
                                 ? 'bg-amber-100 text-amber-800'
-                                : 'bg-emerald-100 text-emerald-800'
+                                : 'bg-[#F0F5F6] text-[#1E3F4B]'
                           }`}>
                             {atlasHousingMode || '自然生息'}
                           </span>
@@ -4291,7 +4291,7 @@ export default function Encyclopedia() {
             id="atlas-inline-filter-panel"
             data-inline-filter-panel="true"
             aria-labelledby="atlas-inline-filter-title"
-            className="order-none max-h-[52dvh] w-full overflow-y-auto overscroll-contain rounded-[20px] border border-emerald-100 bg-white shadow-[0_18px_46px_rgba(15,23,42,0.12)] md:max-h-[360px]"
+            className="order-none max-h-[52dvh] w-full overflow-y-auto overscroll-contain rounded-[20px] border border-[#1E3F4B]/12 bg-white shadow-[0_18px_46px_rgba(15,23,42,0.12)] md:max-h-[360px]"
           >
             <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-border/70 bg-white/96 px-4 py-3 backdrop-blur">
               <div>

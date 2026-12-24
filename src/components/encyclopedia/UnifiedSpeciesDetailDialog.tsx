@@ -474,7 +474,7 @@ export function UnifiedSpeciesDetailDialog({
                             e.stopPropagation();
                             handleVariantSelect(variant);
                           }}
-                          className={`relative flex h-7 w-7 sm:h-7.5 sm:w-7.5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                             active
                               ? 'border-2 border-[#1E3F4B] bg-white shadow-2xs ring-2 ring-[#1E3F4B]/20 scale-105'
                               : 'border-slate-200/80 bg-slate-50 hover:bg-white hover:border-slate-300'
@@ -499,7 +499,7 @@ export function UnifiedSpeciesDetailDialog({
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors cursor-pointer"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
                   aria-label={isEn ? 'Close' : '关闭'}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -620,7 +620,7 @@ export function UnifiedSpeciesDetailDialog({
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-medium ${
                         selectedGroupVariant.difficulty === 'Easy'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-[#F0F5F6] text-[#1E3F4B]'
                           : selectedGroupVariant.difficulty === 'Medium'
                             ? 'bg-sky-100 text-sky-800'
                             : 'bg-amber-100 text-amber-800'
@@ -1268,7 +1268,7 @@ export function UnifiedSpeciesDetailDialog({
                           {cleanRecommendedFoods ||
                             (feedingPresentation?.feedingType
                               ? `${feedingPresentation.feedingType}，日常可投喂适配口型的鱼粮。`
-                              : '暂未收录专属食谱，可按体型选择常见鱼粮并少量多餐。')}
+                              : '日常可按体型选择适口小颗粒或薄片鱼粮，少量多餐喂食。')}
                         </div>
                         <div className="rounded-[10px] bg-slate-50/80 p-2 border border-slate-100">
                           <span className="font-semibold text-slate-700">
@@ -1306,7 +1306,7 @@ export function UnifiedSpeciesDetailDialog({
                             ? 'bg-rose-100 text-rose-800'
                             : atlasHousingMode === '谨慎混养'
                               ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-100 text-emerald-800'
+                              : 'bg-[#F0F5F6] text-[#1E3F4B]'
                         }`}
                       >
                         {atlasHousingMode || '自然生息'}

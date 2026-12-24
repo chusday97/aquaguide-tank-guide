@@ -1826,7 +1826,7 @@ export function CompatibilityRiskCalculator({
                       key={opt.key}
                       type="button"
                       onClick={() => setPopularCategory(opt.key)}
-                      className={`h-6 shrink-0 rounded-full px-2.5 text-[11px] transition-colors cursor-pointer ${
+                      className={`h-8 shrink-0 rounded-full px-3 text-[11.5px] transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#1E3F4B] text-white font-semibold'
                           : 'bg-[#ECEFF1] text-[#475569] font-medium hover:bg-[#E1E6E9] hover:text-[#1E3F4B]'

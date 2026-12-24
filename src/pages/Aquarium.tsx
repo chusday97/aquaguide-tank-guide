@@ -19,6 +19,7 @@ import { format, differenceInDays, addDays, isPast, startOfMonth, endOfMonth, ea
 import { Plus, Trash2, AlertTriangle, Edit2, Calendar, Droplets, Sparkles, Search, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Settings, BookOpen, Info, Crown, Activity, HelpCircle, Skull, Heart, HeartOff, RefreshCw, X, Layers3, Maximize2, CheckCircle2, MoreHorizontal, History, Loader2, FishSymbol, GripHorizontal, Utensils, Scale, ArrowLeftRight, Ruler, Thermometer } from 'lucide-react';
 import { DeceasedRecord } from '../types';
 import { useLayoutMode } from '../components/layout/LayoutModeProvider';
+import { openGlobalAquaAssistant } from '../components/care/GlobalAquaAssistant';
 import {
   generateTankBuildCopilot,
   generateTankDailyCheckInterpretation,
@@ -172,6 +173,23 @@ import {
 
 
 const ThreeAquarium = lazy(() => import('../components/ThreeAquarium').then(module => ({ default: module.ThreeAquarium })));
+
+const HOUSEHOLD_ADD_FISH_PRIORITY = [
+  '红绿灯', '宝莲灯', '孔雀鱼', '斑马鱼', '白云金丝', '月光鱼', '玛丽鱼', '米奇鱼',
+  '咖啡鼠', '熊猫鼠', '小精灵', '黑裙鱼', '樱桃灯', '红鼻剪刀', '迷你鹦鹉', '神仙鱼',
+  '一眉道人', '斗鱼', '金鱼', '黑壳虾', '极火虾', '苹果螺', '斑马螺',
+];
+
+const SORTED_ADD_FISH_CANDIDATE_POOL: Fish[] = (() => {
+  const rankMap = new Map<string, number>();
+  for (const fish of fishData) {
+    const idx = HOUSEHOLD_ADD_FISH_PRIORITY.findIndex((kw) => fish.name.includes(kw));
+    rankMap.set(fish.id, idx >= 0 ? idx : (fish.difficulty === 'Easy' ? 100 : 200));
+  }
+  return fishData
+    .filter(f => !isAquaticPlantSpecies(f) && !isHardscapeSpecies(f))
+    .sort((a, b) => (rankMap.get(a.id) ?? 200) - (rankMap.get(b.id) ?? 200));
+})();
 
 
 const getSpeciesNameLocalized = (species: any, isEn = false): string => {
@@ -4251,10 +4269,10 @@ export default function AquariumManager() {
     : [];
 
   const recommendedFishes = recommendations.slice(0, 6);
-  const addFishCandidatePool = fishData.filter(f => !isAquaticPlantSpecies(f) && !isHardscapeSpecies(f));
+  const addFishCandidatePool = SORTED_ADD_FISH_CANDIDATE_POOL;
   const categoryFishes = addFishCategory === 'all'
-    ? (recommendedFishes.length > 0 ? recommendedFishes : addFishCandidatePool.slice(0, 36))
-    : addFishCandidatePool.filter(fish => getAddFishCategory(fish) === addFishCategory).slice(0, 36);
+    ? (recommendedFishes.length > 0 ? recommendedFishes : addFishCandidatePool.slice(0, 48))
+    : addFishCandidatePool.filter(fish => getAddFishCategory(fish) === addFishCategory).slice(0, 48);
   const addFishList = fishSearchTerm.trim() ? searchResults : categoryFishes;
   const selectedAddFishDetails = selectedAddFishItems
     .map(item => {
@@ -6030,11 +6048,13 @@ export default function AquariumManager() {
                     <button
                       key={a.id}
                       type="button"
-                      disabled={isFeeding && !hasStockedAnimals}
                       onClick={a.onClick}
                       aria-label={a.label}
                       title={a.label}
-                      className="group flex flex-col items-center gap-1 transition active:scale-95 disabled:opacity-40"
+                      className={cn(
+                        'group flex flex-col items-center gap-1 transition active:scale-95',
+                        isFeeding && !hasStockedAnimals && 'opacity-55',
+                      )}
                     >
                       <span
                         className={cn(
@@ -6628,7 +6648,11 @@ export default function AquariumManager() {
                 : '已记录呼吸异常，建议继续完成鱼只异常诊断。'));
             setIsObservationOpen(false);
             setIsCohabitationObservationContext(false);
-            handleOpenDiagnosisWithType('鱼只异常');
+            openGlobalAquaAssistant(
+              isEn
+                ? `I just noticed abnormal signs in my tank (${note}). What could cause this and what should I check first?`
+                : `我的鱼缸刚刚观察到异常：${note}，请帮我排查原因并告诉我现在最应该先检查什么？`
+            );
           } catch {
             showToast(isEn ? 'Observation history could not be saved.' : '观察记录没有保存成功。', 'error');
           }

@@ -28,10 +28,13 @@ import {
   Plus,
 } from 'lucide-react';
 import { ToastProvider, useToast } from './components/common/ToastProvider';
+import { GlobalSettingsProvider, useGlobalSettings } from './components/common/GlobalSettingsProvider';
 import { WorkspaceNavigationProvider, useWorkspaceNavigation } from './components/layout/WorkspaceNavigationProvider';
 import { LayoutModeProvider, useLayoutMode } from './components/layout/LayoutModeProvider';
 import { DataRecoveryNotice, RouteErrorBoundary } from './components/common/RouteErrorBoundary';
 import { lazyWithRecovery } from './lib/lazyWithRecovery';
+import { GlobalAquaAssistant } from './components/care/GlobalAquaAssistant';
+import { AquaMascotAvatar } from './components/care/AquaMascotAvatar';
 import i18n from './i18n';
 import { taskRoutes } from './services/navigation/task-routes';
 import { activateInteractivePreview, isInteractivePreviewActive, isInteractivePreviewSession } from './services/preview/preview-session.service';
@@ -322,6 +325,7 @@ function DesktopSidebar({
   const location = useLocation();
   const { navigateToRoute, navigateToView } = useWorkspaceNavigation();
   const { t } = useTranslation();
+  const { isOpen: globalSettingsOpen, openSettings } = useGlobalSettings();
   const activePath = location.pathname === '/wishlist'
     ? '/collection'
     : location.pathname === '/care-favorites'
@@ -468,20 +472,21 @@ function DesktopSidebar({
         <div className={cn('shrink-0 border-t border-ink/6 py-3', collapsed ? 'px-2.5' : 'px-3.5')}>
           <button
             type="button"
-            onClick={() => navigateToRoute('/settings')}
+            onClick={openSettings}
+            aria-expanded={globalSettingsOpen}
             title={collapsed ? t('common.settings') : undefined}
             aria-label={t('common.settings')}
             className={cn(
               'flex min-h-11 w-full items-center gap-3 rounded-[18px] px-3 text-left transition-all',
               collapsed && 'justify-center px-0',
-              location.pathname === '/settings'
+              globalSettingsOpen
                 ? 'bg-slate-900 text-white shadow-xs font-bold'
                 : 'text-slate-600 hover:bg-white hover:text-slate-900 font-medium'
             )}
           >
             <span className={cn(
               'flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px]',
-              location.pathname === '/settings' ? 'bg-white/20 text-white' : 'bg-white text-slate-500 shadow-2xs'
+              globalSettingsOpen ? 'bg-white/20 text-white' : 'bg-white text-slate-500 shadow-2xs'
             )}>
               <Settings className="h-4.5 w-4.5" />
             </span>
@@ -502,27 +507,68 @@ function DesktopSidebar({
   );
 }
 
+function dismissBootSplash() {
+  if (typeof document === 'undefined') return;
+  const splash = document.getElementById('aqua-boot-splash');
+  if (!splash || splash.dataset.dismissed === '1') return;
+  splash.dataset.dismissed = '1';
+  splash.style.opacity = '0';
+  splash.style.visibility = 'hidden';
+  splash.style.pointerEvents = 'none';
+  window.setTimeout(() => {
+    splash.remove();
+  }, 340);
+}
+
 function PageLoading() {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-[60dvh] items-center justify-center rounded-sm border border-border bg-white p-6 text-center">
-      <div>
-        <div className="mx-auto mb-3 h-10 w-10 animate-pulse rounded-full bg-accent-light" />
-        <p className="text-sm font-bold text-ink/70">{t('common.loading')}</p>
-        <p className="mt-1 text-[11px] font-medium text-ink/45">{t('common.loadingHint')}</p>
+    <div className="flex min-h-[70dvh] items-center justify-center bg-[#FAF9F6] p-6 text-center">
+      <div className="flex flex-col items-center">
+        <div className="relative flex h-[96px] w-[96px] items-center justify-center">
+          <span className="pointer-events-none absolute inset-1 rounded-full border-[1.5px] border-[#1E3F4B]/15 animate-ping" style={{ animationDuration: '2.4s' }} />
+          <span className="pointer-events-none absolute inset-3 rounded-full border-[1.5px] border-[#4FD1C5]/35" />
+          <AquaMascotAvatar size={58} variant="circle" className="relative z-10 shadow-[0_12px_28px_rgba(30,63,75,0.20)]" />
+        </div>
+        <p className="mt-4 font-serif text-[16px] font-bold tracking-wide text-[#1E3F4B]">AquaGuide</p>
+        <p className="mt-1 text-[12px] font-medium text-[#718790]">{t('common.loading')}</p>
       </div>
     </div>
   );
 }
 
 export default function App() {
+  useEffect(() => {
+    // Safety cap: always dismiss boot splash within 1.4s even on slow chunks
+    const fallbackTimer = window.setTimeout(dismissBootSplash, 1400);
+    // Wait until initial route paints & layout settles so startup jumps stay hidden behind splash
+    let raf1 = 0;
+    let raf2 = 0;
+    const settleTimer = window.setTimeout(() => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          dismissBootSplash();
+        });
+      });
+    }, 320);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(settleTimer);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, []);
+
   return (
     <AppErrorBoundary>
       <Router>
         <ToastProvider>
           <LayoutModeProvider>
             <WorkspaceNavigationProvider>
-              <AppShell />
+              <GlobalSettingsProvider>
+                <AppShell />
+                <GlobalAquaAssistant />
+              </GlobalSettingsProvider>
             </WorkspaceNavigationProvider>
           </LayoutModeProvider>
         </ToastProvider>
@@ -835,11 +881,64 @@ function WorkspaceRoutes() {
 }
 
 function PreviewMetadataBadge() {
-  if (!isInteractivePreviewSession()) return null;
+  const localDev = import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+  const [localRevision, setLocalRevision] = useState<string | null>(null);
+  const [hasNewCode, setHasNewCode] = useState(false);
+
+  useEffect(() => {
+    if (!localDev) return;
+    let disposed = false;
+    let firstRevision: string | null = null;
+    const checkRevision = async () => {
+      try {
+        const response = await fetch('/__aqua_local_preview_version', { cache: 'no-store' });
+        if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return;
+        const data = await response.json() as {kind?: string;revision?: string};
+        if (disposed || data.kind !== 'local-worktree' || !/^[a-f0-9]{12}$/.test(data.revision ?? '')) return;
+        if (firstRevision === null) {
+          firstRevision = data.revision!;
+          setLocalRevision(data.revision!);
+        } else if (data.revision !== firstRevision) {
+          setHasNewCode(true);
+        }
+      } catch {
+        // Version indicator is optional; never interrupt the actual aquarium task.
+      }
+    };
+    const onFocus = () => { void checkRevision(); };
+    const onVisibility = () => { if (!document.hidden) void checkRevision(); };
+    void checkRevision();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    const interval = window.setInterval(onFocus, 30000);
+    return () => {
+      disposed = true;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [localDev]);
+
+  if (!localDev && !isInteractivePreviewSession()) return null;
+  if (localDev && !hasNewCode) return null;
   return (
-    <div className="pointer-events-none fixed right-3 top-3 z-[70] max-w-[min(92vw,560px)] rounded-full border border-white/70 bg-white/80 px-3 py-1.5 text-right text-[9px] font-black tracking-[0.06em] text-ink/50 shadow-sm backdrop-blur-md" data-preview-metadata>
-      <span>{__AQUAGUIDE_PREVIEW_METADATA__.branch} · {__AQUAGUIDE_PREVIEW_METADATA__.sha}</span>
-      <span className="ml-2 tracking-normal">seed: {__AQUAGUIDE_PREVIEW_METADATA__.seed} · built: {__AQUAGUIDE_PREVIEW_METADATA__.builtAt}</span>
+    <div className="pointer-events-none fixed bottom-20 left-3 z-[45] flex max-w-[min(86vw,420px)] items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[10px] font-semibold text-slate-700 shadow-sm backdrop-blur-md md:bottom-4 md:left-4" data-preview-metadata>
+      {localDev ? (
+        <>
+          <span data-preview-worktree-revision>
+            本地预览 · 代码 {localRevision ?? '检测中'} · Git {__AQUAGUIDE_PREVIEW_METADATA__.sha.slice(0,8)}
+          </span>
+          {hasNewCode && <span data-preview-stale-notice className="font-bold text-amber-700">源码已更新</span>}
+          <button type="button" data-action-id="preview.reload-latest" onClick={() => window.location.reload()}
+            className="pointer-events-auto rounded-md border border-slate-300 bg-white px-2 py-1 font-bold text-slate-900 hover:bg-slate-50">
+            {hasNewCode ? '刷新查看新版' : '重新加载'}
+          </button>
+        </>
+      ) : (
+        <span>{__AQUAGUIDE_PREVIEW_METADATA__.branch} · {__AQUAGUIDE_PREVIEW_METADATA__.sha.slice(0,8)} · {__AQUAGUIDE_PREVIEW_METADATA__.builtAt}</span>
+      )}
     </div>
   );
 }

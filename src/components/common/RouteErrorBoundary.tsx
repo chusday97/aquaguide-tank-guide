@@ -46,10 +46,10 @@ class RouteErrorBoundaryInner extends Component<{
         <h1 className="mt-4 text-[20px] font-black text-ink">{isEn ? 'Page Failed to Load' : '这个页面暂时没有加载好'}</h1>
         <p className="mx-auto mt-2 max-w-md text-[12px] font-bold leading-5 text-ink/52">{isEn ? 'Other pages are still accessible. Try refreshing or copy diagnostic info.' : '其他页面仍可继续使用。可以先重试一次；如果再次出现，请复制诊断信息。'}</p>
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
-          <button type="button" onClick={() => this.setState({ error: null, diagnostic: null, copyState: '' })} className="inline-flex h-11 items-center justify-center rounded-full bg-emerald-800 px-4 text-[12px] font-black text-white">
+          <button type="button" onClick={() => this.setState({ error: null, diagnostic: null, copyState: '' })} className="inline-flex h-11 items-center justify-center rounded-full bg-[#1E3F4B] px-4 text-[12px] font-black text-white">
             <RotateCcw className="mr-1.5 h-4 w-4" />{isEn ? 'Try Again' : '重新尝试'}
           </button>
-          <button type="button" onClick={() => window.location.assign('/aquarium')} className="h-11 rounded-full border border-emerald-100 bg-white px-4 text-[12px] font-black text-emerald-800">{isEn ? 'Back to My Aquarium' : '返回我的鱼缸'}</button>
+          <button type="button" onClick={() => window.location.assign('/aquarium')} className="h-11 rounded-full border border-[#1E3F4B]/15 bg-white px-4 text-[12px] font-black text-[#1E3F4B]">{isEn ? 'Back to My Aquarium' : '返回我的鱼缸'}</button>
           <button
             type="button"
             disabled={!diagnostic}
@@ -67,7 +67,7 @@ class RouteErrorBoundaryInner extends Component<{
             <Clipboard className="mr-1.5 h-4 w-4" />复制诊断信息
           </button>
         </div>
-        {this.state.copyState && <p className="mt-3 text-[11px] font-black text-emerald-800" aria-live="polite">{this.state.copyState}</p>}
+        {this.state.copyState && <p className="mt-3 text-[11px] font-black text-[#1E3F4B]" aria-live="polite">{this.state.copyState}</p>}
       </section>
     );
   }

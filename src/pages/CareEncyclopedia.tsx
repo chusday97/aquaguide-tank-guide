@@ -1152,7 +1152,7 @@ const getDisplayTitle = (topic: CareTopic) => {
 const urgencyTagClassMap: Record<CareUrgencyTag, string> = {
   科普了解: 'bg-slate-100 text-slate-700',
   入缸前准备: 'bg-cyan-50 text-cyan-700',
-  观察为主: 'bg-emerald-50 text-emerald-700',
+  观察为主: 'bg-[#F4F7F8] text-[#1E3F4B]',
   阶段护理: 'bg-violet-50 text-violet-700',
   建议尽快处理: 'bg-orange-100 text-orange-700',
   需要立即处理: 'bg-red-600 text-white',
@@ -1161,7 +1161,7 @@ const urgencyTagClassMap: Record<CareUrgencyTag, string> = {
 
 const actionLevelClassMap: Record<CareActionLevel, string> = {
   日常学习: 'bg-slate-100 text-slate-700',
-  操作指南: 'bg-emerald-50 text-emerald-700',
+  操作指南: 'bg-[#F4F7F8] text-[#1E3F4B]',
   建议关注: 'bg-orange-100 text-orange-700',
   立即排查: 'bg-red-600 text-white',
 };
@@ -2132,7 +2132,7 @@ const EMERGENCY_ACTION_PRESETS = [
     shortTitle: { zh: '新鱼缩鳍趴缸', en: 'New Fish Acclimation' },
     imageUrl: '/care-guides-handdrawn/covers/22_clamped_fins_cover.jpg',
     urgency: { zh: '🟢 P2 适应应激 · 静养维稳', en: '🟢 P2 ACCLIMATION · CALM & OBSERVE' },
-    urgencyColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    urgencyColor: 'bg-[#F4F7F8] text-[#1E3F4B] border-[#1E3F4B]/15',
     coreFocus: { zh: '🎯 核心对策：关灯避光静养 24~48h，禁乱加药禁强喂', en: 'Focus: Dim lighting 24-48h, withhold feeding, no unnecessary chemicals' },
     symptoms: {
       zh: '入缸 1~3 天躲在角落趴底不动，投喂完全不吃。',
@@ -2870,10 +2870,10 @@ export default function CareEncyclopedia() {
               onClick={() => setIsCareFavoritesDrawerOpen(true)}
               className="interactive-tank-tool cursor-pointer"
             >
-              <Heart className={`h-4 w-4 ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-emerald-700'}`} />
+              <Heart className={`h-4 w-4 ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-[#1E3F4B]'}`} />
               <span>{isEn ? 'Saved' : '我的收藏'}</span>
               {favoriteCount > 0 && (
-                <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
+                <span className="rounded-full bg-[#E6EFF1] px-1.5 py-0.5 text-[10px] font-black text-[#1E3F4B]">
                   {favoriteCount}
                 </span>
               )}
@@ -3173,8 +3173,8 @@ export default function CareEncyclopedia() {
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   {isEn ? 'P1 Contagious / Progressive' : 'P1 传染/重症（隔离对症治疗）'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 text-[#1E3F4B] bg-[#F4F7F8] border border-[#1E3F4B]/15 px-2.5 py-1 rounded-lg">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1E3F4B]" />
                   {isEn ? 'P2 Acclimation / Stress' : 'P2 适应应激（静养维稳忌折腾）'}
                 </span>
               </div>
@@ -3189,7 +3189,7 @@ export default function CareEncyclopedia() {
                     const q = isEn ? preset.question.en : preset.question.zh;
                     window.dispatchEvent(new CustomEvent('aquaguide:care-qa-ask', { detail: { question: q } }));
                   }}
-                  className="group relative flex flex-col sm:flex-row items-stretch sm:items-center gap-4 rounded-[22px] border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-emerald-500 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+                  className="group relative flex flex-col sm:flex-row items-stretch sm:items-center gap-4 rounded-[22px] border border-slate-200/90 bg-white p-4 shadow-2xs hover:border-[#1E3F4B]/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                 >
                   {/* 1. 高清手绘插画缩略图 */}
                   <div className="relative h-20 w-20 sm:h-22 sm:w-22 shrink-0 self-start sm:self-center overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-2xs">
@@ -3212,14 +3212,14 @@ export default function CareEncyclopedia() {
                         <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold shadow-2xs', preset.urgencyColor)}>
                           {isEn ? preset.urgency.en : preset.urgency.zh}
                         </span>
-                        <span className="text-[11px] font-bold text-slate-400 group-hover:text-emerald-700 transition-colors flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-slate-400 group-hover:text-[#1E3F4B] transition-colors flex items-center gap-1">
                           <span>{isEn ? preset.actionText.en : preset.actionText.zh}</span>
                           <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                         </span>
                       </div>
 
                       {/* 标题字自适应放大加粗，不生硬截断 */}
-                      <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 group-hover:text-emerald-950 transition-colors leading-snug">
+                      <h3 className="text-[16px] sm:text-[17px] font-extrabold text-slate-900 group-hover:text-[#1E3F4B] transition-colors leading-snug">
                         {isEn ? preset.shortTitle.en : preset.shortTitle.zh}
                       </h3>
                     </div>
@@ -3404,7 +3404,7 @@ export default function CareEncyclopedia() {
               <div className="aqua-care-card-modal-body min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#F7F4EC]/55 px-3 py-4">
                 <CareShareCardPreview topic={shareTopic} />
                 {copyMessage && (
-                  <div className="mt-3 rounded-[14px] bg-white px-3 py-2 text-center text-[12px] font-bold text-emerald-700">
+                  <div className="mt-3 rounded-[14px] bg-white px-3 py-2 text-center text-[12px] font-bold text-[#1E3F4B]">
                     {copyMessage}
                   </div>
                 )}
@@ -3546,7 +3546,7 @@ export default function CareEncyclopedia() {
                 ? 'All 34 hand-drawn care guides and symptom decision paths are stored locally on this device.'
                 : '34 篇手绘水质与病症实证指南及紧急处置方案已全部在本地就绪，断网亦可秒级调取。'}
             </p>
-            <div className="flex items-center gap-2 pt-1 text-emerald-700 font-bold text-[11px]">
+            <div className="flex items-center gap-2 pt-1 text-[#1E3F4B] font-bold text-[11px]">
               <Check className="h-3.5 w-3.5" />
               <span>{isEn ? '34 / 34 Guides Verified & Cached' : '34 / 34 篇指南已全量就绪'}</span>
             </div>
@@ -3588,11 +3588,11 @@ function CareImage({ topic, className, showPreviewHint = false }: { topic: CareT
           )}
         </>
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-emerald-50/90 via-teal-50/50 to-slate-50 p-2 text-emerald-800/80 border border-emerald-100/70">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100/80 text-emerald-800 shadow-2xs">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#F4F7F8] via-[#FAF9F6] to-white p-2 text-[#1E3F4B]/80 border border-[#1E3F4B]/12">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E6EFF1] text-[#1E3F4B] shadow-2xs">
             <Icon className="h-4 w-4" />
           </span>
-          <span className="text-[10px] font-bold text-emerald-900 tracking-wide text-center leading-none">
+          <span className="text-[10px] font-bold text-[#1E3F4B] tracking-wide text-center leading-none">
             {categoryLabel}
           </span>
         </div>
@@ -3611,16 +3611,16 @@ function CareShareCardPreview({ topic }: { topic: CareTopic }) {
       className="mx-auto w-full max-w-[420px] rounded-[28px] bg-[#FFFDF8] p-6 text-left shadow-[0_18px_46px_rgba(39,54,45,0.12)] ring-1 ring-[#F1E9D8]"
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="text-[13px] font-black text-emerald-800">{isEn ? 'AquaGuide Care Card' : 'AquaGuide 养护卡'}</div>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700">{careCard.subtitle}</span>
+        <div className="text-[13px] font-black text-[#1E3F4B]">{isEn ? 'AquaGuide Care Card' : 'AquaGuide 养护卡'}</div>
+        <span className="rounded-full bg-[#F4F7F8] px-2.5 py-1 text-[10px] font-black text-[#1E3F4B]">{careCard.subtitle}</span>
       </div>
-      <div className="mt-2 h-1 w-16 rounded-full bg-emerald-100" />
+      <div className="mt-2 h-1 w-16 rounded-full bg-[#E6EFF1]" />
 
       <h2 className="mt-5 text-[24px] font-black leading-tight text-ink">{careCard.title}</h2>
       <p className="mt-2 text-[12px] font-medium leading-relaxed text-ink/56">{isEn ? 'A concise treatment card for the current situation.' : '一张给当前情况使用的简洁处理卡。'}</p>
 
-      <section className="mt-5 rounded-[20px] bg-emerald-50 px-4 py-3 ring-1 ring-emerald-100">
-        <div className="text-[12px] font-black text-emerald-800">{t('aquarium.keyConclusion')}</div>
+      <section className="mt-5 rounded-[20px] bg-[#F4F7F8] px-4 py-3 ring-1 ring-[#1E3F4B]/12">
+        <div className="text-[12px] font-black text-[#1E3F4B]">{t('aquarium.keyConclusion')}</div>
         <p className="mt-1 text-[13px] font-black leading-relaxed text-ink">{careCard.coreSummary}</p>
       </section>
 
@@ -3663,7 +3663,7 @@ function CareShareCardPreview({ topic }: { topic: CareTopic }) {
       </section>
 
       <div className="mt-6 flex items-center justify-between border-t border-[#F0E8D7] pt-3">
-        <span className="text-[12px] font-black text-emerald-800">{careCard.source}</span>
+        <span className="text-[12px] font-black text-[#1E3F4B]">{careCard.source}</span>
         <span className="text-[10px] font-bold text-ink/35">aquaguide.local</span>
       </div>
     </div>
@@ -3673,9 +3673,9 @@ function CareShareCardPreview({ topic }: { topic: CareTopic }) {
 function CareCardSection({ title, tone, children }: { title: string; tone: 'green' | 'orange'; children: ReactNode }) {
   return (
     <section className="mt-4">
-      <div className={`text-[13px] font-black ${tone === 'green' ? 'text-emerald-800' : 'text-orange-800'}`}>{title}</div>
+      <div className={`text-[13px] font-black ${tone === 'green' ? 'text-[#1E3F4B]' : 'text-orange-800'}`}>{title}</div>
       <div className="mt-2 grid gap-2">
-        <div className={`grid gap-2 rounded-[20px] px-3 py-3 ring-1 ${tone === 'green' ? 'bg-emerald-50/50 ring-emerald-100' : 'bg-orange-50/55 ring-orange-100'}`}>
+        <div className={`grid gap-2 rounded-[20px] px-3 py-3 ring-1 ${tone === 'green' ? 'bg-[#F4F7F8]/50 ring-[#1E3F4B]/12' : 'bg-orange-50/55 ring-orange-100'}`}>
           <div className="contents">{children}</div>
         </div>
       </div>
@@ -3694,7 +3694,7 @@ function CareCardChecklistItem({
 }) {
   return (
     <div className="grid grid-cols-[24px_1fr] gap-2 rounded-[15px] bg-white px-3 py-2.5">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-black text-white">{index}</span>
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1E3F4B] text-[10px] font-black text-white">{index}</span>
       <span className="min-w-0">
         <span className="block text-[12px] font-black leading-relaxed text-ink">{title}</span>
         {description && <span className="mt-0.5 block text-[11px] font-medium leading-relaxed text-ink/58">{description}</span>}
@@ -3841,9 +3841,9 @@ function StepDiagnosisPanel({
           icon: 'bg-sky-600 text-white',
         }
         : {
-          badge: 'bg-emerald-50 text-emerald-700',
-          panel: 'border-emerald-100 bg-emerald-50/70',
-          icon: 'bg-emerald-700 text-white',
+          badge: 'bg-[#F4F7F8] text-[#1E3F4B]',
+          panel: 'border-[#1E3F4B]/12 bg-[#F4F7F8]',
+          icon: 'bg-[#1E3F4B] text-white',
         };
 
   const updateAnswer = (key: keyof StepDiagnosisAnswers, value: StepDiagnosisAnswerValue) => {
@@ -3993,7 +3993,7 @@ function StepDiagnosisPanel({
   };
 
   return (
-    <section className="mt-4 rounded-[22px] border border-emerald-100 bg-[#F8FCF8] p-3 shadow-sm">
+    <section className="mt-4 rounded-[22px] border border-[#1E3F4B]/12 bg-[#FAF9F6] p-3 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-[16px] font-black text-ink">{isEn ? 'Quick check' : '快速检查'}</div>
@@ -4005,7 +4005,7 @@ function StepDiagnosisPanel({
           <button
             type="button"
             onClick={resetDiagnosis}
-            className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-emerald-700 shadow-sm"
+            className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-[#1E3F4B] shadow-sm"
           >
             {isEn ? 'Check again' : '重新检查'}
           </button>
@@ -4013,7 +4013,7 @@ function StepDiagnosisPanel({
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white">
         <div
-          className="h-full rounded-full bg-emerald-700 transition-all"
+          className="h-full rounded-full bg-[#1E3F4B] transition-all"
           style={{ width: `${isResultStep ? 100 : diagnosisQuestions.length > 0 ? (answeredCount / diagnosisQuestions.length) * 100 : 0}%` }}
         />
       </div>
@@ -4038,7 +4038,7 @@ function StepDiagnosisPanel({
                       result: null,
                     }))}
                     className={`rounded-full border px-3 py-2 text-[11px] font-black transition-colors ${
-                      selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-border bg-bg text-ink/58'
+                      selected ? 'border-emerald-700 bg-[#1E3F4B] text-white' : 'border-border bg-bg text-ink/58'
                     }`}
                     title={issue.description}
                   >
@@ -4064,7 +4064,7 @@ function StepDiagnosisPanel({
                       result: null,
                     }))}
                     className={`min-h-11 shrink-0 rounded-full px-3 py-2 text-[11px] font-black ${
-                      diagnosisState.targetAquariumId === aquarium.id ? 'bg-emerald-700 text-white' : 'bg-bg text-ink/55'
+                      diagnosisState.targetAquariumId === aquarium.id ? 'bg-[#1E3F4B] text-white' : 'bg-bg text-ink/55'
                     }`}
                   >
                     {aquarium.name}
@@ -4094,7 +4094,7 @@ function StepDiagnosisPanel({
                     aria-pressed={diagnosisState.target.scope === scope}
                     className={`min-h-11 rounded-[14px] border px-3 py-2 text-[11px] font-black transition-colors ${
                       diagnosisState.target.scope === scope
-                        ? 'border-emerald-700 bg-emerald-700 text-white'
+                        ? 'border-emerald-700 bg-[#1E3F4B] text-white'
                         : 'border-border bg-bg text-ink/58'
                     }`}
                   >
@@ -4122,7 +4122,7 @@ function StepDiagnosisPanel({
                         })}
                         aria-pressed={selected}
                         className={`grid min-h-14 grid-cols-[44px_minmax(0,1fr)] items-center gap-2 rounded-[14px] border p-2 text-left transition-colors ${
-                          selected ? 'border-emerald-700 bg-emerald-50' : 'border-border bg-bg'
+                          selected ? 'border-emerald-700 bg-[#F4F7F8]' : 'border-border bg-bg'
                         }`}
                       >
                         <img
@@ -4146,11 +4146,11 @@ function StepDiagnosisPanel({
             {diagnosisQuestions.map((question, index) => (
               <div key={question.id} className="rounded-[18px] bg-white p-3 shadow-sm">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-black text-emerald-700">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F4F7F8] text-[10px] font-black text-[#1E3F4B]">
                     {index + 1}
                   </span>
                   <div>
-                    <div className="text-[11px] font-black text-emerald-700">{issueMeta.label}</div>
+                    <div className="text-[11px] font-black text-[#1E3F4B]">{issueMeta.label}</div>
                     <div className="mt-0.5 text-[14px] font-black leading-relaxed text-ink">{question.question}</div>
                   </div>
                 </div>
@@ -4163,7 +4163,7 @@ function StepDiagnosisPanel({
                         type="button"
                         onClick={() => updateAnswer(question.id, option.value)}
                         className={`rounded-full border px-3 py-2 text-[11px] font-black transition-colors ${
-                          selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-border bg-bg text-ink/55'
+                          selected ? 'border-emerald-700 bg-[#1E3F4B] text-white' : 'border-border bg-bg text-ink/55'
                         }`}
                       >
                         {option.label}
@@ -4179,7 +4179,7 @@ function StepDiagnosisPanel({
             type="button"
             onClick={showResult}
             disabled={!isReady}
-            className="h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800 disabled:bg-ink/15 disabled:text-ink/35"
+            className="h-11 w-full rounded-full bg-[#1E3F4B] text-sm font-black text-white hover:bg-emerald-800 disabled:bg-ink/15 disabled:text-ink/35"
           >
             {isReady
               ? (isEn ? 'View recommendations' : '查看处理建议')
@@ -4195,7 +4195,7 @@ function StepDiagnosisPanel({
           <div className="p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[11px] font-black text-emerald-800">{isEn ? 'Check complete' : '检查完成'}</div>
+                <div className="text-[11px] font-black text-[#1E3F4B]">{isEn ? 'Check complete' : '检查完成'}</div>
                 <h3 className="mt-0.5 text-[19px] font-black leading-tight text-ink">{diagnosisState.result.riskLabel}</h3>
               </div>
               <span className={`shrink-0 rounded-full px-2.5 py-1.5 text-[10px] font-black ${resultTone.badge}`}>
@@ -4240,7 +4240,7 @@ function StepDiagnosisPanel({
               <ol className="mt-3 grid gap-2">
                 {diagnosisState.result.todayActions.slice(0, 3).map((action, index) => (
                   <li key={action} className="grid grid-cols-[24px_minmax(0,1fr)] gap-2 rounded-[13px] bg-white/85 px-2.5 py-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-black text-emerald-800 shadow-sm">{index + 1}</span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-black text-[#1E3F4B] shadow-sm">{index + 1}</span>
                     <span className="min-w-0 text-[12px] font-black leading-5 text-ink">
                       <span data-care-action-text>{action}</span>
                       <ActionEvidenceInline evidence={getCareActionEvidenceForText(topic, 'immediate', action, index)} isEn={isEn} />
@@ -4303,13 +4303,13 @@ function StepDiagnosisPanel({
             )}
 
             {diagnosisState.result.riskLevel === 'unknown' ? (
-              <Button type="button" onClick={resetDiagnosis} className="mt-3 h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800">
+              <Button type="button" onClick={resetDiagnosis} className="mt-3 h-11 w-full rounded-full bg-[#1E3F4B] text-sm font-black text-white hover:bg-emerald-800">
                 {isEn ? 'Complete Key Checks' : '补充关键检查'}
               </Button>
             ) : (
               <section className="mt-3" data-care-diagnosis-follow-up>
                 {!diagnosisState.followUpStarted ? (
-                  <Button type="button" onClick={startDiagnosisFollowUp} className="h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800">
+                  <Button type="button" onClick={startDiagnosisFollowUp} className="h-11 w-full rounded-full bg-[#1E3F4B] text-sm font-black text-white hover:bg-emerald-800">
                     {isEn ? 'I did step 1 — recheck now' : '已完成第 1 步，开始复查'}
                   </Button>
                 ) : !diagnosisState.followUpDecision ? (
@@ -4338,7 +4338,7 @@ function StepDiagnosisPanel({
                     </div>
                   </div>
                 ) : (
-                  <div className={`rounded-[18px] border p-3 ${diagnosisState.followUpDecision.status === 'escalate' ? 'border-red-100 bg-red-50/70' : diagnosisState.followUpDecision.status === 'stop' ? 'border-emerald-100 bg-emerald-50/80' : 'border-amber-100 bg-amber-50/70'}`} data-follow-up-status={diagnosisState.followUpDecision.status}>
+                  <div className={`rounded-[18px] border p-3 ${diagnosisState.followUpDecision.status === 'escalate' ? 'border-red-100 bg-red-50/70' : diagnosisState.followUpDecision.status === 'stop' ? 'border-[#1E3F4B]/12 bg-[#F4F7F8]' : 'border-amber-100 bg-amber-50/70'}`} data-follow-up-status={diagnosisState.followUpDecision.status}>
                     <div className="text-[13px] font-black text-ink">{diagnosisState.followUpDecision.headline}</div>
                     <div className="mt-2 rounded-[13px] bg-white/90 px-3 py-2.5">
                       <div className="text-[10px] font-black text-ink/50">{diagnosisState.followUpDecision.status === 'stop' ? (isEn ? 'What to do now' : '现在怎么做') : (isEn ? 'Next action' : '下一步')}</div>
@@ -4351,7 +4351,7 @@ function StepDiagnosisPanel({
                       <span className="font-black text-ink/75">{isEn ? 'Stop condition: ' : '停止条件：'}</span>{diagnosisState.followUpDecision.stopCondition}
                     </div>
                     {diagnosisState.followUpDecision.status === 'continue' && (
-                      <Button type="button" onClick={continueDiagnosisFollowUp} className="mt-3 h-10 w-full rounded-full bg-emerald-700 text-[12px] font-black text-white hover:bg-emerald-800">
+                      <Button type="button" onClick={continueDiagnosisFollowUp} className="mt-3 h-10 w-full rounded-full bg-[#1E3F4B] text-[12px] font-black text-white hover:bg-emerald-800">
                         {isEn ? 'Do this step, then recheck' : '完成这一步后再次复查'}
                       </Button>
                     )}
@@ -4365,7 +4365,7 @@ function StepDiagnosisPanel({
                 <button
                   type="button"
                   onClick={onScheduleFollowUp}
-                  className="mt-2 min-h-10 w-full rounded-full border border-emerald-200 bg-white px-3 text-[11px] font-black text-emerald-800"
+                  className="mt-2 min-h-10 w-full rounded-full border border-[#1E3F4B]/15 bg-white px-3 text-[11px] font-black text-[#1E3F4B]"
                 >
                   {isEn ? 'Set follow-up time' : '设置复查时间'}
 
@@ -4373,7 +4373,7 @@ function StepDiagnosisPanel({
               </section>
             )}
             {followUpFeedback && (
-              <div role="status" className="mt-2 rounded-[15px] bg-emerald-50 px-3 py-2.5 text-center text-[11px] font-black text-emerald-800">
+              <div role="status" className="mt-2 rounded-[15px] bg-[#F4F7F8] px-3 py-2.5 text-center text-[11px] font-black text-[#1E3F4B]">
                 {followUpFeedback}
               </div>
             )}
@@ -4420,7 +4420,7 @@ function ActionEvidenceInline({ evidence, isEn, presentation = 'default' }: { ev
     <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-care-action-evidence={evidence.id} data-care-action-review-status={evidence.reviewStatus} data-care-action-execution-status={evidence.executionStatus}>
       <span className={`rounded-full px-2 py-1 text-[9px] font-black ${
         evidence.reviewStatus === 'reviewed'
-          ? 'bg-emerald-50 text-emerald-800'
+          ? 'bg-[#F4F7F8] text-[#1E3F4B]'
           : evidence.executionStatus === 'review_required'
             ? 'bg-amber-50 text-amber-800'
             : 'bg-slate-100 text-slate-600'
@@ -4436,7 +4436,7 @@ function ActionEvidenceInline({ evidence, isEn, presentation = 'default' }: { ev
           rel="noreferrer"
           title={`${reference.publisher} · ${reference.title}`}
           aria-label={isEn ? `Open source: ${reference.publisher}` : `打开来源：${reference.publisher}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-100 bg-white text-emerald-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1E3F4B]/12 bg-white text-[#1E3F4B] hover:bg-[#F4F7F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30"
           data-action-kind="external"
         >
           <ExternalLink className="h-3.5 w-3.5" />
@@ -5377,14 +5377,14 @@ export function CareArticleDetail({
                   type="button"
                   onClick={() => setSelectedReminderOption(option)}
                   className={`rounded-[16px] border px-3 py-3 text-left text-[13px] font-black transition-colors ${
-                    selectedReminderOption === option ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-border bg-bg text-ink/68'
+                    selectedReminderOption === option ? 'border-[#1E3F4B]/15 bg-[#F4F7F8] text-[#1E3F4B]' : 'border-border bg-bg text-ink/68'
                   }`}
                 >
                   {option}
                 </button>
               ))}
             </div>
-            <Button type="button" onClick={() => void confirmReminder()} disabled={isReminderSaving} aria-busy={isReminderSaving} className="mt-4 h-11 w-full rounded-full bg-emerald-700 text-sm font-black text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+            <Button type="button" onClick={() => void confirmReminder()} disabled={isReminderSaving} aria-busy={isReminderSaving} className="mt-4 h-11 w-full rounded-full bg-[#1E3F4B] text-sm font-black text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
               {isReminderSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" />}
               {isReminderSaving ? (isEn ? 'Saving…' : '正在保存…') : (isEn ? 'Confirm Settings' : '确认设置')}
             </Button>

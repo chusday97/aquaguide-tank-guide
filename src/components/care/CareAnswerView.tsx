@@ -59,7 +59,7 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         if (en) return false;
         const soundsLikeUserAskingHow = /怎么|如何|能不能|可以吗|要不要|多久|几天|几分之一|最多|用什么|哪个/.test(chip);
         if (soundsLikeUserAskingHow) return false;
-        return /有没有|是不是|吗[？?]?$|了吗|缸里.*还有|最近.*换水|平时.*喂|现在.*几度|水温.*多少/.test(chip);
+        return /有没有|是不是|吗[？?]?$|了吗|缸里.*还有|最近.*换水|平时.*喂|(?:现在|目前|当前|大概|实际).{0,4}(?:多少度|几度|多大|几升|几条|什么情况)|(?:水温|温度).{0,4}(?:多少度|几度|多少)|(?:鱼缸|缸).{0,4}(?:多大|几升|养了几条)/.test(chip);
       };
 
       const normalizePrompt = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
@@ -76,7 +76,7 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         if (isAdvisorQuestion(chip)) return false;
         if (/怎么困水才安全/.test(chip) && !/困水|除氯/.test(bodyText)) return false;
         if (/没试纸怎么[看判]/.test(chip) && !/试纸|氨|亚硝酸盐|测水/.test(bodyText)) return false;
-        if (/身上没白点[，,]就是不吃食/.test(chip) && !/白点/.test(bodyText)) return false;
+        if (/身上没白点[，,\s]*(?:就是|但)?不吃食/.test(chip) && !/白点/.test(bodyText)) return false;
         return true;
       });
 
@@ -225,8 +225,8 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
 
         {/* 2. 养护小贴士 (Conditional Tip) */}
         {Boolean(sections.sourceCondition) && (
-          <section data-care-answer-source-condition className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 px-3.5 py-2.5 space-y-1 text-left">
-            <div className="text-[12px] font-semibold text-emerald-900">
+          <section data-care-answer-source-condition className="rounded-xl border border-[#1E3F4B]/15 bg-[#F4F7F8] px-3.5 py-2.5 space-y-1 text-left">
+            <div className="text-[12px] font-semibold text-[#1E3F4B]">
               {isEn ? '📌 Care Tip' : '📌 养护小贴士'}
             </div>
             <p className="text-[13px] leading-relaxed text-slate-800">{inline(sections.sourceCondition)}</p>

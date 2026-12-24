@@ -58,7 +58,7 @@ export const StandardSubpageHeader: React.FC<StandardSubpageHeaderProps> = ({
               <SmartBackButton fallbackPath={backFallbackPath} />
             )}
             {eyebrow && (
-              <span className="flex items-center gap-1.5 text-emerald-800 text-[11px] font-extrabold uppercase tracking-[0.14em]">
+              <span className="flex items-center gap-1.5 text-[#1E3F4B] text-[11px] font-extrabold uppercase tracking-[0.14em]">
                 {eyebrow}
               </span>
             )}

@@ -990,7 +990,7 @@ export default function CollectionHub() {
               onClick={() => setIsExploreDrawerOpen(true)}
               className="interactive-tank-tool cursor-pointer"
             >
-              <Compass className="h-4 w-4 text-emerald-700" />
+              <Compass className="h-4 w-4 text-[#1E3F4B]" />
               <span>
                 <span className="sm:hidden">{isEn ? 'Explore' : '探索物种'}</span>
                 <span className="hidden sm:inline">{isEn ? 'Browse Species' : '探索新物种'}</span>
@@ -1001,7 +1001,7 @@ export default function CollectionHub() {
               onClick={() => setIsWishlistDrawerOpen(true)}
               className="interactive-tank-tool cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 text-emerald-700" />
+              <Sparkles className="h-4 w-4 text-[#1E3F4B]" />
               <span>
                 <span className="sm:hidden">{isEn ? 'Wishlist' : '心愿清单'}</span>
                 <span className="hidden sm:inline">{isEn ? 'Species Wishlist' : '种草图鉴'}</span>
@@ -1513,7 +1513,7 @@ export default function CollectionHub() {
                           </div>
                           <div className="flex items-center gap-1.5 text-[10px] font-mono">
                             {month.addedCount > 0 && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-[#F4F7F8] text-[#1E3F4B] border border-[#1E3F4B]/15 font-bold">
                                 迎新 +{month.addedCount}
                               </span>
                             )}
@@ -1535,7 +1535,7 @@ export default function CollectionHub() {
                                 className={`flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full border text-[10.5px] shrink-0 cursor-pointer transition-all ${
                                   sp.isDeceased
                                     ? 'bg-stone-50 border-stone-200 text-stone-600'
-                                    : 'bg-emerald-50/60 border-emerald-200/70 text-emerald-900 hover:bg-emerald-100/70'
+                                    : 'bg-[#F4F7F8]/60 border-[#1E3F4B]/15 text-[#1E3F4B] hover:bg-[#E6EFF1]/70'
                                 }`}
                               >
                                 <span className="h-6 w-6 rounded-full bg-white border border-slate-200/60 overflow-hidden flex items-center justify-center shrink-0">
@@ -1575,7 +1575,7 @@ export default function CollectionHub() {
                                     ({evt.subtitle})
                                   </span>
                                 </div>
-                                <span className={`font-mono font-bold text-[10.5px] shrink-0 ${evt.isDeceased ? 'text-rose-600' : 'text-emerald-700'}`}>
+                                <span className={`font-mono font-bold text-[10.5px] shrink-0 ${evt.isDeceased ? 'text-rose-600' : 'text-[#1E3F4B]'}`}>
                                   {evt.isDeceased ? `-${evt.qty} 尾` : `+${evt.qty} 尾`}
                                 </span>
                               </div>
@@ -1609,7 +1609,7 @@ export default function CollectionHub() {
                               ) : (
                                 <span className="text-lg">{item.isCurrent ? '🐟' : '🕯️'}</span>
                               )}
-                              <span className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-white ${item.isCurrent ? 'bg-emerald-500' : 'bg-stone-400'}`} />
+                              <span className={`absolute bottom-0.5 right-0.5 h-2 w-2 rounded-full border border-white ${item.isCurrent ? 'bg-[#F4F7F8]0' : 'bg-stone-400'}`} />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-baseline gap-1.5">
@@ -1618,7 +1618,7 @@ export default function CollectionHub() {
                                 </h4>
                                 <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border shrink-0 ${
                                   item.isCurrent
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200/70'
+                                    ? 'bg-[#F4F7F8] text-[#1E3F4B] border-[#1E3F4B]/15'
                                     : 'bg-stone-100 text-stone-600 border-stone-200'
                                 }`}>
                                   {item.isCurrent ? '在养' : '已告别'}
@@ -1750,7 +1750,7 @@ export default function CollectionHub() {
         onClose={() => setIsExploreDrawerOpen(false)}
         title={isEn ? 'Explore & Discover Species' : '物种探索与入缸候选'}
         subtitle={isEn ? '500+ aquatic species with compatibility profiles' : '探索 500+ 精选水族生物，支持一键种草与加入鱼缸'}
-        icon={<Compass className="h-5 w-5 text-emerald-700" />}
+        icon={<Compass className="h-5 w-5 text-[#1E3F4B]" />}
       >
         <div className="flex flex-col gap-3 pb-6">
           <div className="relative w-full">
@@ -1803,7 +1803,7 @@ export default function CollectionHub() {
                         {fish.scientificName || fish.category}
                       </div>
                       <div className="mt-1 flex items-center gap-1.5">
-                        <span className="text-[9.5px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-100/80">
+                        <span className="text-[9.5px] font-semibold text-[#1E3F4B] bg-[#F4F7F8] px-1.5 py-0.2 rounded border border-[#1E3F4B]/12">
                           {fish.difficulty === 'Easy' ? '新手适宜' : '进阶'}
                         </span>
                         <span className="text-[10px] text-[#1E3F4B] font-bold">
@@ -1962,7 +1962,7 @@ export default function CollectionHub() {
                 ? 'Your tank life logs, care favorites, and species wishlist are saved in local storage with automatic cloud backup.'
                 : '您的鱼缸生息履历、养护收藏及种草生物均已持久化保存在当前设备，并支持自动云端备份。'}
             </p>
-            <div className="flex items-center gap-2 pt-1 text-emerald-700 font-bold text-[11px]">
+            <div className="flex items-center gap-2 pt-1 text-[#1E3F4B] font-bold text-[11px]">
               <Check className="h-3.5 w-3.5" />
               <span>{isEn ? 'Data Synced & Safe' : '数据已就绪且自动同步'}</span>
             </div>
