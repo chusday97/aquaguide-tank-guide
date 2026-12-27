@@ -167,11 +167,12 @@ export const retrievePublicClinicalSymptomPassages=(
    +(shared.length>=2&&f.terms.length<=3?2:0);
   return{fact:f,score,matched:shared.length};
  }).filter(x=>x.matched>=(current.length>=2?2:1)&&x.score>=(current.length>=2?2:1)
-   // Standalone explicitly observed white marks have only one specialist
-   // term in the existing excerpt registry; a NEGATED white sign never enters
-   // `current` and therefore cannot exploit this evidence recall exception.
-   ||x.matched>=1&&current.includes('white')&&x.fact.terms.includes('white'))
-  .sort((a,b)=>b.score-a.score||((a.fact.publisher==='UF/IFAS Extension'?3:a.fact.publisher==='Practical Fishkeeping'?2:1)
+    // A broad mention of whiteness does not entail the cited white spots/film:
+    // only admit the one-term exception for the exact visible morphology described.
+    // Cotton-like lesions remain an evidence gap unless supported directly.
+    ||x.matched>=1&&current.includes('white')&&x.fact.terms.includes('white')
+      &&/(?:白点|白斑|白膜|白色.{0,2}(?:斑|点))/u.test(question))
+   .sort((a,b)=>b.score-a.score||((a.fact.publisher==='UF/IFAS Extension'?3:a.fact.publisher==='Practical Fishkeeping'?2:1)
     -(b.fact.publisher==='UF/IFAS Extension'?3:b.fact.publisher==='Practical Fishkeeping'?2:1))*(-1)
     ||a.fact.id.localeCompare(b.fact.id));
  if(!matches.length)return[];

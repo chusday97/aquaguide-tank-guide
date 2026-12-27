@@ -33,6 +33,7 @@ import {
 import { getSpeciesHousingAuthority } from '../../modules/knowledge/speciesHousingAuthority';
 import { getCompatibilitySpeciesOverview } from '../../services/compatibility/compatibility-species-overview.service';
 import { buildBeginnerSpeciesSummary } from '../../modules/knowledge/speciesBeginnerSummary';
+import { SpeciesSpecBar } from './SpeciesSpecBar';
 import { buildSpeciesKnowledgeProfile } from '../../modules/knowledge/speciesKnowledge';
 import {
   formatUserFacingFeedingText,
@@ -577,22 +578,12 @@ export function UnifiedSpeciesDetailDialog({
                 {/* 标本大图与特征胶囊 */}
                 <div className="relative overflow-hidden rounded-[16px] border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-2xs text-center">
                   <div className="relative mx-auto my-1 flex h-[150px] sm:h-[180px] w-full max-w-md items-center justify-center">
-                    <button
-                      type="button"
-                      onClick={() => openSpeciesPreview(selectedGroupVariant)}
-                      className="group relative flex h-full w-full items-center justify-center cursor-zoom-in"
-                      aria-label={`放大查看${selectedGroupVariant.name}`}
-                    >
-                      <ResilientImage
-                        key={selectedGroupVariant.id}
-                        src={heroDetailImage}
-                        alt={selectedGroupVariant.name}
-                        className="max-h-full max-w-[85%] object-contain drop-shadow-[0_8px_16px_rgba(20,20,15,0.08)] transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <span className="absolute bottom-1 right-2 rounded-full border border-black/10 bg-white/90 px-1.5 py-0.2 font-mono text-[8.5px] font-medium text-slate-600 shadow-2xs backdrop-blur-xs">
-                        {isEn ? 'Enlarge' : '查看大图'}
-                      </span>
-                    </button>
+                    <ResilientImage
+                      key={selectedGroupVariant.id}
+                      src={heroDetailImage}
+                      alt={selectedGroupVariant.name}
+                      className="max-h-full max-w-[85%] object-contain drop-shadow-[0_8px_16px_rgba(20,20,15,0.08)]"
+                    />
                   </div>
 
                   <h3 className="text-[16px] sm:text-[18px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -1069,7 +1060,10 @@ export function UnifiedSpeciesDetailDialog({
                       const m = text.match(
                         /(\d+(?:\.\d+)?)(?:\s*[–—-]\s*(\d+(?:\.\d+)?))?\s*cm/i
                       );
-                      if (m) return `${m[1]}${m[2] ? '–' + m[2] : ''} cm`;
+                      if (m) {
+                        const fmt = (n: string) => Number(n).toFixed(1).replace(/\.0$/, '');
+                        return `${fmt(m[1])}${m[2] ? '–' + fmt(m[2]) : ''} cm`;
+                      }
                     }
                     if (key === 'tank_size') {
                       const footprint = text.match(
@@ -1081,8 +1075,8 @@ export function UnifiedSpeciesDetailDialog({
                       const m = text.match(/(\d+(?:\.\d+)?)\s*L\b/i);
                       if (m) {
                         return `${
-                          /(?:≥|至少|不低于)\s*\d+\s*L/i.test(text) ? '≥' : '约'
-                        }${m[1]}L`;
+                          /(?:≥|至少|不低于)\s*\d+(?:\.\d+)?\s*L/i.test(text) ? '≥' : '约'
+                        }${Math.round(Number(m[1]))}L`;
                       }
                     }
                     if (key === 'group_size') {
@@ -1148,7 +1142,7 @@ export function UnifiedSpeciesDetailDialog({
                         sourceRef?.sourceScope || 'none'
                       }
                       data-atlas-care-source-matched={String(exact)}
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      className="grid grid-cols-2 gap-2.5"
                     >
                       {sourceRef && (genusContextOnly || tradeIdentityOnly) && (
                         <aside
@@ -1194,43 +1188,36 @@ export function UnifiedSpeciesDetailDialog({
                         const approved = !!verified[key];
                         const ref = findReference(key);
                         const fallbackVal = catalogFallback[key];
-                        const displayVal = verified[key] || (ref ? compactCare(key, ref.value) : fallbackVal);
-                        if (!displayVal) return null;
+                        const rawDisplayVal = verified[key] || (ref ? compactCare(key, ref.value) : fallbackVal);
+                        if (!rawDisplayVal) return null;
+                        const displayVal = rawDisplayVal
+                          .replace(/原种属于群养鱼[，,]?\s*来源未给最低尾数/g, '建议成群饲养')
+                          .replace(/(\d+)\.85\s*L/g, (_, n) => `${Number(n) + 1}L`)
+                          .replace(/(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)/g, '$1–$2');
                         const status = approved ? 'reviewed' : ref ? 'source_reference' : 'catalog_reference';
                         const range = key === 'temperature' ? temp : key === 'ph' ? ph : null;
-                        const lower = key === 'temperature' ? 16 : 4.5;
-                        const upper = key === 'temperature' ? 34 : 9;
-                        const left = range ? Math.max(0, Math.min(100, ((range.min - lower) / (upper - lower)) * 100)) : 0;
-                        const width = range ? Math.max(8, Math.min(100 - left, ((range.max - range.min) / (upper - lower)) * 100)) : 0;
 
                         return (
                           <article
                             key={key}
                             data-atlas-care-field={key}
                             data-atlas-care-status={status}
-                            className={`rounded-[16px] border border-[#1E3F4B]/8 bg-white p-3 shadow-2xs ${
+                            className={`min-w-0 rounded-[16px] border border-[#1E3F4B]/8 bg-white p-3 shadow-2xs ${
                               full ? 'col-span-2' : ''
                             }`}
                           >
                             <span className="text-[11px] font-semibold text-[#6A8389]">{label}</span>
-                            <p data-atlas-care-primary={key} className="mt-1 text-[13.5px] font-bold leading-snug text-[#1E3F4B]">
+                            <p data-atlas-care-primary={key} className="mt-1 text-[13.5px] font-bold leading-snug text-[#1E3F4B] break-words">
                               {displayVal}
                             </p>
-                            {approved && range && (
-                              <div className="mt-2 relative h-1.5 overflow-hidden rounded-full bg-[#1E3F4B]/10">
-                                <div
-                                  className="absolute inset-y-0 rounded-full bg-[#1E3F4B]"
-                                  style={{ left: `${left}%`, width: `${width}%` }}
-                                />
-                              </div>
-                            )}
-                            {approved && key === 'tank_size' && minTank && (
-                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#1E3F4B]/10">
-                                <div
-                                  className="h-full rounded-full bg-[#1E3F4B]"
-                                  style={{ width: `${Math.max(12, Math.min(100, (minTank / 160) * 100))}%` }}
-                                />
-                              </div>
+                            {(key === 'temperature' || key === 'ph' || key === 'tank_size') && (
+                              <SpeciesSpecBar
+                                field={key}
+                                displayVal={displayVal}
+                                parsedRange={range}
+                                parsedMinLiters={key === 'tank_size' ? minTank : null}
+                                isEn={Boolean(isEn)}
+                              />
                             )}
                           </article>
                         );
@@ -1358,27 +1345,6 @@ export function UnifiedSpeciesDetailDialog({
                     className={`h-4 w-4 ${inWishlist ? 'fill-current' : ''}`}
                   />
                 </button>
-
-                {(Boolean(onRecordDeath) || owned) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsDeathFormOpen(true);
-                      setDeathDate(getLocalDateValue());
-                      setDeathCauseCodes([]);
-                      setDeathReason('');
-                      setDeathError('');
-                      setMemorialSubmissionUncertain(false);
-                    }}
-                    className="flex h-9 shrink-0 items-center justify-center gap-1 rounded-[10px] border border-slate-200 bg-white px-2.5 text-[11.5px] font-semibold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer"
-                    title={isEn ? 'Record memorial' : '离世登记'}
-                  >
-                    <span>🕯️</span>
-                    <span className="hidden sm:inline">
-                      {isEn ? 'Memorial' : '离世登记'}
-                    </span>
-                  </button>
-                )}
 
                 <button
                   type="button"

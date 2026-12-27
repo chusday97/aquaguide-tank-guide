@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — NOT CURRENT STATUS OR NEXT ACTION.** Retained for traceability only. Current project state is root `CURRENT_STATE.md`; current backlog is root `BACKLOG.md`; sole active execution contract is `.ai/ACTIVE_STAGE_CONTRACT.md`. If this file conflicts with those sources, ignore the stale status below.
+
 ## TOP CURRENT QUEUE — 2026-10-13 Compatibility V4 AI shadow
 
 1. DONE: stop mechanical species waves after promotion queue reaches zero.

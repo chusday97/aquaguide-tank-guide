@@ -380,20 +380,20 @@ button.font-serif {
 
 @container encyclopedia-workspace (min-width: 960px) {
   .aquaguide-app.desktop-shell-active .encyclopedia-workspace #atlas-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 767px) {
   .aquaguide-app.desktop-shell-active .atlas-sticky-toolbar {
     position: sticky;
-    top: -16px;
-    z-index: 80;
-    margin-bottom: 12px;
-    padding: 24px 8px 12px;
-    border-radius: 18px;
-    background: #dfe8e5;
-    box-shadow: 0 16px 28px rgba(27, 77, 62, 0.1);
+    top: 0;
+    z-index: 40;
+    margin-bottom: 8px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
@@ -529,12 +529,10 @@ button.font-serif {
   width:min(100%,1020px);
   margin-inline:auto;
   padding:24px 28px;
-  border:1px solid #e1ebe5;
   border-radius:20px;
-  background:#f7faf8;
 }
 .care-workspace-shell:not(.care-workspace-shell--scene) [data-care-qa-result] {
-  border:1px solid #e1ebe5;
+  border:0;
   box-shadow:none;
 }
 .care-guide-catalog {width:100%;min-width:0;}
@@ -817,16 +815,16 @@ button.font-serif {
   }
 
   .atlas-sticky-toolbar {
-    position: sticky;
-    top: -24px;
-    z-index: 80;
+    position: relative;
+    top: 0;
+    z-index: 10;
     isolation: isolate;
     margin-top: 0;
-    margin-bottom: 16px;
-    padding: 36px 12px 16px;
-    background: #dfe8e5;
+    margin-bottom: 12px;
+    padding: 0;
+    background: transparent;
     backdrop-filter: none;
-    box-shadow: 0 22px 34px rgba(27, 77, 62, 0.12);
+    box-shadow: none;
   }
 
   .atlas-sticky-toolbar::before {
@@ -835,12 +833,11 @@ button.font-serif {
 
   .atlas-sticky-toolbar[data-scrolled="true"] {
     top: 8px !important;
-    padding: 8px 14px !important;
-    border-radius: 22px !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(14px) !important;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1) !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
   }
 
   .atlas-sticky-toolbar[data-scrolled="true"]::before {
@@ -1722,7 +1719,7 @@ select {
 }
 
 :root {
-    --background: #FDFCF8;
+    --background: #F7F5F0;
     --foreground: #1A1A1A;
     --card: #FFFFFF;
     --card-foreground: #1A1A1A;
@@ -2392,7 +2389,7 @@ select {
 
   /* 分屏模式下：左侧吸顶折叠工具栏常驻置顶，搜索框永远完整展示在首行 */
   .encyclopedia-workspace[data-drawer-open="true"] .atlas-sticky-toolbar {
-    position: sticky !important;
+    position: relative !important;
     top: 0px !important;
     z-index: 90 !important;
     padding: 10px 12px !important;
@@ -2748,7 +2745,7 @@ select {
     flex-shrink: 0 !important;
   }
 
-  /* 移动端图鉴传统浏览搜索条：自然流式排版，层级严格低于移动端常驻顶栏，杜绝滚动穿插重叠遮挡 */
+  /* 移动端图鉴搜索区回归自然流式排版；吸顶统一由全局 40px 贴合副栏承担 */
   .atlas-sticky-toolbar {
     position: relative !important;
     top: 0 !important;
@@ -2986,5 +2983,20 @@ select {
   border-left: 1px solid rgba(220, 215, 205, 0.85);
   box-shadow: -12px 0 36px rgba(18, 38, 32, 0.12);
 }
+
+:root[data-font-style="serif"] body {
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, Cambria, "Times New Roman", serif;
+}
+
+@keyframes aqua-stage-swim-a {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes aqua-stage-swim-b {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.5px); }
+}
+.aqua-stage-swim-a { animation: aqua-stage-swim-a 4.4s ease-in-out infinite; }
+.aqua-stage-swim-b { animation: aqua-stage-swim-b 5.0s ease-in-out infinite; }
 
 

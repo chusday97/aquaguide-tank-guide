@@ -22,7 +22,8 @@ def infer_housing(fish):
     category = fish.get("category", "")
     temperament = fish.get("temperament", "Peaceful")
     size = fish.get("size", "Small")
-    blob = f"{name} {sci} {category}"
+    identity_blob = f"{name} {sci}"
+    blob = f"{identity_blob} {category}"
 
     if any(token in blob for token in ["水草", "硬景", "底床", "沉木", "石", "榕", "藻", "萍", "蕨", "椒草", "Moss", "Anubias", "Cryptocoryne"]):
         return "适合混养", "属于造景或植物类，不会主动攻击鱼虾；主要注意光照、底床和是否会被草食性鱼啃食。"
@@ -30,13 +31,13 @@ def infer_housing(fish):
     if any(token in blob for token in ["龟", "角蛙", "蝾螈", "六角恐龙", "Ambystoma", "Ceratophrys", "Cynops"]):
         return "建议单养", "两栖/爬宠与观赏鱼的环境需求和捕食风险差异较大，容易咬伤或吞食小鱼，建议单独饲养。"
 
-    if any(token in blob for token in ["斗鱼", "Betta"]):
+    if any(token in identity_blob for token in ["斗鱼", "Betta", "Macropodus"]):
         return "建议单养", "斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。"
 
     if any(token in blob for token in ["魟", "龙鱼", "雀鳝", "恐龙鱼", "狮子鱼", "狗头", "娃娃", "河豚", "Puffer", "Potamotrygon", "Scleropages"]):
         return "建议单养", "该类生物捕食性强或体型差异风险高，容易吞食小鱼、小虾或攻击同缸生物，建议单独饲养或专业级混养。"
 
-    if any(token in blob for token in ["地图鱼", "罗汉", "非洲王子", "慈鲷", "Cichlid", "Cichlidae"]):
+    if "慈鲷" in category or any(token in identity_blob for token in ["地图鱼", "罗汉", "非洲王子", "Cichlid", "Cichlidae"]):
         return "谨慎混养", "慈鲷类常有领地意识，繁殖期或空间不足时容易追咬；只建议与体型接近、水质需求一致的鱼混养。"
 
     if "海水鱼" in category or any(token in blob for token in ["珊瑚", "海葵", "Clownfish", "Tang"]):

@@ -6,6 +6,7 @@ import {
   useRef,
   useEffect,
   useState,
+  useTransition,
   type ReactNode,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,6 +29,7 @@ type WorkspaceNavigationValue = {
   captureContext: (sourceId?: string) => WorkspaceNavigationContext;
   restoreContext: (context: WorkspaceNavigationContext) => Promise<boolean>;
   registerNavigationGuard: (guard: ((targetPath: string) => boolean) | null) => () => void;
+  isRoutePending: boolean;
 };
 
 const WorkspaceNavigationContextValue = createContext<WorkspaceNavigationValue | null>(null);
@@ -116,6 +118,7 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
   const sectionsRef = useRef(new Map<WorkspaceSectionId, HTMLElement>());
   const navigationGuardRef = useRef<((targetPath: string) => boolean) | null>(null);
   const [featurePreview, setFeaturePreview] = useState<FeaturePreviewState | null>(null);
+  const [isRoutePending, startRouteTransition] = useTransition();
 
   useEffect(() => {
     recordNavigation(location.pathname, location.search);
@@ -140,10 +143,8 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
         const kind = resolveBuildingFeature(target);
         if (!kind) return;
         target.dataset.featureBuilding = kind;
-        target.style.backgroundColor = '#f1f5f9';
-        target.style.color = '#94a3b8';
-        target.style.borderColor = '#e2e8f0';
-        target.style.boxShadow = 'none';
+        target.style.display = 'none';
+        target.setAttribute('aria-hidden', 'true');
       });
     };
 
@@ -193,8 +194,10 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
       return;
     }
     if (!canNavigate(path)) return;
-    navigate(path);
-  }, [canNavigate, navigate, showFeaturePreview]);
+    startRouteTransition(() => {
+      navigate(path);
+    });
+  }, [canNavigate, navigate, showFeaturePreview, startRouteTransition]);
 
   const navigateToView = useCallback((path: string, hash = '') => {
     const targetPath = `${path}${hash}`;
@@ -207,8 +210,10 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
       return;
     }
     if (!canNavigate(targetPath)) return;
-    navigate(targetPath);
-  }, [canNavigate, navigate, showFeaturePreview]);
+    startRouteTransition(() => {
+      navigate(targetPath);
+    });
+  }, [canNavigate, navigate, showFeaturePreview, startRouteTransition]);
 
   const waitForSection = useCallback((sectionId: WorkspaceSectionId) => new Promise<HTMLElement>((resolve, reject) => {
     const findSection = () => sectionsRef.current.get(sectionId) ?? document.getElementById(sectionId);
@@ -243,7 +248,9 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
 
     if (`${location.pathname}${location.hash}` !== targetUrl) {
       if (!canNavigate(targetUrl)) return false;
-      navigate(targetUrl);
+      startRouteTransition(() => {
+        navigate(targetUrl);
+      });
     }
 
     try {
@@ -308,7 +315,8 @@ export function WorkspaceNavigationProvider({ children }: { children: ReactNode 
     captureContext,
     restoreContext,
     registerNavigationGuard,
-  }), [captureContext, navigateToRoute, navigateToSection, navigateToView, registerNavigationGuard, registerSection, restoreContext]);
+    isRoutePending,
+  }), [captureContext, isRoutePending, navigateToRoute, navigateToSection, navigateToView, registerNavigationGuard, registerSection, restoreContext]);
 
   return (
     <WorkspaceNavigationContextValue.Provider value={value}>

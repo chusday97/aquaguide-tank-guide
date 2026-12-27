@@ -3,58 +3,14 @@ import { fishData } from '../src/data/fishData';
 import { selectCompatibilityLaunchCohort } from '../src/data/compatibility-launch-cohort';
 import { getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish } from '../src/data/compatibilityEvidence';
 import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
+import { getCatalogCanonicalIdentity, hasFullGenericCompatibilityInheritance } from '../src/data/catalogCanonicalIdentity';
+import { reviewedSpeciesKnowledgeVariantEnvironmentBridgeIds } from '../src/modules/knowledge/speciesKnowledgeVariantEnvironmentBridge';
 import { getKnowledgeEvidenceCeiling } from '../src/data/knowledgeEvidenceCeilings';
 import { getReviewedSpeciesKnowledge, getReviewedSpeciesKnowledgeForFish } from '../src/modules/knowledge/speciesKnowledge';
 import { getLifeType } from '../src/modules/species/species.service';
-import { phase2Batch01Authority } from '../src/modules/knowledge/phase2Batch01Authority';
-import { phase2Batch02Authority } from '../src/modules/knowledge/phase2Batch02Authority';
-import { phase2Batch03Authority } from '../src/modules/knowledge/phase2Batch03Authority';
-import { phase2Batch04Authority } from '../src/modules/knowledge/phase2Batch04Authority';
-import { phase2Batch05Authority } from '../src/modules/knowledge/phase2Batch05Authority';
-import { phase2Batch06Authority } from '../src/modules/knowledge/phase2Batch06Authority';
-import { phase2Batch07Authority } from '../src/modules/knowledge/phase2Batch07Authority';
-import { phase2Batch08Authority } from '../src/modules/knowledge/phase2Batch08Authority';
-import { phase2Batch09Authority } from '../src/modules/knowledge/phase2Batch09Authority';
-import { phase2Batch10Authority } from '../src/modules/knowledge/phase2Batch10Authority';
-import { phase2Batch11Authority } from '../src/modules/knowledge/phase2Batch11Authority';
-import { phase2Batch12Authority } from '../src/modules/knowledge/phase2Batch12Authority';
-import { phase2Batch13Authority } from '../src/modules/knowledge/phase2Batch13Authority';
-import { phase2Batch14Authority } from '../src/modules/knowledge/phase2Batch14Authority';
-import { phase2Batch15Authority } from '../src/modules/knowledge/phase2Batch15Authority';
-import { phase2Batch16Authority } from '../src/modules/knowledge/phase2Batch16Authority';
-import { phase2Batch17Authority } from '../src/modules/knowledge/phase2Batch17Authority';
-import { phase2Batch18Authority } from '../src/modules/knowledge/phase2Batch18Authority';
-import { phase2Batch19Authority } from '../src/modules/knowledge/phase2Batch19Authority';
-import { phase2Batch20Authority } from '../src/modules/knowledge/phase2Batch20Authority';
-import { phase2Batch21Authority } from '../src/modules/knowledge/phase2Batch21Authority';
-import { phase2Batch22Authority } from '../src/modules/knowledge/phase2Batch22Authority';
-import { phase2Batch23Authority } from '../src/modules/knowledge/phase2Batch23Authority';
-import { phase2Batch24Authority } from '../src/modules/knowledge/phase2Batch24Authority';
-import { phase2Batch25Authority } from '../src/modules/knowledge/phase2Batch25Authority';
-import { phase2Batch26Authority } from '../src/modules/knowledge/phase2Batch26Authority';
-import { phase2Batch27Authority } from '../src/modules/knowledge/phase2Batch27Authority';
-import { phase2Batch28Authority } from '../src/modules/knowledge/phase2Batch28Authority';
-import { phase2Batch29Authority } from '../src/modules/knowledge/phase2Batch29Authority';
-import { phase2Batch30Authority } from '../src/modules/knowledge/phase2Batch30Authority';
-import { phase2Batch31Authority } from '../src/modules/knowledge/phase2Batch31Authority';
-import { phase2Batch32Authority } from '../src/modules/knowledge/phase2Batch32Authority';
-import { phase2Batch33Authority } from '../src/modules/knowledge/phase2Batch33Authority';
-import { phase2Batch34Authority } from '../src/modules/knowledge/phase2Batch34Authority';
-import { phase2Batch35Authority } from '../src/modules/knowledge/phase2Batch35Authority';
-import { phase2Batch36Authority } from '../src/modules/knowledge/phase2Batch36Authority';
-import { phase2Batch37Authority } from '../src/modules/knowledge/phase2Batch37Authority';
-import { phase2Batch38Authority } from '../src/modules/knowledge/phase2Batch38Authority';
-import { phase2Batch39Authority } from '../src/modules/knowledge/phase2Batch39Authority';
-import { phase2Batch40Authority } from '../src/modules/knowledge/phase2Batch40Authority';
-import { phase2Batch41Authority } from '../src/modules/knowledge/phase2Batch41Authority';
-import { phase2Batch42Authority } from '../src/modules/knowledge/phase2Batch42Authority';
-import { phase2Batch43Authority } from '../src/modules/knowledge/phase2Batch43Authority';
-import { phase2Batch44Authority } from '../src/modules/knowledge/phase2Batch44Authority';
-import { phase2Batch45Authority } from '../src/modules/knowledge/phase2Batch45Authority';
-import { phase2Batch46Authority } from '../src/modules/knowledge/phase2Batch46Authority';
-import { phase2Batch47Authority } from '../src/modules/knowledge/phase2Batch47Authority';
-import { phase2Batch48Authority } from '../src/modules/knowledge/phase2Batch48Authority';
-import { phase2Batch49Authority } from '../src/modules/knowledge/phase2Batch49Authority';
+import { getBestPhase2AuthorityField } from '../src/modules/knowledge/phase2AuthorityRegistry';
+import { resolveSpeciesFeedingPresentation } from '../src/modules/knowledge/speciesFeedingPresentation';
+import { applySpeciesKnowledgeCatalogFieldProjection } from '../src/modules/knowledge/speciesKnowledgeCatalogFieldProjection';
 
 type FieldStatus = 'reviewed_supported' | 'reviewed_unknown' | 'inherited_reviewed' | 'not_applicable' | 'needs_research' | 'template_only';
 type KnowledgeField = 'feeding' | 'environment' | 'space' | 'social' | 'care';
@@ -72,24 +28,6 @@ const outputDir = `${root}docs`;
 mkdirSync(outputDir, { recursive: true });
 const launchIds = new Set(selectCompatibilityLaunchCohort().map(fish => fish.id));
 const fields: KnowledgeField[] = ['feeding', 'environment', 'space', 'social', 'care'];
-const phase2FieldAuthorityBatches = [
-  phase2Batch01Authority, phase2Batch02Authority, phase2Batch03Authority, phase2Batch04Authority, phase2Batch05Authority,
-  phase2Batch06Authority, phase2Batch07Authority, phase2Batch08Authority, phase2Batch09Authority, phase2Batch10Authority,
-  phase2Batch11Authority, phase2Batch12Authority, phase2Batch13Authority, phase2Batch14Authority, phase2Batch15Authority,
-  phase2Batch16Authority, phase2Batch17Authority, phase2Batch18Authority, phase2Batch19Authority, phase2Batch20Authority,
-  phase2Batch21Authority, phase2Batch22Authority, phase2Batch23Authority, phase2Batch24Authority, phase2Batch25Authority,
-  phase2Batch26Authority, phase2Batch27Authority, phase2Batch28Authority, phase2Batch29Authority, phase2Batch30Authority,
-  phase2Batch31Authority, phase2Batch32Authority, phase2Batch33Authority, phase2Batch34Authority, phase2Batch35Authority,
-  phase2Batch36Authority, phase2Batch37Authority, phase2Batch38Authority, phase2Batch39Authority, phase2Batch40Authority,
-  phase2Batch41Authority, phase2Batch42Authority, phase2Batch43Authority, phase2Batch44Authority, phase2Batch45Authority,
-  phase2Batch46Authority, phase2Batch47Authority,
-] as const;
-const selectBestPhase2FieldAuthority = (speciesId: string, field: 'feeding' | 'care') => {
-  const candidates = phase2FieldAuthorityBatches
-    .map(batch => (batch as Record<string, any>)[speciesId]?.[field])
-    .filter(Boolean);
-  return candidates.find(candidate => candidate.status === 'reviewed_supported') ?? candidates[0];
-};
 const reviewedSourceConflicts = [{
   species_id: 'sp_0451',
   field: 'environment.temperature',
@@ -125,7 +63,9 @@ const statusForEvidence = (section: any, inherited: boolean): FieldStatus => {
 const rows = fishData.map((fish) => {
   const lifeType = getLifeType(fish);
   const applicable = applicableFields(lifeType);
-  const directKnowledge = getReviewedSpeciesKnowledge(fish.id);
+  const rawDirectKnowledge = getReviewedSpeciesKnowledge(fish.id);
+  const catalogProjection = applySpeciesKnowledgeCatalogFieldProjection(fish.id, rawDirectKnowledge);
+  const directKnowledge = catalogProjection.knowledge;
   const phase2DirectOnly = new Set([
     'sp_0016', 'sp_0224', 'sp_0475', 'sp_0006', 'sp_0035', 'sp_0430', 'sp_0457',
     'sp_0003', 'sp_0029', 'sp_0004', 'sp_0032', 'sp_0021', 'sp_0036',
@@ -175,8 +115,22 @@ const rows = fishData.map((fish) => {
     'sp_0355', 'sp_0356', 'sp_0357', 'sp_0477', 'sp_0478', 'sp_0479', 'sp_0480', 'sp_0481', 'sp_0482', 'sp_0483', 'sp_0484', 'sp_0485', 'sp_0486',
     'sp_0017', 'sp_0440', 'sp_0448', 'sp_0469', 'sp_0020', 'sp_0045', 'sp_0126', 'sp_0133',
   ]);
-  const knowledge = phase2DirectOnly.has(fish.id) ? directKnowledge : getReviewedSpeciesKnowledgeForFish(fish);
-  const inheritedKnowledge = Boolean(knowledge && !directKnowledge);
+  const canonicalIdentity = getCatalogCanonicalIdentity(fish.id);
+  const runtimeInheritanceAlreadyReviewed = Boolean(canonicalIdentity)
+    && hasFullGenericCompatibilityInheritance(fish.id)
+    && ['explicit_reviewed_bridge', 'reviewed_color_morph_policy', 'reviewed_color_morph_taxon_policy'].includes(canonicalIdentity!.registrySource);
+  const knowledge = phase2DirectOnly.has(fish.id) && !runtimeInheritanceAlreadyReviewed
+    ? directKnowledge
+    : getReviewedSpeciesKnowledgeForFish(fish);
+  const inheritedKnowledge = Boolean(knowledge && knowledge !== directKnowledge);
+  const runtimeKnowledge = getReviewedSpeciesKnowledgeForFish(fish);
+  const environmentKnowledge = reviewedSpeciesKnowledgeVariantEnvironmentBridgeIds.has(fish.id)
+    ? runtimeKnowledge
+    : knowledge;
+  const inheritedEnvironment = Boolean(
+    environmentKnowledge?.environment
+    && environmentKnowledge.environment !== directKnowledge?.environment
+  );
   const directCompatibility = getReviewedCompatibilityProfile(fish.id);
   const compatibility = getReviewedCompatibilityProfileForFish(fish);
   const audit = csvRows.get(fish.id)!;
@@ -187,8 +141,11 @@ const rows = fishData.map((fish) => {
       continue;
     }
     if (field === 'feeding') {
-      const phase2 = selectBestPhase2FieldAuthority(fish.id, 'feeding');
-      if (phase2) fieldStatus[field] = phase2.status;
+      const phase2 = getBestPhase2AuthorityField(fish.id, 'feeding');
+      const feedingPresentation = resolveSpeciesFeedingPresentation(fish);
+      if (phase2?.status === 'reviewed_supported') fieldStatus[field] = 'reviewed_supported';
+      else if (feedingPresentation?.mode === 'inherited') fieldStatus[field] = 'inherited_reviewed';
+      else if (phase2) fieldStatus[field] = phase2.status;
       else if (!fish.feedingProfile) fieldStatus[field] = 'needs_research';
       else if (audit.feeding_uses_template === 'yes') fieldStatus[field] = 'template_only';
       else if (audit.feeding_needs_review === 'yes' || fish.feedingProfile.sourceUrl?.includes('google.com')) fieldStatus[field] = 'needs_research';
@@ -196,15 +153,27 @@ const rows = fishData.map((fish) => {
       continue;
     }
     if (field === 'care') {
-      const phase2 = selectBestPhase2FieldAuthority(fish.id, 'care');
+      const phase2 = getBestPhase2AuthorityField(fish.id, 'care');
       fieldStatus[field] = phase2?.status ?? (audit.missing_species_specific_care === 'yes' ? 'template_only' : 'reviewed_supported');
       continue;
     }
-    if (field === 'environment' && (phase2Batch48Authority[fish.id]?.environment || phase2Batch49Authority[fish.id]?.environment)) {
-      fieldStatus[field] = (phase2Batch48Authority[fish.id]?.environment || phase2Batch49Authority[fish.id].environment).status;
-    } else {
-      fieldStatus[field] = statusForEvidence(knowledge?.[field === 'social' ? 'socialBehavior' : field === 'space' ? 'spaceAndGrowth' : field], inheritedKnowledge);
+    if (field === 'environment') {
+      const phase2 = getBestPhase2AuthorityField(fish.id, 'environment');
+      fieldStatus[field] = phase2?.status ?? statusForEvidence(
+        environmentKnowledge?.environment,
+        inheritedEnvironment || inheritedKnowledge || catalogProjection.provenance.environment === 'inherited',
+      );
+      continue;
     }
+    const projectedInheritance = field === 'space'
+      ? catalogProjection.provenance.space === 'inherited'
+      : field === 'social'
+        ? catalogProjection.provenance.social === 'inherited'
+        : false;
+    fieldStatus[field] = statusForEvidence(
+      knowledge?.[field === 'social' ? 'socialBehavior' : field === 'space' ? 'spaceAndGrowth' : field],
+      inheritedKnowledge || projectedInheritance,
+    );
   }
   const gaps = fields.filter(field => ['needs_research', 'template_only'].includes(fieldStatus[field]));
   const reviewedUnknownFields = fields.filter(field => fieldStatus[field] === 'reviewed_unknown');

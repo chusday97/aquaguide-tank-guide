@@ -8,16 +8,16 @@
   "completion_matrix_objects": 486,
   "compatibility_eligible_species": 409,
   "reviewed_compatibility_profiles": 132,
-  "runtime_effective_compatibility_profiles": 171,
-  "inherited_compatibility_profiles": 39,
+  "runtime_effective_compatibility_profiles": 170,
+  "inherited_compatibility_profiles": 38,
   "reviewed_pair_rules": 21,
   "reviewed_stage_risk_profiles": 1,
   "launch_cohort_species": 30,
   "launch_pair_count": 435,
   "launch_pair_status_counts": {
     "compatible": 15,
-    "caution": 252,
-    "not_recommended": 90,
+    "caution": 253,
+    "not_recommended": 89,
     "insufficient_data": 78
   },
   "compatibility_critical_fields": [
@@ -30,27 +30,27 @@
   "field_coverage": {
     "feeding": {
       "applicable": 409,
-      "reviewed_supported": 26,
-      "reviewed_unknown": 383,
-      "supported_pct": 6.4
+      "reviewed_supported": 181,
+      "reviewed_unknown": 185,
+      "supported_pct": 44.3
     },
     "environment": {
       "applicable": 475,
-      "reviewed_supported": 111,
-      "reviewed_unknown": 364,
-      "supported_pct": 23.4
+      "reviewed_supported": 179,
+      "reviewed_unknown": 243,
+      "supported_pct": 37.7
     },
     "space": {
       "applicable": 475,
-      "reviewed_supported": 109,
-      "reviewed_unknown": 366,
-      "supported_pct": 22.9
+      "reviewed_supported": 189,
+      "reviewed_unknown": 249,
+      "supported_pct": 39.8
     },
     "social": {
       "applicable": 409,
-      "reviewed_supported": 106,
-      "reviewed_unknown": 303,
-      "supported_pct": 25.9
+      "reviewed_supported": 140,
+      "reviewed_unknown": 233,
+      "supported_pct": 34.2
     },
     "care": {
       "applicable": 475,
@@ -123,6 +123,8 @@
       "common_name": "白金雷龙",
       "blocked_pair_count": 3,
       "gap_kinds": [
+        "environment",
+        "space",
         "social"
       ],
       "boundary_codes": [
@@ -130,7 +132,7 @@
         "variant_husbandry_not_established"
       ],
       "resolution_mode": "variant_authority_review",
-      "score": 21
+      "score": 29
     },
     {
       "species_id": "sp_0258",

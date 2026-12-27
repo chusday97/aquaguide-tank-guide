@@ -1,3 +1,5 @@
+> **HISTORICAL ROADMAP SNAPSHOT — 2026-10-17.** This is background context only. Current priorities and P0/P1/P2 status live exclusively in root `BACKLOG.md`.
+
 # AquaGuide 产品卡点与路线图
 
 > 记录日期：2026-10-17。状态基于当前代码、自动回归与 Production 验证，不以旧概念稿或历史专项为依据。

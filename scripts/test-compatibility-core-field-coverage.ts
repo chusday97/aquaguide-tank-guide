@@ -29,9 +29,9 @@ assert.ok(summary.runtimeReviewedProfileSpecies >= 101);
 assert.ok(summary.coreFieldCompleteSpecies >= summary.genericOnboardingReadySpecies);
 assert.ok(summary.oneFieldGapSpecies > 0);
 assert.ok(summary.genericOnboardingReadySpecies >= 43, 'High-yield source-first coverage should preserve at least 43 fully sourced generic-ready profiles');
-assert.equal(summary.decisionReadySpecies, 144, 'decision readiness must require reviewed identity plus the hard-fact floor, rather than a reviewed profile or 8/8 risk completeness');
-assert.equal(summary.decisionReadyButRiskIncompleteSpecies, 22, '22 identity-ready fish can already be judged while retaining explicit soft-risk gaps');
-assert.equal(summary.hardDecisionHeldSpecies, 164, 'remaining fish-domain objects stay held by identity/domain or hard-fact authority');
+assert.equal(summary.decisionReadySpecies, 144, 'reviewed L240 joins decision-ready after its audited identity and four hard facts; sp_0056 remains held');
+assert.equal(summary.decisionReadyButRiskIncompleteSpecies, 23, 'reviewed L240 joins the decision-ready cohort while four optional soft-risk gaps remain');
+assert.equal(summary.hardDecisionHeldSpecies, 164, 'hard-decision held cohort drops by one after reviewed L240 resolution');
 const profilelessHardReady = rows.find(row => row.speciesId === 'sp_0047');
 assert.ok(profilelessHardReady, 'Pseudobagrus regression fixture must remain in catalog coverage');
 assert.equal(profilelessHardReady.reviewedProfile, 'none');
@@ -39,9 +39,16 @@ assert.equal(profilelessHardReady.identityReadiness, 'reviewed_direct_identity')
 assert.equal(profilelessHardReady.decisionReady, true, 'reviewed identity plus water/temperature/adult-size authority must be enough for a usable decision without a hand-authored Compatibility profile');
 assert.ok(summary.decisionReadySpecies > summary.genericOnboardingReadySpecies, 'decision-ready coverage must exceed strict generic 8/8 readiness');
 assert.equal(summary.fishCompatibilityDomainSpecies, 308, 'fish Compatibility scope should contain only fish-domain catalog objects');
-assert.equal(summary.fishIdentityHeldSpecies, 91, 'fish identity holds track missing_identity_or_domain only; variant evidence ceilings are accounted separately');
-assert.equal(summary.unsupportedDomainSpecies, 167, 'unsupported-domain objects must not inflate fish identity debt');
-assert.deepEqual(summary.unsupportedDomainSpeciesByLifeType, {
+const unresolvedFishIdentityRows = rows.filter(row => row.lifeType === 'fish'
+  && row.identityReadiness === 'unresolved_identity');
+assert.equal(summary.fishIdentityHeldSpecies, unresolvedFishIdentityRows.length,
+  'fish identity holds count unresolved objects, not new unreviewed catalog candidates');
+assert.equal(summary.fishIdentityHeldSpecies, 94,
+  'current unresolved identity cohort has three additional protected objects vs prior 91');
+assert.equal(rows.filter(row => row.lifeType === 'fish'
+  && row.identityReadiness === 'unreviewed_new_object').length, 55,
+  'unreviewed new catalog objects are tracked separately and not treated as reviewed');
+assert.equal(summary.unsupportedDomainSpecies, 167, 'unsupported-domain objects must not inflate fish identity debt');assert.deepEqual(summary.unsupportedDomainSpeciesByLifeType, {
   plant: 66,
   invertebrate: 48,
   coral: 43,
@@ -53,21 +60,22 @@ assert.equal(
   'legacy aggregate hold metric must equal fish identity holds plus unsupported-domain objects',
 );
 assert.equal(summary.visibleResearchDebtFields, backlog.length, 'visible research debt must equal the field backlog ledger');
-assert.equal(summary.visibleResearchDebtFields, 47, 'wave37 terminalizes the seven exhausted goldfish predation slots without deleting deferred research debt');
-assert.equal(summary.completionEligibleResearchDebtFields, 0, 'no ordinary completion work should remain after all exact-object candidates reach explicit evidence ceilings');
-assert.equal(summary.deferredResearchDebtFields, 47, 'all remaining predation research debt is deferred behind terminal/identity boundaries');
-assert.equal(summary.activeCompletionResearchDebtFields, 0, 'active completion research debt must be zero; deferred source opportunities are not executable completion work');
-assert.equal(summary.deferredResearchOpportunityFields, 47, 'all remaining visible source opportunities are completion-blocked');
-assert.equal(summary.deferredResearchOpportunitySpecies, 47, 'each remaining deferred predation opportunity belongs to a distinct completion-blocked species');
-assert.equal(summary.hardDecisionResearchDebtFields, 0, 'no targeted-source-expansion backlog item currently blocks a hard insufficient_data decision');
-assert.equal(summary.softRiskDiscoveryResearchDebtFields, 47, 'all visible ordinary research debt is soft risk-discovery work');
-assert.equal(summary.predationRiskDiscoveryFields, 47, 'all current ordinary research opportunities are predation risk-discovery gaps');
-assert.equal(summary.predationRiskDiscoveryHardReadySpecies, 5, 'only five low-surface exact catalog objects remain hard-ready after wave36 terminalizes the seven exhausted high-impact searches');
-assert.equal(summary.predationRiskDiscoveryVariantIdentityHeldSpecies, 40, 'wave37 removes seven reviewed goldfish variants from active predation research while preserving 40 identity-held variant gaps');
-assert.equal(summary.predationRiskDiscoveryOtherHardHeldSpecies, 2, 'only two predation gaps remain behind non-variant hard evidence ceilings');
+assert.equal(summary.visibleResearchDebtFields, 47,
+  'three additional identity-held fish remove three source-only soft-risk opportunities');
+assert.equal(summary.completionEligibleResearchDebtFields, 0);
+assert.equal(summary.deferredResearchDebtFields, 47);
+assert.equal(summary.activeCompletionResearchDebtFields, 0);
+assert.equal(summary.deferredResearchOpportunityFields, 47);
+assert.equal(summary.deferredResearchOpportunitySpecies, 45);
+assert.equal(summary.hardDecisionResearchDebtFields, 0, 'source expansion cannot bypass hard decisions');
+assert.equal(summary.softRiskDiscoveryResearchDebtFields, 47);
+assert.equal(summary.predationRiskDiscoveryFields, 44);
+assert.equal(summary.predationRiskDiscoveryHardReadySpecies, 6);
+assert.equal(summary.predationRiskDiscoveryVariantIdentityHeldSpecies, 37,
+  'identity-held fish must not be queued for unsupported predation research');
+assert.equal(summary.predationRiskDiscoveryOtherHardHeldSpecies, 1);
 assert.equal(backlog.filter(item => item.decisionImpact === 'hard_decision_blocker').length, 0);
 assert.equal(backlog.filter(item => item.decisionImpact === 'soft_risk_discovery').length, 47);
-
 assert.equal(
   isCompatibilityResearchGapCompletionEligible('temperature', ['predation']),
   true,
@@ -89,7 +97,7 @@ assert.equal(
   'soft risk-discovery completion remains conservative when companion soft fields are terminal',
 );
 
-for (const speciesId of ['sp_0017','sp_0018','sp_0020','sp_0045','sp_0048','sp_0050','sp_0053','sp_0056','sp_0057','sp_0058','sp_0114','sp_0126','sp_0131','sp_0133','sp_0140','sp_0181','sp_0184','sp_0197','sp_0202','sp_0214','sp_0218','sp_0440','sp_0443','sp_0445','sp_0446','sp_0447','sp_0448','sp_0449','sp_0451','sp_0469']) {
+for (const speciesId of ['sp_0017','sp_0018','sp_0020','sp_0045','sp_0048','sp_0050','sp_0053','sp_0057','sp_0058','sp_0114','sp_0126','sp_0131','sp_0133','sp_0140','sp_0181','sp_0184','sp_0197','sp_0202','sp_0214','sp_0218','sp_0440','sp_0443','sp_0445','sp_0446','sp_0447','sp_0448','sp_0449','sp_0451','sp_0469']) {
   const row = rows.find(item => item.speciesId === speciesId);
   const fish = fishData.find(item => item.id === speciesId);
   const profile = fish ? getReviewedCompatibilityProfileForFish(fish) : undefined;
@@ -107,9 +115,19 @@ assert.equal(rows.find(row => row.speciesId === 'sp_0441')?.fields.predation.sta
 assert.equal(rows.find(row => row.speciesId === 'sp_0450')?.fields.predation.status, 'reviewed_supported');
 assert.equal(rows.find(row => row.speciesId === 'sp_0050')?.fields.tank_size.status, 'reviewed_supported');
 assert.equal(rows.find(row => row.speciesId === 'sp_0214')?.fields.predation.status, 'reviewed_neutral_or_negative');
-for (const speciesId of ['sp_0018','sp_0056','sp_0058','sp_0121','sp_0122','sp_0123','sp_0181','sp_0200','sp_0202','sp_0440','sp_0449']) {
+for (const speciesId of ['sp_0018','sp_0058','sp_0121','sp_0122','sp_0123','sp_0181','sp_0200','sp_0202','sp_0440','sp_0449']) {
   assert.equal(rows.find(row => row.speciesId === speciesId)?.fields.predation.status, 'reviewed_neutral_or_negative', `${speciesId} should only close predation from reviewed diet + tankmate/community evidence`);
 }
+const pineappleIdentityHold = rows.find(row => row.speciesId === 'sp_0056');
+assert.ok(pineappleIdentityHold);
+assert.equal(pineappleIdentityHold.identityReadiness, 'unresolved_identity');
+assert.equal(pineappleIdentityHold.genericOnboardingReady, false);
+assert.equal(pineappleIdentityHold.decisionReady, false);
+assert.equal(pineappleIdentityHold.authoritativeFieldCount, 0);
+assert.equal(pineappleIdentityHold.terminalGapCount, 8);
+assert.ok(fields.every(field => pineappleIdentityHold.fields[field].status === 'missing_identity_or_domain'));
+assert.ok(fields.every(field => pineappleIdentityHold.fields[field].reasonCode === 'trade_name_taxon_ambiguous'));
+
 const rowOf = (speciesId: string) => rows.find(row => row.speciesId === speciesId);
 assert.equal(rowOf('sp_0445')?.genericOnboardingReady, true);
 assert.equal(rowOf('sp_0445')?.authoritativeFieldCount, 8);
@@ -246,6 +264,26 @@ assert.equal(rowOf('sp_0013')?.fields.predation.status, 'reviewed_neutral_or_neg
 assert.equal(rowOf('sp_0013')?.actionableGapCount, 0);
 assert.equal(rowOf('sp_0013')?.authoritativeFieldCount, 8);
 assert.equal(rowOf('sp_0013')?.genericOnboardingReady, true);
+
+// L240: evidence-ceiling UNKNOWN prey scope must not become a no-predation finding.
+const l240Coverage = rowOf('sp_0201');
+assert.ok(l240Coverage);
+assert.equal(l240Coverage.identityReadiness, 'reviewed_direct_identity');
+assert.equal(l240Coverage.decisionReady, true);
+assert.equal(l240Coverage.genericOnboardingReady, false);
+assert.equal(l240Coverage.fields.predation.status, 'reviewed_unknown');
+assert.equal(l240Coverage.fields.predation.disposition, 'terminal_hold');
+assert.equal(l240Coverage.fields.predation.authoritySource, 'evidence_ceiling');
+assert.equal(l240Coverage.fields.predation.reasonCode, 'species_fish_predation_not_established');
+assert.equal(getApprovedCatalogFieldReviews('sp_0201').find(review => review.field === 'predation'), undefined);
+const l240Ceiling = getKnowledgeEvidenceCeilings('sp_0201').find(item => item.field === 'predation');
+assert.ok(l240Ceiling);
+assert.equal(l240Ceiling.researchDisposition, 'terminal_unknown_hold');
+assert.equal(l240Ceiling.sourceIds.length, 4);
+assert.deepEqual(
+  resolveKnowledgeSources(l240Ceiling.sourceIds).map(source => source.id).sort(),
+  [...l240Ceiling.sourceIds].sort(),
+);
 assert.deepEqual(
   resolveKnowledgeSources(['fishipedia-otocinclus-vittatus-direct-husbandry']).map(source => source.id),
   ['fishipedia-otocinclus-vittatus-direct-husbandry'],
@@ -923,7 +961,14 @@ for (const row of rows) {
   }
 }
 const pterapogon = rowOf('sp_0025');
-assert.equal(pterapogon?.fields.social_behavior.disposition, 'terminal_hold');
+assert.equal(pterapogon?.fields.social_behavior.status, 'reviewed_supported');
+assert.equal(pterapogon?.fields.social_behavior.disposition, 'ready');
+assert.equal(pterapogon?.fields.social_behavior.authoritySource, 'species_knowledge');
+assert.deepEqual(pterapogon?.fields.social_behavior.evidenceIds, ['batch31-fishbase-pterapogon-kauderni']);
+assert.equal(pterapogon?.fields.territoriality.status, 'reviewed_unknown');
+assert.equal(pterapogon?.fields.territoriality.disposition, 'terminal_hold');
+assert.equal(pterapogon?.fields.territoriality.authoritySource, 'evidence_ceiling');
+assert.equal(pterapogon?.fields.territoriality.reasonCode, 'species_social_not_established');
 assert.equal(pterapogon?.fields.predation.status, 'reviewed_supported');
 assert.equal(pterapogon?.fields.predation.disposition, 'ready');
 assert.equal(pterapogon?.fields.predation.authoritySource, 'catalog_field_review');
@@ -944,14 +989,15 @@ for (const row of rows) {
   );
 }
 
-assert.equal(backlog.length, 47, 'ordinary field backlog must also exclude the seven wave37 goldfish predation terminal ceilings');
+assert.equal(backlog.length, 47, 'source-controlled research debt excludes three newly unresolved identities');
 assert.ok(backlog.every(item => ['reviewed_unknown', 'needs_research'].includes(item.status)));
 const completionEligibleBacklog = backlog.filter(item => item.completionEligible);
 const deferredBacklog = backlog.filter(item => !item.completionEligible);
 assert.equal(completionEligibleBacklog.length, 0);
 assert.equal(deferredBacklog.length, 47);
-assert.deepEqual([...new Set(completionEligibleBacklog.map(item => item.speciesId))].sort(), []);
-assert.ok(deferredBacklog.every(item => item.field === 'predation'));
+assert.deepEqual(completionEligibleBacklog, []);
+assert.equal(deferredBacklog.filter(item => item.field === 'predation').length, 44);
+assert.deepEqual(deferredBacklog.filter(item => item.speciesId === 'sp_0201').map(item => item.field).sort(), ['social_behavior', 'tank_size', 'territoriality']);
 assert.ok(deferredBacklog.every(item => item.companionTerminalGapCount > 0), 'legacy field gaps with companion terminal holds must stay visible but deferred from active completion');
 assert.ok(deferredBacklog.every(item => item.deferReason === 'companion_terminal_holds'));
 assert.ok(deferredBacklog.every(item => item.blockingTerminalFields.length === item.companionTerminalGapCount));
@@ -962,7 +1008,7 @@ assert.ok(backlog.every(item => rows.find(row => row.speciesId === item.speciesI
 assert.ok(backlog.every((item, index) => item.rank === index + 1));
 assert.ok(!backlog.some(item => getLifeType(fishData.find(fish => fish.id === item.speciesId)!) !== 'fish'));
 assert.ok(summary.fieldActionableGaps.every((item, index, all) => index === 0 || all[index - 1].count >= item.count));
-assert.equal(taxonResearchPlan.length, 0, 'no active taxon research should remain after the exact-object lane reaches explicit evidence ceilings');
+assert.equal(taxonResearchPlan.length, 0, 'L240 predation stays terminal unknown; no auto-research');
 const plannedCatalogObjects = new Set(taxonResearchPlan.flatMap(item => item.catalogObjects.map(object => object.speciesId)));
 assert.deepEqual([...plannedCatalogObjects], []);
 const exactOnlyCompletionKeys = completionEligibleBacklog.map(item => item.speciesId + ':' + item.field).sort();
@@ -1075,8 +1121,8 @@ const deferredBlockerSummary = backlogArtifact.deferredBlockerSummary as {
   blockingTerminalAuthoritySources: Record<string, number>;
 };
 assert.equal(deferredBlockerSummary.items, 47);
-assert.equal(deferredBlockerSummary.species, 47);
-assert.deepEqual(deferredBlockerSummary.fields, { predation: 47 });
+assert.equal(deferredBlockerSummary.species, 45);
+assert.deepEqual(deferredBlockerSummary.fields, { predation: 44, social_behavior: 1, tank_size: 1, territoriality: 1 });
 for (const reason of [
   'variant_identity_research_exhausted',
   'variant_social_not_established',

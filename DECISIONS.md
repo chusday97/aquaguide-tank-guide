@@ -1,9 +1,141 @@
 # Aqua Decisions
 
+## 2026-12-09 · Aqua T0 身份草稿与正式鱼卡发布分离
+- 现有 `public.species` 继续作为唯一物种表；允许 `identity_only_draft=true` 且养护字段为空的内部 `draft`，不再为了物种身份扩容虚构养护常识。
+- 对内新增独立的严格身份草稿 Admin 输入；原完整 `speciesAdminInputSchema` 未放松。发布路径拒绝身份草稿，数据库也校验 `published` 必须不是身份草稿且九项原必填养护字段完整。
+- Reviewer 的“来源范围支持”不是科学 Field Authority、资料许可或兼容绿灯。完成后转正式鱼卡的流程须另行按原 Reviewer/Field Authority 受控验收。当前12条仅已接入待审身份数据，0条正式新鱼卡。
+
+
+## 2026-12-08 · Aqua T0 物种扩容顺序（非新产品P0）
+- 下一独占执行先交 T1：12 种常见家庭观赏鱼来源约束身份候选（精确 `src/data/catalogPendingHouseholdSpecies.ts` + `src/data/catalogReviewSourceCandidates.ts`）；原 T6 发布任务未关闭，保留后续排队。
+- 现有486目录卡中鱼类308，含观赏品系，不等于独立物种数；12个候选目前没有正式 `sp_*` ID。来源分类确认不是家庭水质、体长、群游和兼容事实的 Reviewer 批准。
+- 不改变原唯一 P0 的混养硬风险及 Field Authority；先让 draft 身份可被现有 T1 来源入口读取，随后按 T0 串行窗口进行真正的新鱼卡展示、搜索、T2 安全回归。批准数与 Production 写入均为0。
+
+
+
+> **原全局产品P0仍是 `Decision-ID: AQUA-P0-M1M2-20261121`**，其 `Supersedes (priority only):` 旧RAG优先级的决定不变；本次60鱼只覆盖 M2 *新增审核执行范围*，并非创建第二个全局P0，也不使RAG再次成为主线。
+
+## 2026-12-22 · 固定发布 SHA 的一次性用户裁决
+用户明确允许正式接纳 `de84a9b52fd0be46ce48915e444a752c0727f7e7` 已取得的验收证据，并单独接受该固定范围的58处既有格式差异。仅适用 tree `710cd4affe197f0a6b6633185a75fba9e75cb45c`，原远端main基线 `e446d9876714898e6aca72c83b09154abd9db3d2`，569路径NUL清单SHA256 `7e3a988461299d8a6541ad9defec464d4aae108a9e3e34fbca278ee320db6a40`；实际git diff --check告警输出SHA256 `b28950ff266d6ab0e0da0801738adf21bc4c60d089c98f9ed8e878a2f92c36be`（29文件58处，原bf921b3e整体差分同为58处，最近94文件增量PASS）。此为用户明确的一次性产品/发布裁决，不是机器门禁PASS、签名许可或自动主线接纳回执。证据仅限原159组本地测试成功事件（使用原私有测试依赖、队列恢复，仍保留前两次失败）、原构建、托管Preview、生产数据库只读检查；不声明未验收Safari或远端独立可复现CI通过。不接纳其他会话103个开发差异或c3bc95be养护增量，不修改产品/数据库，不新增永久免检规则。原入口目前无历史证据复用参数且要求干净同步main；仍须由原维护入口落实此裁决，不伪造工具通过、不覆盖保护。
+
+ 
+## Decision-ID: AQUA-PRODUCT-DELIVERY-EXPERIENCE-FIRST-20261221 · 当前交付执行优先级
+- 用户决定将主线切回产品发布与实际使用体验；独立RAG质量任务不再阻塞可单独验收的图鉴、混养、养护与鱼缸交付。替代旧记录中的下一开发/研究顺序，仅变更执行优先级；原家庭混养M1→M2产品目标及机器声明、科学/安全/发布边界保留。
+- 复用已存在的发布工作区与精确候选，不增加系统、工作区、审批链或目录扩容。按真实证据将CURRENT_STATE、BACKLOG、ACCEPTANCE更新为最新状态；每个有效批次按原文档职责追加实际变更、测试、候选版本、上线状态和剩余动作，不以历史通过推断最新上线。
+- RAG保持独立未验收状态，冻结结构与模型预算；正常授权入口可用后再执行真实测试，不通过其他工具重试已拒绝操作。生产部署保持独立授权，不隐式开放新RAG。
+ 
+
+## Decision-ID: AQUA-M2-HOME-FIRST-FIVE-RISK-TIERS-20261205 · 家庭混养体验优先、五风险字段和三层物种范围
+- **只调整原唯一产品P0混养M1→M2的下一执行和验收，不创建第二套Authority或审核系统。** 用户优先要「能不能混、为什么、先做什么」，不得以每个普通养护展示字段的逐篇科研论文签发作为初筛可用性的前置条件；真实新增鱼只仍受原独立安全许可约束。
+- **三层物种范围：** Focus60固定首批，先完成真实两鱼/三鱼计算、风险原因、替代、加入备选及保存刷新；Top100–120为根据真实选鱼/搜索需求、现有合格资料、身份和家养空间筛选的下一批候选；Top150仅是扩展上限，不能为凑数加入大型/高难鱼或把观赏品系当独立生物学物种。现308鱼条目含重复品系；「覆盖80%小白」未经用户行为数据验证，禁止宣传为事实。
+- **新增补全优先只聚焦五项：** 最大成体体长（adult_size）、性情（social_behavior/behaviorTraits）、咬鳍风险（finNippingRisk/fin_nipping）、领地行为（territoriality）、建议群养数量（minimumGroupSize）。优先复用既有Reviewed Field Authority和已有Profile，做字段支持值/未知/缺失与消费者使用差分；目录静态temperament或类别推断只能做普通描述，不能伪造已审科学结论；咬鳍未标注≠不咬鳍，群游数不得从野外研究N推断。
+- **事实流水线冻结发散：** 常规流程只复用原「规范化数值/枚举抽取→精确物种身份、站点条款/许可/署名和家庭适用性标注→现有Reviewer/Field Authority入库→Domain实际消费」。不得为每个字段新建脚本、Reviewer或审批系统；普通已审事实不重新逐篇审论文，决策性争议/高风险外源事实仍沿原审核机制。只提数值/枚举降低版权复制风险，绝不表示数据集权利或反爬条款已自动解决；当前非商业用途单独标记。
+- **混养统一契约：** 初筛继续四状态 compatible/caution/not_recommended/insufficient_data（可在UI主视觉用三档风险+独立资料不足说明），清楚区别潜在相容与当前鱼缸实际入缸许可；水体、温度、pH、空间、体型、捕食、群游/生物负荷仍参与安全判断。计算器、T4鱼缸加鱼和T3 AI顾问复用同一T2 Domain，不允许AI覆盖规则或因绿灯比例目标放松硬风险、PairRule及addPolicy。
+- **验收由科研数量转为用户结果：** Focus60五字段的已审/未知/缺失和实际消费映射；六组真实家庭两鱼/三鱼组合风险及动作一致（已知硬危险0错误绿灯）；可解释建议、替代、调整缸参数后重算、保存刷新；Safari/受保护Preview独立验收。1770对Focus60初筛中358初筛可行不等于正式入缸许可，当前正式正向PairRule=0；禁止按固定绿灯百分比优化。反馈「成功/失败」只进入待复核证据，必须有水体、尺寸、数量和时间条件，不能自动更改规则。
+- **串行Owner：** T0此轮只注册新验收标准；下一唯一业务执行T1-FOCUS60_REUSE_FIVE_RISK_FIELDS_EXISTING_CONSUMER_DIFF_01，复用现有60鱼和已审投影输出60×5实际消费差分；批准新增事实后才交T2定点修字段消费→T4/T3/T5链路验收。0新增审核批准、0云端/Production、0新增脚本。证据：evals/AQUA_T0_HOME_FIRST_5RISK_TOP60_120_150_ACCEPTANCE_20261205.json。
+
+## Decision-ID: AQUA-M2-TWO-STAGE-OUTPUT-20261203 · 基础初筛与真实入缸两层结果
+- **归属与优先级：** 原唯一产品 P0「混养 M1→M2」的结果交付分层；不建立第二个 P0，不替换已审核科学数据、四档 Domain 结论或正式入缸许可。
+- **产品原则：** 对同一两鱼／三鱼组合，并列展示①物种基础初筛（已知水体、环境、行为风险；不得当作可入缸）②当前鱼缸入缸判定（鱼缸实测条件、来源/PairRule、生命阶段及 Domain addPolicy）。已审真实冲突不得被资料不足覆盖成“无风险”，初筛绿灯不得授权入缸。
+- **缺口归因：** 区分用户可补充的实测 pH/温度、空间与真实生命阶段，和 Aqua 系统待审的身份/专业字段/直接正向 PairRule；GH 缺失不会单独阻止普通初筛，硬度敏感或明确已审冲突时才建议检查。
+- **本轮范围：** T2 先输出可测试的 typed 服务契约，不改变 Domain。由 T5 在后续独立写入窗口决定如何在混养页显示两层，不自行绕过既有加入鱼缸动作门禁。
+
+## Decision-ID: AQUA-M2-HOME-AQUARIUM-OUTCOME-FIRST-20261201 · 家庭观赏鱼养护优先（最新用户纠偏）
+- **Supersedes (M2 next execution priority only):** 原围绕26字段继续深挖野外食性、论文source_id及剩余16项生态来源的默认派工；旧研究证据完整保留私有待审，不删除也不当作商业养护批准。**不创建第二个全局P0**，唯一活动P0仍是混养M1→M2。
+- **产品目标：** 服务家庭水族爱好者，直接回答我的鱼缸能养什么鱼、几条、多少空间、是否与已有鱼混养、有哪些现实风险、下一步怎么做。优先已有Focus60家养鱼、常见两鱼/三鱼场景；308鱼目录与其他248延后物种原信息完整保留。
+- **优先字段：** 精确学名/品系、淡海水、水温/pH和确有意义的GH、成鱼体型、实际最小水体、建议饲养数量、性情/咬鳍/领地/捕食风险，以及成长/繁殖例外；明确来源与适用条件，野外实验群数不能继承为家庭最小群游数量。
+- **来源默认路径：** 先复用原Field Authority已审养护知识，再批量匹配合法可商用的专业家庭水族结构化数据/现行养护指南；精确核对物种、字段、许可证与家庭饲养适用性。模型只做意图理解及有依据的解释，不自主创造事实。
+- **野外科研只作异常复核：** 已有家庭养护资料发生重大矛盾、存在实质安全风险或缺少会改变关键决定的专业证据时，才对限定问题走原Reviewer。TroPhish 608和剩余16项野外资料深挖不再作为默认开发阻断，不能要求全部26字段审完才改善普通家庭养护。
+- **产品验收：** Focus60可用家庭档案覆盖率、常见组合实际回答质量与风险准确性、四档有条件结论、来源和可执行建议、两鱼/三鱼保存刷新。不可为绿灯比例制造虚假安全；物种初筛与真实入缸资格依旧独立，入缸继续由原Reviewer、Field Authority、PairRule和实际缸条件审批。
+- **权限与治理：** 不放宽科学安全/商用许可，不重新创建Reviewer，不自动写生产或推GitHub/Vercel；RAG/图片独立任务不变。本次仅改变M2下一任务优先级，不代表任何新资料已批准或真实页面新验收完成。
+
+## Decision-ID: AQUA-P0-2-PREVIEW-STAGED-20261130 · 本地精确候选/远端审批隔离
+- **Supersedes (P0-2 next release execution only):** 原“继续研究历史图片权利/重复核对81张候选”不作为本阶段发布的泛化前置任务；保留图片原构建Guard和任何具体版权/数据安全拒绝，不对未经核验的权利做自动批准。P0-2目标仍为最新混养结果页真实按钮、重算、收藏、刷新、0自动入缸。
+- `3135`是完整Canonical Dirty开发页；新增`3140`是HEAD `500e60f9`＋32文件v2 SHA `e3272f472309`的独立本地只读预览，已Chrome桌面/390和真实Safari全10项通过。持久化构建来源是SHA锁定的源码归档，非临时PID。
+- 依根`CONSTRAINTS.yaml`，**“推进”不等于发布许可**。本地3140可用并不代表远端Vercel已部署；只有用户明确授权对应精确v2**受保护Preview**，才能远端写入并在部署SHA上做Safari验收；GitHub/Production需各自授权。正式证据`evals/AQUA_P0_2_V2_LOCAL_PREVIEW_20261130.json`。
+
+## Decision-ID: AQUA-P0-2-RESULT-ACTION-CLOSURE-20261130 · 最近一次开发交付排序
+- **仅调整原唯一全局混养M1→M2 P0内的执行顺序，不创设第二个全局P0。** 用户要求近期核心交付是结果页能执行调整、重算、查看替代鱼和保存，而不是继续查论文、扩展Reviewer或增加新混养规则。
+- 本地1280/390浏览器、隔离鱼缸26°C保存返回、全构建PASS，依据 `evals/AQUA_COMPATIBILITY_RESULT_ACTIONS_20261130.json`。**下一步**：最新受保护Preview真实Safari体验与版本接纳；科学审核、安全入缸权限及Production审批保持独立门禁。
+
+
+## Decision-ID: AQUA-COMPATIBILITY-PRELIMINARY-SCREEN-20261130 · 初筛与正式入缸分层
+- 属于既有全局`AQUA-P0-M1M2-20261121`阶段内的实现决策，**不是第二个活动P0**。用户要求混养从“全部资料不足”恢复可用四档：允许物种级属性及已有直接风险做确定性初筛，继续严格保护正向入缸审批；将关键未审风险从虚假绿色改为可追溯谨慎。
+- 首批60物种240对实测28初筛可行/141谨慎/71不推荐/0基础缺损。宝莲灯＋熊猫鼠仅pH6.0边界相接保留谨慎，用户指定绿色期望进入科学核验HOLD，不修改原科学范围或增加假PairRule。决策记录和测试证据在`evals/AQUA_COMPATIBILITY_ENGINE_SCREENING_VS_STOCKING_20261130.json`。
+
+
+## Decision-ID: AQUA-M2-FOCUS-60-HOME-SPECIES-20261129 · 首批60常规家养鱼替代308全量新增M2审核
+- **Supersedes (M2 next execution scope only):** `AQUA-M2-FULL-CATALOG-BATCH-FIRST-20261128` 的“308鱼一齐新增专业字段/Reviewer”优先级。308鱼+95字段历史差分仍是可信底座，后续新增科学审核及混养候选优先只针对60种，248种暂缓；不删除也不重做旧数据和鱼缸身份。
+- 60个唯一`speciesId`和60个不同的双名学名，按25常规群游、4胎生、9底层、6迷鳃/斗鱼、10慈鲷、1金鱼代表、5海水观赏鱼的产品类别编排。品系选择仅是本批代表，不代表其余变种获得字段继承权，也不将海水与淡水混养。
+- `src/data/aquaM2Focus60.ts` 是唯一新M2群组允许表；旧30个首发对象含无脊椎，保持历史独立记录。45个已审核心条件满足普通建档，15个待证；优先处理26个直接专业缺口，69个暂缓。候选展示属于“参与当前混养功能测试”而非“科学已批准正向混养”。
+- 保护：原`CatalogFieldReviews`/Field Authority和PairRule、两/三鱼真实用户验收、保存与刷新、RAG G3与Production发布门禁不变；用户已保存的248非重点物种和旧深链不删除。非商业阶段CC BY-NC许可按既定使用范围保留。
+
+
+
+
+
+## Decision-ID: AQUA-M2-FULL-CATALOG-BATCH-FIRST-20261128 · 全308鱼批次优先
+
+
+- **Supersedes (M2 only):** 逐鱼研究。改为308鱼字段全量差分、95缺口批量进原Reviewer；仅异常个别复核。科学、版权、入缸、生产发布门禁不变，详`PRODUCT.md`／`RULES.md`。
+
+## Decision-ID: AQUA-TASK-WRITE-20261127 · 日常开发不逐笔审批
+
+用户确认在 Aqua 正式工作树对已授权任务的日常编辑、测试和 Authority 收尾持续授权。任务内以起始登记摘要和精确路径校验变化，完成后按现有 Authority 流程登记，后续会话读取最新回执。此决定替换每次编辑前重新要求人工批准的流程。研究内容签核、生产发布和不可逆操作仍各自适用其审批规则。
+
+## Decision-ID: AQUA-M2-THREE-LAYER-20261123 · 用户批准的三层混养数据架构
+- **产品架构已批准，科学字段尚未批准：**保留现有486条图鉴，以同一catalog species ID连接308种鱼的展示字段和已审专业字段；展示文本不得自动授权混养硬阈值或正向入缸许可。不建立第二套物种库、重复知识映射或新混养引擎。
+- **层1：数据与来源。**复用现有fishData/runtimeContentCatalog、CatalogFieldReviews/SpeciesKnowledge与FishBase、Seriously Fish、GBIF、既有科学来源；批量差分，并保留精确身份、品系、来源版本、字段适用目的和合法使用许可。
+- **层2：独立字段审核。**原Field Reviewer核对来源原文、物种、生命阶段、养护条件和版权；只有reviewed+supported并具有可解析来源的字段才接入正式知识/混养数据。GH、摄食或品系环境研究候选不得自动生成PairRule。
+- **层3：确定性混养判断。**继续用现有reviewSpeciesAdditions/Compatibility Domain比较水温、pH、GH、体型、群体、领地、捕食、阶段与空间条件；没有直接兼容依据或鱼缸条件时维持资料不足，不能放出绿色入缸许可。AI仅辅助映射、查缺与解释，不负责科学审批。
+- **用户产品验收顺序：**308鱼同ID字段与来源映射、批量来源审核、至少1条真实独立批准新增字段在正式引擎中改变合理结论且不能越过PairRule、全新两鱼/三鱼在本地网页完成选择、条件编辑、依据、保存、刷新读回。全部通过才算M2新增完成，RAG/图片/正式数据库/GitHub/Vercel独立HOLD。
+- **架构第一笔真正修复：**本地Git 500e60f9精确2文件，修复旧图鉴温度、pH、成人体长、最低缸体未审核数值混入Domain阈值；真实身份HOLD对象展示字符串被更改也不再凭空生成已审温度硬冲突。证据evals/AQUA_M2_CATALOG_FIELD_AUTHORITY_RUNTIME_BOUNDARY_20261123.json。新科学审核0。
+
+
 ## Decision-ID: AQUA-P0-M1M2-20261121 · 决策替代链与作用域（2026-11-21）
 - **Supersedes (priority only):** 旧`.ai/WORK_PROTOCOL.md`的“RAG M0为唯一活动里程碑”、旧`.ai/ACTIVE_STAGE_CONTRACT.md`内RAG检索作为**全项目**P0的措辞，以及本页/历史BACKLOG里FishBase GH Ref30491或单项摄食研究自称下一全局P0的标题。
 - **Effective:** 唯一产品P0以根`BACKLOG.md`顶部`CURRENT PRODUCT P0`及根`CURRENT_STATE.md`实况为准，现为混养M1→M2（M1与既有产品数据路径局部PASS，新字段增量OPEN）；下一真实工作是既有审核链新增至少1个合法reviewed字段并在正式产品读取验证。
 - **Explicitly not superseded:** RAG G3/M0独立FAILED/BLOCKED、混养的独立字段审核/PairRule/入缸门禁、非商用许可、冻结UI/安全规则、Production与收费调用的单独授权。历史文献与旧测试保留证据身份，不再自动赋予执行优先权。新建议未经用户明确确认不得创建Decision-ID或改写验收门槛。
+
+## Decision-ID: AQUA-M2-LICENSED-SOURCE-MATCH-FIRST-20261129 · 95字段优先匹配明确许可的结构化来源
+- 95个直接专业字段缺口按精确学名+字段语义批量匹配许可明确的数据库/专业养护网站；先来源许可与适用范围，再进入原有Reviewer和Field Authority。只可浏览不代表可复制；CC BY-NC/保留版权/许可未知来源不得进入商业数据底座。
+- 首轮TankmateChecker自有物种表CC BY 4.0，命中`sp_0470/social_behavior`与`sp_0473/social_behavior`两条候选，新增待审source-field pair 1条，既有草案来源复核1条；均不自动批准。`sp_0473`的群养数量冲突须独立核验。其余来源类型只用于分类学、分布或研究索引时，不可误作家庭养护值。
+- 每条候选保留原页链接、来源/作者、许可证、署名、字段值、物种和生命阶段适用范围、冲突及审核状态。来源不足、冲突或影响混养结论时再单独检索原始论文。玻璃猫鱼Gong/Smith审核继续独立管理。
+
+## Decision-ID: AQUA-M2-LOCAL-OLLAMA-ORIGINAL-REVIEWER-20261128 · 原Reviewer使用本地Qwen3.5:9B
+- Aqua正式商业产品的独立Reviewer不使用受非商业/非盈利条款约束的ModelScope API-Inference。经用户明确授权，原`run-aqua-m2-independent-field-review.ts`沿原CatalogFieldReviews/Field Authority与原source SHA/Ledger，切换到本机Ollama `qwen3.5:9b`（Q4_K_M、Apache-2.0），仅对现有`sp_0458/social_behavior`两条来源任务各执行一次，串行、无重试，不创建第二套Reviewer。
+- 执行结果：Gong 2025任务的429字符摘要摘录在`under hypox`处截断，模型返回的引文将`invest- igate`规范化为`investigate`，未通过精确原文契约，记无效HOLD，不重试。Smith 2023任务取得source-scoped receipt，支持同种群游/社交互动的定性观察，但未证明生命阶段和精确最低群养数；回执明确`canPublishField=false`及`canPublishPositivePair=false`。
+- 两条结果均不构成科学终审、记录级权利签核或Field Authority批准；`minimumGroupSize`继续null。下一步先补齐Gong原PDF相关摘要并重算passage SHA；对该来源再次发起模型审核必须另行授权。详见`evals/AQUA_M2_LOCAL_QWEN35_REVIEWER_RUN_20261128.json`。
+
+
+## Decision-ID: AQUA-M2-OPEN-COMMERCIAL-NO-LICENCE-APPLICATION-20261128 · 用户取消批量书面授权前置条件
+- **Supersedes (M2 source acquisition priority only):** 2026-11-28原先将Seriously Fish等专业数据库“询问、购买、取得批量书面授权”作为M2产品P0的建议。今后**不申请这类商业授权、不为谈判或采购等待**；既有联系稿仅保留为历史，不发送。
+- **仍受保护：** 只从许可明确覆盖实际字段、允许商业使用的CC0、CC BY或其他已证实开放来源取得候选；对自有编辑资料与第三方转载数据分离，逐字段保留许可证、来源、归属、署名、许可版本、原始记录和科学适用范围；使用权核验不是采购许可证，不放宽独立科学Reviewer/Field Authority/PairRule。
+- **执行：** 唯一308鱼目录的95项真实科学缺口分批匹配→原Field Reviewer draft→独立科学及记录级权利核验→原Field Authority→真实两鱼/三鱼页面及保存刷新；未经批准不改变runtime，不绕过风险和入缸门禁；不自动部署、GitHub推送或写Production。
+
+## Decision-ID: AQUA-M2-DUAL-TRACK-LICENSE-20261123 · 可商用底座与非商用隔离
+- 用户确认长期底座优先CC0、CC BY等允许商业复用的专业数据；CC BY-NC仅限符合许可的非商业阶段隔离使用，逐字段留出处、署名、版本和可撤换状态，未来商业化不得默认为可发布。
+- 四类处置：符合许可的开放字段记录至结构化来源层；受限批量/商用权优先找开放替代，无法替代再申请；图片逐文件独立视觉与授权审核；科学不充分与合法权利不明分别HOLD。混合来源逐源核权，不以一个开放来源自动覆盖整字段。
+- 此决策只调整原混养M1→M2中的来源管理，不改变FieldReviewer、PairRule、G3/M0和生产权限。2772行首次机器分类位于`evaluation/product/aqua-m2-field-license-classification-20261123.csv`；自动分类不构成法律/科学签核。
+
+## Decision-ID: AQUA-M2-STRUCTURED-BULK-20261123 · 完整结构化数据优先于逐篇论文
+- **Supersedes（优先级）**：旧“50个定向缺口/7种精确捕食鱼/L240单篇研究”不再构成全项目下一执行P0；旧证据和科研待审任务保留。上一版三层架构、科学Reviewer、正向PairRule及生产门禁不放宽。
+- **唯一数据主线**：覆盖308鱼全部8项核心字段（2464槽），GH 308槽独立扩展。先批量下载合法结构化CSV/JSON或复用带版本快照的本地FishBase，按精确学名与原catalog ID匹配。所有来源保留原单位、范围用途、许可、时间、SHA、来源页；变种/品系不自动继承。外站“已审”不等于Aqua审核通过。
+- **首批实测**：本地FishBase fb/v24.07五张Parquet源文件SHA逐一核验PASS。AquaCompat 2026-10-22 CC BY 29条CSV已实取4525字节，SHA256 c00bc60d60e0531f46a66b163d0d88c5b90637753ffe74c692d38f9223957351；准确命中10个Aqua鱼类ID。308×8当前已审1271、未就绪1193；GH已审64、未就绪244。此CSV所命中的温度/pH/最低缸体核心字段已在Aqua原本审核，新增待审核心填补0；9条温度/pH范围差异及7条GH范围差异只作为批量复核资料，不认定原值错误。旧FishBase已有12条未就绪捕食候选，仍缺直接科学适用性。
+- **来源后续**：FishBase新版fb/v26.07在公开仓存在，但Mac访问data.source.coop TLS超时，未下载；Aquarium Compass公布75条JSON，Mac访问页面失败且数据重用权未验证；绝不把这些来源误称已导入。优先安全恢复大覆盖结构化下载，再做二轮差分；不要重回原文逐篇摘抄。
+- **审核与产品**：字段范围差异需同源意义、生命周期、对象与权利核验，获独立科学审核及原Field Authority批准后方可写入CatalogFieldReviews/SpeciesKnowledge，不自动批准入缸或新增正向PairRule。保持“无确证不绿灯”门禁，同时单独评估对低风险组合的表达是否太笼统；非绿灯条件性建议可讨论但不能暗改门禁。当前新科学批准字段0、正向PairRule0，新字段真实两鱼三鱼网页验收仍OPEN。
+- **复现入口及证据**：npm run -s research:compatibility:m2-full-bulk-diff；npm run -s test:compatibility:m2-full-bulk-diff（已并入正式test:compatibility）。原CSV evaluation/product/source-samples-20261123/aquacompat-29-species-traits.csv；完整2464字段差分evaluation/product/aqua-m2-2464-bulk-source-field-diff-20261123.json/.csv，另16条范围复核队列CSV。仅本地研究，无GitHub/Vercel/生产数据库写入。
+
+
+
+## Decision-ID: AQUA-M2-SUPABASE-STAGING-20261123 · M2数据流程的唯一执行顺序
+- **2026-11-23 最新两条任务均属于既有唯一M1→M2产品P0，覆盖此前“只做6条社群审查”的下个执行顺序，不覆盖科学/版权/正向PairRule门禁**：先批量精确对象身份和品系逐字段继承审查，再并行对6个已入私有暂存的历史`social_behavior`事实走独立科学/版权审批。现行1193未就绪核心=91身份对象728槽 + 57个品系对象370槽（303未审身份桥、63字段被已有allowlist禁止、4允许但缺事实）+95直接专业债。已审身份不再反复排队；共享亲本仅合并检索，不自动合并个体品系或给源字段发布权。独立本地Ollama`qwen3.5:9b`源范围QA已评估6条历史事实，拒绝2026固定“5条”及正向混养许可，但本地模型不是最终独立科学或版权Authority。真实批准新字段0/产品增量0，最终仍要在原`FieldAuthority`受控审批并做全新两鱼/三鱼浏览器联动验收。证据`evaluation/product/aqua-m2-identity-variant-field-review-20261123.json`与`evals/AQUA_M2_SIX_SOCIAL_LOCAL_OLLAMA_INDEPENDENT_QA_20261123.json`。
+- **2026-11-23 真字段来源增量已由旧0变为6个独立未审social_behavior候选**：原FishBase四表199个水域/体长/食性候选本身确实无净增，现独立发现其`species.Comments`中历史`Ref51539`的“观赏鱼饲养”字段，并以BMELF1998原Hessen政府报告逐物种交叉核验6个确切`Gesellig`类别；sp_0134 Iriatherina原表缺行且旧缸长有冲突继续HOLD。六条新来源及六个`scope_hold`候选已实际入原`aqua_import`，双次云端幂等后总6批次621源行275候选，正式数据和入缸权限不变。新资料历史一般≥5不能当2026固定最低/现代安全授权，需独立Reviewer验证旧属名、适用性、法律/CC BY-NC许可；合格才进原FieldAuthority，再做真实两鱼三鱼产品验收。回执`evals/AQUA_M2_SIX_SOCIAL_GROUP_GOVERNMENT_SOURCE_PRIVATE_CLOUD_20261123.json`。Aquacellum508行API准确匹配57鱼但13条未审原始碰撞只有1条潜在群体数线索，来源仍HOLD，不整库复制。
+- **2026-11-23 批量数据从“上传多少行”转为“先验证字段净增”**：完整308鱼×8审计将1193未就绪分成物种身份728/品系370/其余95直接专业缺口（39 catalog ID；领地29/群体24/捕食23/缸体10/pH8/温度1）。已实读AquaCompat29 CC BY CSV（10鱼精确但字段已审）与TankmateChecker99 CC BY轻量JSON（无学名/群数/领地/直接猎物），能证明新增精准字段数均0；Aquarium Compass75条可下载据称存在而再使用许可/源文件未核、StockingLab1003无批量许可且限制竞争商业复制，均UNKNOWN/HOLD。不把下载数代替科学增量，也不再将零价值来源推Supabase。机械入库前门禁`evaluation/product/aqua-m2-husbandry-net-gain-gate-20261123.json`及39鱼95缺口CSV；保留原FieldAuthority、Reviewer与PairRule审批权。
+- **2026-11-23 鱼类结构化源增量验收门槛已落地**：已将FishBase`fb/v24.07`四张Parquet中104来源物种的586原始数据行及199待审字段真实合并进既有AquaGuide Supabase私有`aqua_import`，云端现为5来源批次/615源行/269候选字段。98唯一物种关联、48重复物种来源行身份HOLD；来源CC BY-NC4仅非商业且`rights_verified=false`、正式public全不变。虽然数据量增加，**当前1193未就绪核心字段实际新增可补直接候选为0、科学批准0**。下一批必须先证明来源能补未审核心/独立GH再上传，优先水族行为与真实空间条件；继续沿原FieldReviewer/FieldAuthority/兼容引擎，不创建新产品P0。数据云端回执`evals/AQUA_M2_FISHBASE_V24_BULK_CLOUD_IMPORT_20261123.json`。
+- **仅调整现有混养M1→M2内部数据工作优先级，不创建第二产品P0。** 替代之前“先继续下载第二批结构化数据，再考虑云端持久化”的安排：**Supabase私有待审层接通 → 首批AquaCompat29条云端入库与读回 → 扩大FishBase等可合法复用结构化数据 → 独立科学Reviewer批量审核及现有Field Authority批准 → 新增字段在真实两鱼三鱼网页的判断、证据、条件、保存及刷新读回。**
+- 不重建486物种图鉴、不更改原官方字段审核表；原始数据在私有schema暂存，不得因数据入库直接成为已审混养证据。每批必须保留原来源URL、版本/CSV SHA、来源许可、精确学名/原catalog ID、字段/语义状态。外站“reviewed”不能自动签发科学权限或正向PairRule。
+- **2026-11-23 本阶段真实完成：私有生产schema迁移+首批29条云端上传/复核**：AquaGuide`ydiygvhuqpogmqlcvgob`云端迁移`20261123092334_aqua_m2_private_source_staging`对应本地`supabase/migrations/20261123092334_aqua_m2_private_source_staging.sql`，迁移SQL SHA`73f90a022b5d050f8ab87ab2389d606d3cc2e90bce544ebf43eef31a76552f14`。随后另获用户授权，以原CSV精确SHA生成的SQL只写`aqua_import`三表，两次生产事务真实读回1批次/29源（10双重精确匹配、19未匹配保留）/70字段全scope_hold，幂等无新增；所有来源行哈希非空、候选只链接精确物种。原正式public物种486、混养档案137、正式字段已审0、证据源281未变，匿名/普通用户无法读取私有schema。**rights_verified=false，scientific approval=0，PairRule新增0**；下一阶段开始扩大合法结构化专业来源全308鱼字段覆盖，再集中Reviewer+原Field Authority审核，最后新字段真实两鱼三鱼网页验收。首批生产数据写后回执`evals/AQUA_M2_AQUACOMPAT29_CLOUD_IMPORT_20261123.json`，GitHub/Vercel独立授权不在此范围。
 
 ## 2026-11-21 · 产品级P0统一为混养M1→M2，本轮不继续围绕单本鱼书/单条摄食事实打转
 - 用户明确选择：先冻结唯一现有正式执行主线与真实性验收，再将专业来源经过独立field Reviewer逐批接入Aqua，按实际新增字段/正向科学配对/真实浏览器用户任务统计产品进度。最近以FishBase GH Ref30491及公子小丑摄食数据不断重定义P0造成范围漂移，此类科学问题仅留作分级研究和科学HOLD，不再主导下一轮产品投入。完整原文及授权边界不放宽。

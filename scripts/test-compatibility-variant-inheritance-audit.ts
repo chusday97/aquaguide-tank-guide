@@ -11,16 +11,16 @@ assert.equal(audit.summary.fishDomainSpecies, 308);
 assert.equal(audit.summary.explicitReviewedCanonicalBridges, 21);
 assert.equal(audit.summary.reviewedColorPolicyCanonicalRecords, 20);
 assert.equal(audit.summary.reviewedColorTaxonRootRecords, 5);
-assert.equal(audit.summary.reviewedVariantFieldPolicyRecords, 16);
+assert.equal(audit.summary.reviewedVariantFieldPolicyRecords, 22);
 assert.equal(audit.summary.reviewedVariantFieldResearchPolicies, 15);
 assert.equal(audit.summary.baseTaxonCandidateFactSlots, 45);
 assert.equal(audit.summary.exactObjectEvidenceFactSlots, 75);
 assert.equal(audit.summary.totalCanonicalIdentityRecords, 57);
-assert.equal(audit.summary.genericOnboardingReadySpecies, 122);
+assert.equal(audit.summary.genericOnboardingReadySpecies, 121);
 assert.equal(audit.summary.policyPromotedReadySpecies, 19);
-assert.equal(audit.summary.fieldPolicyReadySpecies, 3);
+assert.equal(audit.summary.fieldPolicyReadySpecies, 9);
 assert.equal(audit.summary.directReviewedVariantObjects, 2);
-assert.equal(audit.summary.remainingReviewedVariantObjects, 0);
+assert.equal(audit.summary.remainingReviewedVariantObjects, 1);
 assert.equal(audit.policy.pairRulesRequiredForPromotedColorMorphs, false);
 assert.equal(audit.policy.pairRulesRequiredForFieldScopedVariantPolicies, false);
 assert.equal(audit.policy.requiresCanonicalCatalogRoot, false);
@@ -57,7 +57,33 @@ assert.equal(blueGourami.variantKey, 'Blue');
 assert.equal(blueGourami.genericOnboardingReady, true);
 assert.equal(blueGourami.authoritativeFieldCount, 8);
 
-assert.deepEqual(audit.fieldScopedPolicies.map(item => item.speciesId), ['sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0149', 'sp_0155', 'sp_0180', 'sp_0258', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386']);
+for (const speciesId of ['sp_0240', 'sp_0272']) {
+  const policy = audit.fieldScopedPolicies.find(item => item.speciesId === speciesId);
+  assert.ok(policy);
+  assert.equal(policy.relationshipType, 'longfin_variant');
+  assert.equal(policy.canonicalScientificName, 'Pterophyllum scalare');
+  assert.deepEqual(policy.inheritedFacts, []);
+  assert.deepEqual(policy.blockedFacts, ['water', 'temperature', 'ph', 'adult_size', 'tank_size', 'social_behavior', 'territoriality', 'predation']);
+  assert.equal(policy.genericOnboardingReady, true, 'direct exact-object Compatibility remains ready without canonical inheritance');
+  assert.equal(policy.authoritativeFieldCount, 8);
+}
+
+for (const [speciesId, relationshipType] of [
+  ['sp_0221', 'selectively_bred_variant'],
+  ['sp_0266', 'geographic_variant'],
+  ['sp_0407', 'trade_strain'],
+  ['sp_0411', 'geographic_variant'],
+] as const) {
+  const policy = audit.fieldScopedPolicies.find(item => item.speciesId === speciesId);
+  assert.ok(policy);
+  assert.equal(policy.relationshipType, relationshipType);
+  assert.deepEqual(policy.inheritedFacts, []);
+  assert.deepEqual(policy.blockedFacts, ['water', 'temperature', 'ph', 'adult_size', 'tank_size', 'social_behavior', 'territoriality', 'predation']);
+  assert.equal(policy.genericOnboardingReady, true, 'direct exact-object Compatibility remains ready without canonical inheritance');
+  assert.equal(policy.authoritativeFieldCount, 8);
+}
+
+assert.deepEqual(audit.fieldScopedPolicies.map(item => item.speciesId), ['sp_0063', 'sp_0065', 'sp_0066', 'sp_0067', 'sp_0068', 'sp_0143', 'sp_0144', 'sp_0149', 'sp_0155', 'sp_0180', 'sp_0221', 'sp_0240', 'sp_0258', 'sp_0266', 'sp_0272', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0361', 'sp_0386', 'sp_0407', 'sp_0411']);
 for (const speciesId of ['sp_0063', 'sp_0149', 'sp_0180', 'sp_0348', 'sp_0349', 'sp_0351', 'sp_0386']) {
   const policy = audit.fieldScopedPolicies.find(item => item.speciesId === speciesId);
   assert.ok(policy);
@@ -192,6 +218,19 @@ assert.equal(audit.directReviewedVariants[1]?.class, 'morphology_or_body_form_va
 assert.ok(audit.directReviewedVariants.every(item => item.authoritativeFieldCount === 8));
 assert.ok(audit.directReviewedVariants.every(item => item.resolutionStrategy === 'direct_reviewed_authority_no_inheritance'));
 
-assert.deepEqual(audit.remainingReviewedVariants, []);
+// L240's reviewed exact-object identity supersedes its old identity hold, but does not
+// grant inheritance of unreviewed Compatibility facts or strict generic readiness.
+assert.deepEqual(audit.summary.remainingReviewedVariantsByClass, { other_reviewed_variant: 1 });
+assert.deepEqual(audit.remainingReviewedVariants.map(item => item.speciesId), ['sp_0201']);
+const l240 = audit.remainingReviewedVariants[0];
+assert.equal(l240.baseSpeciesKey, 'Leporacanthicus galaxias');
+assert.equal(l240.variantKey, 'L240 / upper Orinoco form');
+assert.equal(l240.activeIdentityBoundary, null);
+assert.equal(l240.genericOnboardingReady, false);
+assert.equal(l240.authoritativeFieldCount, 4);
+assert.deepEqual(l240.evidenceIds, [
+  'phase2-25-csg-leporacanthicus-galaxias-l240',
+  'phase2-25-eschmeyer-leporacanthicus-galaxias',
+]);
 
 console.log('Compatibility variant inheritance audit PASS:', JSON.stringify(audit.summary));

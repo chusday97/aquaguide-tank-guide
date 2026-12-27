@@ -32,20 +32,23 @@ export const composeAquariumUnverifiedInterventionDecision=(question:string)=>{
  // The user's yes/no decision is replace-all filter media, not diagnose
  // a cloudy-water appearance. Avoid promoting an unrelated bloom Guide or
  // claiming review of each product's biological media.
- const replaceAllMedia=
+  const cloudyReplaceAll=
    /水.{0,10}(?:发白|变白|奶白|白浊)|(?:鱼缸|缸水|水体).{0,15}(?:发白|变白|浑浊)|白浊/u.test(q)
    && /(?:所有|全部|整套|一口气|一次性|全都).{0,8}滤材|滤材.{0,9}(?:全部|所有|全换|全扔)|(?:所有|全部|整套).{0,7}(?:过滤棉|生化棉|陶瓷环)/u.test(q)
-   && /换掉|更换|全换|扔掉|替换|直接换/u.test(q)
-   && /可以|能不能|可不可以|应该|要不要|是不是|是否|直接/u.test(q)
-   && !/已经|刚刚|换过|换完|换了|全换了|扔掉了|误换/u.test(q);
- if(replaceAllMedia){
+   && /换掉|更换|全换|扔掉|替换|直接换/u.test(q);
+  const allBiological=/滤材|生化棉|生化环|陶瓷环/u.test(q)
+    && /(?:所有|全部|整套|一次性|一口气|全都|一起|同时).{0,12}(?:换|洗|清理)|(?:换|洗).{0,12}(?:所有|全部|整套|滤材.{0,8}(?:一起|同时))|(?:滤材|生化棉|陶瓷环).{0,8}(?:一起|同时|全部|全都|全换|全洗)/u.test(q)
+    && /(?:换|洗|清理)/u.test(q)
+    && !/只换(?:白棉|机械棉|纯机械滤棉)|保留(?:生化|陶瓷环|生物滤材)/u.test(q);
+  const replaceAllMedia=(cloudyReplaceAll||allBiological)
+   && /可以|能不能|可不可以|应该|要不要|是不是|是否|直接|准备|会不会|行不行|对不对|能否/u.test(q)
+   && !/已经|刚刚|换过|换完|换了|全换了|扔掉了|误换|洗过|洗完|洗了/u.test(q); if(replaceAllMedia){
   return{
    reason:'unverified_full_media_replacement' as const,
    answer:[
-    '结论：不建议因为水发白，就一次性把所有滤材换掉。部分滤材承担生物过滤，全部更换可能影响水质稳定；仅凭水白也不能确定滤材失效。',
-    '下一步：先维持安全的过滤与供氧，查看实际出水是否正常，检查近期是否过量喂食或清洗滤材；有条件时检测氨、亚硝酸盐。需要清理时先确认滤棉是机械过滤还是生物滤材，按设备要求分开处理，不要一次性大换。',
-    '补充信息（可选）：你想换的是白色过滤棉，还是陶瓷环、生化棉等生物滤材？',
-   ].join('\n\n'),
+     '结论：不建议同时彻底清洗或更换全部滤材。承担生物过滤的滤材需要保留有益细菌；全部清洗或更换可能影响水质稳定。',
+     '下一步：先区分纯机械预滤棉与生物滤材。只承担机械过滤的棉可按设备说明清理或更换；兼有生物过滤作用的海绵、陶瓷环等宜保留，在换出的原缸水中轻轻清理明显污物，不追求洗得像新的一样。分批维护，确认过滤正常运行，有条件时复测氨和亚硝酸盐。',
+     '补充信息（可选）：你用的过滤棉只是白色预滤棉，还是同时承担生物过滤？',   ].join('\n\n'),
   };
  }
  return null;

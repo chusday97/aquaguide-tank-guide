@@ -56,22 +56,21 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
         }
       }}
     >
-      <DialogContent className="flex max-h-[88dvh] w-[94vw] max-w-[920px] flex-col overflow-hidden rounded-[24px] border-border bg-white p-0">
-        <DialogHeader className="shrink-0 border-b border-border/70 px-5 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 text-xl font-black text-ink">
-            <Sparkles className="h-5 w-5 text-accent" />
+      <DialogContent className="flex max-h-[88dvh] w-[min(760px,calc(100vw-24px))] max-w-[760px] flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F2F7FA] p-0 ring-1 ring-[#162A33]/[0.06] shadow-[0_28px_64px_-24px_rgba(22,42,51,0.18)]">
+        <DialogHeader className="shrink-0 px-7 pt-6 pb-2 pr-14 text-left">
+          <DialogTitle className="font-serif text-[16.5px] font-semibold tracking-[0.02em] text-[#162A33]">
             {isEn ? 'Smart Livestock Recommendations' : '缸内生物智能推荐'}
           </DialogTitle>
-          <DialogDescription className="sr-only">
-            {isEn ? 'Recommendations based on the current aquarium.' : '根据当前鱼缸提供推荐。'}
+          <DialogDescription className="mt-1 text-[11px] text-[#92A6B0]">
+            {isEn ? 'Tailored to your current tank volume, temperature & residents.' : '结合当前鱼缸水体、温度与在养生物智能筛选'}
           </DialogDescription>
         </DialogHeader>
-        <div className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-7 py-3">
           <div className="grid gap-4">
-            <div className="grid gap-2 rounded-[20px] bg-bg p-2 sm:grid-cols-2">
+            <div className="flex items-center gap-6 border-b border-[#162A33]/[0.08] pb-2">
               {[
-                { id: 'existing_livestock', title: isEn ? 'Add to Existing Tank' : '已有生物推荐', desc: isEn ? 'Complement current tank species' : '基于当前缸内生物补充' },
-                { id: 'empty_tank', title: isEn ? 'New Tank Setup' : '空缸搭配', desc: isEn ? 'Complete combination plan' : '生成完整组合方案' },
+                { id: 'existing_livestock', title: isEn ? 'Add to Existing Tank' : '已有生物补充' },
+                { id: 'empty_tank', title: isEn ? 'New Tank Setup' : '空缸整套搭配' },
               ].map(mode => (
                 <button
                   key={mode.id}
@@ -80,18 +79,19 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
                     setSmartRecommendMode(mode.id);
                     setSmartSimulation(null);
                   }}
-                  className={`rounded-[16px] px-4 py-3 text-left transition-colors cursor-pointer ${
-                    smartRecommendMode === mode.id ? 'bg-accent text-white shadow-sm' : 'bg-white text-ink hover:bg-white/80'
+                  className={`!h-auto !min-h-0 pb-1.5 text-[12.5px] transition-colors cursor-pointer ${
+                    smartRecommendMode === mode.id
+                      ? 'border-b-[1.5px] border-[#0EA5E9] font-medium text-[#162A33]'
+                      : 'text-[#8FA3AC] hover:text-[#162A33]'
                   }`}
                 >
-                  <span className="block text-sm font-black">{mode.title}</span>
-                  <span className={`mt-1 block text-[11px] font-bold ${smartRecommendMode === mode.id ? 'text-white/68' : 'text-ink/45'}`}>{mode.desc}</span>
+                  {mode.title}
                 </button>
               ))}
             </div>
 
             {smartRecommendation && (
-              <div className="grid gap-3 rounded-[20px] border border-emerald-100 bg-emerald-50/60 p-4 md:grid-cols-[1fr_auto] md:items-center">
+              <div className="grid gap-3 rounded-[20px] border border-[#1E3F4B]/10 bg-[#F4F7F8] p-4 md:grid-cols-[1fr_auto] md:items-center">
                 <div>
                   <div className="text-sm font-black text-ink">{isEn ? 'Current aquarium' : '当前鱼缸'}</div>
                   <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-black">
@@ -113,7 +113,7 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
                     type="button"
                     onClick={() => setSmartPreference((prev: string) => prev.includes(keyword) ? prev.replace(keyword, '').trim() : `${prev} ${keyword}`.trim())}
                     className={`rounded-full border px-3 py-1.5 text-[11px] font-black cursor-pointer ${
-                      smartPreference?.includes(keyword) ? 'border-accent bg-emerald-50 text-accent' : 'border-border bg-white text-ink/55'
+                      smartPreference?.includes(keyword) ? 'border-accent bg-[#F4F7F8] text-accent' : 'border-border bg-white text-ink/55'
                     }`}
                   >
                     {keyword}
@@ -131,7 +131,7 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
             {smartRecommendation && (smartCandidateScope || smartRecommendation.mode === 'existing_livestock') && (
               <section className="grid gap-4">
                 {[
-                  { title: isEn ? 'Directly Compatible' : '可以直接加入', items: visibleSmartDirect || [], tone: 'text-emerald-700 bg-emerald-50 border-emerald-100' },
+                  { title: isEn ? 'Directly Compatible' : '可以直接加入', items: visibleSmartDirect || [], tone: 'text-[#1E3F4B] bg-[#F4F7F8] border-[#1E3F4B]/10' },
                   { title: isEn ? 'Adjustments Needed' : '调整后可以加入', items: visibleSmartAdjustable || [], tone: 'text-amber-700 bg-amber-50 border-amber-100' },
                   { title: isEn ? 'Not Recommended' : '不建议加入', items: visibleSmartBlocked || [], tone: 'text-rose-700 bg-rose-50 border-rose-100' },
                 ].map(group => (
@@ -180,7 +180,7 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
             )}
 
             {smartSimulation && (
-              <div className="rounded-[22px] border border-accent/20 bg-emerald-50 p-4">
+              <div className="rounded-[22px] border border-accent/20 bg-[#F4F7F8] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-sm font-black text-ink">模拟添加：{smartSimulation.candidate?.name}</div>
@@ -189,7 +189,7 @@ export const SmartRecommendDialog: React.FC<SmartRecommendDialogProps> = (props)
                   <div className="flex items-center gap-2 rounded-full bg-white px-2 py-1">
                     <button type="button" onClick={() => updateSmartSimulationQuantity(smartAddQuantity - 1)} className="h-7 w-7 rounded-full bg-bg text-sm font-black">-</button>
                     <span className="min-w-8 text-center text-sm font-black">{smartAddQuantity}</span>
-                    <button type="button" onClick={() => updateSmartSimulationQuantity(smartAddQuantity + 1)} className="h-7 w-7 rounded-full bg-emerald-50 text-sm font-black text-accent">+</button>
+                    <button type="button" onClick={() => updateSmartSimulationQuantity(smartAddQuantity + 1)} className="h-7 w-7 rounded-full bg-[#F4F7F8] text-sm font-black text-accent">+</button>
                   </div>
                 </div>
               </div>

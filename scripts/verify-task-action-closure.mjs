@@ -240,7 +240,7 @@ try {
   }
 
   {
-    const { page, errors } = await open('/care?topic=guide_water_deteriorate', 390);
+    const { page, errors } = await open('/care?topic=care_04', 390);
     await page.getByRole('button', { name: '开始快速检查', exact: true }).click();
     const panel = page.locator('section').filter({ hasText: '快速检查' }).last();
     const normalOptions = panel.getByRole('button', { name: '没有', exact: true });
@@ -273,7 +273,7 @@ try {
   }
 
   {
-    const { page, errors } = await open('/care?topic=guide_water_deteriorate', 390);
+    const { page, errors } = await open('/care?topic=care_04', 390);
     await page.getByRole('button', { name: '开始快速检查', exact: true }).click();
     const panel = page.locator('section').filter({ hasText: '快速检查' }).last();
     await panel.getByRole('button', { name: '追咬打架', exact: true }).click();
@@ -300,7 +300,7 @@ try {
   }
 
   {
-    const { page, errors } = await open('/care?topic=guide_water_deteriorate', 390);
+    const { page, errors } = await open('/care?topic=care_04', 390);
     await page.getByRole('button', { name: '开始快速检查', exact: true }).click();
     const panel = page.locator('section').filter({ hasText: '快速检查' }).last();
     await panel.getByRole('button', { name: '追咬打架', exact: true }).click();
@@ -326,7 +326,7 @@ try {
   }
 
   {
-    const { page, errors } = await open('/care?topic=guide_safe_water_change');
+    const { page, errors } = await open('/care?topic=care_21');
     await page.getByRole('button', { name: '去记录本次换水', exact: true }).click();
     await page.waitForURL(url => url.pathname === '/aquarium');
     await page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: '换水记录', exact: true }) }).waitFor();

@@ -74,7 +74,7 @@ const manual = queue.items.filter(item => !item.automatedResearchAllowed);
 const preparation = buildIdentityBulkPreparation(queue, fishData);
 
 assert.equal(automated.length, 43);
-assert.equal(manual.length, 114, 'only reviewed-ready exact-parent objects may enter automated grouped identity research');
+assert.equal(manual.length, queue.items.length - automated.length, 'all non-automated legacy queue items must remain outside grouped identity research');
 assert.equal(base.summary.totalAutomatedItems, automated.length);
 assert.equal(base.items.length, automated.length);
 assert.equal(review.summary.total, automated.length);

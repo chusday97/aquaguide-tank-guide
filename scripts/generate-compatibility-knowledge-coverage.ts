@@ -170,11 +170,28 @@ const boundaryResolution = (codes: GapBoundaryCode[]) => {
   return 'evidence_research';
 };
 
+// The completion matrix preserves the distinction between direct Knowledge and
+// reviewed inherited Knowledge. Inheritance by itself is not a new
+// Compatibility-critical research task once a reviewed canonical identity, an
+// exact reviewed Compatibility Profile and hard-decision readiness are present.
+// Keep the matrix's inherited_reviewed status unchanged for provenance.
+const compatibilityCriticalGaps = (row: CompletionRow) => {
+  const reviewedInheritedDecisionReady = (
+    Boolean(getCatalogCanonicalIdentity(row.species_id))
+    && !getCatalogIdentityBoundary(row.species_id)
+    && Boolean(getReviewedCompatibilityProfile(row.species_id))
+    && coreFieldCoverageBySpecies.get(row.species_id)?.decisionReady === true
+  );
+  return criticalFields.filter(field => (
+    row.applicable_fields.includes(field)
+    && row.field_status[field] !== 'reviewed_supported'
+    && !(reviewedInheritedDecisionReady && row.field_status[field] === 'inherited_reviewed')
+  ));
+};
+
 const speciesGapCandidates = launchRows.map(row => {
   const fish = fishById.get(row.species_id);
-  const criticalUnknown = criticalFields.filter(field => (
-    row.applicable_fields.includes(field) && row.field_status[field] !== 'reviewed_supported'
-  ));
+  const criticalUnknown = compatibilityCriticalGaps(row);
   const directProfile = Boolean(getReviewedCompatibilityProfile(row.species_id));
   const effectiveProfile = fish ? Boolean(getReviewedCompatibilityProfileForFish(fish)) : false;
   const inheritedProfile = effectiveProfile && !directProfile;

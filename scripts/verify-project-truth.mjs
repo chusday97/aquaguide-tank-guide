@@ -1,30 +1,63 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
 const requiredFiles = [
+  'AGENTS.md',
+  '.ai/BOOTSTRAP.md',
+  '.ai/WORK_PROTOCOL.md',
+  '.ai/ACTIVE_STAGE_CONTRACT.md',
   '.ai/PROJECT_STATE.json',
-  '.ai/MAIN_CONVERGENCE_LEDGER.md',
-  'docs/PROJECT_TRUTH.md',
-  'docs/01-definition/PRODUCT_TRUTH.md',
-  'docs/01-definition/FEATURE_CATALOG.md',
-  'docs/02-design/VISUAL_BASELINE.md',
-  'docs/03-development/DEPLOYMENT_STATE.md',
+  'PRODUCT.md',
+  'RULES.md',
+  'CURRENT_STATE.md',
+  'BACKLOG.md',
+  'DECISIONS.md',
+  'ACCEPTANCE.md',
+  'CONSTRAINTS.yaml',
+  'FROZEN.yaml',
+  'docs/CONTEXT_ROUTING.md',
   'docs/05-validation/RELEASE_READINESS.md',
-  'HANDOFF_LATEST.md',
-  'PROGRESS.md',
 ];
+
 for (const file of requiredFiles) {
-  if (!existsSync(resolve(root, file))) throw new Error(`Missing canonical truth file: ${file}`);
+  if (!existsSync(resolve(root, file))) throw new Error(`Missing canonical authority file: ${file}`);
 }
+
+const agents = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
+for (const file of ['PRODUCT.md','RULES.md','CURRENT_STATE.md','BACKLOG.md','DECISIONS.md','ACCEPTANCE.md','CONSTRAINTS.yaml','FROZEN.yaml']) {
+  if (!agents.includes(file)) throw new Error(`AGENTS.md does not route through ${file}`);
+}
+
 const state = JSON.parse(readFileSync(resolve(root, '.ai/PROJECT_STATE.json'), 'utf8'));
-if (!state.canonicalBranch || !state.releaseCandidate?.branch) throw new Error('PROJECT_STATE must name both the active worktree and release candidate.');
-if (state.releaseCandidate.branch !== 'codex/main-core-foundation-v1') throw new Error('PROJECT_STATE release candidate branch is not the expected main convergence branch.');
-if (state.releaseBranch !== 'main') throw new Error('PROJECT_STATE release branch must remain main.');
-const ledger = readFileSync(resolve(root, '.ai/MAIN_CONVERGENCE_LEDGER.md'), 'utf8');
-for (const status of ['MIGRATED', 'PARTIAL_WITH_FALLBACK', 'PENDING']) {
-  if (!ledger.includes(status)) throw new Error(`Convergence ledger is missing status ${status}.`);
+if (state.statusScope !== 'HISTORICAL_BRANCH_AND_DEPLOYMENT_METADATA_ONLY') {
+  throw new Error('PROJECT_STATE must declare that it is historical branch/deployment metadata, not current product status.');
+}
+if (!state.canonicalBranch || !state.productionBranch || !state.productionAnchor?.sha || !state.productionAnchor?.verifiedAt) {
+  throw new Error('Historical PROJECT_STATE must retain its branch and last-verified release anchor metadata.');
+}
+if (state.productionLiveReadback !== 'NOT_VERIFIED_BY_THIS_SNAPSHOT') {
+  throw new Error('PROJECT_STATE must not imply that its static snapshot is a current Production read-back.');
+}
+
+const currentState = readFileSync(resolve(root, 'CURRENT_STATE.md'), 'utf8');
+if (!currentState.includes('Aqua RAG M0') || !currentState.includes('parent-m0-evaluation') || !currentState.includes('FAILED')) {
+  throw new Error('CURRENT_STATE is missing the current RAG M0 parent status and next gate.');
+}
+const backlog = readFileSync(resolve(root, 'BACKLOG.md'), 'utf8');
+if (!backlog.includes('parent-m0-evaluation') || !backlog.includes('ACTIVE')) {
+  throw new Error('BACKLOG is missing the single active parent M0 evaluation item.');
+}
+const activeStage = readFileSync(resolve(root, '.ai/ACTIVE_STAGE_CONTRACT.md'), 'utf8');
+if (!activeStage.includes('parent-m0-evaluation') || !activeStage.includes('Production release status: **BLOCKED**')) {
+  throw new Error('The sole Active Stage Contract is stale or incomplete.');
+}
+
+const routing = readFileSync(resolve(root, 'docs/CONTEXT_ROUTING.md'), 'utf8');
+for (const canonical of ['CURRENT_STATE.md','BACKLOG.md','.ai/ACTIVE_STAGE_CONTRACT.md']) {
+  if (!routing.includes(canonical)) throw new Error(`Context routing is missing canonical destination ${canonical}`);
 }
 const readiness = readFileSync(resolve(root, 'docs/05-validation/RELEASE_READINESS.md'), 'utf8');
 if (!readiness.includes('NOT_READY')) throw new Error('Release readiness must remain NOT_READY before parity and acceptance.');
-console.log('project truth contract: PASS');
+
+console.log('project authority consistency: PASS');

@@ -1,3 +1,5 @@
+> **HISTORICAL RECOVERY SNAPSHOT — 2026-09-14.** Superseded for current product state, branch state and backlog. Use root `CURRENT_STATE.md`, `BACKLOG.md`, and `.ai/ACTIVE_STAGE_CONTRACT.md`.
+
 # Aqua Product Recovery Status
 
 ## 2026-09-14 — Release Gate remote-sync checkpoint

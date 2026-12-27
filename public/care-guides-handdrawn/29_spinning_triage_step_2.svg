@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Check filter, aeration and water quality before choosing an intervention">
+<defs>
+  <pattern id="paper" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M3 5h1M20 29h2M30 13h1" stroke="#a7b6a9" stroke-width=".8" opacity=".18"/></pattern>
+  <clipPath id="tank"><rect x="75" y="156" width="493" height="338" rx="17"/></clipPath>
+</defs>
+<rect width="640" height="640" rx="28" fill="#F4F7F0"/>
+<rect width="640" height="640" rx="28" fill="url(#paper)"/>
+<circle cx="538" cy="83" r="76" fill="#E9EEE7" opacity=".8"/>
+<rect x="75" y="156" width="493" height="338" rx="17" fill="#FDFDF8" stroke="#829C9C" stroke-width="5"/>
+<g clip-path="url(#tank)">
+<path d="M77 223Q202 218 321 224T568 219V490H77Z" fill="#D7E9E3" opacity=".88"/>
+<path d="M78 225Q197 219 314 224T566 221" fill="none" stroke="#98C2BB" stroke-width="3"/>
+<path d="M73 453Q198 437 323 455T570 450V499H73Z" fill="#DFE7D7"/>
+<path d="M105 450Q100 415 129 385M111 450Q124 420 105 392" fill="none" stroke="#7AA79B" stroke-width="5" stroke-linecap="round"/>
+<path d="M525 457Q547 408 523 362M525 457Q508 428 513 406" fill="none" stroke="#88B09E" stroke-width="5" stroke-linecap="round"/>
+</g><g clip-path="url(#tank)">
+<path d="M145 168v165q0 12 12 12h15q12 0 12-12V175" fill="#89A8A2" stroke="#527674" stroke-width="4"/>
+<rect x="132" y="175" width="63" height="68" rx="8" fill="#708E8A" stroke="#4E7071" stroke-width="3"/>
+<path d="M164 243V385" stroke="#7C9C99" stroke-width="6"/>
+<g fill="#FAFFFF" fill-opacity=".79" stroke="#91BBB3" stroke-width="2"><circle cx="166" cy="355" r="7"/><circle cx="160" cy="323" r="5"/><circle cx="178" cy="295" r="8"/><circle cx="159" cy="273" r="4"/><circle cx="179" cy="266" r="3"/></g>
+<g transform="translate(363 315) scale(.65)"><g fill="#DA997F" stroke="#765F59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-51 2l-46-29v57z" fill="#D6A68D"/><path d="M-57 -3Q-12-40 42-15Q67 -4 53 18Q15 43 -45 18Q-62 10 -57-3z" fill="#E5AE92"/><path d="M-10-22Q-3-49 19-38L28-17" fill="#E8C8AF"/><path d="M-5 27Q8 47 22 25" fill="#E8C8AF"/><circle cx="35" cy="-2" r="4" fill="#494C45" stroke="none"/><path d="M20-12Q12 0 20 12M42 14h8" fill="none"/></g></g>
+</g>
+<g transform="translate(92 391)"><rect width="205" height="143" rx="14" fill="#FFFEFA" stroke="#A4B7AA" stroke-width="3"/>
+<rect x="16" y="16" width="173" height="110" rx="8" fill="#F3F6EF"/>
+<g stroke="#6D918A" stroke-width="4" stroke-linecap="round"><path d="M35 41h58M35 67h52M35 93h58"/></g><g fill="none" stroke-width="4"><rect x="110" y="29" width="22" height="24" rx="5" stroke="#6E9C96"/><rect x="139" y="29" width="22" height="24" rx="5" stroke="#C2988B"/><rect x="110" y="67" width="22" height="24" rx="5" stroke="#9CAB88"/><rect x="139" y="67" width="22" height="24" rx="5" stroke="#A59DAD"/></g></g>
+<g transform="translate(448 65)"><rect x="0" y="0" width="69" height="126" rx="13" fill="#FDFFF9" stroke="#829A99" stroke-width="4"/><rect x="15" y="11" width="38" height="70" rx="16" fill="#E0ECE4"/><path d="M34 28v45" stroke="#B38783" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="89" r="8" fill="#B38783"/></g><path d="M76 530H565" stroke="#CEDAD0" stroke-width="2"/><g opacity=".62" stroke="#9FB9AC" stroke-width="3" stroke-linecap="round"><path d="M86 559h54M86 575h30M502 575h55"/></g></svg>

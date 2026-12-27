@@ -1,5 +1,6 @@
 import type { EvidenceSourceDto } from '../../../packages/contracts/src';
-import { reviewedProfessionalIssueFacts } from '../../data/reviewedProfessionalIssueFacts';
+import { getCareReferenceById } from '../../data/careEvidence';
+import { reviewedProfessionalIssueFacts, householdReferenceFacts } from '../../data/reviewedProfessionalIssueFacts';
 import { catalogReviewBatch02Sources } from '../../data/catalogReviewBatches/batch-02';
 import { catalogReviewBatch03Sources } from '../../data/catalogReviewBatches/batch-03';
 import { nextWaveUnified03Sources } from '../../data/catalogReviewBatches/next-wave-unified-03';
@@ -58,7 +59,7 @@ const nextWaveUnified02KnowledgeSources = Object.fromEntries([
 const knowledgeSources: Record<string, EvidenceSourceDto> = {
   // Only independently quote-scoped reviewed atoms; never promote the whole
   // pending Care18 guide or infer mixing/specific treatment authorization.
-  ...Object.fromEntries(reviewedProfessionalIssueFacts.map(fact => [fact.sourceId, {
+  ...Object.fromEntries([...reviewedProfessionalIssueFacts, ...householdReferenceFacts].map(fact => [fact.sourceId, {
     id: fact.sourceId,
     title: fact.sourceTitle,
     publisher: fact.publisher,
@@ -1333,8 +1334,21 @@ const knowledgeSources: Record<string, EvidenceSourceDto> = {
   'churaumi-tubastraea-faulkneri': { id: 'churaumi-tubastraea-faulkneri', title: 'Faulkner\'s coral / Tubastraea faulkneri species account', publisher: 'Okinawa Churaumi Aquarium', url: 'https://ns.oki-churaumi.jp/fishbook/00000334/', sourceType: 'professional_association', reviewStatus: 'reviewed' },
   'coraltraits-micromussa-lordhowensis': { id: 'coraltraits-micromussa-lordhowensis', title: 'Micromussa lordhowensis trait record', publisher: 'Coral Trait Database', url: 'https://www.coraltraits.org/species/9', sourceType: 'professional_association', reviewStatus: 'reviewed' },
 };
-export const getKnowledgeSource = (sourceId: string) => knowledgeSources[sourceId];
+// Reuse the existing Care reference catalog without copying entries or
+// treating a document-level label as review of a claim or intervention.
+export const getKnowledgeSource = (sourceId: string): EvidenceSourceDto | undefined => {
+  if (knowledgeSources[sourceId]) return knowledgeSources[sourceId];
+  const ref = getCareReferenceById(sourceId);
+  if (!ref) return undefined;
+  const sourceType: EvidenceSourceDto['sourceType'] =
+    sourceId.startsWith('fda-') ? 'government' :
+    /^(?:uf-ifas|penn-state|okstate|ncsu)-/u.test(sourceId) ? 'university' :
+    sourceId.startsWith('jfb-') ? 'peer_reviewed' :
+    sourceId.startsWith('rspca-') ? 'professional_association' : 'curated_husbandry';
+  return { id: ref.id, title: ref.title, publisher: ref.publisher, url: ref.url,
+    sourceType, reviewStatus: 'draft' };
+};
 
 export const resolveKnowledgeSources = (sourceIds: string[]) => sourceIds
-  .map(sourceId => knowledgeSources[sourceId])
+  .map(getKnowledgeSource)
   .filter((source): source is EvidenceSourceDto => Boolean(source));

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
 // User-facing evidence and decisions must pass through the canonical service.
 import { evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
+import { getCompatibilityDecision } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { getCompatibilityPresentation } from '../src/services/compatibility/compatibility-presentation.service';
 import { buildBeginnerCompatibilityAction } from '../src/services/compatibility/compatibility-action.service';
@@ -44,10 +45,14 @@ const goldRamWithPanda = evaluateTankCompatibility({
   candidateSpecies: byId('sp_0443'),
   candidateQuantity: 6,
 });
-assert.equal(goldRamWithPanda.status, 'caution');
-assert.equal(goldRamWithPanda.missingData.length, 0);
+// With real aquarium pH missing, a reviewed territorial caution does not
+// override unknown stocking prerequisites or authorize a yellow/green add.
+assert.equal(goldRamWithPanda.status, 'insufficient_data');
 assert.ok(goldRamWithPanda.warningRules.some(rule => rule.code === 'territorial_pressure_context'));
-assert.ok(goldRamWithPanda.suggestions.some(item => item.includes('主要风险项')));
+assert.equal(getCompatibilityDecision(goldRamWithPanda, 'planned_addition').addPolicy, 'complete_information');
+assert.ok(goldRamWithPanda.suggestions.some(item => /先补充鱼缸|必要设备|水温/u.test(item)));
+assert.ok(goldRamWithPanda.suggestions.every(item => !item.includes('按计划加入') && !item.includes('当前条件可加入')));
+
 assert.ok(goldRamWithPanda.suggestions.every(item => !item.includes('更换候选生物')));
 assert.ok(goldRamWithPanda.suggestions.every(item => !item.includes('资料尚未审核')));
 
@@ -300,10 +305,12 @@ const splitDuplicateSpecies = evaluateCompatibilityDecision({
     { species: byId('sp_0443'), quantity: 6 },
   ],
 });
-assert.equal(mergedDuplicateSpecies.status, 'caution');
-assert.ok(mergedDuplicateSpecies.warningRules.some(rule => rule.code === 'gh_range_edge_overlap'
-  && rule.reviewStatus === 'reviewed' && rule.citations.length >= 2),
-  'The exact boundary-only GH overlap remains a reviewed caution, never a green permission');
+assert.equal(mergedDuplicateSpecies.status, 'insufficient_data', 'missing definitive pair and tank evidence must not be presented as permission');
+assert.ok(mergedDuplicateSpecies.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'),
+  'Unknown direct pair evidence must remain a stocking hold; do not fabricate the old approved GH overlap.');
+assert.ok(mergedDuplicateSpecies.warningRules.every(rule => rule.code !== 'gh_range_edge_overlap' ||
+  (rule.reviewStatus === 'reviewed' && rule.citations.length >= 2)),
+  'Never display GH overlap without independently reviewed sources.');
 assert.equal(splitDuplicateSpecies.status, mergedDuplicateSpecies.status);
 assert.deepEqual(
   splitDuplicateSpecies.pairResults.map(pair => pair.pairId),

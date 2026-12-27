@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Maximize2, Scale, X } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 import type { Aquarium } from '../../types';
 import { fishData } from '../../data/fishData';
 import { CareQaPanel } from './CareQaPanel';
 import { AquaMascotAvatar } from './AquaMascotAvatar';
+import { CompatibilityPairIcon } from '../compatibility/CompatibilityPairIcon';
+import { MagneticWrapper } from '../common/AquaMotionPrimitives';
 import { CompatibilityRiskCalculator } from '../CompatibilityRiskCalculator';
 import { getCurrentAquaGuideRepository } from '../../services/repository/repository-provider';
 import { getAquariumNavigationSnapshot } from '../../services/aquarium/aquarium-navigation.service';
@@ -13,7 +15,9 @@ import { selectAquariumSnapshot } from '../../services/aquarium/aquarium-selecti
 import {
   getCompatibilitySelection,
   setCompatibilitySelection,
+  subscribeCompatibilitySelection,
 } from '../../services/compatibility/compatibility-selection.service';
+import { notifyAquariumStoreChanged } from '../../services/store/aqua-global-store';
 import { reviewSpeciesAdditions } from '../../services/aquarium/species-addition.service';
 import { recordExistingLivestock } from '../../services/aquarium/livestock-recording.service';
 import { getTankCompatibilityAddPolicy } from '../../services/compatibility/compatibility.service';
@@ -21,6 +25,7 @@ import { requireCompatibilityTargetTank } from '../../services/compatibility/com
 import { getCompatibilityTankSettingsPanel } from '../../services/compatibility/compatibility-missing-explanation.service';
 import { loadAppStateFromStorage } from '../../services/storage/local-app-state';
 import { taskRoutes } from '../../services/navigation/task-routes';
+import { openGlobalSpeciesDetail } from '../layout/GlobalSpeciesDetailModal';
 
 export const AQUA_ASSISTANT_OPEN_EVENT = 'aquaguide:open-aqua-assistant';
 export const COMPATIBILITY_MODAL_OPEN_EVENT = 'aquaguide:open-compatibility-modal';
@@ -64,6 +69,14 @@ export function GlobalAquaAssistant() {
   const [compatSpeciesIds, setCompatSpeciesIds] = useState<string[]>(() =>
     getCompatibilitySelection().filter((id) => fishData.some((fish) => fish.id === id))
   );
+
+  useEffect(() => {
+    return subscribeCompatibilitySelection(() => {
+      setCompatSpeciesIds(
+        getCompatibilitySelection().filter((id) => fishData.some((fish) => fish.id === id))
+      );
+    });
+  }, []);
 
   const isHiddenRoute =
     location.pathname.startsWith('/admin') ||
@@ -165,11 +178,11 @@ export function GlobalAquaAssistant() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activePanel]);
 
-  // Refresh live aquarium list whenever the Compatibility sheet opens
+  // Refresh live aquarium list whenever either Compatibility or Aqua AI panel opens
   useEffect(() => {
-    if (activePanel !== 'compatibility') return;
+    if (activePanel === 'none') return;
     let cancelled = false;
-    setCompatTankState('loading');
+    if (activePanel === 'compatibility') setCompatTankState('loading');
     void (async () => {
       try {
         const repository = await getCurrentAquaGuideRepository();
@@ -180,12 +193,14 @@ export function GlobalAquaAssistant() {
         setActiveAquarium((prev) =>
           selectAquariumSnapshot(next, [prev?.id || '', nav.currentAquariumId]) || null
         );
-        setCompatTankState('ready');
+        if (activePanel === 'compatibility') setCompatTankState('ready');
       } catch {
         if (!cancelled) {
-          setAquariums([]);
-          setActiveAquarium(null);
-          setCompatTankState('error');
+          if (activePanel === 'compatibility') {
+            setAquariums([]);
+            setActiveAquarium(null);
+            setCompatTankState('error');
+          }
         }
       }
     })();
@@ -239,6 +254,7 @@ export function GlobalAquaAssistant() {
     setAquariums((existing) =>
       existing.map((item) => (item.id === result.aquarium.id ? result.aquarium : item))
     );
+    notifyAquariumStoreChanged();
     return {
       message: t('encyclopedia.addedManyToTank', {
         count: result.savedItems.length,
@@ -255,27 +271,90 @@ export function GlobalAquaAssistant() {
     navigate(taskRoutes.aquarium.settingsForCompatibility(panel, aquariumId, compatSpeciesIds));
   };
 
-  if (isHiddenRoute) return null;
+  const { tankSpeciesIds, aquariumSummary, tankDiagnosis } = useMemo(() => {
+    if (activePanel !== 'ai') {
+      return {
+        tankSpeciesIds: [] as string[],
+        aquariumSummary: '',
+        tankDiagnosis: null as {
+          tankName: string;
+          summaryLine: string;
+          prompt: string;
+          displayPrompt: string;
+          speciesIds: string[];
+          aquarium?: Aquarium;
+        } | null,
+      };
+    }
+    const appState = loadAppStateFromStorage();
+    const fallbackTank =
+      appState.aquariums.find((aq) => aq.id === appState.currentAquariumId) ||
+      appState.aquariums[0] ||
+      null;
+    const tank = activeAquarium || fallbackTank;
+    if (!tank) {
+      return {
+        tankSpeciesIds: [] as string[],
+        aquariumSummary: '',
+        tankDiagnosis: null as {
+          tankName: string;
+          summaryLine: string;
+          prompt: string;
+          displayPrompt: string;
+          speciesIds: string[];
+          aquarium?: Aquarium;
+        } | null,
+      };
+    }
+    const ids = (tank.fishes || []).map((f) => f.fishId);
+    const l = Number(tank.dimensions?.length) || 0;
+    const w = Number(tank.dimensions?.width) || 0;
+    const h = Number(tank.dimensions?.height) || 0;
+    const volumeL = l > 0 && w > 0 && h > 0 ? Math.round((l * w * h) / 1000) : 0;
+    const waterLabel = tank.waterType === 'Saltwater' ? '海水缸' : '淡水缸';
+    const tempVal = tank.targetTemperature ? `${tank.targetTemperature}°C` : '未设水温';
+    const filterVal = tank.equipment?.filter || '未设过滤';
+    const heaterVal = tank.equipment?.heater ? '有加热棒' : '无加热棒';
+    const oxygenVal = tank.equipment?.oxygen ? '有增氧' : '无增氧';
+    const speciesNames = (tank.fishes || [])
+      .map((item) => {
+        const sp = fishData.find((f) => f.id === item.fishId);
+        return sp ? `${sp.name}×${item.quantity || 1}` : null;
+      })
+      .filter((name): name is string => Boolean(name));
+    const speciesText = speciesNames.length > 0 ? speciesNames.join('、') : '暂未入缸生物';
+    const sizeText = volumeL > 0 ? `${l}×${w}×${h}cm（约${volumeL}L）` : '未填尺寸';
+    const richSummary = `${tank.name}（${waterLabel}，${sizeText}，水温${tempVal}，${filterVal}，${heaterVal}，${oxygenVal}；缸内生物：${speciesText}）`;
+    const prompt = isEn
+      ? `Please diagnose my current aquarium "${tank.name}" (${waterLabel}, ${sizeText}, ${tempVal}, ${filterVal}, ${heaterVal}, ${oxygenVal}; livestock: ${speciesText}). Check water/temperature fit, stocking load, compatibility risks, and give the top 3 actionable maintenance steps.`
+      : `请帮我全面诊断一下我现在的鱼缸「${tank.name}」：${waterLabel}，尺寸${sizeText}，水温${tempVal}，${filterVal}、${heaterVal}、${oxygenVal}；当前缸内生物：${speciesText}。请按大白话帮我排查：1）水温和设备是否合适；2）密度与空间压力；3）混养风险和最优先要调整的养护动作。`;
+    const displayPrompt = isEn
+      ? `Diagnose my tank: ${tank.name}`
+      : `一键诊断鱼缸：${tank.name}（${volumeL > 0 ? `${volumeL}L · ` : ''}${speciesNames.length}种生物）`;
+    return {
+      tankSpeciesIds: ids,
+      aquariumSummary: richSummary,
+      tankDiagnosis: {
+        tankName: tank.name,
+        summaryLine: `${volumeL > 0 ? `${volumeL}L · ` : ''}${speciesNames.length > 0 ? `${speciesNames.length}种生物` : '空缸配置'}`,
+        prompt,
+        displayPrompt,
+        speciesIds: ids,
+        aquarium: tank,
+      },
+    };
+  }, [activeAquarium, activePanel, location.pathname, isEn]);
 
-  const appState = loadAppStateFromStorage();
-  const storedActiveAquarium =
-    appState.aquariums.find((aq) => aq.id === appState.currentAquariumId) ||
-    appState.aquariums[0] ||
-    null;
-  const tankSpeciesIds = (storedActiveAquarium?.fishes || []).map((f) => f.fishId);
-  const aquariumSummary = storedActiveAquarium
-    ? `${storedActiveAquarium.name} · ${tankSpeciesIds.length}种`
-    : '';
+  if (isHiddenRoute) return null;
 
   const isAnyOpen = activePanel !== 'none';
   const isAiOpen = activePanel === 'ai';
   const isCompatOpen = activePanel === 'compatibility';
-  const isOnCompatibilityPage = location.pathname.startsWith('/compatibility');
   const hideDock = isAnyOpen || hasExternalDialogOpen;
 
   return (
     <>
-      {/* Unified Persistent 2-Button Floating Dock (Auto-hides whenever any modal/dialog is open) */}
+      {/* Restored Dual Floating Triggers: Top = 混养测算 (Dual-Fish), Bottom = 问 Aqua (Mascot) */}
       <div
         className={`fixed bottom-[82px] right-4 md:bottom-6 md:right-6 z-[70] flex flex-col items-end gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           hideDock
@@ -283,37 +362,35 @@ export function GlobalAquaAssistant() {
             : 'scale-100 opacity-100 translate-y-0'
         }`}
       >
-        {/* Top Pill: 混养测算 (hidden on /compatibility itself to avoid duplication) */}
-        {!isOnCompatibilityPage && (
+        <MagneticWrapper strength={0.2}>
           <button
             type="button"
             onClick={() => openCompatibilityPanel()}
             aria-label={isEn ? 'Open Compatibility Check' : '打开混养测算'}
             aria-expanded={isCompatOpen}
-            className="flex items-center gap-2 rounded-full bg-[#1E3F4B] p-1.5 sm:pr-3.5 sm:min-w-[116px] text-white shadow-[0_12px_30px_rgba(30,63,75,0.28)] ring-2 ring-white/90 hover:bg-[#162F38] hover:scale-[1.04] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+            className="flex items-center gap-2 rounded-full bg-[#162A33] p-1.5 sm:pr-3.5 text-white shadow-[0_12px_28px_-6px_rgba(22,42,51,0.30)] ring-2 ring-white/95 hover:bg-[#1E3F4B] hover:scale-[1.03] active:scale-95 transition-all duration-200 cursor-pointer"
           >
-            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-white/15">
-              <Scale className="h-[18px] w-[18px] text-white" />
-            </span>
-            <span className="hidden sm:inline text-[13px] font-bold tracking-tight whitespace-nowrap">
+            <CompatibilityPairIcon size={32} variant="circle" />
+            <span className="hidden sm:inline text-[12.5px] font-medium tracking-tight whitespace-nowrap">
               {isEn ? 'Mix Check' : '混养测算'}
             </span>
           </button>
-        )}
+        </MagneticWrapper>
 
-        {/* Bottom Pill: 问 Aqua */}
-        <button
-          type="button"
-          onClick={() => openAiPanel('')}
-          aria-label={isEn ? 'Open Aqua AI Assistant' : '打开 Aqua 养鱼顾问'}
-          aria-expanded={isAiOpen}
-          className="flex items-center gap-2 rounded-full bg-[#1E3F4B] p-1.5 sm:pr-3.5 sm:min-w-[116px] text-white shadow-[0_12px_30px_rgba(30,63,75,0.28)] ring-2 ring-white/90 hover:bg-[#162F38] hover:scale-[1.04] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
-        >
-          <AquaMascotAvatar size={34} variant="circle" />
-          <span className="hidden sm:inline text-[13px] font-bold tracking-tight whitespace-nowrap">
-            {isEn ? 'Ask Aqua' : '问 Aqua'}
-          </span>
-        </button>
+        <MagneticWrapper strength={0.2}>
+          <button
+            type="button"
+            onClick={() => openAiPanel('')}
+            aria-label={isEn ? 'Open Aqua AI Assistant' : '打开 Aqua 养鱼顾问'}
+            aria-expanded={isAiOpen}
+            className="flex items-center gap-2 rounded-full bg-[#162A33] p-1.5 sm:pr-3.5 text-white shadow-[0_12px_28px_-6px_rgba(22,42,51,0.32)] ring-2 ring-white/95 hover:bg-[#1E3F4B] hover:scale-[1.03] active:scale-95 transition-all duration-200 cursor-pointer"
+          >
+            <AquaMascotAvatar size={32} variant="circle" />
+            <span className="hidden sm:inline text-[12.5px] font-medium tracking-tight whitespace-nowrap">
+              {isEn ? 'Ask Aqua' : '问 Aqua'}
+            </span>
+          </button>
+        </MagneticWrapper>
       </div>
 
       {/* Panel 1: Aqua AI Assistant Floating Popover (Desktop) / 90dvh Bottom Sheet (Mobile) */}
@@ -373,6 +450,7 @@ export function GlobalAquaAssistant() {
                 aquariumSummary={aquariumSummary}
                 selectedSpeciesIds={tankSpeciesIds}
                 initialQuestion={initialPrompt}
+                tankDiagnosis={tankDiagnosis}
                 onOpenGuide={(guideId) => {
                   closePanel();
                   navigate(taskRoutes.care.topic(guideId));
@@ -386,7 +464,7 @@ export function GlobalAquaAssistant() {
                 }}
                 onOpenSpecies={(speciesId) => {
                   closePanel();
-                  navigate(`/encyclopedia?species=${encodeURIComponent(speciesId)}&source=qa`);
+                  openGlobalSpeciesDetail(speciesId);
                 }}
                 onClose={closePanel}
               />
@@ -395,8 +473,8 @@ export function GlobalAquaAssistant() {
         </div>
       )}
 
-      {/* Panel 2: Compatibility Calculator Floating Modal (Desktop) / 90dvh Bottom Sheet (Mobile) */}
-      {hasOpenedCompat && (
+      {/* Panel 2: Compatibility Calculator Floating Modal — unmounted when closed to avoid keeping 3000-line DOM tree alive across pages */}
+      {isCompatOpen && (
         <div
           data-global-aqua-panel="true"
           aria-hidden={!isCompatOpen}
@@ -426,9 +504,7 @@ export function GlobalAquaAssistant() {
 
             <div className="flex items-center justify-between bg-[#F7F5F0] px-5 py-3 shrink-0">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E3F4B] text-white">
-                  <Scale className="h-4 w-4" />
-                </span>
+                <CompatibilityPairIcon size={32} variant="circle" />
                 <div>
                   <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
                     {isEn ? 'Compatibility Check' : '混养测算'}
@@ -453,7 +529,7 @@ export function GlobalAquaAssistant() {
                   }}
                   aria-label={isEn ? 'Open full compatibility page' : '进入完整混养页'}
                   title={isEn ? 'Open full compatibility page' : '进入完整混养页'}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-500 hover:bg-white hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
+                  className="hidden md:flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-500 hover:bg-white hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
@@ -468,7 +544,7 @@ export function GlobalAquaAssistant() {
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 bg-[#F7F5F0]">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 bg-gradient-to-b from-white via-[#FAFDFE] to-[#F3F8FB]">
               {compatTankState === 'loading' && aquariums.length === 0 ? (
                 <div className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-slate-600">
                   {isEn ? 'Loading tanks...' : '正在读取鱼缸资料…'}

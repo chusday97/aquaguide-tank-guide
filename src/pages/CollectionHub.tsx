@@ -37,6 +37,7 @@ import { ResponsiveSideDrawer } from '../components/common/ResponsiveSideDrawer'
 import { setRouteLocale } from '../i18n';
 import { useToast } from '../components/common/ToastProvider';
 import { useGlobalSettings } from '../components/common/GlobalSettingsProvider';
+import { useGlobalStickySubBar } from '../components/layout/GlobalStickySubBarProvider';
 import { getCurrentAquaGuideRepository } from '../services/repository/repository-provider';
 import { setCompatibilitySelection } from '../services/compatibility/compatibility-selection.service';
 import type {
@@ -727,6 +728,41 @@ export default function CollectionHub() {
     );
   };
 
+  const collectionSubBar = useMemo(() => (
+    <>
+      <div className="flex h-full items-center gap-5">
+        {([
+          { id: 'wishlist', label: isEn ? 'Wishlist' : '种草' },
+          { id: 'care', label: isEn ? 'Care' : '养护' },
+          { id: 'memorial', label: isEn ? 'Memorial' : '纪念' },
+        ] as const).map(tab => {
+          const active = activeModule === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveModule(tab.id)}
+              className={cn(
+                'relative flex h-full items-center text-[12.5px] transition-colors cursor-pointer',
+                active ? 'font-semibold text-[#162A33]' : 'font-normal text-[#7B929C] hover:text-[#35505B]',
+              )}
+            >
+              {tab.label}
+              {active && (
+                <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <span className="truncate text-[11px] font-normal text-[#7B929C] tabular-nums">
+        {isEn ? `${wishlistIds.length} saved` : `种草 ${wishlistIds.length}`}
+      </span>
+    </>
+  ), [activeModule, isEn, wishlistIds.length]);
+
+  useGlobalStickySubBar(collectionSubBar, 140);
+
   return (
     <PageShell
       layoutMode="standard"
@@ -734,13 +770,10 @@ export default function CollectionHub() {
       className="collection-hub"
     >
       <div className="flex w-full min-w-0 flex-col gap-5">
-      {/* ─── 移动端专属单顶栏：全站统一 Header 规范 ─── */}
-      <div className={cn(
-        "collection-mobile-header sticky top-0 z-40 flex h-12 md:hidden items-center justify-between gap-2 bg-[#FAF9F6]/95 backdrop-blur-md transition-all duration-200 w-full px-0",
-        isHeaderScrolled && "border-b border-[#1E3F4B]/8"
-      )}>
+      {/* ─── 移动端页面标题行：随内容自然滚动，唯一吸顶由 GlobalBrandHeader 承担 ─── */}
+      <div className="collection-mobile-header flex h-11 md:hidden items-center justify-between gap-2 w-full px-0">
         <div className="flex items-baseline gap-1.5 shrink-0">
-          <span className="font-serif text-[19px] font-bold text-[#1E3F4B] tracking-tight whitespace-nowrap">
+          <span className="font-serif text-[18px] font-bold text-[#162A33] tracking-tight whitespace-nowrap">
             {isEn ? 'Collection' : '我的水族册'}
           </span>
         </div>
@@ -750,277 +783,57 @@ export default function CollectionHub() {
             onClick={() => setIsExploreDrawerOpen(true)}
             aria-label={isEn ? 'Explore Species' : '探索物种'}
             title={isEn ? 'Explore Species' : '探索物种'}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 transition-all cursor-pointer"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-[#F2F7FA] px-3 text-[12px] font-medium text-[#162A33] hover:bg-[#E6F1F7] active:scale-95 transition-all cursor-pointer"
           >
-            <Compass className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsWishlistDrawerOpen(true)}
-            aria-label={isEn ? 'Wishlist' : '种草清单'}
-            title={isEn ? 'Wishlist' : '种草清单'}
-            className={cn(
-              "relative flex h-9 w-9 items-center justify-center rounded-full ring-1 shadow-2xs active:scale-95 transition-all cursor-pointer",
-              isWishlistDrawerOpen
-                ? "ring-[#1E3F4B] bg-[#EFF6F8] text-[#1E3F4B]"
-                : "ring-[#1E3F4B]/10 bg-white text-[#1E3F4B] hover:bg-[#F4F7F8]"
-            )}
-          >
-            <Heart className={cn("h-4 w-4", wishlistIds.length > 0 ? "fill-rose-500 text-rose-500" : "text-[#1E3F4B]")} />
-            {wishlistIds.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white tabular-nums">
-                {wishlistIds.length}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={openSettings}
-            aria-label={t('common.settings')}
-            title={t('common.settings')}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1E3F4B] ring-1 ring-[#1E3F4B]/10 shadow-2xs hover:bg-[#F4F7F8] active:scale-95 transition-all cursor-pointer"
-          >
-            <Settings className="h-4 w-4" />
+            <Compass className="h-3.5 w-3.5 text-[#35505B]" />
+            <span>{isEn ? 'Explore' : '探索物种'}</span>
           </button>
         </div>
       </div>
 
-      {/* ─── 1. 水族册三大核心模块展台 (第一屏必见 · 点击就地切换下方内容) ─── */}
-      <section data-collection-modules-hub className="w-full">
-        <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
-          {/* Card 1: 种草图鉴 (Wishlist) */}
-          <button
-            type="button"
-            data-module-card="wishlist"
-            onClick={() => setActiveModule('wishlist')}
-            className={cn(
-              "group relative flex flex-col justify-between rounded-[20px] sm:rounded-[22px] p-3 sm:p-4 text-left shadow-2xs transition-all cursor-pointer overflow-hidden min-h-[142px]",
-              activeModule === 'wishlist'
-                ? "border-2 border-[#1E3F4B] bg-[#EFF6F8]/80 ring-2 ring-[#1E3F4B]/15 shadow-sm"
-                : "border border-slate-200/90 bg-white hover:border-[#1E3F4B]/40 hover:shadow-sm"
-            )}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={cn(
-                "flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border shadow-2xs transition-colors",
-                activeModule === 'wishlist'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-rose-50 text-rose-600 border-rose-100"
-              )}>
-                <Heart className={cn("h-4 w-4", activeModule === 'wishlist' ? "fill-white/30" : "fill-rose-500/20")} />
-              </span>
-              <span className={cn(
-                "font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors",
-                activeModule === 'wishlist'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-slate-100 text-slate-700 border-slate-200/60"
-              )}>
-                {wishlistIds.length} 种
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="font-serif text-[14px] sm:text-[15px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors">
-                {isEn ? 'Wishlist' : '种草图鉴'}
-              </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                {isEn ? 'Target species candidates' : '意向物种入缸候选'}
-              </div>
-            </div>
-            {/* Visual preview avatars */}
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex -space-x-1.5 overflow-hidden">
-                {wishlistFishes.slice(0, 3).map(fish => (
-                  <span key={fish.id} className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-slate-50 overflow-hidden p-0.5 shrink-0">
-                    <ResilientImage src={getSpeciesVisualSources(fish).thumbnail} alt={fish.name} className="h-full w-full object-contain" />
-                  </span>
-                ))}
-                {wishlistFishes.length === 0 && (
-                  <span className="text-[10px] font-medium text-slate-400">暂无收藏物种</span>
-                )}
-              </div>
-              <span className={cn(
-                "text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors",
-                activeModule === 'wishlist' ? "bg-[#1E3F4B] text-white shadow-2xs" : "bg-rose-50/80 text-rose-600/90"
-              )}>
-                {activeModule === 'wishlist' ? (isEn ? 'Active' : '已展开') : (isEn ? 'Candidates' : '入缸候选')}
-              </span>
-            </div>
-          </button>
+      {/* ─── 极简下划线 3-Tab 模块切换（砍掉占半屏的大空框，内容直顶首屏） ─── */}
+      <section data-collection-modules-hub className="w-full pt-0 md:pt-2">
+        <div className="flex items-center justify-between gap-4 border-b border-[#162A33]/[0.08]">
+          <nav aria-label={isEn ? 'Collection sections' : '水族册栏目'} className="flex items-center gap-6 sm:gap-8 overflow-x-auto app-scrollbar-hidden">
+            {([
+              { id: 'wishlist', label: isEn ? 'Wishlist' : '种草生物', count: wishlistIds.length },
+              { id: 'care', label: isEn ? 'Care Saved' : '养护收藏', count: Object.keys(careFavorites).length },
+              { id: 'memorial', label: isEn ? 'Memorial' : '生命纪念', count: memorials.length },
+            ] as const).map(tab => {
+              const active = activeModule === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-module-card={tab.id}
+                  onClick={() => setActiveModule(tab.id)}
+                  className={cn(
+                    'relative shrink-0 pb-3 text-[13.5px] transition-colors cursor-pointer whitespace-nowrap',
+                    active
+                      ? 'font-semibold text-[#162A33]'
+                      : 'font-normal text-[#7B929C] hover:text-[#35505B]',
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span className="ml-1.5 text-[11px] font-normal tabular-nums opacity-70">{tab.count}</span>
+                  {active && (
+                    <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-          {/* Card 2: 养护收藏 (Care) */}
           <button
             type="button"
-            data-module-card="care"
-            onClick={() => setActiveModule('care')}
-            className={cn(
-              "group relative flex flex-col justify-between rounded-[20px] sm:rounded-[22px] p-3 sm:p-4 text-left shadow-2xs transition-all cursor-pointer overflow-hidden min-h-[142px]",
-              activeModule === 'care'
-                ? "border-2 border-[#1E3F4B] bg-[#EFF6F8]/80 ring-2 ring-[#1E3F4B]/15 shadow-sm"
-                : "border border-slate-200/90 bg-white hover:border-[#1E3F4B]/40 hover:shadow-sm"
-            )}
+            onClick={() => setIsExploreDrawerOpen(true)}
+            className="hidden md:inline-flex h-8 mb-2 shrink-0 items-center gap-1.5 rounded-full bg-[#F2F7FA] px-3 text-[12px] font-medium text-[#162A33] hover:bg-[#E6F1F7] active:scale-95 transition-all cursor-pointer"
           >
-            <div className="flex items-center justify-between w-full">
-              <span className={cn(
-                "flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border shadow-2xs transition-colors",
-                activeModule === 'care'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-sky-50 text-sky-700 border-sky-100"
-              )}>
-                <BookOpenCheck className="h-4 w-4" />
-              </span>
-              <span className={cn(
-                "font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors",
-                activeModule === 'care'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-slate-100 text-slate-700 border-slate-200/60"
-              )}>
-                {Object.keys(careFavorites).length} 篇
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="font-serif text-[14px] sm:text-[15px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors">
-                {isEn ? 'Care Guide' : '养护收藏'}
-              </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                {isEn ? 'Essential guides & SOP' : '水质防病调理档案'}
-              </div>
-            </div>
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex -space-x-1.5 overflow-hidden">
-                {careTopics.slice(0, 3).map(topic => (
-                  <span key={topic.id} className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-slate-50 overflow-hidden shrink-0">
-                    <ResilientImage src={getCareVisualSources(topic.imageUrl).thumbnail} alt={topic.title} className="h-full w-full object-cover" />
-                  </span>
-                ))}
-                {careTopics.length === 0 && (
-                  <span className="text-[10px] font-medium text-slate-400">暂无收藏指南</span>
-                )}
-              </div>
-              <span className={cn(
-                "text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors",
-                activeModule === 'care' ? "bg-[#1E3F4B] text-white shadow-2xs" : "bg-sky-50/80 text-sky-700/90"
-              )}>
-                {activeModule === 'care' ? (isEn ? 'Active' : '已展开') : (isEn ? 'Handbook' : '实战锦囊')}
-              </span>
-            </div>
-          </button>
-
-          {/* Card 3: 生命纪念 (Memorial) */}
-          <button
-            type="button"
-            data-module-card="memorial"
-            onClick={() => setActiveModule('memorial')}
-            className={cn(
-              "group relative flex flex-col justify-between rounded-[20px] sm:rounded-[22px] p-3 sm:p-4 text-left shadow-2xs transition-all cursor-pointer overflow-hidden min-h-[142px]",
-              activeModule === 'memorial'
-                ? "border-2 border-[#1E3F4B] bg-[#EFF6F8]/80 ring-2 ring-[#1E3F4B]/15 shadow-sm"
-                : "border border-slate-200/90 bg-white hover:border-[#1E3F4B]/40 hover:shadow-sm"
-            )}
-          >
-            <div className="flex items-center justify-between w-full">
-              <span className={cn(
-                "flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border shadow-2xs text-sm transition-colors",
-                activeModule === 'memorial'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-stone-100 text-stone-600 border-stone-200"
-              )}>
-                🕯️
-              </span>
-              <span className={cn(
-                "font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors",
-                activeModule === 'memorial'
-                  ? "bg-[#1E3F4B] text-white border-[#1E3F4B]"
-                  : "bg-slate-100 text-slate-700 border-slate-200/60"
-              )}>
-                {memorials.length} 条
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="font-serif text-[14px] sm:text-[15px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors">
-                {isEn ? 'Memorials' : '生命纪念'}
-              </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                {isEn ? 'Silent records & memories' : '生息留痕与守护复盘'}
-              </div>
-            </div>
-            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-[10px] text-stone-500 font-serif italic truncate max-w-[100px]">
-                {memorials.length > 0 ? (recentMemorials[0]?.reason || '岁月流转') : '铭刻生命轨迹'}
-              </span>
-              <span className={cn(
-                "text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors",
-                activeModule === 'memorial' ? "bg-[#1E3F4B] text-white shadow-2xs" : "bg-stone-100/80 text-stone-700/90"
-              )}>
-                {activeModule === 'memorial' ? (isEn ? 'Active' : '已展开') : (isEn ? 'Memories' : '忆长明')}
-              </span>
-            </div>
+            <Compass className="h-3.5 w-3.5 text-[#35505B]" />
+            <span>{isEn ? 'Explore Species' : '探索物种'}</span>
           </button>
         </div>
       </section>
-
-      {/* ─── Standard Editorial Header (桌面端完整保留无卡片流式外部大标题) ─── */}
-      <StandardSubpageHeader
-        className="hidden md:flex"
-        variant="external"
-        hideBackButton={false}
-        backFallbackPath="/aquarium"
-        eyebrow={
-          <>
-            <span className="sm:hidden">{isEn ? 'Collection' : '水族私家掌中书'}</span>
-            <span className="hidden sm:inline">{isEn ? 'PERSONAL NATURAL ARCHIVE · 收藏与历史' : '水族私家掌中书 · 收藏中心'}</span>
-          </>
-        }
-        title={
-          <>
-            <span className="sm:hidden">{isEn ? 'Living Heritage' : '典藏水族印记'}</span>
-            <span className="hidden sm:inline">{isEn ? 'Record every creature that swims into your life' : '记录每一尾游进你生命的生灵'}</span>
-          </>
-        }
-        subtitle={
-          <span className="hidden sm:inline">
-            {isEn
-              ? 'A serene personal natural archive of the species you have kept, the care wisdom you gathered, and the milestones passed.'
-              : '把我养过的物种、珍藏过的养护心得与静谧时光，慢慢沉淀为一本专属于你的水族私家掌中书。'}
-          </span>
-        }
-        actions={
-          <>
-            <button
-              type="button"
-              onClick={() => setIsExploreDrawerOpen(true)}
-              className="interactive-tank-tool cursor-pointer"
-            >
-              <Compass className="h-4 w-4 text-[#1E3F4B]" />
-              <span>
-                <span className="sm:hidden">{isEn ? 'Explore' : '探索物种'}</span>
-                <span className="hidden sm:inline">{isEn ? 'Browse Species' : '探索新物种'}</span>
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsWishlistDrawerOpen(true)}
-              className="interactive-tank-tool cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4 text-[#1E3F4B]" />
-              <span>
-                <span className="sm:hidden">{isEn ? 'Wishlist' : '心愿清单'}</span>
-                <span className="hidden sm:inline">{isEn ? 'Species Wishlist' : '种草图鉴'}</span>
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={openSettings}
-              className="interactive-tank-tool cursor-pointer"
-            >
-              <Settings className="h-4 w-4 text-slate-700" />
-              <span>
-                <span className="sm:hidden">{isEn ? 'Settings' : '设置'}</span>
-                <span className="hidden sm:inline">{t('common.settings')}</span>
-              </span>
-            </button>
-          </>
-        }
-      />
 
       {/* ─── 2. 点击大模块就地展开展示相应内容 (默认展示种草图鉴) ─── */}
       <section data-collection-active-module-content className="w-full">

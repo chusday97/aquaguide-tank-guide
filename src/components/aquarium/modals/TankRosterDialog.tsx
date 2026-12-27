@@ -1,21 +1,9 @@
 import React from 'react';
-import {
-  Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import { AdaptiveTaskContent } from '@/src/components/common/AdaptiveTaskContent';
-import { Button } from '@/components/ui/button';
-import { FishSymbol, Plus, Camera, Info, Sparkles, ChevronLeft } from 'lucide-react';
+import { ResponsiveSideDrawer } from '@/src/components/common/ResponsiveSideDrawer';
 import { Aquarium } from '@/src/types';
 import { fishData } from '@/src/data/fishData';
-import {
-  getSpeciesDisplayImage,
-  getSpeciesImageClass,
-  getSpeciesImageSurfaceClass,
-} from '@/src/lib/speciesVisual';
+import { getSpeciesDisplayImage } from '@/src/lib/speciesVisual';
+import { SlidingNumber } from '@/src/components/common/AquaMotionPrimitives';
 
 export interface TankRosterDialogProps {
   open: boolean;
@@ -24,6 +12,7 @@ export interface TankRosterDialogProps {
   onFocusSpecies?: (speciesId: string) => void;
   onViewSpeciesDetail?: (speciesId: string) => void;
   onAddSpecies?: () => void;
+  renderCare?: (speciesId: string) => React.ReactNode;
   isEn?: boolean;
 }
 
@@ -34,6 +23,7 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
   onFocusSpecies,
   onViewSpeciesDetail,
   onAddSpecies,
+  renderCare,
   isEn = false,
 }) => {
   if (!activeAquarium) return null;
@@ -43,124 +33,114 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
   const uniqueSpeciesIds = Array.from(new Set(fishes.map((f) => f.fishId)));
 
   return (
-    <Dialog modal={false} open={open} onOpenChange={onOpenChange}>
-      <AdaptiveTaskContent sceneSide className="flex min-h-0 flex-col p-0">
-        <DialogHeader className="shrink-0 border-b border-slate-100/90 bg-white px-4 sm:px-5 py-3.5 text-left">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="flex md:hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-100 transition-all cursor-pointer"
-              aria-label="返回"
-              title="返回"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#1E3F4B] text-white shadow-2xs">
-              <FishSymbol className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <DialogTitle className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                {isEn ? 'Tank Livestock Roster' : '缸内在养名册'}
-              </DialogTitle>
-              <DialogDescription className="text-xs font-medium text-slate-500">
-                {isEn
-                  ? `${uniqueSpeciesIds.length} species · ${totalCount} residents total`
-                  : `共收录 ${uniqueSpeciesIds.length} 个物种 · ${totalCount} 条水族居民`}
-              </DialogDescription>
-            </div>
+    <ResponsiveSideDrawer
+      isOpen={open}
+      onClose={() => onOpenChange(false)}
+      title={isEn ? 'Tank Residents' : '缸内居民'}
+      subtitle={
+        isEn
+          ? `${uniqueSpeciesIds.length} species · ${totalCount} residents total`
+          : `${uniqueSpeciesIds.length} 种共 ${totalCount} 尾 · 点选聚焦 3D 或查看档案`
+      }
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              onAddSpecies?.();
+            }}
+            className="!h-auto !min-h-0 text-[12px] text-[#536A74] hover:text-[#162A33] transition-colors cursor-pointer"
+          >
+            + {isEn ? 'Add Resident' : '添加新生物'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="!h-8 !min-h-0 rounded-full bg-[#162A33] px-5 text-[12px] font-medium text-white shadow-[0_10px_22px_-10px_rgba(22,42,51,0.45)] hover:bg-[#102128] active:scale-[0.98] transition-all cursor-pointer"
+          >
+            {isEn ? 'Done' : '完成'}
+          </button>
+        </div>
+      }
+    >
+      {uniqueSpeciesIds.length === 0 ? (
+        <div className="py-16 text-center">
+          <div className="text-[14px] font-medium text-[#162A33]">
+            {isEn ? 'No residents recorded yet' : '鱼缸里还没有添加生物'}
           </div>
-        </DialogHeader>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 overscroll-contain">
-          {uniqueSpeciesIds.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
-                <FishSymbol className="h-7 w-7" />
-              </div>
-              <h3 className="text-sm font-bold text-slate-800">
-                {isEn ? 'No fish recorded yet' : '鱼缸里还没有添加生物'}
-              </h3>
-              <p className="mt-1 text-xs text-slate-500 max-w-[240px]">
-                {isEn
-                  ? 'Add fish or plants to enable compatibility checks & 3D swimming!'
-                  : '添加缸内现有生物，开启相容性分析与 3D 伴游仿真！'}
-              </p>
-              <Button
-                type="button"
-                onClick={() => {
-                  onOpenChange(false);
-                  onAddSpecies?.();
-                }}
-                className="mt-4 rounded-full bg-[#1E3F4B] text-white text-xs font-bold h-9 px-4 shadow-sm hover:bg-[#2A5B6C] transition-colors cursor-pointer"
-              >
-                <Plus className="mr-1 h-3.5 w-3.5" />
-                {isEn ? 'Record First Resident' : '立即记录第一条生物'}
-              </Button>
+          <p className="mx-auto mt-2 max-w-[240px] text-[11.5px] text-[#92A6B0]">
+            {isEn
+              ? 'Add fish or plants to unlock care briefs & 3D swimming.'
+              : '添加缸内生物后，即可开启整缸照护看板与 3D 伴游。'}
+          </p>
+        </div>
+      ) : (
+        <div>
+          {/* Giant Ultra-Light Hero Readout (ZERO card box) */}
+          <div className="flex items-baseline justify-between pb-5">
+            <div className="text-[36px] font-extralight leading-none tracking-[-0.03em] text-[#162A33] tabular-nums">
+              <SlidingNumber value={totalCount} />
+              <span className="ml-1.5 text-[12.5px] font-normal text-[#92A6B0]">
+                {isEn ? 'residents' : '尾在养'}
+              </span>
             </div>
-          ) : (
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {uniqueSpeciesIds.map((uId) => {
-                const fishInfo = fishData.find((f) => f.id === uId || f.name === uId);
-                const count = fishes
-                  .filter((f) => f.fishId === uId)
-                  .reduce((s, f) => s + (f.quantity || 1), 0);
-                const displayName = fishInfo?.name || String(uId);
+            <span className="text-[11px] text-[#0369A1]">
+              {uniqueSpeciesIds.length} {isEn ? 'species' : '个物种'}
+            </span>
+          </div>
 
-                return (
-                  <div
-                    key={uId}
-                    className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs hover:border-slate-300 transition-all"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-50 border border-slate-100 overflow-hidden p-1">
-                        {fishInfo ? (
-                          <img
-                            src={getSpeciesDisplayImage(fishInfo)}
-                            alt={displayName}
-                            className={`h-full w-full object-contain ${getSpeciesImageSurfaceClass(
-                              fishInfo
-                            )} ${getSpeciesImageClass(fishInfo)}`}
-                          />
-                        ) : (
-                          <FishSymbol className="h-6 w-6 text-slate-400" />
-                        )}
-                      </div>
+          {/* Unboxed Floating Specimen List separated only by 0.5px hairlines */}
+          <div className="divide-y divide-[#162A33]/[0.07]">
+            {uniqueSpeciesIds.map((uId) => {
+              const fishInfo = fishData.find((f) => f.id === uId || f.name === uId);
+              const count = fishes
+                .filter((f) => f.fishId === uId)
+                .reduce((s, f) => s + (f.quantity || 1), 0);
+              const displayName = fishInfo?.name || String(uId);
+              const imgUrl = fishInfo ? getSpeciesDisplayImage(fishInfo) : null;
+
+              return (
+                <div key={uId} className="py-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      {imgUrl ? (
+                        <img
+                          src={imgUrl}
+                          alt={displayName}
+                          loading="lazy"
+                          className="h-9 w-12 shrink-0 object-contain"
+                        />
+                      ) : (
+                        <span className="h-9 w-12 shrink-0" />
+                      )}
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="text-[13.5px] font-bold text-slate-900 truncate">
+                        <div className="flex items-baseline gap-2">
+                          <h4 className="truncate text-[13px] font-medium text-[#162A33]">
                             {displayName}
                           </h4>
-                          <span className="shrink-0 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/60 px-1.5 py-0.2 text-[9.5px] font-mono font-bold">
+                          <span className="shrink-0 text-[12px] font-normal text-[#92A6B0] tabular-nums">
                             ×{count}
                           </span>
                         </div>
-                        <p className="text-[10.5px] font-medium text-slate-400 italic truncate mt-0.5">
-                          {fishInfo?.scientificName || '已在养水族'}
-                        </p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md font-medium">
-                            {fishInfo?.waterTemperature || '适温 22-26°C'}
-                          </span>
-                          <span className="text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md font-medium">
-                            {fishInfo?.phLevel || 'pH 6.5-7.5'}
-                          </span>
+                        <div className="mt-0.5 truncate text-[10.5px] text-[#92A6B0]">
+                          {[fishInfo?.waterTemperature, fishInfo?.phLevel ? `pH ${fishInfo.phLevel}` : '']
+                            .filter(Boolean)
+                            .join(' · ') || (isEn ? 'Recorded in tank' : '缸内记录')}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-1.5 shrink-0">
+                    <div className="flex shrink-0 items-center gap-3.5 text-[11.5px]">
                       <button
                         type="button"
                         onClick={() => {
                           onOpenChange(false);
                           onFocusSpecies?.(uId);
                         }}
-                        title={isEn ? 'Focus 3D camera' : '镜头聚焦'}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                        className="!h-auto !min-h-0 text-[#536A74] hover:text-[#162A33] transition-colors cursor-pointer"
                       >
-                        <Camera className="h-3 w-3 text-slate-600" />
-                        <span>{isEn ? 'Focus' : '聚焦'}</span>
+                        {isEn ? 'Focus' : '聚焦'}
                       </button>
                       {fishInfo && (
                         <button
@@ -169,35 +149,28 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
                             onOpenChange(false);
                             onViewSpeciesDetail?.(uId);
                           }}
-                          title={isEn ? 'View Encyclopedia' : '查看图鉴'}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                          className="!h-auto !min-h-0 text-[#0369A1] hover:text-[#162A33] transition-colors cursor-pointer"
                         >
-                          <Info className="h-3 w-3 text-slate-500" />
-                          <span>{isEn ? 'Detail' : '档案'}</span>
+                          {isEn ? 'Profile' : '档案'}
                         </button>
                       )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
 
-        <DialogFooter className="shrink-0 border-t border-slate-100 bg-slate-50/80 p-3 px-5 sm:flex sm:justify-end">
-          <Button
-            type="button"
-            onClick={() => {
-              onOpenChange(false);
-              onAddSpecies?.();
-            }}
-            className="w-full sm:w-auto h-10 rounded-full bg-[#1E3F4B] text-white font-bold text-xs shadow-sm hover:bg-[#2A5B6C] transition-colors cursor-pointer"
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
-            {isEn ? 'Record More Residents' : '记录新生物入缸'}
-          </Button>
-        </DialogFooter>
-      </AdaptiveTaskContent>
-    </Dialog>
+                  {renderCare && (
+                    <details className="mt-2.5 pl-[62px]">
+                      <summary className="cursor-pointer select-none text-[11px] text-[#536A74] hover:text-[#162A33]">
+                        {isEn ? 'Species care checklist ▾' : '查看专属养护 ▾'}
+                      </summary>
+                      <div className="mt-2">{renderCare(uId)}</div>
+                    </details>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </ResponsiveSideDrawer>
   );
 };

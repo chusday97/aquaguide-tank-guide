@@ -42,19 +42,19 @@ export const TankPreviewDialog: React.FC<TankPreviewDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="h-[92dvh] w-[96vw] max-w-[1180px] overflow-hidden rounded-[24px] border-border p-0 md:h-[calc(100dvh-24px)] md:w-[calc(100vw-32px)] md:max-w-[1480px]">
+      <DialogContent className="h-[92dvh] w-[96vw] max-w-[1180px] overflow-hidden rounded-[28px] p-0 md:h-[calc(100dvh-24px)] md:w-[calc(100vw-32px)] md:max-w-[1480px]">
         <DialogHeader className="sr-only">
           <DialogTitle>{isEn ? 'Full Screen Preview' : '鱼缸全屏预览'}</DialogTitle>
           <DialogDescription>
             {isEn ? 'Enlarge to view current 3D tank scene.' : '放大查看当前鱼缸 3D 画面。'}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid h-full w-full bg-[#DDEAE8] md:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid h-full w-full bg-[#EBF2F6] md:grid-cols-[minmax(0,1fr)_280px]">
           <div id="aquarium-tank-preview" tabIndex={-1} className="relative min-h-0">
             <Suspense
               fallback={
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-sky-100 to-emerald-100 text-xs font-bold text-accent">
-                  正在加载鱼缸画面...
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-[#F4F8FA] to-[#E6EFF4] text-xs font-medium text-[#536A74]">
+                  正在加载鱼缸画面…
                 </div>
               }
             >
@@ -65,11 +65,11 @@ export const TankPreviewDialog: React.FC<TankPreviewDialogProps> = ({
                 framing="stage-cover"
               />
             </Suspense>
-            <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5 pointer-events-none">
-              <div className="bg-white/82 backdrop-blur-sm px-2.5 py-1 rounded-sm text-[10px] font-bold text-ink shadow-sm border border-white/60">
+            <div className="absolute left-4 top-4 z-10 flex flex-wrap gap-2 pointer-events-none">
+              <div className="rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#162A33] shadow-xs backdrop-blur-md ring-1 ring-white/90">
                 {activeAquarium.name}
               </div>
-              <div className="bg-white/82 backdrop-blur-sm px-2.5 py-1 rounded-sm text-[10px] font-bold text-ink shadow-sm border border-white/60">
+              <div className="rounded-full bg-white/85 px-3 py-1 text-[11px] font-normal text-[#536A74] shadow-xs backdrop-blur-md ring-1 ring-white/90">
                 {activeAquarium.waterType === 'Saltwater'
                   ? '海水'
                   : activeAquarium.waterType === 'Freshwater'
@@ -99,7 +99,7 @@ export const TankPreviewDialog: React.FC<TankPreviewDialogProps> = ({
                       }
                       className={`flex min-w-[128px] items-center gap-2 rounded-[14px] border p-2 text-left ${
                         active3DSpecies === fishId
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          ? 'border-[#1E3F4B]/18 bg-[#F4F7F8] text-[#1E3F4B]'
                           : 'border-white bg-white/88 text-ink/65'
                       }`}
                     >
@@ -177,8 +177,8 @@ export const TankPreviewDialog: React.FC<TankPreviewDialogProps> = ({
                       onClick={() => setActive3DSpecies(isActive ? null : fishId)}
                       className={`grid grid-cols-[42px_1fr] items-center gap-2 rounded-[16px] border p-2 text-left transition-colors ${
                         isActive
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                          : 'border-border bg-white text-ink/64 hover:border-emerald-100'
+                          ? 'border-[#1E3F4B]/18 bg-[#F4F7F8] text-[#1E3F4B]'
+                          : 'border-border bg-white text-ink/64 hover:border-[#1E3F4B]/10'
                       }`}
                     >
                       <span

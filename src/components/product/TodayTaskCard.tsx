@@ -15,7 +15,7 @@ type TodayTaskCardProps = {
 
 const statusStyle: Record<TodayTaskStatus, { className: string; icon: ReactNode }> = {
   已完成: {
-    className: 'border-emerald-100 bg-emerald-50 text-emerald-700',
+    className: 'border-[#1E3F4B]/10 bg-[#F4F7F8] text-[#1E3F4B]',
     icon: <CheckCircle2 className="h-3.5 w-3.5" />,
   },
   待处理: {
@@ -33,10 +33,10 @@ const statusStyle: Record<TodayTaskStatus, { className: string; icon: ReactNode 
 };
 
 const actionStyle: Record<NonNullable<TodayTaskCardProps['actionTone']>, string> = {
-  primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
-  outline: 'border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50',
+  primary: 'bg-[#1E3F4B] text-white hover:bg-[#1E3F4B]',
+  outline: 'border border-[#1E3F4B]/18 bg-white text-[#1E3F4B] hover:bg-[#F4F7F8]',
   ghost: 'bg-transparent text-ink/55 hover:bg-bg',
-  done: 'bg-emerald-50 text-emerald-700',
+  done: 'bg-[#F4F7F8] text-[#1E3F4B]',
 };
 
 export function TodayTaskCard({ title, status, description, actionText, onAction, actionTone, icon }: TodayTaskCardProps) {

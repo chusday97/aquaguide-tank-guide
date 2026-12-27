@@ -6,8 +6,9 @@ import {
   supportedLocaleSchema,
 } from '../../../../packages/contracts/src/index';
 import { loadReviewedCompatibilityAuthority } from '../compatibility-authority';
-import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary } from '../content-mappers';
+import { mapCareArticleDetail, mapCareArticleSummary, mapSpeciesDetail, mapSpeciesSummary, withLiveReviewedCompatibilityProfile } from '../content-mappers';
 import { getLocalizedPublication, type PublicationSnapshotPayload } from '../content-publications';
+import type { ReviewedCompatibilityProfileDto } from '../../../../packages/contracts/src/compatibility-runtime';
 import { ApiError, asyncRoute, sendData } from '../http';
 import { getPublicSupabase } from '../supabase';
 
@@ -97,13 +98,243 @@ contentRouter.get('/compatibility-bootstrap', asyncRoute(async (request, respons
   return sendData(request, response, authority);
 }));
 
+// Public taxonomy-name references are intentionally separate from published
+// fish care profiles and must never enter compatibility or tank stocking data.
+contentRouter.get('/species-identity-references', asyncRoute(async (request, response) => {
+  const client = getPublicSupabase();
+  const { data, error } = await client.from('species_identity_references')
+    .select('catalog_key,name,scientific_name,category,gbif_usage_key,source_url,source_publisher,source_license,identity_evidence_status,catalog_identity_review_status,household_care_review_status,compatibility_readiness,source_version,reviewed_temperature_min_c,reviewed_temperature_max_c,reviewed_temperature_source_url,reviewed_temperature_source_license,reviewed_temperature_confidence,reviewed_ph_min,reviewed_ph_max,reviewed_ph_source_url,reviewed_ph_source_license,reviewed_ph_confidence')    .order('catalog_key')
+    .limit(50);
+  if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种身份参考暂时无法加载。');
+  const items = (data || []).filter(row => {
+    const sourceOnly = row.identity_evidence_status === 'taxonomy_source_exact_not_catalog_identity_review'
+      && row.catalog_identity_review_status === 'not_reviewed';
+    const identityPublished = row.identity_evidence_status === 'taxonomy_source_exact_catalog_identity_reviewed'
+      && row.catalog_identity_review_status === 'reviewed';
+    return /^sp_[0-9]{4,}$/.test(row.catalog_key)
+      && (sourceOnly || identityPublished)
+      && row.household_care_review_status === 'not_reviewed'
+      && row.compatibility_readiness === 'insufficient_data'
+      && typeof row.source_url === 'string'
+      && /^https:\/\/www\.gbif\.org\/species\/[0-9]+$/.test(row.source_url);
+  }).map(row => {
+    const minC = row.reviewed_temperature_min_c === null ? NaN : Number(row.reviewed_temperature_min_c);
+    const maxC = row.reviewed_temperature_max_c === null ? NaN : Number(row.reviewed_temperature_max_c);
+    const officialFishBaseUrl = 'https://www.fishbase.se/summary/'
+      + String(row.scientific_name).replace(/ /g, '-') + '.html';
+    const reviewedTemperature = row.catalog_identity_review_status === 'reviewed'
+      && Number.isFinite(minC) && Number.isFinite(maxC)
+      && minC >= 15 && maxC <= 35 && minC <= maxC
+      && row.reviewed_temperature_confidence === 'medium'
+      && row.reviewed_temperature_source_url === officialFishBaseUrl
+      && row.reviewed_temperature_source_license === 'CC BY-NC 4.0 · noncommercial only'
+      ? {
+          minC, maxC,
+          sourceUrl: officialFishBaseUrl,
+          sourcePublisher: 'FishBase' as const,
+          sourceLicense: 'CC BY-NC 4.0' as const,
+          confidence: 'medium' as const,
+        }
+      : null;
+    const phMin = row.reviewed_ph_min === null ? NaN : Number(row.reviewed_ph_min);
+    const phMax = row.reviewed_ph_max === null ? NaN : Number(row.reviewed_ph_max);
+    const reviewedPh = row.catalog_identity_review_status === 'reviewed'
+      && Number.isFinite(phMin) && Number.isFinite(phMax)
+      && phMin >= 3 && phMax <= 9 && phMin <= phMax
+      && row.reviewed_ph_confidence === 'medium'
+      && row.reviewed_ph_source_url === officialFishBaseUrl
+      && row.reviewed_ph_source_license === 'CC BY-NC 4.0 · noncommercial only'
+      ? {
+          min: phMin, max: phMax,
+          sourceUrl: officialFishBaseUrl,
+          sourcePublisher: 'FishBase' as const,
+          sourceLicense: 'CC BY-NC 4.0' as const,
+          confidence: 'medium' as const,
+        }
+      : null;
+    return {
+      catalogKey: row.catalog_key,
+      name: row.name,
+      scientificName: row.scientific_name,
+      category: row.category,
+      gbifUsageKey: row.gbif_usage_key,
+      sourceUrl: row.source_url,
+      sourcePublisher: row.source_publisher,
+      sourceLicense: row.source_license,
+      sourceVersion: row.source_version,
+      identityEvidenceStatus: row.identity_evidence_status as
+        | 'taxonomy_source_exact_not_catalog_identity_review'
+        | 'taxonomy_source_exact_catalog_identity_reviewed',
+      catalogIdentityReviewStatus: row.catalog_identity_review_status as 'not_reviewed' | 'reviewed',
+      identityOnlyPublished: row.catalog_identity_review_status === 'reviewed',
+      reviewedTemperature,
+      reviewedPh,
+      householdCareReviewStatus: 'not_reviewed' as const,
+      compatibilityReadiness: 'insufficient_data' as const,
+      canAddToTank: false as const,
+      canRecommendCompatibility: false as const,
+    };
+  });
+  response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
+  return sendData(request, response, { items, count: items.length });
+}));
+
+// Only source-licensed household references for an existing published species.
+// This endpoint must NEVER return an approved compatibility or stocking fact.
+contentRouter.get('/species-household-source-references', asyncRoute(async (request, response) => {
+  const parsed = catalogKeySchema.safeParse(request.query.catalogKey);
+  if (!parsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '物种编号无效。');
+
+  const { data, error } = await getPublicSupabase()
+    .from('species_household_source_references')
+    .select('catalog_key,field_key,reference_value,source_grade,independent_science_approved,eligible_for_compatibility,source_url,source_page_sha256,source_publisher,source_license')
+    .eq('catalog_key', parsed.data)
+    .order('field_key')
+    .limit(12);
+  if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '家庭养护来源参考暂不可读取。');
+
+  const items = (data || []).filter(row => (
+    row.catalog_key === parsed.data
+    && row.independent_science_approved === false
+    && row.eligible_for_compatibility === false
+    && ['temperature', 'ph', 'gh', 'adult_size', 'tank_size', 'social_behavior', 'profile_behavior_summary', 'variety_base_temperature_ph', 'variety_base_gh', 'fishbase_length_context', 'variety_base_temperature_ph_gh'].includes(row.field_key)
+    && (
+      (row.source_license === 'CC-BY-4.0' && [
+        'professional_reference_unapproved',
+        'structured_dataset_reference_unapproved',
+        'publisher_group_and_temperament_suggestion_unapproved',
+      ].includes(row.source_grade))
+      || (
+        row.source_license === 'CC-BY-NC-4.0'
+        && row.source_grade === 'fishbase_noncommercial_reported_max_length_reference'
+        && row.source_publisher === 'FishBase'
+        && row.field_key === 'adult_size'
+        && /^https:\/\/www\.fishbase\.se\/summary\/[A-Za-z-]+\.html$/.test(row.source_url)
+        && ['SL', 'TL'].includes(row.reference_value?.lengthType)
+      )
+      || (
+        row.source_license === 'AQUAGUIDE_ORIGINAL_RECORD'
+        && row.source_publisher === 'AquaGuide 已收录档案'
+        && row.source_grade === 'existing_reviewed_profile_behavior_summary'
+        && row.field_key === 'profile_behavior_summary'
+        && row.source_page_sha256 === null
+        && row.reference_value?.sourceScope === 'reviewed_aquaguide_profile_related_sources_not_field_excerpt'
+        && Array.isArray(row.reference_value?.behaviorTraits)
+        && row.reference_value.behaviorTraits.length > 0
+        && row.reference_value.behaviorTraits.length <= 12
+        && row.reference_value.behaviorTraits.every((trait: unknown) => typeof trait === 'string' && /^[a-z_]{2,70}$/.test(trait))
+      )
+      || (
+        row.source_license === 'CC-BY-4.0'
+        && row.source_grade === 'variety_base_temperature_ph_reference_only'
+        && row.field_key === 'variety_base_temperature_ph'
+        && row.source_publisher === 'TankmateChecker'
+        && /^https:\/\/tankmatechecker\.com\/fish\/[a-z0-9-]+\/$/.test(row.source_url)
+        && row.reference_value?.sourceScope === 'base_species_only_not_cultivar_specific'
+        && row.reference_value?.notDirectVarietyEvidence === true
+        && /^sp_[0-9]{4,}$/.test(row.reference_value?.baseCatalogKey)
+      )
+      || (
+        row.source_license === 'CC-BY-4.0'
+        && row.source_grade === 'variety_base_gh_reference_only'
+        && row.field_key === 'variety_base_gh'
+        && row.source_publisher === 'AquaCompat'
+        && row.source_url === 'https://aquacompat.com/data-files/aquarium-species-traits.csv'
+        && row.reference_value?.sourceScope === 'base_species_only_not_cultivar_specific'
+        && row.reference_value?.notDirectVarietyEvidence === true
+        && row.reference_value?.unit === 'dGH'
+        && /^sp_[0-9]{4,}$/.test(row.reference_value?.baseCatalogKey)
+      )
+      || (
+        row.source_license === 'CC-BY-4.0'
+        && row.source_grade === 'tmc_original_base_water_reference_only'
+        && row.field_key === 'variety_base_temperature_ph'
+        && row.source_publisher === 'TankmateChecker'
+        && /^https:\/\/tankmatechecker\.com\/fish\/[a-z0-9-]+\/$/.test(row.source_url)
+        && row.reference_value?.sourceScope === 'base_species_only_not_cultivar_specific'
+        && row.reference_value?.notDirectVarietyEvidence === true
+        && typeof row.reference_value?.baseScientificName === 'string'
+        && /^[A-Z][a-z]+ [a-z]+$/.test(row.reference_value.baseScientificName)
+        && ['baseTemperatureMinC', 'baseTemperatureMaxC', 'basePhMin', 'basePhMax']
+          .every(field => typeof row.reference_value?.[field] === 'number'
+            && Number.isFinite(row.reference_value[field]))
+        && row.reference_value.baseTemperatureMinC <= row.reference_value.baseTemperatureMaxC
+        && row.reference_value.basePhMin <= row.reference_value.basePhMax
+      )
+      || (
+        row.source_license === 'CC-BY-NC-4.0'
+        && row.source_grade === 'fishbase_length_with_sex_reference_noncommercial'
+        && row.field_key === 'fishbase_length_context'
+        && row.source_publisher === 'FishBase'
+        && /^https:\/\/www\.fishbase\.se\/summary\/[0-9]+$/.test(row.source_url)
+        && ['SL', 'TL'].includes(row.reference_value?.lengthType)
+        && ['exact_species_record', 'base_species_only_not_cultivar_specific']
+          .includes(row.reference_value?.sourceScope)
+        && typeof row.reference_value?.baseScientificName === 'string'
+        && /^[A-Z][a-z]+ [a-z]+$/.test(row.reference_value.baseScientificName)
+        && typeof row.reference_value?.reportedMaximumMaleUnsexedCm === 'number'
+        && row.reference_value.reportedMaximumMaleUnsexedCm > 0
+        && row.reference_value.reportedMaximumMaleUnsexedCm <= 200
+        && (
+          row.reference_value.reportedMaximumFemaleCm == null
+          || (typeof row.reference_value.reportedMaximumFemaleCm === 'number'
+            && row.reference_value.reportedMaximumFemaleCm > 0
+            && row.reference_value.reportedMaximumFemaleCm <= 200)
+        )
+        && row.reference_value?.notDirectVarietyEvidence
+          === (row.reference_value?.sourceScope === 'base_species_only_not_cultivar_specific')
+      )
+      || (
+        row.source_license === 'FACTS_ONLY_ATTRIBUTED_NO_LICENSE_CLAIM'
+        && row.source_grade === 'publisher_base_water_reference_source_only'
+        && row.field_key === 'variety_base_temperature_ph_gh'
+        && row.reference_value?.sourceScope === 'base_species_only_not_cultivar_specific'
+        && row.reference_value?.notDirectVarietyEvidence === true
+        && row.reference_value?.sourceFactsOnly === true
+        && row.reference_value?.unit === 'dGH'
+        && (
+          (row.source_publisher === 'Tetra Fishkeeper'
+            && row.source_url === 'https://blog.tetra.net/en-en/firehead-tetra-hemigrammus-bleheri/'
+            && row.reference_value?.baseScientificName === 'Hemigrammus bleheri')
+          || (row.source_publisher === 'Seriously Fish'
+            && row.source_url === 'https://www.seriouslyfish.com/species/poecilia-latipinna/'
+            && row.reference_value?.baseScientificName === 'Poecilia latipinna')
+        )
+        && ['baseTemperatureMinC', 'baseTemperatureMaxC', 'basePhMin', 'basePhMax', 'baseGhMin', 'baseGhMax']
+          .every(field => typeof row.reference_value?.[field] === 'number'
+            && Number.isFinite(row.reference_value[field]))
+        && row.reference_value.baseTemperatureMinC >= 5
+        && row.reference_value.baseTemperatureMaxC <= 38
+        && row.reference_value.baseTemperatureMinC <= row.reference_value.baseTemperatureMaxC
+        && row.reference_value.basePhMin >= 4
+        && row.reference_value.basePhMax <= 10
+        && row.reference_value.basePhMin <= row.reference_value.basePhMax
+        && row.reference_value.baseGhMin >= 0
+        && row.reference_value.baseGhMax <= 50
+        && row.reference_value.baseGhMin <= row.reference_value.baseGhMax
+      )
+    )
+    && typeof row.source_url === 'string'
+    && /^https:\/\//.test(row.source_url)
+    && (
+      row.source_grade === 'existing_reviewed_profile_behavior_summary'
+      || (typeof row.source_page_sha256 === 'string' && /^[a-f0-9]{64}$/.test(row.source_page_sha256))
+    )
+    && row.reference_value !== null
+    && typeof row.reference_value === 'object'
+    && !Array.isArray(row.reference_value)
+  ));
+  response.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
+  return sendData(request, response, { items, count: items.length });
+}));
+
 contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => {
   const localeParsed = supportedLocaleSchema.safeParse(request.query.locale || 'zh-CN');
   if (!localeParsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '语言参数无效。');
   const locale = localeParsed.data;
   const client = getPublicSupabase();
 
-  const [speciesPublications, carePublications, legacySpeciesResult, legacyCareResult] = await Promise.all([
+  const [speciesPublications, carePublications, legacySpeciesResult, legacyCareResult, reviewedAuthority] = await Promise.all([
     loadPublications('species'),
     loadPublications('care'),
     client
@@ -118,11 +349,17 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('catalog_key'),
+    // Snapshot versions do not track independent reviewed Compatibility edits.
+    // Keep catalog content available on authority outage, but fail closed on
+    // cached Compatibility claims until current reviewed sources are loaded.
+    loadReviewedCompatibilityAuthority(client).catch(() => null),
   ]);
-
   if (legacySpeciesResult.error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种内容暂时无法加载。');
   if (legacyCareResult.error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '养护内容暂时无法加载。');
 
+  const reviewedByKey = new Map<string, ReviewedCompatibilityProfileDto>(
+    (reviewedAuthority?.profiles || []).map(profile => [profile.catalogKey, profile]),
+  );
   const speciesPublicationKeys = new Set(speciesPublications.map(row => row.catalog_key));
   const carePublicationKeys = new Set(carePublications.map(row => row.catalog_key));
   const species = [
@@ -130,7 +367,8 @@ contentRouter.get('/content-bootstrap', asyncRoute(async (request, response) => 
     ...(legacySpeciesResult.data || [])
       .filter(row => !speciesPublicationKeys.has(row.catalog_key))
       .map(row => mapSpeciesDetail(row, locale)),
-  ].sort((left, right) => left.catalogKey.localeCompare(right.catalogKey));
+  ].map(detail => withLiveReviewedCompatibilityProfile(detail, reviewedByKey.get(detail.catalogKey)))
+    .sort((left, right) => left.catalogKey.localeCompare(right.catalogKey));
   const careArticles = [
     ...carePublications.map(row => getLocalizedPublication<any>(row.snapshot, locale)).filter(Boolean),
     ...(legacyCareResult.data || [])
@@ -193,10 +431,14 @@ contentRouter.get('/species/:catalogKey', asyncRoute(async (request, response) =
   if (!localeParsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '语言参数无效。');
   const client = getPublicSupabase();
 
-  const publication = await loadPublicationByCatalogKey('species', parsed.data);
+  const [publication, reviewedAuthority] = await Promise.all([
+    loadPublicationByCatalogKey('species', parsed.data),
+    loadReviewedCompatibilityAuthority(client).catch(() => null),
+  ]);
+  const reviewedProfile = reviewedAuthority?.profiles.find(profile => profile.catalogKey === parsed.data);
   if (publication) {
     const detail = getLocalizedPublication<any>(publication, localeParsed.data);
-    if (detail) return sendData(request, response, detail);
+    if (detail) return sendData(request, response, withLiveReviewedCompatibilityProfile(detail, reviewedProfile));
   }
 
   const { data, error } = await client
@@ -208,7 +450,7 @@ contentRouter.get('/species/:catalogKey', asyncRoute(async (request, response) =
     .maybeSingle();
   if (error) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种详情暂时无法加载。');
   if (!data) throw new ApiError(404, 'NOT_FOUND', '没有找到这个物种。');
-  return sendData(request, response, mapSpeciesDetail(data, localeParsed.data));
+  return sendData(request, response, withLiveReviewedCompatibilityProfile(mapSpeciesDetail(data, localeParsed.data), reviewedProfile));
 }));
 
 contentRouter.get('/care-articles', asyncRoute(async (request, response) => {

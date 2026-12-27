@@ -14,7 +14,7 @@ type QuickActionGridProps = {
 };
 
 const toneClassName: Record<NonNullable<QuickActionItem['tone']>, string> = {
-  normal: 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+  normal: 'bg-[#F4F7F8] text-[#1E3F4B] hover:bg-[#1E3F4B]/10',
   warning: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
   danger: 'bg-red-50 text-red-600 hover:bg-red-100',
   info: 'bg-sky-50 text-sky-700 hover:bg-sky-100',
@@ -22,7 +22,7 @@ const toneClassName: Record<NonNullable<QuickActionItem['tone']>, string> = {
 };
 
 const activeToneClassName: Record<NonNullable<QuickActionItem['tone']>, string> = {
-  normal: 'bg-emerald-700 text-white hover:bg-emerald-800',
+  normal: 'bg-[#1E3F4B] text-white hover:bg-[#1E3F4B]',
   warning: 'bg-amber-600 text-white hover:bg-amber-700',
   danger: 'bg-red-600 text-white hover:bg-red-700',
   info: 'bg-sky-700 text-white hover:bg-sky-800',

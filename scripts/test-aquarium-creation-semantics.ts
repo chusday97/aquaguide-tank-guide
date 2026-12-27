@@ -15,4 +15,16 @@ assert.equal(getAquariumSetupStatus({ ...normalized, fishes: [{ id: 'stock-1', f
 assert.equal(getAquariumSetupStatus({ ...normalized, dimensions: { length: '60', width: '30', height: '30' }, waterType: 'Freshwater' }), 'usable');
 assert.equal(getAquariumSetupStatus({ ...normalized, dimensions: { length: '60', width: '30', height: '30' }, waterType: 'Freshwater', targetTemperature: '25', equipment: { filter: '无' } }), 'complete');
 
+const measured = normalizeAquariumRecord({
+  id:'reviewed-chemistry',name:'实测水质缸',fishes:[],ph:' 7.0 ',hardnessDgh:' 10 ',
+});
+assert.equal(measured.ph,'7.0','normalizing saved aquarium must preserve measured pH');
+assert.equal(measured.hardnessDgh,'10','normalizing saved aquarium must preserve measured GH');
+const invalid = normalizeAquariumRecord({
+  id:'invalid-chemistry',name:'错误数值缸',fishes:[],ph:'19',hardnessDgh:'-1',
+});
+assert.equal(invalid.ph,undefined,'invalid pH must not become a reviewed measurement');
+assert.equal(invalid.hardnessDgh,undefined,'negative GH must not enter the model');
+assert.equal(normalizeAquariumRecord({id:'unmeasured',name:'未测',fishes:[]}).hardnessDgh,undefined);
+
 console.log('aquarium creation semantics verified: unknown facts stay unknown and setup status is derived');

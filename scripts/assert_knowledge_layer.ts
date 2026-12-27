@@ -3,6 +3,7 @@ import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatib
 import { buildDiagnosisPresentation, buildSpeciesDetailPresentation } from '../src/modules/knowledge/knowledgePresentation';
 import { validateDiagnosisGraph, DIAGNOSIS_GRAPHS } from '../src/modules/knowledge/diagnosisGraph';
 import { buildSpeciesKnowledgeProfile } from '../src/modules/knowledge/speciesKnowledge';
+import { fishData } from '../src/data/fishData';
 
 const assert = (condition: unknown, message: string) => {
   if (!condition) {
@@ -44,36 +45,16 @@ const tank: Aquarium = {
   },
 };
 
-const tetra = fish({
-  id: 'tetra',
-  name: '红绿灯',
-  scientificName: 'Paracheirodon innesi',
-  category: '灯科鱼',
-  tankSize: '至少 40L',
-});
-
-const shrimp = fish({
-  id: 'shrimp',
-  name: '大和藻虾',
-  scientificName: 'Caridina multidentata',
-  category: '工具虾',
-  tankSize: '至少 30L',
-});
-
-const coral = fish({
-  id: 'coral',
-  name: '脑珊瑚',
-  scientificName: 'Trachyphyllia geoffroyi',
-  category: '海水珊瑚',
-  waterTemperature: '24-27°C',
-  phLevel: '8.1-8.4',
-  tankSize: '至少 120L',
-  description: '海水珊瑚，需要海水缸。',
-  temperament: 'Territorial',
-  size: 'Medium',
-  housingMode: '谨慎混养',
-});
-
+// Cross-water hard blockers require real reviewed catalog identities, not
+// invented IDs with merely suggestive Chinese/English names.
+const findReviewed = (id: string): Fish => {
+  const species = fishData.find(item => item.id === id);
+  if (!species) throw new Error('Missing reviewed species fixture: ' + id);
+  return species;
+};
+const tetra = findReviewed('sp_0431'); // Paracheirodon innesi
+const shrimp = findReviewed('sp_0427'); // Caridina multidentata
+const coral = findReviewed('sp_0318'); // Plerogyra sinuosa, marine coral
 const pairDecision = evaluateCompatibilityDecision({
   tank,
   items: [
@@ -86,8 +67,7 @@ const pairDecision = evaluateCompatibilityDecision({
 assert(pairDecision.pairResults.length === 3, '3 个物种必须生成 3 组两两关系。');
 
 const coralPair = pairDecision.pairResults.find(pair => (
-  pair.speciesA.id === 'coral' || pair.speciesB.id === 'coral'
-));
+  pair.speciesA.id === coral.id || pair.speciesB.id === coral.id));
 
 assert(coralPair, '含海水珊瑚的组合必须生成对应 pair。');
 assert(coralPair?.status === 'not_recommended', '淡水缸评估海水珊瑚必须不建议。');

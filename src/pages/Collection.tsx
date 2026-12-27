@@ -79,7 +79,6 @@ export default function Collection({ module }: { module: CollectionModule }) {
     { id: 'wishlist' as CollectionModule, label: isEn ? 'Species Wishlist' : '种草图鉴', shortLabel: isEn ? 'Wishlist' : '种草', icon: Heart },
     { id: 'care' as CollectionModule, label: isEn ? 'Care Collection' : '养护收藏', shortLabel: isEn ? 'Care' : '养护', icon: BookOpenCheck },
     { id: 'memorial' as CollectionModule, label: isEn ? 'Life Memorial' : '生命纪念', shortLabel: isEn ? 'Memorial' : '纪念', icon: Skull },
-    { id: 'achievements' as CollectionModule, label: isEn ? 'Achievements & Badges' : '成就勋章', shortLabel: isEn ? 'Badges' : '勋章', icon: Medal },
   ], [isEn]);
   const activeTab = module;
   const [snapshot, setSnapshot] = useState(() => getCollectionSnapshot());
@@ -489,7 +488,7 @@ export default function Collection({ module }: { module: CollectionModule }) {
               favorite={Boolean(careFavorites[selectedTopic.id])}
               onToggleAction={(value) => setCheckedActions(items => items.includes(value) ? items.filter(item => item !== value) : [...items, value])}
               onToggleFavorite={() => setPendingCareRemoval(selectedTopic)}
-              onOpenShare={() => window.dispatchEvent(new CustomEvent('aquaguide:feature-preview', { detail: { feature: 'sharing' } }))}
+              onOpenShare={() => void shareCareTopic(selectedTopic)}
               onPreview={() => openCarePreview(selectedTopic)}
               onSelectRelated={(topic) => setSelectedTopic(topic)}
               onRestoreActions={setCheckedActions}

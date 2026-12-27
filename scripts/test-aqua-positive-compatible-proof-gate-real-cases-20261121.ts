@@ -78,8 +78,13 @@ const incomplete=getPositiveCompatibilityProofGaps([agassizi,neon],undefined,{
 for(const code of ['positive_pair_direct_evidence_missing','positive_tank_space_unverified',
  'positive_tank_water_unverified','positive_life_stage_unverified'])
  assert.ok(incomplete.some(g=>g.code===code),code+' must be explicit');
-assert.equal(evaluateSpeciesCombination([agassizi,neon,panda]).status==='compatible',false,
- 'species-only advice cannot become an unconditional add permission');
+// Species-only assessment is a non-binding preliminary screen; it can be
+// compatible even when the exact same fish cannot be authorized for a tank.
+const speciesScreen=evaluateSpeciesCombination([agassizi,neon,panda]);
+assert.equal(speciesScreen.status,'compatible','initial traits screen is not stocking permission');
+assert.equal(original.status,'insufficient_data','real tank still needs direct reviewed positive PairRules');
+assert.ok(original.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'),
+ 'preliminary compatible cannot bypass independent positive proof');
 
 // Real existing reviewed harm MUST NOT be softened or reclassified as green.
 const directHard=evaluateCompatibilityDecision({tank,items:[

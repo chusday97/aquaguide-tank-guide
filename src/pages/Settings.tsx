@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, ChevronRight, Languages, Link2, MessageSquareText, RotateCcw, Settings2, ShieldCheck } from 'lucide-react';
 import { SmartBackButton } from '../components/common/SmartBackButton';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,10 @@ const localeOptions: Array<{ locale: SupportedLocale; label: string }> = [
   { locale: 'en', label: 'English' },
 ];
 
-export default function SettingsPage() {
+export default function SettingsPage({ embedded = false, registerDrawerClose }: {
+  embedded?: boolean;
+  registerDrawerClose?: (guard: ((action: () => void) => void) | null) => void;
+} = {}) {
   const { t, i18n } = useTranslation();
   const currentLocale: SupportedLocale = i18n.language === 'zh-CN' ? 'zh-CN' : 'en';
   const isEn = currentLocale === 'en';
@@ -35,6 +38,12 @@ export default function SettingsPage() {
     enabled: hasUnsavedFeedback,
     registerNavigationGuard,
   });
+
+  useEffect(() => {
+    if (!embedded || !registerDrawerClose) return;
+    registerDrawerClose(unsavedGuard.requestAction);
+    return () => registerDrawerClose(null);
+  }, [embedded, registerDrawerClose, unsavedGuard.requestAction]);
 
 
 
@@ -75,7 +84,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="workspace--content page-frame mx-auto w-full max-w-[1180px] pb-24">
+    <div className={embedded ? "w-full pb-4" : "workspace--content page-frame mx-auto w-full max-w-[1180px] pb-24"}>
+      {!embedded && (<>
       <div className="mb-2">
         <SmartBackButton fallbackPath="/aquarium" currentPageTitle={t('settingsPage.title')} />
       </div>
@@ -86,7 +96,9 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      <div data-settings-workspace className="mt-5 grid min-w-0 gap-5 min-[900px]:grid-cols-[210px_minmax(0,1fr)]">
+      </>)}
+      <div data-settings-workspace className={embedded ? "grid min-w-0 gap-4" : "mt-5 grid min-w-0 gap-5 min-[900px]:grid-cols-[210px_minmax(0,1fr)]"}>
+        {!embedded && (
         <aside data-settings-navigation className="hidden min-[900px]:block">
           <nav aria-label={isEn ? 'Settings sections' : '设置分类'} className="sticky top-5 rounded-[18px] border border-slate-200/80 bg-white p-2 shadow-sm">
             {[
@@ -103,8 +115,10 @@ export default function SettingsPage() {
             })}
           </nav>
         </aside>
+        )}
 
         <div className="grid min-w-0 gap-4">
+          {!embedded && (
           <section id="settings-general" tabIndex={-1} className="scroll-mt-6 rounded-[18px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="settings-language-title">
             <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div className="min-w-0">
@@ -130,6 +144,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
+          )}
 
           <section id="settings-onboarding" tabIndex={-1} className="scroll-mt-6 rounded-[18px] border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">

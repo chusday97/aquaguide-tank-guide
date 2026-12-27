@@ -646,8 +646,8 @@
   {
     "id": "sp_0047",
     "catalog_key": "sp_0047",
-    "name": "长臀鮠",
-    "scientific_name": "Pseudobagrus fulvidraco",
+    "name": "黄颡鱼（昂刺鱼）",
+    "scientific_name": "Tachysurus fulvidraco",
     "category": "鱼类",
     "status": "catalog",
     "image": "/responsive/species/sp_0047-768.webp",
@@ -1537,7 +1537,7 @@
     "water_temperature": "18-24°C",
     "ph_level": "6.0-7.5",
     "tank_size": "至少 200 升",
-    "product_description": "背鳍带有梦幻的亮蓝色边缘。对水质要求较高，喜欢清澈的水环境，对活饵的接受度最高。"
+    "product_description": "【身份待核】Aqua 初始目录将蓝月光雷龙标作 Channa lorti，但缺少原始供应商或可核验物种来源。水族贸易中 True Blue／Blue Moon／Blue Galaxy 名称有资料明确关联 2018 年正式描述的 Channa bipuli，FishBase 也收录该物种；但相同贸易名不证明本站 sp_0110 一定属于这一物种。当前水温、pH、体长和缸容不得直接继承旧模板，应先取得可对应本条记录的来源或可鉴别实物。"
   },
   {
     "id": "sp_0111",
@@ -3035,7 +3035,7 @@
     "water_temperature": "24-30°C",
     "ph_level": "6.5-7.5",
     "tank_size": "至少 144 升",
-    "product_description": "身体发出耀眼的白金光泽。喜欢翻动底沙。需要过滤极其强大，防止其翻沙导致的混浊水质。"
+    "product_description": "【身份待核】“白金黑地魔”是旧目录的商品名，标注的 Geophagus sp. var. Platinum 未能对应可核验的原种或育种线。未找到本站条目的供应商来源，也不能认定它与“白金黑帝魔（长鳍）”属于同种；旧模板的成体尺寸、144 L 缸容及翻砂行为均没有该品系的独立证据。养护条件应保持待补，勿按旧模板直接选缸或配鱼。"
   },
   {
     "id": "sp_0218",
@@ -3777,7 +3777,7 @@
     "water_temperature": "24-30°C",
     "ph_level": "6.0-7.0",
     "tank_size": "至少 160 升",
-    "product_description": "食土鲷的白化品种。长鳍飘逸，红眼明显。喜欢不停翻动底砂，必须使用圆润的细砂以防其口腔受损。"
+    "product_description": "【身份待核】本站旧记录将“白子红眼关刀”写作 Geophagus surinamensis var. Albino，但台湾同名／近名贸易鱼“白子关刀宝石、白子胭脂关刀”在水族商家原始资料中明确对应 Acarichthys heckelii 的白化品系，并有红眼与延长鳍条的描述。尚未核实本站这条记录的原始供应商或实物，不能直接改学名，也不能套用候选品系的成体体长、水温和缸容；这些字段继续待补。"
   },
   {
     "id": "sp_0271",
@@ -5205,7 +5205,7 @@
     "water_temperature": "22-28°C",
     "ph_level": "6.5-8.0",
     "tank_size": "至少 80 升",
-    "product_description": "蓝宝石鱼的圆球品种。体色湛蓝。虽然可爱但领地意识依然强烈。适合在有大量石洞躲避的中型缸中饲养。"
+    "product_description": "目录暂列为蓝宝石鱼（Andinoacara pulcher）的 Balloon 球形品系，但尚未找到可核验的独立育种／进口来源，也没有该品系专属的成体体长。当前水温、pH、GH 与缸容只展示已署名的原种家庭参考，不能据此认定中型缸足够，也不能把电蓝凤凰或其他球形慈鲷的数据套用到本品系。"
   },
   {
     "id": "sp_0373",
@@ -5233,7 +5233,7 @@
     "water_temperature": "24-30°C",
     "ph_level": "6.0-7.5",
     "tank_size": "至少 160 升",
-    "product_description": "地图鱼的短身变异。保留了原种的互动性和大食量。体型限制使其更适合家庭中型鱼缸，非常认主。"
+    "product_description": "地图鱼的短身（Balloon／Short Body）贸易品系，保留大食量和高排泄负荷。短身体型不代表适合中小鱼缸，应按大型慈鲷预留活动底面积、强过滤和稳定维护空间；具体品系的成体体长与最低缸容仍需直接来源核验，不要以幼鱼出售尺寸决定鱼缸。"
   },
   {
     "id": "sp_0375",
@@ -5793,7 +5793,7 @@
     "water_temperature": "24-30°C",
     "ph_level": "6.5-7.5",
     "tank_size": "至少 144 升",
-    "product_description": "银白色的长鳍在水中飘逸感无敌。喜欢翻沙，建议配置强大的物理过滤以解决水质混浊。"
+    "product_description": "【身份待核】“白金黑帝魔（长鳍）”仍是未核实的贸易品系名；旧学名 Geophagus sp. var. Longfin Platinum 没有可追溯的亲本物种／供应商证明。不能仅依据白金、长鳍外观判断它与“白金黑地魔”同种，也不能把旧目录的 144 L 缸容或其他模板条件当作品系专属养护结论。七项家庭养护字段保留待补，须先确认原始身份。"
   },
   {
     "id": "sp_0415",
@@ -5821,7 +5821,7 @@
     "water_temperature": "22-28°C",
     "ph_level": "6.5-8.0",
     "tank_size": "至少 64 升",
-    "product_description": "体型极度圆润。保留了宝石般的鳞片。非常认主，看到主人会主动游过来索食，极具互动性。"
+    "product_description": "目录的 Super Balloon／特级球形蓝宝石鱼目前缺少独立育种／进口来源，特级是未验证的贸易称谓，不代表独立物种、固定成体尺寸或更低缸容需求。只能把原种蓝宝石鱼的家庭养护资料作为参考；在确认确切品系、成年尺寸与合适缸体前，不应按原目录的 64 L 说法选缸。"
   },
   {
     "id": "sp_0417",
@@ -6526,7 +6526,7 @@
   {
     "id": "sp_0467",
     "catalog_key": "sp_0467",
-    "name": "黑尾大勾",
+    "name": "黑扯旗",
     "scientific_name": "Hyphessobrycon megalopterus",
     "category": "灯科鱼",
     "status": "catalog",
@@ -6535,7 +6535,7 @@
     "water_temperature": "22-28°C",
     "ph_level": "6.0-7.5",
     "tank_size": "至少 40 升",
-    "product_description": "电商常见小型群游鱼，黑色尾部和身体阴影感明显，适合草缸中层活动。建议成群饲养，状态更稳定。"
+    "product_description": "黑扯旗，又称黑幻影灯（Black phantom tetra），学名 Hyphessobrycon megalopterus，是常见的家庭观赏群游灯鱼。选购时应核对学名，避免与名称相近的其他灯鱼混淆。"
   },
   {
     "id": "sp_0468",

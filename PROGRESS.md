@@ -1,3 +1,5 @@
+> **HISTORICAL PROGRESS LOG — last current snapshot 2026-09-08.** Do not infer today's project state or backlog from this file. Use root `CURRENT_STATE.md` and `BACKLOG.md`; active stage is `.ai/ACTIVE_STAGE_CONTRACT.md`.
+
 ## 2026-09-08 UI 分支收敛基础步骤（当前）
 
 - [x] 核对分支关系：`origin/main@64fa58a1` 保持唯一代码事实；历史 `codex/ui-atlas-care-v1@4113050e` 领先70个提交但冻结，不整体合并。
@@ -819,3 +821,24 @@
 - [x] Added direct, citation-backed Phase 2 Knowledge authority for `sp_0016`, `sp_0224`, `sp_0475`; no new Compatibility Profile or launch rule was added.
 - [x] Generated matrix after Batch 1 authority: 486 objects; feeding `1 supported / 2 reviewed_unknown / 212 needs_research / 196 template_only`; environment `23 supported / 1 reviewed_unknown`; space `32 supported / 1 reviewed_unknown`; social `31 supported / 2 reviewed_unknown`; care `385 supported / 2 reviewed_unknown / 88 template_only`.
 - [x] Full knowledge/catalog/compatibility/admin/lint/build gates passed; local checkpoint `bd3ab012` created. `git diff --check` reports only the preserved user CSV trailing-whitespace line 444; do not alter it. No push or migration.
+## 2026-11-06 n8n V4 scheduler adapter canary
+
+- Added an authority-only `scheduler-adapter-canary`; no product business logic changed.
+- One real V4 task prepared and created one Coding Agent Run, then failed at execute with `AGENT_FAILED`; zero redispatch.
+- Runner failure evidence is recorded and the stage is fail-closed `BLOCKED`; `parent-m0-evaluation` remains `READY / NOT TESTED`, RAG M0 failed and Production blocked.
+- No commit or push. Next step is diagnosis of the original Run, not a replacement dispatch.
+
+
+
+## 2026-12-18 — Agent Failure Handling Protocol shared startup
+
+User confirmed Aqua and FSNow only. Existing `.ai/BOOTSTRAP.md` now references the single shared definition in `/Users/chuchu/Documents/New project/AGENTS.md` section17. Exact bootstrap digest registration completed; both existing local preflights and independent document review PASS. No other Dirty sealed, business stage/candidate/grants changed, or existing product fault declared fixed; no runtime tool or permission system added. Existing business next step remains in its canonical authority. Exact integration evidence: workspace `docs/rules/AFHP_BOOTSTRAP_INTEGRATION_20261218.patch`.
+
+
+2026-12-18 WebCodex 入口恢复：work_on_project(mode=checkout) 已成功打开既有注册项目 agent:webcodex-all-bridge-runner-20260915:aqua-b16a966c-read-integration-20261218-d455de31，路径 .webcodex-worktrees/aqua-b16a966c-read-integration-20261218，HEAD44ae08ce1c7bbd786d99bf82e6106fcd3783b309。保留未跟踪evals证据与node_modules；不重放b16补丁或另建候选。当前 exact-source allowed_root 的内部 .webcodex-worktrees 被 Runner 的禁止源内嵌套检查排除（managed_worktree.rs: managed_worktree_namespace_candidate），并非目录缺失。续办使用现有隔离项目 checkout；顶层根作为 source 的自动创建限制未更改，不声称普遍创建能力已修复。未扩大allowed_roots、重装或发布。
+
+
+## 2026-12-22 — Fixed-tree admission entry repaired (d08ecd9e)
+Original registrar installed; local and original WebCodex fixed-tree admission PASS. 19+7 targeted tests and independent Critic/Evaluator six dimensions PASS. Candidate/source tree preserved; no Production changes. Current command, limitations and next step: CURRENT_STATE.md. Evidence: /Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md
+
+2026-12-22 fixed-tree admission evidence commit: 9ef528376336f353291367be4a2b129717b5b86e in workspace evidence repo, branch codex/aqua-fixed-tree-admission-20261222. No push. Canonical registrar installed and independently verified; source candidate remains d08ecd9e. See CURRENT_STATE.md and workspace aqua-release-entry-20261222/RESULT.md.

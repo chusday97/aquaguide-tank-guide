@@ -2,6 +2,7 @@ import type { Aquarium, Fish, LifeStage, SpeciesAdditionPolicy } from '../../typ
 import { appendSpeciesBatch, createSpeciesBatch } from './species-batches.service';
 import {
   evaluateTankCompatibility,
+  getCompatibilityDecision,
   type TankCompatibilityResult,
   type TankCompatibilityRule,
   type TankCompatibilityStatus,
@@ -97,10 +98,22 @@ export const reviewSpeciesAdditions = ({
 }: ReviewSpeciesAdditionsInput): SpeciesAdditionReview | null => {
   const assessment = assessSpeciesAddition({ aquarium, items, speciesCatalog, intent, evidenceProvider });
   if (!assessment) return null;
-  return {
-    ...assessment,
-    policy: getSpeciesAdditionPolicy({ intent, status: assessment.status }),
-  };
+  const statusPolicy = getSpeciesAdditionPolicy({ intent, status: assessment.status });
+  // A yellow/green risk label is not sufficient for planned stocking:
+  // the canonical per-candidate positive PairRule gate may still be held.
+  // Actual resident record_existing remains an independent factual path.
+  const evaluatedPolicies = intent === 'planned_addition'
+    ? assessment.evaluations.map(item => getCompatibilityDecision(item.result, 'planned_addition').addPolicy)
+    : [];
+  const policy: SpeciesAdditionPolicy = statusPolicy === 'block'
+    || evaluatedPolicies.includes('block')
+    ? 'block'
+    : evaluatedPolicies.includes('complete_information')
+      ? 'complete_information'
+      : statusPolicy === 'allow' && evaluatedPolicies.includes('confirm')
+        ? 'confirm'
+        : statusPolicy;
+  return { ...assessment, policy };
 };
 
 export const assessSpeciesAddition = ({
@@ -116,17 +129,18 @@ export const assessSpeciesAddition = ({
   const catalogById = new Map(speciesCatalog.map(fish => [fish.id, fish]));
   const existingFromTank = aquarium.fishes.flatMap(record => {
     const species = catalogById.get(record.fishId);
-    return species ? [{ species, record: { quantity: Math.max(1, record.quantity || 1) } }] : [];
+    return species ? [{ species, record: { quantity: Math.max(1, record.quantity || 1), batches: record.batches ?? [] } }] : [];
   });
   const wholeTankItems = [
     ...existingFromTank.map(item => ({
       species: item.species,
       quantity: item.record.quantity,
+      existingBatches: item.record.batches,
       origin: 'existing' as const,
     })),
     ...normalizedItems.flatMap(item => {
       const species = catalogById.get(item.fishId);
-      return species ? [{ species, quantity: item.quantity, origin: 'candidate' as const }] : [];
+      return species ? [{ species, quantity: item.quantity, origin: 'candidate' as const, candidateLifeStage: item.lifeStage }] : [];
     }),
   ];
   const decision = evaluateCompatibilityDecision({ tank: aquarium, items: wholeTankItems, evidenceProvider });
@@ -147,6 +161,10 @@ export const assessSpeciesAddition = ({
         existingSpecies: [...existingFromTank, ...otherAdditions],
         candidateSpecies: fish,
         candidateQuantity: item.quantity,
+        candidateLifeStage: item.lifeStage,
+        plannedPeerLifeStages: Object.fromEntries(normalizedItems
+          .filter(other => other.fishId !== item.fishId && other.lifeStage)
+          .map(other => [other.fishId, other.lifeStage!])),
         intent,
         evidenceProvider,
       }),
@@ -175,12 +193,16 @@ export const assessSpeciesAddition = ({
 };
 
 export const preparePlannedAddition = (input: ReviewSpeciesAdditionsInput): PlannedAdditionResult => {
-  const assessment = assessSpeciesAddition({ ...input, intent: 'planned_addition' });
+  const review = reviewSpeciesAdditions({ ...input, intent: 'planned_addition' });
+  if (!review) return { assessment: null, policy: null };
+  const { policy, ...assessment } = review;
   return {
-    assessment,
-    policy: assessment
-      ? getSpeciesAdditionPolicy({ intent: 'planned_addition', status: assessment.status })
-      : null,
+    assessment: {
+      ...assessment,
+      warnings: review.decision.warningRules,
+      missingInformation: review.decision.missingData,
+    },
+    policy,
   };
 };
 
@@ -213,6 +235,7 @@ export const executeSpeciesAddition = ({
         nextFishes[existingIndex] = appendSpeciesBatch(nextFishes[existingIndex], {
           quantity: addition.quantity,
           entryDate,
+          lifeStage: addition.lifeStage,
         });
         return;
       }
@@ -222,7 +245,7 @@ export const executeSpeciesAddition = ({
         fishId: addition.fishId,
         quantity: addition.quantity,
         entryDate,
-        batches: [createSpeciesBatch({ quantity: addition.quantity, entryDate })],
+        batches: [createSpeciesBatch({ quantity: addition.quantity, entryDate, lifeStage: addition.lifeStage })],
       });
     });
     return { ...item, fishes: nextFishes };

@@ -170,9 +170,17 @@ export const getCompatibilityDecisionDisplayRules = (
       );
   }
   if (decision.status === 'caution') return prioritizeDistinctCompatibilityRules(decision.warningRules);
-  if (decision.status === 'insufficient_data') return prioritizeDistinctCompatibilityRules(decision.missingData);
-  return prioritizeDistinctCompatibilityRules(decision.passedRules);
-};
+  if (decision.status === 'insufficient_data') {
+    // A missing full profile remains the main action. Do not bury an
+    // independently reviewed, source-cited conditional conspecific risk.
+    const sourceBackedPartialWarnings = decision.warningRules.filter(rule =>
+      (rule.code === 'conspecific_pair_aggression_context'
+        || rule.code === 'conspecific_group_behavior_without_minimum')
+      && rule.reviewStatus === 'reviewed'
+      && rule.citations.some(source => source.reviewStatus === 'reviewed'));
+    return prioritizeDistinctCompatibilityRules([...decision.missingData, ...sourceBackedPartialWarnings]);
+  }
+  return prioritizeDistinctCompatibilityRules(decision.passedRules);};
 
 export const getPreExistingBlockingLabel = (
   decision: CompatibilityDecision,
@@ -451,6 +459,19 @@ const buildPlannedAdditionCompatibilityAction = (decision: CompatibilityDecision
   }
 
   if (decision.status === 'caution') {
+    // A yellow risk verdict is not a reviewed permission to add new livestock.
+    // The canonical T2 addPolicy requires verified positive direct pair evidence;
+    // preserve the scientific caution result and keep this as a planned option.
+    if (decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')) {
+      return {
+        verdict: 'need_information',
+        headline: '混养配对依据还不完整',
+        immediateAction: '当前风险结论仍需谨慎，但缺少已审核的直接正向配对依据；先保留到备选清单，不要直接加入鱼缸。待来源通过原有审核后重新评估。',
+        primaryReason: '这组鱼的水温、水质等条件可能存在可调整空间，但目前还没有已审核的直接正向配对依据，不能仅凭黄灯或经验认定可以新增。',
+        observeAfterAction: '获得已审核的直接配对依据并重新判断后，再决定是否正式加入；已经实际饲养的鱼继续如实登记并观察风险。',
+        detailsLabel: '还缺什么配对证据？',
+      };
+    }
     if (hasEvidenceCeiling) {
       return {
         verdict: 'add_with_conditions',
@@ -803,12 +824,24 @@ export const buildBeginnerCompatibilityAction = (
   mode: CompatibilityAssessmentMode = 'planned_addition',
 ): BeginnerCompatibilityAction => {
   const plannedAction = buildPlannedAdditionCompatibilityAction(decision);
+  // Missing positive proof prevents PLANNED additions, not factual recording of
+  // already stocked livestock. Keep the current-tank monitoring advice intact.
+  const existingTankAction = decision.status === 'caution'
+    && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+    ? { ...plannedAction, verdict: 'add_with_conditions' as const }
+    : plannedAction;
   const core = mode === 'current_tank'
-    ? buildCurrentTankCompatibilityAction(decision, plannedAction)
+    ? buildCurrentTankCompatibilityAction(decision, existingTankAction)
     : plannedAction;
   const sourceRules = actionSourceRules(decision, mode);
   const domainSourceCodes = domainAuthoritySourceCodes(decision);
-  const sourceRuleCodes = Array.from(new Set([...domainSourceCodes, ...sourceRules.map(rule => rule.code)])).slice(0, 2);
+  const sourceRuleCodes = Array.from(new Set([
+    ...(mode === 'planned_addition' && core.verdict === 'need_information'
+      && decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+      ? ['positive_pair_direct_evidence_missing'] : []),
+    ...domainSourceCodes,
+    ...sourceRules.map(rule => rule.code),
+  ])).slice(0, 2);
   const ruleEvidenceIds = sourceRules.flatMap(rule => (rule.citations || []).map(source => source.id));
   const evidenceIds = Array.from(new Set([
     ...(domainSourceCodes.length > 0 ? (decision.evidenceIds || []) : []),
@@ -816,7 +849,9 @@ export const buildBeginnerCompatibilityAction = (
   ]));
   return {
     ...core,
-    authorityLevel: actionAuthorityLevel(decision, sourceRuleCodes),
+    authorityLevel: core.verdict === 'need_information'
+      ? 'information_required'
+      : actionAuthorityLevel(decision, sourceRuleCodes),
     sourceRuleCodes,
     evidenceIds: evidenceIds.length > 0 ? evidenceIds : Array.from(new Set(decision.evidenceIds || [])),
     stopCondition: stopConditionFor(decision, mode),

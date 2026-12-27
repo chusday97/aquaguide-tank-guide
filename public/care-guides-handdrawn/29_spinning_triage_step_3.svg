@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Recheck symptoms, share observations and seek aquatic veterinary assessment">
+<defs>
+  <pattern id="paper" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M3 5h1M20 29h2M30 13h1" stroke="#a7b6a9" stroke-width=".8" opacity=".18"/></pattern>
+  <clipPath id="tank"><rect x="75" y="156" width="493" height="338" rx="17"/></clipPath>
+</defs>
+<rect width="640" height="640" rx="28" fill="#F4F7F0"/>
+<rect width="640" height="640" rx="28" fill="url(#paper)"/>
+<circle cx="538" cy="83" r="76" fill="#E9EEE7" opacity=".8"/>
+<rect x="75" y="156" width="493" height="338" rx="17" fill="#FDFDF8" stroke="#829C9C" stroke-width="5"/>
+<g clip-path="url(#tank)">
+<path d="M77 223Q202 218 321 224T568 219V490H77Z" fill="#D7E9E3" opacity=".88"/>
+<path d="M78 225Q197 219 314 224T566 221" fill="none" stroke="#98C2BB" stroke-width="3"/>
+<path d="M73 453Q198 437 323 455T570 450V499H73Z" fill="#DFE7D7"/>
+<path d="M105 450Q100 415 129 385M111 450Q124 420 105 392" fill="none" stroke="#7AA79B" stroke-width="5" stroke-linecap="round"/>
+<path d="M525 457Q547 408 523 362M525 457Q508 428 513 406" fill="none" stroke="#88B09E" stroke-width="5" stroke-linecap="round"/>
+</g><g clip-path="url(#tank)"><g transform="translate(421 318) rotate(-6) scale(.76)"><g fill="#DA997F" stroke="#765F59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-51 2l-46-29v57z" fill="#D6A68D"/><path d="M-57 -3Q-12-40 42-15Q67 -4 53 18Q15 43 -45 18Q-62 10 -57-3z" fill="#E5AE92"/><path d="M-10-22Q-3-49 19-38L28-17" fill="#E8C8AF"/><path d="M-5 27Q8 47 22 25" fill="#E8C8AF"/><circle cx="35" cy="-2" r="4" fill="#494C45" stroke="none"/><path d="M20-12Q12 0 20 12M42 14h8" fill="none"/></g></g></g>
+<g transform="translate(97 355) rotate(-7)">
+<rect x="0" y="0" width="244" height="205" rx="16" fill="#FFFEF9" stroke="#7F9790" stroke-width="4"/>
+<rect x="91" y="-12" width="60" height="23" rx="8" fill="#A6BBAE" stroke="#758F87" stroke-width="3"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M28 50l11 10 17-22M28 103l11 10 17-22M28 157l11 10 17-22" stroke="#648E86" stroke-width="6"/>
+<path d="M72 50h139M72 67h91M72 104h139M72 121h108M72 157h139M72 174h75" stroke="#BECFC3" stroke-width="5"/>
+</g></g>
+<g transform="translate(433 65)"><rect x="0" y="0" width="113" height="168" rx="19" fill="#FCFFF9" stroke="#819A94" stroke-width="5"/><circle cx="57" cy="57" r="25" fill="#C9DCD0"/><path d="M35 117q22-37 45 0" fill="none" stroke="#78948A" stroke-width="10" stroke-linecap="round"/><path d="M48 56h18M57 47v18" stroke="#5C867D" stroke-width="5" stroke-linecap="round"/><rect x="37" y="145" width="38" height="5" rx="3" fill="#A8BCB1"/></g>
+<path d="M397 246Q429 233 445 211" fill="none" stroke="#8DAAA0" stroke-width="4" stroke-dasharray="7 10" stroke-linecap="round"/><path d="M76 530H565" stroke="#CEDAD0" stroke-width="2"/><g opacity=".62" stroke="#9FB9AC" stroke-width="3" stroke-linecap="round"><path d="M86 559h54M86 575h30M502 575h55"/></g></svg>

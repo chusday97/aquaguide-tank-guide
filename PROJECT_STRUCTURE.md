@@ -4,6 +4,8 @@
 
 ## 核心入口
 
+- `scripts/test-aqua-species-addition-life-stage-propagation-20261210.ts`：加鱼阶段传递、角色旋转、同种补鱼与新旧批次阶段保留回归；入口 `npm run test:compatibility-life-stage-propagation`，并入原混养总入口。
+
 - `apps/api/`：Express TypeScript 业务 API 入口、统一错误、Supabase 客户端、鉴权和版本化路由。
 - `apps/api/src/feedback-rate-limit.ts`：意见反馈单实例有界限流；生产多实例由入口网关提供共享额度。
 - `apps/api/src/routes/admin.ts`：受管理员权限保护的物种、养护文章、发布状态与版本化图片处理接口。
@@ -285,3 +287,7 @@
 - `src/services/share/aquarium-share-report.service.ts`：创建、列出、撤销和公开读取分享报告。
 - `apps/api/src/routes/share-reports.ts`：令牌哈希、七天失效、owner 管理与匿名快照读取。
 - `scripts/verify-share-report-ui.mjs`：390/1280px 公共报告浏览器回归。
+
+
+### Fixed-tree admission evidence 20261222
+No product module or candidate file added/moved. Existing scripts/aqua-authority-preflight.mjs contains the exact one-decision admission path. Review, tests, original ledger and install evidence: /Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md

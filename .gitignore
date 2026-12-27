@@ -23,3 +23,13 @@ artifacts/visual-layout/*.png
 # Vercel Business API generated bundle
 api/v1/business-app.bundle.mjs
 api/v1/_business-app.bundle.mjs
+
+# Local caches, temp QA builds, test outputs & nested worktrees
+.cache/
+.artifacts/
+.aqua-*-qa-dist/
+.webcodex-worktrees/
+.worktrees/
+.local-recovery/
+test-results/
+

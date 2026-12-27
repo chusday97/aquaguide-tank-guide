@@ -10,7 +10,6 @@ import type { AssistantAskOutput } from '../../modules/assistant/assistant.schem
 export const explainCareTermsForBeginner=(answer:string):string=>{
  let text=answer
   .replace(/水质条件不稳定|水质不稳定/gu,'水质变化比较大')
-  .replace(/水质参数/gu,'测出来的水质数值')
   .replace(/过滤效率/gu,'过滤效果');
  const once=(word:string,meaning:string)=>{
   const index=text.indexOf(word);
@@ -21,7 +20,6 @@ export const explainCareTermsForBeginner=(answer:string):string=>{
   text=text.slice(0,index)+word+'（'+meaning+'）'+tail;
  };
  once('鱼鳔','鱼身体里和上浮、下沉有关的器官');
- once('应激','身体受到刺激或压力时的反应');
  once('融叶','水草叶片逐渐发黄、变薄或透明的现象');
  once('溶解氧','溶在水里的氧气');
  return text;
@@ -37,7 +35,7 @@ export const parseCareAnswer = (raw: string) => {
    // Both older evidence-state labels and newer beginner-friendly labels
    // remain structural only. Never let a trust boundary be swallowed by
    // the opening paragraph after a user-visible wording change.
-   const pattern = /(?:^|\n)\s*#{0,3}\s*(结论|核心结论|直接回答|可以先考虑|一个可能的线索|一般来说|目前能确认的是|现有证据能说明的一般关系|目前有依据的迹象|目前有依据的一般规律|目前只能核实到的描述|可考虑的条件性处理|条件性处理|资料适用条件（不是要求你现在操作）|资料适用条件|来源边界|判断边界|尚不能确认|还不能确定|还差哪条依据|原因|排查原因|补充说明|为什么这样说|本轮对照的可信一般条件关系|如何区分|怎么区分|可参考的相关迹象|还可以留意|如何缩小范围|可能性(?:（[^）\n]{1,60}）)?|优先排查方向(?:（[^）\n]{1,60}）)?|需及时求助的情况|危险信号|优先级|下一步|处置方案|即时处置|建议|追问|注意事项|关键禁忌|来源|操作限制|操作权限|Conclusion|Reason|Next steps|Follow-up|Source|Action authority)\s*[:：]?/gimu;
+   const pattern = /(?:^|\n)\s*#{0,3}\s*(结论|核心结论|直接回答|可以先考虑|一个可能的线索|一般来说|目前能确认的是|现有证据能说明的一般关系|目前有依据的迹象|目前有依据的一般规律|目前只能核实到的描述|可考虑的条件性处理|条件性处理|资料适用条件（不是要求你现在操作）|资料适用条件|来源边界|判断边界|尚不能确认|还不能确定|还差哪条依据|原因|排查原因|补充说明|为什么这样说|本轮对照的可信一般条件关系|如何区分|怎么区分|可参考的相关迹象|还可以留意|如何缩小范围|常见情况与应对建议|可能性(?:（[^）\n]{1,60}）)?|优先排查方向(?:（[^）\n]{1,60}）)?|需及时求助的情况|危险信号|优先级|下一步|处置方案|即时处置|建议|追问|注意事项|关键禁忌|来源|操作限制|操作权限|Conclusion|Reason|Next steps|Follow-up|Source|Action authority)\s*[:：]?/gimu;
   const matches = [...clean.matchAll(pattern)];
   if (!matches.length) {
     // Ordinary LLM prose is not a templated answer. Split only on existing
@@ -59,7 +57,7 @@ export const parseCareAnswer = (raw: string) => {
     const match = matches[i];
     const end = i + 1 < matches.length ? matches[i + 1].index! : clean.length;
     const value = clean.slice(match.index! + match[0].length, end).trim();
-    sections[/(?:可能性|优先排查方向)/u.test(match[1])?'可能性':match[1].toLowerCase()] = value;
+    sections[/(?:可能性|优先排查方向|常见情况与应对建议)/u.test(match[1])?'可能性':match[1].toLowerCase()] = value;
   }
   const splitLines = (value: string) => value
     .split(/\n+/).map(line => line.replace(/^\s*(?:[•·*-]|\d+[.、])\s*/u, '').trim()).filter(Boolean);

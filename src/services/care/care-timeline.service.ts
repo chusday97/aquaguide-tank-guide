@@ -23,9 +23,12 @@ type TimelineContext = {
 const stableEventId = (aquariumId: string, eventType: CareEventType, sourceType: string, sourceId: string) =>
   `${aquariumId}:${eventType}:${sourceType}:${sourceId}`;
 
+const isDateOnlyString = (value?: string) => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value.trim()));
+
 const asIso = (value: string | undefined, fallback: string) => {
   if (!value) return fallback;
-  const parsed = new Date(value);
+  const trimmed = value.trim();
+  const parsed = isDateOnlyString(trimmed) ? new Date(`${trimmed}T12:00:00`) : new Date(trimmed);
   return Number.isNaN(parsed.getTime()) ? fallback : parsed.toISOString();
 };
 
@@ -78,15 +81,16 @@ export const buildAquariumTimeline = ({
     });
   };
 
-  const startedAt = asIso(
-    aquarium.startedAt,
-    aquarium.fishes.map(item => item.entryDate).sort()[0] || aquarium.lastWaterChangeDate || fallbackDate,
-  );
+  const startedAtRaw = aquarium.startedAt
+    || aquarium.fishes.map(item => item.entryDate).sort()[0]
+    || aquarium.lastWaterChangeDate
+    || fallbackDate;
+  const startedAt = asIso(startedAtRaw, fallbackDate);
   addDerived({
     eventType: 'aquarium_created',
     title: '建立鱼缸',
     label: aquarium.startedAtSource === 'inferred' ? '日期由旧记录推算' : undefined,
-    payload: {},
+    payload: isDateOnlyString(startedAtRaw) ? { dateOnly: true } : {},
     occurredAt: startedAt,
     sourceType: 'aquarium',
     sourceId: aquarium.id,
@@ -99,7 +103,11 @@ export const buildAquariumTimeline = ({
       eventType: 'species_added',
       title: `加入${name}`,
       label: `${batch.quantity} 只/条`,
-      payload: { speciesId: record.fishId, quantity: batch.quantity },
+      payload: {
+        speciesId: record.fishId,
+        quantity: batch.quantity,
+        ...(isDateOnlyString(batch.entryDate) ? { dateOnly: true } : {}),
+      },
       occurredAt: asIso(batch.entryDate, fallbackDate),
       sourceType: 'livestock_batch',
       sourceId: batch.id,
@@ -109,8 +117,8 @@ export const buildAquariumTimeline = ({
   (aquarium.waterChangeHistory || []).forEach(date => addDerived({
     eventType: 'water_change',
     title: '记录换水',
-    payload: {},
-    occurredAt: asIso(`${date}T12:00:00`, fallbackDate),
+    payload: isDateOnlyString(date) ? { dateOnly: true } : {},
+    occurredAt: asIso(date, fallbackDate),
     sourceType: 'water_change_day',
     sourceId: date,
   }));

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8 张定向修复图片最新对比预览 (Google Flow 成果) | AquaCare</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --card: #131c2e;
+    --border: #233554;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --success: #10b981;
+    --danger: #ef4444;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  header {
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 8px 0;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .badge-flow {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #000;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 9999px;
+  }
+  .desc {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(580px, 1fr));
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .badge-dim {
+    font-size: 12px;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .compare-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 18px;
+    background: #070b12;
+  }
+  .img-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .img-label {
+    font-size: 13px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .label-orig { color: #f87171; }
+  .label-cand { color: #34d399; }
+  .img-wrap {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    aspect-ratio: 1 / 1;
+  }
+  .img-wrap.aspect-3-4 {
+    aspect-ratio: 3 / 4;
+  }
+  .img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .card-body {
+    padding: 18px 20px;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .issue {
+    background: rgba(239, 68, 68, 0.08);
+    border-left: 3px solid #ef4444;
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: #fca5a5;
+  }
+  .fix {
+    background: rgba(16, 185, 129, 0.08);
+    border-left: 3px solid #10b981;
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: #6ee7b7;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .tag {
+    font-size: 12px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #94a3b8;
+  }
+  .tag.pass {
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.3);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>8 张定点修复图片终验对比 <span class="badge-flow">Google Flow 生成已就绪</span></h1>
+    <div class="desc">左侧为包含乱码字、人眼畸变或盆栽硬伤的旧版图片；右侧为您在 Google Flow 中生成的纯净日系水彩手绘新图（800×800 与 896×1200 规范尺寸，画内 0 汉字、0 水印、解剖严谨）。</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- 1. care_14 step 1 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">1. care_14 步骤 1：蒙眼/凸眼初筛</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（诡异人眼/睫毛双眼皮）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/14_cloudy_popeye_step_1_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（水下鱼眼天然角膜）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/14_cloudy_popeye_step_1_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>放大镜里长出带有双眼皮和上下睫毛的活生生人类眼睛，画面诡异恐怖。</div>
+        <div class="fix"><strong>Flow修复：</strong>手持放大镜聚焦水下游动的健康观赏鱼，呈现真实鱼类圆润角膜，无眼睑睫毛，光影通透。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">人类眼睛畸变: 彻底消除</span>
+          <span class="tag pass">鱼类解剖: 100% 正确</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. care_02 cover -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">2. care_02 封面：水草检疫与检查</span>
+        <span class="badge-dim">3:4 竖图 (896×1200)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（陆生白掌盆栽/错乱标题）</span>
+          <div class="img-wrap aspect-3-4">
+            <img src="care-guides-handdrawn/covers/02_plant_dip_disinfection_cover.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（深绿水榕/叶背根系翻看）</span>
+          <div class="img-wrap aspect-3-4">
+            <img src="care-guides-handdrawn/covers/rebuild-candidates/02_plant_dip_disinfection_cover__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>画陆生观音莲/白掌泡在汤碗里，封面竖排文字破损乱码。</div>
+        <div class="fix"><strong>Flow修复：</strong>检疫托盘中展示真正的水族水榕（Anubias）水草，双手轻柔翻看叶背与根系，纯水彩白底，无乱码字。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">陆生盆栽: 彻底消除</span>
+          <span class="tag pass">水族水草特征: 准确</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. care_05 cover -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">3. care_05 封面：水温骤降应急保温</span>
+        <span class="badge-dim">3:4 竖图 (896×1200)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（误导伸手入水/破损字）</span>
+          <div class="img-wrap aspect-3-4">
+            <img src="care-guides-handdrawn/covers/05_temperature_drop_cover.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（鱼缸外部毛毯包裹保温）</span>
+          <div class="img-wrap aspect-3-4">
+            <img src="care-guides-handdrawn/covers/rebuild-candidates/05_temperature_drop_cover__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>误导伸手入带电水体、极度危险倒热水或用火，画内文字错乱。</div>
+        <div class="fix"><strong>Flow修复：</strong>鱼缸外部包裹保暖毛毯与气泡膜，缸内水温计监控，展现寒冷停电时的安全物理保温手段。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">危险加热/触电: 彻底排除</span>
+          <span class="tag pass">保温逻辑: 合规</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. care_04 step 3 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">4. care_04 步骤 3：浑水复测与鱼状态观察</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（陆生盆栽/暴力换水误导）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/04_cloudy_water_fix_step_3_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（鱼群平稳游动/透明试管）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/04_cloudy_water_fix_step_3_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>画无关陆生花盆，大比例换水误导，僵硬白块。</div>
+        <div class="fix"><strong>Flow修复：</strong>侧面观察鱼缸内小鱼呼吸与游动平稳，台面置清澈透明试管与空白比色卡，无盆栽、无药物。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">陆生植物: 消除</span>
+          <span class="tag pass">水质复核场景: 规范</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. care_34 step 2 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">5. care_34 步骤 2：脊柱弯曲饮食与生长排查</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（宠物狗粮盆/盆栽/妄断病因）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/34_spine_deformity_scoliosis_step_2_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（鱼粮盒/空白生长记录本）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/34_spine_deformity_scoliosis_step_2_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>画狗粮碗、花盆，擅自断言确诊病因。</div>
+        <div class="fix"><strong>Flow修复：</strong>水族箱内观察鱼体自然游动，台面摆放干净无字专用鱼粮罐与翻开的空白生长观察本。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">宠物狗食盆: 消除</span>
+          <span class="tag pass">科学排查场景: 准确</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. care_21 step 1 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">6. care_21 步骤 1：常规换水与新水准备</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（水桶印满错乱AI病句）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/21_routine_water_change_step_1_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（纯净取水量取/除氯准备）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/21_routine_water_change_step_1_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>印有“按水源新水已夫去除”、“适氯和氯胺·调理剂 不能画晾水24小时”等严重AI乱码与水印。</div>
+        <div class="fix"><strong>Flow修复：</strong>双手用吸管/量具精准准备新水，台面干净整洁，完全无任何文字和乱码。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">AI乱码病句: 彻底绝迹</span>
+          <span class="tag pass">量水动作: 纯净标准</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. care_31 step 2 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">7. care_31 步骤 2：针尾病显微湿片取样镜检</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（“0.2%光撒盐”危险下药数值）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/31_needle_tail_in_fry_step_2_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（显微载玻片/培养皿精细取样）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/31_needle_tail_in_fry_step_2_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>乱写“0.2% 光撒盐”与“皮肤脉/湿片片”，严重误导水族下药。</div>
+        <div class="fix"><strong>Flow修复：</strong>双手操作精细取样针与滴管，在方形载玻片与培养皿上制作水样，小鱼安全待在观察杯中，无虚假药量。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">0.2% 乱撒盐数字: 消除</span>
+          <span class="tag pass">湿片镜检场景: 严谨真实</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. care_04 step 2 -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">8. care_04 步骤 2：水质浑浊氨与亚硝酸盐检测</span>
+        <span class="badge-dim">1:1 方图 (800×800)</span>
+      </div>
+      <div class="compare-container">
+        <div class="img-box">
+          <span class="img-label label-orig">❌ 旧版（伪造色卡读数/水印）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/04_cloudy_water_fix_step_2_1x1.jpg" alt="旧版图">
+          </div>
+        </div>
+        <div class="img-box">
+          <span class="img-label label-cand">✅ 最新 Flow 版（无字渐变比色卡/试管比色）</span>
+          <div class="img-wrap">
+            <img src="care-guides-handdrawn/rebuild-candidates/04_cloudy_water_fix_step_2_1x1__candidate_v2.jpg" alt="Flow版图">
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="issue"><strong>旧版硬伤：</strong>比色卡带有伪造刻度读数与结论，右下角盖有“AI 生成”水印。</div>
+        <div class="fix"><strong>Flow修复：</strong>手持淡黄绿色水样试管，对比空白无字渐变标准比色卡，台面水杯与动作纯净标准。</div>
+        <div class="tags">
+          <span class="tag pass">画内汉字: 0</span>
+          <span class="tag pass">伪造检测读数: 消除</span>
+          <span class="tag pass">水质比色操作: 规范</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

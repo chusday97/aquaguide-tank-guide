@@ -18,7 +18,20 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
   onFollowUpClick?: (followUp: string) => void;
   onFocusInput?: () => void;
 }) {
-  const sections = parseCareAnswer(isEn?answer:explainCareTermsForBeginner(answer));
+  // Extract trailing `快捷追问：a | b | c` globally before any parsing so it never leaks as raw text
+  const globalQrMatch = answer.match(/(?:^|[\s\n])快捷追问[：:]\s*([\s\S]+?)\s*$/u);
+  const globalRawQuickChips = globalQrMatch
+    ? globalQrMatch[1].replace(/\n+/g, ' ').split(/[｜|]/u).map(s => s.trim()).filter(Boolean)
+    : [];
+  const answerWithoutQuickChips = (globalQrMatch ? answer.slice(0, globalQrMatch.index) : answer).trim();
+
+  // Restore line breaks when the model or SSE stream collapses bullets/steps/notes onto one line
+  const normalizedAnswer = answerWithoutQuickChips
+    .replace(/(?<=[。！？.!?;；：:）)])\s+[-•]\s+(?=\*\*|[\u4e00-\u9fa5A-Za-z])/gu, '\n- ')
+    .replace(/(?<=[。！？.!?;；])\s*(\d+[.、]\s+)/gu, '\n$1')
+    .replace(/(?<=[。！？.!?;；])\s*(温馨提示[：:]|注意事项[：:])/gu, '\n$1');
+
+  const sections = parseCareAnswer(isEn ? normalizedAnswer : explainCareTermsForBeginner(normalizedAnswer));
   // Rich text is always rendered as escaped React text nodes, never HTML.
   const inline = (value: string) => splitCareEmphasis(value).map((part, index) => part.strong
     ? <strong key={index} className="font-extrabold text-[#1E3F4B]">{part.text}</strong>
@@ -45,12 +58,8 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
   const leadConclusion=sections.conclusion;
   const remainingConclusion='';
   if(concisePreview){
-    // Extract quick-reply chips if present at the end (`快捷追问：a｜b｜c`)
-    const qrMatch = answer.match(/\n?\s*快捷追问[：:]\s*([^\n]+)\s*$/u);
-    const rawQuickChips = qrMatch
-      ? qrMatch[1].split(/[｜|]/u).map(s => s.trim()).filter(Boolean)
-      : [];
-    const mainBody = (qrMatch ? answer.slice(0, qrMatch.index) : answer)
+    const rawQuickChips = globalRawQuickChips;
+    const mainBody = normalizedAnswer
       .replace(/^结论[：:]\s*/u, '')
       .trim();
 
@@ -59,7 +68,7 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         if (en) return false;
         const soundsLikeUserAskingHow = /怎么|如何|能不能|可以吗|要不要|多久|几天|几分之一|最多|用什么|哪个/.test(chip);
         if (soundsLikeUserAskingHow) return false;
-        return /有没有|是不是|吗[？?]?$|了吗|缸里.*还有|最近.*换水|平时.*喂|(?:现在|目前|当前|大概|实际).{0,4}(?:多少度|几度|多大|几升|几条|什么情况)|(?:水温|温度).{0,4}(?:多少度|几度|多少)|(?:鱼缸|缸).{0,4}(?:多大|几升|养了几条)/.test(chip);
+        return /有没有|是不是|吗[？?]?$|了吗|缸里.*还有|最近.*换水|平时.*喂|(?:现在|目前|当前|大概|实际|测出来).{0,6}(?:多少度|几度|多大|几升|几条|多少|什么情况)|(?:水温|温度|pH|GH|KH|TDS|氨|亚硝酸盐).{0,8}(?:多少度|几度|多少|高不高|低不低)|(?:鱼缸|缸).{0,4}(?:多大|几升|养了几条)|边界相接|边界重叠|硬着头皮|参考口径|审核来源/i.test(chip);
       };
 
       const normalizePrompt = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
@@ -97,6 +106,7 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         [/水温|加热|温差|°C|℃/, '🌡️ 调水温一次最多升/降几度比较安全？'],
         [/过滤|滤材|硝化|菌群/, '🫧 滤材平时怎么洗才不会伤菌群？'],
         [/换水|除氯|困水|自来水/, '💧 每次换水换几分之一比较稳妥？'],
+        [/pH|酸碱|弱酸|弱碱/i, '💧 平时怎么保持 pH 稳定不波动？'],
         [/白点|烂尾|蒙眼|水霉|炸鳞|立鳞/, '🩺 这种情况要隔离单养还是全缸处理？'],
         [/浮头|缺氧|打氧|溶氧/, '💨 打氧开多大才不会把鱼吹累？'],
         [/喂食|开口|拒食|停食|残饵/, '🍤 停食观察大概几天恢复正常喂？'],
@@ -107,18 +117,18 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
 
       const result = [...cleaned];
       for (const [pattern, suggestion] of candidates) {
-        if (result.length >= 3) break;
+        if (result.length >= 2) break;
         if (pattern.test(bodyText) && !isSameAsCurrent(suggestion) && !result.some(item => item === suggestion)) {
           result.push(suggestion);
         }
       }
-      return Array.from(new Set(result)).slice(0, 3);
+      return Array.from(new Set(result)).slice(0, 2);
     };
 
     const quickChips = buildContextualQuickChips(rawQuickChips, mainBody, Boolean(isEn));
 
-    // Check if the answer uses mainstream Markdown headings (`### `) or is streaming
-    const isMarkdownFormat = /(?:^|\n)###\s+/u.test(mainBody) || sections.unlabeled;
+    // Check if the answer uses mainstream Markdown headings (`### `), lists, numbered steps, or is unlabeled
+    const isMarkdownFormat = /(?:^|\n)(?:#{1,4}\s+|[-•*]\s+|\d+[.、]\s+)/u.test(mainBody) || sections.unlabeled;
     if (isMarkdownFormat) {
       const blocks = mainBody.split(/\n+/u).map(l => l.trim()).filter(Boolean);
       const renderedBlocks: ReactNode[] = [];
@@ -174,6 +184,16 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         } else if (/^\d+[.、]\s+/u.test(line)) {
           if (bulletBuffer.length > 0) flushLists();
           numBuffer.push(line.replace(/^\d+[.、]\s+/u, '').trim());
+        } else if (/^(?:温馨提示|注意事项)[：:]/u.test(line)) {
+          flushLists();
+          renderedBlocks.push(
+            <p
+              key={`tip-${keyCounter++}`}
+              className="mt-2.5 border-t border-[#162A33]/[0.06] pt-2.5 text-[12px] leading-relaxed text-[#7B929C]"
+            >
+              {inline(line)}
+            </p>
+          );
         } else {
           flushLists();
           const isLead = idx === 0;
@@ -181,7 +201,7 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
             <p
               key={`p-${keyCounter++}`}
               data-care-answer-key-point={isLead ? true : undefined}
-              className="text-[14.5px] font-normal leading-[1.75] text-slate-700"
+              className="text-[14px] font-normal leading-[1.72] text-[#35505B]"
             >
               {inline(line)}
             </p>
@@ -197,13 +217,13 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
           </div>
           {observationControls}
           {!hideFollowUp && quickChips.length > 0 && onFollowUpClick && (
-            <div data-care-answer-quick-chips className="flex flex-wrap gap-2 pt-2">
+            <div data-care-answer-quick-chips className="flex flex-wrap gap-1.5 pt-1.5">
               {quickChips.map((chip, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => onFollowUpClick(chip)}
-                  className="rounded-full bg-[#EBF2F4] hover:bg-[#1E3F4B]/12 px-3.5 py-1.5 text-[12.5px] font-medium text-[#1E3F4B] transition-all cursor-pointer animate-in fade-in slide-in-from-bottom-1 duration-300"
+                  className="!h-auto !min-h-0 rounded-lg bg-[#F3F7F9] hover:bg-[#E5EFF3] px-2.5 py-1 text-[11.5px] leading-snug font-medium text-[#3D5863] ring-1 ring-[#162A33]/[0.07] transition-colors cursor-pointer"
                 >
                   {chip}
                 </button>

@@ -5,6 +5,7 @@ import { Aquarium, Fish } from '../../types';
 import { speciesDetailInputSchema, speciesListInputSchema, SpeciesDetailOutput, SpeciesListOutput } from './species.schema';
 import { getSpeciesHousingAuthority } from '../knowledge/speciesHousingAuthority';
 import { getCanonicalRuntimeFish } from '../../data/runtimeRuleContent';
+import { isSmallTankFriendlySpecies } from '../../services/aquarium/tank-space-standard.service';
 
 const secondaryCategoryOrder: Record<string, string[]> = {
   freshwaterFish: [
@@ -377,7 +378,7 @@ export const getSpeciesFilterTags = (fish: Fish) => {
     cleaningTools.length > 0 ? '清洁工具' : null,
     tools.includes('除藻') ? '除藻' : null,
     tools.includes('清残饵') ? '清残饵' : null,
-    fish.size === 'Small' && (lifeType === 'fish' || lifeType === 'invertebrate') ? '小缸适合' : null,
+    (lifeType === 'fish' || lifeType === 'invertebrate') && isSmallTankFriendlySpecies(fish) ? '小缸适合' : null,
     isOrnamentalFish ? '观赏鱼' : null,
     cleaningTools.length > 0 ? '工具生物' : null,
     grassTankSuitable ? '适合草缸' : null,
@@ -391,7 +392,7 @@ export const getSpeciesFilterTags = (fish: Fish) => {
     !saltwater && temperatureBand === '热带' ? '淡水热带' : null,
     !saltwater && temperatureBand === '广温' ? '淡水广温' : null,
     grassTankSuitable ? '草缸' : null,
-    fish.size === 'Small' && (lifeType === 'fish' || lifeType === 'invertebrate') ? '小缸' : null,
+    (lifeType === 'fish' || lifeType === 'invertebrate') && isSmallTankFriendlySpecies(fish) ? '小缸' : null,
     temperatureBand === '热带' ? '需加热' : '不需加热',
   ]);
 

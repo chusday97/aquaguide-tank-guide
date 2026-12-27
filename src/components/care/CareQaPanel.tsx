@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, BookOpen, MessageCircle, ShieldAlert, RotateCcw, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, MessageCircle, ShieldAlert, RotateCcw, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon, Stethoscope } from 'lucide-react';
 import { assistantService } from '../../modules/assistant/assistant.service';
 import type { AssistantAskOutput } from '../../modules/assistant/assistant.schema';
 import {parseAquaClarification,shouldProbeAquaClarification,withAquaSelectedObservation,type AquaClarification} from '../../modules/assistant/assistant.clarification';
@@ -11,10 +11,20 @@ import { CareQaExecutionTimeline } from './CareQaExecutionTimeline';
 import { CareQaDisambiguationCard, CareQaInlineSpeciesCard, CareQaInlineGuideCard } from './CareQaInlineVisualCard';
 import { CareQaAttachedSpeciesChips, CareQaSpeciesReferencePicker } from './CareQaSpeciesReferencePicker';
 import { fishData } from '../../data/fishData';
-import type { Fish } from '../../types';
+import type { Aquarium, Fish } from '../../types';
+import { TankHealthDashboardCard } from './TankHealthDashboardCard';
 import { careTopicsData } from '../../data/careTopicsData';
 import { getBreedingObservationChoices, getFilterNoFlowObservationChoices, getFilterOutageObservationChoices, getGaspingObservationChoices, getHeaterTemperatureObservationChoices, type CareObservationChoice } from './care-observation-choices';
 import {clearCareQaConversation, getCareQaRequestHistory, readCareQaConversation, writeCareQaConversation, MAX_VISIBLE_TURNS, type CareQaTurn} from './care-qa-session';
+
+type TankDiagnosisShortcut = {
+  tankName: string;
+  summaryLine: string;
+  prompt: string;
+  displayPrompt: string;
+  speciesIds: string[];
+  aquarium?: Aquarium;
+};
 
 type Props = {
   isEn: boolean;
@@ -25,13 +35,14 @@ type Props = {
   onOpenAquarium: () => void;
   onOpenSpecies: (speciesId: string) => void;
   initialQuestion?: string;
+  tankDiagnosis?: TankDiagnosisShortcut | null;
   onClose?: () => void;
 };
 
 export function CareQaPanel({
   isEn, aquariumSummary, selectedSpeciesIds,
   onOpenGuide, onOpenCompatibility, onOpenAquarium, onOpenSpecies,
-  initialQuestion, onClose,
+  initialQuestion, tankDiagnosis, onClose,
 }: Props) {
   // The actual local user-facing Aqua (3000) must render truthful SSE
   // stages and a concise answer, just like the isolated 3132 QA preview.
@@ -49,6 +60,7 @@ export function CareQaPanel({
   const intakeLockRef=useRef(false);
   const intakeAbortRef=useRef<AbortController|null>(null);
   const [conversation, setConversation] = useState<CareQaTurn[]>([]);
+  const [showTankDashboard, setShowTankDashboard] = useState(false);
   const [savedTurns, setSavedTurns] = useState<CareQaTurn[]>(() => readCareQaConversation());
   const [pendingQuestion, setPendingQuestion] = useState('');
   const result=conversation.length?conversation[conversation.length-1].response:null;
@@ -476,19 +488,24 @@ export function CareQaPanel({
   return (
     <section data-care-qa-panel data-care-qa-expanded={loading||Boolean(result)||Boolean(error)} className="flex h-full min-h-0 min-w-0 flex-col gap-2 p-3 sm:p-4 bg-[#FAF9F6]" aria-label={isEn ? 'Ask Aqua about care' : '向 Aqua 提问养护问题'}>
       {/* Optional conversation reset / restore bar */}
-      {conversation.length > 0 ? (
+      {conversation.length > 0 || showTankDashboard ? (
         <div className="flex items-center justify-between pb-1.5 px-1">
           <span className="text-[11px] font-medium text-slate-400">
-             {conciseLocalPreview
-              ? (isEn ? 'Conversation · '+conversation.length+' turns' : '对话记录 · '+conversation.length+' 轮')
-              : (isEn ? 'Active session ('+conversation.length+' turns)'
-                : '进行中的诊断会话（已积累 '+conversation.length+' 轮记录）')}
+            {conversation.length === 0 && showTankDashboard
+              ? (isEn ? 'Tank Health Report' : '整缸实况体检')
+              : conciseLocalPreview
+                ? (isEn ? 'Conversation · '+conversation.length+' turns' : '对话记录 · '+conversation.length+' 轮')
+                : (isEn ? 'Active session ('+conversation.length+' turns)'
+                  : '进行中的诊断会话（已积累 '+conversation.length+' 轮记录）')}
           </span>
           <button
             type="button"
             data-care-qa-new-conversation
             disabled={loading}
-            onClick={clearConversation}
+            onClick={() => {
+              setShowTankDashboard(false);
+              clearConversation();
+            }}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-slate-900 disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
@@ -516,13 +533,69 @@ export function CareQaPanel({
       <div data-care-qa-output ref={outputRef} className="flex min-h-0 flex-1 min-w-0 flex-col gap-3 sm:gap-4 overflow-y-auto overscroll-contain pb-4 sm:pb-8 pt-1.5 app-scrollbar-hidden" aria-label={isEn?'Aqua conversation':'Aqua 对话区'}>
       
       {/* Empty State Welcome Guidance */}
-      {conversation.length === 0 && !loading && (
+      {conversation.length === 0 && !loading && !showTankDashboard && (
         <div className="my-auto py-1 sm:py-3 space-y-3 sm:space-y-4 text-center max-w-md mx-auto">
           <p className="text-[12px] sm:text-[13px] text-slate-600 leading-relaxed px-3">
             {isEn
               ? 'Ask anything about fish behavior, water quality, or tank setup. Aqua gives clear, practical advice.'
               : '直接提问鱼类、水草、水质或设备问题，点下方常见场景也能立刻排查。'}
           </p>
+
+          {/* One-Click Current Tank Diagnosis Hero Shortcut */}
+          {tankDiagnosis ? (
+            <button
+              type="button"
+              data-action-id="care-qa.diagnose-tank-hero"
+              onClick={() => {
+                if (tankDiagnosis.aquarium) {
+                  setShowTankDashboard(true);
+                  return;
+                }
+                void submitQuestion(
+                  tankDiagnosis.prompt,
+                  '',
+                  false,
+                  tankDiagnosis.displayPrompt,
+                  tankDiagnosis.speciesIds
+                );
+              }}
+              className="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#1E3F4B] px-4 py-3 text-left text-white shadow-[0_8px_22px_rgba(30,63,75,0.18)] hover:bg-[#163039] active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/14">
+                  <Stethoscope className="h-4 w-4 text-[#7DD3FC]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-extrabold tracking-tight truncate">
+                    {isEn ? `Diagnose "${tankDiagnosis.tankName}"` : `一键诊断「${tankDiagnosis.tankName}」`}
+                  </div>
+                  <div className="text-[10.5px] text-white/75 truncate">
+                    {isEn
+                      ? `${tankDiagnosis.summaryLine} · Water, load & mix check`
+                      : `${tankDiagnosis.summaryLine} · 查水温/设备/密度/混养`}
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-white/80" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-action-id="care-qa.go-create-tank"
+              onClick={onOpenAquarium}
+              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-[#1E3F4B]/15 bg-white px-4 py-2.5 text-left text-[#1E3F4B] hover:bg-[#F4F7F8] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Stethoscope className="h-4 w-4 shrink-0 text-[#1E3F4B]" />
+                <div className="min-w-0">
+                  <div className="text-[12px] font-bold truncate">
+                    {isEn ? 'Set up a tank for 1-click diagnosis' : '先建一个鱼缸，即可开启一键诊断'}
+                  </div>
+                </div>
+              </div>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+            </button>
+          )}
 
           {/* Quick Scenario Cards (2x2 Borderless Soft Bento, rotating pool) */}
           <div className="space-y-2 pt-0.5">
@@ -561,6 +634,32 @@ export function CareQaPanel({
           </div>
         </div>
       )}
+      {/* 方案 1 · 整缸可视化体检仪表盘（0ms 本地实况诊断，不被旧混养模板劫持） */}
+      {showTankDashboard && tankDiagnosis?.aquarium && (
+        <div className="min-w-0 space-y-3">
+          <div className="flex justify-end">
+            <div className="max-w-[85%] rounded-[18px] rounded-br-[4px] bg-[#162A33] px-3.5 py-2 text-[12px] font-medium text-white shadow-xs">
+              {tankDiagnosis.displayPrompt}
+            </div>
+          </div>
+          <TankHealthDashboardCard
+            aquarium={tankDiagnosis.aquarium}
+            isEn={isEn}
+            onAskFollowUp={(q) => {
+              void submitQuestion(q);
+            }}
+            onOpenAquarium={() => {
+              onClose?.();
+              onOpenAquarium();
+            }}
+            onOpenSpecies={(fishId) => {
+              onClose?.();
+              onOpenSpecies(fishId);
+            }}
+          />
+        </div>
+      )}
+
       {/* 统一会话时间流 (Chronological Conversational Chat Stream) */}
       {conversation.length > 0 && (
         <div data-care-qa-history className="min-w-0 space-y-4">
@@ -1145,23 +1244,52 @@ export function CareQaPanel({
               className="w-full resize-none bg-transparent py-1 text-[14.5px] leading-relaxed text-slate-900 placeholder:text-slate-400 outline-none max-h-[120px] overflow-y-auto"
             />
 
-            {/* Row 2: Species reference on left + Modern animated loading/stop/send button on right */}
+            {/* Row 2: Species reference + 1-click tank diagnosis on left, send/stop on right */}
             <div className="mt-1.5 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                data-action-id="care-qa.toggle-species-reference"
-                onClick={() => setRefPickerOpen(prev => !prev)}
-                title={isEn ? 'Reference a species (or type @)' : '引用物种到提问（也可输入 @）'}
-                aria-label={isEn ? 'Reference a species' : '引用物种'}
-                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
-                  refPickerOpen || attachedSpecies.length > 0
-                    ? 'bg-[#1E3F4B] text-white'
-                    : 'bg-[#EFF5F7] text-[#1E3F4B] hover:bg-[#E1EEF2]'
-                }`}
-              >
-                <FishIcon className="h-3.5 w-3.5" />
-                <span>{attachedSpecies.length > 0 ? `${attachedSpecies.length}` : (isEn ? 'Fish' : '引用鱼')}</span>
-              </button>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <button
+                  type="button"
+                  data-action-id="care-qa.toggle-species-reference"
+                  onClick={() => setRefPickerOpen(prev => !prev)}
+                  title={isEn ? 'Reference a species (or type @)' : '引用物种到提问（也可输入 @）'}
+                  aria-label={isEn ? 'Reference a species' : '引用物种'}
+                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                    refPickerOpen || attachedSpecies.length > 0
+                      ? 'bg-[#1E3F4B] text-white'
+                      : 'bg-[#EFF5F7] text-[#1E3F4B] hover:bg-[#E1EEF2]'
+                  }`}
+                >
+                  <FishIcon className="h-3.5 w-3.5" />
+                  <span>{attachedSpecies.length > 0 ? `${attachedSpecies.length}` : (isEn ? 'Fish' : '引用鱼')}</span>
+                </button>
+                {tankDiagnosis && (
+                  <button
+                    type="button"
+                    data-action-id="care-qa.diagnose-tank-bar"
+                    disabled={loading || clarificationChecking}
+                    onClick={() => {
+                      if (tankDiagnosis.aquarium) {
+                        setShowTankDashboard(true);
+                        outputRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                      }
+                      void submitQuestion(
+                        tankDiagnosis.prompt,
+                        '',
+                        false,
+                        tankDiagnosis.displayPrompt,
+                        tankDiagnosis.speciesIds
+                      );
+                    }}
+                    title={isEn ? `1-click diagnose ${tankDiagnosis.tankName}` : `一键诊断「${tankDiagnosis.tankName}」`}
+                    aria-label={isEn ? 'Diagnose my tank' : '一键诊断鱼缸'}
+                    className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#EFF5F7] px-3 text-[12px] font-bold text-[#1E3F4B] hover:bg-[#E1EEF2] disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <Stethoscope className="h-3.5 w-3.5" />
+                    <span>{isEn ? 'Diagnose Tank' : '一键诊断鱼缸'}</span>
+                  </button>
+                )}
+              </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 {(loading || clarificationChecking) ? (

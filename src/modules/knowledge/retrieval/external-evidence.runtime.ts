@@ -6,6 +6,8 @@ import {
   type AquariumExternalEvidenceTier,
   type AquariumQaAnswerModeRuntimeDecision,
 } from './answer-mode.runtime';
+import { canonicalAquariumRetrievalIndex } from './retrieval.index';
+import type { AquariumKeywordSearchResult } from './retrieval.baseline';
 import { fishData } from '../../../data/fishData';
 import { extractAquariumSpeciesIds } from './retrieval.baseline';
 import {isExactAquariumPlantReference} from './aquarium-plant-reference-scope';
@@ -46,6 +48,8 @@ export type AquariumExternalEvidenceItem = Readonly<{
   evidenceText: string;
   queryRelevance: 'direct' | 'partial' | 'none';
   claimSupport: 'supports' | 'context_only' | 'contradicts';
+  /** L2: bounded mechanism; the condition must occur verbatim in evidenceText. */
+  conditionalMechanism?:Readonly<{conditionQuote:string;relationTarget?:Readonly<{relationId:string;focus:string;observedAnchors:readonly string[];matchedAnchors:readonly string[];attributeHints?:Readonly<{observed:readonly string[];matched:readonly string[]}>}>}>;
   /** Licensed contiguous parent context; not itself a reviewed claim. */
   sourceContext?:AquariumExternalSourceContext;
 }>;
@@ -79,6 +83,7 @@ export type AquariumNormalizedExternalEvidence = Readonly<{
   evidenceText: string;
   queryRelevance: AquariumExternalEvidenceItem['queryRelevance'];
   claimSupport: AquariumExternalEvidenceItem['claimSupport'];
+  conditionalMechanism?:AquariumExternalEvidenceItem['conditionalMechanism'];
   /** Licensed contiguous parent context; never changes source/claim authority. */
   sourceContext?:AquariumExternalSourceContext;
   sourceOrigin: 'external_ephemeral';
@@ -109,6 +114,18 @@ export type AquariumExternalEvidenceRuntimeResult = Readonly<{
   diagnostics: AquariumExternalEvidenceDiagnostics;
 }>;
 
+/** A separate, non-authoritative review queue; never part of runtime.evidence. */
+export function selectAquaConditionalMechanismCandidates(result:AquariumExternalEvidenceRuntimeResult,query:string){
+ if(result.planned.domainDecision!=='aquarium'||result.planned.requiresClarification
+   ||result.planned.risk!=='low'||result.diagnostics.requiredTier!=='trusted'
+   ||result.outcome.status!=='insufficient'||result.evidence.length
+   ||requiresAquariumFreshnessEvidence(query)
+   ||result.planned.compatibilityVerdictAuthority==='deterministic_only'
+   ||result.candidates.some(e=>e.queryRelevance==='direct'&&e.claimSupport==='contradicts'&&e.sourceTier!=='untrusted'))return [];
+ return result.candidates.filter(e=>e.conditionalMechanism&&e.queryRelevance==='partial'
+   &&e.claimSupport==='context_only'&&e.sourceTier!=='untrusted'&&e.authorityUse==='citation_only').slice(0,2);
+}
+
 const AUTHORITATIVE_EXACT_HOSTS = new Map<string, AquariumExternalResolvedSourceType>([
   ['www.fda.gov', 'government'],
   ['fda.gov', 'government'],
@@ -117,6 +134,10 @@ const AUTHORITATIVE_EXACT_HOSTS = new Map<string, AquariumExternalResolvedSource
   ['www.merckvetmanual.com', 'veterinary_reference'],
   ['merckvetmanual.com', 'veterinary_reference'],
   ['edis.ifas.ufl.edu', 'university'],
+  ['pmc.ncbi.nlm.nih.gov', 'government'],
+  ['pubmed.ncbi.nlm.nih.gov', 'government'],
+  ['www.ebi.ac.uk', 'university'],
+  ['europepmc.org', 'university'],
 ]);
 
 const TRUSTED_EXACT_HOSTS = new Map<string, AquariumExternalResolvedSourceType>([
@@ -126,6 +147,17 @@ const TRUSTED_EXACT_HOSTS = new Map<string, AquariumExternalResolvedSourceType>(
   ['fishbase.se', 'curated_husbandry'],
   ['www.seriouslyfish.com', 'curated_husbandry'],
   ['seriouslyfish.com', 'curated_husbandry'],
+  ['en.wikipedia.org', 'curated_husbandry'],
+  ['zh.wikipedia.org', 'curated_husbandry'],
+  ['www.wikipedia.org', 'curated_husbandry'],
+  ['www.aquariumcoop.com', 'curated_husbandry'],
+  ['aquariumcoop.com', 'curated_husbandry'],
+  ['www.practicalfishkeeping.co.uk', 'curated_husbandry'],
+  ['practicalfishkeeping.co.uk', 'curated_husbandry'],
+  ['www.thesprucepets.com', 'curated_husbandry'],
+  ['thesprucepets.com', 'curated_husbandry'],
+  ['aquariumscience.org', 'curated_husbandry'],
+  ['www.aquariumscience.org', 'curated_husbandry'],
 ]);
 
 const getHostname = (value: string): string | null => {
@@ -255,6 +287,20 @@ const normalizeItem = (
   const trust = trustResolver(item.source);
   const sourceContext=normalizeSourceContext(item.sourceContext,item.source.url,item.evidenceText);
 
+  const mechanism=item.conditionalMechanism;
+  if(mechanism&&(item.queryRelevance!=='partial'||item.claimSupport!=='context_only'
+    ||typeof mechanism.conditionQuote!=='string'||mechanism.conditionQuote.trim().length<4
+    ||mechanism.conditionQuote.length>240||!item.evidenceText.includes(mechanism.conditionQuote)))return null;
+  const target=mechanism?.relationTarget;
+  const validAnchorList=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=12&&v.every(t=>typeof t==='string'&&/^[a-z0-9]{1,32}$/u.test(t));
+  if(target&&(typeof target.relationId!=='string'||!target.relationId||target.relationId.length>24
+   ||typeof target.focus!=='string'||!target.focus.trim()||target.focus.length>660
+   ||!validAnchorList(target.observedAnchors)||!validAnchorList(target.matchedAnchors)
+   ||target.matchedAnchors.some(a=>!target.observedAnchors.includes(a))
+   ||(target.observedAnchors.length>0&&!target.matchedAnchors.length)))return null;
+  const attrs=target?.attributeHints;
+  const validAttrs=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=12&&v.every(x=>typeof x==='string'&&/^[a-z]+(?::[a-z]+){1,2}$/u.test(x)&&x.length<=40);
+  if(attrs&&(!validAttrs(attrs.observed)||!validAttrs(attrs.matched)||attrs.matched.some(x=>!attrs.observed.includes(x))))return null;
   const normalized:AquariumNormalizedExternalEvidence={
     id: item.id,
     source: Object.freeze({ ...item.source }),
@@ -264,6 +310,7 @@ const normalizeItem = (
     evidenceText: item.evidenceText.trim(),
     queryRelevance: item.queryRelevance,
     claimSupport: item.claimSupport,
+    ...(mechanism?{conditionalMechanism:Object.freeze({conditionQuote:mechanism.conditionQuote,...(target?{relationTarget:Object.freeze({...target,observedAnchors:Object.freeze([...target.observedAnchors]),matchedAnchors:Object.freeze([...target.matchedAnchors]),...(attrs?{attributeHints:Object.freeze({observed:Object.freeze([...attrs.observed]),matched:Object.freeze([...attrs.matched])})}:{})})}:{})})}:{}),
     sourceOrigin: 'external_ephemeral',
     reviewStatus: 'unknown',
     authorityUse: 'citation_only',
@@ -488,10 +535,33 @@ export const runAquariumExternalEvidenceRuntime = async (
     onEvidenceCheckStarted?: () => void;
     /** V2 may search externally after its own relevance gate rejects local candidates. */
     forceExternalRetrieval?: boolean;
+    /** Internal, source-bounded semantic selection; never accepted from HTTP. */
+    localReviewedSelection?: Readonly<{results:readonly AquariumKeywordSearchResult[]; complete:boolean}>;
   }> = {},
 ): Promise<AquariumExternalEvidenceRuntimeResult> => {
-  const basePlan = planAquariumQaAnswerMode(query, options.topK ?? 8);
-  const mayForceExternal = options.forceExternalRetrieval === true
+  const lexicalPlan = planAquariumQaAnswerMode(query, options.topK ?? 8);
+  const selection = options.localReviewedSelection;
+  const eligibleSelection = selection && lexicalPlan.domainDecision==='aquarium'
+    && lexicalPlan.risk!=='high' && !lexicalPlan.requiresClarification
+    && lexicalPlan.compatibilityVerdictAuthority==='not_applicable'
+    && !requiresAquariumFreshnessEvidence(query)
+    && selection.results.length<=8 && selection.results.every(hit=>{
+      const original=canonicalAquariumRetrievalIndex.find(unit=>unit.id===hit.unit.id);
+      return original===hit.unit && original.metadata.corpus==='care_action'
+        && original.metadata.reviewStatus==='reviewed'
+        && original.metadata.authorityUse==='direct_answer'
+        && original.metadata.executionStatus==='not_applicable'
+        && Boolean(original.metadata.evidenceSourceIds?.length);
+    }) ? selection : undefined;
+  const basePlan = eligibleSelection ? Object.freeze({
+    ...lexicalPlan, retrievalResults:eligibleSelection.results,
+    ...(eligibleSelection.complete && eligibleSelection.results.length ? {
+      canonicalHit:true,answerMode:'kb_answer' as const,answerModeCandidate:'kb_answer' as const,
+      status:'final' as const,externalRetrievalPolicy:'none' as const,shouldRecordKnowledgeGap:false,
+    } : {}),
+  }) : lexicalPlan;
+  const mayForceExternal = (options.forceExternalRetrieval === true
+      || Boolean(eligibleSelection && (!eligibleSelection.complete || !eligibleSelection.results.length)))
     && basePlan.domainDecision === 'aquarium'
     && basePlan.compatibilityVerdictAuthority !== 'deterministic_only'
     && !basePlan.requiresClarification;

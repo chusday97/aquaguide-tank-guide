@@ -64,7 +64,7 @@ try {
   }
 
   {
-    const { page, errors } = await openPage('/care?topic=guide_water_deteriorate');
+    const { page, errors } = await openPage('/care?topic=care_04');
     await page.getByRole('button', { name: '开始快速检查', exact: true }).click();
     const panel = page.locator('section').filter({ hasText: '快速检查' }).last();
     await panel.getByText(/已回答 0\//).waitFor();

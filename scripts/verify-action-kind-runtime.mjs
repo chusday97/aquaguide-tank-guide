@@ -55,14 +55,7 @@ try {
 
   const settingsPage = await context.newPage();
   await settingsPage.goto(`${baseUrl}/settings`, { waitUntil: 'domcontentloaded' });
-  const sharingBuildingNav = settingsPage.locator('[data-settings-building-nav="sharing"]');
-  await sharingBuildingNav.waitFor();
-  assert.match((await sharingBuildingNav.innerText()), /分享与隐私/);
-  assert.match((await sharingBuildingNav.innerText()), /建设中/);
-  assert.equal(await settingsPage.getByRole('button', { name: '分享与隐私', exact: true }).count(), 0, '建设中的分享与隐私不能继续伪装成普通设置导航按钮');
-  const sharingSection = settingsPage.locator('#shared-reports');
-  assert.equal(await sharingSection.getAttribute('data-feature-status'), 'building', '分享与隐私 section 必须显式声明 building');
-  assert.equal(await sharingSection.getByRole('button', { name: '了解功能', exact: true }).getAttribute('data-building-action'), 'learn', 'building surface 只允许明确的元动作');
+  assert.equal(await settingsPage.locator('#shared-reports').count(), 0, '分享与隐私已关闭，不应在设置页展示');
   await settingsPage.close();
 
   const page = await context.newPage();
@@ -99,7 +92,7 @@ try {
   await page.getByRole('heading', { name: '操作时间线', exact: true }).waitFor();
   assert.ok(page.url().includes('action=timeline'), 'section 深链没有定位到目标任务');
 
-  await page.goto(`${baseUrl}/care?topic=guide_safe_water_change`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${baseUrl}/care?topic=care_21`, { waitUntil: 'domcontentloaded' });
   const sourceLink = page.getByRole('dialog').locator('[data-care-action-evidence] a[href^="https://"]').first();
   const href = await sourceLink.getAttribute('href');
   assert.ok(href && href.startsWith('https://'), 'external 动作没有有效 HTTPS 地址');

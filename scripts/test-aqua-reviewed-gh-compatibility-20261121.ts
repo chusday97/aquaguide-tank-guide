@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { evaluateCompatibility, type DomainSpeciesFact } from '../packages/domain-rules/src/compatibility';
 import { fishData } from '../src/data/fishData';
 import { evaluateSpeciesCombination, evaluateTankCompatibility } from '../src/services/compatibility/compatibility.service';
+import { getPublicApprovedCatalogGhReview } from '../src/data/catalogReviewedPublicProjection';
+import { getCompatibilitySpeciesOverview } from '../src/services/compatibility/compatibility-species-overview.service';
 
 const base = (id: string, min?: number, max?: number): DomainSpeciesFact => ({
   id, waterType: 'freshwater',
@@ -27,52 +29,58 @@ const fish = (id: string) => {
   return found;
 };
 const neon = fish('sp_0431'), guppy = fish('sp_0436');
-const rejected = evaluateSpeciesCombination([neon, guppy]);
-assert.equal(rejected.status, 'not_recommended');
-assert(rejected.metadata.domainRuleCodes.includes('gh_range_conflict'));
-const ghConflict = rejected.blockingRules.find(r => r.code === 'gh_range_conflict');
-assert(ghConflict);
-assert(ghConflict.evidence.includes('1–2 dGH') && ghConflict.evidence.includes('9–19 dGH'));
-assert(ghConflict.citations.some(x => x.id === 'batch33-fishbase-paracheirodon-innesi'));
-assert(ghConflict.citations.some(x => x.id === 'batch33-fishbase-poecilia-reticulata'));
-const reversed = evaluateSpeciesCombination([guppy, neon]);
-assert.equal(reversed.status, rejected.status);
-assert.equal(reversed.blockingRules.find(r => r.code === 'gh_range_conflict')?.evidence, ghConflict.evidence);
+const goldTriangle = fish('sp_0468'), ember = fish('sp_0469');
+const audited = [neon,guppy,goldTriangle,ember];
 
-const screened = evaluateSpeciesCombination([fish('sp_0468'), fish('sp_0469')]);
-assert.notEqual(screened.status, 'compatible', 'GH overlap is not stocking authorization');
-const matches = screened.passedRules.filter(x => x.code === 'gh_range_overlap');
-assert.equal(matches.length, 1, 'Do not duplicate the same GH result');
-assert(matches[0].evidence.includes('1–10 dGH'));
-assert(matches[0].citations.length >= 2);
-const unreviewedVariantGh = evaluateSpeciesCombination([fish('sp_0171'), neon]);
-assert(!unreviewedVariantGh.metadata.domainRuleCodes.includes('gh_range_conflict'),
-  'Canonical variants must not inherit the new GH field without separate approved scope');
-const tankGH = evaluateTankCompatibility({
-  tank: {id:'gh-measurement',name:'GH measurement test',fishes:[],
-    dimensions:{length:'120',width:'45',height:'45'},waterType:'Freshwater',
-    targetTemperature:'25',ph:'6.7',hardnessDgh:'20'},
-  existingSpecies:[{species:fish('sp_0468'),record:{quantity:8}}],
-  candidateSpecies:fish('sp_0469'),candidateQuantity:8,
-  candidateLifeStage:'adult',intent:'planned_addition',
+// Preserve descriptive reviewed SpeciesKnowledge GH for household display.
+// It cannot become a high-impact conflict or green-approval rule without
+// exact-species public GH Field Authority and reviewed source parity.
+assert.deepEqual(audited.map(f=>getCompatibilitySpeciesOverview(f).reviewedRanges.gh),[
+  {min:1,max:2},{min:9,max:19},{min:1,max:12},{min:1,max:10},
+]);
+assert.ok(audited.every(f=>getPublicApprovedCatalogGhReview(f.id)===null),
+  'descriptive reviewed GH is not the separately signed public GH decision');
+const neonGuppy = evaluateSpeciesCombination([neon,guppy]);
+assert.equal(neonGuppy.status,'caution','pH boundary is still explicitly shown while GH is unsigned');
+assert.ok(neonGuppy.metadata.domainRuleCodes.includes('ph_range_edge_overlap'));
+assert.ok(!neonGuppy.metadata.domainRuleCodes.some(code=>code.startsWith('gh_range_')),
+  'unsigned descriptive GH must not produce a blocking or positive rule');
+const reversed = evaluateSpeciesCombination([guppy,neon]);
+assert.equal(reversed.status,neonGuppy.status);
+assert.ok(!reversed.metadata.domainRuleCodes.some(code=>code.startsWith('gh_range_')));
+const screened = evaluateSpeciesCombination([goldTriangle,ember]);
+assert.ok(!screened.metadata.domainRuleCodes.some(code=>code.startsWith('gh_range_')),
+  'descriptive GH overlap is not a positive PairRule');
+assert.equal(screened.passedRules.filter(x=>x.code==='gh_range_overlap').length,0);
+const unreviewedVariantGh = evaluateSpeciesCombination([fish('sp_0171'),neon]);
+assert.ok(!unreviewedVariantGh.metadata.domainRuleCodes.some(code=>code.startsWith('gh_range_')),
+  'variant cannot inherit decision-grade GH');
+const aquarium = (hardnessDgh?: string) => ({
+  id:'gh-measurement',name:'GH audit in memory',fishes:[],
+  dimensions:{length:'120',width:'45',height:'45'},
+  waterType:'Freshwater' as const,targetTemperature:'25',ph:'6.7',
+  ...(hardnessDgh ? {hardnessDgh} : {}),
 });
-assert(tankGH.metadata.domainRuleCodes.includes('tank_gh_outside_reviewed_range'));
-assert(tankGH.warningRules.some(r => r.code==='tank_gh_outside_reviewed_range'
-  && r.evidence.includes('20 dGH') && r.citations.length>=2),
-  'Actual tank GH mismatch must retain specific data and reviewed source');
-assert.notEqual(tankGH.status,'compatible');
-const tankNoGH = evaluateTankCompatibility({
-  tank: {id:'gh-unmeasured',name:'GH unmeasured test',fishes:[],
-    dimensions:{length:'120',width:'45',height:'45'},waterType:'Freshwater',
-    targetTemperature:'25',ph:'6.7'},
-  existingSpecies:[{species:fish('sp_0468'),record:{quantity:8}}],
-  candidateSpecies:fish('sp_0469'),candidateQuantity:8,
-  candidateLifeStage:'adult',intent:'planned_addition',
+const checkTank = (hardnessDgh?: string) => evaluateTankCompatibility({
+  tank:aquarium(hardnessDgh),
+  existingSpecies:[{species:goldTriangle,record:{quantity:8}}],
+  candidateSpecies:ember,candidateQuantity:8,candidateLifeStage:'adult',
+  intent:'planned_addition',
 });
-assert(!tankNoGH.metadata.domainRuleCodes.includes('tank_gh_outside_reviewed_range'),
-  'No measured GH is not evidence of mismatch');
-console.log('AQUA_REVIEWED_GH_COMPATIBILITY_PASS', JSON.stringify({
-  domainConflict: conflict.status, domainEdge: boundary.status,
-  realConflict: rejected.status, realIntersection: screened.status,
-  matchingGhExplanations: matches.length, greenStillBlocked: true,
+const measured = checkTank('20'),notMeasured = checkTank();
+for(const result of [measured,notMeasured]){
+  assert.ok(!result.metadata.domainRuleCodes.some(code=>code.startsWith('tank_gh_')),
+    'GH descriptive only: measured mismatch is not an independently proved hard rule');
+  assert.equal(result.status,'insufficient_data',
+    'missing direct positive proof and lifecycle remain fail-closed');
+  assert.ok(result.missingData.some(rule=>rule.code==='positive_pair_direct_evidence_missing'));
+}
+console.log('AQUA_REVIEWED_GH_COMPATIBILITY_PASS',JSON.stringify({
+  syntheticApprovedDomainGhConflict:conflict.status,
+  syntheticApprovedDomainGhBoundary:boundary.status,
+  realNeonGuppyStatus:neonGuppy.status,
+  decisionGradeGhApprovedAmongSample:0,
+  descriptiveGhPreserved:true,
+  unsignedGhBlockedFromDomain:true,
+  realTankGreen:false,
 }));

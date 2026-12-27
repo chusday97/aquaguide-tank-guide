@@ -5,6 +5,9 @@ import { fishData } from '../src/data/fishData';
 import { evaluateSpeciesCombination } from '../src/lib/tankCompatibilityEngine';
 import { selectCompatibilityLaunchCohort } from '../src/data/compatibility-launch-cohort';
 import { getCompatibilityPairEvidenceCeiling } from '../src/data/compatibilityPairEvidenceCeilings';
+import { getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
+import { getCatalogCanonicalIdentity } from '../src/data/catalogCanonicalIdentity';
+import { buildCompatibilityCoreFieldCoverage } from '../src/services/compatibility/compatibility-field-coverage.service';
 
 const files = [
   'docs/compatibility_knowledge_coverage.json',
@@ -84,6 +87,23 @@ assert.equal(bitterlingGap, undefined, 'high-body bitterling must clear after mu
 
 const guppyGap = queue.species_gaps.find(item => item.species_id === 'sp_0436');
 assert.equal(guppyGap, undefined, 'guppy multi-water environment must be fully represented and no longer queued');
+
+// Gold Ram (sp_0016) has a reviewed canonical variant bridge plus an exact
+// reviewed Compatibility Profile and decision-critical hard facts. Its
+// Knowledge completion matrix deliberately remains inherited_reviewed;
+// that provenance is not a request to research the same ready facts again.
+const goldRamMatrix = JSON.parse(readFileSync('docs/species_knowledge_completion_matrix.json', 'utf8'))
+  .rows.find((row: { species_id: string }) => row.species_id === 'sp_0016');
+assert.ok(goldRamMatrix);
+for (const field of ['environment', 'space', 'social']) {
+  assert.equal(goldRamMatrix.field_status[field], 'inherited_reviewed',
+    'do not upgrade inherited Knowledge provenance to direct merely to close a research queue');
+}
+assert.ok(getCatalogCanonicalIdentity('sp_0016'));
+assert.ok(getReviewedCompatibilityProfile('sp_0016'));
+assert.equal(buildCompatibilityCoreFieldCoverage().rows.find(row => row.speciesId === 'sp_0016')?.decisionReady, true);
+assert.equal(queue.species_gaps.some(item => item.species_id === 'sp_0016'), false,
+  'reviewed exact decision-ready Gold Ram must not become an actionable knowledge-gap job solely due to inherited Knowledge status');
 
 const platinumSnakeheadGap = queue.species_gaps.find(item => item.species_id === 'sp_0224');
 assert.ok(platinumSnakeheadGap, 'platinum snakehead gap must remain visible');

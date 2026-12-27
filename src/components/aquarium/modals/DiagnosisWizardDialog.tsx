@@ -155,7 +155,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
           <SurfaceHeader
             title={(
               <span className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-emerald-700" />
+                <Activity className="h-5 w-5 text-[#1E3F4B]" />
                 {diagnosisIssueType === '巡检' ? t('aquarium.dailyCheck') : t('aquarium.smartDiagnosis')}
               </span>
             )}
@@ -206,39 +206,41 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                   <div className="rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-2xs">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-neutral-400">{isEn ? 'Water Ecology' : '水体环境'}</span>
-                      <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="flex h-2 w-2 rounded-full bg-[#1E3F4B] animate-pulse" />
                     </div>
                     <div className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[15px] font-black text-neutral-900">{isEn ? 'Crystal Clear' : '清澈透亮'}</span>
-                      <span className="text-[11px] font-bold text-emerald-700">{diagnosisTankSummary.volume}</span>
+                      <span className="text-[11px] font-bold text-[#1E3F4B]">{diagnosisTankSummary.volume}</span>
                     </div>
                     <div className="mt-1 truncate text-[10px] font-semibold text-neutral-400">{isEn ? 'Cycle stable' : '硝化系统稳定建立'}</div>
                   </div>
 
                   <div className="rounded-2xl border border-neutral-200/90 bg-white p-3 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-neutral-400">{isEn ? 'Water Params' : '实时温酸'}</span>
-                      <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-bold text-sky-700 border border-sky-200/60">{isEn ? 'Ideal' : '适宜'}</span>
+                      <span className="text-[11px] font-bold text-neutral-400">{isEn ? 'Recorded tank conditions' : '鱼缸已记录条件'}</span>
+                      <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[9.5px] font-bold text-sky-700 border border-sky-200/60">{isEn ? 'Needs checking' : '待核对'}</span>
                     </div>
                     <div className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[15px] font-black text-neutral-900">{diagnosisTankSummary.temperature?.replace?.(/^目标\s*/, '')}</span>
-                      <span className="text-[11px] font-bold text-neutral-500">pH {activeAquarium?.ph ?? 6.8}</span>
+                      <span className="text-[11px] font-bold text-neutral-500">{activeAquarium?.ph != null && activeAquarium.ph !== '' ? `pH ${activeAquarium.ph}` : (isEn ? 'pH not recorded' : 'pH 未记录')}</span>
                     </div>
-                    <div className="mt-1 truncate text-[10px] font-semibold text-neutral-400">GH {activeAquarium?.hardnessDgh ?? 6} · {diagnosisTankSummary.water}</div>
+                    <div className="mt-1 truncate text-[10px] font-semibold text-neutral-400">{activeAquarium?.hardnessDgh != null && activeAquarium.hardnessDgh !== ''
+                        ? (isEn ? `Water hardness (GH) ${activeAquarium.hardnessDgh} dGH` : `水的软硬程度（GH）${activeAquarium.hardnessDgh} dGH`)
+                        : (isEn ? 'Water hardness not recorded (optional)' : '水的软硬程度未测（选填）')} · {diagnosisTankSummary.water}</div>
                   </div>
                 </div>
 
                 {/* 在缸生物概览微胶囊 */}
-                <div className="rounded-xl bg-emerald-50/70 border border-emerald-100/90 px-3 py-2 flex items-center justify-between text-[11px] font-bold text-emerald-950">
+                <div className="rounded-xl bg-[#F4F7F8] border border-[#1E3F4B]/10/90 px-3 py-2 flex items-center justify-between text-[11px] font-bold text-[#1E3F4B]">
                   <span className="truncate">{t('aquarium.stockedLivestock')}{diagnosisTankSummary.stocked}</span>
-                  <span className="shrink-0 text-[10px] font-black text-emerald-700 ml-2">{isEn ? 'Safe ›' : '状态良好 ›'}</span>
+                  <span className="shrink-0 text-[10px] font-black text-[#1E3F4B] ml-2">{isEn ? 'Safe ›' : '状态良好 ›'}</span>
                 </div>
               </section>
 
               {careDiagnosisContext && (
-                <section className="rounded-[18px] border border-emerald-100 bg-emerald-50 p-3 shadow-sm">
-                  <div className="text-[12px] font-black text-emerald-800">{t('aquarium.fromCareEncyclopedia')}{careDiagnosisContext.title}</div>
-                  <p className="mt-1 text-[11px] font-medium leading-relaxed text-emerald-900/70">
+                <section className="rounded-[18px] border border-[#1E3F4B]/10 bg-[#F4F7F8] p-3 shadow-sm">
+                  <div className="text-[12px] font-black text-[#1E3F4B]">{t('aquarium.fromCareEncyclopedia')}{careDiagnosisContext.title}</div>
+                  <p className="mt-1 text-[11px] font-medium leading-relaxed text-[#1E3F4B]/70">
                     {t('aquarium.fromCareEncyclopediaDesc')}
                   </p>
                 </section>
@@ -251,12 +253,12 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[12.5px] font-black text-neutral-900">{isEn ? 'Daily Water Observation' : '今日水质观察打卡'}</span>
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-700 border border-emerald-200/60">{isEn ? '3s Quick' : '3秒速记'}</span>
+                        <span className="rounded bg-[#F4F7F8] px-1.5 py-0.5 text-[9.5px] font-bold text-[#1E3F4B] border border-[#1E3F4B]/12">{isEn ? '3s Quick' : '3秒速记'}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('巡检')}
-                        className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        className="text-[11px] font-bold text-[#1E3F4B] hover:text-[#1E3F4B] cursor-pointer"
                       >
                         {isEn ? 'Start Full Check ›' : '开始完整巡检 ›'}
                       </button>
@@ -266,11 +268,11 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('巡检')}
-                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-emerald-500 bg-emerald-50/60 text-center shadow-2xs hover:bg-emerald-100/70 transition-all cursor-pointer group"
+                        className="flex flex-col items-center justify-center p-2 rounded-xl border border-[#1E3F4B] bg-[#F4F7F8] text-center shadow-2xs hover:bg-[#1E3F4B]/10/70 transition-all cursor-pointer group"
                       >
                         <span className="text-base group-hover:scale-110 transition-transform">✨</span>
-                        <span className="mt-0.5 text-[11px] font-black text-emerald-950">{isEn ? 'Clear' : '透亮'}</span>
-                        <span className="text-[9px] font-bold text-emerald-700">{isEn ? 'Optimal' : '水质极佳'}</span>
+                        <span className="mt-0.5 text-[11px] font-black text-[#1E3F4B]">{isEn ? 'Clear' : '透亮'}</span>
+                        <span className="text-[9px] font-bold text-[#1E3F4B]">{isEn ? 'Optimal' : '水质极佳'}</span>
                       </button>
                       <button
                         type="button"
@@ -304,29 +306,29 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('水质浑浊 / 异味')}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-emerald-500 hover:bg-emerald-50/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
+                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-[#1E3F4B] hover:bg-[#F4F7F8]/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
                       >
                         <div className="flex items-start justify-between">
                           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-700 text-base shadow-2xs group-hover:scale-105 transition-transform">💧</span>
                           <span className="rounded bg-amber-50 text-amber-800 px-1.5 py-0.5 text-[9px] font-bold border border-amber-200/60">P1 尽快</span>
                         </div>
                         <div className="mt-2.5">
-                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-emerald-950 truncate">{isEn ? 'Cloudy Water' : '水质浑浊白浊'}</div>
-                          <div className="text-[10px] font-bold text-emerald-800 mt-0.5 truncate">{isEn ? 'Action: Stop food & aerate' : '对策：立即停食 · 爆氧'}</div>
+                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-[#1E3F4B] truncate">{isEn ? 'Cloudy Water' : '水质浑浊白浊'}</div>
+                          <div className="text-[10px] font-bold text-[#1E3F4B] mt-0.5 truncate">{isEn ? 'Action: Stop food & aerate' : '对策：立即停食 · 爆氧'}</div>
                         </div>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('鱼只异常')}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-emerald-500 hover:bg-emerald-50/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
+                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-[#1E3F4B] hover:bg-[#F4F7F8]/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
                       >
                         <div className="flex items-start justify-between">
                           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-700 text-base shadow-2xs group-hover:scale-105 transition-transform">🐟</span>
                           <span className="rounded bg-rose-50 text-rose-800 px-1.5 py-0.5 text-[9px] font-bold border border-rose-200/60">P0 致命</span>
                         </div>
                         <div className="mt-2.5">
-                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-emerald-950 truncate">{isEn ? 'Ich / Flashing' : '鱼只白点 / 蹭缸'}</div>
+                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-[#1E3F4B] truncate">{isEn ? 'Ich / Flashing' : '鱼只白点 / 蹭缸'}</div>
                           <div className="text-[10px] font-bold text-rose-800 mt-0.5 truncate">{isEn ? 'Action: Heat to 30℃' : '对策：升温30℃ · 隔离'}</div>
                         </div>
                       </button>
@@ -334,29 +336,29 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('水草黄叶 / 烂叶')}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-emerald-500 hover:bg-emerald-50/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
+                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-[#1E3F4B] hover:bg-[#F4F7F8]/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
                       >
                         <div className="flex items-start justify-between">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 text-base shadow-2xs group-hover:scale-105 transition-transform">🌿</span>
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F4F7F8] text-[#1E3F4B] text-base shadow-2xs group-hover:scale-105 transition-transform">🌿</span>
                           <span className="rounded bg-slate-100 text-slate-700 px-1.5 py-0.5 text-[9px] font-bold border border-slate-200/60">P2 护理</span>
                         </div>
                         <div className="mt-2.5">
-                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-emerald-950 truncate">{isEn ? 'Algae / Melt' : '褐藻 / 绿水爆发'}</div>
-                          <div className="text-[10px] font-bold text-emerald-800 mt-0.5 truncate">{isEn ? 'Action: Blackout & cut food' : '对策：全缸避光 · 控藻'}</div>
+                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-[#1E3F4B] truncate">{isEn ? 'Algae / Melt' : '褐藻 / 绿水爆发'}</div>
+                          <div className="text-[10px] font-bold text-[#1E3F4B] mt-0.5 truncate">{isEn ? 'Action: Blackout & cut food' : '对策：全缸避光 · 控藻'}</div>
                         </div>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleStartDiagnosisQuiz('设备异常')}
-                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-emerald-500 hover:bg-emerald-50/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
+                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-3 text-left hover:border-[#1E3F4B] hover:bg-[#F4F7F8]/30 transition-all cursor-pointer shadow-2xs active:scale-[0.99]"
                       >
                         <div className="flex items-start justify-between">
                           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-700 text-base shadow-2xs group-hover:scale-105 transition-transform">⚙️</span>
                           <span className="rounded bg-slate-100 text-slate-700 px-1.5 py-0.5 text-[9px] font-bold border border-slate-200/60">P2 护理</span>
                         </div>
                         <div className="mt-2.5">
-                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-emerald-950 truncate">{isEn ? 'Filter / Weak Flow' : '滤材脏污 / 降流'}</div>
+                          <div className="text-[12px] font-black text-neutral-900 group-hover:text-[#1E3F4B] truncate">{isEn ? 'Filter / Weak Flow' : '滤材脏污 / 降流'}</div>
                           <div className="text-[10px] font-bold text-sky-800 mt-0.5 truncate">{isEn ? 'Action: Rinse gently' : '对策：原缸水轻揉滤棉'}</div>
                         </div>
                       </button>
@@ -384,7 +386,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                                   key={type.id}
                                   type="button"
                                   onClick={() => handleStartDiagnosisQuiz(type.id)}
-                                  className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200/80 bg-white text-left hover:border-emerald-400 hover:bg-emerald-50/20 transition-all cursor-pointer shadow-2xs"
+                                  className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200/80 bg-white text-left hover:border-[#1E3F4B]/45 hover:bg-[#F4F7F8]/20 transition-all cursor-pointer shadow-2xs"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
                                     <span className="text-sm shrink-0">{type.icon}</span>
@@ -412,7 +414,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                               setSelectedDiagnosisRecord(record);
                               setDiagnosisMode('history');
                             }}
-                            className="rounded-xl bg-neutral-50 p-2.5 text-left border border-neutral-100 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all cursor-pointer"
+                            className="rounded-xl bg-neutral-50 p-2.5 text-left border border-neutral-100 hover:border-[#1E3F4B]/35 hover:bg-[#F4F7F8]/30 transition-all cursor-pointer"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[11px] font-black text-neutral-800">{format(new Date(record.createdAt), 'yyyy/MM/dd')} {presentedRecord.problemType}</span>
@@ -445,13 +447,13 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                         <div className="text-[13px] font-black text-ink">{isEn ? 'Complete Daily Check' : '一次完成今天检查'}</div>
                         <p className="mt-0.5 text-[11px] font-medium text-ink/50">{isEn ? 'Select based on observation, extra notes optional.' : '按实际观察选择，补充描述可以留空。'}</p>
                       </div>
-                      <div className="shrink-0 text-[11px] font-black text-emerald-700">
+                      <div className="shrink-0 text-[11px] font-black text-[#1E3F4B]">
                         {dailyCheckAnsweredCount} / {dailyCheckRequiredQuestions.length}
                       </div>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg">
                       <div
-                        className="h-full rounded-full bg-emerald-600 transition-all"
+                        className="h-full rounded-full bg-[#1E3F4B] transition-all"
                         style={{ width: `${dailyCheckRequiredQuestions.length > 0 ? (dailyCheckAnsweredCount / dailyCheckRequiredQuestions.length) * 100 : 0}%` }}
                       />
                     </div>
@@ -466,10 +468,10 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                           key={question.id}
                           ref={(node) => { if (diagnosisQuestionRefs?.current) diagnosisQuestionRefs.current[question.id] = node; }}
                           tabIndex={-1}
-                          className="rounded-2xl border border-neutral-200/80 bg-white/95 p-3.5 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                          className="rounded-2xl border border-neutral-200/80 bg-white/95 p-3.5 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/25"
                         >
                           <div className="flex items-start gap-2.5">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[10px] font-black text-emerald-700 border border-emerald-200/80">
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F4F7F8] text-[10px] font-black text-[#1E3F4B] border border-[#1E3F4B]/15">
                               {index + 1}
                             </span>
                             <div className="text-[13px] font-black leading-relaxed text-neutral-900">{presentation.question}</div>
@@ -492,8 +494,8 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                                     onClick={() => handleDiagnosisChoice && handleDiagnosisChoice(question.id, option.value)}
                                     className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all shadow-2xs cursor-pointer ${
                                       selected
-                                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                                        : 'border-neutral-200/80 bg-white text-neutral-700 hover:border-emerald-300 hover:bg-emerald-50/40'
+                                        ? 'border-[#1E3F4B] bg-[#1E3F4B] text-white shadow-xs'
+                                        : 'border-neutral-200/80 bg-white text-neutral-700 hover:border-[#1E3F4B]/35 hover:bg-[#F4F7F8]/40'
                                     }`}
                                   >
                                     {option.label}
@@ -513,7 +515,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                 <section
                   ref={(node) => { if (diagnosisQuestionRefs?.current) diagnosisQuestionRefs.current[activeDiagnosisQuestion.id] = node; }}
                   tabIndex={-1}
-                  className="grid gap-2 rounded-[18px] bg-white p-3 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                  className="grid gap-2 rounded-[18px] bg-white p-3 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/25"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
@@ -521,7 +523,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                       <div className="text-[11px] font-black text-ink/45">{isEn ? `Question ${diagnosisQuestionIndex + 1} / ${activeDiagnosisQuestions.length}` : `第 ${diagnosisQuestionIndex + 1} / ${activeDiagnosisQuestions.length} 题`}</div>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg">
-                      <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${diagnosisProgressPercent}%` }} />
+                      <div className="h-full rounded-full bg-[#1E3F4B] transition-all" style={{ width: `${diagnosisProgressPercent}%` }} />
                     </div>
                   </div>
                   <div className="rounded-[16px] bg-bg p-3">
@@ -540,7 +542,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                             type="button"
                             onClick={() => handleDiagnosisChoice && handleDiagnosisChoice(activeDiagnosisQuestion.id, option.value)}
                             className={`rounded-[14px] border px-3 py-3 text-left text-[13px] font-black transition-colors ${
-                              selected ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-transparent bg-white text-ink/65 hover:border-emerald-100'
+                              selected ? 'border-[#1E3F4B]/35 bg-[#F4F7F8] text-[#1E3F4B]' : 'border-transparent bg-white text-ink/65 hover:border-[#1E3F4B]/10'
                             }`}
                           >
                             {option.label}
@@ -579,7 +581,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                   />
                 )}
                 {diagnosisSaveMessage && (
-                  <div className="rounded-[12px] bg-emerald-50 px-3 py-2 text-[11px] font-black text-emerald-700">
+                  <div className="rounded-[12px] bg-[#F4F7F8] px-3 py-2 text-[11px] font-black text-[#1E3F4B]">
                     {diagnosisSaveMessage}
                   </div>
                 )}
@@ -640,7 +642,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
                   ref={diagnosisSubmitRef}
                   onClick={isDailyCheckQuiz ? () => void handleRunDiagnosis() : handleDiagnosisNext}
                   disabled={isDailyCheckQuiz ? !isDailyCheckReady : (!currentDiagnosisAnswer && !activeDiagnosisQuestion?.optionalText)}
-                  className="h-10 rounded-full bg-emerald-700 text-sm font-bold text-white hover:bg-emerald-800 disabled:bg-ink/15 disabled:text-ink/35"
+                  className="h-10 rounded-full bg-[#1E3F4B] text-sm font-bold text-white hover:bg-[#1E3F4B] disabled:bg-ink/15 disabled:text-ink/35"
                 >
                   {isDailyCheckQuiz
                     ? `${t('aquarium.generateCheckResults')}${isDailyCheckReady ? '' : t('aquarium.missingItemsCount', { count: dailyCheckRequiredQuestions.length - dailyCheckAnsweredCount })}`
@@ -651,7 +653,7 @@ export const DiagnosisWizardDialog: React.FC<DiagnosisWizardDialogProps> = (prop
               <Button variant="outline" onClick={() => setDiagnosisMode('home')} className="h-10 w-full rounded-full text-sm font-bold">{t('aquarium.diagnoseAgain')}</Button>
             )}
             {diagnosisMode === 'history' && (
-                <Button onClick={() => handleStartDiagnosisQuiz(selectedDiagnosisRecord?.problemType || '巡检')} className="h-10 rounded-full bg-emerald-700 text-sm font-bold text-white hover:bg-emerald-800">{t('aquarium.diagnoseAgainThisProblem')}</Button>
+                <Button onClick={() => handleStartDiagnosisQuiz(selectedDiagnosisRecord?.problemType || '巡检')} className="h-10 rounded-full bg-[#1E3F4B] text-sm font-bold text-white hover:bg-[#1E3F4B]">{t('aquarium.diagnoseAgainThisProblem')}</Button>
             )}
           </DialogFooter>
           )}

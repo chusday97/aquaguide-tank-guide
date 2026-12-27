@@ -8,6 +8,7 @@ import {
   researchCompatibilityVariantIdentities,
   type CompatibilityVariantIdentityResearchResult,
 } from '../apps/api/src/compatibility-species-research-provider';
+import { assertLegacyIdentityBulkResearchAllowed } from './identity-bulk-supersession';
 
 type BaseManifest = {
   groups: Array<{
@@ -58,6 +59,7 @@ const forceRetry = arg('force-retry') === 'true';
 const networkFailureThreshold = Math.max(1, Math.min(10, Number(arg('network-failure-threshold') || 3)));
 const delayMs = Math.max(0, Math.min(5_000, Number(arg('delay-ms') || 250)));
 const input = JSON.parse(readFileSync(inputPath, 'utf8')) as BaseManifest;
+assertLegacyIdentityBulkResearchAllowed(`identity bulk variant research for ${inputPath}`);
 
 const discoveryConfig = buildCompatibilityResearchProviderConfig();
 const extractionConfig = buildCompatibilityResearchExtractionConfig();

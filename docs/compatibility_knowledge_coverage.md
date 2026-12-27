@@ -13,7 +13,7 @@
 - Catalog objects: 486
 - Compatibility-eligible species: 409
 - Direct reviewed compatibility profiles: 132
-- Runtime effective compatibility profiles: 171 (39 inherited through reviewed-safe resolution)
+- Runtime effective compatibility profiles: 170 (38 inherited through reviewed-safe resolution)
 - Reviewed pair rules: 21
 - Reviewed stage-risk profiles: 1
 - Launch-cohort species: 30
@@ -29,10 +29,10 @@
 
 | Field | Applicable | Reviewed supported | Reviewed unknown | Supported coverage |
 | --- | ---: | ---: | ---: | ---: |
-| feeding | 409 | 26 | 383 | 6.4% |
-| environment | 475 | 111 | 364 | 23.4% |
-| space | 475 | 109 | 366 | 22.9% |
-| social | 409 | 106 | 303 | 25.9% |
+| feeding | 409 | 181 | 185 | 44.3% |
+| environment | 475 | 179 | 243 | 37.7% |
+| space | 475 | 189 | 249 | 39.8% |
+| social | 409 | 140 | 233 | 34.2% |
 | care | 475 | 26 | 449 | 5.5% |
 
 ## Highest-priority species gaps

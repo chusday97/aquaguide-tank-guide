@@ -25,13 +25,16 @@ applyLocalization('en');
 const englishResults = Object.fromEntries(categoryIds.map(id => [id, getCareCategoryTopicIds(careTopicsData, id)]));
 
 categoryIds.forEach(id => {
-  assert.deepEqual(englishResults[id], chineseResults[id], `${id} must return the same article IDs in Chinese and English`);
-  assert.ok(chineseResults[id].length > 0, `${id} should contain at least one article`);
+  assert.deepEqual(englishResults[id], chineseResults[id], `${id} must return the same Guide IDs in Chinese and English`);
 });
 
-assert.ok(chineseResults.new_stock.includes('guide_new_fish_acclimation'), 'new_stock should include the acclimation guide');
-assert.ok(chineseResults.new_stock.includes('qa_gen_013'), 'new_stock should include the direct-stocking safety guide');
-assert.ok(chineseResults.new_stock.length >= 2, 'new_stock must not collapse into a single article');
+assert.ok(chineseResults.new_stock.includes('care_01'), 'new_stock should include the canonical acclimation Guide');
+assert.ok(chineseResults.new_stock.includes('care_02'), 'new_stock should include the canonical aquatic-plant preparation Guide');
+assert.ok(chineseResults.new_stock.length >= 2, 'new_stock must not collapse into a single Guide');
+assert.equal(chineseResults.death.length, 0, 'no synthetic legacy death article should be recreated when the 34-Guide catalog has no death Guide');
+for (const id of ['fish_health', 'water_quality', 'new_stock', 'feeding', 'maintenance', 'breeding', 'equipment'] as CareCategoryId[]) {
+  assert.ok(chineseResults[id].length > 0, `${id} should contain at least one canonical Guide`);
+}
 
 applyLocalization('zh-CN');
 console.log('care category IDs verified: Chinese and English return identical article sets');

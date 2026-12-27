@@ -3,6 +3,10 @@ import { getRuntimeReviewedCompatibilityProfile } from '../../data/runtimeCompat
 import { getReviewedSpeciesKnowledgeForFish } from '../../modules/knowledge/speciesKnowledge';
 import { resolveSpeciesFeedingPresentation } from '../../modules/knowledge/speciesFeedingPresentation';
 import { normalizeSpeciesBatches } from './species-batches.service';
+import {
+  evaluateTankStockingLoad,
+  type TankStockingLoadSummary,
+} from './tank-space-standard.service';
 
 export type SmartCareGuideLink = {
   guideId: string;
@@ -55,6 +59,7 @@ export type TankSmartCareOverview = {
   groupNudges: TankGroupNudge[];
   speciesGuides: SpeciesSmartCareSummary[];
   speciesGuidesById: Record<string, SpeciesSmartCareSummary>;
+  spaceLoad: TankStockingLoadSummary;
 };
 
 const DAY_MS = 86_400_000;
@@ -98,7 +103,7 @@ export const deriveTankSmartCareOverview = (
 ): TankSmartCareOverview => {
   const nowMs = now.getTime();
   const speciesById = new Map(speciesCatalog.map(item => [item.id, item]));
-  const grouped = new Map<string, { fish: Fish; quantity: number; newestEntryMs: number | null; hasFry: boolean }>();
+  const grouped = new Map<string, { fish: Fish; quantity: number; newestEntryMs: number | null; hasFry: boolean; acclimationWatch: boolean }>();
 
   for (const row of aquarium.fishes) {
     const fish = speciesById.get(row.fishId);
@@ -112,6 +117,7 @@ export const deriveTankSmartCareOverview = (
       .filter(ts => Number.isFinite(ts) && ts <= nowMs);
     const newestEntryMs = entryCandidates.length ? Math.max(...entryCandidates) : null;
     const hasFry = batches.some(b => b.lifeStage === 'fry');
+    const acclimationWatch = Boolean(row.acclimationWatch);
 
     const prev = grouped.get(fish.id);
     grouped.set(fish.id, {
@@ -122,6 +128,7 @@ export const deriveTankSmartCareOverview = (
           ? Math.max(prev.newestEntryMs, newestEntryMs)
           : (newestEntryMs ?? prev?.newestEntryMs ?? null),
       hasFry: Boolean(prev?.hasFry || hasFry),
+      acclimationWatch: Boolean(prev?.acclimationWatch || acclimationWatch),
     });
   }
 
@@ -138,7 +145,7 @@ export const deriveTankSmartCareOverview = (
   const speciesGuides: SpeciesSmartCareSummary[] = [];
   const speciesGuidesById: Record<string, SpeciesSmartCareSummary> = {};
 
-  for (const { fish, quantity, newestEntryMs, hasFry } of grouped.values()) {
+  for (const { fish, quantity, newestEntryMs, hasFry, acclimationWatch } of grouped.values()) {
     const temp = parseTempRange(fish.waterTemperature);
     if (temp) {
       tempCount += 1;
@@ -157,7 +164,7 @@ export const deriveTankSmartCareOverview = (
     if (herb) hasHerbivore = true;
 
     const daysInTank = newestEntryMs != null ? Math.max(1, Math.floor((nowMs - newestEntryMs) / DAY_MS) + 1) : undefined;
-    const isNewResident = daysInTank != null && daysInTank <= 7;
+    const isNewResident = acclimationWatch && daysInTank != null && daysInTank <= 7;
 
     if (isNewResident && daysInTank != null) {
       newResidents.push({
@@ -297,5 +304,6 @@ export const deriveTankSmartCareOverview = (
     groupNudges,
     speciesGuides,
     speciesGuidesById,
+    spaceLoad: evaluateTankStockingLoad(aquarium, speciesCatalog),
   };
 };

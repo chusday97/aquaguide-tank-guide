@@ -320,11 +320,16 @@ export const buildAquariumSymptomTriage = (input:AquariumQaAskInput):AquariumQaA
   const directMedicineChoice=invertebratePresent&&requestedTreatment
     ? '先不要直接向含虾或螺的鱼缸下药；' : '';
 
+  // Preserve a separately reported water appearance in the urgent first reply.
+  // It is an observation, not a diagnosis of bacterial bloom or filter failure.
+  const cloudyWithBreathing=reportedBreathing(combined)
+    && /(?:缸水|鱼缸(?:里的)?水|水体|水).{0,10}(?:像牛奶|像米汤|变白|发白|奶白|浑浊)/u.test(affirmativeSymptoms)
+    && !/(?:没有|没|不|并非).{0,6}(?:变白|发白|奶白|浑浊)/u.test(question);
   const answer=[
     '结论：'+directMedicineChoice+(repeatedDeaths
       ? '你已报告鱼接连死亡'+(reportedBreathing(combined)?'，存活的鱼还在水面喘气':'')+'；这是需要立即排查的异常状态。'
       : urgent?'这属于需要尽快排查的异常状态。':'这说明鱼目前可能有异常，需要进一步观察。')+'目前无法仅凭描述确定病因，但可以先采取安全措施。',
-    '原因：\n• '+cause,
+    '原因：\n• '+cause+(cloudyWithBreathing?'\n• 你同时描述了水发白或浑浊；水色不能单独确定原因，应一并检查近期过滤、投喂和水质变化。':''),
     '下一步：\n• '+first
       +(invertebrateCaution?'\n• '+invertebrateCaution:'')
       +'\n• '+measurementAction

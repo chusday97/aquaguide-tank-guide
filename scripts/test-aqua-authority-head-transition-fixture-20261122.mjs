@@ -22,7 +22,7 @@ const files = [
 const git = (...args) => execFileSync('git', args, {cwd:fixture,encoding:'utf8'}).trim();
 const sha = s => createHash('sha256').update(s).digest('hex');
 const run = (...args) => {
- const res = spawnSync('node', [scriptPath, ...args], {cwd:fixture,encoding:'utf8',timeout:25000});
+ const res = spawnSync('node', [scriptPath, ...args, ...(args.includes('--preflight') ? ['--strict'] : [])], {cwd:fixture,encoding:'utf8',timeout:25000});
  return {code:res.status,stdout:res.stdout,stderr:res.stderr};
 };
 const write = (path, text) => {

@@ -38,36 +38,28 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
   return (
     <Dialog open={isBuildPlanOpen} onOpenChange={setIsBuildPlanOpen}>
       <AdaptiveTaskContent>
-        <DialogHeader className="shrink-0 border-b border-neutral-100/80 bg-white/70 px-6 py-4 backdrop-blur-md">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 font-black shadow-xs">
-              <Layers3 className="h-5 w-5" />
-            </div>
-            <div>
-              <DialogTitle className="text-[15px] font-black text-neutral-900 tracking-tight">鱼缸搭建方案</DialogTitle>
-              <DialogDescription className="text-[11px] font-medium text-neutral-500">
-                方案作为规划参考，确认后可直接同步至鱼缸配置
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader className="shrink-0 px-7 pt-6 pb-2 pr-14 text-left">
+          <DialogTitle className="font-serif text-[16.5px] font-semibold tracking-[0.02em] text-[#162A33]">
+            {isEn ? 'Aquarium Setup Plans' : '鱼缸搭建方案'}
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-[11px] text-[#92A6B0]">
+            {isEn ? 'Preview setup specs and apply directly to your tank.' : '方案作为规划参考，确认后可直接同步至鱼缸配置'}
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="grid gap-3.5 p-4 pb-6">
-            <div className="grid grid-cols-5 gap-1.5">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+          <div className="space-y-4 px-7 pt-2 pb-6">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#92A6B0]">
               {['新手', '草缸', '虾缸', '低维护', '进阶'].map(filter => (
-                <span key={filter} className="rounded-full bg-white/90 border border-neutral-200/80 px-2 py-1 text-center text-[10.5px] font-bold text-neutral-600 shadow-2xs">
-                  {filter}
-                </span>
+                <span key={filter}>· {filter}</span>
               ))}
             </div>
 
-            <section className="grid gap-2 rounded-2xl border border-neutral-200/80 bg-white/95 p-3.5 shadow-2xs">
-              <div>
-                <div className="text-[13px] font-black text-neutral-900">{isEn ? 'Select a setup plan name first' : '精选开缸模版'}</div>
-                <p className="mt-0.5 text-[11px] font-medium text-neutral-500">{isEn ? 'Once selected, details will display below.' : '选中方案后，即刻展示水体、造景与建议生物组合'}</p>
+            <section className="border-t border-[#162A33]/[0.07] pt-3">
+              <div className="mb-2 text-[11px] text-[#92A6B0]">
+                {isEn ? 'Select a setup template' : '精选开缸模版（点选查看详情）'}
               </div>
-              <div className="grid gap-2">
+              <div className="divide-y divide-[#162A33]/[0.07]">
                 {adaptedBuildPlans?.map((plan: any) => {
                   const template = plan.template;
                   const isSelected = selectedBuildTemplate.id === template.id;
@@ -76,18 +68,18 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                       key={template.id}
                       type="button"
                       onClick={() => setSelectedBuildTemplateId(template.id)}
-                      className={`flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-emerald-500 bg-emerald-50/70 text-emerald-950 shadow-xs ring-1 ring-emerald-500/20'
-                          : 'border-neutral-200/90 bg-white/95 text-neutral-900 hover:border-emerald-300'
+                      className={`flex !h-auto !min-h-0 w-full items-center justify-between gap-3 py-3 text-left transition-colors cursor-pointer ${
+                        isSelected ? 'text-[#162A33]' : 'text-[#536A74] hover:text-[#162A33]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] font-black">{template.name}</div>
-                        <div className="mt-0.5 truncate text-[10px] font-bold opacity-55">
-                          当前 {plan.currentVolumeLiters}L / {plan.currentLengthCm || '未设长度'}cm · 要求 {template.minVolumeLiters}L+ / {template.minLengthCm}cm+
+                        <div className={`truncate text-[13.5px] ${isSelected ? 'font-medium text-[#162A33]' : 'font-normal'}`}>
+                          {template.name}
                         </div>
-                        <div className="mt-1 line-clamp-1 text-[10px] font-bold opacity-70">
+                        <div className="mt-0.5 truncate text-[10.5px] text-[#92A6B0]">
+                          要求 {template.minVolumeLiters}L+ / {template.minLengthCm}cm+ · 当前 {plan.currentVolumeLiters}L
+                        </div>
+                        <div className="mt-0.5 line-clamp-1 text-[10.5px] text-[#7A9197]">
                           {plan.coreConfigSummary} · {plan.livestockSummary}
                         </div>
                       </div>
@@ -95,7 +87,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${plan.statusTone}`}>
                           {plan.statusLabel}
                         </span>
-                        {isSelected && <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black text-white">{isEn ? 'Selected' : '已选'}</span>}
+                        {isSelected && <span className="rounded-full bg-[#1E3F4B] px-2 py-0.5 text-[10px] font-black text-white">{isEn ? 'Selected' : '已选'}</span>}
                       </div>
                     </button>
                   );
@@ -116,7 +108,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="mb-2 flex flex-wrap gap-1.5">
                     {selectedBuildTemplate.benefitTags?.map((tag: string) => (
-                      <span key={tag} className="rounded-full bg-white/84 px-2.5 py-1 text-[10px] font-black text-emerald-800 backdrop-blur-sm">
+                      <span key={tag} className="rounded-full bg-white/84 px-2.5 py-1 text-[10px] font-black text-[#1E3F4B] backdrop-blur-sm">
                         {tag}
                       </span>
                     ))}
@@ -150,7 +142,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                 <h3 className="text-[14px] font-black text-ink">{isEn ? 'A. Active Tank Compatibility Results' : 'A. 当前鱼缸适配结果'}</h3>
                 <p className="mt-0.5 text-[11px] font-medium text-ink/50">{selectedAdaptedBuildPlan.summary}</p>
               </div>
-              <div className={`grid gap-2 rounded-[16px] p-3 ${selectedAdaptedBuildPlan.status === 'unsuitable' ? 'bg-red-50' : selectedAdaptedBuildPlan.status === 'caution' ? 'bg-amber-50' : 'bg-emerald-50/70'}`}>
+              <div className={`grid gap-2 rounded-[16px] p-3 ${selectedAdaptedBuildPlan.status === 'unsuitable' ? 'bg-red-50' : selectedAdaptedBuildPlan.status === 'caution' ? 'bg-amber-50' : 'bg-[#F4F7F8]'}`}>
                 {[
                   { title: '最低要求', value: `${selectedBuildTemplate.minVolumeLiters}L+ · ${selectedBuildTemplate.minLengthCm}cm+` },
                   { title: '推荐水量', value: `${selectedBuildTemplate.recommendedVolumeLiters}L` },
@@ -158,7 +150,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                   { title: '应用前风险', value: selectedAdaptedBuildPlan.riskItems?.join(' ') || '适配方案未发现高风险。' },
                 ].map(item => (
                   <div key={item.title} className="grid gap-0.5">
-                    <div className="text-[10px] font-black text-emerald-800/55">{item.title}</div>
+                    <div className="text-[10px] font-black text-[#1E3F4B]/55">{item.title}</div>
                     <div className="text-[12px] font-black leading-snug text-ink">{item.value}</div>
                   </div>
                 ))}
@@ -170,7 +162,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                 <h3 className="text-[14px] font-black text-ink">{isEn ? 'B. Reference Plan Summary' : 'B. 规划参考摘要'}</h3>
                 <p className="mt-0.5 text-[11px] font-medium text-ink/50">{isEn ? 'Review the reference configuration. Nothing is written until you record the real setup.' : '这里展示参考配置；只有你实际记录后，环境或生物才会写入鱼缸。'}</p>
               </div>
-              <div className="grid gap-2 rounded-[16px] bg-emerald-50/70 p-3">
+              <div className="grid gap-2 rounded-[16px] bg-[#F4F7F8] p-3">
                 {[
                   { title: '基础配置', value: selectedAdaptedBuildPlan.coreConfigSummary },
                   { title: '水体环境', value: getTemplateEnvironmentSummary ? getTemplateEnvironmentSummary(selectedBuildTemplate) : '' },
@@ -178,7 +170,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                   { title: '推荐生物', value: selectedAdaptedBuildPlan.livestockSummary },
                 ].map(item => (
                   <div key={item.title} className="grid gap-0.5">
-                    <div className="text-[10px] font-black text-emerald-800/55">{item.title}</div>
+                    <div className="text-[10px] font-black text-[#1E3F4B]/55">{item.title}</div>
                     <div className="text-[12px] font-black leading-snug text-ink">{item.value}</div>
                   </div>
                 ))}
@@ -231,7 +223,7 @@ export const BuildPlanDialog: React.FC<BuildPlanDialogProps> = (props) => {
                 ? 'bg-ink/30'
                 : selectedAdaptedBuildPlan.status === 'caution'
                   ? 'bg-amber-600 hover:bg-amber-700'
-                  : 'bg-emerald-700 hover:bg-emerald-800'
+                  : 'bg-[#1E3F4B] hover:bg-[#1E3F4B]'
             }`}
           >
             {selectedAdaptedBuildPlan.ctaLabel}

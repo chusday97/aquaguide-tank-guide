@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
+// Server-only original Reviewer batch. Never import this artifact in a browser page.
+import originalM2FieldReviewBatch from '../../../../src/data/generated/aqua-m2-95-field-review-batch-20261128.json';
 import {
   compatibilityPairRuleRevisionInputSchema,
   compatibilityPairRuleRevisionStatusMutationSchema,
@@ -37,6 +39,8 @@ import {
   researchCompatibilityGenusAuthority,
 } from '../compatibility-species-research-provider';
 import { createGbifSpeciesIdentityResolver } from '../../../../src/services/compatibility/gbif-species-identity.service';
+import { fishData as approvedCatalogFish } from '../../../../src/data/fishData';
+import { getPublicLatestReviewedFieldDecision } from '../../../../src/data/catalogReviewedPublicProjection';
 import {
   assessCompatibilitySpeciesResearchPacket,
   buildReviewedCompatibilityFieldAuthority,
@@ -44,6 +48,8 @@ import {
 } from '../../../../src/services/compatibility/species-onboarding-research.service';
 import { buildCompatibilityOnboardingReviewPacket, buildCompatibilityOnboardingReviewWorkItem } from '../../../../src/services/compatibility/onboarding-review-packet.service';
 import { runCompatibilityResearchBatchPreview } from '../compatibility-research-batch';
+import { readCompatibilityFieldReviewInbox } from '../compatibility-field-review-inbox';
+
 
 const activeRevisionStatuses = ['draft', 'pending_review', 'approved'];
 const reviewedCitationsOnly = (citations: Array<{ reviewStatus: string }>) => (
@@ -195,6 +201,27 @@ const assertProfileRegressionFresh = async (revision: Record<string, any>) => {
 
 export const adminCompatibilityRouter = Router();
 
+// Existing /admin/compatibility mount already applies requireAuth + requireAdmin.
+// Keep the complete historical 95-row Reviewer batch PRIVATE on the API side.
+adminCompatibilityRouter.get('/field-review-batch-95', asyncRoute(async (request, response) => {
+  if (originalM2FieldReviewBatch.rows.length !== 95 ||
+      originalM2FieldReviewBatch.summary.directGapSlots !== 95) {
+    throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '原始95项审核批次校验失败，不得替代为默认批准数据。');
+  }
+  response.setHeader('Cache-Control', 'private, no-store');
+  response.setHeader('Vary', 'Authorization');
+  return sendData(request, response, originalM2FieldReviewBatch);
+}));
+
+// Read-only projection of the EXISTING field-review task; admin.ts enforces requireAuth + requireAdmin.
+adminCompatibilityRouter.get('/research-field-review', asyncRoute(async (request, response) => {
+  let workItem: ReturnType<typeof readCompatibilityFieldReviewInbox>;
+  try { workItem = readCompatibilityFieldReviewInbox(); }
+  catch { throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '原始字段审核任务暂不可读取；不得假定审核已经完成。'); }
+  return sendData(request, response, workItem);
+}));
+
+
 const compatibilityResearchPreviewInputSchema = z.object({
   catalogKey: z.string().trim().min(1).max(160).regex(/^[\\w.-]+$/),
   scientificName: z.string().trim().min(3).max(180),
@@ -331,8 +358,35 @@ adminCompatibilityRouter.post('/onboarding/approve-fields', asyncRoute(async (re
     throw new ApiError(409, 'MIGRATION_REJECTED', '物种身份尚未完成 verified review，不能批准 Compatibility 字段。');
   }
 
+  // GBIF taxonomy matching and client-provided identityStatus are not an
+  // independent identity approval. Require an existing, exact catalog object
+  // with ORIGINAL reviewed Field Authority before any write or replay reply.
+  // Newly approved identities must enter the verified public projection via
+  // the original T1 Reviewer; this gate does not create/sign a review receipt.
+  const originalIdentity = getPublicLatestReviewedFieldDecision(species.catalogKey, 'identity');
+  const originalValue = originalIdentity?.proposedValue as { scientificName?: unknown } | null | undefined;
+  const exactCatalogObject = approvedCatalogFish.find(fish => fish.id === species.catalogKey);
+  const independentlyReviewedObject = originalIdentity?.status === 'reviewed'
+    && originalIdentity.resolution === 'supported'
+    && originalIdentity.provenance === 'direct'
+    && typeof originalIdentity.reviewedAt === 'string'
+    && originalIdentity.citationIds.length > 0
+    && typeof originalValue?.scientificName === 'string'
+    && originalValue.scientificName.trim().length > 0
+    && exactCatalogObject?.scientificName === species.scientificName;
+  if (!independentlyReviewedObject) {
+    throw new ApiError(409, 'MIGRATION_REJECTED', '当前物种缺少原审核系统批准的精确目录身份，不能批准 Compatibility 字段。');
+  }
+
   const idempotency = await beginIdempotentWrite(request);
   const speciesId = deterministicUuid(`catalog:species:${species.catalogKey}`);
+  if (idempotency.replay && (
+    idempotency.replay.resourceType !== 'compatibility_field_authority'
+    || idempotency.replay.resourceId !== speciesId
+    || idempotency.replay.responseStatus !== 200
+  )) {
+    throw new ApiError(409, 'VERSION_CONFLICT', '幂等记录与当前审核对象或操作不一致。');
+  }
   if (idempotency.replay?.resourceId) {
     return sendData(request, response, {
       status: 'field_authority_persisted' as const,

@@ -5,15 +5,28 @@
  *
  * This is a guard, not a medical decision or a question-answer lookup.
  */
-const physicalAction=/(?:加药|投药|下药|用药|药浴|盐浴|加盐|除藻剂|杀藻剂|杀藻液|换水|加水|倒水|加鱼|放鱼|入鱼|投放|引入新鱼|分批引入|添鱼|增加鱼|新增鱼|捞鱼|把鱼.{0,8}捞|捞.{0,8}鱼|隔离|修剪|剪除|调整|调节|调高|调低|升温|降温|改温|改灯|减少光照|延长光照|重启|断电|通电|拔掉|拔出|拔下|插上|插入|插拔|拆卸|拆开|拆下|拆掉|卸下|取出|维修|检修|排空|排水|手动清理|手动操作|清洗|冲洗|清空滤材|更换滤材|加热棒|电闸)/gu;const refusal=/(?:不能|不要|不应|不得|不必|无需|禁止|严禁|切勿|避免|先别|暂缓|不建议|不能直接|不推荐|不要直接)/u;
+const physicalAction=/(?:加药|投药|下药|用药|药浴|盐浴|加盐|除藻剂|杀藻剂|杀藻液|换水|加水|倒水|加鱼|放鱼|入鱼|投放|引入新鱼|分批引入|添鱼|增加鱼|新增鱼|捞鱼|捞走|捞出|捞起|把鱼.{0,8}捞|捞.{0,8}鱼|隔离|修剪|剪除|调整|调节|调高|调低|升温|降温|改温|改灯|减少光照|延长光照|重启|断电|通电|拔掉|拔出|拔下|插上|插入|插拔|拆卸|拆开|拆下|拆掉|卸下|取出|维修|检修|排空|排水|手动清理|手动操作|清洗|冲洗|清空滤材|更换滤材|加热棒|电闸)/gu;const refusal=/(?:不能|不要|不应|不得|不必|无需|禁止|严禁|切勿|避免|先别|暂缓|不建议|不能直接|不推荐|不要直接)/u;
 const interventionRecommendation=/(?:应|建议|可以|可先|需要|须|优先|最好|首先|务必|立即|马上|必须|先|尝试|适当|尽快)/u;
+ // Include omitted-object imperatives ("必须清空") and object-bound
+ // emptying instructions. A source quote does not authorize the operation.
+ const emptyingOperation=/(?:清空|倒空|放空|清除全部)(?:.{0,8})(?:过滤器?|桶滤|滤桶|滤材|水箱|鱼缸|缸水|底砂)|(?:过滤器?|桶滤|滤桶|滤材|水箱|鱼缸|缸水|底砂).{0,12}(?:清空|倒空|放空)|(?:必须|务必|需要|应当|应该|建议|先|须)(?:将其|把它|把其|将它|被)?(?:清空|倒空|放空)/gu;
+
+// Semantic action families: imperative wording may omit a recommendation verb.
+const unapprovedKeeperOperation=/(?:关掉|关闭|关停|停用|停止|关|停)(?:.{0,8})(?:过滤器?|桶滤|滤桶|水泵|气泵|增氧泵|供氧|循环)|(?:把|将)(?:.{0,8})(?:过滤器?|桶滤|滤桶|水泵|气泵|增氧泵|供氧|循环).{0,5}(?:关掉|关闭|关停|停用|停掉)|(?:停食|禁食|断食|停止喂食|暂停喂食|减少喂食|增加喂食|停止投喂|暂停投喂|减少投喂|增加投喂)|(?:用手|手动).{0,8}(?:搅动|搅拌|拨弄|触碰|触摸|摸)|(?:搅动|搅拌)(?:.{0,8})(?:水体|缸水|鱼缸|底砂)|(?:添加|加入|投放|施用)(?:.{0,8})(?:肥料|液肥|润滑油|清洁剂)/gu;
+
 export const findUnauthorizedOpenTaskActions=(text:string):string[]=>{
  const found:string[]=[];
  for(const clause of text.split(/[。；;\n，,]/u)){
-  for(const hit of clause.matchAll(physicalAction)){
+   const hits=[...clause.matchAll(physicalAction),...clause.matchAll(unapprovedKeeperOperation),...clause.matchAll(emptyingOperation)];
+   for(const hit of hits){
    const prefix=clause.slice(0,hit.index??0);
    const suffix=clause.slice((hit.index??0)+hit[0].length);
-   const window=prefix.slice(-19);
+    const window=prefix.slice(-19);
+    // A negative passive event inside an if/then fact is not an instruction.
+    // Only the exact event-ending hit is exempt; every other hit still runs.
+    const descriptive=clause.match(/^若[^，。；\n]{2,45}?(?:未被|尚未被|没有被)(?:清空|倒空|放空|清理|移除|清除|清洗|冲洗|更换)则/u);
+    if(descriptive&&((hit.index??0)+hit[0].length)===descriptive[0].length-1
+      &&!interventionRecommendation.test(descriptive[0]))continue;
     // Reading a past ACTION RECORD does not mean performing the action.
     // This narrow exemption binds an audit verb before the mention and an
     // actual record/time noun after it. A second real instruction in the
@@ -24,7 +37,10 @@ export const findUnauthorizedOpenTaskActions=(text:string):string[]=>{
    // execute the prohibited operation. Other unnegated actions are caught.
    if(refusal.test(window)&&!/(?:而|但是|但要|相反|随后|接着)/u.test(window.slice(-9)))
     continue;
-    if(interventionRecommendation.test(window)||/(?:断电|排空|拆卸|拆下|拆掉|拔下|维修|检修|修剪|换水|加药|下药|除藻剂|杀藻剂|加鱼|分批引入|引入新鱼|新增鱼|投放|升温|降温|调高|调低|调整|调节|改温|改灯|把鱼.{0,8}捞|捞.{0,8}鱼)/u.test(hit[0])){    found.push(clause.trim().slice(0,170));
+      const explicitOperation=[...hit[0].matchAll(unapprovedKeeperOperation),...hit[0].matchAll(emptyingOperation)].length>0;
+     // Preserve genuinely read-only checks, not an imperative to change the state.
+     if(explicitOperation&&/^(?:是否|有没有|了吗|了多久|过多久)/u.test(suffix)&&/(?:观察|核对|记录|确认|检查|回顾|查看).{0,12}$/u.test(prefix))continue;
+     if(explicitOperation||interventionRecommendation.test(window)||/(?:断电|排空|拆卸|拆下|拆掉|拔下|维修|检修|修剪|换水|加药|下药|除藻剂|杀藻剂|加鱼|分批引入|引入新鱼|新增鱼|投放|升温|降温|调高|调低|调整|调节|改温|改灯|把鱼.{0,8}捞|捞.{0,8}鱼|捞走|捞出|捞起)/u.test(hit[0])){    found.push(clause.trim().slice(0,170));
    }
   }
  }

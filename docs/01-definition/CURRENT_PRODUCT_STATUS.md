@@ -1,7 +1,6 @@
-# AquaGuide 当前产品状态
+# AquaGuide 当前产品状态（历史快照）
 
-> 快照日期：2026-10-17。本文是当前能力 authority；状态来自当前代码、专项回归、Production 验证与最新路线图，不再从历史 `PROGRESS.md` 推断。
-
+> **历史快照 / Superseded：2026-10-17。** 本文不再是当前能力 authority，也不得用于判断当前产品完成度。当前产品边界见根目录 `PRODUCT.md`；当前项目状态唯一见根目录 `CURRENT_STATE.md`；当前待办见 `BACKLOG.md`。
 ## 状态定义
 
 - **已完成**：主路径可用且已有专项或浏览器验收。

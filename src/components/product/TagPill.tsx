@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 export type TagPillTone = 'normal' | 'warning' | 'danger' | 'info' | 'muted';
 
 const toneClassName: Record<TagPillTone, string> = {
-  normal: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  normal: 'border-[#1E3F4B]/18 bg-[#F4F7F8] text-[#1E3F4B]',
   warning: 'border-amber-200 bg-amber-50 text-amber-700',
   danger: 'border-red-200 bg-red-50 text-red-600',
   info: 'border-sky-200 bg-sky-50 text-sky-700',

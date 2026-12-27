@@ -126,7 +126,7 @@ function DialogOverlay({
         }
       }}
       className={cn(
-        "fixed inset-0 isolate z-[160] bg-black/40 duration-150 touch-none overscroll-contain supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-[160] bg-[#162A33]/22 duration-200 touch-none overscroll-contain supports-backdrop-filter:backdrop-blur-[4px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -153,16 +153,16 @@ function DialogContent({
   const resolvedOverlay = withOverlay ?? (!isRailSurface || isPhoneViewport)
 
   const surfaceClass = resolvedSurface === "blocking"
-    ? "top-1/2 left-1/2 w-[min(480px,calc(100vw-32px))] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[28px]"
+    ? "top-1/2 left-1/2 w-[min(460px,calc(100vw-32px))] max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[28px]"
     : resolvedSurface === "fullscreen" || resolvedSurface === "media"
       ? "top-1/2 left-1/2 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 rounded-[28px]"
       : resolvedSurface === "detail"
         ? isPhoneViewport
           ? "inset-x-0 bottom-0 mx-auto top-auto h-[68dvh] min-h-[52dvh] max-h-[82dvh] w-full max-w-[430px] rounded-b-none rounded-t-[28px]"
-          : "bottom-0 left-auto right-0 top-0 h-[100dvh] max-h-[100dvh] w-[350px] min-[1400px]:w-[360px] max-w-[calc(100vw-300px)] translate-x-0 translate-y-0 rounded-l-[24px] rounded-r-none border-l border-slate-200/80 shadow-[-14px_0_40px_rgba(15,23,42,0.08)]"
+          : "bottom-0 left-auto right-0 top-0 h-[100dvh] max-h-[100dvh] w-[360px] min-[1400px]:w-[380px] max-w-[calc(100vw-300px)] translate-x-0 translate-y-0 rounded-l-[28px] rounded-r-none shadow-[-20px_0_52px_rgba(22,42,51,0.12)]"
         : isPhoneViewport
           ? "inset-x-0 bottom-0 mx-auto top-auto h-[88dvh] max-h-[92dvh] w-full max-w-[430px] rounded-b-none rounded-t-[28px]"
-          : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(580px,calc(100vw-48px))] max-w-[580px] h-auto max-h-[85vh] rounded-[28px] shadow-2xl border border-slate-200/80"
+          : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(540px,calc(100vw-48px))] max-w-[540px] h-auto max-h-[85vh] rounded-[28px] shadow-[0_28px_64px_-24px_rgba(22,42,51,0.18)]"
 
   const motionClass = resolvedSurface === "task"
     ? isPhoneViewport
@@ -181,7 +181,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-dialog-surface={resolvedSurface}
         className={cn(
-          "modalCard fixed z-[161] gap-0 bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none overscroll-contain touch-pan-y data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+          "modalCard fixed z-[161] gap-0 bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F2F7FA] p-6 text-[13px] text-[#162A33] ring-1 ring-[#162A33]/[0.06] shadow-[0_28px_64px_-24px_rgba(22,42,51,0.18)] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none overscroll-contain touch-pan-y data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
           surfaceClass,
           motionClass,
           className,
@@ -195,7 +195,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute right-3 top-3 z-10 h-11 w-11 rounded-full bg-background/90 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="absolute right-4 top-4 z-10 !h-8 !w-8 !min-h-0 rounded-full bg-transparent text-[#92A6B0] hover:bg-[#162A33]/[0.05] hover:text-[#162A33] active:scale-95 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#162A33]/20"
                 size="icon"
               />
             }
@@ -232,7 +232,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "modalFooter flex flex-col-reverse gap-2 border-t bg-white/95 sm:flex-row sm:justify-end",
+        "modalFooter flex flex-col-reverse gap-2 bg-transparent sm:flex-row sm:items-center sm:justify-between",
         className
       )}
       {...props}
@@ -252,7 +252,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-serif text-[16.5px] leading-snug font-semibold tracking-[0.02em] text-[#162A33]",
         className
       )}
       {...props}
@@ -268,7 +268,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-[11.5px] text-[#92A6B0] *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-[#162A33]",
         className
       )}
       {...props}

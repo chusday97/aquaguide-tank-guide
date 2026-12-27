@@ -25,7 +25,8 @@ assert.match(care, /repository\.updateFavorite\(\{ type: 'care'/);
 assert.match(collection, /loadCurrentFavorites/);
 assert.match(collection, /repository\.updateFavorite\(\{ type: 'species'/);
 assert.match(collection, /repository\.updateFavorite\(\{ type: 'care'/);
-assert.match(hub, /loadCurrentFavorites/);
+assert.match(hub, /loadCurrentCollectionOverview/);
+assert.doesNotMatch(hub, /getCollectionSnapshot|loadCurrentFavorites|loadCurrentKeepingHistory/, 'CollectionHub must not mix local snapshot data with repository-backed shelves');
 assert.match(collectionService, /repository\.getFavorites\('species'\)/);
 assert.match(collectionService, /repository\.getFavorites\('care'\)/);
 

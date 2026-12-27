@@ -93,13 +93,13 @@ try {
   await seedStorage(desktopContext);
   const desktopPage = await desktopContext.newPage();
   desktopPage.setDefaultTimeout(20000);
-  await desktopPage.goto(`${baseUrl}/care?topic=guide_new_fish_acclimation`, { waitUntil: 'domcontentloaded' });
+  await desktopPage.goto(`${baseUrl}/care?topic=care_01`, { waitUntil: 'domcontentloaded' });
   await desktopPage.getByRole('button', { name: '设置 3 天观察提醒' }).waitFor();
   await desktopPage.getByRole('button', { name: '设置 3 天观察提醒' }).click();
   await desktopPage.getByRole('button', { name: '3 天后确认是否稳定' }).click();
   await desktopPage.getByRole('button', { name: '确认设置' }).click();
   const reminder = await desktopPage.evaluate(() => JSON.parse(localStorage.getItem('aqua_care_reminders') || '[]')[0]);
-  assert.equal(reminder.sourceTopicId, 'guide_new_fish_acclimation');
+  assert.equal(reminder.sourceTopicId, 'care_01');
   assert.equal(reminder.aquariumId, 'tank-mobile-e2e');
   assert.ok(!Number.isNaN(new Date(reminder.scheduledFor).getTime()));
 
@@ -112,8 +112,11 @@ try {
   await desktopSpeciesEntry.click();
   await desktopPage.getByRole('dialog').filter({ hasText: '缸内物种' }).waitFor();
   await desktopPage.keyboard.press('Escape');
-  await desktopPage.getByText('养护计划', { exact: true }).waitFor();
-  await desktopPage.getByText('如何安全给新鱼过水？', { exact: true }).waitFor();
+  await desktopPage.locator('[data-today-action-handle]').click();
+  const visibleCarePlan = desktopPage.locator('#care-plan:visible');
+  await visibleCarePlan.waitFor();
+  await visibleCarePlan.getByText('养护计划', { exact: true }).waitFor();
+  await visibleCarePlan.getByText('新买的鱼到家入缸（过水定水）', { exact: true }).waitFor();
   assert.equal(await desktopPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'desktop aquarium has no horizontal overflow');
   await desktopContext.close();
 

@@ -40,10 +40,10 @@ assert.deepEqual(await repository.getFavorites('species'), [{ catalogKey: 'sp_00
 await repository.updateFavorite({ type: 'species', catalogKey: 'sp_0001', favorite: false });
 assert.deepEqual(JSON.parse(localStorage.getItem('wishlistFishIds') || '[]'), []);
 assert.deepEqual(await repository.getFavorites('species'), []);
-await repository.updateFavorite({ type: 'care', catalogKey: 'guide_safe_water_change', title: '安全换水', favorite: true });
+await repository.updateFavorite({ type: 'care', catalogKey: 'care_21', title: '鱼缸日常科学换水', favorite: true });
 const localCareFavorites = await repository.getFavorites('care');
-assert.equal(localCareFavorites[0]?.catalogKey, 'guide_safe_water_change');
-assert.equal(localCareFavorites[0]?.title, '安全换水');
+assert.equal(localCareFavorites[0]?.catalogKey, 'care_21');
+assert.equal(localCareFavorites[0]?.title, '鱼缸日常科学换水');
 assert.equal(typeof localCareFavorites[0]?.favoritedAt, 'string');
 
 const diagnosis = await repository.saveDiagnosis({
@@ -78,6 +78,15 @@ assert.equal(issueDiagnosis.diagnosisId, 'issue-local');
 const diagnosisHistory = await repository.getDiagnosisRecords(aquarium.id, 10);
 assert.deepEqual(diagnosisHistory.map(record => record.diagnosisId), ['issue-local', 'daily-local']);
 assert.deepEqual((await repository.getDiagnosisRecords(aquarium.id, 1)).map(record => record.diagnosisId), ['issue-local']);
+const updatedIssueDiagnosis = await repository.updateDiagnosis({
+  ...issueDiagnosis,
+  followUpNotes: ['复查：没变化；下一步：继续观察'],
+});
+assert.equal(updatedIssueDiagnosis.version, 2);
+assert.deepEqual(updatedIssueDiagnosis.followUpNotes, ['复查：没变化；下一步：继续观察']);
+const diagnosisHistoryAfterUpdate = await repository.getDiagnosisRecords(aquarium.id, 10);
+assert.equal(diagnosisHistoryAfterUpdate.filter(record => record.diagnosisId === 'issue-local').length, 1, 'diagnosis update must not append a duplicate record');
+assert.deepEqual(diagnosisHistoryAfterUpdate.find(record => record.diagnosisId === 'issue-local')?.followUpNotes, ['复查：没变化；下一步：继续观察']);
 
 const memorial = await repository.saveMemorial({ speciesCatalogKey: 'sp_0001', date: '2026-07-16', reason: '完成复盘' });
 assert.equal(memorial.fishId, 'sp_0001');

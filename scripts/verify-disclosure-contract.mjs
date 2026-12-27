@@ -63,6 +63,8 @@ assert.ok(feedingIndex >= 0, 'species detail must expose a feeding summary');
 assert.ok(environmentIndex >= 0, 'species detail must expose an environment summary');
 assert.ok(firstDisclosureIndex < 0 || feedingIndex < firstDisclosureIndex, 'feeding summary must appear before detail disclosures');
 assert.ok(firstDisclosureIndex < 0 || environmentIndex < firstDisclosureIndex, 'environment summary must appear before detail disclosures');
+assert.ok(speciesDetail.includes('data-species-feeding-sources'), 'reviewed feeding evidence must expose source links on species detail');
+assert.ok(speciesDetail.includes('data-species-boundary-evidence'), 'identity/evidence ceilings must expose boundary source links without promoting them to husbandry guidance');
 
 const aquarium = readFileSync(resolve('src/pages/Aquarium.tsx'), 'utf8');
 const statusSummary = readFileSync(resolve('src/components/product/StatusSummaryCard.tsx'), 'utf8');

@@ -32,6 +32,24 @@ const cases: Array<{
     firstAvoid: '不要频繁追捞所有生物',
   },
   {
+    issue: 'surfaceProblem',
+    firstAction: '拍照记录体表异常的位置和范围',
+    firstObservation: '白点、白毛或鳍损伤是否继续扩大',
+    firstAvoid: '病因未确认前不要仅凭外观给全缸用药',
+  },
+  {
+    issue: 'marineContact',
+    firstAction: '先确认造浪泵和吸入口不会卷入正在移动的海葵',
+    firstObservation: '海葵是否持续移动或脱离原位',
+    firstAvoid: '不要暴力拉扯或撕扯海葵足部',
+  },
+  {
+    issue: 'general',
+    firstAction: '先记录实际看到的异常，不预设成缺氧或水质问题',
+    firstObservation: '同一异常是否变得更频繁或更严重',
+    firstAvoid: '没有匹配症状时不要默认套用缺氧或水质处理',
+  },
+  {
     issue: 'death',
     firstAction: '移出死亡个体并检查缸内情况',
     firstObservation: '是否再次出现死亡',

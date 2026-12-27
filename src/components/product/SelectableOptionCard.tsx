@@ -27,18 +27,18 @@ export function SelectableOptionCard({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex min-h-[58px] items-center gap-2 rounded-[14px] border px-2.5 py-2 text-left transition-colors ${
+      className={`flex !min-h-[40px] items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
         selected
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-          : 'border-transparent bg-bg/70 text-ink hover:border-emerald-200 hover:bg-white'
-      } ${disabled ? 'cursor-not-allowed opacity-45 hover:border-transparent hover:bg-bg/70' : ''}`}
+          ? 'border-[#1E3F4B]/40 bg-[#F0F5F6] text-[#1E3F4B]'
+          : 'border-[#1E3F4B]/8 bg-white text-[#1E3F4B] hover:border-[#1E3F4B]/22 hover:bg-[#FAF9F6]'
+      } ${disabled ? 'cursor-not-allowed opacity-45 hover:border-transparent' : ''}`}
     >
-      {visual && <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">{visual}</span>}
+      {visual && <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#FAF9F6]">{visual}</span>}
       <span className="min-w-0 flex-1">
-        <span className="block text-[12px] font-black leading-snug break-words hyphens-auto">{label}</span>
-        {description && <span className="mt-0.5 block line-clamp-2 text-[10px] font-medium leading-relaxed text-ink/48">{description}</span>}
+        <span className="block truncate text-[11.5px] font-semibold leading-tight">{label}</span>
+        {description && <span className="mt-0.5 block truncate text-[10px] font-normal leading-tight text-[#6A8389]">{description}</span>}
       </span>
-      <Marker className={`h-4 w-4 shrink-0 ${selected ? 'text-emerald-600' : mode === 'multi' ? 'text-ink/20' : 'text-ink/16'}`} />
+      <Marker className={`h-3.5 w-3.5 shrink-0 ${selected ? 'text-[#1E3F4B]' : mode === 'multi' ? 'text-[#1E3F4B]/25' : 'text-[#1E3F4B]/20'}`} />
     </button>
   );
 }

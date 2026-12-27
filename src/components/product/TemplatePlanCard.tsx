@@ -42,8 +42,8 @@ export function TemplatePlanCard({
       onClick={onClick}
       className={`overflow-hidden rounded-[18px] border p-2 text-left transition-colors ${
         selected
-          ? 'border-emerald-300 bg-emerald-50 shadow-sm'
-          : 'border-transparent bg-white shadow-sm hover:border-emerald-200'
+          ? 'border-[#1E3F4B]/35 bg-[#F4F7F8] shadow-sm'
+          : 'border-transparent bg-white shadow-sm hover:border-[#1E3F4B]/18'
       }`}
     >
       <div className="relative mb-2 aspect-[16/9] overflow-hidden rounded-[14px] bg-slate-100" style={{ background: visualGradient }}>
@@ -67,7 +67,7 @@ export function TemplatePlanCard({
       </div>
       <div className="flex flex-wrap gap-1 px-1">
         {benefitTags.slice(0, 3).map(tag => (
-          <span key={tag} className="rounded-full bg-white/80 px-2 py-0.5 text-[9px] font-black text-emerald-700">
+          <span key={tag} className="rounded-full bg-white/80 px-2 py-0.5 text-[9px] font-black text-[#1E3F4B]">
             {tag}
           </span>
         ))}

@@ -6,7 +6,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Info } from 'lucide-react';
 
 export interface LocalDataDialogProps {
   open: boolean;
@@ -21,29 +20,35 @@ export const LocalDataDialog: React.FC<LocalDataDialogProps> = ({
 }) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[86dvh] w-[92vw] max-w-[430px] md:max-w-[600px] flex-col overflow-hidden rounded-[22px] border-border bg-bg p-0">
-        <DialogHeader className="shrink-0 border-b border-white bg-white px-5 py-4 text-left">
-          <DialogTitle className="text-xl font-black text-ink">
+      <DialogContent
+        surface="blocking"
+        className="flex max-h-[84dvh] w-[min(440px,calc(100vw-24px))] max-w-[440px] flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F2F7FA] p-0 ring-1 ring-[#162A33]/[0.06] shadow-[0_28px_64px_-24px_rgba(22,42,51,0.18)]"
+      >
+        <DialogHeader className="shrink-0 px-7 pt-6 pb-3 pr-14 text-left">
+          <DialogTitle className="font-serif text-[16.5px] font-semibold tracking-[0.02em] text-[#162A33]">
             {t('aquarium.dataSavingTitle')}
           </DialogTitle>
-          <DialogDescription className="text-xs font-medium leading-relaxed text-ink/55">
+          <DialogDescription className="mt-1 text-[11px] leading-relaxed text-[#92A6B0]">
             {t('aquarium.dataSavingDesc')}
           </DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <div className="grid gap-3 text-[13px] font-medium leading-relaxed text-ink/64">
-            <div className="rounded-[18px] border border-emerald-100 bg-emerald-50/70 p-4">
-              <div className="flex items-center gap-2 text-[14px] font-black text-emerald-800">
-                <Info className="h-4 w-4" />
+        <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-7">
+          <div className="divide-y divide-[#162A33]/[0.07]">
+            <div className="py-4">
+              <div className="text-[13px] font-medium text-[#162A33]">
                 {t('aquarium.dataSavingDetailTitle1')}
               </div>
-              <p className="mt-2">{t('aquarium.dataSavingDetailDesc1')}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#536A74]">
+                {t('aquarium.dataSavingDetailDesc1')}
+              </p>
             </div>
-            <div className="rounded-[18px] border border-amber-100 bg-amber-50/70 p-4">
-              <div className="text-[14px] font-black text-amber-900">
+            <div className="py-4">
+              <div className="text-[13px] font-medium text-[#162A33]">
                 {t('aquarium.dataSavingDetailTitle2')}
               </div>
-              <p className="mt-2">{t('aquarium.dataSavingDetailDesc2')}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[#536A74]">
+                {t('aquarium.dataSavingDetailDesc2')}
+              </p>
             </div>
           </div>
         </div>

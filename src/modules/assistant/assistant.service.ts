@@ -8,9 +8,10 @@ export const assistantService = {
     input:unknown,onProgress:(stage:QaProgressStage,detail?:string)=>void,signal?:AbortSignal,
     onHeartbeat?:(stage:QaProgressStage,elapsedMs:number)=>void,
     onKnowledgeSummary?:(summary:QaKnowledgeSummary)=>void,
+    onToken?:(token:string)=>void,
   ):Promise<AssistantAskOutput>=>{
     const parsed=assistantAskInputSchema.parse(input);
-    return askAquariumWithProgress(parsed,onProgress,signal,onHeartbeat,onKnowledgeSummary);
+    return askAquariumWithProgress(parsed,onProgress,signal,onHeartbeat,onKnowledgeSummary,onToken);
   },
   ask: async (input: unknown): Promise<AssistantAskOutput> => {
     const parsed = assistantAskInputSchema.safeParse(input);

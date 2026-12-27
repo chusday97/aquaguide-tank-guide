@@ -42,7 +42,7 @@ const fixtures: Fixture[] = [
   { id: 'R-UNKNOWN-01', ids: ['sp_0001', 'sp_0004'], expected: 'insufficient_data', reviewed: false },
   { id: 'R-UNKNOWN-02', ids: ['sp_0001', 'sp_0005'], expected: 'insufficient_data', reviewed: false },
   { id: 'R-UNKNOWN-03', ids: ['sp_0001', 'sp_0006'], expected: 'insufficient_data', reviewed: false },
-  { id: 'R-UNKNOWN-04', ids: ['sp_0001', 'sp_0009'], expected: 'insufficient_data', reviewed: false },
+  { id: 'R-UNKNOWN-04', ids: ['sp_0001', 'sp_0002'], expected: 'insufficient_data', reviewed: false },
   { id: 'R-UNKNOWN-05', ids: ['sp_0114', 'sp_0158'], expected: 'insufficient_data', reviewed: false },
 ];
 
@@ -182,6 +182,20 @@ for (const [index, fixture] of fixtures.entries()) {
   assert.equal(product.details.authority.finalSource, 'deterministic');
   assert.equal(product.details.authority.status, finalDecision.status);
 }
+
+const hardRiskWithIncompleteAuthority = evaluateCompatibilityDecision({
+  tank,
+  items: [
+    { species: byId('sp_0001'), quantity: quantityFor('sp_0001'), origin: 'existing' },
+    { species: byId('sp_0009'), quantity: quantityFor('sp_0009'), origin: 'candidate' },
+  ],
+});
+assert.equal(hardRiskWithIncompleteAuthority.metadata.decisionReadiness, 'unknown', 'Ceratophrys pair should remain incomplete at whole-decision readiness');
+assert.equal(hardRiskWithIncompleteAuthority.status, 'not_recommended', 'reviewed hard predation risk must outrank incomplete whole-decision readiness');
+assert.ok(
+  hardRiskWithIncompleteAuthority.aggregateResult.blockingRules.some(rule => rule.code === 'predation_risk' && rule.reviewStatus === 'reviewed'),
+  'Ceratophrys hard block must be carried by reviewed predation authority rather than legacy temperament text',
+);
 
 assert.deepEqual(statusCounts, {
   compatible: 5,

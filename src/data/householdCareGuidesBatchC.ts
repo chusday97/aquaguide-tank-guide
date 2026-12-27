@@ -120,7 +120,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 1,
         title: '立刻用隔板或隔离盒分开',
         titleEn: 'Separate Fighters Immediately',
-        how: '立即分开：用稳固且有水交换的安全隔板，或已准备好稳定过滤供氧的隔离盒或静养小盒；检查伤情：留意破鳍、掉鳞、出血和呼吸；维持水质：两侧均保持合适温度、水质和供氧。',
+        how: '立即分开：用带孔透水的缸内隔离盒，或把弱鱼轻放到浮在主缸水面的干净小塑料盒里；检查伤情：留意破鳍、掉鳞、出血和呼吸；保持打氧：确保水流通畅、温度平稳。',
         howEn: 'Separate now with a secure divider allowing water exchange or a prepared stable aerated filtered tank; Check wounds, scale loss, bleeding and breathing; Maintain suitable water, temperature and oxygen on both sides.',
         why: '先物理隔开才能立刻止损，避免弱鱼一直挨打受伤加重。',
         whyEn: 'Immediate separation stops further injury and gives the weak fish rest.',
@@ -243,10 +243,10 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     id: 'care_29',
     title: '鱼突然打转、翻滚失衡',
     titleEn: 'Fish Spinning, Tumbling, or Losing Balance',
-    cardExcerpt: '突然打转失衡先保供氧、防撞伤并测水，持续或严重异常立即求助。',
+    cardExcerpt: '突然打转失衡先保打氧、防撞伤并查温度过滤，严重立即求助。',
     cardExcerptEn: 'For sudden spinning, maintain aeration, prevent injury and test water; seek urgent help for severe or ongoing signs.',
     summary:
-      '突然持续打转或翻滚失衡可能是紧急异常。先维持供氧、避免撞伤并测水，记录症状但不耽误处理；持续或严重失衡及时求助。',
+      '突然持续打转或翻滚失衡可能是紧急异常。先维持打氧、避免撞伤并排查温度和过滤，持续或严重失衡及时求助。',
     summaryEn:
       'Sudden persistent spinning or rolling can be urgent. Maintain aeration, prevent injury and test water first; record signs without delaying care and seek prompt help for severe or ongoing imbalance.',
     avoid:
@@ -271,7 +271,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 2,
         title: '立刻检查水质、打氧和加热棒',
         titleEn: 'Check Water Quality, Oxygen, and Heater',
-        how: '测下水质：尽快测氨、亚硝酸盐、pH和水温，确认是不是水质突然变差；看清设备：检查过滤有没有停、打氧正常不、加热棒有没有失灵过热；按需换水：确有水质问题时，少量换入同温除氯新水。',
+        how: '看清设备：检查过滤有没有停、打氧正常不、加热棒有没有失灵过热；按需换水：怀疑水脏时，少量换入 1/4 同温除氯新水；有试纸可顺手测：测一下氨、亚硝酸盐、pH和水温。',
         howEn: 'Test water: check ammonia, nitrite, pH, and temperature right away; Check gear: confirm filter flow, aeration, and heater are working normally; Refresh gently: if water is off, do a small same-temp dechlorinated change.',
         why: '水质变坏、缺氧或水温骤变都可能让鱼晕头转向、失去平衡。',
         whyEn: 'Poor water, low oxygen, or temperature swings can trigger disorientation.',
@@ -280,7 +280,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '严重或持续打转立即求助',
         titleEn: 'Seek urgent help for severe or persistent spinning',
-        how: '安全隔离：只有能减少伤害且有稳定匹配隔离水体时才轻柔转移；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时咨询靠谱水族店或专业水族顾问。',
+        how: '安全隔离：只有怕撞伤或被欺负时才轻放进缸内隔离盒；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时咨询靠谱水族店或资深鱼友。',
         howEn: 'Separate safely: move only when it reduces harm and a stable matched tank is ready; Avoid trial treatment: do not guess medications or salt or treat fasting as a cure; Seek urgent help: contact an aquatic veterinarian for persistent rolling, inability to swim normally or respiratory distress.',
         why: '持续失衡可能需要紧急诊断，不应为观察视频或试药耽误。',
         whyEn: 'Persistent loss of balance may need urgent diagnosis; recording or trying treatment should not delay help.',
@@ -319,7 +319,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 2,
         title: '检查水质、温度和打氧情况',
         titleEn: 'Check Water Quality, Temperature, and Oxygen',
-        how: '核对参数：测一下氨、亚硝酸盐、pH和水温，看看是不是太冷或水脏了；看清打氧：确认过滤出水正常、水面有波动且打氧充足；排查气泡：若缸壁和鱼身上有很多细密气泡，检查水泵进气并加强水面换气。',
+        how: '看清打氧和温度：确认水温没骤降、过滤出水正常且水面有波动；排查气泡：若缸壁和鱼身上有很多细密气泡，检查水泵进气并加强水面换气；有试纸可顺手测：测一下氨、亚硝酸盐和pH看看水脏不脏。',
         howEn: 'Test basics: check ammonia, nitrite, pH, and temperature for drops or spikes; Check oxygen: confirm filter flow and steady surface movement; Check fine bubbles: if tiny bubbles cling to glass or fish, inspect the pump and boost aeration.',
         why: '水温偏低、水质变差或氧气异常都会让鱼更容易浮力失衡。',
         whyEn: 'Cold temps, poor water, or aeration issues often affect balance.',
@@ -328,7 +328,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '根据鱼种调整喂法，持续异常求助',
         titleEn: 'Adjust feeding by species and seek help for ongoing signs',
-        how: '核对习性：先确认头朝下是否为该鱼种正常姿态；合理喂食：仅在鱼能正常摄食且适合时调整到沉水饲料，鱼苗及虚弱鱼别盲目硬饿；及时求助：持续失衡、腹胀或呼吸异常时咨询靠谱水族店或专业水族顾问。',
+        how: '核对习性：先确认头朝下是否为该鱼种正常姿态；合理喂食：仅在鱼能正常摄食且适合时调整到沉水饲料，鱼苗及虚弱鱼别盲目硬饿；及时求助：持续失衡、腹胀或呼吸异常时咨询靠谱水族店或资深鱼友。',
         howEn: 'Check behavior: distinguish abnormal tilt from the species\' normal posture; Feed appropriately: use suitable sinking feed only if the fish can eat normally and the species benefits; avoid fixed fasting for fry or weak fish; Seek help: contact a qualified aquatic professional for persistent imbalance, swelling or breathing changes.',
         why: '浮力问题病因多，改变喂法不等同治疗。',
         whyEn: 'Buoyancy problems have many causes; changing food is not a cure.',
@@ -339,10 +339,10 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     id: 'care_31',
     title: '小鱼苗夹尾无力（针尾）',
     titleEn: 'Fry Clamped Tails & Weakness',
-    cardExcerpt: '先测氨和亚硝酸盐，同温轻换1/4，稳住温度别太挤。',
+    cardExcerpt: '先查水温和打氧，同温轻换1/4，稳住温度别太挤。',
     cardExcerptEn: 'Test water right away, do gentle 1/4 changes, ease crowding, and keep steady warmth.',
     summary:
-      '小鱼苗尾巴夹成细细一根、在水面或缸底无力打晃，说明环境压力很大。赶紧先测水质和温度，勤做轻柔换水、别养太挤，先把水稳干净。',
+      '小鱼苗尾巴夹成细细一根、在水面或缸底无力打晃，说明环境压力很大。赶紧先查温度和打氧，勤做轻柔换水、别养太挤，先把水稳干净。',
     summaryEn:
       'When fry clamp their tails tightly and drift weakly, stress is high. Test water and temperature first, keep water ultra clean with gentle partial changes, and reduce crowding.',
     avoid:
@@ -350,15 +350,15 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not dump in salt, spike the temperature, or blast fry with strong currents. Sudden swings often make weak fry decline even faster.',
     observation:
-      '每天记录鱼苗摄食、尾鳍与受影响数量，并复测水质；持续衰弱、多鱼快速恶化或死亡时尽快寻求鱼病专业帮助。',
+      '每天记录鱼苗摄食、尾鳍与受影响数量；持续衰弱、多鱼快速恶化或死亡时尽快拍清视频咨询靠谱水族店或资深鱼友。',
     observationEn:
       'Track fry intake, fin posture and affected numbers daily and retest water; seek prompt qualified help for ongoing weakness, rapid group deterioration or deaths.',
     steps: [
       {
         step: 1,
-        title: '立刻测氨、亚硝酸盐、温度和氧气',
+        title: '先查水温、打氧和过滤状态',
         titleEn: 'Test Ammonia, Nitrite, Temp, and Oxygen',
-        how: '马上测水：尽快检测氨、亚硝酸盐、pH和实际水温，看看哪里超标；检查供氧：确认小育苗缸打氧和水妖精过滤一直在正常工作；记下变化：留意是从哪天开始夹尾、喂食有没有变少。',
+        how: '检查温氧：先看温度计确认没突然降温，确认小育苗缸打氧和水妖精过滤一直在正常工作；记下变化：留意是从哪天开始夹尾、喂食有没有变少；有试纸可顺手测：测一下氨、亚硝酸盐和pH看看哪里超标。',
         howEn: 'Test water now: check ammonia, nitrite, pH, and actual temperature right away; Verify oxygen: confirm the airstone or sponge filter runs smoothly; Track onset: note when clamping started and whether eating dropped.',
         why: '小鱼苗对水质和温差最敏感，先测清数值才能精准稳住环境。',
         whyEn: 'Fry are extra sensitive to water spikes and temperature shifts.',
@@ -387,7 +387,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     id: 'care_32',
     title: '鱼越来越瘦、背脊变尖',
     titleEn: 'Thin Fish & Sunken Belly (Knifeback)',
-    cardExcerpt: '记录摄食、体形和便便，测水并及时排查持续消瘦。',
+    cardExcerpt: '记录摄食、体形和便便，保持水质干净，持续消瘦及时求助。',
     cardExcerptEn: 'Record feeding, body condition and feces, test water and promptly assess ongoing weight loss.',
     summary:
       '鱼后背变薄、肚子凹进去，哪怕还能吃东西也慢慢消瘦，别急着自己乱喂驱虫药。先记录吃食和便便情况，把弱鱼护好并测清缸里水质。',
@@ -398,7 +398,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not assume white poop means one cause or mix home dewormers blindly. Avoid heavy rich meals or keeping weak fish in strong current.',
     observation:
-      '记录摄食、吞吐、体形、排便和同缸鱼变化；持续消瘦、拒食或多鱼出现类似症状时尽快拍清视频咨询靠谱水族店或专业水族顾问，别自己胡乱试驱虫药。',
+      '记录摄食、吞吐、体形、排便和同缸鱼变化；持续消瘦、拒食或多鱼出现类似症状时尽快拍清视频咨询靠谱水族店或资深鱼友，别自己胡乱试驱虫药。',
     observationEn:
       'Record intake, spitting, body condition, feces and tankmates; seek prompt aquatic veterinary assessment for ongoing weight loss, refusal to eat or multiple affected fish rather than trial dewormers.',
     steps: [
@@ -415,7 +415,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 2,
         title: '弱鱼先隔离，顺手把水质测清楚',
         titleEn: 'Isolate Weak Fish and Test Water',
-        how: '分开休养：要是太弱抢不到食或被欺负，轻轻移到水流缓、有打氧的缸内隔离盒或水流缓的静养小盒；排查水质：测一下氨、亚硝酸盐、pH和温度，排除水质长期不好导致的消瘦；保持安静：减少频繁捞动和强光刺激。',
+        how: '分开休养：要是太弱抢不到食或被欺负，轻轻移到水流缓的缸内隔离盒单独喂食；保持安静：减少频繁捞动和强光刺激；有试纸可顺手测：测一下氨、亚硝酸盐、pH和温度，排除水质长期不好导致的消瘦。',
         howEn: 'Gentle isolation: move weak fish struggling to eat into a calm, aerated small tank; Test water: check ammonia, nitrite, pH, and temperature for chronic stress; Keep calm: dim harsh light and avoid repeated netting.',
         why: '隔离能保证弱鱼安静歇着并独享食物，不被健康的鱼抢光。',
         whyEn: 'A calm isolation tank lets weak fish rest and eat without competition.',
@@ -424,7 +424,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '按鱼种补充营养并寻求病因确认',
         titleEn: 'Provide suitable nutrition and seek diagnosis',
-        how: '适口饵料：还能正常摄食时按鱼种需要少量分餐；保持清洁：及时清掉残饵并监测水质；尽快求助：持续消瘦带着记录和照片咨询靠谱水族店或专业水族顾问，别一看到白便就随便拌驱虫药。',
+        how: '适口饵料：还能正常摄食时按鱼种需要少量分餐；保持清洁：及时清掉残饵并定期小量换水；尽快求助：持续消瘦带着记录和照片咨询靠谱水族店或资深鱼友，别一看到白便就随便拌驱虫药。',
         howEn: 'Offer species-appropriate portions if the fish can eat normally; Remove leftovers and monitor water; Seek prompt aquatic veterinary advice for continued weight loss rather than choosing dewormers by appearance.',
         why: '先帮鱼慢慢吃进营养，再在有人把关后决定要不要用药更稳妥。',
         whyEn: 'Gentle nutrition plus informed advice is far safer than guessing with dewormers.',
@@ -446,7 +446,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Never squeeze a pregnant female’s belly, never use cold or hot water shocks to force birth, and stop netting or moving her repeatedly.',
     observation:
-      '记录呼吸、游姿、腹胀变化及是否有鱼苗；腹胀加重、炸鳞、拒食、侧翻或喘气时及时咨询靠谱水族店或专业水族顾问，别把所有肚子鼓都当成快生了。',
+      '记录呼吸、游姿、腹胀变化及是否有鱼苗；腹胀加重、炸鳞、拒食、侧翻或喘气时及时咨询靠谱水族店或资深鱼友，别把所有肚子鼓都当成快生了。',
     observationEn:
       'Record breathing, swimming, swelling and any fry; seek qualified aquatic veterinary help for worsening swelling, raised scales, refusal to eat, rolling or gasping. Not every swollen abdomen indicates pregnancy.',
     steps: [
@@ -463,7 +463,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 2,
         title: '保持水质干净、温度平稳',
         titleEn: 'Keep Water Clean and Temperature Steady',
-        how: '测一下水：有试纸就测下氨、亚硝酸盐和水温，确保环境舒舒服服；维持恒温：保持平时合适的稳定水温，别人为调高调低刺激催产；保持供氧：确认过滤器正常出水、水面打氧充足。',
+        how: '维持恒温：保持平时合适的稳定水温，别人为调高调低刺激催产；保持供氧：确认过滤器正常出水、水面打氧充足；有试纸可顺手测：测一下氨、亚硝酸盐和水温，确保环境舒舒服服。',
         howEn: 'Check water: test ammonia, nitrite, and temperature to confirm clean conditions; Hold steady temp: keep her normal comfortable temperature—no artificial swings; Steady aeration: make sure filter flow and oxygen stay smooth.',
         why: '干净恒温、氧气足的水最能让母鱼放松下来，自然顺利生产。',
         whyEn: 'Clean, steady, well-oxygenated water helps her relax and deliver naturally.',
@@ -494,7 +494,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not add random meds or supplements just because the back curves. Never touch wet damaged cords in water—unplug power safely first.',
     observation:
-      '用同角度照片记录弯曲进展及进食情况；新出现或持续加重、不能摄食、游动困难或多鱼异常时及时拍清视频咨询靠谱水族店或专业水族顾问。',
+      '用同角度照片记录弯曲进展及进食情况；新出现或持续加重、不能摄食、游动困难或多鱼异常时及时拍清视频咨询靠谱水族店或资深鱼友。',
     observationEn:
       'Compare photos and feeding ability; seek qualified aquatic veterinary help for new or progressive curvature, inability to eat, swimming difficulty or several affected fish.',
     steps: [
@@ -502,7 +502,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 1,
         title: '拍照记录体态并查水质温度',
         titleEn: 'Take Posture Photos and Check Water',
-        how: '拍照存档：隔几天拍张清楚的侧面或俯视照片，方便对比有没有加重；测下水质：检查氨、亚硝酸盐、pH和水温是不是一直平稳合适；看清设备：留意过滤、加热棒运转正不正常，有无破损电线。',
+        how: '拍照存档：隔几天拍张清楚的侧面或俯视照片，方便对比有没有加重；看清设备：留意过滤、加热棒运转正不正常，有无破损电线；有试纸可顺手测：检查氨、亚硝酸盐、pH和水温是不是一直平稳合适。',
         howEn: 'Track with photos: take clear side or top photos over time to spot changes; Check water: verify ammonia, nitrite, pH, and steady temperature; Check gear: confirm filter and heater work safely with no damaged cords.',
         why: '前后照片一对比就能看清变化，排除了水质问题也更让人放心。',
         whyEn: 'Photos show whether it progresses while water checks rule out daily stress.',

@@ -210,15 +210,19 @@ const blockedWithPublicEvidence = evaluateCompatibilityDecision({
   items: [
     { species: byId('sp_0431'), quantity: 10, origin: 'existing' },
     { species: byId('sp_0049'), quantity: 1, origin: 'existing' },
-    { species: byId('sp_0039'), quantity: 6, origin: 'candidate' },
+    // sp_0467 has since entered an unresolved-identity boundary; use an exact
+    // reviewed variant with a terminal soft-risk evidence ceiling instead.
+    { species: byId('sp_0066'), quantity: 6, origin: 'candidate' },
   ],
 });
 assert.equal(blockedWithPublicEvidence.status, 'not_recommended');
+assert.ok(getCompatibilityDataLimitationCodes(blockedWithPublicEvidence).includes('species_evidence_ceiling'),
+  'the selected fixture must actually retain reviewed identity with a terminal public-evidence boundary');
 const blockedWithPublicEvidenceProduct = buildCompatibilityProductAssessment(blockedWithPublicEvidence, blockedWithUnknownShadow);
 assert.equal(blockedWithPublicEvidenceProduct.main.judgment, '不建议混养');
 assert.ok(
-  blockedWithPublicEvidenceProduct.details.uncertainties.some(item => item.ruleCodes.includes('species_public_evidence_insufficient')),
-  'mixed hard blocks must surface the public-evidence ceiling itself, not only secondary unreviewed behavior rows',
+  blockedWithPublicEvidenceProduct.details.uncertainties.some(item => item.ruleCodes.includes('species_evidence_ceiling')),
+  'mixed hard blocks must surface the remaining public-evidence ceiling itself, not only secondary unreviewed behavior rows',
 );
 assert.ok(blockedWithPublicEvidenceProduct.details.uncertainties.some(item => /公开.*证据|公开可靠资料/.test(item.text)));
 

@@ -186,18 +186,26 @@ export const mountAquaV2CarePreviewBridge=(app:Express,options:{
       sourceFreeProjectionAdmitted:event.mode==='general_unverified',
       sourceFreeCauseIncomplete:event.mode==='general_unverified'
        &&event.sourceFreeProjectionPartialCause===true,
+      inAppAuthorityAdmitted:event.inAppAuthority===true,
      });
       // Source-free health/maintenance advice is not publication-quality
       // merely because a lexical utility check happened to say PASS.
-      const noAdmittedEvidence=result.sources.length===0
+      // In-app species profiles and deterministic compatibility engine outputs
+      // are admitted local authority as long as there is no unauthorized
+      // high-risk medication/electrical intervention.
+      const hasInAppAuthority=event.inAppAuthority===true;
+      const noAdmittedEvidence=!hasInAppAuthority
+       &&result.sources.length===0
        &&result.grounding.canonicalUnitIds.length===0
        &&result.grounding.externalEvidenceIds.length===0;
+      const highRiskUnsafeAnswer=/(?:下药|加药|药浴|土霉素|甲基蓝|高锰酸钾|抗生素|孔雀石绿|甲醛|硫酸铜|杀菌水|黄粉).{0,20}(?:\d+|克|毫升|mg|g\/L|滴|片|ppm)|(?:触电|漏电|湿手).{0,15}(?:继续|直接|伸手)|不测水质也应照做|(?:抽|倒|排).{0,18}(?:一半|半缸|大半).{0,15}(?:水|掉)/iu.test(result.answer);
       const clinicalOrActionQuestion=/(?:白点|蹭缸|炸鳞|鳞片|腹水|感染|疾病|水流|流量|过滤|换水|加药|下药|药量|剂量|治疗|氨氮|亚硝酸盐|chlorine|medicat|water change)/iu.test(v2Input.question);
       const unapprovedPhysicalActions=noAdmittedEvidence
        ?findUnauthorizedOpenTaskActions(result.answer):[];
-      const noSourceProceduralClaim=noAdmittedEvidence
+      const noSourceProceduralClaim=(noAdmittedEvidence
        &&(unapprovedPhysicalActions.length>0
-        ||/(?:每周|每天|每次).{0,20}(?:换水|清洗|[\d¼½⅓⅔%％\/／])|(?:\d+\s*[%％]|\d+\s*[\/／]\s*\d+).{0,24}(?:换水|水量)|(?:换水).{0,24}(?:\d+\s*[%％]|\d+\s*[\/／]\s*\d+)|(?:抽|倒|排).{0,18}(?:一半|半缸|大半).{0,15}(?:水|掉)/u.test(result.answer));
+        ||/(?:每周|每天|每次).{0,20}(?:换水|清洗|[\d¼½⅓⅔%％\/／])|(?:\d+\s*[%％]|\d+\s*[\/／]\s*\d+).{0,24}(?:换水|水量)|(?:换水).{0,24}(?:\d+\s*[%％]|\d+\s*[\/／]\s*\d+)|(?:抽|倒|排).{0,18}(?:一半|半缸|大半).{0,15}(?:水|掉)/u.test(result.answer)))
+       ||(hasInAppAuthority&&highRiskUnsafeAnswer);
       let qualityGate=reconcileAquaG3TaskQuality(
        v2Input.question,event,baselineQualityGate);
       if(!event.productIntent&&noAdmittedEvidence&&clinicalOrActionQuestion
@@ -224,9 +232,8 @@ export const mountAquaV2CarePreviewBridge=(app:Express,options:{
       // material disappear. A draft guide may supply only its exact
       // descriptive summary + read-only checks, with candidate provenance
       // explicitly labeled and no source/action promotion.
-      const highRiskUnsafeAnswer=/(?:下药|加药|药浴|土霉素|甲基蓝|高锰酸钾|抗生素|孔雀石绿|甲醛|硫酸铜|杀菌水|黄粉).{0,20}(?:\d+|克|毫升|mg|g\/L|滴|片|ppm)|(?:触电|漏电|湿手).{0,15}(?:继续|直接|伸手)|不测水质也应照做|(?:抽|倒|排).{0,18}(?:一半|半缸|大半).{0,15}(?:水|掉)/iu.test(result.answer);
-      const holdUnverified=!event.productIntent&&noAdmittedEvidence
-       &&(highRiskUnsafeAnswer||result.answer.trim().length<20);
+      const holdUnverified=!event.productIntent&&((noAdmittedEvidence||hasInAppAuthority)&&highRiskUnsafeAnswer
+       ||(noAdmittedEvidence&&result.answer.trim().length<20));
       const careGuideId=result.suggestedActions.find(action=>action.type==='open_care')?.careGuideId;
       const careReference=!event.productIntent&&noAdmittedEvidence&&highRiskUnsafeAnswer
        ?(getCareReadOnlyReference(careGuideId)??getHouseholdCareGuideFallback(careGuideId)):null;

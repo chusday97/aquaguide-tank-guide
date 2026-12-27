@@ -10,6 +10,12 @@ export interface CareReference {
   url: string;
   supports: string;
   reviewStatus: CareReferenceReviewStatus;
+  /** Source-document attribution/license, not permission to execute the Guide's actions. */
+  author?: string;
+  lastUpdated?: string;
+  license?: string;
+  licenseUrl?: string;
+  usageNote?: string;
 }
 
 export type CareActionKind = 'immediate' | 'avoid' | 'observe' | 'recheck' | 'next';
@@ -74,11 +80,15 @@ const sources = {
     title: 'Why is water quality important when setting up a fish aquarium?',
     publisher: 'RSPCA Australia',
     url: 'https://kb.rspca.org.au/categories/companion-animals/fish/why-is-water-quality-important-when-setting-up-a-fish-aquarium',
-    supports: 'Biological filtration, water-quality testing, old-tank-water rinse, filter bacteria protection, and avoidance of soaps/detergents when cleaning the aquarium.',
-    reviewStatus: 'reviewed', // human review of exact Care claims is a separate authority gate
+    author: 'Dr Rob Jones (The Aquarium Vet)',
+    lastUpdated: '2024-05-01',
+    license: 'CC BY-NC-ND 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+    usageNote: '仅链接原文、署名及独立事实概述；非商业与禁止演绎转载限制仍有效，不复制或改编原文。',
+    supports: 'Care21 的水质检测与氮循环、换水前处理自来水中的氯与氯胺、日常部分换水须视鱼缸状态调整；不批准固定比例或紧急处置。过滤清洁部分支持轻洗滤材及保留硝化细菌。',
+    reviewStatus: 'reviewed', // document identified; Care21 actions stay independently unreviewed
   },
-  ncsuAquariumPowerOutage: {
-    id: 'ncsu-aquarium-power-outage',
+  ncsuAquariumPowerOutage: {    id: 'ncsu-aquarium-power-outage',
     title: 'Dealing With Aquariums and Ponds During Power Outages',
     publisher: 'NC State College of Veterinary Medicine',
     url: 'https://cvm.ncsu.edu/news/dealing-with-aquariums-and-ponds-during-power-outages/',
@@ -249,6 +259,9 @@ const sources = {
 
 const sourceById = new Map<string, CareReference>(Object.values(sources).map(reference => [reference.id, reference]));
 
+/** Shared source metadata only; the separate action review registry remains authoritative. */
+export const getCareReferenceById = (id: string): CareReference | undefined => sourceById.get(id);
+
 const uniqueReferences = (items: CareReference[]) => (
   items.filter((item, index, list) => list.findIndex(candidate => candidate.id === item.id) === index)
 );
@@ -287,6 +300,12 @@ export const getCareCandidateReferences = (topic: CareTopic, actionText: string)
   if (/过滤器|滤材|滤棉/.test(topic.title)) {
     references.push(sources.seachemFilterMaintenance, sources.rspcaAuWaterQuality);
     if (/纯机械|预滤棉|自来水|冲洗|漂洗/.test(actionText)) references.push(sources.ntLabsFilterCleaning);
+  }
+  // Care21: only bind this source where its water-quality / conditioning
+  // passages match the action. Do NOT claim it supports the emergency-ammonia
+  // exception or thereby grant approval of any whole action.
+  if (topic.id === 'care_21' && /氯|硝酸盐|亚硝酸盐|未经处理的自来水/.test(actionText)) {
+    references.push(sources.rspcaAuWaterQuality);
   }
   if (/海缸|海水|比重|珊瑚|海葵|小丑鱼/.test(text)) references.push(sources.marineGuide, sources.aquariumManagement);
   if (/水草|藻|黄叶|烂叶|CO2|光照|肥料/.test(text)) references.push(sources.aquaticPlants, sources.rspcaEnvironment);
@@ -404,7 +423,7 @@ const spinalUnreviewedInterventionPattern = /(?:排查|检测|测试|用|使用|
 // The prior '换水 + number' matcher missed direct '换出20%水体'. Keep negative
 // examples ('不要换水1/3') and retrospection ('记录之前换出20%') executable.
 // This is a conservative review gate, not a general water-change prescription.
-const fixedWaterFractionInstructionPattern = /(?:换出|换掉|抽取|抽出|抽掉|换水|更换|排出)\s*(?:约|大约|近)?\s*(?:\d+(?:\.\d+)?\s*[%％]|\d+\s*\/\s*\d+|四分之一|五分之一|三分之一|一半)/ig;
+const fixedWaterFractionInstructionPattern = /(?:换出|换掉|抽取|抽出|抽掉|换水|更换|排出|换)\s*(?:约|大约|近)?\s*(?:\d+(?:\.\d+)?\s*[%％]|\d+\s*\/\s*\d+|四分之一|五分之一|三分之一|一半)/ig;
 const negateOrReportExistingWaterChangePattern = /(?:不要|不能|不可|不应|不建议|不套用|避免|禁止|切勿|无需|不必|别|记录之前|回顾之前|此前|上次|过去)/;
 const hasUnreviewedFixedWaterFraction = (actionText: string): boolean =>
   actionText.split(/[。；;!?！？]/).some(sentence => {
@@ -416,14 +435,16 @@ const hasUnreviewedFixedWaterFraction = (actionText: string): boolean =>
   });
 
 export const careActionRequiresExplicitReviewForExecution = (topic: CareTopic, actionText: string) => {
-  const text = `${topic.title} ${topic.category} ${actionText}`;
+  // Preserve the original discovery context when the display title is rewritten.
+  const context = [topic.title, topic.sourceTitle, topic.category].filter(Boolean).join(' ');
+  const text = `${context} ${actionText}`;
   if (hasUnreviewedFixedWaterFraction(actionText)) return true;
   if (hasUnreviewedDrugAction(text)) return true;
-  if (spinalSymptomContextPattern.test(`${topic.title} ${topic.summary}`)
+  if (spinalSymptomContextPattern.test(`${context} ${topic.summary}`)
     && spinalUnreviewedInterventionPattern.test(actionText)) return true;
-  if (neurologicDistressContextPattern.test(`${topic.title} ${topic.summary}`)
+  if (neurologicDistressContextPattern.test(`${context} ${topic.summary}`)
     && neurologicProcedurePattern.test(actionText)) return true;
-  return treatmentContextPattern.test(`${topic.title} ${topic.category}`)
+  return treatmentContextPattern.test(context)
     && preciseTreatmentThresholdPattern.test(actionText);
 };
 
@@ -491,13 +512,16 @@ export const getCareActionEvidenceForText = (
 ) => buildActionEvidence(topic, kind, text, index);
 
 export const getCareActionEvidence = (topic: CareTopic): CareActionEvidence[] => {
+  const nextText = getCareFollowUpAction(topic);
   const actions: CareActionEvidence[] = [
     ...topic.firstSteps.map((text, index) => buildActionEvidence(topic, 'immediate', text, index)),
     ...topic.avoid.map((text, index) => buildActionEvidence(topic, 'avoid', text, index)),
-    ...topic.observe.map((text, index) => buildActionEvidence(topic, 'observe', text, index)),
+    // The household observation is also the follow-up. Keep its existing next
+    // action ID and execution gate, not a second, ungated duplicate.
+    ...topic.observe.flatMap((text, index) =>
+      text.trim() === nextText.trim() ? [] : [buildActionEvidence(topic, 'observe', text, index)]),
     ...topic.diagnoseWhen.map((text, index) => buildActionEvidence(topic, 'recheck', text, index)),
   ];
-  const nextText = getCareFollowUpAction(topic);
   if (nextText) actions.push(buildActionEvidence(topic, 'next', nextText, 0));
   return actions;
 };
@@ -511,7 +535,8 @@ export const getCareReferenceReviewStatus = (topic: CareTopic): CareReferenceRev
 );
 
 export const getCareFollowUpAction = (topic: CareTopic, isEn = false): string => {
-  if (topic.nextStep?.trim()) return topic.nextStep.trim();
+  const explicitFollowUp = isEn ? topic.nextStepEn : topic.nextStep;
+  if (explicitFollowUp?.trim()) return explicitFollowUp.trim();
   // Category labels (e.g. “繁殖、争斗与日常维护”) are discovery taxonomy,
   // not this guide's task intent. Do not let them assign a pregnancy follow-up
   // to filter cleaning, fighting fish, or an unrelated disease guide.

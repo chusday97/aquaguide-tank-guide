@@ -32,8 +32,9 @@ const tank: Aquarium = {
   equipment: { filter: '桶滤', heater: true, oxygen: true, light: '普通灯' },
 };
 
-// Six distinct blocking families are intentionally present. The user-facing
-// conclusion must expose only the two highest-priority biological decisions.
+// Multiple hard and soft risk families are intentionally present. The user-facing
+// conclusion must expose only the two highest-priority biological decisions while
+// keeping adjustable risks in secondary warning/deferred layers.
 const complexRows: Array<[string, number]> = [
   ['sp_0431', 10],
   ['sp_0435', 8],
@@ -58,7 +59,11 @@ assert.deepEqual(
   ['water_type', 'predation', 'housing', 'temperature'],
   'deterministic authority must keep biological hard blocks ahead of adjustable planning issues',
 );
-assert.ok(blockingFamilies.length >= 5, 'fixture must remain a genuinely complex multi-risk tank');
+assert.equal(blockingFamilies.length, 4, 'fixture should expose the four canonical hard-risk families without promoting soft risks');
+const warningFamilies = prioritizeDistinctCompatibilityRules(plannedDecision.warningRules)
+  .map(rule => getCompatibilityRuleFamily(rule.code));
+assert.ok(warningFamilies.includes('space'), 'space must remain available as an adjustable warning');
+assert.ok(warningFamilies.includes('territory'), 'territory must remain available as an adjustable warning');
 
 const plannedPlan = buildCompatibilityDecisionPlan(plannedDecision, 'planned_addition');
 assert.ok(plannedPlan.riskSummary.length <= 3);
@@ -177,8 +182,13 @@ assert.ok(cautionPlan.riskSummary.length <= 3);
 assert.ok(cautionPlan.nextSteps.length <= 2);
 assert.deepEqual(
   cautionPlan.evidence.sourceRuleCodes.map(getCompatibilityRuleFamily),
-  ['predation', 'group_size'],
-  'caution provenance should follow the same surfaced priority order',
+  ['predation'],
+  'caution provenance should contain only active risk families instead of padding the primary layer',
+);
+assert.equal(
+  cautionDecision.warningRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'group_size'),
+  false,
+  'minimum quantities are already satisfied, so group-size must not be fabricated as a second caution',
 );
 assert.equal(new Set(cautionPlan.riskSummary).size, cautionPlan.riskSummary.length);
 assert.equal(new Set(cautionPlan.nextSteps).size, cautionPlan.nextSteps.length);

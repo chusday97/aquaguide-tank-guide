@@ -85,8 +85,8 @@ function StateChoiceGroup<T extends string>({
               aria-checked={selected}
               onClick={() => onChange(option.value)}
               className={compact
-                ? `min-h-11 rounded-full border px-3 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-border bg-white text-ink/62 hover:border-emerald-200 hover:bg-emerald-50'}`
-                : `flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-center text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selected ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm' : 'border-border bg-white text-ink/62 hover:border-emerald-200 hover:bg-emerald-50'}`}
+                ? `min-h-11 rounded-full border px-3 text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30 ${selected ? 'border-[#1E3F4B] bg-[#1E3F4B] text-white' : 'border-border bg-white text-ink/62 hover:border-[#1E3F4B]/18 hover:bg-[#F4F7F8]'}`
+                : `flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-center text-xs font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30 ${selected ? 'border-[#1E3F4B] bg-[#1E3F4B] text-white shadow-sm' : 'border-border bg-white text-ink/62 hover:border-[#1E3F4B]/18 hover:bg-[#F4F7F8]'}`}
             >
               {option.icon && <span className="flex h-7 w-7 items-center justify-center" aria-hidden="true">{option.icon}</span>}
               <span className="min-w-0 [overflow-wrap:anywhere]">{option.label}</span>
@@ -364,17 +364,17 @@ export function LivestockBatchCard({
 
   return (
     <>
-      <article className={`min-w-0 rounded-[20px] border border-emerald-100 bg-white shadow-sm ${isEditing ? 'col-span-full overflow-hidden' : 'col-span-1 p-3 lg:col-span-2'}`}>
+      <article className={`min-w-0 rounded-[20px] border border-[#1E3F4B]/10 bg-white shadow-sm ${isEditing ? 'col-span-full overflow-hidden' : 'col-span-1 p-3 lg:col-span-2'}`}>
         {!isEditing ? (
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={onOpenDetail} className="flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label={t('livestock.openProfile', { name: fish.name })}>
+            <button type="button" onClick={onOpenDetail} className="flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-[#F4F7F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30" aria-label={t('livestock.openProfile', { name: fish.name })}>
               <img src={getSpeciesDisplayImage(fish)} alt={fish.name} className={`h-[88%] w-[88%] object-contain ${getSpeciesImageClass(fish)}`} />
             </button>
             <div className="min-w-0 flex-1 pr-10">
               <h3 className="truncate text-sm font-black text-ink">{getSpeciesNameLocalized(fish, isEn)}</h3>
               <p className="mt-1 text-[11px] font-bold leading-5 text-ink/48">{summarize(record, t)}</p>
               {observation && <p className="mt-1 line-clamp-2 text-[10px] font-semibold leading-4 text-amber-700">{t('livestock.observePrefix')}{observation}</p>}
-              <button type="button" onClick={() => onEditingChange(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-emerald-50 px-3 text-xs font-black text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+              <button type="button" onClick={() => onEditingChange(true)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#F4F7F8] px-3 text-xs font-black text-[#1E3F4B] hover:bg-[#1E3F4B]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30">
                 <Pencil className="h-3.5 w-3.5" />{t('livestock.manageGroups')}
               </button>
             </div>
@@ -382,12 +382,12 @@ export function LivestockBatchCard({
         ) : (
           <div className="bg-[#FBFAF6]">
             <header className="border-b border-border bg-white px-4 py-4 md:px-5">
-              <button type="button" onClick={requestClose} disabled={isSaving} className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-xs font-black text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50">
+              <button type="button" onClick={requestClose} disabled={isSaving} className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-xs font-black text-[#1E3F4B] hover:bg-[#F4F7F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30 disabled:opacity-50">
                 <ArrowLeft className="h-4 w-4" />
                 {t('livestock.backToList')}
               </button>
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl bg-emerald-50">
+                <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#F4F7F8]">
                   <img src={getSpeciesDisplayImage(fish)} alt="" className={`h-[88%] w-[88%] object-contain ${getSpeciesImageClass(fish)}`} />
                 </span>
                 <span className="min-w-0">
@@ -408,7 +408,7 @@ export function LivestockBatchCard({
                   const active = step === taskStep;
                   const complete = step < taskStep;
                   return (
-                    <li key={label} className={`rounded-2xl px-2 py-2.5 text-center text-[11px] font-black ${active ? 'bg-emerald-700 text-white shadow-sm' : complete ? 'bg-emerald-50 text-emerald-800' : 'bg-white text-ink/38'}`}>
+                    <li key={label} className={`rounded-2xl px-2 py-2.5 text-center text-[11px] font-black ${active ? 'bg-[#1E3F4B] text-white shadow-sm' : complete ? 'bg-[#F4F7F8] text-[#1E3F4B]' : 'bg-white text-ink/38'}`}>
                       <span className="mr-1">{complete ? <Check className="inline h-3.5 w-3.5" /> : step}</span>{label}
                     </li>
                   );
@@ -422,7 +422,7 @@ export function LivestockBatchCard({
                   {sourceBatches.length > 1 && (
                     <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={isEn ? 'Choose group' : '选择批次'}>
                       {sourceBatches.map((batch, index) => (
-                        <button key={batch.id} type="button" role="radio" aria-checked={batch.id === selectedSourceBatch.id} onClick={() => selectBatch(batch)} className={`min-h-14 rounded-2xl border px-3 py-2 text-left text-xs font-black ${batch.id === selectedSourceBatch.id ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-border bg-white text-ink/55 hover:bg-bg'}`}>
+                        <button key={batch.id} type="button" role="radio" aria-checked={batch.id === selectedSourceBatch.id} onClick={() => selectBatch(batch)} className={`min-h-14 rounded-2xl border px-3 py-2 text-left text-xs font-black ${batch.id === selectedSourceBatch.id ? 'border-[#1E3F4B] bg-[#F4F7F8] text-[#1E3F4B]' : 'border-border bg-white text-ink/55 hover:bg-bg'}`}>
                           {t('livestock.groupTitle', { index: index + 1 })}<span className="mt-1 block text-[10px] font-semibold opacity-65">{batch.quantity} {isEn ? 'animals' : '条/只'} · {batch.entryDate.slice(0, 10)}</span>
                         </button>
                       ))}
@@ -460,16 +460,16 @@ export function LivestockBatchCard({
               )}
 
               {taskStep === 3 && (
-                <section className="rounded-[22px] border border-emerald-200 bg-white p-4 shadow-sm">
+                <section className="rounded-[22px] border border-[#1E3F4B]/18 bg-white p-4 shadow-sm">
                   <h3 className="text-base font-black text-ink">{isEn ? 'Review before saving' : '保存前核对'}</h3>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <div className="rounded-2xl bg-bg px-3 py-3">
                       <div className="text-[10px] font-black uppercase tracking-wide text-ink/40">{isEn ? 'Before' : '修改前'}</div>
                       <p className="mt-1 text-xs font-bold leading-5 text-ink/65">{summarize(record, t)}</p>
                     </div>
-                    <div className="rounded-2xl bg-emerald-50 px-3 py-3">
-                      <div className="text-[10px] font-black uppercase tracking-wide text-emerald-700">{isEn ? 'After' : '修改后'}</div>
-                      <p className="mt-1 text-xs font-black leading-5 text-emerald-900">{summarize(draft, t)}</p>
+                    <div className="rounded-2xl bg-[#F4F7F8] px-3 py-3">
+                      <div className="text-[10px] font-black uppercase tracking-wide text-[#1E3F4B]">{isEn ? 'After' : '修改后'}</div>
+                      <p className="mt-1 text-xs font-black leading-5 text-[#1E3F4B]">{summarize(draft, t)}</p>
                     </div>
                   </div>
                   <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-3 text-xs font-semibold leading-5 text-amber-900">{targetQuantity < (selectedSourceBatch?.quantity || 0)
@@ -484,11 +484,11 @@ export function LivestockBatchCard({
             <footer className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-border bg-white/95 px-4 py-3 backdrop-blur md:px-5">
               <button type="button" onClick={taskStep === 1 ? requestClose : () => { if (taskStep === 3) setDraft(record); setTaskStep(previous => previous === 3 ? 2 : 1); }} disabled={isSaving} className="min-h-11 rounded-full border border-border px-4 text-sm font-black text-ink/60 disabled:opacity-50">{taskStep === 1 ? t('livestock.cancel') : (isEn ? 'Previous' : '上一步')}</button>
               {taskStep === 1 ? (
-                <button type="button" onClick={() => setTaskStep(2)} className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-black text-white">{isEn ? 'Next: choose state' : '下一步：选择体态'}</button>
+                <button type="button" onClick={() => setTaskStep(2)} className="min-h-11 rounded-full bg-[#1E3F4B] px-5 text-sm font-black text-white">{isEn ? 'Next: choose state' : '下一步：选择体态'}</button>
               ) : taskStep === 2 ? (
-                <button type="button" onClick={prepareReview} disabled={!hasPendingSelection} className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-black text-white disabled:opacity-50">{isEn ? 'Review changes' : '核对修改'}</button>
+                <button type="button" onClick={prepareReview} disabled={!hasPendingSelection} className="min-h-11 rounded-full bg-[#1E3F4B] px-5 text-sm font-black text-white disabled:opacity-50">{isEn ? 'Review changes' : '核对修改'}</button>
               ) : (
-                <button type="button" onClick={() => void save()} disabled={isSaving || JSON.stringify(draft) === JSON.stringify(record)} className="min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-black text-white disabled:opacity-50">{isSaving ? t('livestock.saving') : t('livestock.saveChanges')}</button>
+                <button type="button" onClick={() => void save()} disabled={isSaving || JSON.stringify(draft) === JSON.stringify(record)} className="min-h-11 rounded-full bg-[#1E3F4B] px-5 text-sm font-black text-white disabled:opacity-50">{isSaving ? t('livestock.saving') : t('livestock.saveChanges')}</button>
               )}
             </footer>
           </div>

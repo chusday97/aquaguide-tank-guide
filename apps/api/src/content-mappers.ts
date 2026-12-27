@@ -7,6 +7,10 @@ import type {
   SupportedLocale,
 } from '../../../packages/contracts/src/index';
 import { apiConfig } from './config';
+import type { ReviewedCompatibilityProfileDto } from '../../../packages/contracts/src/compatibility-runtime';
+import { fishData } from '../../../src/data/fishData';
+import { getCompatibilitySpeciesOverview } from '../../../src/services/compatibility/compatibility-species-overview.service';
+import { buildSpeciesKnowledgeProfile } from '../../../src/modules/knowledge/speciesKnowledge';
 
 type DbRow = Record<string, any>;
 
@@ -133,6 +137,93 @@ export const mapSpeciesDetail = (row: DbRow, requestedLocale: SupportedLocale = 
   };
 };
 
+// Public catalog display only. Reuse the atlas's reviewed exact-object knowledge
+// without changing stored snapshots, approving new fields, or creating a
+// compatibility profile. Preserve independently changed cloud values.
+export const withAtlasReviewedCareDisplay = (detail: SpeciesDetailDto): SpeciesDetailDto => {
+  const fish = fishData.find(item => item.id === detail.catalogKey);
+  const exactName = (name: string | undefined) => (name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!fish || !exactName(fish.scientificName)
+    || exactName(fish.scientificName) !== exactName(detail.scientificName)) return detail;
+  const overview = getCompatibilitySpeciesOverview(fish);
+  if (overview.identityHeld) return detail;
+
+  const result = { ...detail };
+  const matchesLegacyNumber = (current: number | null | undefined, legacy: number | undefined) =>
+    current == null || (legacy != null && Number.isFinite(legacy) && current === legacy);
+  const numbers = (text: string) => (text.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const [oldTempMin, oldTempMax] = numbers(fish.waterTemperature);
+  const [oldPhMin, oldPhMax] = numbers(fish.phLevel);
+  const temp = overview.reviewedRanges.temperature;
+  if (temp && overview.temperature.reviewed && detail.waterTemperatureText === fish.waterTemperature
+    && matchesLegacyNumber(detail.waterTemperatureMinC, oldTempMin)
+    && matchesLegacyNumber(detail.waterTemperatureMaxC, oldTempMax)) {
+    result.waterTemperatureText = overview.temperature.value;
+    result.waterTemperatureMinC = temp.min;
+    result.waterTemperatureMaxC = temp.max;
+  }
+  const ph = overview.reviewedRanges.ph;
+  if (ph && overview.ph.reviewed && detail.phLevelText === fish.phLevel
+    && matchesLegacyNumber(detail.phMin, oldPhMin) && matchesLegacyNumber(detail.phMax, oldPhMax)) {
+    result.phLevelText = overview.ph.value;
+    result.phMin = ph.min;
+    result.phMax = ph.max;
+  }
+  const tank = overview.reviewedTank;
+  const [oldTank] = numbers(fish.tankSize);
+  if (tank?.minVolumeLiters != null && overview.space.reviewed
+    && detail.tankSizeText === fish.tankSize
+    && matchesLegacyNumber(detail.minTankLiters, oldTank)
+    && (detail.minTankLengthCm == null || detail.minTankLengthCm === tank.minLengthCm)) {
+    result.tankSizeText = overview.space.value;
+    result.minTankLiters = tank.minVolumeLiters;
+    if (tank.minLengthCm != null) result.minTankLengthCm = tank.minLengthCm;
+  }
+  const space = buildSpeciesKnowledgeProfile(fish).knowledge.spaceAndGrowth;
+  const adult = space?.evidence.reviewStatus === 'reviewed' ? space.adultLengthCm : undefined;
+  if (detail.adultLengthMinCm == null && detail.adultLengthMaxCm == null
+    && adult?.max != null && Number.isFinite(adult.max)) {
+    result.adultLengthMaxCm = adult.max;
+    if (adult.min != null && Number.isFinite(adult.min)) result.adultLengthMinCm = adult.min;
+  }
+
+  // Exact stale snapshot correction: the old short-cichlid record accidentally
+  // used the betta text. Do not replace arbitrary newer operator-authored copy.
+  if (detail.catalogKey === 'sp_0017' && detail.localization?.resolvedLocale === 'zh-CN'
+    && detail.housingReason === '斗鱼有明显领地意识，同类或长鳍鱼混养容易追咬；新手更适合单独饲养或非常谨慎搭配底栖温和生物。'
+    && fish.housingReason) {
+    result.housingReason = fish.housingReason;
+    if (detail.housingMode === '建议单养' && fish.housingMode) result.housingMode = fish.housingMode;
+  }
+  return result;
+};
+
+// Snapshots and reviewed Compatibility authority have independent versions.
+// Replace embedded (potentially stale) profile only with exact reviewed-db facts.
+// Raw catalog care values remain references, not newly approved science.
+export const withLiveReviewedCompatibilityProfile = (
+  detail: SpeciesDetailDto,
+  profile: ReviewedCompatibilityProfileDto | null | undefined,
+): SpeciesDetailDto => {
+  const { compatibilityProfile: _snapshotProfile, ...base } = withAtlasReviewedCareDisplay(detail);  if (!profile || profile.catalogKey !== detail.catalogKey
+    || profile.reviewStatus !== 'reviewed'
+    || !Number.isInteger(profile.version) || profile.version < 1
+    || !profile.requiredFacts?.length || !profile.citations?.length
+    || profile.citations.some(source => source.reviewStatus !== 'reviewed')) return base;
+  return {
+    ...base,
+    compatibilityProfile: {
+      behaviorTraits: profile.behaviorTraits,
+      ...(profile.minimumGroupSize == null ? {} : { minimumGroupSize: profile.minimumGroupSize }),
+      predationTargets: profile.predationTargets,
+      confidence: profile.confidence,
+      reviewStatus: 'reviewed',
+      citations: profile.citations,
+      requiredFacts: profile.requiredFacts,
+      ...(profile.stockingGuidance ? { stockingGuidance: profile.stockingGuidance } : {}),
+    },
+  };
+};
 export const mapCareArticleSummary = (row: DbRow, requestedLocale: SupportedLocale = 'zh-CN'): CareArticleSummaryDto => {
   const assets = currentAssets(row.care_article_assets);
   const translation = resolveTranslation(row.care_article_translations, requestedLocale);

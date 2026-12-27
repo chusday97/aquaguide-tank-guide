@@ -1,9 +1,11 @@
+> **HISTORICAL CONVERGENCE LEDGER.** The 2026-08 source-convergence milestone is closed; this file is not the current work queue or branch status. See root `CURRENT_STATE.md` and `.ai/PROJECT_STATE.json` only for historical release metadata.
+
 # Main Convergence Ledger
 
 Status: `IN_PROGRESS`
 
 ## Fixed references
-
+Status: `CLOSED_HISTORICAL` (main source convergence completed 2026-08-30)
 - Release base: `origin/main@ed0cf380`
 - Product reference: `origin/codex/unified-rc-visual-v1@8b36a15b`
 - Historical business reference: `origin/integration/aquaguide-rc1@895f2f39`

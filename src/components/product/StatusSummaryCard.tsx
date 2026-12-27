@@ -97,7 +97,7 @@ const levelTone: Record<AquariumStatusLevel, TagPillTone> = {
 };
 
 const levelStyles: Record<AquariumStatusLevel, string> = {
-  normal: 'border-emerald-100 bg-[linear-gradient(145deg,#ffffff,#edf8f1)] text-emerald-700',
+  normal: 'border-[#1E3F4B]/10 bg-[#FAF9F6] text-[#1E3F4B]',
   needs_attention: 'border-amber-100 bg-[linear-gradient(145deg,#ffffff,#fff8e8)] text-amber-700',
   urgent: 'border-red-100 bg-[linear-gradient(145deg,#ffffff,#fff2f2)] text-red-600',
   insufficient_data: 'border-sky-100 bg-[linear-gradient(145deg,#ffffff,#eff8ff)] text-sky-700',
@@ -199,14 +199,14 @@ export function StatusSummaryCard({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onClick={handleClick}
-        className={`flex touch-none items-center justify-between gap-2.5 text-left text-ink/75 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+        className={`flex touch-none items-center justify-between gap-2.5 text-left text-ink/75 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/30 ${
           panelLevel === 'collapsed'
-            ? 'h-8 px-3 rounded-full bg-transparent hover:text-emerald-900'
+            ? 'h-8 px-3 rounded-full bg-transparent hover:text-[#1E3F4B]'
             : 'min-h-10 w-full rounded-[16px] bg-white/50 px-3.5 backdrop-blur-xs'
         }`}
       >
         <span className="flex items-center gap-1.5 min-w-0">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <span className="h-2 w-2 rounded-full bg-[#1E3F4B] animate-pulse shrink-0" />
           <span className="truncate text-[11px] font-bold tracking-tight">{t('aquarium.todayAction')} · {action.task.title}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-ink/50 bg-white/60 rounded-full px-2 py-0.5 shadow-2xs">
@@ -217,7 +217,7 @@ export function StatusSummaryCard({
       {panelLevel === 'half' && (
         <div className="flex items-center gap-3 rounded-[15px] bg-white/65 p-3">
           <div className="min-w-0 flex-1"><div className="text-[11px] font-black text-ink">{action.label}</div><div className="mt-1 truncate text-[12px] font-black text-ink">{action.task.title}</div></div>
-          {hasPrimaryAction && <Button type="button" data-aquarium-primary="today-action" onClick={onPrimaryAction} className="min-h-11 shrink-0 rounded-full bg-emerald-800 px-3 text-[11px] font-black text-white">{action.task.primaryLabel}</Button>}
+          {hasPrimaryAction && <Button type="button" data-aquarium-primary="today-action" onClick={onPrimaryAction} className="min-h-11 shrink-0 rounded-full bg-[#1E3F4B] px-3 text-[11px] font-black text-white">{action.task.primaryLabel}</Button>}
         </div>
       )}
       <div className={panelLevel === 'expanded' ? '' : 'hidden'}>
@@ -258,7 +258,7 @@ export function StatusSummaryCard({
           type="button"
           data-aquarium-primary="today-action"
           onClick={onPrimaryAction}
-          className="mt-auto h-11 w-full rounded-full bg-emerald-800 px-4 text-[12px] font-black text-white shadow-none hover:bg-emerald-900"
+          className="mt-auto h-11 w-full rounded-full bg-[#1E3F4B] px-4 text-[12px] font-black text-white shadow-none hover:bg-[#162F38]"
         >
           {action.task.primaryLabel}
         </Button>
@@ -267,7 +267,7 @@ export function StatusSummaryCard({
       <section id="care-plan" className="mt-3 rounded-[17px] border border-white/80 bg-white/72 p-3 text-ink shadow-sm">
         <div className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] text-left">
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F7F8] text-[#1E3F4B]">
               <CalendarDays className="h-4 w-4" />
             </span>
             <span className="min-w-0">
@@ -282,7 +282,7 @@ export function StatusSummaryCard({
                 onClick={onToggleCarePlan}
                 aria-expanded={showCarePlan}
                 data-disclosure-purpose="overflow_list"
-                className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[10px] font-black text-ink/52 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[10px] font-black text-ink/52 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/25"
               >
                 {showCarePlan
                   ? t('aquarium.collapse')
@@ -299,7 +299,7 @@ export function StatusSummaryCard({
             <button
               type="button"
               onClick={onBrowseCare}
-              className="min-h-11 shrink-0 rounded-full bg-white px-3 text-[10px] font-black text-emerald-700 shadow-sm"
+              className="min-h-11 shrink-0 rounded-full bg-white px-3 text-[10px] font-black text-[#1E3F4B] shadow-sm"
             >
               {t('aquarium.browseCare')}
             </button>
@@ -318,10 +318,10 @@ export function StatusSummaryCard({
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <button type="button" onClick={() => onOpenCarePlan(item.id)} className="min-h-11 rounded-full bg-emerald-700 px-3 text-[10px] font-black text-white">
+                  <button type="button" onClick={() => onOpenCarePlan(item.id)} className="min-h-11 rounded-full bg-[#1E3F4B] px-3 text-[10px] font-black text-white">
                     {t('aquarium.viewGuide')}
                   </button>
-                  <button type="button" onClick={() => onCompleteCarePlan(item.id)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-emerald-50 px-2.5 text-[10px] font-black text-emerald-700">
+                  <button type="button" onClick={() => onCompleteCarePlan(item.id)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#F4F7F8] px-2.5 text-[10px] font-black text-[#1E3F4B]">
                     <Check className="h-3 w-3" />{t('aquarium.complete')}
                   </button>
                   <button type="button" onClick={() => onRescheduleCarePlan(item.id)} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[10px] font-black text-ink/48 hover:bg-bg">

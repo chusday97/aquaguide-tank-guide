@@ -28,12 +28,15 @@ const predator = makeFish({ id: 'predator', name: '大型捕食鱼', size: 'Larg
 const incomplete = makeFish({ id: 'incomplete', name: '资料缺失鱼', waterTemperature: '' });
 
 const unreviewed = evaluateSpeciesCombination([peacefulA, peacefulB]);
-assert.equal(unreviewed.status, 'insufficient_data');
+assert.equal(unreviewed.status, 'caution', 'catalog values without reviewed critical facts must remain a cautious preliminary screen');
 assert.equal(unreviewed.metadata.scope, 'species_only');
 assert.ok(unreviewed.missingData.some(rule => rule.code === 'behavior_evidence_unreviewed'));
-
+assert.ok(unreviewed.warningRules.some(rule => rule.code === 'screening_identity_unresolved'));
+assert.ok(unreviewed.suggestions.some(item => item.includes('先确认实际物种或品系身份')));
 const caution = evaluateSpeciesCombination([peacefulA, territorial]);
-assert.equal(caution.status, 'insufficient_data');
+assert.equal(caution.status, 'caution');
+assert.ok(caution.warningRules.some(rule => rule.code === 'catalog_territoriality_unverified'),
+  'unreviewed catalog temperament remains a flagged but unverified contextual caution');
 
 const reviewedPredator = { ...predator, id: 'sp_0049', name: '珍珠赤雷龙' };
 const blockedForward = evaluateSpeciesCombination([reviewedPredator, peacefulA]);
@@ -46,6 +49,6 @@ assert.equal(insufficient.status, 'insufficient_data');
 
 const needsMore = evaluateSpeciesCombination([peacefulA]);
 assert.equal(needsMore.status, 'insufficient_data');
-assert.equal(needsMore.missingData[0]?.code, 'species_evidence_unreviewed');
+assert.equal(needsMore.missingData[0]?.code, 'missing_species_pair');
 
-console.log('mini compatibility: reviewed blockers and unreviewed evidence gate passed');
+console.log('mini compatibility: preliminary four-tier screen, explicit risk preservation, and stocking boundary passed');

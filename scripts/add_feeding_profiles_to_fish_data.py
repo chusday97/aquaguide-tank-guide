@@ -165,20 +165,8 @@ def fallback_profile(fish):
             "sourceName": "rule_fallback",
         }
 
-    if any(x in blob for x in ["水草", "草", "榕", "藻", "萍", "蕨", "椒草"]):
-        return {
-            "dietType": "Autotroph",
-            "feedingType": "光合作用",
-            "recommendedFoods": "充足光照+根肥/液肥+稳定二氧化碳",
-            "feedingFrequency": "按水草状态每周少量补肥",
-            "portionRule": "少量多次，避免一次性过量导致藻类爆发",
-            "feedingLayer": "造景/底床",
-            "avoidFoods": "过量肥料；长时间弱光；底床贫瘠",
-            "specialNotes": "水草不是投喂对象，核心是光照、底床、肥料和二氧化碳平衡。",
-            "confidence": "0.75",
-            "sourceName": "rule_fallback",
-        }
-
+    # Life-type tokens must win over incidental plant substrings in animal names.
+    # Example: "大和藻虾" contains "藻" but is a shrimp, not a photosynthetic plant.
     if any(x in blob for x in ["虾", "螺", "蟹"]):
         return {
             "dietType": "Omnivore",
@@ -190,6 +178,20 @@ def fallback_profile(fish):
             "avoidFoods": "含铜药物；长期残饵；过量动物蛋白",
             "specialNotes": "虾螺对水质和药物敏感，补喂要少，成熟缸内自然藻膜很重要。",
             "confidence": "0.78",
+            "sourceName": "rule_fallback",
+        }
+
+    if any(x in blob for x in ["水草", "草", "榕", "藻", "萍", "蕨", "椒草"]):
+        return {
+            "dietType": "Autotroph",
+            "feedingType": "光合作用",
+            "recommendedFoods": "充足光照+根肥/液肥+稳定二氧化碳",
+            "feedingFrequency": "按水草状态每周少量补肥",
+            "portionRule": "少量多次，避免一次性过量导致藻类爆发",
+            "feedingLayer": "造景/底床",
+            "avoidFoods": "过量肥料；长时间弱光；底床贫瘠",
+            "specialNotes": "水草不是投喂对象，核心是光照、底床、肥料和二氧化碳平衡。",
+            "confidence": "0.75",
             "sourceName": "rule_fallback",
         }
 

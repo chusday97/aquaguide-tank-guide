@@ -1,3 +1,5 @@
+> **HISTORICAL HANDOFF — 2026-09-08.** Not current status or next action. Use root `CURRENT_STATE.md`, root `BACKLOG.md`, and `.ai/ACTIVE_STAGE_CONTRACT.md`.
+
 # AquaGuide Handoff — Latest
 
 ## 2026-09-08 UI 分支收敛基础步骤（当前）

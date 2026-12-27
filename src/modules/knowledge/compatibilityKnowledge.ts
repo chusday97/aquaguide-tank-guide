@@ -1,7 +1,8 @@
 import type { Aquarium, Fish, AquariumSpeciesBatch, CompatibilityLifeStage } from '../../types';
 import { evaluateTankCompatibility, type CompatibilityEvidenceProvider, type TankCompatibilityResult, type TankCompatibilityRule, type TankCompatibilityStatus } from '../../services/compatibility/compatibility.service';
 import type { CompatibilityDecisionReadiness } from '../../../packages/domain-rules/src';
-import { getReviewedCompatibilityProfileForFish, getReviewedPairRule } from '../../data/compatibilityEvidence';
+import { getReviewedCompatibilityProfileForFish } from '../../data/compatibilityEvidence';
+import { getRuntimeReviewedPairRule } from '../../data/runtimeCompatibilityRegistry';
 import { consolidateCompatibilityRules } from '../../lib/compatibility/rule-semantics';
 import type { CompatibilityDecision, CompatibilityRelationship, CompatibilityRiskType, PairCompatibilityResult } from './knowledge.types';
 export type CompatibilityItem = {
@@ -38,6 +39,9 @@ const normalizeCompatibilityItems = (items: CompatibilityItem[]) => {
     bySpeciesId.set(speciesId, {
       ...current,
       quantity: getQuantity(current.quantity) + getQuantity(item.quantity),
+      existingBatches: current.existingBatches !== undefined || item.existingBatches !== undefined
+        ? [...(current.existingBatches ?? []), ...(item.existingBatches ?? [])] : undefined,
+      candidateLifeStage: item.candidateLifeStage ?? current.candidateLifeStage,
       origin: current.origin === 'candidate' || item.origin === 'candidate'
         ? 'candidate'
         : current.origin || item.origin,
@@ -130,8 +134,12 @@ const toRelationship = (
 });
 
 const mergeDirectionalResults = (results: TankCompatibilityResult[]): TankCompatibilityResult => {
+  const speciesOnly = results.length > 0 && results.every(result => result.metadata.scope === 'species_only');
+  const effectiveStatusRank: Record<TankCompatibilityStatus, number> = speciesOnly
+    ? { compatible: 0, insufficient_data: 1, caution: 2, not_recommended: 3 }
+    : statusRank;
   const status = results.reduce<TankCompatibilityStatus>((current, result) => (
-    statusRank[result.status] > statusRank[current] ? result.status : current
+    effectiveStatusRank[result.status] > effectiveStatusRank[current] ? result.status : current
   ), 'compatible');
   const blockingRules = consolidateCompatibilityRules(results.flatMap(result => result.blockingRules));
   const warningRules = consolidateCompatibilityRules(results.flatMap(result => result.warningRules));
@@ -177,9 +185,13 @@ const annotatePairInference = (
   itemB: CompatibilityItem,
   evidenceProvider?: CompatibilityEvidenceProvider,
 ): TankCompatibilityResult => {
-  if (result.status === 'not_recommended' || getReviewedPairRule(itemA.species.id, itemB.species.id)) {
-    return result;
-  }
+  // A reviewed direct PairRule loaded from Git/DB already supports the pair.
+  // The old static-only lookup incorrectly added 'no direct research' even
+  // after the runtime Authority had formally accepted a positive rule.
+  const pairRule = evidenceProvider
+    ? evidenceProvider.getPairRule(itemA.species.id, itemB.species.id)
+    : getRuntimeReviewedPairRule(itemA.species.id, itemB.species.id);
+  if (result.status === 'not_recommended' || pairRule) return result;
 
   const profileA = evidenceProvider?.getProfile(itemA.species.id) || getReviewedCompatibilityProfileForFish(itemA.species);
   const profileB = evidenceProvider?.getProfile(itemB.species.id) || getReviewedCompatibilityProfileForFish(itemB.species);
@@ -203,6 +215,40 @@ const annotatePairInference = (
   };
 };
 
+// Pair/whole-tank evaluation rotates each species into the candidate slot.
+// A recorded resident keeps its actual batch contexts during that rotation;
+// evaluate every recorded stage rather than choosing or guessing one.
+const evaluateItemAsCandidate = (
+  tank: Aquarium | null | undefined,
+  candidate: CompatibilityItem,
+  peers: CompatibilityItem[],
+  evidenceProvider?: CompatibilityEvidenceProvider,
+): TankCompatibilityResult => {
+  const residentBatches = tank && candidate.origin === 'existing' && !candidate.candidateLifeStage
+    ? candidate.existingBatches?.filter(batch => batch.quantity > 0) : undefined;
+  const contexts = residentBatches?.length
+    ? residentBatches.map(batch => ({ lifeStage: batch.lifeStage, reproductiveState: batch.reproductiveState }))
+    : [{ lifeStage: candidate.candidateLifeStage ?? 'unknown' as const, reproductiveState: 'unknown' as const }];
+  return mergeDirectionalResults(contexts.map(candidateContext => evaluateTankCompatibility({
+    scope: tank ? 'tank' : 'species_only',
+    intent: tank ? 'planned_addition' : 'record_existing',
+    tank,
+    existingSpecies: peers.map(item => ({
+      species: item.species,
+      record: { quantity: getQuantity(item.quantity), batches: item.existingBatches },
+    })),
+    candidateSpecies: candidate.species,
+    candidateQuantity: getQuantity(candidate.quantity),
+    candidateLifeStage: candidateContext.lifeStage,
+    candidateContext,
+    plannedPeerLifeStages: Object.fromEntries(peers
+      .filter(item => item.origin !== 'existing' && item.existingBatches === undefined
+        && item.candidateLifeStage && item.candidateLifeStage !== 'unknown')
+      .map(item => [item.species.id, item.candidateLifeStage!])),
+    evidenceProvider,
+  })));
+};
+
 const buildPairResult = (
   tank: Aquarium | null | undefined,
   itemA: CompatibilityItem,
@@ -211,22 +257,8 @@ const buildPairResult = (
 ): PairCompatibilityResult => {
   const quantityA = getQuantity(itemA.quantity);
   const quantityB = getQuantity(itemB.quantity);
-  const forwardResult = evaluateTankCompatibility({
-    tank,
-    existingSpecies: [{ species: itemA.species, record: { quantity: quantityA, batches: itemA.existingBatches } }],
-    candidateSpecies: itemB.species,
-    candidateQuantity: quantityB,
-    candidateLifeStage: itemB.candidateLifeStage,
-    evidenceProvider,
-  });
-  const reverseResult = evaluateTankCompatibility({
-    tank,
-    existingSpecies: [{ species: itemB.species, record: { quantity: quantityB, batches: itemB.existingBatches } }],
-    candidateSpecies: itemA.species,
-    candidateQuantity: quantityA,
-    candidateLifeStage: itemA.candidateLifeStage,
-    evidenceProvider,
-  });
+  const forwardResult = evaluateItemAsCandidate(tank, itemB, [itemA], evidenceProvider);
+  const reverseResult = evaluateItemAsCandidate(tank, itemA, [itemB], evidenceProvider);
   const rawResult = annotatePairInference(
     mergeDirectionalResults([forwardResult, reverseResult]),
     itemA,itemB,evidenceProvider,
@@ -261,19 +293,9 @@ const buildWholeTankResult = (
 ): TankCompatibilityResult | undefined => {
   if (items.length < 3) return undefined;
 
-  const results = items.map((candidate, candidateIndex) => evaluateTankCompatibility({
-    tank,
-    existingSpecies: items
-      .filter((_, index) => index !== candidateIndex)
-      .map(item => ({
-        species: item.species,
-        record: { quantity: getQuantity(item.quantity), batches: item.existingBatches },
-      })),
-    candidateSpecies: candidate.species,
-    candidateQuantity: getQuantity(candidate.quantity),
-    candidateLifeStage: candidate.candidateLifeStage,
-    evidenceProvider,
-  }));
+  const results = items.map((candidate, candidateIndex) => evaluateItemAsCandidate(
+    tank, candidate, items.filter((_, index) => index !== candidateIndex), evidenceProvider,
+  ));
 
   return mergeDirectionalResults(results);
 };
@@ -388,15 +410,30 @@ export const evaluateCompatibilityDecision = ({
   }
 
   const tankAggregateResult = buildWholeTankResult(tank, normalized, evidenceProvider);
-  const stageResults = buildRecordedLifeStageResults(tank, normalized, evidenceProvider);
+  // Individual life-stage and recorded-resident checks belong to a real tank.
+  // A species-only comparison must not fail because no individual fish age was entered.
+  const stageResults = tank ? buildRecordedLifeStageResults(tank, normalized, evidenceProvider) : [];
   const aggregateResult = pairResults.length > 0
     ? (() => {
       const pairs = buildAggregateResult(pairResults, tankAggregateResult);
-      return stageResults.length ? mergeDirectionalResults([pairs, ...stageResults]) : pairs;
+      // A same-species stage check cannot prove a cross-species pair by itself.
+      // When real pair results already exist, retain its actual risks/gaps but
+      // do not let an otherwise clear auxiliary check demand a second species.
+      const relevantStageResults = stageResults.filter(result => result.blockingRules.length > 0
+        || result.warningRules.length > 0
+        || result.missingData.some(rule => rule.code !== 'positive_pair_not_selected'));
+      return relevantStageResults.length ? mergeDirectionalResults([pairs, ...relevantStageResults]) : pairs;
     })()
     : stageResults.length
       ? mergeDirectionalResults(stageResults)
-      : evaluateTankCompatibility({ tank, candidateSpecies: normalized[0]?.species || null, candidateQuantity: normalized[0]?.quantity, evidenceProvider });
+      : evaluateTankCompatibility({
+        scope: tank ? 'tank' : 'species_only',
+        intent: tank ? 'planned_addition' : 'record_existing',
+        tank,
+        candidateSpecies: normalized[0]?.species || null,
+        candidateQuantity: normalized[0]?.quantity,
+        evidenceProvider,
+      });
   const primaryConflict = pairResults
     .filter(pair => pair.primaryReason)
     .sort((a, b) => severityRank(b.primaryReason!) - severityRank(a.primaryReason!))[0];

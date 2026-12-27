@@ -24,7 +24,7 @@ const speciesFor = (locale) => ({
 });
 const careFor = (locale) => ({
   id: '22222222-2222-4222-8222-222222222222',
-  catalogKey: 'guide_new_fish_acclimation',
+  catalogKey: 'care_01',
   title: locale === 'en' ? 'P0 Published New Fish Acclimation' : 'P0 已发布新鱼入缸',
   category: locale === 'en' ? 'Fish issues' : '鱼只异常',
   urgency: '高优先级',

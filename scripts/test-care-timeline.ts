@@ -91,18 +91,37 @@ const items = timeline.buildAquariumTimeline({
   aquarium,
   species: [fish],
   feedingRecords: [{ id: 'feed-1', aquariumId: aquarium.id, createdAt: '2026-07-04T09:00:00.000Z', type: 'feeding' }],
-  diagnosisRecords: [{
-    diagnosisId: 'check-1', aquariumId: aquarium.id, createdAt: '2026-07-04T10:00:00.000Z', problemType: '巡检', answers: {}, resultSummary: '状态正常', riskLevel: '低风险', suggestedActions: [], missingInfo: [], followUpNotes: [],
-  }],
+  diagnosisRecords: [
+    {
+      diagnosisId: 'check-1', aquariumId: aquarium.id, createdAt: '2026-07-04T10:00:00.000Z', problemType: '巡检', answers: {}, resultSummary: '状态正常', riskLevel: '低风险', suggestedActions: [], missingInfo: [], followUpNotes: [],
+    },
+    {
+      diagnosisId: 'review-1',
+      aquariumId: aquarium.id,
+      createdAt: '2026-07-04T11:00:00.000Z',
+      source: { type: 'home', title: 'collection-review:issue-1' },
+      problemType: '水体异常',
+      answers: {},
+      resultSummary: '浑浊已明显改善',
+      riskLevel: '低风险',
+      suggestedActions: [],
+      missingInfo: [],
+      followUpNotes: [],
+    },
+  ],
   reminders,
 });
 assert.deepEqual(new Set(items.map(item => item.eventType)), new Set(['aquarium_created', 'species_added', 'water_change', 'feeding', 'daily_check', 'care_plan_completed', 'life_stage_updated']));
 assert.equal(items.every((item, index) => index === 0 || new Date(items[index - 1].occurredAt) >= new Date(item.occurredAt)), true, 'timeline must be newest first');
 assert.equal(items.find(item => item.eventType === 'life_stage_updated')?.isInferred, false);
 assert.equal(items.find(item => item.eventType === 'water_change')?.isInferred, true);
+const reviewEvent = items.find(item => item.sourceId === 'review-1');
+assert.equal(reviewEvent?.title, '复查水体异常');
+assert.equal(reviewEvent?.payload.reviewOfDiagnosisId, 'issue-1', 'collection review lineage must survive timeline projection');
+assert.equal(reviewEvent?.payload.problemType, '水体异常');
 
 care.configureCareReminderRecurrence(nextReminder.id, false);
 assert.equal(care.getCareReminders().find(item => item.id === nextReminder.id)?.repeatEnabled, false);
 assert.equal(care.getCareReminders().some(item => item.id === reminder.id && item.completedAt), true, 'turning off recurrence must retain history');
 
-console.log('care timeline and recurring reminders verified: derivation, deduplication, next task and history retention');
+console.log('care timeline and recurring reminders verified: derivation, review lineage, deduplication, next task and history retention');

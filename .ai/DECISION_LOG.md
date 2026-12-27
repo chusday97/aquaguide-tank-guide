@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — NOT CURRENT STATUS OR NEXT ACTION.** Retained for traceability only. Current project state is root `CURRENT_STATE.md`; current backlog is root `BACKLOG.md`; sole active execution contract is `.ai/ACTIVE_STAGE_CONTRACT.md`. If this file conflicts with those sources, ignore the stale status below.
+
 # Decision Log
 
 ## 2026-08-28 — Species grouping for SEO

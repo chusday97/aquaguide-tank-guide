@@ -8,7 +8,7 @@ export interface PrimaryHubInfo {
 
 export const PRIMARY_HUBS: Record<PrimaryHubKey, PrimaryHubInfo> = {
   aquarium: { key: 'aquarium', path: '/', label: { zh: '鱼缸总览', en: 'Aquarium' } },
-  compatibility: { key: 'compatibility', path: '/compatibility', label: { zh: '混养计算', en: 'Compatibility' } },
+  compatibility: { key: 'compatibility', path: '/compatibility', label: { zh: '混养测算', en: 'Compatibility' } },
   encyclopedia: { key: 'encyclopedia', path: '/encyclopedia', label: { zh: '物种图鉴', en: 'Encyclopedia' } },
   care: { key: 'care', path: '/care', label: { zh: '养护指南', en: 'Care Guidance' } },
   collection: { key: 'collection', path: '/collection', label: { zh: '我的水族册', en: 'Collection' } },
@@ -25,7 +25,7 @@ export function resolvePrimaryHub(pathname: string): PrimaryHubInfo {
 }
 
 export function isPrimaryHubPath(pathname: string): boolean {
-  return Object.values(PRIMARY_HUBS).some(hub => hub.path === pathname);
+  return pathname === '/aquarium' || Object.values(PRIMARY_HUBS).some(hub => hub.path === pathname);
 }
 
 export interface NavigationEntry {
@@ -120,6 +120,8 @@ export class NavigationStack {
   public resolveBackTarget(currentPathname: string, currentSearch: string = ''): {
     backPath: string;
     primaryHub: PrimaryHubInfo;
+    previousHub: PrimaryHubInfo | null;
+    hasHistory: boolean;
     canGoBack: boolean;
     isPrimaryHub: boolean;
   } {
@@ -132,6 +134,8 @@ export class NavigationStack {
       return {
         backPath: fallback,
         primaryHub: hub,
+        previousHub: null,
+        hasHistory: false,
         canGoBack: currentPathname !== '/',
         isPrimaryHub: isPrimary,
       };
@@ -142,6 +146,8 @@ export class NavigationStack {
     return {
       backPath: previousEntry.fullPath,
       primaryHub: hub,
+      previousHub: resolvePrimaryHub(previousEntry.pathname),
+      hasHistory: true,
       canGoBack: true,
       isPrimaryHub: isPrimary,
     };

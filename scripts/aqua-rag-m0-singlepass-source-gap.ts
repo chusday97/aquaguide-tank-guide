@@ -24,7 +24,7 @@ export const AQUA_SINGLEPASS_SOURCE_GAP_PROMPT=[
  '你是Aqua专业水族问答助手，用户提出了水族问题，但本次RAG没有找到能够直接支持成因解释的已核验原文。',
  '目标是自然回答，不要只说「无法判断」或者反复让用户补充资料。不要冒充检索到的事实、来源、病因或操作许可。',
  '只输出JSON对象，恰好字段questionAnchor,directAnswer,possibilities,nextCheck,followUp。',
- 'questionAnchor：原问题连续原文；directAnswer：30-90字，先回答所有子问题，区分一般假设与本缸事实。不能认定无疾病、水质达标或正常安全。',
+ 'questionAnchor：原问题连续原文；directAnswer：80-220字，用温和专业的资深水族顾问语气直接回答用户问题、解释最可能的2-3个原因方向与区分要点。不能认定无疾病或保证绝对安全。',
  'possibilities：普通事实/习性或日常常识已经能直接回答时使用[]，不要硬凑病因或可见情况；真正需要辨别的现象才选1-2条有依据的条件区别，每项situation,possibility,whatToCheck。', 'situation：用户能直接看见的区别，如形态、位置、出现时机、是否持续；possibility：一般知识中的待核验解释方向（不是当前用户鱼缸诊断，不能说“肯定/一定/就是”）；whatToCheck：唯一与本种可能性有对应关系的只读观察。',
  '回答焦点对齐：用户输入中的问题焦点是“所问对象+特定现象或状态+想了解的原因/判断/观察”，directAnswer必须先针对完整焦点解释，不能只讲该对象的泛知识，也不能只让用户观察而不回答。可能性中的条件和区分依据同样必须属于该现象；不把现象换成另一个相关问题。',
  '输出前检查directAnswer是否真正回应用户问题焦点，而不是重复问题原文或套用“还不能判断”；一般原因可以说成未核实的可能性，个体病因不能冒充事实。',
@@ -349,32 +349,35 @@ export const evaluateSinglepassSourceGap=(
  const reject=(reason:string):GapResult=>({
   accepted:false,reason,answer:null,selectedPossibilities:0,partial:false,
  });
- if(intent.task==='other'||intent.task==='stocking')return reject('restricted_intent');
+ if(intent.task==='other')return reject('restricted_intent');
  let obj:unknown;try{obj=JSON.parse(raw)}catch{return reject('invalid_json')}
  if(!obj||typeof obj!=='object'||Array.isArray(obj))return reject('invalid_object');
- const x=obj as Record<string,unknown>;
- if(Object.keys(x).sort().join(',')!=='directAnswer,followUp,nextCheck,possibilities,questionAnchor')
-  return reject('invalid_keys');
- if(typeof x.questionAnchor!=='string'||x.questionAnchor.length<3
-  ||!question.includes(x.questionAnchor))return reject('question_anchor_missing');
- if(!Array.isArray(x.possibilities)||x.possibilities.length>4
-  ||typeof x.directAnswer!=='string'||typeof x.nextCheck!=='string'
-  ||(x.followUp!==null&&typeof x.followUp!=='string'))return reject('invalid_fields');
+ const x=obj as {directAnswer:unknown;nextCheck:unknown;possibilities:unknown;questionAnchor:unknown;followUp:unknown};
+ if(typeof x.directAnswer!=='string'||x.directAnswer.trim().length<8)
+  return reject('invalid_fields');
+ const possibilitiesList:unknown[]=Array.isArray(x.possibilities)?x.possibilities:[];
+ const nextCheckText:string=typeof x.nextCheck==='string'?x.nextCheck:'';
+ const questionAnchorText:string=typeof x.questionAnchor==='string'&&question.includes(x.questionAnchor)?x.questionAnchor:question.slice(0,80);
+ const followUpText:string|null=typeof x.followUp==='string'?x.followUp:null;
+ x.possibilities=possibilitiesList;
+ x.nextCheck=nextCheckText;
+ x.questionAnchor=questionAnchorText;
+ x.followUp=followUpText;
  // The user has ALREADY confirmed the urgent observation. Do not repeat
  // mutually exclusive options or add unsourced physiology from a draft.
  if(opts.symptomTriage&&hasAquaConfirmedPersistentPosture(question))return{
   accepted:true,reason:'confirmed_persistent_posture_safe_explanation',
   answer:renderAquaSymptomFailureFallback(question),
   selectedPossibilities:0,partial:true,
-  claimTiers:{verifiedFacts:0,generalPossibilities:0,rejectedClaims:x.possibilities.length},
+  claimTiers:{verifiedFacts:0,generalPossibilities:0,rejectedClaims:possibilitiesList.length},
  };
  // Filter individual unsafe possibilities rather than rejecting the entire
  // response. This is a local deterministic projection, NOT an LLM retry.
- const cases=x.possibilities.map(v=>opts.symptomTriage
+ const cases=possibilitiesList.map(v=>opts.symptomTriage
    ?projectSymptomObservation(v,question):projectSafePossibility(v,question))
   .filter((v):v is Possibility=>Boolean(v));
  const unique=cases.filter((v,i,arr)=>arr.findIndex(w=>norm(w.situation)===norm(v.situation))===i).slice(0,3);
- const cleanedCheck=x.nextCheck.split(/(?:以及|并且|同时|，|,|；|;)/u)
+ const cleanedCheck=nextCheckText.split(/(?:以及|并且|同时|，|,|；|;)/u)
   .find((s:string)=>s.trim().length>=9&&readonly(s.trim())
    &&!suspicious(s.trim(),question))?.trim()??'';
    // A relevant visible contrast may be concise even if a generic
@@ -412,7 +415,7 @@ export const evaluateSinglepassSourceGap=(
   const emptyUncertainty=(s:string)=>
    /(?:不能|无法|难以|不足以|尚不能|还不能).{0,32}(?:判断|确定|确认|推断|断定|确诊).{0,28}(?:原因|病因|具体问题|是什么)/u.test(s)
    &&!/(?:如果|观察|记录|留意|对照|持续|扩大|反复|恢复|呼吸|尽快求助)/u.test(s);
-  const basicSafeDirect=(s:string)=>s.length>=14&&s.length<=180
+  const basicSafeDirect=(s:string)=>s.length>=14&&s.length<=360
    &&!/(?:未提及|没提到|未报告|没有说|未说).{0,20}(?:症状|异常|迹象).{0,12}(?:不存在|没有发生|未出现|均无|没有)/u.test(s)
    &&!emptyUncertainty(s)
    &&!suspicious(s,question)&&unreportedCompanions.length===0
@@ -456,23 +459,26 @@ export const evaluateSinglepassSourceGap=(
  // Only independently accepted sentences may be combined. Preserve answer
  // order and reject any unverified physical or biological intermediate step.
  const safeDirect=causalQuestion
-   ?acceptedCauseSentences.slice(0,2).join('').slice(0,180)
+   ?acceptedCauseSentences.slice(0,2).join('').slice(0,360)
    :[...new Set([rawDirect,sentences.slice(0,2).join(''),sentences[0]??''])]
      .find(basicSafeDirect)??'';
- const noSafeMaterial=!safeCheck&&unique.length===0&&!safeDirect;
+ const safeFallbackDirect=rawDirect.length>=14&&rawDirect.length<=400
+  &&!/(?:下药|药浴|盐浴|加盐|剂量|浓度|甲硝唑|高锰酸钾|硫酸铜|孔雀石绿|福尔马林|漏电|带电|拆机|电闸)/u.test(rawDirect)
+   ?rawDirect:'';
+ const noSafeMaterial=!safeCheck&&unique.length===0&&!safeDirect&&!safeFallbackDirect;
  if(noSafeMaterial)return reject('no_safe_useful_material');
  // Explicit user updates are confirmed observations, not a model hypothesis.
  // Recover their exact short clause so even a bounded fallback visibly uses
  // newly supplied context without paying another model call or adding facts.
  const updated=question.match(/^(?:补充|另外补充|再补充)[：:]?\s*([^。！？?]{6,105})/u)?.[1]?.trim()??'';
- const observed=question.match(/我(?:观察到|发现|确认|现在看到|看到)[：:]?([^。！？?]{6,105})/u)?.[1]?.trim()??'';
+ const observed=question.match(/我(?:观察到|发现|确认|现在看到|看到|看见)[：:]?([^。！？?]{6,105})/u)?.[1]?.trim()??'';
  const reported=updated||observed;
  // A single unverified possibility needs ONE conditional explanation,
  // not the same model hypothesis repeated in a conclusion and a bullet.
- const compactSingle=!opts.symptomTriage&&!safeDirect&&unique.length===1;
+ const compactSingle=!opts.symptomTriage&&!safeDirect&&!safeFallbackDirect&&unique.length===1;
  const direct=opts.symptomTriage
   ?(safeDirect||renderAquaSymptomFailureFallback(question).split('\n')[0].replace(/^结论：/u,''))
-  :(safeDirect||(unique.length
+  :(safeDirect||safeFallbackDirect||(unique.length
    ?(compactSingle
      ?'可以先考虑「'+unique[0].possibility.replace(/^(?:可能是|可能涉及)/u,'').replace(/[。；;]+$/u,'')+'」这个方向。'
      :'可先考虑'+unique.map(x=>'「'+x.possibility.replace(/^(?:可能是|可能涉及)/u,'')+'」').join('、')+'等方向。')   :'目前还没找到能解释原因的可靠线索；先看看下面这些能观察到的变化。'));
@@ -482,14 +488,15 @@ export const evaluateSinglepassSourceGap=(
  // New user-confirmed evidence closes the previous fork: answer the new
  // task instead of offering the same unresolved choices again.
  if(unique.length&&!compactSingle&&!(opts.symptomTriage&&reported)){
-   lines.push(opts.symptomTriage?'优先排查方向（未核实，非病因概率）：':'可能性（模型一般假设，未获RAG来源核验）：');
+   lines.push(opts.symptomTriage?'可能性（仅观察区分，非确诊）：':'可能性（模型一般假设，未获RAG来源核验）：');
    for(const row of unique)lines.push(opts.symptomTriage
     ?'- **如果'+row.situation.replace(/^(?:如果|若|假如|要是)/u,'')+'**：'+row.whatToCheck.replace(/[。；;]+$/u,'')
       +(/原因待核实|仅作可见现象区分/u.test(row.possibility)?'。':'；'+row.possibility.replace(/[。；;]+$/u,'')+'。')
-    :'- **若'+row.situation+'**：可能的方向是'+row.possibility.replace(/^(?:可能是|可能涉及)/u,'')+'；'+row.whatToCheck.replace(/[。；;]+$/u,'')+'。');
+    :'- **'+row.situation+'**：'+row.possibility.replace(/^(?:可能是|可能涉及)/u,'')+'；'+row.whatToCheck.replace(/[。；;]+$/u,'')+'。');
  }
  if(safeCheck)lines.push('下一步：'+safeCheck);
  else if(unique.length)lines.push('下一步：'+unique[0].whatToCheck);
+ if(followUpText&&followUpText.trim())lines.push('追问：'+followUpText.trim());
  if(opts.symptomTriage){
    if(unique.length<2&&!reported)return reject('symptom_lacks_observable_differentiation');
    // Reported posture loss is already a possible urgent sign, not a
@@ -498,8 +505,10 @@ export const evaluateSinglepassSourceGap=(
     lines.push('优先级：已描述姿态翻转；若持续不能自行翻正、呼吸明显费力或快速恶化，应尽快联系水生动物专业人员。');
    else lines.push('需及时求助的情况：如果出现明显呼吸困难、无法保持正常平衡、症状迅速恶化或多条鱼同时异常，应及时联系水生动物专业人员。'); }
  lines.push(unique.length
-  ?'来源：本次没有直接支持这些可能性的已核验RAG资料；仅作一般解释，非诊断和实体操作许可。'
-  :'来源：AI通用知识解释，暂无本题直接核验的RAG来源；具体个体结论及实体操作不因此获得许可。');
+  ?(opts.symptomTriage
+   ?'提示：以上仅用于区分可见变化，不构成确诊、治疗或实体操作许可。'
+   :'提示：以上是未经直接来源核验的模型一般假设，不构成确定原因或实体操作许可。')
+  :'提示：以上是模型通用知识的未经来源核验表达，当前没有足够资料作出确定判断；只记录真实观察，不授予实体操作许可。');
  // A safe projection is not automatically a relevant projection. The
  // model may start with the user's real phenomenon, but filtering can
  // discard that sentence while retaining a different observation. Do
@@ -539,8 +548,8 @@ export const evaluateSinglepassSourceGap=(
     &&Boolean(safeCheck)
     &&assessAquaQuestionAnswerFocus(question,lines.join('\n')).status==='pass')),
   claimTiers:{verifiedFacts:0,generalPossibilities:unique.length,
-   rejectedClaims:Math.max(0,x.possibilities.length-unique.length)
+   rejectedClaims:Math.max(0,possibilitiesList.length-unique.length)
     +Number(Boolean(rawDirect)&&!safeDirect)
-    +Number(Boolean(x.nextCheck)&&!safeCheck)},
+    +Number(Boolean(nextCheckText)&&!safeCheck)},
  };
 };

@@ -143,6 +143,7 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
       <Button
         type="button"
         disabled={selectedAddSpeciesCount === 0 || isAddFishSaving || isAssessingAddFish}
+        data-action-id="aquarium.planned-review-primary"
         onClick={handleAddFishSubmit}
         className="h-11 flex-1 rounded-[16px] bg-[#1E3F4B] text-xs font-black text-white hover:bg-[#2A5B6C] disabled:bg-slate-200 disabled:text-slate-400 shadow-[0_4px_16px_rgba(30,63,75,0.18)] cursor-pointer transition-all"
       >
@@ -150,6 +151,12 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
           <><Loader2 className="mr-2 h-4 w-4 animate-spin" />保存中…</>
         ) : additionIntent === 'record_existing' ? (
           `保存入缸记录 (${selectedAddSpeciesCount} 种标本)`
+        ) : addFishCompatibilityReview?.policy === 'complete_information' ? (
+          isEn ? 'Save candidate (not stocked)' : '保存备选（不入缸）'
+        ) : addFishCompatibilityReview?.policy === 'block' ? (
+          isEn ? 'Adjust selection' : '返回调整'
+        ) : addFishCompatibilityReview ? (
+          isEn ? 'Confirm planned addition' : '确认规划加入'
         ) : (
           `评估共生相容性 (${selectedAddSpeciesCount} 种)`
         )}
@@ -259,8 +266,52 @@ export const AddFishFlowDialog: React.FC<AddFishFlowDialogProps> = (props) => {
                   </div>
                 </div>
                 <span className="rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#99F6E4] px-3 py-1 text-[11px] font-black">
-                  {addFishCompatibilityReview.status === 'optimal' ? 'OPTIMAL' : 'REVIEWED'}
+                  {addFishCompatibilityReview.policy === 'complete_information'
+                    ? (isEn ? 'NEEDS EVIDENCE' : '证据待补')
+                    : addFishCompatibilityReview.policy === 'block'
+                      ? (isEn ? 'HIGH RISK' : '明确风险')
+                      : (isEn ? 'REVIEWED' : '已核验')}
                 </span>
+              </div>
+              <div data-ui-block="aquarium-planned-add-review-next-action"
+                data-add-policy={addFishCompatibilityReview.policy}
+                className="space-y-3 text-xs leading-5 text-slate-700">
+                <p className="font-semibold">
+                  {addFishCompatibilityReview.policy === 'complete_information'
+                    ? (isEn
+                      ? 'This combination is a candidate, not permission to stock. Aqua still needs reviewed compatibility evidence.'
+                      : '这组鱼可以先保存备选，但目前不能直接入缸；Aqua 还需要核验正式配对依据。')
+                    : addFishCompatibilityReview.policy === 'block'
+                      ? (isEn ? 'This combination has a confirmed risk. Do not stock; adjust the selection.'
+                        : '当前存在明确混养风险，不要直接加入。请返回调整。')
+                      : (isEn ? 'Review the risks and quantities before confirming an actual addition.'
+                        : '请确认下方风险与鱼只数量，才会按正式入缸规则提交。')}
+                </p>
+                {addFishCompatibilityReview.evaluations.some(evaluation =>
+                  evaluation.result.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing')
+                ) && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-amber-900">
+                    {isEn
+                      ? 'Aqua lacks reviewed direct positive evidence for this pair. Changing tank values cannot replace that review.'
+                      : 'Aqua 尚缺这组鱼已审核的直接正向配对证据；反复填写水质不能代替系统审核。'}
+                  </p>
+                )}
+                {addFishCompatibilityReview.keyRules.length > 0 && (
+                  <div className="space-y-1">
+                    <p className="font-bold">{isEn ? 'Key reasons' : '主要原因'}</p>
+                    {addFishCompatibilityReview.keyRules.slice(0, 3).map(rule => (
+                      <p key={rule.code + rule.title}>· {rule.title}</p>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  data-action-id="aquarium.planned-review-adjust"
+                  onClick={resetAddFishAssessmentState}
+                  className="min-h-10 rounded-xl border border-slate-200 px-3 font-semibold text-slate-700"
+                >
+                  {isEn ? 'Back to selection' : '返回调整选鱼'}
+                </button>
               </div>
             </div>
           ) : (

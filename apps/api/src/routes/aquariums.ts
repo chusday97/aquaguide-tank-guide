@@ -183,6 +183,24 @@ export const readPublishedCatalogDecision = async (
   input: Parameters<typeof readPublishedCatalogCompatibilityContext>[0],
 ) => (await readPublishedCatalogCompatibilityContext(input)).decision;
 
+/** Planned stocking is a separate permission from the visible risk verdict.
+ * Evaluate this BEFORE add_aquarium_livestock RPC. Existing livestock recording
+ * remains factual and does not invoke planned-addition authorisation. */
+export const assertPlannedAdditionServerPolicy = (
+  addPolicy: ReturnType<typeof getCompatibilityDecision>['addPolicy'],
+): void => {
+  if (addPolicy === 'complete_information') {
+    throw new ApiError(400, 'COMPATIBILITY_INFORMATION_REQUIRED',
+      '缺少已审核的直接配对依据；请保留为备选，不能直接记录为已入缸。');
+  }
+  if (addPolicy === 'block') {
+    throw new ApiError(409, 'COMPATIBILITY_BLOCKED', '当前混养判断禁止规划加入该物种。');
+  }
+  if (addPolicy !== 'allow' && addPolicy !== 'confirm') {
+    throw new ApiError(400, 'COMPATIBILITY_INFORMATION_REQUIRED', '混养新增许可状态未知，请重新复核。');
+  }
+};
+
 export type PlannedCompatibilityItem = {
   speciesCatalogKey: string;
   quantity: number;
@@ -499,6 +517,9 @@ aquariumsRouter.post('/aquariums/:id/species', asyncRoute(async (request, respon
     if (serverDecision.status !== confirmation.status) {
       throw new ApiError(409, 'VERSION_CONFLICT', '混养复核结果已变化，请刷新后重新判断。');
     }
+    // Even an explicitly confirmed caution cannot bypass the reviewed
+    // direct-positive PairRule gate. Risk status and stocking policy differ.
+    assertPlannedAdditionServerPolicy(serverDecision.addPolicy);
     if (serverDecision.status === 'not_recommended') {
       throw new ApiError(409, 'COMPATIBILITY_BLOCKED', '当前混养复核阻止规划加入该物种。');
     }

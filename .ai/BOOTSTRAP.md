@@ -1,10 +1,24 @@
+## Agent 异常处理协议（Agent Failure Handling Protocol）
+
+**ACCEPTED — 2026-12-18；Aqua 与 FSNow 共用。** 启动时读取[工作区 AGENTS.md](</Users/chuchu/Documents/New project/AGENTS.md>)第 17 节；完整规范仅在该处维护，本段是共享入口，不建立新的治理或审批体系。
+
+- 工具异常先按 L1 平台安全、L2 连接、L3 第三方服务、L4 本机权限、L5 项目治理、L6 业务代码/数据分层，以原始错误和目标执行记录定位，未知就标明未知。
+- 明确安全拒绝停止该操作，不换工具、身份、编码或拆分请求绕过；临时连接故障才有限重试，结果未知先观察原任务。
+- 复用有效授权、既有健康检查、冻结候选与已通过证据；保全成果，继续独立允许的业务工作，不把单点失败扩大为全项目停工或另一个治理开发任务。
+- 阻塞时使用共享规范的 14 字段真实报告；只有实际执行/读回证据才可宣布对应操作解决。共享文件不可读也应如实定位，不反复重建规范或停止全部独立允许工作。
+- 本协议仅替代冲突的旧异常处理做法，不变更产品目标、数据 Reviewer、工具/系统权限或 Production 门禁，也不把文档接入视为既有故障已修复。
+
+## Accepted local-development override — 2026-12-10
+
+User approved loosening ordinary local development for this project. Follow `.ai/LOCAL_DEVELOPMENT_POLICY.md`; it supersedes older single-checkout/single-writer, mandatory begin/finish, per-edit reseal and global Dirty-stop requirements below. Default `--preflight` is local readiness; `--preflight --strict` retains full registration checks. Task worktrees invoke the canonical checker by absolute path from their own cwd. Authorized ordinary edits/tests/local commits can proceed; frozen behavior, protected governance, source review and all release/Production/credential approvals remain independent. Do not clean, reset or overwrite unrelated changes.
+
 # Aqua Agent Bootstrap
 
 Updated: 2026-10-26
 
 ## Local session startup guard (2026-11-21)
 
-From the **canonical pinned root only**, run `node scripts/test-documentation-authority.mjs --preflight` before any source or Authority edit; on nonzero exit stay read-only and report the precise conflict. Registered Dirty is protected by `.ai/consolidation/AQUA_AUTHORITY_DIRTY_BASELINE.json` and its matching receipt, not automatically cleaned. Regenerate that snapshot only after approved in-scope changes, actual tests, and root Authority update; never silently accept changed files, other branches or historical worktrees. `--seal` is local handoff recording, not Git commit, product signoff or release.
+From the **canonical pinned root only**, run `node scripts/test-documentation-authority.mjs --preflight` when starting or resuming work. After the first edit in the same authorized task, use the task-scope check in AGENTS.md with its pinned baseline and explicit paths before another edit. On a scope or startup failure, stay read-only and report the precise conflict. Registered Dirty is protected by `.ai/consolidation/AQUA_AUTHORITY_DIRTY_BASELINE.json` and its matching receipt, not automatically cleaned. Regenerate that snapshot only after approved in-scope changes, actual tests, and root Authority update; never silently accept changed files, other branches or historical worktrees. `--seal` is local handoff recording, not Git commit, product signoff or release.
 
 ## Local-commit Authority HEAD transition (2026-11-22)
 

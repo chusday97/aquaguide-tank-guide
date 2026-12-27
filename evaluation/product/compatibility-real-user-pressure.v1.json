@@ -143,26 +143,26 @@
       }
     },
     {
-      "id": "terminal-public-evidence-ceiling",
-      "title": "公开证据不足时保留证据边界，不误报“可以养”",
+      "id": "reviewed-soft-evidence-remains-actionable",
+      "title": "决策关键事实已审核时，剩余软风险证据边界仍输出带条件结论而不是退回暂时无法判断",
       "expectedBoundaryStage": "reviewed_facts",
       "firstDivergence": null,
       "probes": [
         {
           "stage": "identity_resolution",
-          "check": "identity is not misclassified as the blocker",
+          "check": "reviewed identity is not the blocker for a soft-evidence case",
           "pass": true,
           "detail": null
         },
         {
           "stage": "reviewed_facts",
-          "check": "public-evidence ceiling is explicit",
+          "check": "reviewed decision-critical facts keep the remaining evidence ceiling soft",
           "pass": true,
           "detail": null
         },
         {
           "stage": "action_plan",
-          "check": "evidence ceiling never turns into a safe action",
+          "check": "soft evidence ceiling remains an actionable conditional plan, not need-information",
           "pass": true,
           "detail": null
         },
@@ -180,10 +180,10 @@
         }
       ],
       "snapshot": {
-        "status": "insufficient_data",
-        "unknownReason": "public_evidence_insufficient",
+        "status": "caution",
+        "unknownReason": null,
         "ruleCodes": [
-          "species_public_evidence_insufficient"
+          "species_evidence_ceiling"
         ]
       }
     },
@@ -540,8 +540,7 @@
         "status": "not_recommended",
         "pairCount": 15,
         "blockingFamilies": [
-          "aggression",
-          "territory"
+          "aggression"
         ],
         "warningFamilies": [
           "aggression",
@@ -556,16 +555,6 @@
             "sourceRuleCode": "pair_rule_fin_nipping_long_fin_conflict",
             "speciesIds": [
               "sp_0436",
-              "sp_0439"
-            ]
-          },
-          {
-            "riskFamily": "territory",
-            "resolutionMode": "deterministic_clearance",
-            "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-            "sourceRuleCode": "territorial_conflict",
-            "speciesIds": [
-              "sp_0010",
               "sp_0439"
             ]
           }
@@ -674,6 +663,7 @@
       "snapshot": {
         "status": "caution",
         "warningFamilies": [
+          "predation",
           "space",
           "territory"
         ],
@@ -768,7 +758,8 @@
           "firstTarget": "territory",
           "remainingWarningCodes": [
             "territorial_pressure_context",
-            "tank_volume_below_species_minimum"
+            "tank_volume_below_species_minimum",
+            "predation_scope_uncertain"
           ]
         }
       }
@@ -833,16 +824,6 @@
               "sp_0011",
               "sp_0118"
             ]
-          },
-          {
-            "riskFamily": "territory",
-            "resolutionMode": "deterministic_clearance",
-            "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-            "sourceRuleCode": "territorial_conflict",
-            "speciesIds": [
-              "sp_0015",
-              "sp_0118"
-            ]
           }
         ]
       }
@@ -889,6 +870,7 @@
         "dataLimitation": "unresolved_identity",
         "missingCodes": [
           "behavior_evidence_unreviewed",
+          "species_identity_unresolved",
           "behavior_evidence_unreviewed"
         ],
         "blockingFamilies": [
@@ -1155,24 +1137,6 @@
           },
           {
             "order": 2,
-            "state": "next",
-            "riskFamily": "territory",
-            "action": "当前存在明确领地冲突；不要继续执行这组混养计划，应先分隔或更换冲突组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
-            "resolutionTarget": {
-              "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
-              "speciesIds": [
-                "sp_0010",
-                "sp_0439"
-              ]
-            },
-            "blockedByHardStop": false
-          },
-          {
-            "order": 3,
             "state": "deferred",
             "riskFamily": "group_size",
             "action": "把 黑裙鱼 计划数量从 6 调整到至少 12 条/只，再重新判断是否加入。",
@@ -1189,7 +1153,7 @@
             "blockedByHardStop": true
           },
           {
-            "order": 4,
+            "order": 3,
             "state": "deferred",
             "riskFamily": "ph",
             "action": "先确认 黑裙鱼 与 孔雀鱼 有可长期维持的共同 pH 区间，再决定是否加入。",
@@ -1263,21 +1227,22 @@
           },
           {
             "order": 2,
-            "state": "next",
+            "state": "deferred",
             "riskFamily": "territory",
-            "action": "当前存在明确领地冲突；不要继续执行这组混养计划，应先分隔或更换冲突组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
+            "action": "先不要加入 月光鱼；先为它与 接吻鱼 规划遮挡、退让路线和可立即分隔的方案。",
+            "sourceRuleCode": "territorial_pressure_context",
             "resolutionTarget": {
               "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "明确领地冲突已通过分隔或更换组合消除，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
+              "resolutionMode": "behavioral_recheck",
+              "criterion": "为 月光鱼 与 接吻鱼 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
+              "sourceRuleCode": "territorial_pressure_context",
               "speciesIds": [
+                "sp_0011",
                 "sp_0015",
                 "sp_0118"
               ]
             },
-            "blockedByHardStop": false
+            "blockedByHardStop": true
           },
           {
             "order": 3,
@@ -1384,20 +1349,20 @@
             },
             {
               "order": 2,
-              "state": "next",
+              "state": "deferred",
               "riskFamily": "space",
               "action": "至少需要 432L 水体且 120cm 缸长再考虑加入。",
-              "sourceRuleCode": "volume_too_small",
+              "sourceRuleCode": "tank_length_below_species_minimum",
               "resolutionTarget": {
                 "riskFamily": "space",
                 "resolutionMode": "parameter_recheck",
                 "criterion": "调整鱼缸尺寸或数量后重新评估；相关 tank length / volume / space 规则必须不再触发，并继续确认实际活动与进食正常。",
-                "sourceRuleCode": "volume_too_small",
+                "sourceRuleCode": "tank_length_below_species_minimum",
                 "speciesIds": [
                   "sp_0048"
                 ]
               },
-              "blockedByHardStop": false
+              "blockedByHardStop": true
             },
             {
               "order": 3,
@@ -1635,6 +1600,7 @@
       "snapshot": {
         "status": "insufficient_data",
         "domainRuleCodes": [
+          "predation_scope_uncertain",
           "territorial_pressure_context",
           "tank_volume_missing",
           "tank_temperature_unreported"
@@ -1647,7 +1613,7 @@
             "order": 1,
             "state": "current",
             "riskFamily": "space",
-            "action": "请先填写鱼缸长度；当前组合涉及已审核的 100cm 缸长 条件，填写后再重新评估。",
+            "action": "请先补齐鱼缸尺寸或实际水体容量，再重新评估空间是否满足要求。",
             "sourceRuleCode": "tank_volume_missing",
             "resolutionTarget": {
               "riskFamily": "space",
@@ -1662,12 +1628,12 @@
             "blockedByHardStop": false
           }
         ],
-        "primaryAction": "先填写鱼缸长度；这次判断涉及已审核的 100cm 缸长 条件，填写后再算一次。"
+        "primaryAction": "先补齐鱼缸长宽高（缸长）或实际水体容量，再算一次。"
       }
     },
     {
       "id": "multiple-hard-blocking-pairs-one-primary-output",
-      "title": "5 个物种出现多个不同 pair 硬阻断时，内部保留全部 blocker，但用户主层仍只给一个 dominant 原因和一个动作",
+      "title": "5 个物种出现多个不同 pair 硬阻断时，内部保留真实 hard blocker；territory 等 caution 不得因其他 hard block 被升级，用户主层仍只给一个 dominant 原因和一个动作",
       "expectedBoundaryStage": "presentation",
       "firstDivergence": null,
       "probes": [
@@ -1705,15 +1671,14 @@
       "snapshot": {
         "status": "not_recommended",
         "hardPairIds": [
-          "sp_0049__sp_0011",
-          "sp_0049__sp_0446",
+          "sp_0011__sp_0049",
+          "sp_0049__sp_0058",
           "sp_0049__sp_0431",
-          "sp_0049__sp_0058"
+          "sp_0049__sp_0446"
         ],
         "blockingFamilies": [
           "predation",
-          "housing",
-          "territory"
+          "housing"
         ],
         "actionSequence": [
           {
@@ -1753,21 +1718,24 @@
           },
           {
             "order": 3,
-            "state": "next",
+            "state": "deferred",
             "riskFamily": "territory",
-            "action": "不要加入 九间贝；它与 珍珠赤雷龙 存在明确领地冲突，应分隔或更换组合后再重新评估。",
-            "sourceRuleCode": "territorial_conflict",
+            "action": "先不要加入 月光鱼；先为它与 珍珠赤雷龙 规划遮挡、退让路线和可立即分隔的方案。",
+            "sourceRuleCode": "territorial_pressure_context",
             "resolutionTarget": {
               "riskFamily": "territory",
-              "resolutionMode": "deterministic_clearance",
-              "criterion": "珍珠赤雷龙 与 九间贝 已通过分隔或更换组合消除明确领地冲突，重新评估后不再出现 territory 阻断。",
-              "sourceRuleCode": "territorial_conflict",
+              "resolutionMode": "behavioral_recheck",
+              "criterion": "为 月光鱼 与 珍珠赤雷龙 增加遮挡、退让路线或分区后复查持续追逐、堵角、躲藏与进食；只有实际压迫消失才能继续原组合。",
+              "sourceRuleCode": "territorial_pressure_context",
               "speciesIds": [
+                "sp_0011",
                 "sp_0049",
-                "sp_0058"
+                "sp_0058",
+                "sp_0431",
+                "sp_0446"
               ]
             },
-            "blockedByHardStop": false
+            "blockedByHardStop": true
           },
           {
             "order": 4,
@@ -2118,12 +2086,15 @@
           },
           {
             "riskFamily": "territory",
-            "sourceRuleCode": "territorial_conflict",
+            "sourceRuleCode": "territorial_pressure_context",
             "speciesIds": [
+              "sp_0011",
               "sp_0049",
-              "sp_0058"
+              "sp_0058",
+              "sp_0431",
+              "sp_0446"
             ],
-            "state": "next"
+            "state": "deferred"
           },
           {
             "riskFamily": "ph",
@@ -2357,7 +2328,7 @@
               "order": 1,
               "state": "current",
               "riskFamily": "space",
-              "action": "请先填写鱼缸长度；当前组合涉及已审核的 75cm 缸长 条件，填写后再重新评估。",
+              "action": "请先补齐鱼缸尺寸或实际水体容量，再重新评估空间是否满足要求。",
               "sourceRuleCode": "tank_volume_missing",
               "resolutionTarget": {
                 "riskFamily": "space",
@@ -2372,7 +2343,7 @@
               "blockedByHardStop": false
             }
           ],
-          "action": "先填写鱼缸长度；这次判断涉及已审核的 75cm 缸长 条件，填写后再算一次。"
+          "action": "先补齐鱼缸长宽高（缸长）或实际水体容量，再算一次。"
         },
         "after": {
           "status": "caution",

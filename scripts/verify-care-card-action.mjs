@@ -9,7 +9,7 @@ await context.addInitScript(() => localStorage.setItem('aquaguide_locale', 'zh-C
 
 try {
   const page = await context.newPage();
-  await page.goto(`${baseUrl}/care?topic=guide_safe_water_change`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.goto(`${baseUrl}/care?topic=care_21`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
   await page.getByRole('dialog').waitFor({ timeout: 15_000 });
 
   const entry = page.getByRole('button', { name: '生成养护卡', exact: true });

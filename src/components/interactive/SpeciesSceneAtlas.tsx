@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { Camera, Compass, List, RefreshCw, Sparkles } from 'lucide-react';
 import type { Fish } from '../../types';
 import { ResilientImage } from '../common/ResilientImage';
 import { getSpeciesImageClass, getSpeciesVisualSources } from '../../lib/speciesVisual';
-import { fishData } from '../../data/fishData';
-import { deriveSpeciesGroups, findGroupForSpecies, getVariantLabel } from '../../lib/speciesGrouping';
+import { findGroupForSpecies, getVariantLabel, type SpeciesGroup } from '../../lib/speciesGrouping';
 
 type Props = {
   species: Fish[];
+  catalogSpecies: Fish[];
+  speciesGroups: SpeciesGroup[];
   isEn?: boolean;
   getDisplayName: (fish: Fish) => string;
   onSelect: (fish: Fish) => void;
@@ -16,7 +17,6 @@ type Props = {
   onRestartDiscoveries?: () => void;
   discoveryBatch?: { size: number; seenCount: number; complete: boolean; index: number };
   selectedFishId?: string;
-  isDetailOpen?: boolean;
 };
 
 const creaturePositions = [
@@ -28,14 +28,11 @@ const creaturePositions = [
   { left: '78%', top: '19%', width: '13%', delay: '-4s' },
 ] as const;
 
-export function SpeciesSceneAtlas({ species, isEn = false, getDisplayName, onSelect, onBrowseList, onRefreshDiscoveries, onRestartDiscoveries, discoveryBatch, selectedFishId }: Props) {
+export function SpeciesSceneAtlas({ species, catalogSpecies, speciesGroups, isEn = false, getDisplayName, onSelect, onBrowseList, onRefreshDiscoveries, onRestartDiscoveries, discoveryBatch, selectedFishId }: Props) {
   const items = species.slice(0, creaturePositions.length);
-  const [selected, setSelected] = useState<Fish | null>(() => {
-    if (selectedFishId) return species.find(f => f.id === selectedFishId) || null;
-    return null;
-  });
+  // No parallel scene-state or static catalog: selection is owned by Encyclopedia.
+  const selected = selectedFishId ? catalogSpecies.find(fish => fish.id === selectedFishId) || null : null;
 
-  const speciesGroups = useMemo(() => deriveSpeciesGroups(fishData), []);
   const selectedGroup = useMemo(() => {
     if (!selected) return null;
     return findGroupForSpecies(selected.id, speciesGroups);
@@ -51,22 +48,9 @@ export function SpeciesSceneAtlas({ species, isEn = false, getDisplayName, onSel
     return Array.from(unique.values());
   }, [selectedGroup, selected]);
 
-  useEffect(() => {
-    setSelected(null);
-  }, [discoveryBatch?.index]);
+  // The scene is an entry into the canonical species group dossier, not a second profile.
+  const selectCreature = (fish: Fish) => onSelect(fish);
 
-  useEffect(() => {
-    if (selectedFishId) {
-      const match = species.find(f => f.id === selectedFishId);
-      if (match) setSelected(match);
-    }
-  }, [selectedFishId, species]);
-
-  // 点开物种直接展示物种档案，不需要再点第二次！
-  const selectCreature = (fish: Fish) => {
-    setSelected(fish);
-    onSelect(fish);
-  };
 
   return (
     <section className="interactive-tank-shell" aria-label={isEn ? 'Interactive species aquarium' : '互动物种鱼缸'}>
@@ -144,10 +128,7 @@ export function SpeciesSceneAtlas({ species, isEn = false, getDisplayName, onSel
                   <button
                     key={variant.id}
                     type="button"
-                    onClick={() => {
-                      setSelected(variant);
-                      onSelect(variant);
-                    }}
+                    onClick={() => onSelect(variant)}
                     className={`group flex shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 transition-all ${
                       isCurrent
                         ? 'border-neutral-900 bg-neutral-900 text-white shadow-sm'

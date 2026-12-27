@@ -12,6 +12,7 @@ export interface ThreeAquariumProps {
   activeSpecies?: string | null;
   onSpeciesSelect?: (fishId: string | null) => void;
   framing?: 'contain' | 'stage-cover';
+  paused?: boolean;
 }
 
 type SwimItem = {
@@ -43,23 +44,25 @@ type HardscapeRenderItem = {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
+const configuredTextures = new WeakSet<THREE.Texture>();
+
 const useManagedTexture = (imageUrl: string) => {
   const sourceTexture = useLoader(THREE.TextureLoader, imageUrl);
-  const texture = useMemo(() => {
-    const nextTexture = sourceTexture.clone();
-    nextTexture.colorSpace = THREE.SRGBColorSpace;
-    nextTexture.anisotropy = 8;
-    nextTexture.generateMipmaps = false;
-    nextTexture.minFilter = THREE.LinearFilter;
-    nextTexture.magFilter = THREE.LinearFilter;
-    nextTexture.wrapS = THREE.ClampToEdgeWrapping;
-    nextTexture.wrapT = THREE.ClampToEdgeWrapping;
-    nextTexture.needsUpdate = true;
-    return nextTexture;
+  useMemo(() => {
+    if (configuredTextures.has(sourceTexture)) return sourceTexture;
+    sourceTexture.colorSpace = THREE.SRGBColorSpace;
+    sourceTexture.anisotropy = 4;
+    sourceTexture.generateMipmaps = false;
+    sourceTexture.minFilter = THREE.LinearFilter;
+    sourceTexture.magFilter = THREE.LinearFilter;
+    sourceTexture.wrapS = THREE.ClampToEdgeWrapping;
+    sourceTexture.wrapT = THREE.ClampToEdgeWrapping;
+    sourceTexture.needsUpdate = true;
+    configuredTextures.add(sourceTexture);
+    return sourceTexture;
   }, [sourceTexture]);
 
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
+  return sourceTexture;
 };
 
 const seededRandom = (seed: string) => {
@@ -302,15 +305,12 @@ function TankFrame({ length, width, height, isSaltwater }: { length: number; wid
     <group>
       <mesh>
         <boxGeometry args={[length, height, width]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color={glassColor}
           transparent
-          opacity={0.18}
+          opacity={0.07}
           roughness={0.08}
-          metalness={0}
-          transmission={0.72}
-          thickness={0.45}
-          ior={1.33}
+          metalness={0.05}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
@@ -347,13 +347,11 @@ function WaterVolume({ length, width, height, isSaltwater }: { length: number; w
     <group>
       <mesh position={[0, -0.05, 0]}>
         <boxGeometry args={[length - 0.16, height - 0.22, width - 0.16]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color={waterColor}
           transparent
-          opacity={0.2}
+          opacity={0.08}
           roughness={0.18}
-          transmission={0.45}
-          thickness={0.6}
           side={THREE.BackSide}
           depthWrite={false}
         />
@@ -401,7 +399,7 @@ function SubstrateBed({ length, width, height, substrate }: { length: number; wi
   const topY = -height / 2 + config.height + 0.08;
 
   const pebbles = useMemo(() => {
-    const count = Math.min(360, Math.floor(length * width * config.count));
+    const count = Math.min(90, Math.floor(length * width * config.count * 0.5));
     return Array.from({ length: count }, (_, index) => {
       const sx = seededRandom(`pebble-x-${index}-${length}-${width}`);
       const sz = seededRandom(`pebble-z-${index}-${length}-${width}`);
@@ -418,6 +416,24 @@ function SubstrateBed({ length, width, height, substrate }: { length: number; wi
       };
     });
   }, [length, width, substrate, config.accent, config.color, config.count, config.particle]);
+
+  const pebbleMeshRef = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const mesh = pebbleMeshRef.current;
+    if (!mesh || pebbles.length === 0) return;
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    pebbles.forEach((pebble, index) => {
+      dummy.position.set(pebble.x, topY + pebble.yLift, pebble.z);
+      dummy.scale.set(pebble.scale * 1.35, pebble.scale * 0.55, pebble.scale);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+      color.set(pebble.color);
+      mesh.setColorAt(index, color);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }, [pebbles, topY]);
 
   if (!hasSubstrate) {
     return (
@@ -465,12 +481,12 @@ function SubstrateBed({ length, width, height, substrate }: { length: number; wi
         </mesh>
       ))}
 
-      {pebbles.map((pebble, index) => (
-        <mesh key={index} position={[pebble.x, topY + pebble.yLift, pebble.z]} scale={[pebble.scale * 1.35, pebble.scale * 0.55, pebble.scale]}>
-          <sphereGeometry args={[1, 8, 6]} />
-          <meshStandardMaterial color={pebble.color} roughness={0.95} />
-        </mesh>
-      ))}
+      {pebbles.length > 0 && (
+        <instancedMesh ref={pebbleMeshRef} args={[undefined, undefined, pebbles.length]} frustumCulled={false}>
+          <sphereGeometry args={[1, 6, 5]} />
+          <meshLambertMaterial />
+        </instancedMesh>
+      )}
     </group>
   );
 }
@@ -754,7 +770,7 @@ function EquipmentSystem({
         <group position={[-length / 2 + 0.38, -0.1, -width / 2 + 0.18]} rotation={[0, 0, 0.08]}>
           <mesh>
             <cylinderGeometry args={[0.07, 0.07, height * 0.72, 20]} />
-            <meshPhysicalMaterial color="#d9f3ff" transparent opacity={0.42} roughness={0.08} transmission={0.35} thickness={0.16} depthWrite={false} />
+            <meshStandardMaterial color="#d9f3ff" transparent opacity={0.4} roughness={0.12} depthWrite={false} />
           </mesh>
           {[-0.22, -0.08, 0.06, 0.2].map((y, index) => (
             <mesh key={`heater-coil-${index}`} position={[0, y * height, 0.005]} rotation={[Math.PI / 2, 0, 0]}>
@@ -892,37 +908,70 @@ function HardscapeDisplay({ hardscape, length, width, height }: { hardscape?: st
 }
 
 function Bubbles({ length, width, height, count = 20, sourceX = 0, sourceZ = 0 }: { length: number; width: number; height: number; count?: number; sourceX?: number; sourceZ?: number }) {
-  const group = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const safeCount = Math.min(28, Math.max(0, count));
   const bubbles = useMemo(() => {
-    return Array.from({ length: count }, (_, index) => ({
-      x: sourceX + (seededRandom(`bubble-x-${index}-${count}-${sourceX}`) - 0.5) * (length - 0.6) * 0.36,
-      z: sourceZ + (seededRandom(`bubble-z-${index}-${count}-${sourceZ}`) - 0.5) * (width - 0.5) * 0.36,
+    return Array.from({ length: safeCount }, (_, index) => ({
+      x: sourceX + (seededRandom(`bubble-x-${index}-${safeCount}-${sourceX}`) - 0.5) * (length - 0.6) * 0.36,
+      z: sourceZ + (seededRandom(`bubble-z-${index}-${safeCount}-${sourceZ}`) - 0.5) * (width - 0.5) * 0.36,
       size: 0.025 + seededRandom(`bubble-s-${index}`) * 0.05,
       speed: 0.18 + seededRandom(`bubble-speed-${index}`) * 0.28,
       offset: seededRandom(`bubble-o-${index}`) * 10,
     }));
-  }, [length, width, count, sourceX, sourceZ]);
+  }, [length, width, safeCount, sourceX, sourceZ]);
 
   useFrame((state) => {
-    if (!group.current) return;
-    group.current.children.forEach((child, index) => {
-      const bubble = bubbles[index];
-      child.position.y = -height / 2 + ((state.clock.elapsedTime * bubble.speed + bubble.offset) % height);
-      child.position.x = bubble.x + Math.sin(state.clock.elapsedTime * 0.8 + bubble.offset) * 0.06;
-    });
+    const mesh = meshRef.current;
+    if (!mesh || bubbles.length === 0) return;
+    const t = state.clock.elapsedTime;
+    for (let i = 0; i < bubbles.length; i += 1) {
+      const bubble = bubbles[i];
+      dummy.position.set(
+        bubble.x + Math.sin(t * 0.8 + bubble.offset) * 0.06,
+        -height / 2 + ((t * bubble.speed + bubble.offset) % height),
+        bubble.z,
+      );
+      dummy.scale.setScalar(bubble.size);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   });
 
+  if (bubbles.length === 0) return null;
+
   return (
-    <group ref={group}>
-      {bubbles.map((bubble, index) => (
-        <mesh key={index} position={[bubble.x, -height / 2, bubble.z]} scale={[bubble.size, bubble.size, bubble.size]}>
-          <sphereGeometry args={[1, 10, 8]} />
-          <meshStandardMaterial color="#ffffff" transparent opacity={0.38} roughness={0.05} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[undefined, undefined, bubbles.length]} frustumCulled={false}>
+      <sphereGeometry args={[1, 6, 5]} />
+      <meshBasicMaterial color="#ffffff" transparent opacity={0.38} depthWrite={false} />
+    </instancedMesh>
   );
 }
+
+let cachedSoftShadowTexture: THREE.CanvasTexture | null = null;
+function getSoftShadowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  if (cachedSoftShadowTexture) return cachedSoftShadowTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(32, 16, 2, 32, 16, 28);
+  grad.addColorStop(0, 'rgba(18, 36, 42, 0.55)');
+  grad.addColorStop(0.55, 'rgba(18, 36, 42, 0.22)');
+  grad.addColorStop(1, 'rgba(18, 36, 42, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 32);
+  cachedSoftShadowTexture = new THREE.CanvasTexture(canvas);
+  cachedSoftShadowTexture.needsUpdate = true;
+  return cachedSoftShadowTexture;
+}
+
+const SCHOOLING_SPECIES_RE = /灯|斑马|白云金丝|红鼻|樱桃|三角灯|扯旗|黑裙|一眉|霓虹|宝莲|tetra|danio|rasbora/i;
+const TOP_LAYER_SPECIES_RE = /孔雀|斑马|玛丽|月光|剑尾|白云|斗鱼|鳉|龙鱼|guppy|platy|molly|betta|danio/i;
+const BOTTOM_LAYER_SPECIES_RE = /清道夫|鼠鱼|异型|鳅|小精灵|吸鳅|虾|螺|龟|corydoras|otocinclus|pleco|loach/i;
 
 function SwimmingFish({
   fishInfo,
@@ -952,59 +1001,119 @@ function SwimmingFish({
   const fishMeshRef = useRef<THREE.Mesh>(null);
   const shadowRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
+  const facingAngleRef = useRef<number>(0); // 0 = facing right, Math.PI = facing left
+  const currentPitchRef = useRef<number>(0);
+  const prevPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const texture = useManagedTexture(getSpeciesDisplayImage(fishInfo));
+  const shadowTexture = useMemo(() => getSoftShadowTexture(), []);
 
+  const speciesText = `${fishInfo.name} ${fishInfo.scientificName || ''} ${fishInfo.category || ''}`;
   const isBottomDweller =
     fishInfo.category === '龟类' ||
     fishInfo.category === '虾类' ||
     fishInfo.category === '螺类' ||
-    fishInfo.name.includes('清道夫') ||
-    fishInfo.name.includes('鼠鱼') ||
-    fishInfo.name.includes('异型');
+    BOTTOM_LAYER_SPECIES_RE.test(speciesText);
+  const isTopDweller = !isBottomDweller && TOP_LAYER_SPECIES_RE.test(speciesText);
+  const isSchooling = quantity >= 2 && !isBottomDweller && SCHOOLING_SPECIES_RE.test(speciesText);
 
-  const baseSize = fishInfo.size === 'Large' ? 1.42 : fishInfo.size === 'Medium' ? 1.05 : 0.78;
+  const individualScale = useMemo(() => 0.92 + seededRandom(`${fishInfo.id}-${offset}-sz`) * 0.16, [fishInfo.id, offset]);
+  const rawBaseSize = fishInfo.size === 'Large' ? 1.24 : fishInfo.size === 'Medium' ? 0.92 : (isSchooling ? 0.56 : 0.66);
+  const baseSize = rawBaseSize * individualScale;
   const aspect =
     fishInfo.name.includes('神仙') || fishInfo.name.includes('七彩') ? 1.08 :
     fishInfo.category === '龟类' ? 1.18 :
     fishInfo.category === '虾类' || fishInfo.category === '螺类' ? 1.1 :
-    1.65;
+    1.62;
   const bodyHeight = baseSize;
   const bodyLength = baseSize * aspect;
-  const startX = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-x`) - 0.5) * boxWidth * 0.42, [boxWidth, fishInfo.id, offset]);
-  const startZ = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-z`) - 0.5) * boxLength * 0.48, [boxLength, fishInfo.id, offset]);
 
-  useFrame((state) => {
+  // Deterministic individual / school parameters
+  const schoolBasePhase = useMemo(() => seededRandom(`school-${fishInfo.id}`) * Math.PI * 2, [fishInfo.id]);
+  const schoolLag = useMemo(() => (lane % Math.max(1, quantity)) * 0.14 + seededRandom(`${fishInfo.id}-${offset}-lag`) * 0.08, [fishInfo.id, lane, offset, quantity]);
+  const schoolSpreadX = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-sx`) - 0.5) * 0.65, [fishInfo.id, offset]);
+  const schoolSpreadY = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-sy`) - 0.5) * 0.42, [fishInfo.id, offset]);
+  const schoolSpreadZ = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-sz2`) - 0.5) * 0.55, [fishInfo.id, offset]);
+  const startX = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-x`) - 0.5) * boxWidth * 0.24, [boxWidth, fishInfo.id, offset]);
+  const startZ = useMemo(() => (seededRandom(`${fishInfo.id}-${offset}-z`) - 0.5) * boxLength * 0.34, [boxLength, fishInfo.id, offset]);
+
+  useFrame((state, delta) => {
     if (!group.current) return;
 
+    const dt = Math.min(delta, 0.08);
     const time = state.clock.getElapsedTime();
-    const swimX = Math.max(0.35, boxWidth / 2 - bodyLength * 0.85);
-    const swimZ = Math.max(0.25, boxLength / 2 - bodyHeight * 0.8);
-    const phase = time * speed + offset;
-    const xPos = startX + Math.sin(phase) * swimX;
-    const zPos = startZ + Math.cos(phase * 0.72 + lane) * swimZ;
+    const swimX = Math.max(0.4, boxWidth / 2 - bodyLength * 0.72);
+    const swimZ = Math.max(0.28, boxLength / 2 - bodyHeight * 0.75);
 
-    let yPos = -yLimit / 2 + 0.75 + (lane % 4) * (yLimit / 5);
-    if (isBottomDweller) {
-      yPos = -yLimit / 2 + 0.34 + Math.abs(Math.sin(phase * 0.9)) * 0.18;
+    let xPos: number;
+    let zPos: number;
+    let yPos: number;
+
+    if (isSchooling) {
+      // Schooling fish follow a shared organic leader path with cozy per-fish lag & offset
+      const leaderPhase = time * 0.24 + schoolBasePhase - schoolLag;
+      const organicX = Math.sin(leaderPhase) * 0.76 + Math.sin(leaderPhase * 0.47 + 1.2) * 0.24;
+      const organicZ = Math.cos(leaderPhase * 0.68 + 0.5) * 0.72 + Math.sin(leaderPhase * 0.31) * 0.28;
+      xPos = clamp(organicX * (swimX * 0.85) + schoolSpreadX, -swimX, swimX);
+      zPos = clamp(organicZ * (swimZ * 0.82) + schoolSpreadZ, -swimZ, swimZ);
+      const baseMidY = isTopDweller ? yLimit * 0.16 : 0.04;
+      yPos = clamp(
+        baseMidY + Math.sin(leaderPhase * 0.52) * (yLimit * 0.14) + schoolSpreadY,
+        -yLimit / 2 + 0.5,
+        yLimit / 2 - 0.45,
+      );
     } else {
-      yPos += Math.sin(phase * 0.45) * 0.28;
-      yPos = clamp(yPos, -yLimit / 2 + 0.48, yLimit / 2 - 0.55);
+      // Organic cruising with gentle pauses & speed shifts (dual-frequency curve)
+      const phase = time * speed + offset;
+      const organicX = Math.sin(phase) * 0.74 + Math.sin(phase * 0.43 + 1.1) * 0.26;
+      const organicZ = Math.cos(phase * 0.67 + lane * 0.8) * 0.72 + Math.sin(phase * 0.35 + offset) * 0.28;
+      xPos = clamp(startX + organicX * swimX, -swimX, swimX);
+      zPos = clamp(startZ + organicZ * swimZ, -swimZ, swimZ);
+
+      if (isBottomDweller) {
+        yPos = -yLimit / 2 + 0.30 + Math.abs(Math.sin(phase * 0.85)) * 0.16;
+      } else if (isTopDweller) {
+        const bandY = yLimit * 0.16 + ((lane % 3) - 1) * (yLimit * 0.07);
+        yPos = clamp(bandY + Math.sin(phase * 0.48) * 0.22, -yLimit * 0.05, yLimit / 2 - 0.38);
+      } else {
+        const bandY = -yLimit * 0.04 + ((lane % 3) - 1) * (yLimit * 0.11);
+        yPos = clamp(bandY + Math.sin(phase * 0.42) * 0.26, -yLimit / 2 + 0.46, yLimit / 2 - 0.48);
+      }
     }
 
     group.current.position.set(xPos, yPos, zPos);
 
+    // Smooth natural 3D turn (head always leads travel direction; no backwards swimming or flat-paper squash)
+    const prev = prevPosRef.current;
+    const vx = prev ? (xPos - prev.x) / Math.max(dt, 0.016) : 0;
+    const vy = prev ? (yPos - prev.y) / Math.max(dt, 0.016) : 0;
+    prevPosRef.current = { x: xPos, y: yPos };
+
     if (fishVisualRef.current) {
-      const direction = Math.cos(phase) >= 0 ? -1 : 1;
-      fishVisualRef.current.scale.x = direction;
+      // Catalog cutouts face RIGHT by default: vx > 0 -> 0 rad (right), vx < 0 -> Math.PI (left)
+      if (Math.abs(vx) > 0.08) {
+        const targetAngle = vx >= 0 ? 0 : Math.PI;
+        facingAngleRef.current += (targetAngle - facingAngleRef.current) * Math.min(1, dt * 5.5);
+      }
+      const speedMag = Math.min(1.4, Math.hypot(vx, vy));
+      // Calm, organic swimming glide sway (gentle tail rhythm, no jitter)
+      const swimSway = isBottomDweller
+        ? Math.sin(time * 2.0 + offset) * 0.025
+        : Math.sin(time * (2.6 + speedMag * 1.4) + offset) * 0.055;
+      fishVisualRef.current.rotation.y = facingAngleRef.current + swimSway;
+
+      // Subtle climb/dive pitch aligned with travel direction (bottom dwellers stay level)
+      const targetPitch = isBottomDweller ? 0 : clamp(vy * 0.16, -0.11, 0.11);
+      currentPitchRef.current += (targetPitch - currentPitchRef.current) * Math.min(1, dt * 4.5);
+      fishVisualRef.current.rotation.z = currentPitchRef.current;
     }
 
     if (shadowRef.current) {
       const heightRatio = clamp((yPos + yLimit / 2) / yLimit, 0, 1);
-      shadowRef.current.position.y = -yLimit / 2 - yPos + 0.18;
-      shadowRef.current.scale.setScalar(0.95 + heightRatio * 0.65);
+      shadowRef.current.position.y = -yLimit / 2 - yPos + 0.16;
+      shadowRef.current.scale.setScalar(0.85 + heightRatio * 0.55);
       const material = shadowRef.current.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.19 - heightRatio * 0.12;
+      material.opacity = 0.26 - heightRatio * 0.15;
     }
 
     if (ringRef.current) {
@@ -1021,16 +1130,15 @@ function SwimmingFish({
     <group ref={group}>
       <Billboard follow lockX={false} lockY={false} lockZ={false}>
         <group ref={fishVisualRef}>
-          <mesh ref={fishMeshRef} onClick={handleInternalClick} position={[0, 0, 0.06]} renderOrder={30}>
+          <mesh ref={fishMeshRef} onClick={handleInternalClick} position={[0, 0, 0.02]}>
             <planeGeometry args={[bodyLength, bodyHeight]} />
             <meshBasicMaterial
               map={texture}
-              transparent
-              opacity={1}
+              transparent={false}
+              alphaTest={0.35}
               side={THREE.DoubleSide}
-              depthWrite={false}
-              depthTest={false}
-              alphaTest={0.03}
+              depthWrite
+              depthTest
               toneMapped={false}
             />
           </mesh>
@@ -1044,14 +1152,20 @@ function SwimmingFish({
       </Billboard>
 
       <mesh ref={shadowRef} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[bodyLength * 0.72, bodyHeight * 0.28]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.15} depthWrite={false} />
+        <planeGeometry args={[bodyLength * 0.88, bodyHeight * 0.42]} />
+        <meshBasicMaterial
+          map={shadowTexture ?? undefined}
+          color={shadowTexture ? '#ffffff' : '#12242a'}
+          transparent
+          opacity={0.22}
+          depthWrite={false}
+        />
       </mesh>
 
       {isActive && (
-        <Html distanceFactor={8} zIndexRange={[100, 0]}>
-          <div className="pointer-events-none -translate-y-10 rounded-full border border-white/70 bg-white/90 px-2.5 py-1 text-[10px] font-bold text-ink shadow-sm backdrop-blur-md">
-            {fishInfo.name} x{quantity}
+        <Html center zIndexRange={[10, 0]}>
+          <div className="pointer-events-none -translate-y-7 whitespace-nowrap rounded-full border border-[#1E3F4B]/12 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1E3F4B] shadow-sm">
+            {fishInfo.name} ×{quantity}
           </div>
         </Html>
       )}
@@ -1085,7 +1199,7 @@ function Backdrop({ length, width, height, isSaltwater }: { length: number; widt
   );
 }
 
-export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framing = 'contain' }: ThreeAquariumProps) {
+function ThreeAquariumImpl({ aquarium, activeSpecies, onSpeciesSelect, framing = 'contain', paused = false }: ThreeAquariumProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const length = parseDimension(aquarium.dimensions?.length, 6);
   const width = parseDimension(aquarium.dimensions?.width, 4);
@@ -1096,9 +1210,9 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
   const documentVisible = useDocumentVisible();
   const isInView = useElementInView(containerRef);
   const isMobileViewport = useIsMobileViewport();
-  const canRender = documentVisible && isInView;
-  const renderFps = isMobileViewport ? 24 : 30;
-  const maxPixelRatio = isMobileViewport ? 1.25 : 1.5;
+  const canRender = documentVisible && isInView && !paused;
+  const renderFps = isMobileViewport ? 20 : 24;
+  const maxPixelRatio = isMobileViewport ? 1 : 1.25;
 
   const allSwimFishes = useMemo<SwimItem[]>(() => {
     const items: SwimItem[] = [];
@@ -1106,7 +1220,8 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
       const fishInfo = fishData.find((fish) => fish.id === aqFish.fishId);
       if (!fishInfo) return;
 
-      for (let index = 0; index < (aqFish.quantity || 1); index += 1) {
+      const visualCount = Math.min(6, Math.max(1, aqFish.quantity || 1));
+      for (let index = 0; index < visualCount; index += 1) {
         const seed = `${aqFish.id}-${fishInfo.id}-${index}`;
         items.push({
           id: `${aqFish.id}-${index}`,
@@ -1119,7 +1234,7 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
         });
       }
     });
-    return items.slice(0, 42);
+    return items.slice(0, 18);
   }, [aquarium.fishes]);
 
   const handleActiveFishChange = (fishObjRef: React.RefObject<THREE.Group>, fishId: string) => {
@@ -1164,11 +1279,11 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-[#eef7f5]" style={{ touchAction: 'none' }}>
       <Canvas
-        shadows
+        shadows={false}
         frameloop="demand"
         dpr={[1, maxPixelRatio]}
         camera={{ position: [length * 0.78, height * 0.42, width * 1.45], fov: 42 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: !isMobileViewport, alpha: false, powerPreference: 'high-performance' }}
         onPointerMissed={() => onSpeciesSelect?.(null)}
         style={{ touchAction: 'none' }}
       >
@@ -1219,14 +1334,14 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
         ))}
       </Canvas>
 
-      {/* 3D 缩放与视角微调按钮 */}
-      <div className="absolute bottom-3 right-3 z-20 flex flex-col items-center gap-1 rounded-xl bg-white/85 p-1 shadow-md backdrop-blur-md border border-white/70">
+      {/* 3D 缩放与视角微调按钮（左侧垂直居中，避免与右下角全局浮窗及底部操作栏重叠） */}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1 rounded-xl bg-white/95 p-1 shadow-md border border-white/80">
         <button
           type="button"
           onClick={handleZoomIn}
           title="放大视角"
           aria-label="放大视角"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
         >
           +
         </button>
@@ -1235,7 +1350,7 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
           onClick={handleZoomOut}
           title="缩小视角"
           aria-label="缩小视角"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-xs font-black cursor-pointer shadow-2xs"
         >
           -
         </button>
@@ -1244,7 +1359,7 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
           onClick={handleResetCamera}
           title="视角复位"
           aria-label="视角复位"
-          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all text-[11px] font-black cursor-pointer shadow-2xs"
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-700 hover:bg-[#EFF6F8] hover:text-[#1E3F4B] active:scale-95 transition-all text-[11px] font-black cursor-pointer shadow-2xs"
         >
           ⟲
         </button>
@@ -1254,3 +1369,12 @@ export function ThreeAquarium({ aquarium, activeSpecies, onSpeciesSelect, framin
     </div>
   );
 }
+
+export const ThreeAquarium = React.memo(
+  ThreeAquariumImpl,
+  (prev, next) =>
+    prev.aquarium === next.aquarium &&
+    prev.activeSpecies === next.activeSpecies &&
+    prev.framing === next.framing &&
+    prev.paused === next.paused,
+);

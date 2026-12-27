@@ -31,9 +31,9 @@ const hardHoldDetails = (row: CompatibilityFieldCoverageRow) => unresolvedHardFi
   reasonCode: row.fields[field].reasonCode,
 }));
 
-const classify = (row: CompatibilityFieldCoverageRow) => {
+const classifyHardReadiness = (row: CompatibilityFieldCoverageRow) => {
   const unresolved = hardHoldDetails(row);
-  if (unresolved.length === 0) return 'risk_discovery_ready' as const;
+  if (unresolved.length === 0) return 'hard_ready_pending_surface' as const;
   if (unresolved.every(item => item.authoritySource === 'identity_boundary' || item.authoritySource === 'variant_evidence_ceiling')) {
     return 'blocked_by_identity_or_variant' as const;
   }
@@ -69,7 +69,7 @@ const classified = predationBacklog.map(item => {
     speciesId: item.speciesId,
     name: item.name,
     scientificName: item.scientificName,
-    classification: classify(row),
+    classification: classifyHardReadiness(row),
     authoritativeFieldCount: row.authoritativeFieldCount,
     reviewedProfile: row.reviewedProfile,
     hardHolds: hardHoldDetails(row),
@@ -82,7 +82,7 @@ const classified = predationBacklog.map(item => {
   };
 });
 
-const riskDiscoveryReady = classified.filter(item => item.classification === 'risk_discovery_ready').map(item => {
+const hardReadyWithSurface = classified.filter(item => item.classification === 'hard_ready_pending_surface').map(item => {
   const candidate = fishDomainSpecies.find(species => species.id === item.speciesId);
   if (!candidate) throw new Error(`Predation candidate ${item.speciesId} is outside fish domain`);
 
@@ -104,12 +104,16 @@ const riskDiscoveryReady = classified.filter(item => item.classification === 'ri
     if ((decision.metadata?.domainRuleCodes || []).some(code => /predation|prey/.test(code))) currentPredationRulePairs += 1;
   }
 
+  const riskManagementReviewSurfacePairs = statusCounts.compatible + statusCounts.caution;
   return {
     ...item,
+    classification: riskManagementReviewSurfacePairs > 0
+      ? 'risk_discovery_ready' as const
+      : 'no_current_decision_impact' as const,
     pairSurface: {
       totalCounterpartPairs: fishDomainSpecies.length - 1,
       ...statusCounts,
-      riskManagementReviewSurfacePairs: statusCounts.compatible + statusCounts.caution,
+      riskManagementReviewSurfacePairs,
       smallFishReviewSurfacePairs,
       currentPredationRulePairs,
     },
@@ -120,6 +124,8 @@ const riskDiscoveryReady = classified.filter(item => item.classification === 'ri
   || a.speciesId.localeCompare(b.speciesId)
 ));
 
+const riskDiscoveryReady = hardReadyWithSurface.filter(item => item.classification === 'risk_discovery_ready');
+const noCurrentDecisionImpact = hardReadyWithSurface.filter(item => item.classification === 'no_current_decision_impact');
 const blockedByIdentityOrVariant = classified.filter(item => item.classification === 'blocked_by_identity_or_variant');
 const blockedByOtherHardEvidence = classified.filter(item => item.classification === 'blocked_by_other_hard_evidence');
 
@@ -163,7 +169,7 @@ const report = {
     purpose: 'Separate current hard-decision evidence blockers from predation safety-risk discovery work.',
     hardDecisionFields: [...COMPATIBILITY_HARD_DECISION_FIELDS],
     predationSemantics: 'Predation is a soft evidence fact: missing predation authority does not itself create public_evidence_insufficient. Direct reviewed predation evidence may later add caution/not_recommended risk rules.',
-    reviewSurfaceSemantics: 'riskManagementReviewSurfacePairs counts current compatible+caution pairs where predation research could add or refine a risk reason. It is an investigation surface, not a claim that status will change.',
+    reviewSurfaceSemantics: 'riskManagementReviewSurfacePairs counts current compatible+caution pairs where predation research could add or refine a risk reason. A hard-ready object with zero such pairs is classified no_current_decision_impact and is not active research backlog.',
     smallFishSemantics: 'smallFishReviewSurfacePairs is a catalog-size prioritization heuristic only. It does not infer that the candidate eats small fish.',
     noCounterfactualAuthority: true,
   },
@@ -174,12 +180,14 @@ const report = {
     softRiskDiscoveryResearchDebtFields: coverage.summary.softRiskDiscoveryResearchDebtFields,
     riskDiscoveryReadyCatalogObjects: riskDiscoveryReady.length,
     riskDiscoveryReadyUniqueTaxa: taxonResearchPriority.length,
+    noCurrentDecisionImpactCatalogObjects: noCurrentDecisionImpact.length,
     blockedByIdentityOrVariantCatalogObjects: blockedByIdentityOrVariant.length,
     blockedByOtherHardEvidenceCatalogObjects: blockedByOtherHardEvidence.length,
     currentPredationHardInsufficientDataBlockerFields: 0,
   },
   taxonResearchPriority,
   riskDiscoveryReady,
+  noCurrentDecisionImpact,
   blockedByIdentityOrVariant,
   blockedByOtherHardEvidence,
 };

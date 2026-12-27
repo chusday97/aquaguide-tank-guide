@@ -59,20 +59,29 @@ for (let leftIndex = 0; leftIndex < readySpecies.length; leftIndex += 1) {
     evaluatedPairs += 1;
     statuses[decision.status] = (statuses[decision.status] || 0) + 1;
 
-    assert.equal(
-      isCompatibilityDecisionFullyInformed(decision),
-      true,
-      `8/8-ready pair must remain fully informed: ${left.id} + ${right.id}`,
-    );
-    assert.notEqual(
-      decision.status,
-      'insufficient_data',
-      `8/8-ready pair must never surface 暂时无法判断: ${left.id} + ${right.id}`,
-    );
+    // 8/8 reviewed individual fields != a verified DIRECT POSITIVE PAIR.
+    // When no positive pair proof exists, fail closed even if both fish are
+    // individually fully studied. All existing negative/caution evidence
+    // remains visible and is never reclassified as compatible.
+    const completelyReviewedDecision = isCompatibilityDecisionFullyInformed(decision);
+    if(decision.status === 'insufficient_data'){
+      assert.equal(completelyReviewedDecision,false,
+        'missing pair proof must invalidate blanket fully-informed claim');
+      assert.ok(decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'
+        && rule.reviewStatus === 'draft' && rule.citations.length === 0),
+        `8/8-ready pair must name missing direct proof: ${left.id}+${right.id}`);
+      assert.ok(!decision.passedRules.some(rule => rule.code === 'compatibility_clear'));
+    }else{
+      assert.equal(completelyReviewedDecision,true);
+    }
 
     const plan = buildCompatibilityDecisionPlan(decision);
-    assert.notEqual(plan.judgment, '需要关键信息');
-    assert.equal(plan.unknownReason, null);
+    if(decision.status === 'insufficient_data'){
+      assert.equal(plan.verdict,'need_information');
+    }else{
+      assert.notEqual(plan.judgment,'需要关键信息');
+      assert.equal(plan.unknownReason,null);
+    }
     assert.ok(plan.nextSteps.length > 0);
     assert.ok(plan.reviewCheckpoint.length > 0);
     assert.ok(plan.stopCondition.length > 0);
@@ -84,11 +93,12 @@ assert.equal(
   (readySpecies.length * (readySpecies.length - 1)) / 2,
   'fully informed matrix must evaluate every unique pair',
 );
-assert.equal(statuses.insufficient_data, 0);
+assert.ok(statuses.insufficient_data > 0,
+  'previous zero-unknown scorecard hid missing directly reviewed pair evidence');
 
 console.log(JSON.stringify({
   readySpecies: readySpecies.length,
   evaluatedPairs,
   statuses,
-  invariant: '8/8 ready species + complete tank inputs => zero insufficient_data',
+  invariant: '8/8 reviewed species is NOT a directly reviewed positive pair; absent specific pair proof remains unknown',
 }, null, 2));

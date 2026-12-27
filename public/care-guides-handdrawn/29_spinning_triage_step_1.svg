@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-label="Observe swimming, record onset, breathing and affected fish">
+<defs>
+  <pattern id="paper" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M3 5h1M20 29h2M30 13h1" stroke="#a7b6a9" stroke-width=".8" opacity=".18"/></pattern>
+  <clipPath id="tank"><rect x="75" y="156" width="493" height="338" rx="17"/></clipPath>
+</defs>
+<rect width="640" height="640" rx="28" fill="#F4F7F0"/>
+<rect width="640" height="640" rx="28" fill="url(#paper)"/>
+<circle cx="538" cy="83" r="76" fill="#E9EEE7" opacity=".8"/>
+<rect x="75" y="156" width="493" height="338" rx="17" fill="#FDFDF8" stroke="#829C9C" stroke-width="5"/>
+<g clip-path="url(#tank)">
+<path d="M77 223Q202 218 321 224T568 219V490H77Z" fill="#D7E9E3" opacity=".88"/>
+<path d="M78 225Q197 219 314 224T566 221" fill="none" stroke="#98C2BB" stroke-width="3"/>
+<path d="M73 453Q198 437 323 455T570 450V499H73Z" fill="#DFE7D7"/>
+<path d="M105 450Q100 415 129 385M111 450Q124 420 105 392" fill="none" stroke="#7AA79B" stroke-width="5" stroke-linecap="round"/>
+<path d="M525 457Q547 408 523 362M525 457Q508 428 513 406" fill="none" stroke="#88B09E" stroke-width="5" stroke-linecap="round"/>
+</g><g clip-path="url(#tank)"><g transform="translate(267 317) rotate(-19) scale(.83)"><g fill="#DA997F" stroke="#765F59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-51 2l-46-29v57z" fill="#D6A68D"/><path d="M-57 -3Q-12-40 42-15Q67 -4 53 18Q15 43 -45 18Q-62 10 -57-3z" fill="#E5AE92"/><path d="M-10-22Q-3-49 19-38L28-17" fill="#E8C8AF"/><path d="M-5 27Q8 47 22 25" fill="#E8C8AF"/><circle cx="35" cy="-2" r="4" fill="#494C45" stroke="none"/><path d="M20-12Q12 0 20 12M42 14h8" fill="none"/></g></g><path d="M335 294Q385 305 369 358Q349 406 294 396" fill="none" stroke="#71999A" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 15"/><path d="M304 381l-15 17 22 4" fill="none" stroke="#71999A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(421 338) rotate(8)">
+<rect x="0" y="0" width="127" height="183" rx="16" fill="#F7F8F2" stroke="#657978" stroke-width="5"/>
+<rect x="12" y="23" width="104" height="116" rx="7" fill="#E1EEE7"/>
+<g transform="translate(63 78) scale(.28)"><g fill="#DA997F" stroke="#765F59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-51 2l-46-29v57z" fill="#D6A68D"/><path d="M-57 -3Q-12-40 42-15Q67 -4 53 18Q15 43 -45 18Q-62 10 -57-3z" fill="#E5AE92"/><path d="M-10-22Q-3-49 19-38L28-17" fill="#E8C8AF"/><path d="M-5 27Q8 47 22 25" fill="#E8C8AF"/><circle cx="35" cy="-2" r="4" fill="#494C45" stroke="none"/><path d="M20-12Q12 0 20 12M42 14h8" fill="none"/></g></g>
+<circle cx="63" cy="158" r="12" fill="none" stroke="#789B91" stroke-width="4"/>
+<rect x="46" y="7" width="34" height="5" rx="2.5" fill="#A7B9AD"/>
+</g>
+<g transform="translate(119 84)"><rect x="0" y="0" width="142" height="108" rx="12" fill="#FFFDF8" stroke="#A9BBB0" stroke-width="3"/><path d="M22 29h17M22 52h17M22 75h17" stroke="#8AA59B" stroke-width="4" stroke-linecap="round"/><path d="M52 29h70M52 52h55M52 75h61" stroke="#BACEC1" stroke-width="4" stroke-linecap="round"/></g><path d="M76 530H565" stroke="#CEDAD0" stroke-width="2"/><g opacity=".62" stroke="#9FB9AC" stroke-width="3" stroke-linecap="round"><path d="M86 559h54M86 575h30M502 575h55"/></g></svg>

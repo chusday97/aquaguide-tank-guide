@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Share2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ResponsiveSideDrawer } from '../common/ResponsiveSideDrawer';
 import type { AquariumFish, Fish } from '../../types';
 import { createLivestockRemovalAttempt, markLivestockRemovalSubmitted } from '../../services/aquarium/livestock-removal-attempt.service';
 import { normalizeSpeciesBatches } from '../../services/aquarium/species-batches.service';
@@ -150,86 +151,120 @@ export function LivestockRosterDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={requestRosterOpenChange}>
-        <AdaptiveDetailContent showCloseButton={false} className="livestock-roster-surface">
-          <SurfaceHeader
-            title={editingRecordId ? (isEn ? 'Manage livestock state' : '调整缸内物种体态') : (isEn ? 'Tank livestock' : '缸内物种')}
-            description={editingRecordId
-              ? (isEn ? 'Update one batch at a time, then review and save.' : '按批次调整，确认修改摘要后再保存。')
-              : `${aquariumName} · ${visibleRecords.length} ${isEn ? 'species' : '种'} · ${visibleRecords.reduce((sum, item) => sum + item.record.quantity, 0)} ${isEn ? 'animals' : '只/条'}`}
-            onClose={() => requestRosterOpenChange(false)}
-            actions={undefined}
-          />
-          <div className="app-scrollbar-hidden min-h-0 overflow-y-auto bg-[#FBFAF6] px-4 py-4 md:px-5">
-            {!editingRecordId && <section className="mb-4 rounded-[20px] border border-emerald-100 bg-white p-4">
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="min-w-[190px] flex-1 text-xs font-black text-ink/65">
-                  {isEn ? 'Aquarium start date' : '建缸日期'}
-                  <input type="date" value={startedAtDraft} max={new Date().toISOString().slice(0, 10)} onChange={event => setStartedAtDraft(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-white px-3 text-sm text-ink" />
+      <ResponsiveSideDrawer
+        isOpen={open}
+        onClose={() => requestRosterOpenChange(false)}
+        title={editingRecordId ? (isEn ? 'Manage livestock state' : '调整缸内物种体态') : (isEn ? 'Tank livestock' : '缸内生物名册')}
+        subtitle={editingRecordId
+          ? (isEn ? 'Update one batch at a time, then review and save.' : '按批次调整，确认修改摘要后再保存。')
+          : `${aquariumName} · ${visibleRecords.length} ${isEn ? 'species' : '种'} · ${visibleRecords.reduce((sum, item) => sum + item.record.quantity, 0)} ${isEn ? 'animals' : '只/条'}`}
+      >
+        <div className="space-y-4 py-1">
+          {!editingRecordId && (
+            <div className="border-b border-[#162A33]/[0.08] pb-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <label className="min-w-[160px] flex-1 border-b border-[#162A33]/14 pb-1">
+                  <span className="block text-[10.5px] text-[#92A6B0]">{isEn ? 'Aquarium start date' : '建缸日期'}</span>
+                  <input
+                    type="date"
+                    value={startedAtDraft}
+                    max={new Date().toISOString().slice(0, 10)}
+                    onChange={event => setStartedAtDraft(event.target.value)}
+                    className="mt-0.5 w-full bg-transparent text-[13px] font-normal text-[#162A33] outline-none tabular-nums"
+                  />
                 </label>
                 <button
                   type="button"
                   disabled={!startedAtDraft || isSavingStartedAt}
                   onClick={() => {
                     setStartedAtError('');
-                    void onConfirmStartedAt(startedAtDraft).catch(error => setStartedAtError('日期保存失败，请重试。'));
+                    void onConfirmStartedAt(startedAtDraft).catch(() => setStartedAtError('日期保存失败，请重试。'));
                   }}
-                  className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-black text-white disabled:opacity-50"
+                  className="!h-8 !min-h-0 rounded-full bg-[#162A33] px-4 text-[11.5px] font-medium text-white hover:bg-[#102128] disabled:opacity-45 transition-all cursor-pointer"
                 >
-                  {isSavingStartedAt ? (isEn ? 'Saving…' : '保存中…') : startedAtConfirmed ? (isEn ? 'Update date' : '修改日期') : (isEn ? 'Confirm date' : '确认日期')}
+                  {isSavingStartedAt ? (isEn ? 'Saving…' : '保存中…') : startedAtConfirmed ? (isEn ? 'Update' : '更新日期') : (isEn ? 'Confirm' : '确认日期')}
                 </button>
               </div>
-              {!startedAtConfirmed && <p className="mt-2 text-xs font-semibold leading-5 text-amber-700">{isEn ? 'This date was inferred from older records. Confirm or edit it before milestone cards are unlocked.' : '该日期由旧记录推算。确认或修改后，才会解锁百日纪念。'}</p>}
-              {startedAtError && <p role="alert" className="mt-2 text-xs font-bold text-rose-700">{startedAtError}</p>}
-            </section>}
-            {displayedRecords.length > 0 ? (
-              <div className={editingRecordId ? 'grid grid-cols-1 gap-3' : 'grid gap-3 md:grid-cols-2'}>
-                {displayedRecords.map(({ record, fish }) => (
-                  <div key={record.id} className="relative min-w-0">
-                    {!editingRecordId && <button
+              {!startedAtConfirmed && (
+                <p className="mt-2 text-[11px] leading-relaxed text-amber-700">
+                  {isEn ? 'Inferred from older records. Confirm to unlock milestones.' : '该日期由旧记录推算，确认或修改后将解锁百日纪念。'}
+                </p>
+              )}
+              {startedAtError && <p role="alert" className="mt-1.5 text-[11px] text-rose-600">{startedAtError}</p>}
+            </div>
+          )}
+
+          {displayedRecords.length > 0 ? (
+            <div className="grid grid-cols-1 gap-3">
+              {displayedRecords.map(({ record, fish }) => (
+                <div key={record.id} className="relative min-w-0">
+                  {!editingRecordId && (
+                    <button
                       type="button"
                       aria-label={isEn ? `Remove ${fish.name} from aquarium` : `将${fish.name}移出鱼缸`}
                       title={isEn ? 'Remove from aquarium' : '移出鱼缸'}
                       onClick={() => beginRemoval(record, fish)}
-                      className="absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-rose-100 bg-white/95 text-rose-600 shadow-sm transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                      className="absolute right-2.5 top-2.5 z-10 flex !h-7 !w-7 !min-h-0 items-center justify-center rounded-full text-[#92A6B0] hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
                     >
-                      <X className="h-5 w-5" />
-                    </button>}
-                    <LivestockBatchCard
-                      fish={fish}
-                      record={record}
-                      reproductiveApplicable={['fish', 'invertebrate', 'reptile'].includes(getLifeType(fish))}
-                      isEditing={editingRecordId === record.id}
-                      onEditingChange={editing => {
-                        setEditingRecordId(editing ? record.id : null);
-                        if (!editing) setIsEditingDirty(false);
-                      }}
-                      onDirtyChange={setIsEditingDirty}
-                      onOpenDetail={() => onOpenDetail(fish, record)}
-                      onSave={next => onSave(record.id, next)}
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[22px] border border-dashed border-ink/15 bg-white px-5 text-center">
-                <p className="text-base font-black text-ink">鱼缸里还没有生物</p>
-                <p className="mt-2 max-w-[30ch] text-xs font-semibold leading-5 text-ink/50">先添加一种生物，之后可以在这里查看数量、体态和入缸批次。</p>
-                <button type="button" onClick={onAdd} className="mt-4 min-h-11 rounded-full bg-emerald-700 px-5 text-sm font-black text-white hover:bg-emerald-800">记录已有生物</button>
-              </div>
-            )}
-          </div>
-        </AdaptiveDetailContent>
-      </Dialog>
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <LivestockBatchCard
+                    fish={fish}
+                    record={record}
+                    reproductiveApplicable={['fish', 'invertebrate', 'reptile'].includes(getLifeType(fish))}
+                    isEditing={editingRecordId === record.id}
+                    onEditingChange={editing => {
+                      setEditingRecordId(editing ? record.id : null);
+                      if (!editing) setIsEditingDirty(false);
+                    }}
+                    onDirtyChange={setIsEditingDirty}
+                    onOpenDetail={() => onOpenDetail(fish, record)}
+                    onSave={next => onSave(record.id, next)}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-14 text-center">
+              <p className="text-[14px] font-medium text-[#162A33]">鱼缸里还没有生物</p>
+              <p className="mx-auto mt-1.5 max-w-[26ch] text-[11.5px] leading-relaxed text-[#92A6B0]">
+                先添加一种生物，之后可以在这里查看数量、体态和入缸批次。
+              </p>
+              <button
+                type="button"
+                onClick={onAdd}
+                className="mt-5 !h-8 !min-h-0 rounded-full bg-[#162A33] px-5 text-[12px] font-medium text-white shadow-[0_10px_22px_-10px_rgba(22,42,51,0.45)] hover:bg-[#102128] cursor-pointer"
+              >
+                记录已有生物
+              </button>
+            </div>
+          )}
+        </div>
+      </ResponsiveSideDrawer>
 
       <Dialog open={isRosterCloseConfirmOpen} onOpenChange={setIsRosterCloseConfirmOpen}>
-        <DialogContent showCloseButton={false} className="w-[min(92vw,440px)] max-w-[440px] rounded-[26px]">
-          <DialogHeader>
-            <DialogTitle>{isEn ? 'Discard livestock changes?' : '放弃体态修改？'}</DialogTitle>
-            <DialogDescription>{isEn ? 'Unsaved quantity and state changes will be lost before the livestock panel closes.' : '关闭缸内物种前，尚未保存的数量和体态调整会丢失。'}</DialogDescription>
+        <DialogContent
+          surface="blocking"
+          showCloseButton={false}
+          className="w-[min(380px,calc(100vw-32px))] max-w-[380px] rounded-[28px] bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F2F7FA] px-7 py-6 ring-1 ring-[#162A33]/[0.06]"
+        >
+          <DialogHeader className="text-left">
+            <DialogTitle className="font-serif text-[16.5px] font-semibold text-[#162A33]">
+              {isEn ? 'Discard livestock changes?' : '放弃体态修改？'}
+            </DialogTitle>
+            <DialogDescription className="mt-1.5 text-[12px] leading-relaxed text-[#536A74]">
+              {isEn ? 'Unsaved quantity and state changes will be lost.' : '关闭前，尚未保存的数量和体态调整将会丢失。'}
+            </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <button type="button" onClick={() => setIsRosterCloseConfirmOpen(false)} className="min-h-11 rounded-full border border-border px-4 text-sm font-black">{isEn ? 'Continue editing' : '继续编辑'}</button>
+          <DialogFooter className="mt-6 flex-row items-center justify-between gap-3 bg-transparent p-0">
+            <button
+              type="button"
+              onClick={() => setIsRosterCloseConfirmOpen(false)}
+              className="!h-auto !min-h-0 text-[12px] text-[#536A74] hover:text-[#162A33] cursor-pointer"
+            >
+              {isEn ? 'Continue editing' : '继续编辑'}
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -238,7 +273,7 @@ export function LivestockRosterDialog({
                 setIsEditingDirty(false);
                 onOpenChange(false);
               }}
-              className="min-h-11 rounded-full bg-rose-600 px-4 text-sm font-black text-white"
+              className="!h-8 !min-h-0 rounded-full bg-rose-600 px-5 text-[12px] font-medium text-white hover:bg-rose-700 cursor-pointer"
             >
               {isEn ? 'Discard and close' : '放弃并关闭'}
             </button>
@@ -252,28 +287,78 @@ export function LivestockRosterDialog({
           setRemoveError('');
         }
       }}>
-        <DialogContent showCloseButton={false} data-removal-operation-id={removal?.operationId} className="w-[min(92vw,460px)] max-w-[460px] rounded-[26px]">
-          <DialogHeader>
-            <DialogTitle>确认移出{removal?.fish.name}</DialogTitle>
-            <DialogDescription>请先在现实中完成转缸、可靠送养或退回商家，再更新这里的记录。不要放生。</DialogDescription>
+        <DialogContent
+          surface="blocking"
+          showCloseButton={false}
+          data-removal-operation-id={removal?.operationId}
+          className="w-[min(420px,calc(100vw-32px))] max-w-[420px] rounded-[28px] bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F2F7FA] px-7 py-6 ring-1 ring-[#162A33]/[0.06]"
+        >
+          <DialogHeader className="text-left">
+            <DialogTitle className="font-serif text-[16.5px] font-semibold text-[#162A33]">
+              确认移出{removal?.fish.name}
+            </DialogTitle>
+            <DialogDescription className="mt-1.5 text-[12px] leading-relaxed text-[#536A74]">
+              请先在现实中完成转缸、可靠送养或退回商家，再更新记录，请勿放生。
+            </DialogDescription>
           </DialogHeader>
           {removal && (
-            <div className="grid gap-3">
-              {batches.length > 1 && <fieldset className="grid gap-2"><legend className="text-xs font-black text-ink/65">从哪一组移出</legend><div className="grid gap-2 sm:grid-cols-2">{batches.map((batch, index) => <button key={batch.id} type="button" aria-pressed={removal.batchId === batch.id} disabled={removal.submitted} onClick={() => setRemoval(current => current ? { ...current, batchId: batch.id, quantity: 1 } : current)} className={`min-h-11 rounded-2xl border px-3 text-left text-xs font-black ${removal.batchId === batch.id ? 'border-emerald-700 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-ink/60'}`}>第 {index + 1} 组 · {batch.quantity} 只/条</button>)}</div></fieldset>}
-              <div className="grid gap-1.5 text-xs font-black text-ink/65"><span>移出数量</span><QuantityStepper label="移出数量" min={1} max={selectedBatch?.quantity ?? 1} disabled={removal.submitted} value={removal.quantity} onChange={quantity => setRemoval(current => current ? { ...current, quantity } : current)} /></div>
-              <div className="rounded-2xl bg-amber-50 px-3 py-3 text-xs font-semibold leading-5 text-amber-900">
-                <strong>移出前准备：</strong>使用已循环的接收缸或确认可靠接收人；保持水温接近并缓慢过水。移出不是死亡记录，不会进入生命纪念。
-              </div>
-              {removeError && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">{removeError}</p>}
-              {removal.submitted && removeError && (
-                <p className="text-xs font-semibold leading-5 text-ink/55">重试会核对同一次操作，不会再次扣减。若要修改数量，请先取消并重新发起。</p>
+            <div className="mt-4 space-y-4">
+              {batches.length > 1 && (
+                <div>
+                  <div className="mb-2 text-[10.5px] text-[#92A6B0]">从哪一组移出</div>
+                  <div className="flex flex-wrap gap-4">
+                    {batches.map((batch, index) => (
+                      <button
+                        key={batch.id}
+                        type="button"
+                        aria-pressed={removal.batchId === batch.id}
+                        disabled={removal.submitted}
+                        onClick={() => setRemoval(current => current ? { ...current, batchId: batch.id, quantity: 1 } : current)}
+                        className={`!h-auto !min-h-0 pb-1 text-[12px] cursor-pointer ${
+                          removal.batchId === batch.id
+                            ? 'border-b-[1.5px] border-[#0EA5E9] font-medium text-[#162A33]'
+                            : 'text-[#8FA3AC] hover:text-[#162A33]'
+                        }`}
+                      >
+                        第 {index + 1} 组 · {batch.quantity} 只
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
+              <div className="flex items-center justify-between border-b border-[#162A33]/[0.07] pb-3">
+                <span className="text-[12px] text-[#536A74]">移出数量</span>
+                <QuantityStepper
+                  label="移出数量"
+                  min={1}
+                  max={selectedBatch?.quantity ?? 1}
+                  disabled={removal.submitted}
+                  value={removal.quantity}
+                  onChange={quantity => setRemoval(current => current ? { ...current, quantity } : current)}
+                />
+              </div>
+              <p className="border-l-2 border-amber-400/70 pl-3 text-[11.5px] leading-relaxed text-[#536A74]">
+                移出不是死亡记录，不会进入生命纪念；请确保接收缸水质稳定并缓慢过水。
+              </p>
+              {removeError && <p role="alert" className="text-[11.5px] text-rose-600">{removeError}</p>}
             </div>
           )}
-          <DialogFooter>
-            <button type="button" disabled={isRemoving} onClick={() => setRemoval(null)} className="min-h-11 rounded-2xl border border-border px-4 text-sm font-black disabled:opacity-50">暂不移出</button>
-            <button type="button" disabled={isRemoving || !Number.isInteger(removal?.quantity)} onClick={() => void confirmRemoval()} className="min-h-11 rounded-2xl bg-rose-600 px-4 text-sm font-black text-white disabled:opacity-60">
-              {isRemoving ? '正在更新…' : `确认已移出 ${removal?.quantity ?? 0} 只/条`}
+          <DialogFooter className="mt-6 flex-row items-center justify-between gap-3 bg-transparent p-0">
+            <button
+              type="button"
+              disabled={isRemoving}
+              onClick={() => setRemoval(null)}
+              className="!h-auto !min-h-0 text-[12px] text-[#536A74] hover:text-[#162A33] disabled:opacity-45 cursor-pointer"
+            >
+              暂不移出
+            </button>
+            <button
+              type="button"
+              disabled={isRemoving || !Number.isInteger(removal?.quantity)}
+              onClick={() => void confirmRemoval()}
+              className="!h-8 !min-h-0 rounded-full bg-rose-600 px-5 text-[12px] font-medium text-white hover:bg-rose-700 disabled:opacity-45 cursor-pointer"
+            >
+              {isRemoving ? '正在更新…' : `确认移出 ${removal?.quantity ?? 0} 只`}
             </button>
           </DialogFooter>
         </DialogContent>

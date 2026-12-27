@@ -203,26 +203,28 @@ cases.push(makeCase(
 
 const evidenceCeiling = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0039', 6],
+  ['sp_0155', quantityFor('sp_0155')],
 ], largeCoolTank);
 const evidenceCeilingPlan = buildCompatibilityDecisionPlan(evidenceCeiling);
 cases.push(makeCase(
-  'terminal-public-evidence-ceiling',
-  '公开证据不足时保留证据边界，不误报“可以养”',
+  'reviewed-soft-evidence-remains-actionable',
+  '决策关键事实已审核时，剩余软风险证据边界仍输出带条件结论而不是退回暂时无法判断',
   'reviewed_facts',
   [
-    probe('identity_resolution', 'identity is not misclassified as the blocker', () => {
+    probe('identity_resolution', 'reviewed identity is not the blocker for a soft-evidence case', () => {
       assert.equal(evidenceCeiling.metadata.domainRuleCodes.includes('species_identity_unresolved'), false);
     }),
-    probe('reviewed_facts', 'public-evidence ceiling is explicit', () => {
-      assert.equal(evidenceCeiling.status, 'insufficient_data');
-      assert.ok(evidenceCeiling.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'));
+    probe('reviewed_facts', 'reviewed decision-critical facts keep the remaining evidence ceiling soft', () => {
+      assert.equal(evidenceCeiling.status, 'caution');
+      assert.equal(evidenceCeiling.metadata.decisionReadiness, 'partial');
+      assert.equal(evidenceCeiling.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'), false);
+      assert.ok(evidenceCeiling.metadata.domainRuleCodes.includes('species_evidence_ceiling'));
       assert.equal(getCompatibilityDataLimitationReason(evidenceCeiling), 'public_evidence_insufficient');
     }),
-    probe('action_plan', 'evidence ceiling never turns into a safe action', () => {
-      assert.equal(evidenceCeilingPlan.unknownReason, 'public_evidence_insufficient');
-      assert.equal(evidenceCeilingPlan.verdict, 'need_information');
-      assert.match(evidenceCeilingPlan.nextSteps.join(' '), /证据|来源|资料|审核/);
+    probe('action_plan', 'soft evidence ceiling remains an actionable conditional plan, not need-information', () => {
+      assert.equal(evidenceCeilingPlan.unknownReason, null);
+      assert.equal(evidenceCeilingPlan.verdict, 'add_with_conditions');
+      assert.match(evidenceCeilingPlan.nextSteps.join(' '), /保守|观察|证据|条件|确认/);
     }),
     ...presentationProbes(evidenceCeiling),
   ],
@@ -1077,7 +1079,7 @@ const hardPairIds = multipleHardPairDecision.pairResults
   .map(pair => pair.pairId);
 cases.push(makeCase(
   'multiple-hard-blocking-pairs-one-primary-output',
-  '5 个物种出现多个不同 pair 硬阻断时，内部保留全部 blocker，但用户主层仍只给一个 dominant 原因和一个动作',
+  '5 个物种出现多个不同 pair 硬阻断时，内部保留真实 hard blocker；territory 等 caution 不得因其他 hard block 被升级，用户主层仍只给一个 dominant 原因和一个动作',
   'presentation',
   [
     probe('whole_tank_aggregation', 'multiple distinct pairs independently contribute hard blocks', () => {
@@ -1086,13 +1088,17 @@ cases.push(makeCase(
       const families = new Set(multipleHardPairDecision.blockingRules.map(rule => getCompatibilityRuleFamily(rule.code)));
       assert.ok(families.has('predation'));
       assert.ok(families.has('housing'));
-      assert.ok(families.has('territory'));
+      assert.equal(families.has('territory'), false);
+      assert.ok(multipleHardPairDecision.warningRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'territory'));
     }),
     probe('action_plan', 'machine sequence retains multiple blocking families behind one current action', () => {
       const hardSteps = multipleHardPairPlan.actionSequence.filter(step => !step.blockedByHardStop);
-      assert.ok(hardSteps.length >= 3);
+      assert.ok(hardSteps.length >= 2);
       assert.equal(hardSteps[0]?.state, 'current');
       assert.equal(hardSteps.slice(1).every(step => step.state === 'next'), true);
+      const territoryStep = multipleHardPairPlan.actionSequence.find(step => step.riskFamily === 'territory');
+      assert.equal(territoryStep?.state, 'deferred');
+      assert.equal(territoryStep?.blockedByHardStop, true);
     }),
     probe('presentation', 'primary card exposes only one dominant reason and one action', () => {
       assert.ok(multipleHardPairPresentation.primaryReason.trim().length > 0);

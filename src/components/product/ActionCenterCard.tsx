@@ -14,7 +14,7 @@ type ActionCenterCardProps = {
 };
 
 const toneClassName: Record<NonNullable<ActionCenterCardProps['tone']>, string> = {
-  normal: 'border-emerald-100 bg-emerald-50 text-emerald-800',
+  normal: 'border-[#1E3F4B]/10 bg-[#F4F7F8] text-[#1E3F4B]',
   warning: 'border-amber-100 bg-amber-50 text-amber-800',
   danger: 'border-red-100 bg-red-50 text-red-700',
   info: 'border-sky-100 bg-sky-50 text-sky-800',
@@ -25,7 +25,7 @@ const statusClassName: Record<ActionCenterStatus, string> = {
   建议处理: 'bg-red-100 text-red-700',
   待处理: 'bg-amber-100 text-amber-700',
   观察: 'bg-sky-100 text-sky-700',
-  已完成: 'bg-emerald-100 text-emerald-700',
+  已完成: 'bg-[#1E3F4B]/10 text-[#1E3F4B]',
   暂无任务: 'bg-slate-100 text-slate-500',
   工具: 'bg-white/70 text-ink/50',
 };

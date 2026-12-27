@@ -1,4 +1,4 @@
-import { useEffect, useState, type ImgHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
 import { recordUiFailure } from '../../services/diagnostics/ui-failure.service';
 
 const FALLBACK_IMAGE = '/image-placeholder.svg';
@@ -25,10 +25,17 @@ export function ResilientImage({
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const prevSrcRef = useRef(src);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
-    setAttempt(0);
-    setLoaded(false);
-    setFailed(false);
+    if (prevSrcRef.current !== src) {
+      prevSrcRef.current = src;
+      setAttempt(0);
+      setLoaded(false);
+      setFailed(false);
+    } else if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    }
   }, [src]);
 
   const resolvedSrc = attempt === 0
@@ -40,6 +47,7 @@ export function ResilientImage({
     <span className={`relative flex items-center justify-center h-full w-full overflow-hidden ${loadingSurface === 'transparent' ? 'resilient-image-transparent' : ''}`}>
       {!loaded && !transparentFailure && <span className={loadingSurface === 'transparent' ? 'resilient-image-transparent-loader' : 'absolute inset-0 animate-pulse bg-slate-100'} aria-hidden="true" />}
       {transparentFailure ? <span className="resilient-image-transparent-fallback" role="img" aria-label={alt || '图片暂不可用'}>◌</span> : <img
+        ref={imgRef}
         {...props}
         src={resolvedSrc}
         alt={alt}

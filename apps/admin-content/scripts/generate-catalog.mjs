@@ -43,5 +43,9 @@ const catalog = fishData.map((item) => ({
   product_description: item.description || '',
 }));
 
-await writeFile(outputPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
-console.log(`Generated Admin species catalog: ${catalog.length} entries`);
+const serialized = `${JSON.stringify(catalog, null, 2)}\n`;
+const previous = await readFile(outputPath, 'utf8').catch((error) => {
+  if (error.code === 'ENOENT') return null;
+  throw error;
+});
+if (serialized !== previous) await writeFile(outputPath, serialized, 'utf8');console.log(`Generated Admin species catalog: ${catalog.length} entries`);

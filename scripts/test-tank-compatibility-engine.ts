@@ -1,13 +1,14 @@
 import type { Aquarium, Fish } from '../src/types';
 import { fishData } from '../src/data/fishData';
 import { evaluateTankCompatibility as evaluateLegacyTankCompatibility } from '../src/lib/tankCompatibilityEngine';
-import { getTankCompatibilityAddPolicy } from '../src/services/compatibility/compatibility.service';
+import { evaluateTankCompatibility as evaluateCanonicalTankCompatibility, getTankCompatibilityAddPolicy } from '../src/services/compatibility/compatibility.service';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { executeSpeciesAddition, reviewSpeciesAdditions } from '../src/services/aquarium/species-addition.service';
 import { estimateWaterProfile } from '../src/lib/waterProfileEstimate';
 import { getCompatibilityPreviewSpecies } from '../src/services/compatibility/compatibility-preview.service';
 import { applyCompatibilityStabilityConfirmation } from '../src/services/compatibility/compatibility-stability.service';
 import { getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish } from '../src/data/compatibilityEvidence';
+import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
 import { COMPATIBILITY_RULE_VERSION } from '../packages/domain-rules/src';
 import { buildCompatibilityReadableConclusion } from '../src/services/compatibility/compatibility-readable-copy.service';
 
@@ -66,29 +67,28 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'ordinary species does not require a stored pH value',
+    name: 'ordinary reviewed species does not require a stored pH value',
     run: () => {
+      const species = fishData.find(item => item.id === 'sp_0114');
+      if (!species) return false;
       const result = evaluateLegacyTankCompatibility({
         tank: makeTank({ substrate: '无', plants: [], hardscape: [] }),
-        candidateSpecies: makeFish(),
+        candidateSpecies: species,
+        candidateQuantity: 8,
       });
-      return result.status === 'caution'
-        && result.metadata.domainRuleCodes.includes('species_review_pending')
+      return result.status !== 'insufficient_data'
         && result.missingData.every(rule => !['missing_ph', 'missing_hardness'].includes(rule.code));
     },
   },
   {
-    name: 'sensitive species keeps optional pH reminder without treating pH as decision-limiting input',
+    name: 'sensitive evidence-held species keeps optional pH reminder without treating pH as user-missing input',
     run: () => {
+      const species = fishData.find(item => item.id === 'sp_0002');
+      if (!species) return false;
       const result = evaluateLegacyTankCompatibility({
         tank: makeTank({ substrate: '水草泥', hardscape: ['沉木'] }),
-        candidateSpecies: makeFish({
-          id: 'sensitive-shrimp',
-          name: '测试水晶虾',
-          scientificName: 'Caridina test',
-          category: '虾螺蟹',
-          phLevel: '6.0-6.8',
-        }),
+        candidateSpecies: species,
+        candidateQuantity: 8,
       });
       return result.status === 'insufficient_data'
         && result.metadata.domainRuleCodes.includes('species_public_evidence_insufficient')
@@ -171,16 +171,13 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'unreported tank water type uses species authority instead of defaulting freshwater',
+    name: 'unreported tank water type uses reviewed species authority instead of defaulting freshwater',
     run: () => {
+      const species = fishData.find(item => item.id === 'sp_0452');
+      if (!species) return false;
       const result = evaluateLegacyTankCompatibility({
         tank: makeTank({ waterType: undefined }),
-        candidateSpecies: makeFish({
-          id: 'saltwater-fish',
-          name: '测试海水鱼',
-          category: '海水观赏鱼',
-          waterType: 'saltwater',
-        }),
+        candidateSpecies: species,
       });
       return result.status !== 'insufficient_data'
         && result.metadata.domainRuleCodes.includes('tank_water_type_unreported_species_overlap')
@@ -212,13 +209,14 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'adjustable heater issue returns caution',
+    name: 'heater advisory does not override the unreviewed-object identity gate',
     run: () => {
       const result = evaluateLegacyTankCompatibility({
         tank: makeTank({ equipment: { filter: '瀑布过滤', heater: false, oxygen: false, light: '普通灯' } }),
         candidateSpecies: makeFish({ waterTemperature: '24-28°C' }),
       });
-      return result.status === 'caution'
+      return result.status === 'insufficient_data'
+        && result.metadata.domainRuleCodes.includes('species_identity_unresolved')
         && result.warningRules.some(rule => rule.code === 'heater_needed');
     },
   },
@@ -292,23 +290,20 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'aggressive does not automatically mean predatory',
+    name: 'reviewed aggressive behavior does not automatically mean predatory',
     run: () => {
-      const aggressive = makeFish({
-        id: 'unreviewed-aggressive-fish',
-        name: '测试攻击性鱼',
-        temperament: 'Aggressive',
-        size: 'Large',
-        description: '会争夺领地，但没有明确捕食资料。',
-      });
+      const aggressive = fishData.find(item => item.id === 'sp_0439');
+      const candidate = fishData.find(item => item.id === 'sp_0114');
+      if (!aggressive || !candidate) return false;
       const result = evaluateLegacyTankCompatibility({
         scope: 'species_only',
         existingSpecies: [aggressive],
-        candidateSpecies: makeFish(),
+        candidateSpecies: candidate,
+        candidateQuantity: 8,
       });
       return result.status === 'caution'
         && result.blockingRules.every(rule => rule.code !== 'predation_risk')
-        && result.metadata.domainRuleCodes.includes('species_review_pending');
+        && result.metadata.domainRuleCodes.includes('fin_nipping_group_pressure');
     },
   },
   {
@@ -343,9 +338,10 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'direct engine, calculator decision, and addition review share one status',
+    name: 'direct engine, calculator decision, and addition review share one reviewed status',
     run: () => {
-      const candidate = makeFish({ waterTemperature: '24-28°C' });
+      const candidate = fishData.find(item => item.id === 'sp_0114');
+      if (!candidate) return false;
       const tank = makeTank({ equipment: { filter: '瀑布过滤', heater: false, oxygen: false, light: '普通灯' } });
       const direct = evaluateLegacyTankCompatibility({
         tank,
@@ -359,7 +355,7 @@ const cases: Array<{ name: string; run: () => boolean }> = [
       const addition = reviewSpeciesAdditions({
         aquarium: tank,
         items: [{ fishId: candidate.id, quantity: 1 }],
-        speciesCatalog: [candidate],
+        speciesCatalog: fishData,
       });
       return direct.status === 'caution'
         && calculator.status === 'caution'
@@ -716,7 +712,7 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'reviewed Pygmy-cory authority enforces group, space and prey-vulnerability context',
+    name: 'reviewed Pygmy-cory group and space remain guarded; angelfish predation scope stays evidence-limited',
     run: () => {
       const pygmy = fishData.find(item => item.id === 'sp_0053');
       const angelfish = fishData.find(item => item.id === 'sp_0446');
@@ -731,7 +727,7 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         candidateSpecies: pygmy,
         candidateQuantity: 6,
       });
-      const withAngelfish = evaluateLegacyTankCompatibility({
+      const withAngelfish = evaluateCanonicalTankCompatibility({
         tank: makeTank({ dimensions: { length: '120', width: '45', height: '45' }, targetTemperature: '25' }),
         existingSpecies: [{ species: angelfish, record: { quantity: 1 } }],
         candidateSpecies: pygmy,
@@ -739,7 +735,10 @@ const cases: Array<{ name: string; run: () => boolean }> = [
       });
       return underGrouped.warningRules.some(rule => rule.code === 'minimum_group_not_met')
         && fullGroup.warningRules.every(rule => !['minimum_group_not_met', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum'].includes(rule.code))
-        && withAngelfish.warningRules.some(rule => rule.code === 'predation_vulnerability_context')
+        && withAngelfish.status === 'caution'
+        && withAngelfish.warningRules.some(rule => rule.code === 'predation_scope_uncertain'
+          && rule.reviewStatus === 'reviewed' && rule.citations.length >= 2)
+        && withAngelfish.blockingRules.every(rule => rule.code !== 'predation_risk')
         && fullGroup.evidenceIds?.includes('seriouslyfish-corydoras-pygmaeus');
     },
   },
@@ -794,11 +793,9 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         candidateSpecies: discus,
         candidateQuantity: 5,
       });
-      return underPlanned.warningRules.some(rule => rule.code === 'minimum_group_not_met')
-        && underPlanned.warningRules.some(rule => rule.code === 'tank_volume_below_species_minimum')
+      return underPlanned.warningRules.some(rule => rule.code === 'group_requirement_gap' && rule.reviewStatus === 'reviewed')        && underPlanned.warningRules.some(rule => rule.code === 'tank_volume_below_species_minimum')
         && underPlanned.warningRules.some(rule => rule.code === 'tank_length_below_species_minimum')
-        && fullPlan.warningRules.every(rule => !['minimum_group_not_met', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_pressure_context', 'breeding_territory_active'].includes(rule.code))
-        && breeding.warningRules.some(rule => rule.code === 'breeding_territory_active')
+        && fullPlan.warningRules.every(rule => !['group_requirement_gap', 'minimum_group_not_met', 'tank_volume_below_species_minimum', 'tank_length_below_species_minimum', 'territorial_pressure_context', 'breeding_territory_active'].includes(rule.code))        && breeding.warningRules.some(rule => rule.code === 'breeding_territory_active')
         && coolTank.blockingRules.some(rule => rule.code === 'tank_temperature_conflict')
         && fullPlan.evidenceIds?.includes('fishbase-symphysodon-aequifasciatus');
     },
@@ -1087,7 +1084,7 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'mini parrot ornamental variant inherits reviewed territorial authority',
+    name: 'mini parrot trade variant without reviewed identity cannot inherit base territorial authority',
     run: () => {
       const variant = makeFish({
         id: 'sp_0147',
@@ -1095,10 +1092,12 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         scientificName: 'Amatitlania nigrofasciata var. Blue',
         temperament: 'Aggressive',
       });
+      // A commercial trade strain with unresolved exact-object identity
+      // cannot borrow territoriality or breeding-defense from convict cichlid.
+      const held = getCatalogIdentityBoundary(variant.id);
       const reviewed = getReviewedCompatibilityProfileForFish(variant);
-      return reviewed?.speciesId === 'base:Amatitlania nigrofasciata'
-        && reviewed.behaviorTraits.includes('territorial')
-        && reviewed.behaviorTraits.includes('breeding_defense');
+      return held?.code === 'commercial_hybrid_identity_unresolved'
+        && reviewed === undefined;
     },
   },
   {
@@ -1329,15 +1328,12 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         && result.metadata.domainRuleCodes.includes('tank_temperature_conflict')
         && result.blockingRules.some(rule => rule.code === 'tank_temperature_conflict')
         && !result.metadata.domainRuleCodes.some(code => /territorial|fin_nipping|breeding/.test(code))
-        && result.metadata.domainRuleCodes.every(code => code !== 'species_evidence_ceiling')
-        && result.evidenceIds?.includes('northern-snakehead-fws-erss-2024')
+        && result.metadata.domainRuleCodes.includes('species_evidence_ceiling')        && result.evidenceIds?.includes('northern-snakehead-fws-erss-2024')
         && result.evidenceIds?.includes('northern-snakehead-usgs-diet-2012')
-        && result.metadata.decisionReadiness === 'reviewed';
-    },
+        && result.metadata.decisionReadiness === 'partial';    },
   },
   {
-    name: 'reviewed Karbi Anglong authority overrides stale 18-24C catalog temperature at 25C',
-    run: () => {
+    name: 'Karbi Anglong variant keeps unreviewed inherited pH fail-closed at 25C',    run: () => {
       const karbiAnglong = fishData.find(item => item.id === 'sp_0411');
       if (!karbiAnglong) return false;
       const profile = getReviewedCompatibilityProfileForFish(karbiAnglong);
@@ -1349,16 +1345,17 @@ const cases: Array<{ name: string; run: () => boolean }> = [
       return karbiAnglong.waterTemperature === '18-24°C'
         && profile?.reviewStatus === 'reviewed'
         && profile.citations.some(citation => citation.id === 'batch21-fishbase-channa-stewartii')
-        && result.status === 'compatible'
-        && result.metadata.domainRuleCodes.includes('compatibility_clear')
-        && result.metadata.domainRuleCodes.every(code => code !== 'tank_temperature_conflict')
+        && result.status === 'insufficient_data'
+        && result.metadata.domainRuleCodes.includes('required_fact_ph_missing')
+        && result.metadata.domainRuleCodes.every(code => code !== 'compatibility_clear')
+        && result.metadata.decisionReadiness === 'partial'        && result.metadata.domainRuleCodes.every(code => code !== 'tank_temperature_conflict')
         && result.blockingRules.every(rule => rule.code !== 'tank_temperature_conflict')
         && result.evidenceIds?.includes('fishbook-channa-stewartii-karbi-anglong-phase2-07')
         && result.evidenceIds?.includes('batch21-fishbase-channa-stewartii');
     },
   },
   {
-    name: 'reviewed Catalog temperature overrides stale Oscar legacy range while scoped behavior authority is preserved',
+    name: 'reviewed Oscar core temperature overrides stale legacy range while reviewed 20-28C context remains caution-only',
     run: () => {
       const oscar = fishData.find(item => item.id === 'sp_0451');
       if (!oscar) return false;
@@ -1368,10 +1365,11 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         candidateQuantity: 1,
       });
       return getReviewedCompatibilityProfileForFish(oscar) != null
-        && result.status === 'not_recommended'
-        && result.metadata.domainRuleCodes.includes('tank_temperature_conflict')
-        && result.blockingRules.some(rule => rule.code === 'tank_temperature_conflict')
-        && result.blockingRules.every(rule => rule.reviewStatus === 'reviewed');
+        && result.status === 'caution'
+        && result.metadata.domainRuleCodes.includes('tank_temperature_contextual_caution')
+        && result.metadata.domainRuleCodes.every(code => code !== 'tank_temperature_conflict')
+        && result.blockingRules.every(rule => rule.code !== 'tank_temperature_conflict')
+        && result.warningRules.some(rule => rule.code === 'tank_temperature_contextual_caution' && rule.reviewStatus === 'reviewed');
     },
   },
   {
@@ -1398,8 +1396,7 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'reviewed Otocinclus authority stays peaceful without inventing a hard group minimum',
-    run: () => {
+    name: 'reviewed Otocinclus social minimum warns when only one fish is planned',    run: () => {
       const species = fishData.find(item => item.id === 'sp_0013');
       if (!species) return false;
       const profile = getReviewedCompatibilityProfileForFish(species);
@@ -1412,8 +1409,8 @@ const cases: Array<{ name: string; run: () => boolean }> = [
         && profile.minimumGroupSize == null
         && profile.behaviorTraits.includes('peaceful')
         && result.missingData.every(rule => rule.code !== 'behavior_evidence_unreviewed')
-        && result.warningRules.every(rule => rule.code !== 'minimum_group_not_met')
-        && result.evidenceIds?.includes('fishbase-otocinclus-vittatus');
+        && result.warningRules.some(rule => rule.code === 'minimum_group_not_met' && rule.reviewStatus === 'reviewed')
+        && result.stockingGuidance?.recommendedMin === 6        && result.evidenceIds?.includes('fishbase-otocinclus-vittatus');
     },
   },
   {
@@ -1435,26 +1432,27 @@ const cases: Array<{ name: string; run: () => boolean }> = [
     },
   },
   {
-    name: 'addition service requests confirmation instead of missing information when internal Catalog review is pending',
+    name: 'addition service requests confirmation for a reviewed caution instead of missing information',
     run: () => {
-      const fish = makeFish({ waterTemperature: '24-28°C' });
-      const tank = makeTank({ equipment: { filter: '瀑布过滤', heater: false, oxygen: false, light: '普通灯' } });
+      const fish = fishData.find(item => item.id === 'sp_0439');
+      if (!fish) return false;
+      const tank = makeTank({ dimensions: { length: '120', width: '50', height: '50' } });
       const review = reviewSpeciesAdditions({
         aquarium: tank,
         items: [{ fishId: fish.id, quantity: 1 }],
-        speciesCatalog: [fish],
+        speciesCatalog: fishData,
       });
       const pending = executeSpeciesAddition({
         aquariums: [tank],
         aquarium: tank,
         items: [{ fishId: fish.id, quantity: 1 }],
-        speciesCatalog: [fish],
+        speciesCatalog: fishData,
       });
       const confirmed = executeSpeciesAddition({
         aquariums: [tank],
         aquarium: tank,
         items: [{ fishId: fish.id, quantity: 1 }],
-        speciesCatalog: [fish],
+        speciesCatalog: fishData,
         confirmedCaution: true,
       });
       return review?.status === 'caution'

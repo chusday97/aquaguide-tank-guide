@@ -5,6 +5,7 @@ import {
   type IdentityBulkBaseItem,
   type VariantIdentityResearchReportLike,
 } from '../src/services/compatibility/identity-bulk-research.service';
+import { assertLegacyIdentityBulkResearchAllowed } from './identity-bulk-supersession';
 
 const arg = (name: string) => {
   const prefix = '--' + name + '=';
@@ -14,6 +15,8 @@ const arg = (name: string) => {
 const basePath = arg('base') || 'evaluation/product/compatibility-identity-bulk-base-resolution.v1.json';
 const variantPath = arg('variant') || 'evaluation/product/compatibility-identity-bulk-variant-research.v1.json';
 const outputPath = arg('output') || 'evaluation/product/compatibility-identity-bulk-review.v1.json';
+
+assertLegacyIdentityBulkResearchAllowed(`identity bulk review rebuild for ${basePath}`);
 
 const base = JSON.parse(readFileSync(basePath, 'utf8')) as {
   generatedAt: string;

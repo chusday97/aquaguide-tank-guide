@@ -1,4 +1,5 @@
 import type { Fish } from '../../types';
+import { getCatalogIdentityBoundary } from '../../data/catalogIdentityBoundaries';
 import { resolveSpeciesFeedingPresentation } from './speciesFeedingPresentation';
 import { getReviewedSpeciesKnowledgeForFish } from './speciesKnowledge';
 
@@ -20,6 +21,11 @@ export type SpeciesCarePresentation = {
 
 const clean = (value?: string) => value?.trim() || '';
 
+// A generated search-results URL is an investigation lead, not a publisher
+// source for a fish-specific ration or feeding schedule.
+const hasSearchOnlyFeedingSource = (profile: Fish['feedingProfile']) =>
+  /^https?:\/\/(?:www\.)?google\.com\/search\?/i.test(clean(profile?.sourceUrl));
+
 const getSourcePresentation = (fish: Fish) => {
   const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
   if (reviewedFeeding) {
@@ -30,12 +36,30 @@ const getSourcePresentation = (fish: Fish) => {
     };
   }
 
+  // A legacy seed identity without evidence cannot certify an unrelated
+  // cultivar's feeding details, regardless of old needsReview flags.
+  if (getCatalogIdentityBoundary(fish.id)) {
+    return {
+      sourceStatus: 'pending' as const,
+      sourceLabel: '资料待核验',
+      sourceDetail: '物种或品系身份未确认，未接纳专属投喂来源。',
+    };
+  }
+
   const profile = fish.feedingProfile;
   if (!profile) {
     return {
       sourceStatus: 'pending' as const,
       sourceLabel: '资料待核验',
       sourceDetail: '暂无经过复核的物种专属喂养资料。',
+    };
+  }
+
+  if (hasSearchOnlyFeedingSource(profile)) {
+    return {
+      sourceStatus: 'pending' as const,
+      sourceLabel: '资料待核验',
+      sourceDetail: '原始条目只记录了 Google 搜索查询，尚无可直接核对的物种专属投喂原件。',
     };
   }
 
@@ -79,6 +103,8 @@ const pushIfPresent = (items: CarePresentationItem[], label: string, value?: str
 export const buildSpeciesCarePresentation = (fish: Fish): SpeciesCarePresentation => {
   const profile = fish.feedingProfile;
   const reviewedFeeding = resolveSpeciesFeedingPresentation(fish);
+  const searchOnlyFeeding = hasSearchOnlyFeedingSource(profile);
+  const identityHeld = Boolean(getCatalogIdentityBoundary(fish.id));
   const reviewedKnowledge = getReviewedSpeciesKnowledgeForFish(fish);
   const reviewedEnvironment = reviewedKnowledge?.environment?.evidence.reviewStatus === 'reviewed'
     ? reviewedKnowledge.environment
@@ -94,25 +120,30 @@ export const buildSpeciesCarePresentation = (fish: Fish): SpeciesCarePresentatio
     pushIfPresent(feedingItems, '投喂水层', reviewedFeeding.feedingLayer);
     pushIfPresent(feedingItems, '避免食物', reviewedFeeding.avoidFoods);
     pushIfPresent(feedingItems, '特别提醒', reviewedFeeding.specialNotes);
-  } else if (profile) {
+  } else if (profile && !searchOnlyFeeding && !identityHeld) {
     pushIfPresent(feedingItems, '推荐食物', profile.recommendedFoods);
     pushIfPresent(feedingItems, '投喂频率', profile.feedingFrequency);
     pushIfPresent(feedingItems, '单次份量', profile.portionRule);
     pushIfPresent(feedingItems, '投喂水层', profile.feedingLayer);
     pushIfPresent(feedingItems, '避免食物', profile.avoidFoods);
     pushIfPresent(feedingItems, '特别提醒', profile.specialNotes);
-  } else {
+  } else if (!profile && !identityHeld) {
     pushIfPresent(feedingItems, '基础资料', fish.diet);
   }
 
   const reviewedTemperature = reviewedEnvironment?.temperatureRangeC;
   environmentItems.push(
-    { label: '换水周期', value: `约 ${fish.waterChangeCycle} 天，根据实际水质稳定调整。` },
+    {
+      label: '换水周期',
+      value: identityHeld
+        ? '待核验（物种／品系身份未确认）'
+        : `约 ${fish.waterChangeCycle} 天，根据实际水质稳定调整。`,
+    },
     {
       label: '温度范围',
       value: reviewedTemperature
         ? `${reviewedTemperature.min}–${reviewedTemperature.max}°C`
-        : fish.waterTemperature,
+        : identityHeld ? '待核验（物种／品系身份未确认）' : fish.waterTemperature,
     },
   );
 
@@ -120,6 +151,6 @@ export const buildSpeciesCarePresentation = (fish: Fish): SpeciesCarePresentatio
     ...getSourcePresentation(fish),
     feedingItems,
     environmentItems,
-    hasStructuredProfile: Boolean(reviewedFeeding || profile),
+    hasStructuredProfile: Boolean(reviewedFeeding || (profile && !searchOnlyFeeding && !identityHeld)),
   };
 };

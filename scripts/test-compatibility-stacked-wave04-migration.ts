@@ -12,6 +12,7 @@ import {
 } from '../src/data/compatibilityNextWaveBatch';
 import { catalogIdentityBoundaries, getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
 import { getCatalogCanonicalIdentity } from '../src/data/catalogCanonicalIdentity';
+import { resolvedCatalogIdentityCorrectionSpeciesIds } from '../src/data/catalogIdentityCorrections';
 import { getCompatibilityDomainBoundary } from '../src/data/compatibilityDomainBoundaries';
 import { buildCompatibilityProfileRolloutKeysets } from '../src/data/compatibilityAuthorityRollout';
 
@@ -93,6 +94,11 @@ for (const speciesId of compatibilityUnifiedNextWave.identityBoundaryHoldSpecies
     assert.ok(historicalBoundary, speciesId + ': historical wave04 identity hold must remain auditable after canonical identity review');
     assert.equal(historicalBoundary.researchDisposition, 'terminal_unknown_hold');
     assert.equal(getCatalogIdentityBoundary(speciesId), undefined, speciesId + ': reviewed canonical identity must supersede the historical wave04 hold at runtime');
+  } else if (resolvedCatalogIdentityCorrectionSpeciesIds.has(speciesId)) {
+    const historicalBoundary = catalogIdentityBoundaries[speciesId];
+    assert.ok(historicalBoundary, speciesId + ': reviewed direct identity must retain historical Wave04 boundary provenance');
+    assert.equal(historicalBoundary.researchDisposition, 'terminal_unknown_hold');
+    assert.equal(getCatalogIdentityBoundary(speciesId), undefined, speciesId + ': later reviewed direct identity must supersede historical Wave04 hold without rewriting migration');
   } else if (supersededClassificationHolds.has(speciesId)) {
     assert.equal(getCatalogIdentityBoundary(speciesId), undefined, speciesId + ': later catalog classification correction must supersede the historical wave04 identity hold');
   } else {

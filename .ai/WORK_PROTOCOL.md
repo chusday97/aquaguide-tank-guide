@@ -18,6 +18,21 @@ Do not treat a problem description as its own solution. Long-term rules must be 
 
 ## Before work
 
+## Cross-dialogue exclusive writer procedure (T0–T6)
+
+### Scoped recovery fast lane — user authorization, 2026-12-07
+
+- T0/T6 may resolve an unexpected, **exactly identified** Dirty-only BLOCK once by verified recovery to the previous authentic Authority baseline: confirm exact input and target SHA-256, preserve original current bytes in a private folder outside the repository, check workspace HEAD/other changes and any competing write, apply byte-for-byte verified source under CAS, then rerun real `--preflight PASS`. No ordinary seal of unexplained changes and no Git HEAD reset.
+- This is a tightly scoped exception for recovery, **not** permission to accept relaxed compatibility rules, bypass original Reviewer/Field Authority, perform database or Production writes, or use possibly billed models. All other BLOCK conditions stay read-only. Keep a source/evidence receipt in the existing `evals/` folder; do not create a new authority, worktree or script.
+
+- This is a division of ownership **within the one current Aqua product P0**, not six simultaneous active milestones, new Git worktrees or a second review/authority system. The chat identity is a requested work domain, not a credential.
+- T0 selects one job after reading actual `--preflight` baseline and root `BACKLOG`; each task declares a source-limited file list, tests, freeze boundaries and exactly one owner. Overlaps are resolved by T0 BEFORE coding. T1 scientific approval stays within original Reviewer→Field Authority, independent of T2 or UI acceptance.
+- Specialists may search, read and draft candidate QA concurrently; only a single expressly assigned specialist may write the canonical worktree. If another assistant or external tool may be writing, do not infer sole ownership from chat wording—re-check current baseline and ask T0 to stop the overlap.
+- Lightweight local file-domain guard (2026-12-07 user authorization): after a fresh PASS and an exact T0 Owner/scope assignment, routine in-scope edits can be made as one continuous task without repeated user approval or new registrations. Run existing `node scripts/test-documentation-authority.mjs --check-task-scope --task-id=T# --expected-baseline-sha=... --allow-changed='exact;paths'` when scope changes, a concurrent writer is suspected, and before the single task-close `--seal`; existing-file edits still require revision/CAS protection. Unowned/new paths require T0 assignment. These checks cannot themselves intercept all external edits.
+- The active specialist delivers exact changed-file SHA-256, test jobs, original BADCASE, failing and passing cases, source/rights status and `NOT TESTED` items in the existing `evals/` area. Write to root current state/criteria and seal with exact scope. T6 integrates only accepted evidence into ONE recoverable version. The next role must read a FRESH post-seal preflight.
+- **Host-side gap (2026-12-02)**: WebCodex `edit_project_files`, `run_shell` and `run_process` do not require a caller-supplied Aqua task-lease token in their current tool contracts. Host-wide project/task locking, job-tree cancellation and actual cross-session denial are **NOT VERIFIED/NOT INSTALLED**. Do not claim hard concurrency safety until Host-level positive/negative tests demonstrate it.
+
+
 - confirm task scope;
 - read the root Authority relevant to the task;
 - inspect current worktree changes;

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {fishData} from '../src/data/fishData';
 import {getCompatibilityScreenedAlternatives} from '../src/services/compatibility/compatibility-alternative-screening.service';
-import {evaluateSpeciesCombination,getTankCompatibilityAddPolicy} from '../src/services/compatibility/compatibility.service';
+import {evaluateTankCompatibility,getTankCompatibilityAddPolicy} from '../src/services/compatibility/compatibility.service';
 import {getReviewedCompatibilityProfileForFish,getReviewedPairRule} from '../src/data/compatibilityEvidence';
 import type {Fish,Aquarium} from '../src/types';
 const f=(id:string)=>{const fish=fishData.find(x=>x.id===id);assert.ok(fish);return fish};
@@ -32,7 +32,16 @@ for(const option of alt){
  assert.ok(option.unverifiedDirectPairs>=1);
  assert.ok(!getReviewedPairRule(chosen[0].id,option.species.id)
    ||getReviewedPairRule(chosen[0].id,option.species.id)?.verdict!=='compatible');
- assert.notEqual(getTankCompatibilityAddPolicy(evaluateSpeciesCombination([chosen[0],option.species]).status),'allow');
+ const plannedAddition=evaluateTankCompatibility({
+   scope:'tank',intent:'planned_addition',tank,
+   existingSpecies:[chosen[0]],candidateSpecies:option.species,
+   candidateQuantity:option.assumedCandidateGroupSize,candidateLifeStage:'adult',
+  });
+  assert.notEqual(getTankCompatibilityAddPolicy(plannedAddition.status),'allow',
+   'species-only compatibility screening must never authorize a real stocking addition');
+  assert.equal(option.species.temperament,'Peaceful');
+  const sizeRank=(size:string)=>size==='Small'?1:size==='Medium'?2:size==='Large'?3:0;
+  assert.ok(Math.abs(sizeRank(option.species.size)-sizeRank(chosen[0].size))<=1);
  assert.notEqual(option.species.scientificName,chosen[0].scientificName);
  assert.ok(!getReviewedCompatibilityProfileForFish(option.species)?.behaviorTraits.some(x=>/predatory|single_housing/u.test(x)));
 }

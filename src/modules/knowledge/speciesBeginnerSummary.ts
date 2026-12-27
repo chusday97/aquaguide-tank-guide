@@ -5,8 +5,9 @@
 import type { Fish } from '../../types';
 import { buildSpeciesKnowledgeProfile } from './speciesKnowledge';
 import { getReviewedCompatibilityProfileForFish } from '../../data/compatibilityEvidence';
-import { getApprovedCatalogFieldReviews } from '../../data/catalogFieldReviews';
+import { getPublicApprovedCatalogFieldReviews } from '../../data/catalogReviewedPublicProjection';
 import { getCompatibilityCoreFieldCoverageRow } from '../../services/compatibility/compatibility-field-coverage.service';
+import { getCompatibilitySpeciesOverview } from '../../services/compatibility/compatibility-species-overview.service';
 import { getCatalogIdentityBoundary } from '../../data/catalogIdentityBoundaries';
 import { getLifeType } from '../species/species.service';
 import { isCompatibilitySupportedLifeType } from '../../services/compatibility/compatibility-domain-scope.service';
@@ -29,7 +30,7 @@ export function buildBeginnerSpeciesSummary(fish:Fish):BeginnerSpeciesSummary {
  // whose compatibility field authority is READY may fill an empty label.
  // A candidate URL or general variant default never counts as approval.
  const fieldCoverage=supported&&!held?getCompatibilityCoreFieldCoverageRow(fish):null;
- const approved=new Map(getApprovedCatalogFieldReviews(fish.id)
+ const approved=new Map(getPublicApprovedCatalogFieldReviews(fish.id)
   .map(review=>[review.field,review.proposedValue]));
  const allowed=(field:'temperature'|'tank_size'|'social_behavior')=>
   fieldCoverage?.fields[field].disposition==='ready';
@@ -39,6 +40,7 @@ export function buildBeginnerSpeciesSummary(fish:Fish):BeginnerSpeciesSummary {
   {liters:number|null;lengthCm:number|null}|undefined:undefined;
  const reviewedSocial=allowed('social_behavior')?approved.get('social_behavior') as
   {mode:'solitary'|'pair'|'group'|'colony'|'variable'|'unknown';minimumGroupSize:number|null}|undefined:undefined;
+ const overview=supported&&!held?getCompatibilitySpeciesOverview(fish):null;
  const knowledge=buildSpeciesKnowledgeProfile(fish).knowledge;
  const environment=knowledge.environment?.evidence.reviewStatus==='reviewed'
   ?knowledge.environment:undefined;
@@ -48,9 +50,10 @@ export function buildBeginnerSpeciesSummary(fish:Fish):BeginnerSpeciesSummary {
   ?knowledge.socialBehavior:undefined;
  const temperature=environment?.temperatureRangeC
   ??(reviewedTemperature?.min!=null&&reviewedTemperature.max!=null
-   ?{min:reviewedTemperature.min,max:reviewedTemperature.max}:undefined);
- const liters=space?.minVolumeLiters??reviewedTank?.liters;
- const length=space?.minTankLengthCm??reviewedTank?.lengthCm;
+   ?{min:reviewedTemperature.min,max:reviewedTemperature.max}:undefined)
+  ??(overview?.temperature.reviewed?overview.reviewedRanges.temperature??undefined:undefined);
+ const liters=space?.minVolumeLiters??reviewedTank?.liters??overview?.reviewedTank?.minVolumeLiters;
+ const length=space?.minTankLengthCm??reviewedTank?.lengthCm??overview?.reviewedTank?.minLengthCm;
  const group=social?.recommendedGroupSize?.min??social?.minimumGroupSize
   ??reviewedSocial?.minimumGroupSize;
  const groupMax=social?.recommendedGroupSize?.max;

@@ -1,111 +1,1136 @@
 {
   "schema_version": 1,
   "project_id": "PRJ-aquaguide",
-  "updated_at": "2026-08-31T00:00:00+08:00",
+  "updated_at": "2026-12-22",
   "evidence_items": [
-    {"id":"EVD-20260715-001","type":"commit","locator":"917b80a","date":"2026-07-15","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"今日行动、水族册独立地址与生命纪念回流"},
-    {"id":"EVD-20260715-002","type":"test","locator":"npm run lint; npm run build; 1280/390 browser regression","date":"2026-07-15","version":"917b80a","accessible":true,"sensitive":false,"notes":"类型、构建和直达行为验证"},
-    {"id":"EVD-20260715-003","type":"commit","locator":"b38508c","date":"2026-07-15","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"加载恢复、响应式图片和慢网 3D"},
-    {"id":"EVD-20260715-004","type":"test","locator":"scripts/test_responsive_images.py and production fault injection records in HANDOFF.md","date":"2026-07-15","version":"b38508c","accessible":true,"sensitive":false,"notes":"资源数量、传输量与故障恢复证据"},
-    {"id":"EVD-20260715-005","type":"commit","locator":"a52181e; 194cbcb","date":"2026-07-15","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"两屏任务和正式路径登记"},
-    {"id":"EVD-20260715-006","type":"test","locator":"scripts/test-three-step-paths.ts; scripts/verify-three-step-experience.mjs; scripts/verify-core-experience.mjs; scripts/verify-mobile-care-experience.mjs","date":"2026-07-15","version":"f4e880e","accessible":true,"sensitive":false,"notes":"12 条路径与桌面/手机浏览器回归"},
-    {"id":"EVD-20260715-007","type":"commit","locator":"5f84ff1","date":"2026-07-15","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"快捷收藏、今日行动内嵌计划、唯一缸内物种、自动聚焦和 AI 入口收敛"},
-    {"id":"EVD-20260715-008","type":"test","locator":"npm run lint; npm run build; test:wishlist-shortcut-ui; test:mobile-care-ui; test:core-ui; test:ai-entry-policy","date":"2026-07-15","version":"5f84ff1","accessible":true,"sensitive":false,"notes":"桌面、真实手机、键盘、减少动态效果与 AI 白名单回归"},
-    {"id":"EVD-20260716-009","type":"commit","locator":"d542fd0","date":"2026-07-16","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"中英文设置、翻译表/RLS、API 回退、语言偏好接口与手机养护轮播宽度修复"},
-    {"id":"EVD-20260716-010","type":"test","locator":"npm run lint; npm run check:api; npm run build; npm run test:three-tier-contract; npm run test:api-boundary; npm run test:mobile-care-ui; npm run test:localization-ui","date":"2026-07-16","version":"3619e05","accessible":true,"sensitive":false,"notes":"24 表契约、用户/偏好/管理员 API 边界、构建及桌面/真实手机语言与布局回归"},
-    {"id":"EVD-20260716-011","type":"commit","locator":"ec36e6b","date":"2026-07-16","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"统一视觉结果模型、适配器和五类结果页接入"},
-    {"id":"EVD-20260716-012","type":"test","locator":"npm run lint; npm run build; npm run test:visual-results; npm run test:compatibility; npm run test:mini-compatibility; npm run test:daily-check; npm run test:core-ui; npm run test:three-step-ui","date":"2026-07-16","version":"ec36e6b","accessible":true,"sensitive":false,"notes":"规则只读、关注对象、折叠依据、手机/桌面交互与无溢出回归"},
-    {"id":"EVD-20260718-013","type":"commit","locator":"2ec147d; 9da053a; 1e96d31; 802e655; cdeec7f; c9fa49a","date":"2026-07-18","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"识别契约、API、确定性规则、三步页面、上下文和独立审查修复"},
-    {"id":"EVD-20260718-014","type":"test","locator":"npm run lint; npm run check:api; npm run build; scripts/test-species-diagnosis.ts; API 200/400/413/not_configured checks; scripts/verify-species-identification.mjs before final history revision","date":"2026-07-18","version":"c9fa49a","accessible":true,"sensitive":false,"notes":"14个规则与映射场景、接口边界和主浏览器流程；最终Back/Forward修订仅静态检查"},
-    {"id":"EVD-20260718-015","type":"review","locator":"independent Critic review and three repair rounds in current Codex task","date":"2026-07-18","version":"c9fa49a","accessible":false,"sensitive":false,"notes":"六维审查关闭上下文、类别、红旗、竞态、导航和视觉证据问题；最终history代码通过，最新浏览器运行待补"},
-    {"id":"EVD-20260718-016","type":"review","locator":"independent Evaluator final verdict in current Codex task","date":"2026-07-18","version":"f1c535e","accessible":false,"sensitive":false,"notes":"旧关键词追问和重复公开逻辑已清零；判定达到可交付本地预览，生产仍受真实视觉、Supabase和最新浏览器证据限制"},
-    {"id":"EVD-20260722-017","type":"commit","locator":"5c3032d–394cd83","date":"2026-07-22","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"任务式路由、首次引导、体态批次、Repository、原子 RPC 与独立审查修复"},
-    {"id":"EVD-20260722-018","type":"test","locator":"lint; check:api; build; repository/business/batch/memorial/path/localization/action tests; verify-guided-navigation.mjs","date":"2026-07-22","version":"394cd83","accessible":true,"sensitive":false,"notes":"类型、构建、规则、数据边界及 390/600px Chromium 任务路径证据"},
-    {"id":"EVD-20260722-019","type":"review","locator":"independent Critic repair loop and independent Evaluator PASS in current Codex task","date":"2026-07-22","version":"394cd83","accessible":false,"sensitive":false,"notes":"六维审查与最终用户路径裁决通过；生产仍受真实 Supabase 和全站翻译门禁"},
-    {"id":"EVD-20260722-020","type":"commit","locator":"d3c396a; b5e499c; 7b9f10a; dd12821","date":"2026-07-22","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"首页 C 三段工作台、窄屏修复、语义顺序、物种预览与数量矩阵场景"},
-    {"id":"EVD-20260722-021","type":"test","locator":"lint; build; test:aquarium-home-c before final two small fixes; layout-mode; localization-ui; product-actions","date":"2026-07-22","version":"7b9f10a","accessible":true,"sensitive":false,"notes":"类型构建、设备策略、双语、按钮语义及首轮增强浏览器证据；最后两处小改缺最新浏览器补跑"},
-    {"id":"EVD-20260722-022","type":"review","locator":"independent Critic review and static final recheck in current Codex task","date":"2026-07-22","version":"7b9f10a","accessible":false,"sensitive":false,"notes":"发现600/320内部裁切、DOM顺序和Manage留白，修复后静态复验通过；最终运行证据仍需补跑"},
-    {"id":"EVD-20260726-023","type":"commit","locator":"a432139–5f3084c","date":"2026-07-26","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"首页 C、风险向导、侧栏切缸/重命名、反馈、pH 非阻断与原子幂等数量移出"},
-    {"id":"EVD-20260726-024","type":"test","locator":"check:api; build; compatibility; species-batches; livestock-removal-replay; business-api-contract; repository-boundary; product-actions; layout-mode; three-tier-contract; aquarium-home-c Playwright; settings-feedback Playwright","date":"2026-07-26","version":"5f3084c","accessible":true,"sensitive":false,"notes":"规则、契约、Repository、布局、浏览器与精准失败重试证据；真实 PostgreSQL 未执行"},
-    {"id":"EVD-20260726-025","type":"review","locator":"independent Critic final PASS and independent Evaluator PASS in current Codex task","date":"2026-07-26","version":"5f3084c","accessible":false,"sensitive":false,"notes":"本地预览 Goal PASS；登录云端生产因真实 Supabase migration/RLS/并发/回滚证据保持条件通过"},
-    {"id":"EVD-20260727-026","type":"commit","locator":"1823b88; d326dc2; 59168b7; 79ba243; 2c80073; 440376d; b289098; b3c34b0","date":"2026-07-27","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"双语稳定性、窄桌面/手机布局、物种视觉详情及独立审查修复"},
-    {"id":"EVD-20260727-027","type":"test","locator":"lint; check:api; build; compatibility 14; species-detail-ui including real predation conflict; aquarium-home-c; core-ui; responsive-routes 7x17; production preview 127.0.0.1:4173","date":"2026-07-27","version":"b3c34b0","accessible":true,"sensitive":false,"notes":"六状态详情、真实捕食阻断、手机首屏唯一CTA、双深链接、119场景路由和稳定生产预览证据"},
-    {"id":"EVD-20260727-028","type":"review","locator":"independent Critic final PASS and independent Evaluator two-round final PASS in current Codex task","date":"2026-07-27","version":"b3c34b0","accessible":false,"sensitive":false,"notes":"关闭英文指标、来源CTA、owned错跳、pH误导、重复CTA、手机首屏CTA与不建议状态误导文案；最终PASS"},
-    {"id":"EVD-20260728-029","type":"code","locator":"src/App.tsx; src/components/onboarding/OnboardingTaskCard.tsx; src/pages/Aquarium.tsx; src/index.css","date":"2026-07-28","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"最终 C 首页的侧栏归属、观察网格、并排任务区和新建鱼缸动作闭环"},
-    {"id":"EVD-20260728-030","type":"test","locator":"npm run lint; npm run build; PREVIEW_URL=http://127.0.0.1:4176 node scripts/verify-aquarium-home-c.mjs","date":"2026-07-28","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"覆盖1440/1000/600px桌面、320–430px真手机、完整物种弹窗、移出失败重试和风险向导；截图因本机ENOSPC未生成"},
-    {"id":"EVD-20260728-031","type":"commit","locator":"c740dc7; 5343d80; a1bca37","date":"2026-07-28","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"共享搜索索引、五入口联想、两步确认、图鉴原位筛选及侧栏异步状态反馈"},
-    {"id":"EVD-20260728-032","type":"test","locator":"search suggestion ranking script; lint; build; SEARCH_UI_GROUP=atlas|mobile|care|entries|identify","date":"2026-07-28","version":"a1bca37","accessible":true,"sensitive":false,"notes":"物种排序、键盘确认、390px英文、侧栏、养护、识别降级和非模态筛选浏览器证据"},
-    {"id":"EVD-20260728-033","type":"commit","locator":"c8172f4","date":"2026-07-28","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"水族册四格真实内容预览、空状态和独立模块入口"},
-    {"id":"EVD-20260728-034","type":"test","locator":"lint; build; collection achievement rules; verify-collection-hub-previews.mjs","date":"2026-07-28","version":"c8172f4","accessible":true,"sensitive":false,"notes":"1440px双列、600px桌面单列、390px手机单列、四路由、真实条目数量和无横向溢出"},
-    {"id":"EVD-20260728-035","type":"commit","locator":"e58b438","date":"2026-07-28","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"水族册模块/条目/更多入口拆分、四类item深链、最近新增排序与失效恢复"},
-    {"id":"EVD-20260728-036","type":"test","locator":"npm run lint; npm run build; npm run test:collection; PREVIEW_URL=http://127.0.0.1:3001 npm run test:collection-hub-ui","date":"2026-07-28","version":"e58b438","accessible":true,"sensitive":false,"notes":"1440/600/390px固定预览、排序、四类深链、关闭清参、返回、无效ID与无横向溢出"},
-    {"id":"EVD-20260729-037","type":"commit","locator":"c4a3832; bbbce8e; f9a0ae1; be592f5; 57a7570; 4e66da6; ae2ad52; 527052b; 98a818d; 18fb964; f30529d","date":"2026-07-29","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"任务路由、四类文章、状态恢复、评测回填、提醒、收藏、换水及审查修复"},
-    {"id":"EVD-20260729-038","type":"test","locator":"lint; build; task-routes; product-actions; care-guide-types; task-actions-ui; mobile-care-ui; three-step-ui; localization-ui; responsive-routes; production preview 127.0.0.1:4186","date":"2026-07-29","version":"f30529d","accessible":true,"sensitive":false,"notes":"41篇分类、持久化、两题全unknown、提醒日期、知识只读、统一换水和多设备生产预览证据"},
-    {"id":"EVD-20260729-039","type":"review","locator":"independent Critic repair loop and independent Evaluator two-round final PASS in current Codex task","date":"2026-07-29","version":"f30529d","accessible":false,"sensitive":false,"notes":"Critic发现换水假阳性并复验六项；Evaluator发现knowledge伪勾选和unknown主次倒置，修复后最终PASS"},
-    {"id":"EVD-20260729-040","type":"commit","locator":"d06f7df;35927a8;c908fce;b1da90c;b29e902;9faecad;4c47b81;aa419de;781a4f8;dbc83a8;392e829","date":"2026-07-29","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"详情表面、喂养直显、自查范围、首页收紧、折叠门禁、安全动作、确认语义和未保存任务保护"},
-    {"id":"EVD-20260729-041","type":"test","locator":"lint; build; disclosures; care-guidance; visual-results; species-detail-ui; aquarium-home-c; task-actions-ui; responsive-routes 7x17","date":"2026-07-29","version":"392e829","accessible":true,"sensitive":false,"notes":"核心直显、八类语义、生成未保存结果退出、保存后退出、44px触控与119个路由配置回归"},
-    {"id":"EVD-20260729-042","type":"review","locator":"independent Critic final PASS and independent Evaluator final PASS in current Codex task","date":"2026-07-29","version":"392e829","accessible":false,"sensitive":false,"notes":"Critic复验需求/逻辑/边界/代码/测试/运行六维；Evaluator独立复现生成结果未保存保护后最终PASS"},
-    {"id":"EVD-20260729-046","type":"commit","locator":"b79793f–36ad43c","date":"2026-07-29","version":"codex/aquaguide-ux-refactor","accessible":true,"sensitive":false,"notes":"结构化纪念、首页推荐收口、体态任务、纪念独立页、桌面设置、稳定养护分类与审查修复"},
-    {"id":"EVD-20260729-047","type":"test","locator":"lint; build; check:api; care-categories; care-guidance; species-batches; collection-hub-ui; aquarium-home-c; production preview 127.0.0.1:4184","date":"2026-07-29","version":"36ad43c","accessible":true,"sensitive":false,"notes":"类型构建、双语分类、体态规则、英文推荐、纪念补录与浏览器历史保护的规则及真实Chromium证据"},
-    {"id":"EVD-20260729-048","type":"review","locator":"same-thread Critic final PASS and independent Evaluator final PASS in current Codex task","date":"2026-07-29","version":"36ad43c","accessible":false,"sensitive":false,"notes":"关闭纪念状态、原生确认、英文推荐、旧RPC、体态巡检上下文和浏览器返回六项；六条原始用户路径最终PASS"},
-    {"id":"EVD-20260801-049","type":"commit","locator":"38ba7b4; 28f58ed; a81131a; e26f278","date":"2026-08-01","version":"codex/ux-core-flow-v1","accessible":true,"sensitive":false,"notes":"图鉴推荐归位、全库分类边界、识别回归适配及独立审查修复"},
-    {"id":"EVD-20260801-050","type":"test","locator":"test:taxonomy; audit:taxonomy; test:taxonomy-ui; verify-daily-discovery-deep-link.mjs; lint; check:api; build; diff-check","date":"2026-08-01","version":"e26f278","accessible":true,"sensitive":false,"notes":"486条审计、40条珊瑚、0鱼类角色泄漏、丁香珊瑚/两条五彩青蛙UI和390/600/1280推荐闭环"},
-    {"id":"EVD-20260801-051","type":"review","locator":"same-thread Critic final PASS and independent Evaluator final PASS in current Codex task","date":"2026-08-01","version":"e26f278","accessible":false,"sensitive":false,"notes":"Critic发现并推动修复丁香珊瑚、自证测试、英文覆盖、直链返回和筛选语义；Evaluator最终PASS"},
-    {"id":"EVD-20260802-052","type":"source","locator":"src/pages/Aquarium.tsx; src/pages/Encyclopedia.tsx","date":"2026-08-02","version":"codex/activation-evaluation-v1","accessible":true,"sensitive":false,"notes":"首页推荐单一入口、正式详情返回、共享收藏与六项常用操作直显实现"},
-    {"id":"EVD-20260802-053","type":"test","locator":"lint; build; daily-discovery; mobile-aquarium-priorities; aquarium-home-c; disclosures; responsive-routes 7x17; diff-check","date":"2026-08-02","version":"codex/activation-evaluation-v1","accessible":true,"sensitive":false,"notes":"今日推荐状态、返回、收藏、无重复入口、六项直显与390–1440px响应式验证"},
-    {"id":"EVD-20260802-054","type":"commit","locator":"a29d7df","date":"2026-08-02","version":"codex/activation-evaluation-v1","accessible":true,"sensitive":false,"notes":"会话事件白名单、首次打开、完整混养和首次激活基线"},
-    {"id":"EVD-20260802-055","type":"test","locator":"lint; check:api; build; test-session-events; test-onboarding-activation; test-tank-compatibility-engine; diff-check","date":"2026-08-02","version":"a29d7df","accessible":true,"sensitive":false,"notes":"安全字段白名单、旧数据不补发、首次有效混养与规则一致性验证"},
-    {"id":"EVD-20260802-056","type":"commit","locator":"44fd894; 71c98e7; origin/codex/activation-evaluation-v1@71c98e7","date":"2026-08-02","version":"codex/activation-evaluation-v1","accessible":true,"sensitive":false,"notes":"Vercel SPA 路由配置、部署记录、后续计划与 GitHub 全量同步"},
-    {"id":"EVD-20260802-057","type":"deployment","locator":"https://ice-glide.vercel.app; https://ice-glide.vercel.app/aquarium","date":"2026-08-02","version":"index-BtS9X_Qg.js","accessible":true,"sensitive":false,"notes":"Vercel production READY；根页和 /aquarium 返回 200，HTML 引用当前构建资源"},
-    {"id":"EVD-20260809-058","type":"commit","locator":"716fdad..3da4587","date":"2026-08-09","version":"codex/activation-evaluation-v1","accessible":true,"sensitive":false,"notes":"证据契约、混养门禁、养护动作级来源、推荐收藏、体态三步、鱼缸时间线、循环事务及审查修复"},
-    {"id":"EVD-20260809-059","type":"test","locator":"lint; check:api; build; repository/business contracts; compatibility; 41-topic/228-action audit; timeline; daily-discovery rollback; 14-route six-kind action runtime","date":"2026-08-09","version":"3da4587","accessible":true,"sensitive":false,"notes":"本地规则、契约、构建和Chromium可观察结果证据；228条动作保持0 reviewed，真实Supabase未包含"},
-    {"id":"EVD-20260809-060","type":"review","locator":"same-thread independent Critic final PASS in current Codex task","date":"2026-08-09","version":"3da4587","accessible":false,"sensitive":false,"notes":"首轮发现Repository绕过、非原子循环、来源粒度、重试键、收藏回滚及按钮运行时门禁；两轮修复后本地P0最终PASS"},
-    {"id":"EVD-20260809-061","type":"review","locator":"independent Evaluator final PASS in current Codex task","date":"2026-08-09","version":"3da4587","accessible":false,"sensitive":false,"notes":"按原始P0-1至P0-4进行六维最终裁决；指出并推动修正文档旧35/6漂移，明确外部Supabase、人工审核、视觉模型和真人门禁"},
-    {"id":"EVD-20260809-062","type":"deployment","locator":"https://ice-glide.vercel.app; deployment dpl_Dsw3wUTfmaHWZw3v2BPQhtCysJrq","date":"2026-08-09","version":"index-0k6PQE5x.js","accessible":true,"sensitive":false,"notes":"Vercel production READY；/aquarium 200；生产时间线和14路由六类动作Chromium验收通过"},
-    {"id":"EVD-20260809-063","type":"commit","locator":"56c486b; 7284008; f04f189; 8d272aa; 9accb48; f97e6ca; 3af5c61","date":"2026-08-09","version":"main","accessible":true,"sensitive":false,"notes":"事实/规划契约、Repository命令、两条UI路径、写入边界、稳定重放、原子RPC和错误语义的完整提交链"},
-    {"id":"EVD-20260809-064","type":"test","locator":"lint; check:api; build; test:addition-intents; test:aquarium-creation-semantics; test:livestock-recording; test:repository-boundary; test:business-api-contract; test:species-batches; test:compatibility; test:atomic-livestock-addition; test:livestock-addition-api-errors; Chromium factual-flow/home-c; PostgreSQL16 failure injection","date":"2026-08-09","version":"3af5c61","accessible":true,"sensitive":false,"notes":"领域、API、Repository、响应丢失、部分失败、真实事务回滚与浏览器事实链路证据"},
-    {"id":"EVD-20260809-065","type":"review","locator":"same-thread independent Critic final PASS in current Codex task","date":"2026-08-09","version":"3af5c61","accessible":false,"sensitive":false,"notes":"Critic先后发现写入绕过、响应丢失、云端空回退、部分失败拥有态、父批次非原子和RPC错误语义；修复后六维PASS"},
-    {"id":"EVD-20260809-066","type":"review","locator":"independent Evaluator final PASS in current Codex task","date":"2026-08-09","version":"3af5c61","accessible":false,"sensitive":false,"notes":"Evaluator对照四类根因、两类Intent、Repository边界、原子性、部分失败、旧深链和实际运行证据最终六维PASS"},
-    {"id":"EVD-20260830-067","type":"test","locator":"npm run test:formal-preview-entry; local 4319 Chromium","date":"2026-08-30","version":"d3b152f1","accessible":true,"sensitive":false,"notes":"四个预览module均进入正式路由和App Shell；无/api请求、页面错误或失败资源；元数据含完整候选SHA"},
-    {"id":"EVD-20260830-068","type":"test","locator":"npm run test:formal-scenes; npm run test:core-ui; npm run test:responsive-routes; npm run test:desktop-layout; npm run check:project-truth; npm run check:compatibility-authority; npm run lint; npm run check:api; npm run build","date":"2026-08-30","version":"d3b152f1","accessible":true,"sensitive":false,"notes":"正式场景、核心体验、响应式、布局契约、项目真相、权威门禁、类型和构建通过"},
-    {"id":"EVD-20260830-069","type":"review","locator":"independent Critic six-dimension review in current Codex task; npm run check:preview-parity","date":"2026-08-30","version":"d3b152f1","accessible":true,"sensitive":false,"notes":"Critic六维PASS；本地、远端候选、PR #142和Vercel Preview exact SHA parity通过"},
-    {"id":"EVD-20260830-070","type":"tool","locator":"npm run readiness:collect; .artifacts/readiness/6d202f9c2658/readiness.json","date":"2026-08-30","version":"6d202f9c26581f1e19e70a50b557996fc36ae51e","accessible":true,"sensitive":false,"notes":"SHA绑定的18项进度门禁报告：11 PASS、1 BLOCKED、5 UNVERIFIED、1 USER_ACCEPTANCE_REQUIRED；报告含命令、预期、实际结果、来源与时间"},
-    {"id":"EVD-20260830-071","type":"test","locator":"npm run test:readiness; node --check scripts/readiness-collect.mjs; node --check scripts/readiness-serve.mjs","date":"2026-08-30","version":"6d202f9c26581f1e19e70a50b557996fc36ae51e","accessible":true,"sensitive":false,"notes":"进度报告 schema、完整 SHA、状态集合、固定业务案例和显式 UI/生产阻塞契约通过"},
-    {"id":"EVD-20260831-072","type":"commit","locator":"444260cc; 3bb38297; f33988c1","date":"2026-08-31","version":"codex/catalog-cohort-30-v1","accessible":true,"sensitive":false,"notes":"第一批10种 FishBase 来源候选保持 draft，研究草稿接入来源，cohort 映射断言与项目事实文档更新；未进入运行时 Catalog"},
-    {"id":"EVD-20260831-073","type":"test","locator":"npm run test:catalog-review-batches; npm run catalog:build; npm run catalog:validate; npm run test:compatibility-launch-matrix; npm run test:compatibility-coverage-scorecard; npm run check:compatibility-authority; npm run lint","date":"2026-08-31","version":"codex/catalog-cohort-30-v1","accessible":true,"sensitive":false,"notes":"三批首发审核聚合为30种/300字段，84 supported、216 reviewed-unknown；批次成员、字段完整性、引用和运行时Catalog构建校验通过"},
-    {"id":"EVD-20260831-074","type":"test","locator":"npm run test:catalog-review-batches; npm run test:catalog-snapshot; npm run catalog:validate; npm run test:compatibility-launch-matrix; npm run test:compatibility-presentation; npm run test:compatibility-service; npm run check:compatibility-authority; npm run lint; npm run build","date":"2026-08-31","version":"2c302452","accessible":true,"sensitive":false,"notes":"5条GBIF分类身份来源已实际打开并绑定identity字段；来源总数20、运行时批准字段55；其余水体/行为/数量字段保持unknown，486种Catalog与435组合门禁通过"}
+    {
+      "id": "EVD-20260715-001",
+      "type": "commit",
+      "locator": "917b80a",
+      "date": "2026-07-15",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "今日行动、水族册独立地址与生命纪念回流"
+    },
+    {
+      "id": "EVD-20260715-002",
+      "type": "test",
+      "locator": "npm run lint; npm run build; 1280/390 browser regression",
+      "date": "2026-07-15",
+      "version": "917b80a",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "类型、构建和直达行为验证"
+    },
+    {
+      "id": "EVD-20260715-003",
+      "type": "commit",
+      "locator": "b38508c",
+      "date": "2026-07-15",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "加载恢复、响应式图片和慢网 3D"
+    },
+    {
+      "id": "EVD-20260715-004",
+      "type": "test",
+      "locator": "scripts/test_responsive_images.py and production fault injection records in HANDOFF.md",
+      "date": "2026-07-15",
+      "version": "b38508c",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "资源数量、传输量与故障恢复证据"
+    },
+    {
+      "id": "EVD-20260715-005",
+      "type": "commit",
+      "locator": "a52181e; 194cbcb",
+      "date": "2026-07-15",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "两屏任务和正式路径登记"
+    },
+    {
+      "id": "EVD-20260715-006",
+      "type": "test",
+      "locator": "scripts/test-three-step-paths.ts; scripts/verify-three-step-experience.mjs; scripts/verify-core-experience.mjs; scripts/verify-mobile-care-experience.mjs",
+      "date": "2026-07-15",
+      "version": "f4e880e",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "12 条路径与桌面/手机浏览器回归"
+    },
+    {
+      "id": "EVD-20260715-007",
+      "type": "commit",
+      "locator": "5f84ff1",
+      "date": "2026-07-15",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "快捷收藏、今日行动内嵌计划、唯一缸内物种、自动聚焦和 AI 入口收敛"
+    },
+    {
+      "id": "EVD-20260715-008",
+      "type": "test",
+      "locator": "npm run lint; npm run build; test:wishlist-shortcut-ui; test:mobile-care-ui; test:core-ui; test:ai-entry-policy",
+      "date": "2026-07-15",
+      "version": "5f84ff1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "桌面、真实手机、键盘、减少动态效果与 AI 白名单回归"
+    },
+    {
+      "id": "EVD-20260716-009",
+      "type": "commit",
+      "locator": "d542fd0",
+      "date": "2026-07-16",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "中英文设置、翻译表/RLS、API 回退、语言偏好接口与手机养护轮播宽度修复"
+    },
+    {
+      "id": "EVD-20260716-010",
+      "type": "test",
+      "locator": "npm run lint; npm run check:api; npm run build; npm run test:three-tier-contract; npm run test:api-boundary; npm run test:mobile-care-ui; npm run test:localization-ui",
+      "date": "2026-07-16",
+      "version": "3619e05",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "24 表契约、用户/偏好/管理员 API 边界、构建及桌面/真实手机语言与布局回归"
+    },
+    {
+      "id": "EVD-20260716-011",
+      "type": "commit",
+      "locator": "ec36e6b",
+      "date": "2026-07-16",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "统一视觉结果模型、适配器和五类结果页接入"
+    },
+    {
+      "id": "EVD-20260716-012",
+      "type": "test",
+      "locator": "npm run lint; npm run build; npm run test:visual-results; npm run test:compatibility; npm run test:mini-compatibility; npm run test:daily-check; npm run test:core-ui; npm run test:three-step-ui",
+      "date": "2026-07-16",
+      "version": "ec36e6b",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "规则只读、关注对象、折叠依据、手机/桌面交互与无溢出回归"
+    },
+    {
+      "id": "EVD-20260718-013",
+      "type": "commit",
+      "locator": "2ec147d; 9da053a; 1e96d31; 802e655; cdeec7f; c9fa49a",
+      "date": "2026-07-18",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "识别契约、API、确定性规则、三步页面、上下文和独立审查修复"
+    },
+    {
+      "id": "EVD-20260718-014",
+      "type": "test",
+      "locator": "npm run lint; npm run check:api; npm run build; scripts/test-species-diagnosis.ts; API 200/400/413/not_configured checks; scripts/verify-species-identification.mjs before final history revision",
+      "date": "2026-07-18",
+      "version": "c9fa49a",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "14个规则与映射场景、接口边界和主浏览器流程；最终Back/Forward修订仅静态检查"
+    },
+    {
+      "id": "EVD-20260718-015",
+      "type": "review",
+      "locator": "independent Critic review and three repair rounds in current Codex task",
+      "date": "2026-07-18",
+      "version": "c9fa49a",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "六维审查关闭上下文、类别、红旗、竞态、导航和视觉证据问题；最终history代码通过，最新浏览器运行待补"
+    },
+    {
+      "id": "EVD-20260718-016",
+      "type": "review",
+      "locator": "independent Evaluator final verdict in current Codex task",
+      "date": "2026-07-18",
+      "version": "f1c535e",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "旧关键词追问和重复公开逻辑已清零；判定达到可交付本地预览，生产仍受真实视觉、Supabase和最新浏览器证据限制"
+    },
+    {
+      "id": "EVD-20260722-017",
+      "type": "commit",
+      "locator": "5c3032d–394cd83",
+      "date": "2026-07-22",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "任务式路由、首次引导、体态批次、Repository、原子 RPC 与独立审查修复"
+    },
+    {
+      "id": "EVD-20260722-018",
+      "type": "test",
+      "locator": "lint; check:api; build; repository/business/batch/memorial/path/localization/action tests; verify-guided-navigation.mjs",
+      "date": "2026-07-22",
+      "version": "394cd83",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "类型、构建、规则、数据边界及 390/600px Chromium 任务路径证据"
+    },
+    {
+      "id": "EVD-20260722-019",
+      "type": "review",
+      "locator": "independent Critic repair loop and independent Evaluator PASS in current Codex task",
+      "date": "2026-07-22",
+      "version": "394cd83",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "六维审查与最终用户路径裁决通过；生产仍受真实 Supabase 和全站翻译门禁"
+    },
+    {
+      "id": "EVD-20260722-020",
+      "type": "commit",
+      "locator": "d3c396a; b5e499c; 7b9f10a; dd12821",
+      "date": "2026-07-22",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "首页 C 三段工作台、窄屏修复、语义顺序、物种预览与数量矩阵场景"
+    },
+    {
+      "id": "EVD-20260722-021",
+      "type": "test",
+      "locator": "lint; build; test:aquarium-home-c before final two small fixes; layout-mode; localization-ui; product-actions",
+      "date": "2026-07-22",
+      "version": "7b9f10a",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "类型构建、设备策略、双语、按钮语义及首轮增强浏览器证据；最后两处小改缺最新浏览器补跑"
+    },
+    {
+      "id": "EVD-20260722-022",
+      "type": "review",
+      "locator": "independent Critic review and static final recheck in current Codex task",
+      "date": "2026-07-22",
+      "version": "7b9f10a",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "发现600/320内部裁切、DOM顺序和Manage留白，修复后静态复验通过；最终运行证据仍需补跑"
+    },
+    {
+      "id": "EVD-20260726-023",
+      "type": "commit",
+      "locator": "a432139–5f3084c",
+      "date": "2026-07-26",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "首页 C、风险向导、侧栏切缸/重命名、反馈、pH 非阻断与原子幂等数量移出"
+    },
+    {
+      "id": "EVD-20260726-024",
+      "type": "test",
+      "locator": "check:api; build; compatibility; species-batches; livestock-removal-replay; business-api-contract; repository-boundary; product-actions; layout-mode; three-tier-contract; aquarium-home-c Playwright; settings-feedback Playwright",
+      "date": "2026-07-26",
+      "version": "5f3084c",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "规则、契约、Repository、布局、浏览器与精准失败重试证据；真实 PostgreSQL 未执行"
+    },
+    {
+      "id": "EVD-20260726-025",
+      "type": "review",
+      "locator": "independent Critic final PASS and independent Evaluator PASS in current Codex task",
+      "date": "2026-07-26",
+      "version": "5f3084c",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "本地预览 Goal PASS；登录云端生产因真实 Supabase migration/RLS/并发/回滚证据保持条件通过"
+    },
+    {
+      "id": "EVD-20260727-026",
+      "type": "commit",
+      "locator": "1823b88; d326dc2; 59168b7; 79ba243; 2c80073; 440376d; b289098; b3c34b0",
+      "date": "2026-07-27",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "双语稳定性、窄桌面/手机布局、物种视觉详情及独立审查修复"
+    },
+    {
+      "id": "EVD-20260727-027",
+      "type": "test",
+      "locator": "lint; check:api; build; compatibility 14; species-detail-ui including real predation conflict; aquarium-home-c; core-ui; responsive-routes 7x17; production preview 127.0.0.1:4173",
+      "date": "2026-07-27",
+      "version": "b3c34b0",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "六状态详情、真实捕食阻断、手机首屏唯一CTA、双深链接、119场景路由和稳定生产预览证据"
+    },
+    {
+      "id": "EVD-20260727-028",
+      "type": "review",
+      "locator": "independent Critic final PASS and independent Evaluator two-round final PASS in current Codex task",
+      "date": "2026-07-27",
+      "version": "b3c34b0",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "关闭英文指标、来源CTA、owned错跳、pH误导、重复CTA、手机首屏CTA与不建议状态误导文案；最终PASS"
+    },
+    {
+      "id": "EVD-20260728-029",
+      "type": "code",
+      "locator": "src/App.tsx; src/components/onboarding/OnboardingTaskCard.tsx; src/pages/Aquarium.tsx; src/index.css",
+      "date": "2026-07-28",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "最终 C 首页的侧栏归属、观察网格、并排任务区和新建鱼缸动作闭环"
+    },
+    {
+      "id": "EVD-20260728-030",
+      "type": "test",
+      "locator": "npm run lint; npm run build; PREVIEW_URL=http://127.0.0.1:4176 node scripts/verify-aquarium-home-c.mjs",
+      "date": "2026-07-28",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "覆盖1440/1000/600px桌面、320–430px真手机、完整物种弹窗、移出失败重试和风险向导；截图因本机ENOSPC未生成"
+    },
+    {
+      "id": "EVD-20260728-031",
+      "type": "commit",
+      "locator": "c740dc7; 5343d80; a1bca37",
+      "date": "2026-07-28",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "共享搜索索引、五入口联想、两步确认、图鉴原位筛选及侧栏异步状态反馈"
+    },
+    {
+      "id": "EVD-20260728-032",
+      "type": "test",
+      "locator": "search suggestion ranking script; lint; build; SEARCH_UI_GROUP=atlas|mobile|care|entries|identify",
+      "date": "2026-07-28",
+      "version": "a1bca37",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "物种排序、键盘确认、390px英文、侧栏、养护、识别降级和非模态筛选浏览器证据"
+    },
+    {
+      "id": "EVD-20260728-033",
+      "type": "commit",
+      "locator": "c8172f4",
+      "date": "2026-07-28",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "水族册四格真实内容预览、空状态和独立模块入口"
+    },
+    {
+      "id": "EVD-20260728-034",
+      "type": "test",
+      "locator": "lint; build; collection achievement rules; verify-collection-hub-previews.mjs",
+      "date": "2026-07-28",
+      "version": "c8172f4",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "1440px双列、600px桌面单列、390px手机单列、四路由、真实条目数量和无横向溢出"
+    },
+    {
+      "id": "EVD-20260728-035",
+      "type": "commit",
+      "locator": "e58b438",
+      "date": "2026-07-28",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "水族册模块/条目/更多入口拆分、四类item深链、最近新增排序与失效恢复"
+    },
+    {
+      "id": "EVD-20260728-036",
+      "type": "test",
+      "locator": "npm run lint; npm run build; npm run test:collection; PREVIEW_URL=http://127.0.0.1:3001 npm run test:collection-hub-ui",
+      "date": "2026-07-28",
+      "version": "e58b438",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "1440/600/390px固定预览、排序、四类深链、关闭清参、返回、无效ID与无横向溢出"
+    },
+    {
+      "id": "EVD-20260729-037",
+      "type": "commit",
+      "locator": "c4a3832; bbbce8e; f9a0ae1; be592f5; 57a7570; 4e66da6; ae2ad52; 527052b; 98a818d; 18fb964; f30529d",
+      "date": "2026-07-29",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "任务路由、四类文章、状态恢复、评测回填、提醒、收藏、换水及审查修复"
+    },
+    {
+      "id": "EVD-20260729-038",
+      "type": "test",
+      "locator": "lint; build; task-routes; product-actions; care-guide-types; task-actions-ui; mobile-care-ui; three-step-ui; localization-ui; responsive-routes; production preview 127.0.0.1:4186",
+      "date": "2026-07-29",
+      "version": "f30529d",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "41篇分类、持久化、两题全unknown、提醒日期、知识只读、统一换水和多设备生产预览证据"
+    },
+    {
+      "id": "EVD-20260729-039",
+      "type": "review",
+      "locator": "independent Critic repair loop and independent Evaluator two-round final PASS in current Codex task",
+      "date": "2026-07-29",
+      "version": "f30529d",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "Critic发现换水假阳性并复验六项；Evaluator发现knowledge伪勾选和unknown主次倒置，修复后最终PASS"
+    },
+    {
+      "id": "EVD-20260729-040",
+      "type": "commit",
+      "locator": "d06f7df;35927a8;c908fce;b1da90c;b29e902;9faecad;4c47b81;aa419de;781a4f8;dbc83a8;392e829",
+      "date": "2026-07-29",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "详情表面、喂养直显、自查范围、首页收紧、折叠门禁、安全动作、确认语义和未保存任务保护"
+    },
+    {
+      "id": "EVD-20260729-041",
+      "type": "test",
+      "locator": "lint; build; disclosures; care-guidance; visual-results; species-detail-ui; aquarium-home-c; task-actions-ui; responsive-routes 7x17",
+      "date": "2026-07-29",
+      "version": "392e829",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "核心直显、八类语义、生成未保存结果退出、保存后退出、44px触控与119个路由配置回归"
+    },
+    {
+      "id": "EVD-20260729-042",
+      "type": "review",
+      "locator": "independent Critic final PASS and independent Evaluator final PASS in current Codex task",
+      "date": "2026-07-29",
+      "version": "392e829",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "Critic复验需求/逻辑/边界/代码/测试/运行六维；Evaluator独立复现生成结果未保存保护后最终PASS"
+    },
+    {
+      "id": "EVD-20260729-046",
+      "type": "commit",
+      "locator": "b79793f–36ad43c",
+      "date": "2026-07-29",
+      "version": "codex/aquaguide-ux-refactor",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "结构化纪念、首页推荐收口、体态任务、纪念独立页、桌面设置、稳定养护分类与审查修复"
+    },
+    {
+      "id": "EVD-20260729-047",
+      "type": "test",
+      "locator": "lint; build; check:api; care-categories; care-guidance; species-batches; collection-hub-ui; aquarium-home-c; production preview 127.0.0.1:4184",
+      "date": "2026-07-29",
+      "version": "36ad43c",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "类型构建、双语分类、体态规则、英文推荐、纪念补录与浏览器历史保护的规则及真实Chromium证据"
+    },
+    {
+      "id": "EVD-20260729-048",
+      "type": "review",
+      "locator": "same-thread Critic final PASS and independent Evaluator final PASS in current Codex task",
+      "date": "2026-07-29",
+      "version": "36ad43c",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "关闭纪念状态、原生确认、英文推荐、旧RPC、体态巡检上下文和浏览器返回六项；六条原始用户路径最终PASS"
+    },
+    {
+      "id": "EVD-20260801-049",
+      "type": "commit",
+      "locator": "38ba7b4; 28f58ed; a81131a; e26f278",
+      "date": "2026-08-01",
+      "version": "codex/ux-core-flow-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "图鉴推荐归位、全库分类边界、识别回归适配及独立审查修复"
+    },
+    {
+      "id": "EVD-20260801-050",
+      "type": "test",
+      "locator": "test:taxonomy; audit:taxonomy; test:taxonomy-ui; verify-daily-discovery-deep-link.mjs; lint; check:api; build; diff-check",
+      "date": "2026-08-01",
+      "version": "e26f278",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "486条审计、40条珊瑚、0鱼类角色泄漏、丁香珊瑚/两条五彩青蛙UI和390/600/1280推荐闭环"
+    },
+    {
+      "id": "EVD-20260801-051",
+      "type": "review",
+      "locator": "same-thread Critic final PASS and independent Evaluator final PASS in current Codex task",
+      "date": "2026-08-01",
+      "version": "e26f278",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "Critic发现并推动修复丁香珊瑚、自证测试、英文覆盖、直链返回和筛选语义；Evaluator最终PASS"
+    },
+    {
+      "id": "EVD-20260802-052",
+      "type": "source",
+      "locator": "src/pages/Aquarium.tsx; src/pages/Encyclopedia.tsx",
+      "date": "2026-08-02",
+      "version": "codex/activation-evaluation-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "首页推荐单一入口、正式详情返回、共享收藏与六项常用操作直显实现"
+    },
+    {
+      "id": "EVD-20260802-053",
+      "type": "test",
+      "locator": "lint; build; daily-discovery; mobile-aquarium-priorities; aquarium-home-c; disclosures; responsive-routes 7x17; diff-check",
+      "date": "2026-08-02",
+      "version": "codex/activation-evaluation-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "今日推荐状态、返回、收藏、无重复入口、六项直显与390–1440px响应式验证"
+    },
+    {
+      "id": "EVD-20260802-054",
+      "type": "commit",
+      "locator": "a29d7df",
+      "date": "2026-08-02",
+      "version": "codex/activation-evaluation-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "会话事件白名单、首次打开、完整混养和首次激活基线"
+    },
+    {
+      "id": "EVD-20260802-055",
+      "type": "test",
+      "locator": "lint; check:api; build; test-session-events; test-onboarding-activation; test-tank-compatibility-engine; diff-check",
+      "date": "2026-08-02",
+      "version": "a29d7df",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "安全字段白名单、旧数据不补发、首次有效混养与规则一致性验证"
+    },
+    {
+      "id": "EVD-20260802-056",
+      "type": "commit",
+      "locator": "44fd894; 71c98e7; origin/codex/activation-evaluation-v1@71c98e7",
+      "date": "2026-08-02",
+      "version": "codex/activation-evaluation-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "Vercel SPA 路由配置、部署记录、后续计划与 GitHub 全量同步"
+    },
+    {
+      "id": "EVD-20260802-057",
+      "type": "deployment",
+      "locator": "https://ice-glide.vercel.app; https://ice-glide.vercel.app/aquarium",
+      "date": "2026-08-02",
+      "version": "index-BtS9X_Qg.js",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "Vercel production READY；根页和 /aquarium 返回 200，HTML 引用当前构建资源"
+    },
+    {
+      "id": "EVD-20260809-058",
+      "type": "commit",
+      "locator": "716fdad..3da4587",
+      "date": "2026-08-09",
+      "version": "codex/activation-evaluation-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "证据契约、混养门禁、养护动作级来源、推荐收藏、体态三步、鱼缸时间线、循环事务及审查修复"
+    },
+    {
+      "id": "EVD-20260809-059",
+      "type": "test",
+      "locator": "lint; check:api; build; repository/business contracts; compatibility; 41-topic/228-action audit; timeline; daily-discovery rollback; 14-route six-kind action runtime",
+      "date": "2026-08-09",
+      "version": "3da4587",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "本地规则、契约、构建和Chromium可观察结果证据；228条动作保持0 reviewed，真实Supabase未包含"
+    },
+    {
+      "id": "EVD-20260809-060",
+      "type": "review",
+      "locator": "same-thread independent Critic final PASS in current Codex task",
+      "date": "2026-08-09",
+      "version": "3da4587",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "首轮发现Repository绕过、非原子循环、来源粒度、重试键、收藏回滚及按钮运行时门禁；两轮修复后本地P0最终PASS"
+    },
+    {
+      "id": "EVD-20260809-061",
+      "type": "review",
+      "locator": "independent Evaluator final PASS in current Codex task",
+      "date": "2026-08-09",
+      "version": "3da4587",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "按原始P0-1至P0-4进行六维最终裁决；指出并推动修正文档旧35/6漂移，明确外部Supabase、人工审核、视觉模型和真人门禁"
+    },
+    {
+      "id": "EVD-20260809-062",
+      "type": "deployment",
+      "locator": "https://ice-glide.vercel.app; deployment dpl_Dsw3wUTfmaHWZw3v2BPQhtCysJrq",
+      "date": "2026-08-09",
+      "version": "index-0k6PQE5x.js",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "Vercel production READY；/aquarium 200；生产时间线和14路由六类动作Chromium验收通过"
+    },
+    {
+      "id": "EVD-20260809-063",
+      "type": "commit",
+      "locator": "56c486b; 7284008; f04f189; 8d272aa; 9accb48; f97e6ca; 3af5c61",
+      "date": "2026-08-09",
+      "version": "main",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "事实/规划契约、Repository命令、两条UI路径、写入边界、稳定重放、原子RPC和错误语义的完整提交链"
+    },
+    {
+      "id": "EVD-20260809-064",
+      "type": "test",
+      "locator": "lint; check:api; build; test:addition-intents; test:aquarium-creation-semantics; test:livestock-recording; test:repository-boundary; test:business-api-contract; test:species-batches; test:compatibility; test:atomic-livestock-addition; test:livestock-addition-api-errors; Chromium factual-flow/home-c; PostgreSQL16 failure injection",
+      "date": "2026-08-09",
+      "version": "3af5c61",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "领域、API、Repository、响应丢失、部分失败、真实事务回滚与浏览器事实链路证据"
+    },
+    {
+      "id": "EVD-20260809-065",
+      "type": "review",
+      "locator": "same-thread independent Critic final PASS in current Codex task",
+      "date": "2026-08-09",
+      "version": "3af5c61",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "Critic先后发现写入绕过、响应丢失、云端空回退、部分失败拥有态、父批次非原子和RPC错误语义；修复后六维PASS"
+    },
+    {
+      "id": "EVD-20260809-066",
+      "type": "review",
+      "locator": "independent Evaluator final PASS in current Codex task",
+      "date": "2026-08-09",
+      "version": "3af5c61",
+      "accessible": false,
+      "sensitive": false,
+      "notes": "Evaluator对照四类根因、两类Intent、Repository边界、原子性、部分失败、旧深链和实际运行证据最终六维PASS"
+    },
+    {
+      "id": "EVD-20260830-067",
+      "type": "test",
+      "locator": "npm run test:formal-preview-entry; local 4319 Chromium",
+      "date": "2026-08-30",
+      "version": "d3b152f1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "四个预览module均进入正式路由和App Shell；无/api请求、页面错误或失败资源；元数据含完整候选SHA"
+    },
+    {
+      "id": "EVD-20260830-068",
+      "type": "test",
+      "locator": "npm run test:formal-scenes; npm run test:core-ui; npm run test:responsive-routes; npm run test:desktop-layout; npm run check:project-truth; npm run check:compatibility-authority; npm run lint; npm run check:api; npm run build",
+      "date": "2026-08-30",
+      "version": "d3b152f1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "正式场景、核心体验、响应式、布局契约、项目真相、权威门禁、类型和构建通过"
+    },
+    {
+      "id": "EVD-20260830-069",
+      "type": "review",
+      "locator": "independent Critic six-dimension review in current Codex task; npm run check:preview-parity",
+      "date": "2026-08-30",
+      "version": "d3b152f1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "Critic六维PASS；本地、远端候选、PR #142和Vercel Preview exact SHA parity通过"
+    },
+    {
+      "id": "EVD-20260830-070",
+      "type": "tool",
+      "locator": "npm run readiness:collect; .artifacts/readiness/6d202f9c2658/readiness.json",
+      "date": "2026-08-30",
+      "version": "6d202f9c26581f1e19e70a50b557996fc36ae51e",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "SHA绑定的18项进度门禁报告：11 PASS、1 BLOCKED、5 UNVERIFIED、1 USER_ACCEPTANCE_REQUIRED；报告含命令、预期、实际结果、来源与时间"
+    },
+    {
+      "id": "EVD-20260830-071",
+      "type": "test",
+      "locator": "npm run test:readiness; node --check scripts/readiness-collect.mjs; node --check scripts/readiness-serve.mjs",
+      "date": "2026-08-30",
+      "version": "6d202f9c26581f1e19e70a50b557996fc36ae51e",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "进度报告 schema、完整 SHA、状态集合、固定业务案例和显式 UI/生产阻塞契约通过"
+    },
+    {
+      "id": "EVD-20260831-072",
+      "type": "commit",
+      "locator": "444260cc; 3bb38297; f33988c1",
+      "date": "2026-08-31",
+      "version": "codex/catalog-cohort-30-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "第一批10种 FishBase 来源候选保持 draft，研究草稿接入来源，cohort 映射断言与项目事实文档更新；未进入运行时 Catalog"
+    },
+    {
+      "id": "EVD-20260831-073",
+      "type": "test",
+      "locator": "npm run test:catalog-review-batches; npm run catalog:build; npm run catalog:validate; npm run test:compatibility-launch-matrix; npm run test:compatibility-coverage-scorecard; npm run check:compatibility-authority; npm run lint",
+      "date": "2026-08-31",
+      "version": "codex/catalog-cohort-30-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "三批首发审核聚合为30种/300字段，84 supported、216 reviewed-unknown；批次成员、字段完整性、引用和运行时Catalog构建校验通过"
+    },
+    {
+      "id": "EVD-20260831-074",
+      "type": "test",
+      "locator": "npm run test:catalog-review-batches; npm run test:catalog-snapshot; npm run catalog:validate; npm run test:compatibility-launch-matrix; npm run test:compatibility-presentation; npm run test:compatibility-service; npm run check:compatibility-authority; npm run lint; npm run build",
+      "date": "2026-08-31",
+      "version": "2c302452",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "5条GBIF分类身份来源已实际打开并绑定identity字段；来源总数20、运行时批准字段55；其余水体/行为/数量字段保持unknown，486种Catalog与435组合门禁通过"
+    },
+    {
+      "id": "EVD-20261210-001",
+      "type": "test",
+      "locator": "docs/05-validation/AQUA_ADDITION_STAGE_PROPAGATION_20261210.md",
+      "date": "2026-12-10",
+      "version": "main@500e60f9 + task delta",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "17组阶段回归、Critic/Evaluator限定验收；full build ENOSPC，非生产成果"
+    },
+    {
+      "id": "EVD-20261222-AQUA-FIXED-TREE-ADMISSION",
+      "type": "test",
+      "locator": "/Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md",
+      "date": "2026-12-22",
+      "version": "d08ecd9e/tree710cd4; registrar846a55ec",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "Original installed local/WebCodex admission,19+7 regressions and independent six-dimension reviews"
+    }
   ],
   "claims": [
-    {"id":"CLM-20260715-001","text":"今日行动只展示一个确定性优先任务，水族册四模块可通过独立地址直达。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260715-001","EVD-20260715-002"],"contradicting_evidence_ids":[],"scope":"本地分支当前版本","career_material_allowed":true,"reviewed_at":"2026-07-15T14:20:00+08:00"},
-    {"id":"CLM-20260715-002","text":"核心路由、图片和本地数据具备局部恢复，响应式图片与慢网 3D 策略通过故障注入和本地生产预览验证。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260715-003","EVD-20260715-004"],"contradicting_evidence_ids":[],"scope":"本地生产预览，不代表线上网络","career_material_allowed":true,"reviewed_at":"2026-07-15T14:20:00+08:00"},
-    {"id":"CLM-20260715-003","text":"登记的 12 条正式路径均不超过三次导航点击和三个任务屏，巡检、自查和添加生物通过浏览器验收。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260715-005","EVD-20260715-006"],"contradicting_evidence_ids":[],"scope":"登记的正式入口","career_material_allowed":true,"reviewed_at":"2026-07-15T14:20:00+08:00"},
-    {"id":"CLM-20260715-004","text":"图鉴快捷收藏、今日行动内嵌计划、唯一缸内物种入口与巡检自动聚焦已通过桌面、真实手机、键盘和减少动态效果回归；公开 AI 入口限制为建缸助手与异常巡检。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260715-007","EVD-20260715-008"],"contradicting_evidence_ids":[],"scope":"本地分支当前版本","career_material_allowed":true,"reviewed_at":"2026-07-15T16:10:00+08:00"},
-    {"id":"CLM-20260716-005","text":"AquaGuide 已建立中英文语言设置、内容翻译与审核数据边界、中文安全回退和桌面/真实手机回归；英文业务内容仍需审核后才能正式发布。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260716-009","EVD-20260716-010"],"contradicting_evidence_ids":[],"scope":"国际化基础设施与应用壳，不代表英文内容已全部发布","career_material_allowed":true,"reviewed_at":"2026-07-16T18:30:00+08:00"},
-    {"id":"CLM-20260716-006","text":"混养、Mini、物种适配、每日巡检和养护自查已共用只读视觉解释层，优先展示对象关系和唯一下一步，完整规则默认折叠。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260716-011","EVD-20260716-012"],"contradicting_evidence_ids":[],"scope":"本地分支的确定性结果页，不代表真实用户理解度数据","career_material_allowed":true,"reviewed_at":"2026-07-16T22:10:00+08:00"},
-    {"id":"CLM-20260718-007","text":"AquaGuide已形成物种图片候选、用户确认、物种与鱼缸上下文、确定性动态追问和可视化风险排序的可交付本地预览；真实视觉准确率、Supabase和最终浏览器历史运行仍待外部验证。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260718-013","EVD-20260718-014","EVD-20260718-015","EVD-20260718-016"],"contradicting_evidence_ids":[],"scope":"本地分支的代码、规则、API和已运行主流程；不含真实视觉准确率或最终Back/Forward实测","career_material_allowed":true,"reviewed_at":"2026-07-18T23:55:00+08:00"},
-    {"id":"CLM-20260722-008","text":"AquaGuide 的侧栏与手机任务可直达正式路由，新用户可从建缸或浏览物种开始，缸内同一物种可按体态批次安全拆分、合并和记录纪念；代码与本地预览已通过独立审查。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260722-017","EVD-20260722-018","EVD-20260722-019"],"contradicting_evidence_ids":[],"scope":"本地分支与本地预览；不代表真实 Supabase 或全站英文已发布","career_material_allowed":true,"reviewed_at":"2026-07-22T04:10:00+08:00"},
-    {"id":"CLM-20260722-009","text":"AquaGuide 鱼缸首页已按观察、管理、学习与养护重组，并将专业水质检测下沉为可选信息；独立审查推动补齐窄屏控件边界、命中与DOM顺序测试。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260722-020","EVD-20260722-021","EVD-20260722-022"],"contradicting_evidence_ids":[],"scope":"本地代码、构建及首轮浏览器证据；最后两处小改后的浏览器补跑仍缺失","career_material_allowed":true,"reviewed_at":"2026-07-22T22:40:00+08:00"},
-    {"id":"CLM-20260726-010","text":"AquaGuide 首页 C 已形成从今日行动、缸内物种和具体风险步骤到侧栏切缸、重命名与反馈的本地闭环；数量移出在失败重试中保持稳定操作号并由原子 RPC 防重复扣减。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260726-023","EVD-20260726-024","EVD-20260726-025"],"contradicting_evidence_ids":[],"scope":"本地预览、静态数据库契约与浏览器失败恢复；不代表真实 Supabase 生产验证","career_material_allowed":true,"reviewed_at":"2026-07-26T23:58:00+08:00"},
-    {"id":"CLM-20260727-011","text":"AquaGuide 的正式用户页面已恢复双语运行稳定性，窄桌面和真实手机使用独立响应式表面；物种详情在六种状态下以稳定指标、图像结论和唯一可见行动完成来源级闭环。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260727-026","EVD-20260727-027","EVD-20260727-028"],"contradicting_evidence_ids":[],"scope":"本地分支与稳定生产预览；不代表全部英文正文已人工审核或真实用户理解度","career_material_allowed":true,"reviewed_at":"2026-07-27T19:05:00+08:00"},
-    {"id":"CLM-20260728-012","text":"鱼缸首页最终 C 方案已落实为侧栏紧凑引导、观察双栏、管理/学习并排和跨区进阶检测，并通过桌面与真实手机浏览器关系断言。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260728-029","EVD-20260728-030"],"contradicting_evidence_ids":[],"scope":"本地分支与127.0.0.1:4176生产预览；不包含因ENOSPC失败的完整截图","career_material_allowed":true,"reviewed_at":"2026-07-28T16:00:00+08:00"},
-    {"id":"CLM-20260728-013","text":"AquaGuide 的全局、侧栏、图鉴和识别搜索已先确认具体物种再打开详情，养护与相关词不抢占物种；图鉴筛选保持页面上下文原位完成。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260728-031","EVD-20260728-032"],"contradicting_evidence_ids":[],"scope":"本地分支与127.0.0.1:4178生产预览；不包含拼音检索或真实用户理解度数据","career_material_allowed":true,"reviewed_at":"2026-07-28T18:35:00+08:00"},
-    {"id":"CLM-20260728-014","text":"AquaGuide 水族册首页四格可直接预览现有种草、养护收藏、生命纪念和成就进度，并通过唯一模块入口进入独立页面；今日种草不属于水族册。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260728-033","EVD-20260728-034"],"contradicting_evidence_ids":[],"scope":"已被CLM-20260728-015替代；保留为首次内容预览里程碑","career_material_allowed":false,"reviewed_at":"2026-07-28T22:20:00+08:00"},
-    {"id":"CLM-20260728-015","text":"AquaGuide 水族册首页已将模块标题、具体预览与更多入口分离，四类内容可通过稳定深链直达，并按真实可解释的新增依据排序。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260728-035","EVD-20260728-036"],"contradicting_evidence_ids":[],"scope":"本地分支与127.0.0.1:3001开发预览；旧种草仅有稳定插入顺序，不代表精确收藏时间","career_material_allowed":true,"reviewed_at":"2026-07-28T22:20:00+08:00"},
-    {"id":"CLM-20260729-016","text":"AquaGuide 的正式任务入口使用统一地址直达具体目标，41篇养护文章按用户任务呈现不同表面，评测后提供状态匹配且可执行的唯一下一步。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260729-037","EVD-20260729-038","EVD-20260729-039"],"contradicting_evidence_ids":[],"scope":"本地分支与127.0.0.1:4186生产预览；不代表真实用户理解度或线上部署","career_material_allowed":true,"reviewed_at":"2026-07-29T17:20:00+08:00"},
-    {"id":"CLM-20260729-017","text":"AquaGuide 已按内容职责治理折叠：喂养、环境、安全动作和核心任务直接显示，自查范围由用户明确选择，统一任务表面能保护填写中及已生成未保存的检查结果。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260729-040","EVD-20260729-041","EVD-20260729-042"],"contradicting_evidence_ids":[],"scope":"本地分支与本地浏览器；不代表真实新手理解度、iOS Safari真机或线上部署","career_material_allowed":true,"reviewed_at":"2026-07-29T20:10:00+08:00"},
-    {"id":"CLM-20260729-019","text":"AquaGuide 的每日推荐、体态观察、生命纪念独立档案、桌面设置与双语养护分类已形成稳定闭环，体态和AI均保持确定性规则边界。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260729-046","EVD-20260729-047","EVD-20260729-048"],"contradicting_evidence_ids":[],"scope":"本地分支、GitHub功能分支与本地生产预览；不代表真实Supabase、视觉模型准确率或真人真机可用性","career_material_allowed":true,"reviewed_at":"2026-07-29T23:30:00+08:00"},
-    {"id":"CLM-20260801-020","text":"AquaGuide 已通过来源分类优先、486条全库审计和独立审查关闭非鱼类鱼类标签泄漏，并使图鉴今日推荐的详情、收藏、筛选和返回形成闭环。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260801-049","EVD-20260801-050","EVD-20260801-051"],"contradicting_evidence_ids":[],"scope":"推荐页面归属已被CLM-20260802-021替代；分类审计结论继续有效","career_material_allowed":true,"reviewed_at":"2026-08-01T16:45:00+08:00"},
-    {"id":"CLM-20260802-021","text":"AquaGuide 的今日推荐以单一正式入口回到鱼缸首页，并复用每日十个队列、正式物种详情和收藏状态；六个管理操作无需折叠即可访问。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260802-052","EVD-20260802-053"],"contradicting_evidence_ids":[],"scope":"本地分支与Chromium响应式回归；不代表真实用户任务完成率或移动端真机验证","career_material_allowed":true,"reviewed_at":"2026-08-02T16:30:00+08:00"},
-    {"id":"CLM-20260809-022","text":"AquaGuide 已在本地建立混养审核证据门禁、动作级养护来源、Repository业务写入、体态三步任务和幂等鱼缸时间线，并通过独立Critic修复复验及Evaluator最终裁决。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260809-058","EVD-20260809-059","EVD-20260809-060","EVD-20260809-061"],"contradicting_evidence_ids":[],"scope":"本地代码、契约和Chromium；不代表真实Supabase已迁移或228条养护动作已人工审核","career_material_allowed":true,"reviewed_at":"2026-08-09T18:40:00+08:00"},
-    {"id":"CLM-20260809-023","text":"AquaGuide 已将现实缸内记录与未来养殖规划拆为独立Intent，新鱼缸保持未知事实，Local/API新增生物具备稳定重放且云端父记录、批次和幂等结果原子提交，并通过真实PostgreSQL失败注入、独立Critic和Evaluator验收。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260809-063","EVD-20260809-064","EVD-20260809-065","EVD-20260809-066"],"contradicting_evidence_ids":[],"scope":"本地代码、PostgreSQL16、Chromium与GitHub main；不代表真实Supabase migration/RLS/RPC已部署","career_material_allowed":true,"reviewed_at":"2026-08-09T21:45:00+08:00"},
-    {"id":"CLM-20260827-024","text":"候选分支的视觉回退已在本地恢复分支启动修复：互动预览入口、Aquarium 沉浸舞台和相机 framing 已恢复，静态视觉契约与构建通过；固定视口人工验收仍缺证据。","evidence_level":"missing_evidence","supporting_evidence_ids":[],"contradicting_evidence_ids":[],"scope":"codex/main-visual-recovery-v1 本地工作树；不代表 PR #142、Preview SHA 或 main 已更新","career_material_allowed":false,"reviewed_at":"2026-08-27T14:30:00+08:00"},
-    {"id":"CLM-20260830-025","text":"AquaGuide 4319预览已从组件展厅改为正式App Shell入口：四个module进入正式路由，使用隔离演示数据和本地Repository，无/api请求或失败资源，候选与Vercel Preview exact SHA为d3b152f1；用户视觉验收和生产发布仍未完成。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260830-067","EVD-20260830-068","EVD-20260830-069"],"contradicting_evidence_ids":[],"scope":"codex/main-core-foundation-v1本地与远端候选；不代表main或生产已更新","career_material_allowed":true,"reviewed_at":"2026-08-30T15:30:00+08:00"},
-    {"id":"CLM-20260830-026","text":"AquaGuide 已建立独立只读进度证据中心，将 Main 代码收敛与生产发布分开，并按当前 SHA 标记 PASS、BLOCKED、UNVERIFIED 和 USER_ACCEPTANCE_REQUIRED；底层进度不会被未验收 UI 或网络缓存伪装成完成。","evidence_level":"verified","supporting_evidence_ids":["EVD-20260830-070","EVD-20260830-071"],"contradicting_evidence_ids":[],"scope":"codex/main-core-foundation-v1 本地证据中心；看板不代表生产已发布","career_material_allowed":true,"reviewed_at":"2026-08-30T16:00:00+08:00"},
-    {"id":"EVD-20260831-075","type":"source","locator":"src/data/catalogReviewBatches/batch-02.ts","date":"2026-08-31","version":"065f75e2","accessible":true,"sensitive":false,"notes":"新增4条GBIF Backbone Taxonomy身份来源；仅用于四个批次物种的identity字段，不覆盖水体、温度、体型、缸体或行为字段；来源内容由web检索结果核对。"},
-    {"id":"EVD-20260831-076","type":"source","locator":"src/data/catalogReviewBatches/batch-01.ts","date":"2026-08-31","version":"1974c744","accessible":true,"sensitive":false,"notes":"FishBase页面已直接核对Paracheirodon innesi与Paracheirodon axelrodi的淡水、水温、pH和最大体长字段；行为、缸体与数量字段仍未升级。"},
-    {"id":"EVD-20260831-077","type":"source","locator":"src/data/catalogReviewBatches/batch-03.ts","date":"2026-08-31","version":"1974c744","accessible":true,"sensitive":false,"notes":"基于已读取专业页面新增6条窄范围支持字段（雷龙、斗鱼、Neocaridina体长/繁殖）；未明确支持的字段保持unknown，斑马螺与水晶虾身份仍未确认。"},
-    {"id":"EVD-20260831-078","type":"source","locator":"src/data/catalogReviewBatches/batch-03.ts","date":"2026-08-31","version":"aca42ed3","accessible":true,"sensitive":false,"notes":"FishBase页面明确支持Astronotus ocellatus的淡水、水温和成体最大体长，以及Amatitlania nigrofasciata基础种的成体最大体长；商业品系身份与未明确行为字段保持未知。"},
-    {"id":"EVD-20260831-079","type":"test","locator":"scripts/test-catalog-review-batches.ts","date":"2026-08-31","version":"e8e6f3ce","accessible":true,"sensitive":false,"notes":"新增迷你鹦鹉鱼精确字段断言：来源白名单后仅adult_size进入运行时，freshwater不会因通用来源分支被意外升级；Catalog checksum更新为05576a71...。"},
-    {"id":"EVD-20260908-080","type":"test","locator":"4822a612; npm run test:task-routes; npm run test:ui-action-contract; npm run test:compatibility; Chromium compatibility route smoke","date":"2026-09-08","version":"codex/ui-action-contract-v1","accessible":true,"sensitive":false,"notes":"从origin/main建立动作基础短分支；物种风险保持原位展开，独立/compatibility路由接收物种与来源上下文，旧混养地址重定向；未验收视觉分支和生产指针未修改。"}
+    {
+      "id": "CLM-20260715-001",
+      "text": "今日行动只展示一个确定性优先任务，水族册四模块可通过独立地址直达。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260715-001",
+        "EVD-20260715-002"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支当前版本",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-15T14:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260715-002",
+      "text": "核心路由、图片和本地数据具备局部恢复，响应式图片与慢网 3D 策略通过故障注入和本地生产预览验证。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260715-003",
+        "EVD-20260715-004"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地生产预览，不代表线上网络",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-15T14:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260715-003",
+      "text": "登记的 12 条正式路径均不超过三次导航点击和三个任务屏，巡检、自查和添加生物通过浏览器验收。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260715-005",
+        "EVD-20260715-006"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "登记的正式入口",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-15T14:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260715-004",
+      "text": "图鉴快捷收藏、今日行动内嵌计划、唯一缸内物种入口与巡检自动聚焦已通过桌面、真实手机、键盘和减少动态效果回归；公开 AI 入口限制为建缸助手与异常巡检。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260715-007",
+        "EVD-20260715-008"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支当前版本",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-15T16:10:00+08:00"
+    },
+    {
+      "id": "CLM-20260716-005",
+      "text": "AquaGuide 已建立中英文语言设置、内容翻译与审核数据边界、中文安全回退和桌面/真实手机回归；英文业务内容仍需审核后才能正式发布。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260716-009",
+        "EVD-20260716-010"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "国际化基础设施与应用壳，不代表英文内容已全部发布",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-16T18:30:00+08:00"
+    },
+    {
+      "id": "CLM-20260716-006",
+      "text": "混养、Mini、物种适配、每日巡检和养护自查已共用只读视觉解释层，优先展示对象关系和唯一下一步，完整规则默认折叠。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260716-011",
+        "EVD-20260716-012"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支的确定性结果页，不代表真实用户理解度数据",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-16T22:10:00+08:00"
+    },
+    {
+      "id": "CLM-20260718-007",
+      "text": "AquaGuide已形成物种图片候选、用户确认、物种与鱼缸上下文、确定性动态追问和可视化风险排序的可交付本地预览；真实视觉准确率、Supabase和最终浏览器历史运行仍待外部验证。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260718-013",
+        "EVD-20260718-014",
+        "EVD-20260718-015",
+        "EVD-20260718-016"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支的代码、规则、API和已运行主流程；不含真实视觉准确率或最终Back/Forward实测",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-18T23:55:00+08:00"
+    },
+    {
+      "id": "CLM-20260722-008",
+      "text": "AquaGuide 的侧栏与手机任务可直达正式路由，新用户可从建缸或浏览物种开始，缸内同一物种可按体态批次安全拆分、合并和记录纪念；代码与本地预览已通过独立审查。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260722-017",
+        "EVD-20260722-018",
+        "EVD-20260722-019"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与本地预览；不代表真实 Supabase 或全站英文已发布",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-22T04:10:00+08:00"
+    },
+    {
+      "id": "CLM-20260722-009",
+      "text": "AquaGuide 鱼缸首页已按观察、管理、学习与养护重组，并将专业水质检测下沉为可选信息；独立审查推动补齐窄屏控件边界、命中与DOM顺序测试。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260722-020",
+        "EVD-20260722-021",
+        "EVD-20260722-022"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地代码、构建及首轮浏览器证据；最后两处小改后的浏览器补跑仍缺失",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-22T22:40:00+08:00"
+    },
+    {
+      "id": "CLM-20260726-010",
+      "text": "AquaGuide 首页 C 已形成从今日行动、缸内物种和具体风险步骤到侧栏切缸、重命名与反馈的本地闭环；数量移出在失败重试中保持稳定操作号并由原子 RPC 防重复扣减。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260726-023",
+        "EVD-20260726-024",
+        "EVD-20260726-025"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地预览、静态数据库契约与浏览器失败恢复；不代表真实 Supabase 生产验证",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-26T23:58:00+08:00"
+    },
+    {
+      "id": "CLM-20260727-011",
+      "text": "AquaGuide 的正式用户页面已恢复双语运行稳定性，窄桌面和真实手机使用独立响应式表面；物种详情在六种状态下以稳定指标、图像结论和唯一可见行动完成来源级闭环。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260727-026",
+        "EVD-20260727-027",
+        "EVD-20260727-028"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与稳定生产预览；不代表全部英文正文已人工审核或真实用户理解度",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-27T19:05:00+08:00"
+    },
+    {
+      "id": "CLM-20260728-012",
+      "text": "鱼缸首页最终 C 方案已落实为侧栏紧凑引导、观察双栏、管理/学习并排和跨区进阶检测，并通过桌面与真实手机浏览器关系断言。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260728-029",
+        "EVD-20260728-030"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与127.0.0.1:4176生产预览；不包含因ENOSPC失败的完整截图",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-28T16:00:00+08:00"
+    },
+    {
+      "id": "CLM-20260728-013",
+      "text": "AquaGuide 的全局、侧栏、图鉴和识别搜索已先确认具体物种再打开详情，养护与相关词不抢占物种；图鉴筛选保持页面上下文原位完成。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260728-031",
+        "EVD-20260728-032"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与127.0.0.1:4178生产预览；不包含拼音检索或真实用户理解度数据",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-28T18:35:00+08:00"
+    },
+    {
+      "id": "CLM-20260728-014",
+      "text": "AquaGuide 水族册首页四格可直接预览现有种草、养护收藏、生命纪念和成就进度，并通过唯一模块入口进入独立页面；今日种草不属于水族册。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260728-033",
+        "EVD-20260728-034"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "已被CLM-20260728-015替代；保留为首次内容预览里程碑",
+      "career_material_allowed": false,
+      "reviewed_at": "2026-07-28T22:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260728-015",
+      "text": "AquaGuide 水族册首页已将模块标题、具体预览与更多入口分离，四类内容可通过稳定深链直达，并按真实可解释的新增依据排序。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260728-035",
+        "EVD-20260728-036"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与127.0.0.1:3001开发预览；旧种草仅有稳定插入顺序，不代表精确收藏时间",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-28T22:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260729-016",
+      "text": "AquaGuide 的正式任务入口使用统一地址直达具体目标，41篇养护文章按用户任务呈现不同表面，评测后提供状态匹配且可执行的唯一下一步。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260729-037",
+        "EVD-20260729-038",
+        "EVD-20260729-039"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与127.0.0.1:4186生产预览；不代表真实用户理解度或线上部署",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-29T17:20:00+08:00"
+    },
+    {
+      "id": "CLM-20260729-017",
+      "text": "AquaGuide 已按内容职责治理折叠：喂养、环境、安全动作和核心任务直接显示，自查范围由用户明确选择，统一任务表面能保护填写中及已生成未保存的检查结果。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260729-040",
+        "EVD-20260729-041",
+        "EVD-20260729-042"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与本地浏览器；不代表真实新手理解度、iOS Safari真机或线上部署",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-29T20:10:00+08:00"
+    },
+    {
+      "id": "CLM-20260729-019",
+      "text": "AquaGuide 的每日推荐、体态观察、生命纪念独立档案、桌面设置与双语养护分类已形成稳定闭环，体态和AI均保持确定性规则边界。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260729-046",
+        "EVD-20260729-047",
+        "EVD-20260729-048"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支、GitHub功能分支与本地生产预览；不代表真实Supabase、视觉模型准确率或真人真机可用性",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-07-29T23:30:00+08:00"
+    },
+    {
+      "id": "CLM-20260801-020",
+      "text": "AquaGuide 已通过来源分类优先、486条全库审计和独立审查关闭非鱼类鱼类标签泄漏，并使图鉴今日推荐的详情、收藏、筛选和返回形成闭环。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260801-049",
+        "EVD-20260801-050",
+        "EVD-20260801-051"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "推荐页面归属已被CLM-20260802-021替代；分类审计结论继续有效",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-01T16:45:00+08:00"
+    },
+    {
+      "id": "CLM-20260802-021",
+      "text": "AquaGuide 的今日推荐以单一正式入口回到鱼缸首页，并复用每日十个队列、正式物种详情和收藏状态；六个管理操作无需折叠即可访问。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260802-052",
+        "EVD-20260802-053"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地分支与Chromium响应式回归；不代表真实用户任务完成率或移动端真机验证",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-02T16:30:00+08:00"
+    },
+    {
+      "id": "CLM-20260809-022",
+      "text": "AquaGuide 已在本地建立混养审核证据门禁、动作级养护来源、Repository业务写入、体态三步任务和幂等鱼缸时间线，并通过独立Critic修复复验及Evaluator最终裁决。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260809-058",
+        "EVD-20260809-059",
+        "EVD-20260809-060",
+        "EVD-20260809-061"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地代码、契约和Chromium；不代表真实Supabase已迁移或228条养护动作已人工审核",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-09T18:40:00+08:00"
+    },
+    {
+      "id": "CLM-20260809-023",
+      "text": "AquaGuide 已将现实缸内记录与未来养殖规划拆为独立Intent，新鱼缸保持未知事实，Local/API新增生物具备稳定重放且云端父记录、批次和幂等结果原子提交，并通过真实PostgreSQL失败注入、独立Critic和Evaluator验收。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260809-063",
+        "EVD-20260809-064",
+        "EVD-20260809-065",
+        "EVD-20260809-066"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "本地代码、PostgreSQL16、Chromium与GitHub main；不代表真实Supabase migration/RLS/RPC已部署",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-09T21:45:00+08:00"
+    },
+    {
+      "id": "CLM-20260827-024",
+      "text": "候选分支的视觉回退已在本地恢复分支启动修复：互动预览入口、Aquarium 沉浸舞台和相机 framing 已恢复，静态视觉契约与构建通过；固定视口人工验收仍缺证据。",
+      "evidence_level": "missing_evidence",
+      "supporting_evidence_ids": [],
+      "contradicting_evidence_ids": [],
+      "scope": "codex/main-visual-recovery-v1 本地工作树；不代表 PR #142、Preview SHA 或 main 已更新",
+      "career_material_allowed": false,
+      "reviewed_at": "2026-08-27T14:30:00+08:00"
+    },
+    {
+      "id": "CLM-20260830-025",
+      "text": "AquaGuide 4319预览已从组件展厅改为正式App Shell入口：四个module进入正式路由，使用隔离演示数据和本地Repository，无/api请求或失败资源，候选与Vercel Preview exact SHA为d3b152f1；用户视觉验收和生产发布仍未完成。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260830-067",
+        "EVD-20260830-068",
+        "EVD-20260830-069"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "codex/main-core-foundation-v1本地与远端候选；不代表main或生产已更新",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-30T15:30:00+08:00"
+    },
+    {
+      "id": "CLM-20260830-026",
+      "text": "AquaGuide 已建立独立只读进度证据中心，将 Main 代码收敛与生产发布分开，并按当前 SHA 标记 PASS、BLOCKED、UNVERIFIED 和 USER_ACCEPTANCE_REQUIRED；底层进度不会被未验收 UI 或网络缓存伪装成完成。",
+      "evidence_level": "verified",
+      "supporting_evidence_ids": [
+        "EVD-20260830-070",
+        "EVD-20260830-071"
+      ],
+      "contradicting_evidence_ids": [],
+      "scope": "codex/main-core-foundation-v1 本地证据中心；看板不代表生产已发布",
+      "career_material_allowed": true,
+      "reviewed_at": "2026-08-30T16:00:00+08:00"
+    },
+    {
+      "id": "EVD-20260831-075",
+      "type": "source",
+      "locator": "src/data/catalogReviewBatches/batch-02.ts",
+      "date": "2026-08-31",
+      "version": "065f75e2",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "新增4条GBIF Backbone Taxonomy身份来源；仅用于四个批次物种的identity字段，不覆盖水体、温度、体型、缸体或行为字段；来源内容由web检索结果核对。"
+    },
+    {
+      "id": "EVD-20260831-076",
+      "type": "source",
+      "locator": "src/data/catalogReviewBatches/batch-01.ts",
+      "date": "2026-08-31",
+      "version": "1974c744",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "FishBase页面已直接核对Paracheirodon innesi与Paracheirodon axelrodi的淡水、水温、pH和最大体长字段；行为、缸体与数量字段仍未升级。"
+    },
+    {
+      "id": "EVD-20260831-077",
+      "type": "source",
+      "locator": "src/data/catalogReviewBatches/batch-03.ts",
+      "date": "2026-08-31",
+      "version": "1974c744",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "基于已读取专业页面新增6条窄范围支持字段（雷龙、斗鱼、Neocaridina体长/繁殖）；未明确支持的字段保持unknown，斑马螺与水晶虾身份仍未确认。"
+    },
+    {
+      "id": "EVD-20260831-078",
+      "type": "source",
+      "locator": "src/data/catalogReviewBatches/batch-03.ts",
+      "date": "2026-08-31",
+      "version": "aca42ed3",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "FishBase页面明确支持Astronotus ocellatus的淡水、水温和成体最大体长，以及Amatitlania nigrofasciata基础种的成体最大体长；商业品系身份与未明确行为字段保持未知。"
+    },
+    {
+      "id": "EVD-20260831-079",
+      "type": "test",
+      "locator": "scripts/test-catalog-review-batches.ts",
+      "date": "2026-08-31",
+      "version": "e8e6f3ce",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "新增迷你鹦鹉鱼精确字段断言：来源白名单后仅adult_size进入运行时，freshwater不会因通用来源分支被意外升级；Catalog checksum更新为05576a71...。"
+    },
+    {
+      "id": "EVD-20260908-080",
+      "type": "test",
+      "locator": "4822a612; npm run test:task-routes; npm run test:ui-action-contract; npm run test:compatibility; Chromium compatibility route smoke",
+      "date": "2026-09-08",
+      "version": "codex/ui-action-contract-v1",
+      "accessible": true,
+      "sensitive": false,
+      "notes": "从origin/main建立动作基础短分支；物种风险保持原位展开，独立/compatibility路由接收物种与来源上下文，旧混养地址重定向；未验收视觉分支和生产指针未修改。"
+    }
   ]
 }

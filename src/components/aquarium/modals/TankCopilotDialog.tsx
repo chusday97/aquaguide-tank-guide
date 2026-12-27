@@ -48,44 +48,36 @@ export const TankCopilotDialog: React.FC<TankCopilotDialogProps> = (props) => {
   return (
     <Dialog open={isTankCopilotOpen} onOpenChange={setIsTankCopilotOpen}>
       <AdaptiveTaskContent>
-        <DialogHeader className="shrink-0 border-b border-border/70 px-5 py-4 text-left">
-          <DialogTitle className="flex items-center gap-2 text-xl font-black text-ink">
-            <Sparkles className="h-5 w-5 text-accent" />
-            {isEn ? 'AI Tank Copilot' : 'AI 建缸助手'}
+        <DialogHeader className="shrink-0 px-7 pt-6 pb-2 pr-14 text-left">
+          <DialogTitle className="font-serif text-[16.5px] font-semibold tracking-[0.02em] text-[#162A33]">
+            {isEn ? 'AI Tank Copilot' : '建缸规划助手'}
           </DialogTitle>
-          <DialogDescription className="text-xs font-medium leading-relaxed text-ink/55">
-            {isEn ? 'Tell me what you want to keep, and I will complete conditions & organize a safe plan.' : '告诉我想养什么，我帮你补齐条件并整理安全方案。'}
+          <DialogDescription className="mt-1 text-[11px] leading-relaxed text-[#92A6B0]">
+            {isEn ? 'Tell me what you want to keep, and I will organize a safe plan.' : '告诉我想养什么，按 3 步补齐条件并生成安全方案'}
           </DialogDescription>
         </DialogHeader>
-        <div className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div className="app-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-7 py-3">
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { step: 1, title: isEn ? 'Set Goal' : '说目标', note: isEn ? 'Input direction' : '输入方向' },
-                { step: 2, title: isEn ? 'Fill Info' : '补信息', note: isEn ? 'Max 3 questions' : '最多 3 问' },
-                { step: 3, title: isEn ? 'View Plan' : '看方案', note: isEn ? 'Next step' : '执行下一步' },
-              ].map(item => {
-                const isActive = tankCopilotStep === item.step;
-                const isDone = tankCopilotStep > item.step;
-                return (
+            {/* Slim 2px 3-segment progress hairline (replaces 3 clunky step boxes) */}
+            <div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[1, 2, 3].map((step) => (
                   <div
-                    key={item.step}
-                    className={`rounded-[16px] border px-3 py-2 ${
-                      isActive
-                        ? 'border-accent/30 bg-emerald-50 text-accent'
-                        : isDone
-                          ? 'border-emerald-100 bg-white text-emerald-700'
-                          : 'border-border bg-white text-ink/35'
+                    key={step}
+                    className={`h-[2px] rounded-full transition-colors ${
+                      tankCopilotStep >= step ? 'bg-[#162A33]' : 'bg-[#162A33]/10'
                     }`}
-                  >
-                    <div className="text-xs font-black">{item.step}. {item.title}</div>
-                    <div className="mt-0.5 text-[10px] font-bold opacity-75">{isDone ? '已完成' : item.note}</div>
-                  </div>
-                );
-              })}
+                  />
+                ))}
+              </div>
+              <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#92A6B0]">
+                <span className={tankCopilotStep === 1 ? 'font-medium text-[#162A33]' : ''}>1. {isEn ? 'Goal' : '说目标'}</span>
+                <span className={tankCopilotStep === 2 ? 'font-medium text-[#162A33]' : ''}>2. {isEn ? 'Details' : '补条件'}</span>
+                <span className={tankCopilotStep === 3 ? 'font-medium text-[#162A33]' : ''}>3. {isEn ? 'Plan' : '看方案'}</span>
+              </div>
             </div>
 
-            <section className="rounded-[20px] border border-border bg-bg/70 p-4">
+            <section className="border-t border-[#162A33]/[0.07] pt-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-sm font-black text-ink">{isEn ? 'What tank do you want to build?' : '你想建什么样的缸？'}</div>
@@ -134,7 +126,7 @@ export const TankCopilotDialog: React.FC<TankCopilotDialogProps> = (props) => {
 
             {tankCopilotResult ? (
               <>
-                <section className="rounded-[20px] border border-emerald-100 bg-emerald-50/70 p-4">
+                <section className="rounded-[20px] border border-[#1E3F4B]/10 bg-[#F4F7F8] p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="text-sm font-black text-accent">{isEn ? 'Goal Interpretation' : '目标理解'}</div>
                   </div>
@@ -216,8 +208,8 @@ export const TankCopilotDialog: React.FC<TankCopilotDialogProps> = (props) => {
                 {!tankCopilotNeedsAnswers && (
                   <section className="rounded-[20px] border border-border bg-white p-4">
                     <div className="text-sm font-black text-ink">{isEn ? 'Next step' : '下一步'}</div>
-                    <div className="mt-3 rounded-[16px] bg-emerald-50 px-3 py-3">
-                      <div className="text-xs font-black text-emerald-700">{isEn ? 'Recommended First' : '建议先做'}</div>
+                    <div className="mt-3 rounded-[16px] bg-[#F4F7F8] px-3 py-3">
+                      <div className="text-xs font-black text-[#1E3F4B]">{isEn ? 'Recommended First' : '建议先做'}</div>
                       <div className="mt-1 text-sm font-black text-ink">{tankCopilotActionView?.label}</div>
                       <div className="mt-1 text-[11px] font-bold leading-relaxed text-ink/55">
                         {tankCopilotActionView?.description}

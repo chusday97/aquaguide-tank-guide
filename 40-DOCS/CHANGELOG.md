@@ -6,6 +6,377 @@
 
 ## [Unreleased]
 
+- Fixed: Aquarium Mobile Top-Right Header Action Sheets (`Aquarium.tsx`, `EcoReportDialog.tsx`).
+  - **右上角所有功能入口全面改造为 80% 底部手势拉起抽屉 (`Draggable80Sheet`)**:
+    - **根因分析**: 鱼缸页（`Aquarium.tsx`）的「混养测算」与「鱼缸时间线」原本挂载于 `sceneTaskDrawer` 下，直接采用了桌面端的侧轨样式（`flex justify-end`、`border-l`），导致在手机端点击右上角图标时，弹窗仍硬编码从屏幕右侧滑出；同时「生态档案」（`EcoReportDialog`）原先采用 `AdaptiveTaskContent sceneSide`，也是基于桌面侧轨设计的弹窗结构，违背了移动端全站右上角统一为底部拉起抽屉的规范。
+    - **修复方案**: 在移动端模式下（`isPhoneLayout === true`），将右上角的全部操作——「混养测算」（`CompatibilityRiskCalculator`）、「生态档案」（`EcoReportDialog`）与「鱼缸时间线」（`AquariumTimeline`）——全面统一接入 `Draggable80Sheet`。手机端点击后全部从屏幕底部平滑向上拉起标准 80% 抽屉，支持手势下拉拖动收起，带有顶置防滑手柄与遮罩层；桌面端则自适应保留 3D 侧轨保持视角，彻底实现多端一致、顺畅自然的交互体验。
+
+- Fixed: Aquarium Mobile Task Bottom Sheet Flex Collapse & Height Fix (`AdaptiveTaskContent.tsx`).
+  - **移动端任务弹窗内容塌陷与大面积留白修复**:
+    - **根因分析**: `AdaptiveTaskContent` 传递了 `sceneSide` 属性，导致在移动端视口强制声明了 `surface="detail"` 且未携带 `data-detail-viewport` 标识。这错误命中了全局旧版 CSS 规则 `[data-dialog-surface="detail"]:not([data-detail-viewport]) > .flex { flex: 1 1 auto !important; height: 100% !important; }`，导致弹窗内部的拖拽手柄、标头与底部操作区全部被强制撑大至 280px+，而中间真正的物种列表与搜索区域被挤压至 `height: 0px` 彻底消失，呈现大面积突兀留白。
+    - **修复方案**: 在 `AdaptiveTaskContent.tsx` 中解耦桌面右侧轨与移动端底部抽屉逻辑，声明 `isDesktopRail = sceneSide && !isPhoneLayout`；在移动端统一以 `surface="task"` 渲染为标准的 88dvh 居中底部抽屉，并补充 `data-detail-viewport={isPhoneLayout ? 'phone-sheet' : 'task-dialog'}`，彻底规避旧版强制拉伸选择器；拖拽把手（22px）、标头（66px）、物种选择列表滚动体（522px）与底部操作栏（81px）恢复正确且自然的垂向流式布局，物种选择器与步骤指引完全可见。
+
+- Fixed: Collection Page Specimen Herbarium Layout & Neutral Timeline (`CollectionHub.tsx`).
+  - **种草物种标本台卡片规范落地**: 依照历史版本 3（自然博物志展台）规范，将种草图鉴下方展开的物种列表全面升级为标本台（`specimen-card`）设计。每张卡片采用 `h-[112px] sm:h-[126px]` 规定小图封面、居中白底展示物种高清全身透图并带微投影，左上角贴附半透明标本印章胶囊（`● 新手适宜 / 进阶`），右上角提供极简心标快速取消种草；卡片主体呈现规范编号（`SPECIMEN · #01`）、中英文学名，并在底部自动派生物种多维标签（如 `底层/缸壁游弋`、`pH 6.5-8.0`、`温和群游`），彻底消除旧版正方形大图对界面的过度占据。
+  - **历史履历锁定方案一并彻底消除标签绿底色**: 将「生息变迁 · 历史履历」锁定为方案一（纵向时光轴），移除冗余的模式切换按钮；全方位剥离原版刺眼的草绿色标签底色（`bg-emerald-50`、`border-emerald-100` 等），全面重构为温润中性的纯白卡片托盘（`bg-white border-slate-200/90`）与深青色/石灰色时间轴节点点位（`bg-[#1E3F4B]` / `bg-slate-400`），辅以低饱和单色数量徽章（`+15 尾`），视觉高级典雅，与水族册私家自然博物志调性浑然一体。
+
+
+- Fixed: Care Encyclopedia Scroll Switcher Collapse & Complete Drawer System (`CareEncyclopedia.tsx`, `CareTankGuideMap.tsx`, `CollectionHub.tsx`).
+  - **移动端模式切换器下滑折叠收起与胶囊恢复**: 将移动端模式切换器（`鱼缸透视排查` / `养护指南库`）深度整合进吸顶标头容器中，利用现代 CSS Grid `0fr / 1fr` 机制实现零延迟、无溢出裁切的折叠收缩。当用户下滑页面浏览内容时，切换器平滑收拢（`grid-rows-[0fr]`），并在主标题旁无缝浮现精简模式胶囊（如 `[● 鱼缸透视 ▾]`）；轻微上滑或回到顶部时瞬间展开全尺寸分段控制器。
+  - **生态透视鱼缸病症排查落地方案 3（焦点画廊 / 横滑海报流）**: 将鱼缸部件下方的病症定位指引锁定为方案 3，采用原生 896:1200 画幅无裁切海报卡片平铺于横向可滚动画廊内，保留手绘插画与书法大字，辅以 P1 紧急度标签、核心三步对策及立即问诊快捷入口，直觉易读。
+  - **右上角所有功能入口 80% 下拉抽屉化改造**: 遵循全局交互规范，将养护百科（`CareEncyclopedia`）与水族册（`CollectionHub`）右上角的所有功能按钮（收藏夹、设置偏好、图鉴发现探索）全面改造为拉起 80% 底部抽屉（`Draggable80Sheet`），用户无需离开当前主页面即可快速查阅或配置，保障浏览上下文的连续性。
+
+- Fixed: Care Encyclopedia Cover-First Poster Layout & AI Diagnostic Upgrade (`CareTankGuideMap.tsx`).
+  - **封面为主的双列无损海报重构**: 废除原版将精美封面压缩在 60×60px 缩略图内的旧布局，严格按照手绘插画的原生画幅比例（896:1200）进行双列画报平铺，配合 `object-contain` 消除任何裁切与拉伸。封面自带的书法大字（“水质发白”、“绿水爆发”、“黑毛藻”等）100% 完整清晰展现，达成看图识病的视觉直觉。
+  - **毛玻璃浮雕与精炼信息托盘**: 封面左上角浮动半透明毛玻璃紧急度胶囊（`● P1 尽快`），下方收拢加粗主标题、绿底核心对策（如 `对策：停食 · 强力爆氧`）与操作步数指引，主次分明无文字堆砌。
+  - **AI 智能快诊条全方位升级**: 彻底废除生硬孤立的“向 Aqua AI 提问该部位 →”措辞，重构为微光浅蓝 `✨ Aqua AI 智能快诊` 伴读卡片，引导“输入异状或气味，5秒推演硝化与水体失衡原因”，右侧配 `[ 立即问诊 → ]` 快捷呼出问诊抽屉。
+
+
+- Fixed: Collection Page Modular In-Place Expansion Architecture (`CollectionHub.tsx`).
+  - **模块就地展开与三模块精简**: 依照用户需求，将水族册顶部精简为「种草图鉴」、「养护收藏」、「生命纪念」三大核心 Bento 卡片（成长勋章暂不展示）。点击任一卡片直接在下方容器内就地展开对应模块的真实详情与操作列表，无需进入二级新页面或拉起覆盖弹窗。
+  - **默认展示种草图鉴**: 页面载入时默认选中并展开「种草图鉴」，呈现意向候选生物、批量混养推演及物种探索入口；切换至「养护收藏」与「生命纪念」时平滑就地响应。
+  - **时间轴外置常驻与下方旧展台精简**: 彻底移除下方冗余的老旧「典藏生息标本台」与「待迎生态位推演台」，将「生息变迁 · 历史履历」全宽外置于激活模块下方常驻展示。
+  - **顶部与卡片排版防截断美化**: 移动端顶部固定 3 个极简圆形操作图标，彻底杜绝悬浮胶囊岛覆盖；优化三大 Bento 卡片中英文排版与间距，消除「种草...」文字换行截断，激活态通过微徽章与深湖青灰边框高亮呈现。
+
+
+- Fixed: Mobile Header Persistence & Collection 4-Module First-Screen Architecture (`Encyclopedia.tsx`, `App.tsx`, `CollectionHub.tsx`, `Collection.tsx`).
+  - **图鉴三模式切换顶部常驻固定**: 消除移动端点击「混养计算」时被路由重定向离开图鉴页的问题。三模式（`互动探索`、`浏览图鉴`、`混养计算`）统一在 `/encyclopedia` 内切换，顶部 L1 标头与 4 图标栏、L2 三标签模式切换器始终吸顶固定常驻，无跳页、无跳跃。
+  - **水族册第一屏四大模块重构**: 针对移动端水族册首屏被长篇标本卡片与长轴时间线挤占的问题，重构第一屏展示架构。首屏置入「种草图鉴」、「养护收藏」、「生命纪念」、「成长勋章」2x2 Bento 核心展台，直观展示各模块数量、状态徽章与入缸候选预览，一键直达对应二级页面。
+  - **水族册二级页与返回键体验统一**: 统一二级页空状态按钮为 Style 3 专属深湖青灰（`#1E3F4B`），返回按钮统一为纯圆形图标（`ArrowLeft`），无文字干扰，链路平滑流畅。
+
+- Fixed: Secondary Page Search & Interaction Flow Optimization (`SmartBackButton.tsx`, `SearchAutocomplete.tsx`, `VisualCompatibilityModal.tsx`, `Encyclopedia.tsx`).
+  - **搜索栏折叠与直达定位**: 移动端物种图鉴默认收起搜索输入区，仅保留右上角 4 个标准圆形图标；点击 🔍 展开搜索框；搜索或点击联想词直接过滤并平滑滚动定位到下方真实的物种卡片，彻底废除多余的额外浮动预览大绿卡。
+  - **混养推演阻断与模式解耦**: 彻底解除普通浏览模式与混养计算的隐式绑定，禁止点击搜索或浏览卡片时静默向 `calculatorSpeciesIds` 塞入物种；彻底移除普通浏览模式下碍眼的悬浮底栏 `混养判断 1`。
+  - **入缸阻断解除与直达设置**: 解决鱼缸参数不完整时加入鱼缸按钮被硬编码 disabled 锁死的问题。在提示区新增「⚙️ 去完善鱼缸」直达链接，并在底部提供「直接入缸 (稍后完善)」快捷入缸动作。
+  - **纯图标返回键与详情模态关闭防反弹**: 将全局与模态框的返回按钮统一优化为无文字的极简圆形图标（`ArrowLeft`），并彻底解决详情页点击返回时因 URL query 竞态导致的页面反弹再次打开缺陷。
+  - **视觉设计系统统一（方案 3: 清透水层画卷）**: 全面清除 `VisualCompatibilityModal` 和图鉴内部残留的粗糙翠绿大色块，采用 `#1E3F4B` 深湖青灰、`#EFF6F8` 质感浅青与精致微圆角统一风格。
+
+- Fixed: Mobile Bottom Sheet Centering & UI Polish Convergence (`dialog.tsx`, `AdaptiveTaskContent.tsx`, `AdaptiveDetailContent.tsx`, `Aquarium.tsx`, `OnboardingTaskCard.tsx`, `App.tsx`, `SpeciesDetailDialog.tsx`).
+  - **彻底修复弹窗右偏 50% 与边框截断问题**:
+    - 根因排查：`DialogContent` 与 `AdaptiveTaskContent` / `AdaptiveDetailContent` 存在样式竞争（`left-1/2` 与 `translate-x-0` 冲突），导致弹窗从屏幕 50% 处向右延伸被严重裁切。
+    - 解决方案：统一移动端底部抽屉绝对居中定位规范（`bottom-0 left-1/2 -translate-x-1/2 w-[min(100vw,430px)] rounded-t-[28px]`），桌面端自适应为舒适精致的居中模态卡片（`max-w-[580px] rounded-[28px]`），并补齐顶部拖拽手柄（Drag Handle），消除全部横向漂移与截断。
+  - **重构「记录已有生物」弹窗视觉架构与分类筛选**:
+    - 将原有 4 个粗糙笨重的大号深绿边框方块（全部/鱼类/蟹/水草）全面重构为现代横滑胶囊筛选流（Pill Chips），支持细分大类与动态计数。
+    - 修复空鱼缸或未设水质参数时推荐列表为空并弹出大面积警告黄框的缺陷；自动优雅回退至全量候选物种库，确保用户随时可挑可选。
+    - 底部操作栏重塑：移除了老旧墨绿按键，统一采用黑白现代极简按键体系（`bg-slate-900 text-white rounded-full`），并保证与安全区边距舒适对齐。
+  - **消灭全站深绿/墨绿大色块与数据显示异常**:
+    - 「新手起步指南」（`OnboardingTaskCard.tsx`）：彻底废除深绿渐变（`bg-gradient-to-r from-emerald-950 to-emerald-800`），换为 100% 纯白卡片（`bg-white border-slate-200/80`）与精致深色进度条，去除厚重感。
+    - 修复「今日发现」与 3D 鱼缸状态 HUD 上的 `xx cm` 与 `NaN L 容积` 显示缺陷，加入防御性数值校验与安全回退逻辑。
+    - 桌面侧边栏与移动端底栏全面统一为纯白高透底座 + 黑色精致胶囊选中态，全站视觉体系与前期确认的方案 1:1 闭环对齐。
+
+- Fixed: Eliminate Redundant Back Buttons, Complex Element Clutter, and Complete Identify Decommission (`Compatibility.tsx`, `CareEncyclopedia.tsx`, `Encyclopedia.tsx`, `CareQaPanel.tsx`, `CareAnswerView.tsx`).
+  - **消除全站重复返回键与元素堆叠杂乱**:
+    - 在混养计算（`Compatibility.tsx`）、实证养护（`CareEncyclopedia.tsx`）、物种图鉴（`Encyclopedia.tsx`）等一级主页中，通过常驻侧边栏切换时默认隐藏左上角多余突兀的 `[← 返回]` 胶囊（仅在外部钻取 `source=` 场景按需展示），彻底消除了“双重返回键”与视觉杂乱。
+    - 彻底移除了“互动探索”按钮中误导为返回键的向左箭头 `<`，换为规范的 `Sparkles` 图标与“3D 生态探索”文案。
+    - 移除了标题上方多余的“科学模式”等小字眉标堆叠，让大标题与副标题典雅呼吸。
+  - **全工程彻底下线“拍照识别”功能**:
+    - 从图鉴标头 actions、吸顶工具条、移动端顶栏、场景视图（`SpeciesSceneAtlas.tsx`）、搜索建议及无结果引导中全面清除「拍照识别」按钮与入口。
+    - 将 `/identify` 路由下线并安全重定向至 `/encyclopedia`，移除无用懒加载，任务路由安全收敛。
+  - **RAG 急救问诊对话流质感与输入状态深度重构 (`CareQaPanel.tsx`, `CareAnswerView.tsx`)**:
+    - **对方正在输入动效 (Bouncing Dots Typing Indicator)**: 彻底淘汰刻板进度条，还原社媒/大模型打字状态——跳动三圆点 `● ● ●` + “Aqua AI 正在分析缸情，组织急救对策”以及动态阶段文字，兼顾即时反馈与专业质感。
+    - **彻底隐去内部 RAG 调试杂讯**: 默认折叠病理机制与详细成因说明（`open={false}`），并坚决屏蔽了「本次没有可校验的引用来源」黄框、「实际处理阶段（非模型内部思维链）」、「进入回答的证据 0 条」等工程调试信息，只展示临床核心结论、即时处置步骤与关键禁忌。
+    - **跨会话历史记录持久化记忆**: 升级对话存储驱动至 `localStorage`，支持同一设备刷新或二次进入后完整回放历史对话，并支持一键「清空并新提问 / New Chat」。
+
+
+- Refactored: Global System-Wide UI Harmonization & Visual Cohesion Convergence (`App.tsx`, `index.css`, `SmartBackButton.tsx`, `Compatibility.tsx`, `Encyclopedia.tsx`, `CareEncyclopedia.tsx`, `CollectionHub.tsx`).
+  - **全局舞台基底色统一收敛 (`App.tsx`)**:
+    - 废除原先沉闷偏暗的 `#dfe8e5` 水泥青底色，升级为高质感、纯净温润的现代水族浅灰绿基底（`#F4F7F6`），实现左侧侧边栏（`#F8FAF8`）、主舞台画布与中岛卡片的无缝自然融合，彻底消除原有的灰暗漂浮断层感。
+  - **全页面标头系统 100% 结构级对齐 (`StandardSubpageHeader.tsx`, `Compatibility.tsx`, `Encyclopedia.tsx`)**:
+    - **混养计算页深度融入全站体系**: 废除 `Compatibility.tsx` 自写的独立孤岛式 header，全面重构接入 `StandardSubpageHeader`，标题字号、字体阶梯、返回导航与图鉴、百科、水族册保持绝对统一。
+    - **彻底净化面包屑同名重复 Bug (`SmartBackButton.tsx`)**: 消除此前出现的 `Compatibility > Compatibility` 或 `Encyclopedia > Detail ...` 机械拼接，统一呈现精炼单一的主板块导航胶囊（`[← 返回] 混养计算` / `[← 返回] 物种图鉴`）。
+  - **操作区动作坞样式与规格完全标准化 (`index.css`, `interactive-tank-tool`)**:
+    - 统一所有页面的动作胶囊按钮为标准 36px 黄金高度（`h-9`），废除原先 44px 巨大色块与 36px 混用的跳跃问题。
+    - 废除五颜六色（深绿、浅粉、浅灰同框）的杂乱配色，统一为精细白底细边（`border-slate-200/90 bg-white/95 text-slate-700`）、翡翠绿图标、微动效悬浮的高级生态设计语言。
+  - **全局主容器 1440px 黄金网格对齐 (`Encyclopedia.tsx`, `Compatibility.tsx`)**:
+    - 废除图鉴页内部写死的 `max-w-[1040px]` 狭窄束缚与混养页写死的 `max-w-[1360px]` 偏差，统一收敛为全站标准的 `max-w-[1440px]` 弹性中岛，切换 Tab 时页面左右边缘完全不动，整体连贯性显著提升。
+
+- Fixed: Multi-Level Navigation Back Button Restoration & Continuous Deep-Drill History Stack (`navigation-stack.service.ts`, `SmartBackButton.tsx`, `Encyclopedia.tsx`, `CareEncyclopedia.tsx`, `CollectionHub.tsx`, `SpeciesDetailDialog.tsx`, `Aquarium.tsx`).
+  - **核心页面标头返回按钮解禁 (`Encyclopedia.tsx`, `CareEncyclopedia.tsx`, `CollectionHub.tsx`)**:
+    - **解除不合理的 `hideBackButton` 封禁**: 修复了物种图鉴、养护百科、水族私家书标头因写死 `hideBackButton={true}` 导致用户从其他页面钻取进入后无法退回上一级的重大体验硬伤，全量激活 `SmartBackButton`，清晰呈现 `[← 返回] 鱼缸总览 > 物种图鉴` 等上下文面包屑。
+  - **连续深层导航栈与去环算法重构 (`navigation-stack.service.ts`, `SmartBackButton.tsx`)**:
+    - **修复同路径参数吞噬与误截断**: 废除原先按纯 `pathname` 一刀切覆盖栈顶和去环的粗暴逻辑。支持识别核心实体参数（`species`, `topic`, `item`, `problem`, `tank`）在连续下钻时的独立压栈，支持 A -> B 连续深探与精准单步退回。
+    - **双保险安全回退**: `SmartBackButton` 优先消费自定义历史栈；栈空时智能联动原生 `window.history` 与规范的业务兜底路径，彻底告别“一按返回直接被踢出整个应用/踢回根目录”的断崖式交互。
+  - **物种详情弹窗内部多级钻取历史栈 (`SpeciesDetailDialog.tsx`)**:
+    - 在弹窗内引入轻量物种浏览历史栈 `speciesHistoryStack`。当用户在弹窗内连续点击变种或推荐混养伙伴时，顶栏左侧自动呈现高辨识度返回胶囊 `[← 返回: 上一个物种名]`，点击即可单步返回上级物种，无需关闭弹窗重新翻找。
+  - **鱼缸巡检/自查抽屉多题单步退回 (`Aquarium.tsx`)**:
+    - 修复巡检模式下 `isDailyCheckQuiz` 误导致 `onBack` 强行跳回抽屉首页的问题；无论普通自查还是全项巡检，答题时点击顶栏返回均安全退回上一题（`handleDiagnosisPrevious`），第一题时才返回抽屉首页。
+
+- Fixed: Cross-Page Button Routing & Dead-End Navigation Bug Extermination (`Aquarium.tsx`, `Compatibility.tsx`).
+  - **鱼缸异常自查拦截劫持修复 (`Aquarium.tsx`)**:
+    - **彻底消除强行关闭抽屉并跳转 `/identify` (拍照识鱼) 的重大 Bug**:
+      - 根因分析：在鱼缸抽屉中点击【鱼只白点 / 蹭缸】（绑定的 type 为 `'鱼只异常'`）或任何鱼只健康项时，历史遗留逻辑通过 `speciesHealthDiagnosisTypes.has(safeType)` 强制执行了 `setIsDiagnosisOpen(false); navigateToRoute('/identify');`，导致自查抽屉突然消失、用户被莫名其妙丢到拍照识鱼页面。
+      - 修复方案：移除该强制路由拦截，允许 `'鱼只异常'`（以及呼吸急促、拒食、打架、新鱼等 17 类异常）在抽屉内原生调起 `diagnosis.questionBank.ts` 对应的专业自查答题流（第 1 题即为浮头喘气/趴底/白点/烂尾/擦缸等核心症状选择），保持上下文连续性。
+  - **混养计算页「鱼缸档案」死路由修复 (`Compatibility.tsx`)**:
+    - **消除 404 兜底与无效重定向**:
+      - 根因分析：移动端与桌面端的【鱼缸档案】按钮原先硬编码跳转至不存在的 `/aquariums/:id/profile` 路由，触发通配符 fallback 被重定向回鱼缸主页且没有任何面板展开。
+      - 修复方案：修正为规范的 `taskRoutes.aquarium.settings('parameters')`，点击后精准跳转至鱼缸参数与水质配置档案面板（`/aquarium#settings-parameters`）。
+  - **全工程跳转合法性扫描与验证**:
+    - 全面扫描 `src/pages` 与 `src/components` 下的所有 `navigate` 目标，确保 0 个断裂死路径。
+    - 运行 TypeScript 类型与 Playwright 行为测试，验证通过。
+
+- Refactored: Compatibility Subpage Header De-duplication & Standard Visual Hierarchy (`Compatibility.tsx`).
+  - **彻底清除重复“返回”按钮与鱼缸名称**:
+    - 废除右侧工具坞中硬编码的第二个返回按钮（`button data-action-id="compatibility.back"`），全局统一收敛至左上角规范的面包屑返回组件（`SmartBackButton`：`[<- 返回] 混养计算 > 混养诊断`）。
+    - 标头副标题彻底移除硬编码的当前鱼缸名称（如“我的鱼缸 1”），避免与紧随其后的“鱼缸切换卡片”发生 50px 内的同名重复；副标题聚焦于专业核心功能引导。
+  - **工具坞与状态徽章解耦规范化**:
+    - 将混入操作按钮组的“科学模式”标签剥离，移至左上角与面包屑并列作为当前诊断模式指示（Status Indicator）。
+    - 纠正不规范的怪异用词：将“传统浏览图鉴”升级为规范的“物种图鉴”（`Species Atlas`），将“鱼缸硬件档案”升级为“鱼缸档案”（`Tank Profile`）。
+  - **消除折行堆叠，释放首屏空间**:
+    - 将原本因宽度溢出而折行堆叠为 5 层的臃肿标题区（高达 250px）重构为左右标准对齐栅格（~90px），首屏垂直空间大幅释放，混养槽与物种验算核心工作台在首屏即刻可见。
+
+
+- Refactored: Care Encyclopedia Adaptive Triage Launcher & LLM Chat Stream System (`CareEncyclopedia.tsx`, `CareQaPanel.tsx`, `care-qa-session.ts`).
+  - **导诊台卡盘标题与排版响应式自适应优化 (`CareEncyclopedia.tsx`)**:
+    - **彻底消除视口挤压与局促撕裂**: 废除硬编码的 `right-[540px]` 与容易在 1440px 屏下强行分栏的媒体查询，统一采用 `right-[clamp(380px,33.333vw,480px)]` 响应式右边距，抽屉侧栏锁定为标准 1/3 屏幕。
+    - **自适应单双列优雅网格**: 容器根据实际可用空间自适应弹性流动（保底 400px+ 宽阔呼吸空间），标题字加大加粗至 `text-[16px] sm:text-[17px] font-extrabold text-slate-900`，允许自然换行，不再粗暴截断。
+    - **完整核心对策气泡**: 核心急救对策取消单行省略号截断，升级为微灰底带边框的完整对策卡，让用户 1 秒看清抢救第一步。
+  - **大模型/社媒沉浸式对话流重构 (`CareQaPanel.tsx`)**:
+    - **微信 / ChatGPT 质感会话流**: 废除将最新回复与历史记录割裂展示的旧布局，统一采用按时间正序排列的聊天消息流。用户提问采用右浮动深翠绿白字圆角气泡（`bg-emerald-800 text-white rounded-2xl rounded-tr-xs`），AI 回答采用左浮动带 Aqua 专属头像与光晕徽章的诊疗卡。
+    - **跳动三圆点正在输入动效 (Bouncing Dots Typing Indicator)**: 彻底淘汰刻板机械的 25%/55%/85% 进度条、节点勾选与闪烁占位条，升级为现代大模型的正在输入动画（跳动三圆点 `● ● ●` + `Aqua AI 正在分析缸情，组织急救对策`），兼顾自然打字质感与生理级安全信赖。
+    - **彻底隐去内部 RAG 调试杂讯**: 针对用户“只要知道病情诊断和对策”的诉求，彻底默认隐藏「本次没有可核验的引用来源」大黄告警框、「实际处理阶段（非模型内部思维链）」、「进入回答的证据 0 条」等工程排错框，界面只呈现临床核心结论、即时处置步骤与关键禁忌。
+  - **同一设备跨会话历史记录持久化记忆 (`care-qa-session.ts`)**:
+    - 升级对话存储驱动为带有版本隔离的 `localStorage`（键名 `aquaguide:care-qa:persisted-conversation:v2`），支持高达 24 轮深层问诊记录在同一设备刷新或二次进入后完整回放，并提供顶部一键「清空并新提问 / New Chat」。
+
+
+- Implemented: Aquarium Right Drawer Scheme 1 Bento Micro-Card Flow (`Aquarium.tsx`).
+  - **微生态 Bento 仪表板 (2×2 极简数据块)**:
+    - 废除原有的 4 个平铺散乱文字方块，升级为高信息密度 Bento 模块：水体环境（清澈透亮、容积、硝化系统指示灯）与实时温酸（大字体水温、pH/GH 标签与适宜胶囊）。
+  - **今日水质 3 秒速记打卡胶囊**:
+    - 新增 3 组微选项卡片（✨ 空气透亮 / 🌫️ 局部微白 / ⚠️ 浑浊发绿），支持单手 3 秒完成打卡记录，并提供「开始完整巡检 ›」无缝衔接多题深测。
+  - **异常自查分类 2×2 Bento 网格 (彻底告别长文堆砌)**:
+    - 将原有大段灰色长描述重构为 4 块带色彩图标、紧急度胶囊（🔴 P0 致命 / 🟡 P1 尽快 / ⚪ P2 护理）、极短标题与核心对策一句话的 Bento 卡（水质发白浑浊、鱼只白点/蹭缸、褐藻/绿水爆发、滤材脏污/降流）。
+    - 底部提供「查看全部 17 项细分排查分类 ⌵」手风琴扩展面板，在维持 480px 侧边栏呼吸感的同时，保证所有边缘异常诊断入口完整可用。
+
+
+- Refactored: Aquarium Right Drawer 1/3 Viewport Layout & Dynamic 2/3 Fish Tank Responsive Shrink (`Aquarium.tsx`, `immersive-detail-layout-v5.css`, `AdaptiveTaskContent.tsx`, `dialog.tsx`).
+  - **1/3 屏幕黄金侧边栏与彻底消除鱼缸遮挡**:
+    - 将右侧功能抽屉（每日巡检、想养生物、设置、AI 顾问等）在桌面端严格约束为视口宽度的 1/3（`33.333vw`，在 1440px 屏幕下精准为 480px），覆盖并替换旧版 760px 全局 CSS 硬编码。
+    - 联动 3D 鱼缸工作台容器（`AquariumWorkspace` / `.interactive-tank-shell`），在抽屉滑出时自动平滑收缩至左侧 2/3 区域（`w-[calc(100%-33.333vw)]`），右侧保留 18px 呼吸边距，彻底杜绝侧边栏对 3D 鱼缸主体的像素遮挡。
+    - Three.js WebGL 画布根据容器 `ResizeObserver` 动态重新计算投影中心与镜头，鱼群游动与水草生态在左侧 2/3 空间完整无损展示。
+  - **去文字堆砌与图像化重构 (`CareTankGuideMap.tsx`)**:
+    - 废除水体排查卡片中 3~4 行的冗长陈述文本段落（如“鱼缸水突然发白、浑浊或有异味...”）。
+    - 升级为「高清手绘水彩插画 + 简短凝练主诉 + 紧急度胶囊 + 核心对策一句话」精炼卡片结构，实现 1 秒视觉快速扫读。
+
+
+- Refactored: Aquarium Right Slide-over Drawers Crystal Copilot Transformation (`AdaptiveTaskContent.tsx`, `SurfaceHeader.tsx`, `Aquarium.tsx`).
+  - **半透晶体视界与零遮挡沉浸体验 (Option 1 Crystal Drawer)**:
+    - 升级 `AdaptiveTaskContent.tsx` 为白玻毛玻璃抽屉壳体（`bg-white/94 backdrop-blur-2xl border-l border-white/80 shadow-[-28px_0_60px_rgba(0,0,0,0.12)]`），默认关闭 `withOverlay` 黑色遮罩，确保滑出抽屉时左侧活体 3D 鱼缸保持高亮、清晰与动态可见。
+    - 将抽屉宽度收敛锁定为更符合人眼扫描习惯的 `480px - 500px` 黄金排版宽度，杜绝过宽挡屏与过窄折行。
+  - **彻底清除长文本段落堆砌 (Prose-Wall Elimination)**:
+    - **鱼缸基础环境卡**: 废除原有的 8 个散乱黄色微型指标方块，整合为带呼吸态绿点的紧凑 Bento 状态栏（`正常运转` · `💧 水量` · `🌡️ 目标水温` · `🧪 水体类型` · `在缸生物`）。
+    - **快速排查与诊断分类**: 淘汰原平铺的多行灰字描述，重构为微缩图标块 + 粗体主诉 + 题目计数胶囊 + 动效箭头的卡片设计，支持单手 1 秒扫读。
+    - **巡检单选卡片精细化**: 题目卡与选项药丸升级为纯白微阴影圆角块，选中态触发高饱和翠绿高亮，彻底告别旧版淡黄 `bg-bg` 泥泞质感。
+  - **全域弹窗头部规范标准化 (`SurfaceHeader.tsx`)**:
+    - 统一采用半透明毛玻璃导航头（`bg-white/95 backdrop-blur-xl border-b border-neutral-100/90`）与微型圆角胶囊退出按钮，全面覆盖「每日鱼缸巡检」、「记录想养生物」、「鱼缸硬件设置」、「开缸搭建方案」及「AI 建缸助手」。
+
+- Added: Aquarium Daily Inspection & Water Quality Stability Trend Dashboard (`WaterQualityTrendDialog.tsx`, `Aquarium.tsx`).
+  - **水体理化指标胶囊与 7 日走势直达**: 3D 鱼缸 HUD 与左上角环境卡新增可点击的「水质趋势 ›」胶囊，高亮展示实时水温、pH、GH 与换水倒计时。
+  - **微生态稳定性评估看板**: 点击唤起 `WaterQualityTrendDialog`，提供 4 维高亮指标卡、生态稳定性智能定性分析、7 日水温与 pH 双参数 SVG 动态走势折线（Sparkline），以及行内即时微调水质指标表单，修改后自动同步鱼缸数据库并生成时间轴事件。
+  - **连续巡检勋章与成就激励**: 依据历史巡检日志自动计算连续打卡天数（Streak），完成巡检后即时呈现「✅ 今日巡检已达成 · 🔥 连续守护第 X 天」成就徽章。
+  - **多维事件养护日历与每日快照**: 升级换水日历为综合养护日历，通过三色事件圆点（💧 蓝 = 换水、🌿 绿 = 巡检、🍞 琥珀 = 喂食）清晰标识日程，支持点击任意日期查看当日鱼群健康快照。
+
+- Fixed: Care Q&A Layout Anti-Clipping & Universal Markdown Parsing (`CareQaPanel.tsx`, `care-answer-presentation.ts`).
+  - **彻底解决问答底部文字被输入框遮盖 Bug**: 为问答滚动容器增加 `pb-16 sm:pb-24` 深度底部安全留白，并在最末端增加 `h-6` 实体透明隔离垫，确保多轮长文本回答能 100% 完整向上滚出底部输入框的遮挡区域。
+  - **增强大模型直接回答/补充说明通用解析**: `parseCareAnswer` 正则模式扩充支持 `直接回答`、`核心结论`、`补充说明`、`处置方案` 等无冒号纯段落标题，自动映射至翠绿核心诊断卡与序号排版步骤，避免回退为无格式散乱文本。
+
+- Refactored: Clinical Triage Standard & Structured Q&A Emergency System (`CareEncyclopedia.tsx`, `CareAnswerView.tsx`, `CareQaPanel.tsx`).
+  - **三级临床急症分级标准与色彩去噪（彻底解决“五颜六色”混乱）**:
+    - 废除原有的任意类别配色（水质粉色、寄生虫橙色、腹水紫色等），建立符合急救医学惯例的三级严格分级标准：
+      - 🔴 **P0 致命危急**（数小时内需抢救）：急促浮头、硝化系统崩溃；
+      - 🟡 **P1 传染/重症**（隔离对症治疗）：体表白点、烂尾烂鳍、腹水炸鳞；
+      - 🟢 **P2 适应应激**（静养维稳忌折腾）：新鱼入缸趴缸缩鳍；
+    - 在导诊台顶部显式新增「分级标准图例栏」（🔴 P0 · 🟡 P1 · 🟢 P2），让每一抹颜色都有明确的医学急迫度依据；
+    - 彻底消除底部残缺截断的引用语（如 `"鱼缸里的鱼突然大..."`），替换为结构化 `🎯 急救核心：排查重点` 核心行动提示 + `立即发起 AI 急诊 →` 明确行动按钮。
+  - **问答思考进度可视化与输入框滞留修复**:
+    - **双重进度追踪**: 新增顶部动态发光进度条（25% → 55% → 85% → 95%）+ 3 阶段临床推理指示器（`1. 检索本地养护资料` → `2. 比对水族病理` → `3. 生成急诊处方`）与流光骨架屏，告别黑盒等待；
+    - **输入框即时清空**: 提问发送瞬间立即清空输入框草稿，重置为引导性 Placeholder，彻底消除“卡死、重复发送”的交互误解；
+    - **紧凑型自适应输入框**: 已有对话历史时，输入框自动紧缩为 1 行自适应，腾出宝贵的垂直诊断阅读空间；提问检索中输入框自动进入禁用待机状态。
+  - **结构化临床处方卡片体系（彻底重构纯文本直出）**:
+    - 废除原有的平铺无样式黑白文本块，建立 4 层临床卡片层级：
+      - 🚨 **核心诊断结论卡 (Core Diagnosis Conclusion)**: 浅翡翠色高亮背景卡片，置顶清晰呈现初步定性；
+      - 📋 **即时处置抢救方案卡 (Actionable Steps Protocol)**: 实体白底卡片，带深绿数字胶囊徽章（`1`、`2`、`3`）与高亮排版；
+      - ⚠️ **关键禁忌与高危排查 (Contraindications & Warnings)**: 琥珀金警示卡片，自动高亮提取“避免换水”、“严禁盲目加药”等高危误区；
+      - 🔬 **病理机制与成因深度说明 (Pathological Rationale)**: 默认折叠的手风琴卡片，供深入研究展开查看，避免淹没抢救黄金步骤。
+
+
+- Refactored: Unified Single-Workflow Compatibility Risk Calculator (`CompatibilityRiskCalculator.tsx`).
+  - **彻底取消「真实鱼缸验算」与「自由速查沙盒」分段器**: 消除人工模式二选一的心智认知负担，系统根据当前鱼缸水体配置与群落状态自适应统一处理，实现绝对最少路径；
+  - **空缸单物种入缸自适应档案（解决 1 种鱼死胡同问题）**: 针对空缸用户挑选 1 种生物时直接陷入“等待加入生物”的死结，新增「单物种鱼缸准入与环境契合度诊断」卡片，秒级核验水温适配、pH 耐受、水体容积与底砂造景相容性，并提供“一键写入鱼缸”与“加入种草单”直达操作；
+  - **智能渐进式三态流转**:
+    - `0 种生物`: 呈现 AquaGuide 科学混养三维校验规则待机看板；
+    - `1 种生物 (空缸/初始)`: 呈现单物种鱼缸准入与理化环境契合度诊断看板 + 混养引导；
+    - `2+ 种生物 或 拟入新鱼 vs 原住鱼群`: 无缝激活 1v1 动量对撞舱（Kinetic Clash Arena）与全量生态对撞机制剖析；
+  - **操作极简与数据闭环**: 统一操作区，支持一键加入种草单或正式写入我的鱼缸，移除所有模式分支冗余代码。
+
+- Fixed: Care Tank Symptom Locator Truncation, Topic Incompleteness & Missing Search (`CareTankGuideMap.tsx`, `CareEncyclopedia.tsx`).
+  - **病症标题完整展现（彻底消除 `...` 截断）**: 废除了原有在 440px 侧栏内强行双列网格排布导致的“标题截断只剩半句”问题，重构为具备弹性高度的单列病症诊断卡片，100% 完整展示病症原名；
+  - **核心病症搜索与映射全量补齐**: 修复了「鱼只白点 / 蹭缸」部位遗漏最关键 `care_10`（白点病）和 `care_15`（频繁擦身蹭石）的严重映射缺失，全量对齐体表核心病症（白点病、蹭缸甩身、夹尾缩鳍、烂尾烂鳍、腹水炸鳞、领地打斗）；
+  - **多层级视觉与严重度区分**: 为每张诊断卡片注入了【高危急症 / 尽快排查 / 日常护理】状态指示徽章、提取出专属病症胶囊标签（如 `白点病`、`夹尾缩鳍`），并附带 2 行临床初期观察摘要，一目了然区分病症轻重缓急；
+  - **指南库即时关键词搜索**: 在右侧 34 篇养护指南库顶部新增直觉式的实时搜索输入框，支持中英双语与病症/水质关键词实时过滤（如搜索“白点”、“浮头”、“水浑”、“烂尾”即时精准命中对应指南）。
+
+- Refactored: Desktop Sidebar Visual Hierarchy & Clutter Removal (`App.tsx`).
+  - **隐藏顶部重复搜索框与拍照相机**: 彻底移除侧边栏顶部的输入框和相机按钮，侧边栏专注于一级路由路标，搜索与拍照识别功能统一保留在各业务页面顶栏与主视图中；
+  - **精简底部设置与数据提示**: 将原本占据 120px+ 的笨重双层白底卡片替换为极致轻量、统一交互的「设置」导航项 + 绿色微动态状态指示行（`● 本地数据已就绪  v1.0`）；
+  - **代码净化与性能提升**: 移除了侧边栏冗余的即时搜索联想与预载服务代码，侧边栏折叠（76px）与展开（280px）均达到像素级清爽高质感。
+
+- Added: Emergency Action Launcher in Desktop Q&A Triage (`CareEncyclopedia.tsx`, `CareQaPanel.tsx`).
+  - **水族急诊 · 高频抢救快速导诊台**: 彻底消灭桌面端问答时中间约 600px 的暗色模糊遮罩死区，改为主流专业级 3 栏工作区分割（左：280px 侧边栏，中：急诊导诊台，右：540px 问答控制台）；
+  - **6 宫格高频危急病症卡盘**:
+    1. 急促浮头 · 严重缺氧或氨氮中毒（最危急 · 立即抢救）
+    2. 体表白点 · 小瓜虫感染（高传染性 · 忌盲目下药）
+    3. 烂尾烂鳍 · 细菌性溶鳍充血（早期干预 · 避免败血）
+    4. 水质浑浊 · 硝化系统崩溃（环境危机 · 停食避险）
+    5. 新鱼应激 · 缩鳍趴缸拒食（适应期 · 忌过度惊扰）
+    6. 腹水炸鳞 · 肠炎与内寄末期（重症预警 · 立即隔离）
+  - **一键免打字极速问诊**: 点击中间任意一张急症卡片，通过 `aquaguide:care-qa-ask` 事件自动将临床标准问询载入右侧问答并立即触发 RAG 诊断流，真正实现“遇急症 1 秒发起抢救”。
+
+- Removed: Disabled Incomplete "Sharing & Privacy" Feature (`Settings.tsx`, `SpeciesDetailDialog.tsx`, `LivestockRosterDialog.tsx`).
+  - **设置页彻底下线「分享与隐私」**: 移除了设置侧边栏和主内容区中的灰色占位模块（`#shared-reports`），消除“功能建设中”的未完工痕迹，保持设置项纯净聚焦；
+  - **物种详情与鱼缸花名册下线未生效分享按钮**: 移除了物种详情抽屉（`SpeciesDetailDialog`）和活体花名册（`LivestockRosterDialog`）中的占位分享按钮，避免用户点击弹出建设中提示。
+
+- Fixed: Sidebar Strict Navigation Purity (`App.tsx`).
+  - **彻底清除水族册与鱼缸的多余次级展开**:
+    - 移除了 `desktopSubMenus` 中误配的「我的水族册」次级展开（`种草图鉴`、`养护收藏`、`生命纪念`），水族册恢复为纯净一级主入口，其 3 个分类直接在页面内标签栏管理，绝不在侧边栏展开；
+    - 移除了「我的鱼缸」激活时内嵌的平铺鱼缸切换器、新建按钮及巨大的 `OnboardingTaskCard` 新手引导卡片，侧边栏不再被业务卡片撑爆；
+    - **锁定侧边栏唯一展开规则**：全站仅「图鉴」允许展开直属的 `[浏览图鉴]` 与 `[混养计算]`，任何状态下全站 4 大一级模块（`我的鱼缸`、`图鉴`、`养护百科`、`我的水族册`）首屏永远 100% 完整可见、毫不遮挡。
+
+- Refactored: Sidebar Nested Tree Accordion & Atlas Desktop Harmonization (`App.tsx`, `Encyclopedia.tsx`, `index.css`).
+  - **左侧边栏直属层级树重构 (`App.tsx`)**:
+    - 废除底部孤立次级菜单架构，将「浏览图鉴」、「混养计算」等子选项直接内嵌在对应的主模块（「图鉴」）正下方；
+    - 采用缩进式翡翠树枝连线（`ml-5 border-l-2 border-emerald-500/25 pl-2.5`）与高亮药丸样式，让用户一眼明确模块的父子归属关系；
+    - 「我的鱼缸」下直接内嵌快捷切换鱼缸列表与「+ 新建鱼缸」，彻底杜绝侧边栏底部脱节跳脱现象。
+  - **图鉴桌面端首屏加载与按键无损对齐 (`Encyclopedia.tsx` + `index.css`)**:
+    - 修复首次进入 `/encyclopedia?mode=browse` 时因 `navigateToSection('atlas-toolbar')` 自动向下跳滚 200px 导致标题被吞的体验 Bug，使页面稳定从 `top: 0` 完整呈现大标题；
+    - 移除物种图鉴顶层页面误加的「返回我的鱼缸」按钮（`hideBackButton={true}`），消除顶层主页的返回歧义；
+    - 彻底重构 6 列紧凑卡片底部按键文案：单卡为 `[详情]` 和 `[+ 混养]`，品类卡为 `[变种]` 和 `[+ 混养]`，彻底消除在 176px 宽度下的省略号截断（如 `查看变...` / `加入混...`），100% 保持方块内部结构完整；
+    - 优化品类卡变种小圆头像数量（限制为 3 个 + 更多），彻底解决多变种挤压折行问题；
+    - 桌面端 `@container (min-width: 960px)` 稳定触发 6 列布局，在 1280px+ 常见桌面屏幕下均整齐展示 6 列。
+
+- Refactored: Desktop 6-Column Layout, Header Slimming & Global Scroll Navigation (方案 A: 上半部收拢瘦身 · 下半部 6 列展开 · 醒目层级返回 · 全局回到顶部).
+  - **图鉴上半部分收拢瘦身与压薄 (`Encyclopedia.tsx`)**:
+    - 顶部控制区（Slogan、搜索栏、标签栏、统计条）收拢宽度至 `max-w-[1040px]` 居中布局，消除在宽屏下横向空旷拉扯的松散感；
+    - 结果统计条 `#atlas-results` 彻底移除占地巨大（280px-360px宽、100px高）且与列表底部分页完全重复的绿色拖动滑块卡片，高度从 110px 大幅压薄至 44px 紧凑单行，右侧精简集成 `[上一组] 第 1 / 18 组 [下一组]` 快捷胶囊；
+  - **图鉴下半部分展开 6 列与分页对齐 (`Encyclopedia.tsx` + `index.css`)**:
+    - 突破容器限制，更新桌面容器查询 `@container encyclopedia-workspace (min-width: 1080px)` 为 `repeat(6, minmax(0, 1fr))`，将 `--desktop-canvas-width` 提升至 1440px；
+    - 在 1440px 桌面端实测每行稳定呈现 6 张卡片，卡片宽度约 176px~210px，心形收藏、变种小圆头像、水质标签及底部双按钮完全无挤压、无折行、内部结构完整保留；
+    - 移除物种卡片上写死的 `md:min-h-[430px]` 虚高，将每页展示条数由 `20` 提升至 **`24`**（同时整除 2/3/4/6 列），彻底消灭末行孤儿卡片空缺，首屏（无需滑动）直接呈现 12 张物种大卡片；
+  - **全站标志性返回与层级面包屑 (`SmartBackButton.tsx` + 各页面接入)**:
+    - 升级 `SmartBackButton` 视觉等级：采用翡翠墨绿圆形左箭头徽章（`bg-emerald-800 text-white shadow-xs`）+ 加粗返回文案 + 明确的面包屑路径（如 `[⬅ 返回] 物种图鉴 / 浏览图鉴`、`[⬅ 返回] 我的鱼缸 / 混养诊断`），杜绝隐蔽灰字；
+    - 在 `Compatibility.tsx`（混养诊断）、`Search.tsx`（搜索）、`Settings.tsx`（设置）、`Identify.tsx`（识别）及 `Collection.tsx`（水族册子页）左上角第一顺位统一标配；
+  - **标准滑动体验与全局「回到顶部」悬浮组件 (`BackToTopButton.tsx` + `index.css`)**:
+    - 恢复桌面端隐形丢失的滚动条：在 `desktop-workspace-scroll` 恢复 8px 纤细半透明墨绿滚动条（悬停加深，支持直接拖拽导航）；
+    - 全局接入智能 `BackToTopButton` 悬浮组件：监听真实滚动容器，当向下滚动超过 `360px` 时平滑浮现墨绿圆角回顶胶囊（`[↑ 顶部]`）；
+    - 移动端安全避让底部导航栏（`bottom-[calc(76px+env(safe-area-inset-bottom))]`），点击一键平滑归顶（`scrollTo({ top: 0, behavior: 'smooth' })`）；切换图鉴翻页时自动平滑重置至网格顶部。
+
+- Refactored: 4-Layer Harmony System Phase 1 (图鉴与混养层级秩序统一、去套娃与字体规范收敛).
+  - **物种图鉴骨架对齐 (`Encyclopedia.tsx`)**:
+    - 顶栏重构为标准两层秩序：第 1 行采用统一的 `17px` 页面标题 `[📖 物种图鉴 · 500+ 收录]` 配右侧两个 `32px` 圆形动作按钮；第 2 行模式切换器统一为全站标准的 `bg-slate-200/80` 暖灰底槽 + `bg-emerald-800` 墨绿激活滑块；
+    - 消除中文斜体发飘问题：物种名称从 `italic font-bold` 收敛为端庄正体衬线 `font-serif text-[16.5px] font-bold`，副标题降为 `text-[12px] font-medium text-ink/60`（杜绝全员加粗）；
+    - 桌面端移除图鉴主页冗余的 `[← 返回]` 按键，使一级导航与右侧内容呼应更加纯粹。
+  - **混养诊断去套娃与控件收敛 (`Compatibility.tsx` + `CompatibilityRiskCalculator.tsx`)**:
+    - 彻底拆除混养沙盒外层多余的灰底大套框（`bg-neutral-50/50 p-2 sm:p-4 border border-border/80 rounded-[24px]`），使选鱼卡与对撞结果卡直接落在自然纸张底色上，由 4 层套框精简为呼吸感极佳的单层纯白卡片；
+    - 模式切换分段器收敛为全站统一的墨绿胶囊滑块（`真实鱼缸验算 | 自由速查沙盒`），彻底消灭突兀的白底黑字块；
+    - 手机顶栏优化为圆形 `←` 返回键 + 17px 正体标题 + 鱼缸胶囊 + 右侧圆形 `[🧭]` 与 `[💧]` 按钮，彻底解决小屏下标题被挤成 `混养…` 的截断 Bug；
+    - 引擎待机三维指标卡文本阶梯优化（`15.5px` 粗体标题、`13px` 指标名、`11.5px` 常规体说明），消除 `font-black` 视觉噪声。
+  - **视觉基础标尺规范 (`src/styles/typography-system.css`)**: 沉淀全站 4 层黄金秩序（`u-topbar-title`、`u-segmented-track`、`u-segmented-pill-active`、`u-section-dot`）通用视觉语义类。
+
+- Refactored: Native Single-Header Mobile Architecture (方案 A: 原生单顶栏架构 · 一页一顶栏彻底消灭白条与堆叠).
+  - **移除全局空白条 (`App.tsx`)**: 彻底移除 `MobileAppShell` 顶部的全局 `<header>`（曾含有大面积左侧空白以及通用的 `[🔍 📷 ⚙️]`），将顶栏控制权下放给每个主页面，由各页面根据自身场景独立渲染 44-48px 原生极简吸顶顶栏（Sticky Header）；
+  - **消除鱼缸主页 70px 空白死区 (`Aquarium.tsx`)**: 移除 `.aquarium-toolbar` 内曾为兼容全局白条而硬编码的 `fixed top-0`、`z-[60]` 及 `pt-[58px]` Hack，改为 `sticky top-0 z-40 bg-bg/95 backdrop-blur-md` 紧凑顶栏，使鱼缸全景分段器紧随其后无缝呈现；
+  - **消灭图鉴双重搜索与三重相机 (`Encyclopedia.tsx`)**: 移除 `.atlas-mobile-toolbar` 上的 `fixed top-0 z-[60]` 与容器 `pt-[68px]` 间距补偿，收敛为 `sticky top-0 z-40 py-1.5`，配合全局白条移除彻底消灭了“顶部白条相机 + 工具条相机 + 海报大字相机”三重重复及“双重搜索框”的视觉乱象；
+  - **混养诊断手机端返回按钮置顶 (`Compatibility.tsx`)**: 手机端隐藏多行海报式 `StandardSubpageHeader`，增加专属单行吸顶顶栏 `.compatibility-mobile-header`，将 `[← 返回]` 直接置于屏幕左上角黄金肌肉记忆位置，右侧整合 `[🧭 浏览图鉴]` 与 `[💧 鱼缸档案]`，全套对撞沙盒直接于首屏 `y ≈ 68px` 展开；
+  - **养护百科首屏直出 (`CareEncyclopedia.tsx`)**: 手机端隐藏桌面外部大标题，提供专属 44px 吸顶顶栏（左标识 `[📖 养护百科]`，右高频 `[🔍 搜症状] [♡ 水族册养护] [⚙️]`），透视水族箱与核心诊断卡首屏 100% 完整可见；
+  - **水族私家掌中书极简顶栏 (`CollectionHub.tsx`)**: 手机端增加专属顶栏（左 `[🧭 我的水族册]`，右 `[🧭 探索物种] [✨ 心愿单] [⚙️]`），隐藏冗余海报头，典藏生息标本台直接于首屏展出；
+  - **设置与搜索页返回增强 (`Settings.tsx` + `Search.tsx`)**: 在移动端顶栏补齐 `[← 返回]` 导航按键，打通全流程闭环。
+
+- Refactored: Mobile First-Screen Excellence & Atlas De-duplication (方案 A: 极致内容直出与全图鉴去重联动).
+  - **物种图鉴传统浏览 (`Encyclopedia.tsx`)**:
+    - **消灭三层冗余头部**: 手机端隐藏 170px 占据首屏半壁江山的 `StandardSubpageHeader`（保留桌面端完整中岛），去重消除「沉浸探索水族全景图谱」大标题、80字长描述及与固定顶栏完全重复的「返回 / 互动探索 / 拍照识别 / 种草清单」按钮；
+    - **重构筛选栏为单行横向胶囊**: 移除移动端多余的「快速找」独立文本段落，将「🎛️ 更多筛选」图标与功能标签整合为一条 `h-9` 紧凑的横向滚动胶囊条（`overflow-x-auto scrollbar-none`），支持顺滑横滑且零高度堆叠；
+    - **解决末尾点挂起 Bug 与去重卡片**: 修复 `#atlas-results` 标题由于计数为空字符串时显示悬挂点 `全部结果 · ` 的文本 Bug；在移动端将内部重复占据 110px 高度的「拖动切换图鉴组」绿色滑块卡片隐藏（`hidden xl:block`），完整保留列表底部的分页滑块；
+    - **内容直出首屏即见**: 使得 `#atlas-grid` 在移动端（390×844 视口未滚动状态）自 `y = 142px` 展开，首屏不仅完整露出「阿卡西短鲷」、「埃及神仙」等第一排物种大卡片及加混养/看详情操作，而且能直观露出第二排物种卡片，彻底消除了功能重复与首屏无内容的痛点；
+    - **默认视图模式收敛**: 将 `/encyclopedia` 纯净路由默认收敛为传统浏览（`browse`）主页面，与底部导航栏「图鉴」语义高度统一，同时支持 `?mode=scene` 和 `?mode=compatibility` 无缝切换。
+  - **混养诊断手机端 (`CompatibilityRiskCalculator.tsx`)**:
+    - 清理待测物种选择卡中的系统 Emoji（`🌟 推荐物种` -> `推荐物种`、`🏠 我的鱼缸` -> `我的鱼缸`、`❤️ 种草清单` -> `种草清单`），保持全站自然科学典藏风格高度统一。
+
+- Refactored: UI Audit Batch 4 (P2 二级弹窗深度排查、空状态兜底与全流程收尾).
+  - **养护百科空状态与抽屉体验 (`CareEncyclopedia.tsx`)**:
+    - 将搜索无匹配指南的单薄灰色虚线框升级为带自然科学图标、明确引导说明与“查看全部 34 篇指南”显式行动按钮的温润空状态卡片，杜绝死胡同。
+    - 修复养护收藏按钮在数量为 0 时仍显示空绿泡泡气标（`水族册养护 0`）带来的未读红点拟态误解，优化为仅在 `favoriteCount > 0` 时展示计数字标。
+    - 智能急诊 Copilot 抽屉与二级指南详情弹窗的关闭按钮触摸热区严格提升至移动端安全标准（`min-h-[44px] min-w-[44px]`），抽屉标题图标徽章统一定调为墨绿品牌色 `bg-emerald-800`。
+  - **物种图鉴传统浏览空状态 (`Encyclopedia.tsx`)**: 优化零搜索结果兜底逻辑，无论仅激活属性筛选还是仅输入搜索词，在无匹配物种时均稳定呈现“清空筛选条件 / 重置搜索”行动按钮，彻底打通返回主流程闭环。
+  - **水族册与养鱼经历空状态 (`Collection.tsx` + `CollectionHistory.tsx`)**: 升级种草清单、养护收藏、当前在养档案及养鱼经历故事在无数据时的初始空状态，统一采用翡翠墨绿环形微徽章、典雅字体阶梯与明确导向主流程的行动引导，消除界面生硬感。
+
+- Refactored: UI Audit Batch 3 (P1-b 视觉规范与暗色冲突统一收敛).
+  - **混养诊断 (`CompatibilityRiskCalculator.tsx`)**: 彻底消除裸露系统 Emoji（`🏰`、`⚡`、`🌡️`、`📏`、`⚔️`），全部替换为契合全站设计语言的 Lucide 矢量图标（`ShieldCheck`、`Zap`、`Thermometer`、`Ruler`、`Swords`）；优化待选状态三个验算指标卡为墨绿色轻量图标徽章，消除粗糙感。
+  - **养护百科指南库 (`CareEncyclopedia.tsx`)**: 
+    - 修复分类筛选按钮在移动端因 `flex-wrap` 导致断行折叠成两排的排版问题，改为 `overflow-x-auto` 单行横滑药丸胶囊；激活态收敛为统一的墨绿色体系 `bg-emerald-800 text-white shadow-xs`，未选中态补齐清晰的胶囊轮廓与浅灰底色（`bg-slate-100`），杜绝文字无边框裸奔。
+    - 修复无封面或暂未审核封面的养护指南（如 `care_02` 水草隔离检查）在卡片中错误回退至巨大绿色问号 `?`（HelpCircle）的拟破损 Bug：重构 `categoryIconMap` 支持 `CareCategoryId` 枚举映射，并将缺省封面提升为高质感莫兰迪植物学典藏卡，配以对应的墨绿矢量图标与分类徽章，彻底杜绝“破损感”。
+  - **水族私家掌中书 (`CollectionHub.tsx`)**: 清理 `CAT. 001 // SPECIMENS`、`4 SPECIMENS` 等未翻译的英文装饰词汇，替换为纯正的中式博物典藏标引体系（`馆藏 001 · 鱼类`、`4 种生息标本`）；将卡片与弹窗中过小的 `text-[8.5px]` 字体严格统一提升至 `text-[10px]` 安全字阶。
+  - **物种详情典藏弹窗 (`SpeciesDetailDialog.tsx`)**: 清理顶部 `HERBARIUM // FOLIO 0017` 英文装帧杂音，收敛为自然优雅的 `水族物种档案 · 馆藏 0017`；主操作 CTA 按钮从冲突的纯黑底色 `bg-[#141512]` 统一定调为墨绿品牌色 `bg-emerald-800 hover:bg-emerald-900`。
+  - **我的鱼缸 HUD (`Aquarium.tsx`)**: 顶部眉标由 `MY AQUARIUM · M月d日` 统一收敛为中文标引 `我的鱼缸 · M月d日`。
+
+- Refactored: UI Audit Batch 2 (P1-a 手机端页头与顶栏规范瘦身统一).
+  - **全站 StandardSubpageHeader 规范收敛 (`StandardSubpageHeader.tsx` + `src/index.css`)**: 统一手机端大标题字阶为 `text-[20px] sm:text-[32px] md:text-[38px]`，外框 header 上下内边距收缩至 `4px`，消除桌面遗留的 `50-65px` 冗余间距；为 `.interactive-tank-copy p` 设置最大两行截断与 `display: none` 保护机制，彻底消除长副标题吃掉手机首屏半壁江山的问题。
+  - **养护百科手机端 (`CareEncyclopedia.tsx`)**: 眉标精炼为单词 `科学养护`，主标题收拢为单行 `实证养护指南`，隐藏长达 80 字的长文副标题，功能胶囊自适应为 `症状搜索` 与 `养护收藏`；分段器上提至首屏 `y ≈ 110px`，透视水族箱与下方 `向 Aqua AI 提问该部位` 诊断卡 100% 停驻在第一屏视口内。
+  - **水族私家掌中书 (`CollectionHub.tsx`)**: 手机端眉标优化为 `水族私家掌中书`，主标题精炼为 `典藏水族印记`，操作按钮自适应为 `探索物种` 与 `心愿清单`，隐藏移动端冗余长描述；桌面端去除末尾句号避免 `灵。` 孤字折行；生息标本台直接自首屏 `y ≈ 125px` 展开。
+  - **鱼缸主页 (`Aquarium.tsx`)**: 修复 CSS 中 `interactive-tank-external-header` 误用 `display: flex !important` 导致手机端同时出现移动顶栏与管理标题的双层冗余 Bug，在移动端严格应用 `.hidden` 隐藏桌面 Header；鱼缸主景与日常 Dock 自 `y ≈ 115px` 纯净沉浸铺展。
+  - **混养诊断 (`Compatibility.tsx`)**: 紧凑化副标题，移动端隐藏冗余说明文字并收敛间距（`mt-2 sm:mt-5`），对撞测试沙盒直接自首屏展开。
+
+- Fixed: UI Audit Batch 1 (P0 破损与首屏阻断修复全面闭环).
+  - **混养诊断手机端 (`CompatibilityRiskCalculator.tsx` + `Compatibility.tsx`)**: 去除令人困惑的叠罗汉双分段控制器，移动端默认直开展开选鱼台，选满 ≥2 种物种时在屏幕底部悬浮实时状态与“查看诊断结论”浮条；诊断面板顶部提供“返回修改选鱼”快捷键；修复头部工具按钮文字断行（`返 / 回`、`传统浏览图 / 鉴`），增加 `white-space: nowrap` 与 `shrink-0`，首屏高度精准收拢至 844px。
+  - **图鉴传统浏览手机端 (`Encyclopedia.tsx`)**: 修复物种卡片底部操作按钮撑破药丸胶囊的断行 Bug，在移动端自适应采用精炼文案（`品类` / `详情` 与 `+ 混养` / `已加入`）；修复 `variant="card"` 导致桌面和手机顶部残留裁切薄荷绿卡片问题，统一为 `variant="external"`；修复手机端点击直达图鉴时搜索栏被吸顶导航遮挡半截的问题（增加安全 `scroll-mt-[76px]` 及导航固定栏动态高度补偿）。
+  - **我的鱼缸 (`Aquarium.tsx` + `src/index.css`)**: 解决 HUD 标题 `今天先完成一次观察` 压在 3D 鱼缸顶部黑色金属边框导致的暗色字撞色不可读问题，为其加上微晶毛玻璃底衬 (`bg-white/75 backdrop-blur-md`)；删除鱼缸内部与顶部分段器重复的 `今日待办 →` 胶囊；修复移动端 3D 鱼缸高度过大将底部 8 项高频日常操作 Dock 挤出首屏的 Bug，将鱼缸高度收敛为 `clamp(390px, 55dvh, 490px)`，同时在移动端隐藏 Header 重复的次要新建与历史入口，使移动端首页高度精准收拢至 844px（首屏 100% 完整展示 Dock）。
+  - **养护百科手机端 (`CareTankGuideMap.tsx` + `CareEncyclopedia.tsx`)**: 修复 3/4 透视鱼缸左侧 `★ 水体白浊 / 硝化失衡` 图钉左边缘在移动端被外层卡片裁切的问题（微调图钉左边距至安全水体区 + 缩放自适应 `0.72`）；为页面增加 `pb-24` 底部安全避让区，确保“向 Aqua AI 提问该部位”不被系统底部导航栏遮挡。
+  - **我的水族册 (`CollectionHub.tsx`)**: 修复典藏生息标本台因为空状态模糊名字匹配导致 `极火虾` 重复出现两次（CAT. 001 与 CAT. 004）的数据逻辑缺陷，更换为 4 种全局唯一精选标本（极火虾、洋葱螺、六角恐龙、樱桃灯）及名字去重 Map。
+
+- Refactored: Mobile Information Architecture Overhaul (方案 B 顶部分段双主屏解耦与首屏闭环).
+  - **Care Encyclopedia (`CareEncyclopedia.tsx`)**: Resolved mobile layout collapse where the 3/4 isometric tank and 34 long guide catalog were previously stacked in a single vertical scroll. Introduced top Segmented Control (`鱼缸透视排查` vs `养护指南库(34)`), giving each core function a dedicated, 100% full-viewport home. Simulator mode enables zero-scroll part diagnostics; Catalog mode brings category filters and guide stream right into the first screen.
+  - **Species Compatibility Lab (`CompatibilityRiskCalculator.tsx`)**: Decoupled the 380px species selection tray and the diagnostic verdict panel on mobile screens into dedicated `混养诊断结论` and `选择待测物种` tabs, allowing instant conflict verdict reading upon page load without scrolling past candidates. Added direct quick-swap actions between selection and diagnosis.
+  - **Living Aquarium (`Aquarium.tsx`)**: Resolved 3D tank obstruction on mobile caused by floating daily task cards. Introduced `鱼缸全景` and `今日待办与巡检` segmented modes; in Tank mode, the 3D aquarium enjoys 100% unobstructed full-screen viewing with a lightweight task badge, while Daily Tasks mode provides an unconstrained checklist view for morning checks and discoveries.
+  - **Visual Cleanliness (`SpeciesSceneAtlas.tsx`)**: Completely removed the hardcoded floating pill prompt (`选择一个正在游动的生物`) from the center of the 2D interactive pond, eliminating swimming fish obstruction while preserving top header clarity.
+
+
+- Fixed: Resolved specimen image left-alignment bug in the Naturalist Folio drawer.
+  - Corrected `ResilientImage.tsx` layout by applying `flex items-center justify-center` to the image wrapper `span` and `mx-auto block` to the inner `img`, ensuring the biological specimen is strictly centered horizontally within its art stage.
+- Refactored: Overhauled the secondary Species Monograph / Detail Dialog (`SpeciesDetailDialog.tsx`) to match the Naturalist Folio (自然科学·画报典藏版) editorial aesthetic.
+  - Replaced generic modern white-and-gray modal styling with authentic naturalist monograph bookplate materials: aged botanical paper tone (`bg-[#FAF9F5]`), crisp hairline black rulers, classic serif typography, catalog plate indexing, and strict visual centering.
+  - Redesigned phenotype variant selector with unified bookplate border cards, segmented monograph sections (`SECTION 01 // 生态理化`, `SECTION 02 // 习性手记`, `SECTION 03 // 混养图谱`), and vintage scientific ledger grids for temperature, pH, water layers, and coexistence matrices.
+
+- Refactored: Aligned the page header in `Compatibility.tsx` with the clean, unboxed Naturalist/Aquarium layout standard.
+  - Eliminated the bulky green gradient background container (`overflow-hidden rounded-[20px] bg-[linear-gradient(...)]`) that clashed with other workspaces.
+  - Adopted `interactive-tank-external-header` layout structure: feature eyebrow with micro droplet icon (`混养诊断`), classic serif headline (`先看能不能一起养`), and metadata context subtitle (`我的鱼缸 · 输入心仪物种，实时交叉验算水质耐受与性情水层`).
+  - Standardized tool action pills to match `interactive-tank-tool` styling (capsule pill button with subtle shadow and border, identical to the Aquarium workspace).
+
+- Refactored: Overhauled the layout, interaction logic, and conflict diagnostics in `CompatibilityRiskCalculator.tsx`.
+  - Streamlined Left Selection Deck: Removed obsolete and misleading physical water baseline tables; consolidated testing inputs into an always-accessible search bar, live candidate trays (with specimen avatars, count controls, and remove actions), and a tabbed candidate shelf supporting 1-click import from "Recommended Species", "My Aquarium", and "Wishlist".
+  - Redesigned Right Diagnostic Center: Replaced the cramped 280px split column with a full-width, breathing verdict dashboard featuring clear status badges (Compatible / Conditional / Incompatible) and an authoritative single-line synthesis.
+  - Eliminated All Text Truncation: Restructured conflict anatomy into spacious, full-text cards ("💥 Core Trigger", "🧬 Victim Mechanism", "⚠️ Severity & Prognosis") completely free of ellipsis truncation.
+  - Structured Actionable Prescriptions: Laid out clear, step-by-step scape-blocking and habitat solutions along with unified bottom action bars for both wishlist saving and tank addition.
+
+- Added: Compact high-density grid and responsive thumbnail scaling for the left species catalog when the 50/50 drawer is open.
+  - Eliminated the rigid `min-height: 380px` constraint on left catalog cards; scaled specimen thumbnail height to 88px-108px and compressed padding/metadata so cards take only ~220px height, enabling a clean 2x2 grid layout (and up to 3-4 columns on wider screens) displaying 4 to 8 species per screen.
+  - Fixed scroll capture in `Encyclopedia.tsx` by attaching passive capture listeners to both window and local workspace scrollers (`.encyclopedia-workspace[data-drawer-open="true"]`).
+  - Implemented an unhidden sticky floating capsule toolbar: as the user scrolls down, the top navigation/search bar automatically pulls up into a compact frosted-glass island (`data-scrolled="true"`) that remains pinned to the top with immediate access to search, pagination `< 1/11 >`, and filtering.
+
+- Fixed: Resolved mobile layout collisions, content overlapping, and truncated bottom navigation dock across phone screens.
+  - Aligned mobile `BottomNavigation` dock strictly inside the 430px centered mobile viewport with responsive truncation (`truncate text-[10.5px] min-[370px]:text-[11px]`) to eliminate text clipping (e.g. `提醒事...` or `水族...`).
+  - Transformed bulky `OnboardingTaskCard` into a responsive progressive disclosure drawer that defaults to a sleek single-line capsule on mobile, freeing up over 140px of vertical space.
+  - Eliminated UI collisions between the floating discovery widget and the water-surface status heading (`今天先完成一次观察`) in `Aquarium.tsx`; discovery items default to collapsed pills on mobile with touch-safe drag locks.
+  - Adjusted mobile container heights in `src/index.css` (`min-height: clamp(440px, 62dvh, 620px) !important;`) to ensure full visual depth for 3D aquarium scenes.
+  - Compacted the editorial subpage header in `Compatibility.tsx` on mobile to prevent excessive scrolling before reaching the sandboxed testing inputs.
+  - Converted the desktop-centric centered modal in `CollectionHub.tsx` into a native bottom sheet with an ergonomic pull handle and safe-area padding.
+
+- Fixed: Eliminated obsolete legacy `.atlas-sticky-toolbar::before` pseudo-element mask (`inset: -96px`) in `src/index.css` that was painting over and cutting the `StandardSubpageHeader` in half on web viewports.
+- Fixed: Resolved layout collapse and duplicated navigation buttons in `src/pages/Encyclopedia.tsx` by deduplicating action buttons across the subpage header and the sticky toolbar, compacting the header when the 50/50 split drawer is open, and enabling full interactive collapse/expand for the right drawer's Environmental Radar.
+- Added: Mobile-optimized Progressive Disclosure and single-screen magazine layout for the species spec drawer in `src/pages/Encyclopedia.tsx`. Converted bulky multi-row variant cards into a sleek horizontal pill swatch shelf on mobile, scaled hero specimen to avoid vertical blowup, added collapsible Environmental Radar with single-line collapsed ticker, and fixed mobile thumb-zone action bar with full viewport fitting.
+- Changed: Refactored the species detail drawer (`encyclopedia-split-drawer`) in `src/pages/Encyclopedia.tsx` according to Naturalist Folio (自然科学·画报典藏版). Replaced cluttered nested box layout with clean hairline rules, serif typography, natural specimen focus, clean bookplate variant selector, and independent favorite action dock.
+
+- Added: Care Encyclopedia handdrawn illustration asset remediation 100% complete across all 34 guides. Full batch of 81 assets (79 procedural action steps + 2 essential covers) generated via SiliconFlow `Tongyi-MAI/Z-Image-Turbo` with zero quota exhaustion issues.
+- Formatted: Standardized 100% of candidate illustrations via automated PIL pipeline to strict target specifications: Step 1 (412x561), Step 2 (413x561), Step 3 (420x561), and Covers (412x561), with 2px hairline border, 12px registration marks, and centered PingFang medium Chinese captions.
+- Verified: `evaluation/product/care-antigravity-candidate-qa.v1.json` updated with `passedCount: 81`, `holdCount: 0`, and 0 missing candidate files on disk.
+
+
 - Added: Compatibility V4 AI shadow reasoner and authenticated aquarium shadow endpoint. AI receives only deterministic rules, exact reviewed Profile/Species Knowledge facts, tank context and allow-listed evidence; it returns structured reasons/adjustments/uncertainties with provenance.
 - Safety: deterministic compatibility remains final. Hard-block weakening, caution→compatible upgrades, insufficient-data overrides, invented rule/evidence authority, invalid provider schema and provider timeout/failure are rejected or skipped without breaking the deterministic result.
 - Added: `40-DOCS/COMPATIBILITY_V4_AI_SHADOW.md` and adversarial `test:compatibility-v4-ai-shadow`; no Compatibility DB authority, Production data, UI or Vision scope changed.

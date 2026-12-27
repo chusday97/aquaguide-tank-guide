@@ -8,6 +8,7 @@ import { evaluateTankCompatibility as evaluateLegacyEntry } from '../src/lib/tan
 import { reviewSpeciesAdditions } from '../src/services/aquarium/species-addition.service';
 import type { Aquarium, Fish } from '../src/types';
 import { fishData } from '../src/data/fishData';
+import { getPublicApprovedCatalogGhReview } from '../src/data/catalogReviewedPublicProjection';
 
 const makeFish = (id: string, waterType?: Fish['waterType']): Fish => ({
   id,
@@ -45,12 +46,29 @@ const reviewedDecision = evaluateTankCompatibility({
   candidateSpecies: reviewedB,
   intent: 'planned_addition',
 });
-// GH reviewed ranges for sp_0431 (1–2 dGH) and sp_0432 (5–12 dGH) are disjoint.
-// Preserve the substantive conflict; a historic pair caution cannot override it.
-assert.equal(reviewedDecision.status, 'not_recommended');
-assert.equal(getCompatibilityDecision(reviewedDecision).addPolicy, 'block');
-assert.ok(reviewedDecision.blockingRules.some(rule => rule.code === 'gh_range_conflict'
-  && rule.citations.some(citation => citation.id === 'batch33-fishbase-paracheirodon-innesi')));
+// GH source references alone do not authorize a hard conflict. Exact GH
+// Field Authority for both fish must be public and source-matched before this
+// safety rule can become a cited red block. In the current snapshot neither
+// ID has that approval; preserve the missing-evidence fail-closed policy.
+const ghA = getPublicApprovedCatalogGhReview(reviewedA.id);
+const ghB = getPublicApprovedCatalogGhReview(reviewedB.id);
+const approvedGhDisjoint = Boolean(ghA && ghB && (
+  Math.max((ghA.proposedValue as {min:number;max:number}).min, (ghB.proposedValue as {min:number;max:number}).min)
+    > Math.min((ghA.proposedValue as {min:number;max:number}).max, (ghB.proposedValue as {min:number;max:number}).max)
+));
+if (approvedGhDisjoint) {
+  assert.equal(reviewedDecision.status, 'not_recommended');
+  assert.equal(getCompatibilityDecision(reviewedDecision).addPolicy, 'block');
+  assert.ok(reviewedDecision.blockingRules.some(rule => rule.code === 'gh_range_conflict'
+    && rule.citations.length > 0), 'approved disjoint GH must produce a cited hard block');
+} else {
+  assert.equal(reviewedDecision.status, 'caution');
+  assert.equal(getCompatibilityDecision(reviewedDecision).addPolicy, 'complete_information');
+  assert.ok(!reviewedDecision.blockingRules.some(rule => rule.code === 'gh_range_conflict'),
+    'unapproved GH references must not fabricate a hard conflict');
+  assert.ok(reviewedDecision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'),
+    'unapproved direct positive evidence must still prohibit immediate stocking');
+}
 assert.equal(getCompatibilityDecision(reviewedDecision).decisionReadiness, 'reviewed');
 assert.equal(reviewedDecision.metadata.domainStatus, reviewedDecision.status);
 assert.equal(reviewedDecision.metadata.ruleVersion, COMPATIBILITY_RULE_VERSION);
@@ -82,7 +100,7 @@ assert.ok(identityHeldFish && reviewedNeon);
 const displayOnlyTank: Aquarium = {
   ...tank, id: 'display-text-authority-boundary',
   dimensions: { length: '120', width: '45', height: '45' },
-  fishes: [{ id: 'neon-display', fishId: reviewedNeon.id, quantity: 10 }],
+  fishes: [{ id: 'neon-display', fishId: reviewedNeon.id, quantity: 10, entryDate: '2026-11-17' }],
 };
 const baselineTextReview = reviewSpeciesAdditions({
   aquarium: displayOnlyTank,
@@ -182,7 +200,6 @@ assert.equal(recordReview?.policy, 'save_with_unknown');
 
 // This fixture tests the missing-tank path, not the separately proven GH hard conflict.
 const plannedWithoutTank = evaluateTankCompatibility({
-  existingSpecies: [{ species: reviewedA, record: { quantity: 1 } }],
   existingSpecies: [{ species: reviewedPlaty, record: { quantity: 6 } }],
   candidateSpecies: reviewedCherryBarb,
 });

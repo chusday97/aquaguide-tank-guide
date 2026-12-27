@@ -3,6 +3,7 @@ import { fishData } from '../src/data/fishData';
 import { getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish } from '../src/data/compatibilityEvidence';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { getLifeType } from '../src/modules/species/species.service';
+import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
 import { isCompatibilitySupportedLifeType } from '../src/services/compatibility/compatibility-domain-scope.service';
 import type { Aquarium } from '../src/types';
 
@@ -15,10 +16,13 @@ const baseline = {
 
 const priorityNames = ['红绿灯', '宝莲灯', '黑壳虾', '极火虾', '斑马螺', '咖啡鼠', '白云金丝', '孔雀鱼', '水晶虾'];
 const eligibleSpecies = fishData.filter(species => isCompatibilitySupportedLifeType(getLifeType(species)));
-const reviewedIds = getCompatibilityEvidenceAudit().reviewedSpeciesIds;
+const evidenceAudit = getCompatibilityEvidenceAudit();
+const reviewedProfiles = evidenceAudit.reviewedProfiles;
+const reviewedIds = evidenceAudit.reviewedSpeciesIds;
+const identityHeldReviewedIds = reviewedIds.filter(id => Boolean(getCatalogIdentityBoundary(id)));
 const runtimeEffectiveProfileIds = eligibleSpecies.filter(species => Boolean(getReviewedCompatibilityProfileForFish(species))).map(species => species.id);
 const inheritedProfileCount = runtimeEffectiveProfileIds.filter(id => !reviewedIds.includes(id)).length;
-const reviewedPairRules = getCompatibilityEvidenceAudit().reviewedPairRules;
+const reviewedPairRules = evidenceAudit.reviewedPairRules;
 const prioritySpecies = eligibleSpecies.filter(species => priorityNames.includes(species.name));
 const reviewedPrioritySpecies = prioritySpecies.filter(species => Boolean(getReviewedCompatibilityProfileForFish(species)));
 
@@ -65,7 +69,9 @@ assert.ok(fishData.length >= baseline.catalogObjects, 'catalog size unexpectedly
 assert.ok(reviewedIds.length >= baseline.reviewedSpeciesProfiles, 'reviewed compatibility species coverage regressed below baseline');
 assert.ok(reviewedPairRules.length >= baseline.reviewedPairRules, 'reviewed pair-rule coverage regressed below baseline');
 assert.ok(recordablePriorityDirections >= baseline.minimumRecordablePriorityDirections, 'priority compatibility matrix lost its reviewed recordable path');
-assert.ok(reviewedIds.every(id => (getReviewedCompatibilityProfile(id)?.citations.length || 0) > 0), 'every reviewed species profile must keep at least one citation');
+assert.ok(reviewedProfiles.every(profile => profile.citations.length > 0), 'each repository-reviewed species profile must keep its citations even when identity is held');
+assert.ok(identityHeldReviewedIds.every(id => !getReviewedCompatibilityProfile(id)), 'identity-held reviewed profiles must NOT gain runtime approval');
+assert.ok(eligibleSpecies.every(species => !getCatalogIdentityBoundary(species.id) || !getReviewedCompatibilityProfileForFish(species)), 'identity-held catalog objects must remain fail-closed at runtime');
 assert.ok(reviewedPairRules.every(rule => rule.citations.length > 0 && rule.reviewStatus === 'reviewed'), 'every reviewed pair rule must keep reviewed citations');
 
 const catalogCoverage = fishData.length === 0 ? 0 : reviewedIds.length / fishData.length;
@@ -80,6 +86,8 @@ const scorecard = {
   catalogObjects: fishData.length,
   compatibilityEligibleSpecies: eligibleSpecies.length,
   reviewedSpeciesProfiles: reviewedIds.length,
+  reviewedProfilesWithCitations: reviewedProfiles.filter(profile => profile.citations.length > 0).length,
+  identityHeldReviewedProfiles: identityHeldReviewedIds.length,
   runtimeEffectiveSpeciesProfiles: runtimeEffectiveProfileIds.length,
   inheritedSpeciesProfiles: inheritedProfileCount,
   reviewedPairRules: reviewedPairRules.length,

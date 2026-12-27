@@ -155,7 +155,7 @@ assert.equal(
 // 6a) A manageable evidence ceiling should preserve a usable caution verdict instead of collapsing to 暂时无法判断.
 const softEvidenceCeiling = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0467', 6],
+  ['sp_0144', quantityFor('sp_0144')],
 ], largeTank);
 assert.equal(softEvidenceCeiling.status, 'caution');
 assert.equal(softEvidenceCeiling.metadata.decisionReadiness, 'partial');
@@ -167,22 +167,23 @@ assert.match(softEvidenceAction.primaryReason, /证据|公开|保守/);
 assert.match(softEvidenceAction.immediateAction, /保守|不要|证据|安全余量/);
 assert.equal(getCompatibilityDataLimitationReason(softEvidenceCeiling), 'public_evidence_insufficient');
 
-// 6b) A decision-critical public-evidence ceiling must still say the limitation is the evidence, not user configuration.
-const hardEvidenceCeiling = decisionFor([
+// 6b) Once decision-critical authority is reviewed, a remaining soft public-evidence ceiling
+// must stay actionable caution instead of regressing to 暂时无法判断.
+const reviewedSoftEvidenceCeiling = decisionFor([
   ['sp_0010', quantityFor('sp_0010')],
-  ['sp_0039', 6],
+  ['sp_0155', quantityFor('sp_0155')],
 ], largeCoolTank);
-assert.equal(hardEvidenceCeiling.status, 'insufficient_data');
-assert.equal(hardEvidenceCeiling.metadata.decisionReadiness, 'unknown');
-assert.ok(hardEvidenceCeiling.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'));
-const evidenceAction = assertActionContract('hard public evidence ceiling', hardEvidenceCeiling);
-const hardEvidencePlan = buildCompatibilityDecisionPlan(hardEvidenceCeiling);
-assert.ok(evidenceAction.sourceRuleCodes.includes('species_public_evidence_insufficient'));
-assert.equal(hardEvidencePlan.unknownReason, 'public_evidence_insufficient');
-assert.match(evidenceAction.headline, /公开资料|可靠公开/);
-assert.match(evidenceAction.primaryReason, /可靠公开|来源|风险边界/);
-assert.match(evidenceAction.immediateAction, /不是你少填|可靠公开来源不足/);
-assert.equal(getCompatibilityDataLimitationReason(hardEvidenceCeiling), 'public_evidence_insufficient');
+assert.equal(reviewedSoftEvidenceCeiling.status, 'caution');
+assert.equal(reviewedSoftEvidenceCeiling.metadata.decisionReadiness, 'partial');
+assert.equal(reviewedSoftEvidenceCeiling.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'), false);
+assert.ok(reviewedSoftEvidenceCeiling.metadata.domainRuleCodes.includes('species_evidence_ceiling'));
+const resolvedEvidenceAction = assertActionContract('reviewed soft evidence ceiling', reviewedSoftEvidenceCeiling);
+const resolvedEvidencePlan = buildCompatibilityDecisionPlan(reviewedSoftEvidenceCeiling);
+assert.equal(resolvedEvidenceAction.authorityLevel, 'risk_management');
+assert.ok(resolvedEvidenceAction.sourceRuleCodes.includes('species_evidence_ceiling'));
+assert.equal(resolvedEvidencePlan.unknownReason, null);
+assert.equal(resolvedEvidencePlan.verdict, 'add_with_conditions');
+assert.equal(getCompatibilityDataLimitationReason(reviewedSoftEvidenceCeiling), 'public_evidence_insufficient');
 
 // 7) A real unresolved catalog identity must make identity the action authority, not a secondary missing field.
 const unresolvedIdentity = decisionFor([
@@ -204,10 +205,10 @@ assert.equal(getCompatibilityDataLimitationReason(unresolvedIdentity), 'unresolv
 const hardBlockWithPublicEvidence = decisionFor([
   ['sp_0431', 10],
   ['sp_0049', 1],
-  ['sp_0039', 6],
+  ['sp_0144', quantityFor('sp_0144')],
 ], largeCoolTank);
 assert.equal(hardBlockWithPublicEvidence.status, 'not_recommended');
-assert.ok(hardBlockWithPublicEvidence.metadata.domainRuleCodes.includes('species_public_evidence_insufficient'));
+assert.ok(hardBlockWithPublicEvidence.metadata.domainRuleCodes.includes('species_evidence_ceiling'));
 assert.equal(getCompatibilityUnknownReason(hardBlockWithPublicEvidence), null);
 assert.equal(getCompatibilityDataLimitationReason(hardBlockWithPublicEvidence), 'public_evidence_insufficient');
 
@@ -272,11 +273,11 @@ const adjusted = evaluateCompatibilityDecision({
 assert.equal(adjusted.status, 'compatible');
 assert.ok(adjusted.warningRules.every(rule => !rule.code.includes('bioload')));
 
-// Unknown results in this release acceptance are limited to explicit missing input, identity, or decision-critical public-evidence ceiling causes.
+// With the former real hard-evidence case now resolved, current real-catalog unavailable
+// results in this release acceptance are limited to explicit missing input or identity.
 for (const [label, decision, allowed] of [
   ['missing input', missingTank, ['tank_missing']],
   ['identity', unresolvedIdentity, ['species_identity_unresolved']],
-  ['hard public evidence', hardEvidenceCeiling, ['species_public_evidence_insufficient']],
 ] as const) {
   assert.equal(decision.status, 'insufficient_data', `${label}: expected unavailable result`);
   assert.ok(allowed.some(code => decision.metadata.domainRuleCodes.includes(code)), `${label}: unavailable result lacks an allowed reason`);

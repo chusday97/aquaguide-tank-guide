@@ -1,7 +1,6 @@
-# AquaGuide AI Evaluation 状态
+# AquaGuide AI Evaluation 状态（历史快照）
 
-> 更新日期：2026-08-01。
-
+> **历史快照 / Superseded：2026-08-01。** 当前 AI/RAG 项目状态见根目录 `CURRENT_STATE.md`，当前验收门槛见 `ACCEPTANCE.md`，真实评测证据见 `evals/aquarium-qa/`。
 ## 当前已有证据
 
 | 能力 | 当前证据 | 能说明什么 | 不能说明什么 |

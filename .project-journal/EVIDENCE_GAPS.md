@@ -36,3 +36,11 @@
 1. 真实目标用户完成每日巡检、查看收藏和添加生物的可用性测试。
 2. 生产预览真实网络下的错误率、首屏与 3D 性能。
 3. 用户对项目时间、角色、团队和个人贡献边界的明确确认。
+
+
+## 2026-12-10 — EVT-20261210-001
+本地阶段链路有回归与独立审查；完整静态构建因ENOSPC未完成，浏览器/真实DB/线上尚未验收。不能由代码打包或合成正向PairRule夹具推断真实生物安全。
+
+
+## EVT-20261222-AQUA-FIXED-TREE-ADMISSION
+Admission verified only. Production, Safari and pure-Git remote CI are not newly verified. Historical mixed ledger/private-input limitations retained. Protected40-DOCS changelog has uchg; no permission change. Evidence: /Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md

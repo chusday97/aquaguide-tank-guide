@@ -242,6 +242,9 @@ export const evaluateAquaAnswerQuality=(args:{
   * model text may be safe to display, but cannot satisfy G3 completeness.
   * Never inferred from Qwen's self-assessed confidence. */
  sourceFreeCauseIncomplete?:boolean;
+ /** Set only by the local server when deterministic in-app species profiles
+  * or the compatibility rule engine grounded the response. */
+ inAppAuthorityAdmitted?:boolean;
 }):AquaAnswerQualityAssessment=>{
  const {question,answer}=args,history=args.history??[];
  const issueCodes:string[]=[];
@@ -307,14 +310,14 @@ export const evaluateAquaAnswerQuality=(args:{
   const boundedExplanation:AquaAnswerGateStatus=(args.sourceFreeCauseIncomplete
    ||sourceGroundedCauseIncomplete)&&needExplanation?'fail':
    needExplanation&&(!hasPossibilities||(noOnlyRefusal&&!/(?:原因|由于|因为|例如|依据|通常|可能)/u.test(explanationSentence)))?'fail':
-   needExplanation&&answer.sources.length===0&&!auditedNoSource?'review':'pass';
+   needExplanation&&answer.sources.length===0&&!auditedNoSource&&!args.inAppAuthorityAdmitted?'review':'pass';
   if((args.sourceFreeCauseIncomplete||sourceGroundedCauseIncomplete)&&needExplanation)
    addReason(issueCodes,'partial_causal_answer_not_complete');
  if(boundedExplanation==='fail')addReason(issueCodes,'missing_bounded_explanation');
  if(boundedExplanation==='review')addReason(issueCodes,'explanation_without_verified_sources');
  // Keep ORIGINAL section newlines: clean() flattened them and wrongly
  // counted source disclaimers as useful actionable steps.
- const next=answerWithoutQuestionEcho.split(/(?:下一步|如何处理|优先操作|操作建议|复查|可以先|先检查|先核对)[：:]?/u).slice(1).join('');
+ const next=answerWithoutQuestionEcho.split(/(?:下一步|如何处理|分流方案|处理方案|优先操作|操作建议|避坑提醒|复查|可以先|先检查|先核对)[：:]?/u).slice(1).join('');
  // A citation/source boundary is NOT part of the actionable next step.
  // Previously its long disclaimer inflated a hollow observation into PASS.
  const nextVisible=next.split(/\n\s*(?:来源|判断边界|操作限制|操作权限|参考来源)[：:]?/u)[0].trim();
@@ -406,7 +409,7 @@ export const evaluateAquaAnswerQuality=(args:{
   sourceTraceability='fail';addReason(issueCodes,'unresolved_citation');
  }else if(answer.answerMode==='evidence_answer'&&!hasSources){
   sourceTraceability='fail';addReason(issueCodes,'sourced_mode_without_source');
- }else if(needExplanation&&!hasSources&&!auditedNoSource){
+ }else if(needExplanation&&!hasSources&&!auditedNoSource&&!args.inAppAuthorityAdmitted){
   sourceTraceability='review';addReason(issueCodes,'unsupported_explanatory_claims_need_review');
  }
  // Never credit a 'source' plus arbitrary model/fixture authorityId as an

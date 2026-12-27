@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — NOT CURRENT STATUS OR NEXT ACTION.** Retained for traceability only. Current project state is root `CURRENT_STATE.md`; current backlog is root `BACKLOG.md`; sole active execution contract is `.ai/ACTIVE_STAGE_CONTRACT.md`. If this file conflicts with those sources, ignore the stale status below.
+
 - Supabase observability budget: .ai/SUPABASE_OBSERVABILITY_BUDGET.md is authority; routine health checks must prefer DB state, and log queries must be explicitly bounded to 5–15 minutes with no polling.
 ## HANDOFF — 2026-09-28 Multi-species Compatibility checkpoint
 
@@ -427,3 +429,13 @@ Expand target vulnerability only where reviewed husbandry evidence supports it, 
 - Extended `test:compatibility-admin-contract` to require this owner and preserve the explicit post-recovery ownership map. Equivalent `node --import tsx` Admin contract and `lint` pass.
 - This does not add any new missing-species knowledge. Phase 2 backlog research remains source-gated and unstarted.
 - Matrix conflict registry now records Oscar temperature disagreement (`FishBase 22–25°C` vs `Seriously Fish 20–28°C`) as `reviewed_conflict`: catalog runtime keeps its reviewed 22–25°C value, broader source remains husbandry guidance, and only non-overlap can be a hard Domain incompatibility.
+
+
+## 2026-12-10 — accepted local development gate relaxation
+
+User approved ordinary local development relaxation. Canonical policy: `.ai/LOCAL_DEVELOPMENT_POLICY.md`. Default readiness permits ordinary dirty changes and same-repository task worktrees; strict registration remains `--preflight --strict`. Independent Critic and Evaluator ran the real formal entrypoints and the three isolated test suites. Both local checks PASS; FSNow strict, real hook and registrar status PASS; Aqua strict continues rejecting unrelated concurrently generated T1 artifacts without blocking local development. Existing Aqua HEAD-transition regression: 22 PASS. No business implementation, active priority, grant, Production data, push or deployment changed. Ignored environment bytes are not audited; old task worktrees must call the canonical checker by absolute path. Evidence: `/Users/chuchu/Documents/New project/write-policy-relaxation-20261210/`.
+
+
+## 2026-12-10 — 加鱼生命阶段上下文修复（本地待集成）
+
+本轮修复 src/services/aquarium/species-addition.service.ts 与 src/modules/knowledge/compatibilityKnowledge.ts 的阶段丢参、角色旋转与辅助同种检查误拦，保留未知阶段/已审捕食/缺正向配对门禁；成功新增及追加批次保留所选阶段。Critic发现同种辅助正向门误拦并经同线程修复复验，Evaluator限定范围PASS。证据 `docs/05-validation/AQUA_ADDITION_STAGE_PROPAGATION_20261210.md`；新回归已接入npm原混养入口。完整静态构建遇ENOSPC，线上/浏览器/真实DB保存未验收；原47,278对矩阵差异与正向配对政策未修改。当前main含既有大量dirty，勿整体提交、重置或把本地PASS当发布许可。

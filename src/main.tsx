@@ -1,15 +1,19 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import posthog from 'posthog-js';
 import { hydratePublishedContentCatalog } from './data/runtimeContentCatalog';
 import { hydrateReviewedCompatibilityEvidence } from './data/runtimeCompatibilityEvidence';
-import { getLocalAdminSafetySnapshot, getLocalAdminStartupRecoveryGuidance, hydrateLocalAdminFileStores, restoreLocalAdminBackup } from './services/admin/local-file-persistence';
+import {
+  getLocalAdminSafetySnapshot,
+  getLocalAdminStartupRecoveryGuidance,
+  hydrateLocalAdminFileStores,
+  isLocalAdminFileMode,
+  restoreLocalAdminBackup,
+} from './services/admin/local-file-persistence';
 import { AquaGuideApiError } from './services/api/api-client';
 import './services/navigation/history-navigation-guard.service';
 import './index.css';
 import './styles/aquarium-stage-layout-v4.css';
 import './styles/immersive-detail-layout-v5.css';
-import { initializeSessionAnalytics } from './services/analytics/session-events.service';
 import { getSafeAnalyticsReadinessSummary, resolveAnalyticsRuntimeConfig } from './services/analytics/analytics-readiness.service';
 
 const isSyntheticTest = typeof window !== 'undefined' && window.location.search.includes('synthetic_test=1');
@@ -23,43 +27,77 @@ if (import.meta.env.PROD && !isSyntheticTest && analyticsConfig.readiness.status
   console.warn('[analytics-readiness]', getSafeAnalyticsReadinessSummary(analyticsConfig));
 }
 
-if (analyticsConfig.enabled) {
-  posthog.init(analyticsConfig.key, {
-    api_host: analyticsConfig.host,
-    autocapture: false,
-    capture_pageview: false,
-    loaded: (ph) => {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('synthetic_test') === '1') {
-        ph.register({
-          is_synthetic: true,
-          traffic_type: 'synthetic',
-          test_run_id: urlParams.get('test_run_id') || 'local_test',
-          persona_id: urlParams.get('persona_id') || 'unknown',
-          scenario_id: urlParams.get('scenario_id') || 'unknown',
-          test_version: urlParams.get('test_version') || '1.0.0',
-        });
-      }
-    }
-  });
-}
+const initAnalyticsDeferred = async () => {
+  if (analyticsConfig.enabled) {
+    const { default: posthog } = await import('posthog-js');
+    posthog.init(analyticsConfig.key, {
+      api_host: analyticsConfig.host,
+      autocapture: false,
+      capture_pageview: false,
+      loaded: (ph) => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('synthetic_test') === '1') {
+          ph.register({
+            is_synthetic: true,
+            traffic_type: 'synthetic',
+            test_run_id: urlParams.get('test_run_id') || 'local_test',
+            persona_id: urlParams.get('persona_id') || 'unknown',
+            scenario_id: urlParams.get('scenario_id') || 'unknown',
+            test_version: urlParams.get('test_version') || '1.0.0',
+          });
+        }
+      },
+    });
+  }
 
-initializeSessionAnalytics();
+  const { initializeSessionAnalytics } = await import('./services/analytics/session-events.service');
+  initializeSessionAnalytics();
+};
+
+const scheduleAnalyticsInit = () => {
+  if (isSyntheticTest) {
+    void initAnalyticsDeferred();
+    return;
+  }
+  const win = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(() => { void initAnalyticsDeferred(); }, { timeout: 1500 });
+  } else {
+    window.setTimeout(() => { void initAnalyticsDeferred(); }, 0);
+  }
+};
 
 const startApplication = async () => {
-  await hydrateLocalAdminFileStores();
-  await Promise.all([hydratePublishedContentCatalog(), hydrateReviewedCompatibilityEvidence()]);
-  const { default: App } = await import('./App.tsx');
+  // Start downloading and parsing App chunk immediately instead of waiting on network hydration.
+  const appModulePromise = import('./App.tsx');
+
+  if (isLocalAdminFileMode) {
+    // Durable Local File Mode remains fail-closed before catalog/compatibility hydration.
+    await hydrateLocalAdminFileStores();
+  }
+
+  const [{ default: App }] = await Promise.all([
+    appModulePromise,
+    hydratePublishedContentCatalog(),
+    hydrateReviewedCompatibilityEvidence(),
+  ]);
+
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+
+  scheduleAnalyticsInit();
 };
 
 void startApplication().catch(async error => {
   const root = document.getElementById('root');
   if (!root) return;
+  const splash = document.getElementById('aqua-boot-splash');
+  if (splash) splash.remove();
   const message = error instanceof Error ? error.message : 'Local Admin 启动失败。';
   const guidance = getLocalAdminStartupRecoveryGuidance(error);
   const safe = (value: string) => value.replace(/[<>&"']/g, '');

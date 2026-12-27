@@ -1,3 +1,5 @@
+> **HISTORICAL SNAPSHOT — NOT CURRENT STATUS OR NEXT ACTION.** Retained for traceability only. Current project state is root `CURRENT_STATE.md`; current backlog is root `BACKLOG.md`; sole active execution contract is `.ai/ACTIVE_STAGE_CONTRACT.md`. If this file conflicts with those sources, ignore the stale status below.
+
 ## TOP BRANCH STATUS — 2026-10-21 deterministic sequence closure
 
 - Development main started from clean pushed ca6c8a7eacaa7ece75da7254299b71413898677d.

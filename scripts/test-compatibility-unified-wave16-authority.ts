@@ -26,7 +26,8 @@ for (const speciesId of nextWaveUnified16AllSpeciesIds) assert.equal(authority.i
 const profile = getReviewedCompatibilityProfile('sp_0052');
 assert.ok(profile);
 assert.equal(profile.waterType, 'freshwater');
-assert.deepEqual(profile.behaviorTraits, ['shoaling', 'bottom_dwelling']);
+assert.deepEqual(profile.behaviorTraits, ['shoaling'], 'Later exact-species midwater evidence corrects earlier demersal -> bottom assumption');
+assert.ok(profile.citations.some(source => source.id === 'seriouslyfish-gastrodermus-hastatus'));
 assert.equal(profile.minimumGroupSize, undefined, 'review must not invent a numeric group minimum');
 assert.deepEqual(profile.predationTargets, ['fish_fry'], 'current profile may gain later direct fry-predation authority without mutating the historical Unified Wave16 release');
 assert.equal(profile.confidence, 'medium');

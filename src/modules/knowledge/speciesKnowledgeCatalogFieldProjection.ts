@@ -1,4 +1,4 @@
-import { getApprovedCatalogFieldReviews, type CatalogFieldReview } from '../../data/catalogFieldReviews';
+import { getPublicApprovedCatalogFieldReviews, type PublicReviewedFieldDecision } from '../../data/catalogReviewedPublicProjection';
 import type {
   KnowledgeFieldEvidence,
   SpeciesEnvironmentKnowledge,
@@ -22,22 +22,23 @@ export type SpeciesKnowledgeCatalogFieldProjectionResolution = {
 };
 
 const latestApprovedByField = (speciesId: string) => {
-  const byField = new Map<CatalogFieldReview['field'], CatalogFieldReview>();
-  for (const review of getApprovedCatalogFieldReviews(speciesId)) byField.set(review.field, review);
+  const byField = new Map<PublicReviewedFieldDecision['field'], PublicReviewedFieldDecision>();
+  for (const review of getPublicApprovedCatalogFieldReviews(speciesId)) byField.set(review.field, review);
   return byField;
 };
 
 const isFiniteNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
-const inheritedReview = (review: CatalogFieldReview) => review.conflictNotes.length > 0
-  && review.conflictNotes.every(note => /inherited from reviewed|reviewed .* base authority|reviewed generic compatibility .* for /i.test(note));
+// Preserves the original reviewed-only inheritance classification, computed
+// offline without exposing private conflict notes to browser JavaScript.
+const inheritedReview = (review: PublicReviewedFieldDecision) => review.provenance === 'inherited';
 
-const sectionProvenance = (reviews: CatalogFieldReview[]): ProjectionProvenance => (
+const sectionProvenance = (reviews: PublicReviewedFieldDecision[]): ProjectionProvenance => (
   reviews.length > 0 && reviews.every(inheritedReview) ? 'inherited' : 'direct'
 );
 
 const evidenceFor = (
-  reviews: CatalogFieldReview[],
+  reviews: PublicReviewedFieldDecision[],
   section: ProjectionSection,
   provenance: ProjectionProvenance,
 ): KnowledgeFieldEvidence => {
@@ -65,11 +66,11 @@ const evidenceFor = (
 };
 
 const buildEnvironment = (
-  reviewsByField: Map<CatalogFieldReview['field'], CatalogFieldReview>,
+  reviewsByField: Map<PublicReviewedFieldDecision['field'], PublicReviewedFieldDecision>,
 ): SectionProjection<SpeciesEnvironmentKnowledge> => {
   const reviews = ['water', 'temperature', 'ph']
-    .map(field => reviewsByField.get(field as CatalogFieldReview['field']))
-    .filter((review): review is CatalogFieldReview => Boolean(review));
+    .map(field => reviewsByField.get(field as PublicReviewedFieldDecision['field']))
+    .filter((review): review is PublicReviewedFieldDecision => Boolean(review));
   if (!reviews.length) return {};
 
   const water = reviewsByField.get('water')?.proposedValue;
@@ -95,11 +96,11 @@ const buildEnvironment = (
 };
 
 const buildSpace = (
-  reviewsByField: Map<CatalogFieldReview['field'], CatalogFieldReview>,
+  reviewsByField: Map<PublicReviewedFieldDecision['field'], PublicReviewedFieldDecision>,
 ): SectionProjection<SpeciesSpaceKnowledge> => {
   const reviews = ['adult_size', 'tank_size']
-    .map(field => reviewsByField.get(field as CatalogFieldReview['field']))
-    .filter((review): review is CatalogFieldReview => Boolean(review));
+    .map(field => reviewsByField.get(field as PublicReviewedFieldDecision['field']))
+    .filter((review): review is PublicReviewedFieldDecision => Boolean(review));
   if (!reviews.length) return {};
 
   const adult = reviewsByField.get('adult_size')?.proposedValue as { min?: unknown; max?: unknown } | undefined;
@@ -139,7 +140,7 @@ const socialModeLabel: Record<string, string> = {
 };
 
 const buildSocial = (
-  reviewsByField: Map<CatalogFieldReview['field'], CatalogFieldReview>,
+  reviewsByField: Map<PublicReviewedFieldDecision['field'], PublicReviewedFieldDecision>,
 ): SectionProjection<SpeciesSocialKnowledge> => {
   const socialReview = reviewsByField.get('social_behavior');
   if (!socialReview || typeof socialReview.proposedValue !== 'object' || socialReview.proposedValue === null) return {};
@@ -160,7 +161,7 @@ const buildSocial = (
     ? predation.targets.filter(item => typeof item === 'string')
     : undefined;
   const reviews = [socialReview, territorialityReview, predationReview]
-    .filter((review): review is CatalogFieldReview => Boolean(review));
+    .filter((review): review is PublicReviewedFieldDecision => Boolean(review));
   const provenance = sectionProvenance([socialReview]);
   const minimumGroupSize = isFiniteNumber(social.minimumGroupSize) && social.minimumGroupSize > 0
     ? Math.trunc(social.minimumGroupSize)

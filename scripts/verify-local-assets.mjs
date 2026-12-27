@@ -71,7 +71,7 @@ try {
     runtimeAsset = await publishedAsset(page, 'getPublishedSpecies', 'sp_0001');
     assert.equal(runtimeAsset.id, speciesV1.id, 'Unpublished replacement must not mutate Product runtime asset.');
 
-    const careKey = 'guide_new_fish_acclimation';
+    const careKey = 'care_01';
     await page.goto(`${baseUrl}/admin/product-content?type=care&id=local-care-${careKey}`, { waitUntil: 'networkidle' });
     await page.locator('input[type=file]').setInputFiles({ name: 'care-main.png', mimeType: 'image/png', buffer: png1 });
     await page.getByTestId('local-asset-preview').locator('img').waitFor();

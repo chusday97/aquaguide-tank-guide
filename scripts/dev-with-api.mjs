@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { chooseDevApiPort } from './aqua-dev-api-port.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,17 +26,23 @@ const detectExistingSeoAdmin = async () => {
 };
 
 const reuseSeoAdmin = await detectExistingSeoAdmin();
+const selectedApi = await chooseDevApiPort({ explicitPort: process.env.API_PORT });
+const sharedDevEnv = { ...process.env, API_PORT: String(selectedApi.port) };
+if (selectedApi.fallback) {
+  console.log(`AQUA_DEV_API_PORT_COLLISION: 8787 is occupied; Node API and Vite proxy will both use ${selectedApi.port}.`);
+}
+console.log(`AQUA_DEV_API_TARGET=http://127.0.0.1:${selectedApi.port}/api/v1/business-health`);
 const children = [
   // Reload API routes and services when their imported files change, just like Vite reloads the web app.
   spawn(tsxBin, ['watch', 'apps/api/src/index.ts'], {
     cwd: rootDir,
     stdio: 'inherit',
-    env: { ...process.env, API_PORT: process.env.API_PORT || '8787' },
+    env: sharedDevEnv,
   }),
   spawn(viteBin, [`--port=${process.env.WEB_PORT || '3000'}`, '--host=0.0.0.0', '--strictPort'], {
     cwd: rootDir,
     stdio: 'inherit',
-    env: process.env,
+    env: sharedDevEnv,
   }),
 ];
 

@@ -1,20 +1,13 @@
-# AquaGuide Project Recovery Protocol
+# AquaGuide Project Recovery — Canonical Pointer
 
-## Recovery order
-1. Check current git branch and commit.
-2. Read .ai/PROJECT_STATE.json.
-3. Read .ai/CURRENT_GOAL.md.
-4. Read .ai/TASK_QUEUE.md.
-5. Review MAIN_CONVERGENCE_LEDGER before merge decisions.
+Updated: 2026-11-05
 
-## Source of truth
-GitHub state is the canonical project state.
+This file no longer defines an independent recovery order or project truth source.
 
-## Rules
-- Confirm branch status before changing code.
-- Record product decisions in DECISION_LOG.md.
-- Record implementation changes in EXECUTION_LOG.md.
-- Do not overwrite stable UI decisions without checking UI_FREEZE.json.
+1. Start from root `AGENTS.md`.
+2. Read `.ai/BOOTSTRAP.md`.
+3. Read the root Project Authority: `PRODUCT.md`, `RULES.md`, `CURRENT_STATE.md`, `BACKLOG.md`, `DECISIONS.md`, `ACCEPTANCE.md`, `CONSTRAINTS.yaml`, `FROZEN.yaml`.
+4. Read `.ai/WORK_PROTOCOL.md` and the sole active contract `.ai/ACTIVE_STAGE_CONTRACT.md`.
+5. Treat `.ai/PROJECT_STATE.json`, `.ai/CURRENT_GOAL.md`, `.ai/TASK_QUEUE.md`, `.ai/LIVE_STATUS.md`, old handoffs and branch ledgers as historical/specialized evidence only.
 
-## AI continuation
-Restore context from .ai documents before planning or modifying the project.
+Preserve the current dirty/untracked worktree. Never reset, clean, stage, commit, push, deploy or mutate Production/DB without explicit authorization.

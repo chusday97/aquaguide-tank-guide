@@ -83,8 +83,8 @@ const groundedProvider: CompatibilityAiReasoningProvider = async ({ user }) => {
   const families = codes.map(getCompatibilityRuleFamily);
   assert.deepEqual(
     families,
-    ['housing', 'temperature', 'space'],
-    'AI prompt must use the same independent blocker coverage ordering as the product surface',
+    ['housing', 'temperature', 'water_type'],
+    'AI prompt must use the same canonical hard-block coverage ordering as the product surface without promoting soft space warnings',
   );
   return {
     model: 'ai-explanation-clamp-fixture',

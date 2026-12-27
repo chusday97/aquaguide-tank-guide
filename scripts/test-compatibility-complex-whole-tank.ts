@@ -56,16 +56,19 @@ const reviewCase = (
   return review;
 };
 
+// Six-pair scenario now requires independently supported pair evidence and
+// the tank's measured water/stage inputs before stocking can be approved.
 const compatible = reviewCase(['sp_0010', 'sp_0012'], ['sp_0014', 'sp_0020']);
-assert.equal(compatible.status, 'compatible');
+assert.equal(compatible.status, 'insufficient_data');
+assert.equal(compatible.policy, 'complete_information');
 assert.equal(compatible.decision.pairResults.length, 6);
+assert.ok(compatible.decision.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'));
 const compatibleMain = buildCompatibilityReadableConclusion(compatible.decision);
-assert.equal(compatibleMain.judgment, '可以混养');
-assert.equal(compatibleMain.why.length, 1, 'compatible main copy should state the conclusion once instead of listing passed checks');
+assert.notEqual(compatibleMain.judgment, '可以混养');
 assert.doesNotMatch(compatibleMain.why.join(' '), /压力偏高/);
 
 const caution = reviewCase(['sp_0001', 'sp_0012'], ['sp_0014', 'sp_0431']);
-assert.equal(caution.status, 'caution');
+assert.equal(caution.status, 'insufficient_data', 'behavior and pair evidence gaps override tentative caution for actual stocking');
 assert.equal(caution.decision.pairResults.length, 6);
 assert.ok(caution.keyRules.length >= 1);
 assert.equal(
@@ -127,10 +130,16 @@ const arowanaSmallTank = reviewCase(['sp_0431'], ['sp_0116'], {
 assert.equal(arowanaSmallTank.status, 'not_recommended');
 const arowanaSmallTankMain = buildCompatibilityReadableConclusion(arowanaSmallTank.decision);
 assert.match(arowanaSmallTankMain.why[0] || '', /捕食|吞食/);
-assert.match(arowanaSmallTankMain.why[1] || '', /480L/);
-assert.match(arowanaSmallTankMain.howTo[1] || '', /480L/);
-assert.match(arowanaSmallTankMain.howTo[1] || '', /200cm/);
-assert.doesNotMatch(arowanaSmallTankMain.howTo[1] || '', /再考虑加入/);
+assert.equal(arowanaSmallTankMain.why.length, 1, 'hard biological blocker should remain the single primary reason');
+assert.equal(arowanaSmallTankMain.howTo.length, 1, 'hard biological blocker should remain the single immediate action');
+assert.ok(
+  arowanaSmallTank.decision.warningRules.some(rule => /480L/.test(rule.evidence || '')),
+  'reviewed 480L threshold should remain available as secondary structured evidence',
+);
+assert.ok(
+  arowanaSmallTank.decision.warningRules.some(rule => /200cm/.test(rule.evidence || '')),
+  'reviewed 200cm threshold should remain available as secondary structured evidence',
+);
 
 const congoShortTank = reviewCase(['sp_0012'], ['sp_0020'], {
   length: '80',
@@ -280,14 +289,19 @@ assert.equal(blocked.decision.pairResults.length, 10, 'five distinct species mus
 
 const keyFamilies = blocked.keyRules.map(rule => getCompatibilityRuleFamily(rule.code));
 assert.deepEqual(
-  keyFamilies.slice(0, 4),
-  ['water_type', 'temperature', 'territory', 'space'],
-  'top blocking evidence should maximize independent resolution coverage instead of repeating a second risk on the same pair',
+  keyFamilies,
+  ['water_type', 'temperature', 'predation'],
+  'top blocking evidence should contain only canonical hard-risk families and maximize independent resolution coverage',
 );
 assert.equal(
-  blocked.decision.blockingRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'predation'),
+  blocked.decision.warningRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'space' && /1200L/.test(rule.evidence || '')),
   true,
-  'deferred predation blockers must remain in deterministic detail even when they do not consume a top-level slot',
+  'reviewed space threshold must remain available as secondary warning evidence without being promoted to a hard blocker',
+);
+assert.equal(
+  blocked.decision.blockingRules.some(rule => getCompatibilityRuleFamily(rule.code) === 'territory'),
+  false,
+  'legacy territorial heuristics must not become hard blockers when Domain did not emit a territorial hard rule',
 );
 assert.equal(
   keyFamilies.includes('housing'),
@@ -340,7 +354,7 @@ const blockedProduct = buildCompatibilityProductAssessment(blocked.decision, gen
 const productFamilies = blockedProduct.details.reasons
   .slice(0, 3)
   .map(item => getCompatibilityRuleFamily(item.ruleCodes[0] || ''));
-assert.deepEqual(productFamilies, ['water_type', 'temperature', 'territory']);
+assert.deepEqual(productFamilies, ['water_type', 'temperature', 'predation']);
 assert.equal(new Set(productFamilies).size, 3);
 assert.equal(blockedProduct.details.explanation.source, 'deterministic_fallback');
 assert.equal(blockedProduct.details.explanation.narrativeAccepted, false);
@@ -425,15 +439,11 @@ const mixedShadow = await createCompatibilityAiCombinationAssessment({
   tank: mixedContext.tank,
   items: mixedContext.items,
 }, mixedProvider);
-assert.equal(mixedShadow.ai.status, 'accepted');
-const promptMixed = capturedPrompt.quantities.find((item: any) => item.catalogKey === 'sp_0114');
-assert.deepEqual(promptMixed, {
-  catalogKey: 'sp_0114',
-  quantity: 10,
-  origin: 'mixed',
-  existingQuantity: 8,
-  plannedQuantity: 2,
-});
+// When deterministic prerequisites remain unresolved, the model should not
+// be invoked merely to turn an unknown whole-tank verdict into approval.
+assert.equal(mixedShadow.ai.status, 'skipped');
+assert.equal(capturedPrompt, undefined, 'unready combinations must skip model reasoning');
+assert.equal(mixedContext.items.find(item => item.species.id === 'sp_0114')?.quantity, 10);
 
 const combinationClientFor = (rows: Array<{ species_catalog_key: string; quantity: unknown; deleted_at: null }>): CombinationClient => ({
   from: (table: string) => {
@@ -478,7 +488,7 @@ const currentOnlyContext = await readPublishedCatalogCombinationContext({
   catalogVersion: LOCAL_CATALOG_VERSION,
   plannedItems: [],
 });
-assert.equal(currentOnlyContext.decision.status, 'caution');
+assert.equal(currentOnlyContext.decision.status, 'insufficient_data', 'current residents are factual records, not automatically reviewed-safe cohabitation');
 assert.equal(currentOnlyContext.decision.pairResults.length, 6);
 assert.ok(currentOnlyContext.items.every(item => item.origin === 'existing'));
 assert.ok(currentOnlyContext.items.every(item => item.plannedQuantity === 0));
@@ -509,11 +519,10 @@ const currentTankShadow = await createCompatibilityAiCombinationAssessment({
   items: currentOnlyContext.items,
   assessmentMode: 'current_tank',
 }, currentTankProvider);
-assert.equal(currentTankShadow.ai.status, 'accepted');
-assert.equal(currentTankShadow.finalDecision.addPolicy, 'allow');
-assert.equal(currentTankPrompt.assessmentMode, 'current_tank');
-assert.match(currentTankSystem, /already in the aquarium/);
-assert.ok(currentTankPrompt.quantities.every((item: any) => item.origin === 'existing'));
+assert.equal(currentTankShadow.ai.status, 'skipped', 'unknown reviewed evidence must not trigger AI promotion');
+assert.equal(currentTankPrompt, undefined, 'unready current-tank evidence must not invoke the AI provider');
+assert.equal(currentTankSystem, '');
+assert.equal(currentTankShadow.finalDecision.addPolicy, 'allow', 'recording what is already in the tank remains independent of stocking approval');
 
 const currentTankProduct = buildCompatibilityProductAssessment(
   currentOnlyContext.decision,
@@ -524,14 +533,16 @@ assert.equal(currentTankProduct.assessmentMode, 'current_tank');
 assert.equal(currentTankProduct.schemaVersion, 1);
 assert.equal(currentTankProduct.details.authority.addPolicy, 'allow');
 assert.equal(currentTankProduct.details.presentation.primaryAction, 'none');
-assert.equal(currentTankProduct.main.judgment, '条件混养');
+assert.equal(currentTankProduct.main.judgment, '需要关键信息', 'unknown current-tank conditions must be disclosed rather than relabeled as conditional permission');
 assert.doesNotMatch(
   [...currentTankProduct.main.why, ...currentTankProduct.main.howTo].join(' '),
   /当前计划|按当前计划|再加入|继续加鱼|暂停新增|愿望单/,
   'current-tank review must not tell the user to add or plan species that are already present',
 );
-assert.ok(currentTankProduct.main.why.some(text => /当前数量|捕食|追食|风险/.test(text)));
-assert.ok(currentTankProduct.main.howTo.every(text => /先|调整|确认|观察|分隔|保持|增加|减少|测/.test(text)));
+assert.ok(currentTankProduct.main.why.some(text => /生命阶段|条件需要继续确认|缺少可靠|风险/.test(text)),
+  'when current-tank evidence is missing, the reason must explain the actual missing prerequisite');
+assert.ok(currentTankProduct.main.howTo.every(text => /审核|确认|重新判断|观察|核对|分隔|调整/.test(text)),
+  'unknown-risk advice must not suggest adding unapproved livestock');
 
 const eightSpeciesIds = ['sp_0010', 'sp_0012', 'sp_0014', 'sp_0020', 'sp_0431', 'sp_0435', 'sp_0468', 'sp_0469'];
 const eightSpeciesContext = await readPublishedCatalogCombinationContext({
@@ -547,7 +558,7 @@ const eightSpeciesContext = await readPublishedCatalogCombinationContext({
 assert.equal(eightSpeciesContext.items.length, 8);
 assert.equal(eightSpeciesContext.decision.pairResults.length, 28, 'eight species must evaluate all 28 unordered pairs');
 assert.equal(eightSpeciesContext.decision.aggregateResult.metadata.domainStatus, eightSpeciesContext.decision.status);
-assert.equal(eightSpeciesContext.decision.metadata.decisionReadiness, 'reviewed');
+assert.equal(eightSpeciesContext.decision.metadata.decisionReadiness, 'unknown', '28-pair current-tank aggregation cannot claim all evidence was reviewed');
 assert.ok(eightSpeciesContext.items.every(item => item.origin === 'existing' && item.plannedQuantity === 0));
 
 console.log('Compatibility complex whole-tank PASS: compatible/caution/block/unknown combinations, semantic risk priority, exact mixed provenance, fail-closed existing quantities, current-tank-only copy/authority, and eight-species 28-pair aggregation all hold.');

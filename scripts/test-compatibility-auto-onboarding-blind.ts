@@ -249,9 +249,12 @@ const compatible = evaluateCompatibility({
   candidateQuantity: 6,
 });
 assert.equal(blindFact.reviewed, false, 'research-complete preview must remain unreviewed until explicit approval');
-assert.equal(compatible.status, 'caution');
+assert.equal(compatible.status, 'insufficient_data', 'research-complete but unreviewed preview must fail closed until decision-critical facts are explicitly approved');
 assert.equal(compatible.decisionReadiness, 'partial');
-assert.ok(compatible.ruleCodes.includes('species_review_pending'));
+assert.ok(compatible.ruleCodes.includes('required_fact_water_missing'));
+assert.ok(compatible.ruleCodes.includes('required_fact_temperature_missing'));
+assert.ok(compatible.ruleCodes.includes('required_fact_adult_size_missing'));
+assert.equal(compatible.ruleCodes.includes('species_review_pending'), false, 'ready dispositions alone must not substitute for reviewed decision authority');
 assert.equal(compatible.ruleCodes.includes('reviewed_pair_rule'), false);
 assert.ok(compatible.evidenceIds.includes('blind-source-a'));
 

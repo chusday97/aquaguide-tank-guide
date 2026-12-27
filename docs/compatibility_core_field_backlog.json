@@ -6,35 +6,40 @@
   "deferredOpportunityItems": 47,
   "hardDecisionResearchDebtFields": 0,
   "softRiskDiscoveryResearchDebtFields": 47,
-  "predationRiskDiscoveryFields": 47,
-  "predationRiskDiscoveryHardReadySpecies": 5,
-  "predationRiskDiscoveryVariantIdentityHeldSpecies": 40,
-  "predationRiskDiscoveryOtherHardHeldSpecies": 2,
+  "predationRiskDiscoveryFields": 44,
+  "predationRiskDiscoveryHardReadySpecies": 6,
+  "predationRiskDiscoveryVariantIdentityHeldSpecies": 37,
+  "predationRiskDiscoveryOtherHardHeldSpecies": 1,
   "deferredBlockerSummary": {
     "items": 47,
-    "species": 47,
+    "species": 45,
     "fields": {
-      "predation": 47
+      "predation": 44,
+      "social_behavior": 1,
+      "tank_size": 1,
+      "territoriality": 1
     },
     "blockingTerminalFields": {
-      "adult_size": 40,
-      "ph": 43,
-      "social_behavior": 40,
-      "tank_size": 43,
-      "temperature": 42,
+      "adult_size": 37,
+      "ph": 39,
+      "predation": 3,
+      "social_behavior": 36,
+      "tank_size": 40,
+      "temperature": 38,
       "territoriality": 37,
       "water": 30
     },
     "blockingTerminalReasons": {
       "compatibility_field_source_strategy_exhausted": 3,
+      "species_fish_predation_not_established": 3,
       "species_social_not_established": 7,
-      "variant_identity_research_exhausted": 40,
-      "variant_social_not_established": 33
+      "variant_identity_research_exhausted": 37,
+      "variant_social_not_established": 30
     },
     "blockingTerminalAuthoritySources": {
       "evidence_ceiling": 40,
       "research_evidence_ceiling": 3,
-      "variant_evidence_ceiling": 40
+      "variant_evidence_ceiling": 37
     }
   },
   "items": [
@@ -222,93 +227,29 @@
     },
     {
       "rank": 8,
-      "speciesId": "sp_0147",
-      "name": "蓝宝鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. Blue",
-      "field": "predation",
-      "status": "needs_research",
-      "priorityScore": 141,
-      "reason": "missing_reviewed_authority",
+      "speciesId": "sp_0201",
+      "name": "黑白双星异型 (L240)",
+      "scientificName": "Leporacanthicus cf. galaxias",
+      "field": "social_behavior",
+      "status": "reviewed_unknown",
+      "priorityScore": 142,
+      "reason": "reviewed_unknown_targeted_expansion",
       "decisionImpact": "soft_risk_discovery",
       "completionEligible": false,
-      "companionTerminalGapCount": 5,
+      "companionTerminalGapCount": 1,
       "deferReason": "companion_terminal_holds",
       "blockingTerminalFields": [
-        "temperature",
-        "ph",
-        "adult_size",
-        "tank_size",
-        "social_behavior"
+        "predation"
       ],
       "blockingTerminalReasons": [
-        "variant_identity_research_exhausted",
-        "variant_social_not_established"
+        "species_fish_predation_not_established"
       ],
       "blockingTerminalAuthoritySources": [
-        "variant_evidence_ceiling",
         "evidence_ceiling"
       ]
     },
     {
       "rank": 9,
-      "speciesId": "sp_0148",
-      "name": "雪玉鹦鹉鱼",
-      "scientificName": "Amatitlania nigrofasciata var. White",
-      "field": "predation",
-      "status": "needs_research",
-      "priorityScore": 141,
-      "reason": "missing_reviewed_authority",
-      "decisionImpact": "soft_risk_discovery",
-      "completionEligible": false,
-      "companionTerminalGapCount": 5,
-      "deferReason": "companion_terminal_holds",
-      "blockingTerminalFields": [
-        "temperature",
-        "ph",
-        "adult_size",
-        "tank_size",
-        "social_behavior"
-      ],
-      "blockingTerminalReasons": [
-        "variant_identity_research_exhausted",
-        "variant_social_not_established"
-      ],
-      "blockingTerminalAuthoritySources": [
-        "variant_evidence_ceiling",
-        "evidence_ceiling"
-      ]
-    },
-    {
-      "rank": 10,
-      "speciesId": "sp_0222",
-      "name": "蓝宝鹦鹉 (球形)",
-      "scientificName": "Amatitlania nigrofasciata var. Jellybean",
-      "field": "predation",
-      "status": "needs_research",
-      "priorityScore": 141,
-      "reason": "missing_reviewed_authority",
-      "decisionImpact": "soft_risk_discovery",
-      "completionEligible": false,
-      "companionTerminalGapCount": 5,
-      "deferReason": "companion_terminal_holds",
-      "blockingTerminalFields": [
-        "temperature",
-        "ph",
-        "adult_size",
-        "tank_size",
-        "social_behavior"
-      ],
-      "blockingTerminalReasons": [
-        "variant_identity_research_exhausted",
-        "variant_social_not_established"
-      ],
-      "blockingTerminalAuthoritySources": [
-        "variant_evidence_ceiling",
-        "evidence_ceiling"
-      ]
-    },
-    {
-      "rank": 11,
       "speciesId": "sp_0037",
       "name": "大鳍鱊",
       "scientificName": "Acheilognathus macropterus",
@@ -332,7 +273,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "speciesId": "sp_0041",
       "name": "棒花鱼",
       "scientificName": "Abbottina rivularis",
@@ -356,7 +297,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "speciesId": "sp_0111",
       "name": "亚洲红鼻",
       "scientificName": "Sawbwa resplendens",
@@ -380,7 +321,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "speciesId": "sp_0128",
       "name": "吸鳅 (中国爬岩鳅)",
       "scientificName": "Beaufortia kweichowensis",
@@ -404,20 +345,19 @@
       ]
     },
     {
-      "rank": 15,
-      "speciesId": "sp_0186",
-      "name": "人字蝶",
-      "scientificName": "Chaetodon auriga",
+      "rank": 13,
+      "speciesId": "sp_0039",
+      "name": "方氏拟腹吸鳅",
+      "scientificName": "Pseudogastromyzon fangi",
       "field": "predation",
       "status": "needs_research",
-      "priorityScore": 124,
+      "priorityScore": 132,
       "reason": "missing_reviewed_authority",
       "decisionImpact": "soft_risk_discovery",
       "completionEligible": false,
-      "companionTerminalGapCount": 4,
+      "companionTerminalGapCount": 3,
       "deferReason": "companion_terminal_holds",
       "blockingTerminalFields": [
-        "ph",
         "tank_size",
         "social_behavior",
         "territoriality"
@@ -432,23 +372,21 @@
       ]
     },
     {
-      "rank": 16,
-      "speciesId": "sp_0039",
-      "name": "方氏拟腹吸鳅",
-      "scientificName": "Pseudogastromyzon fangi",
+      "rank": 14,
+      "speciesId": "sp_0186",
+      "name": "人字蝶",
+      "scientificName": "Chaetodon auriga",
       "field": "predation",
       "status": "needs_research",
-      "priorityScore": 116,
+      "priorityScore": 132,
       "reason": "missing_reviewed_authority",
       "decisionImpact": "soft_risk_discovery",
       "completionEligible": false,
-      "companionTerminalGapCount": 5,
+      "companionTerminalGapCount": 3,
       "deferReason": "companion_terminal_holds",
       "blockingTerminalFields": [
-        "temperature",
         "ph",
         "tank_size",
-        "social_behavior",
         "territoriality"
       ],
       "blockingTerminalReasons": [
@@ -457,6 +395,52 @@
       ],
       "blockingTerminalAuthoritySources": [
         "research_evidence_ceiling",
+        "evidence_ceiling"
+      ]
+    },
+    {
+      "rank": 15,
+      "speciesId": "sp_0201",
+      "name": "黑白双星异型 (L240)",
+      "scientificName": "Leporacanthicus cf. galaxias",
+      "field": "territoriality",
+      "status": "needs_research",
+      "priorityScore": 132,
+      "reason": "missing_reviewed_authority",
+      "decisionImpact": "soft_risk_discovery",
+      "completionEligible": false,
+      "companionTerminalGapCount": 1,
+      "deferReason": "companion_terminal_holds",
+      "blockingTerminalFields": [
+        "predation"
+      ],
+      "blockingTerminalReasons": [
+        "species_fish_predation_not_established"
+      ],
+      "blockingTerminalAuthoritySources": [
+        "evidence_ceiling"
+      ]
+    },
+    {
+      "rank": 16,
+      "speciesId": "sp_0201",
+      "name": "黑白双星异型 (L240)",
+      "scientificName": "Leporacanthicus cf. galaxias",
+      "field": "tank_size",
+      "status": "needs_research",
+      "priorityScore": 122,
+      "reason": "missing_reviewed_authority",
+      "decisionImpact": "soft_risk_discovery",
+      "completionEligible": false,
+      "companionTerminalGapCount": 1,
+      "deferReason": "companion_terminal_holds",
+      "blockingTerminalFields": [
+        "predation"
+      ],
+      "blockingTerminalReasons": [
+        "species_fish_predation_not_established"
+      ],
+      "blockingTerminalAuthoritySources": [
         "evidence_ceiling"
       ]
     },

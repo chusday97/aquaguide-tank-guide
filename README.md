@@ -1,5 +1,7 @@
 # AquaGuide — AI 辅助水族管理 / AI-Assisted Aquarium Management
 
+> **项目现行主线（本地）**：从 [文件权威索引](docs/PROJECT_FILE_AUTHORITY_INDEX.md) 进入；产品与当前进度以 `PRODUCT.md` / `CURRENT_STATE.md` 为准，未完成事项见 `BACKLOG.md`，当前唯一执行阶段见 `.ai/ACTIVE_STAGE_CONTRACT.md`，真实任务状态使用 `npm run runner:status`。历史交接、进度快照和评测记录不构成另一条主线。
+
 **🌐 在线体验 / Website:** [aquaguide.chusday.dpdns.org](https://aquaguide.chusday.dpdns.org)  
 **𝕏 X:** [@chu77s](https://x.com/chu77s)
 

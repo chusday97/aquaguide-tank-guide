@@ -74,6 +74,9 @@ writeFileSync(`${outputDir}/compatibility_identity_debt_routing.json`, JSON.stri
 }, null, 2) + '\n');
 writeFileSync(`${outputDir}/compatibility_identity_bulk_queue.json`, JSON.stringify({
   generatedFrom: 'compatibility_identity_debt_routing.json',
+  authorityStatus: 'historical_superseded',
+  supersededBy: 'evaluation/product/identity-review-effective-targets.v1.json',
+  supersededReason: 'Current P0.2 identity authority is human-gated and exposes zero automated research targets. Retain this queue only as historical planning evidence.',
   ...identityBulkQueue,
 }, null, 2) + '\n');
 

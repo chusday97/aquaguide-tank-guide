@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fishData } from '../src/data/fishData';
 import {
   getReviewedCompatibilityProfileForFish,
+  getCompatibilityEvidenceAudit,
   getReviewedPairRule,
 } from '../src/data/compatibilityEvidence';
 import {
@@ -9,6 +10,9 @@ import {
 } from '../src/lib/compatibility/rule-semantics';
 import { evaluateCompatibilityDecision } from '../src/modules/knowledge/compatibilityKnowledge';
 import { getLifeType } from '../src/modules/species/species.service';
+import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
+import { getCompatibilityPresentation } from '../src/services/compatibility/compatibility-presentation.service';
+import { buildCompatibilityDecisionPlan } from '../src/services/compatibility/compatibility-decision-plan.service';
 
 const byId = (id: string) => {
   const fish = fishData.find(item => item.id === id);
@@ -45,6 +49,43 @@ const reviewedFish = fishData.filter(fish => (
   getLifeType(fish) === 'fish'
   && Boolean(getReviewedCompatibilityProfileForFish(fish))
 ));
+// Proven cohort change: sp_0056 (the trade-name 'Severum/菠萝鱼') had a
+// historical H. severus reviewed profile, but its current identity boundary
+// explicitly holds the object because it may also be H. efasciatus.
+// Never bring back that ambiguous lineage simply to restore the old 149 cohort.
+const pineapple = byId('sp_0056');
+const pineappleBoundary = getCatalogIdentityBoundary(pineapple.id);
+assert.equal(pineappleBoundary?.code, 'trade_name_taxon_ambiguous');
+assert.equal(pineappleBoundary?.researchDisposition, 'terminal_unknown_hold');
+assert.ok(pineappleBoundary?.candidateTaxa.includes('Heros severus sensu stricto'));
+assert.ok(pineappleBoundary?.candidateTaxa.some(taxon => taxon.includes('Heros efasciatus')));
+assert.ok(getCompatibilityEvidenceAudit().reviewedProfiles.some(profile => profile.speciesId === pineapple.id),
+  'historical reviewed profile stays in the audit; it is not license to bypass identity hold');
+assert.equal(getReviewedCompatibilityProfileForFish(pineapple), undefined,
+  'commercial trade-name ambiguity must not inherit an unqualified species profile');
+assert.ok(!reviewedFish.some(fish => fish.id === pineapple.id));
+assert.equal(reviewedFish.length, 148,
+  'reviewed-fish cohort remains 148 after one source-reviewed trade-name hold; investigate future changes');
+// User-visible acceptance, not only cohort arithmetic: an apparent
+// approved historical H. severus profile cannot turn an ambiguous shop
+// label into a positive stocking recommendation.
+const neonForHold = byId('sp_0431');
+const heldTradeNameDecision = evaluateCompatibilityDecision({
+  tank: tank(140, 60, 60, 25),
+  items: [
+    { species: neonForHold, quantity: 10, origin: 'existing' },
+    { species: pineapple, quantity: 1, origin: 'candidate' },
+  ],
+});
+assert.equal(heldTradeNameDecision.status,'insufficient_data');
+assert.ok(heldTradeNameDecision.metadata.domainRuleCodes.includes('species_identity_unresolved'));
+const heldTradeNameDisplay = getCompatibilityPresentation(heldTradeNameDecision);
+assert.equal(heldTradeNameDisplay.headline,'需要关键信息');
+assert.match(heldTradeNameDisplay.primaryReason,/身份.*确认/u);
+assert.match(heldTradeNameDisplay.primaryActionText,/学名|物种|品系/u);
+const heldTradeNamePlan = buildCompatibilityDecisionPlan(heldTradeNameDecision);
+assert.equal(heldTradeNamePlan.unknownReason,'unresolved_identity');
+assert.ok(heldTradeNamePlan.nextSteps.some(step=>/确认准确物种|确认准确学名/u.test(step)));
 
 let pairCount = 0;
 let auditedRuleCount = 0;
@@ -96,7 +137,10 @@ for (let indexA = 0; indexA < reviewedFish.length; indexA += 1) {
   }
 }
 
-assert.equal(pairCount, 11026, 'reviewed-fish pair audit size changed; review the coverage change');
+assert.equal(pairCount, reviewedFish.length * (reviewedFish.length - 1) / 2,
+  'every unordered pair of the identity-admitted reviewed cohort must be audited');
+assert.equal(11026 - pairCount, 148,
+  'the sole approved drop from the historic 149-species cohort is sp_0056 with 148 affected pairs');
 assert.ok(auditedRuleCount > 0, 'semantic rule audit must inspect runtime risk rules');
 
 const tigerBarb = byId('sp_0439');

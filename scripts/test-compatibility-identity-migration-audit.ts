@@ -35,6 +35,10 @@ const report = JSON.parse(committedJson) as {
   identityUnknownPairsWithOneActiveBoundary: number;
   identityUnknownPairsWithTwoActiveBoundaries: number;
   identityUnknownPairsWithoutActiveBoundary: number;
+  identityUnknownPairsWithoutActiveBoundaryAttributed: number;
+  identityUnknownPairsWithoutActiveBoundaryUnclassified: number;
+  nonBoundaryIdentityHoldSpeciesCount: number;
+  nonBoundaryIdentityHoldReadinessCounts: Record<string, number>;
   autoMigratableCount: number;
   migrationPathCounts: Record<string, number>;
   migrationPathSoleBoundaryImpact: Record<string, number>;
@@ -86,7 +90,21 @@ assert.equal(report.rows.length, active.length);
 assert.equal(new Set(report.rows.map(row => row.speciesId)).size, report.rows.length);
 assert.equal(report.autoMigratableCount, 0);
 assert.equal(report.terminalIdentityHoldCount, report.activeIdentityBoundaries);
-assert.equal(report.identityUnknownPairsWithoutActiveBoundary, 0);
+assert.equal(
+  report.identityUnknownPairsWithoutActiveBoundaryAttributed,
+  report.identityUnknownPairsWithoutActiveBoundary,
+  'every unresolved-identity pair without an active CatalogIdentityBoundary must be attributable to an explicit non-boundary terminal identity/readiness hold',
+);
+assert.equal(
+  report.identityUnknownPairsWithoutActiveBoundaryUnclassified,
+  0,
+  'migration audit must not leave unresolved-identity pairs outside both active boundary and non-boundary terminal-hold classifications',
+);
+assert.ok(report.nonBoundaryIdentityHoldSpeciesCount > 0);
+assert.equal(
+  Object.values(report.nonBoundaryIdentityHoldReadinessCounts).reduce((sum, count) => sum + count, 0),
+  report.nonBoundaryIdentityHoldSpeciesCount,
+);
 assert.ok(report.identityOnlyAfterExactEvidenceCount > 0);
 assert.ok(report.partialInheritanceReviewCount > 0);
 assert.equal(report.researchedHighImpactHoldCount, 15);
@@ -120,8 +138,11 @@ assert.equal(
   'a supported reviewed identity must supersede its active boundary instead of remaining in the debt queue',
 );
 assert.equal(
-  report.identityUnknownPairsWithOneActiveBoundary + report.identityUnknownPairsWithTwoActiveBoundaries,
+  report.identityUnknownPairsWithOneActiveBoundary
+    + report.identityUnknownPairsWithTwoActiveBoundaries
+    + report.identityUnknownPairsWithoutActiveBoundary,
   report.identityUnknownPairs,
+  'all unresolved-identity pairs must fall into exactly one boundary-attribution class',
 );
 
 const decisionAudit = JSON.parse(readFileSync('docs/compatibility_decision_audit.json', 'utf8'));

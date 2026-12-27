@@ -43,8 +43,8 @@ export function KnowledgeSceneExplorer({ isEn = false, onOpenTopic, onBrowseList
 
   const openJourney = () => {
     if (!selectedJourney || !selectedObservation) return;
-    if (selectedJourney.relatedArticleIds[0]) {
-      onOpenTopic(selectedJourney.relatedArticleIds[0], `knowledge-scene-${selectedJourney.id}`);
+    if (selectedJourney.relatedGuideIds[0]) {
+      onOpenTopic(selectedJourney.relatedGuideIds[0], `knowledge-scene-${selectedJourney.id}`);
       return;
     }
     onBrowseList(selectedObservation.searchQuery);
@@ -57,7 +57,9 @@ export function KnowledgeSceneExplorer({ isEn = false, onOpenTopic, onBrowseList
         <h2>{copy.title}</h2>
         <p>{copy.description}</p>
       </div>
-      <button type="button" onClick={() => onBrowseList()} className="interactive-tank-tool interactive-tank-list"><List className="h-4 w-4" />{copy.browse}</button>
+      <div className="interactive-tank-tools">
+        <button type="button" onClick={() => onBrowseList()} className="interactive-tank-tool"><List className="h-4 w-4" />{copy.browse}</button>
+      </div>
 
       <div className={`interactive-tank-stage interactive-care-stage ${selectedObject ? 'has-selection' : ''}`}>
         <span aria-hidden="true" className="interactive-tank-surface" />
@@ -88,7 +90,7 @@ export function KnowledgeSceneExplorer({ isEn = false, onOpenTopic, onBrowseList
         {selectedObject && selectedObservation && selectedJourney && <>
           <button type="button" onClick={() => setSelectedObservation(null)} className="interactive-dock-back"><ArrowLeft className="h-4 w-4" />{isEn ? 'Change the sign' : '重新选择现象'}</button>
           <div className={`interactive-care-result ${urgent ? 'is-urgent' : ''}`}><span>{urgent ? (isEn ? 'Priority observation' : '优先观察项') : (isEn ? 'Your next step' : '接下来这样做')}</span><h3>{getObservationLabel(selectedObservation, isEn)}</h3><p>{urgent ? (isEn ? 'Open the safe priority guide before making broader changes.' : '先打开安全优先指引，再决定是否做更大调整。') : (isEn ? 'Open the matching guide and follow only the steps that apply.' : '打开对应指南，只执行与当前现象相关的步骤。')}</p></div>
-          <button type="button" onClick={openJourney} className="interactive-tank-primary">{selectedJourney.relatedArticleIds[0] ? (urgent ? (isEn ? 'Open priority guide' : '打开优先处理指引') : (isEn ? 'Open matching guide' : '查看对应指南')) : (isEn ? 'Search matching guides' : '搜索相关指南')}<ArrowRight className="h-4 w-4" /></button>
+          <button type="button" onClick={openJourney} className="interactive-tank-primary">{selectedJourney.relatedGuideIds[0] ? (urgent ? (isEn ? 'Open priority guide' : '打开优先处理指引') : (isEn ? 'Open matching guide' : '查看对应指南')) : (isEn ? 'Search matching guides' : '搜索相关指南')}<ArrowRight className="h-4 w-4" /></button>
           <span className="interactive-care-source"><AlertTriangle className="h-3.5 w-3.5" />{copy.source}</span>
         </>}
       </div>
@@ -100,5 +102,5 @@ function translateTitle(id: KnowledgeObjectId) { return ({ water_surface: 'Surfa
 function translateHint(id: KnowledgeObjectId) { return ({ water_surface: 'Foam, film, gasping', water_body: 'Cloudy, green, smell', livestock: 'Refusal, hiding, chasing', filter: 'Flow, noise, stopped', substrate: 'Waste, debris, odour', plants_equipment: 'Leaves, light, heater' } as const)[id]; }
 function getObservationLabel(observation: KnowledgeObservation, isEn: boolean) {
   if (!isEn) return observation.label;
-  return ({ oil_film: 'Oil film or persistent surface foam', gasping: 'Fish are gasping or breathing fast', cloudy: 'Water is cloudy, milky, or green', odor: 'There is a noticeable odour', behavior: 'Refusal to eat, hiding, or chasing', flow: 'Filter flow is weak or stopped', noise: 'The filter is making unusual noise', debris: 'There is heavy debris or leftover food', plants: 'Plants are yellowing or melting', heater: 'Light, heater, or aeration looks abnormal' } as Record<string, string>)[observation.id] || observation.label;
+  return ({ oil_film: 'Oil film or persistent surface foam', gasping: 'Fish are gasping or breathing fast', cloudy: 'Water is cloudy, milky, or green', odor: 'There is a noticeable odour', behavior: 'Refusal to eat, hiding, or chasing', flow: 'Filter flow is weak or stopped', noise: 'The filter is making unusual noise', debris: 'There is heavy debris or leftover food', plants: 'Algae is spreading on plants or glass', heater: 'Heater or temperature control looks abnormal' } as Record<string, string>)[observation.id] || observation.label;
 }

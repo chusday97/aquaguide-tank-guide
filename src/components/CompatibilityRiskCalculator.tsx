@@ -6,6 +6,7 @@ import { fishData } from '../data/fishData';
 import { getCompatibilityMissingExplanation } from '../services/compatibility/compatibility-missing-explanation.service';
 import { getCompatibilityScreenedAlternatives } from '../services/compatibility/compatibility-alternative-screening.service';
 import { CompatibilityStageView } from './compatibility/CompatibilityStageView';
+import { VisualCompatibilityStage } from './compatibility/VisualCompatibilityStage';
 import { LifeStageIconPicker, formatLifeStageDisplay } from './common/LifeStageIconPicker';
 import { selectCalculatorAquarium } from '../services/aquarium/aquarium-selection.service';
 import i18n from '../i18n';
@@ -1156,8 +1157,8 @@ export function CompatibilityRiskCalculator({
     return selectedSpecies.length;
   }, [candidateSpecies.length, existingResidentSpecies.length, hasRealResidents, hasRecordedStageComparison, selectedSpecies.length]);
 
-  const isTestingSingleSpecies = !hasRealResidents && selectedSpecies.length === 1;
-  const isStandby = hasRealResidents ? candidateSpecies.length === 0 && !hasRecordedStageComparison : selectedSpecies.length === 0;
+  const isTestingSingleSpecies = selectedSpecies.length === 1;
+  const isStandby = selectedSpecies.length < 2;
 
   const loadDemoLivestock = () => {
     const guppy = fishData.find(f => f.name === '孔雀鱼');
@@ -2026,891 +2027,223 @@ export function CompatibilityRiskCalculator({
 
         {/* ─── Top Stage & Live Verdict (order-1, full centered width) ─── */}
         <div className="order-1 flex w-full min-w-0 flex-col gap-3">
-          {/* 4-Slot Selected Fish Stage */}
-          <div className="rounded-[24px] border border-black/6 bg-white p-4 sm:p-5 shadow-[0_6px_24px_rgba(24,39,45,0.04)]">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {[0, 1, 2, 3].map(slotIdx => {
-                const slotFish = selectedSpecies[slotIdx];
-                if (!slotFish) {
-                  return (
-                    <button
-                      key={`empty-${slotIdx}`}
-                      type="button"
-                      onClick={() => selectionPaneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                      className="flex h-[62px] items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-[#FAF9F6] text-[12px] font-semibold text-slate-400 hover:border-[#1E3F4B]/35 hover:text-[#1E3F4B] transition-colors cursor-pointer"
-                    >
-                      {isEn ? `+ Slot ${slotIdx + 1}` : `+ 位置 ${slotIdx + 1}`}
-                    </button>
-                  );
-                }
-                return (
-                  <div
-                    key={slotFish.id}
-                    className="relative flex h-[62px] items-center gap-2 rounded-2xl border border-[#1E3F4B]/20 bg-[#EDF3F5] px-2.5"
-                  >
-                    <img
-                      src={getDisplayImage(slotFish)}
-                      alt={slotFish.name}
-                      className="h-8 w-10 shrink-0 object-contain"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="min-w-0 pr-4">
-                      <div className="truncate text-[13px] font-extrabold text-[#1E3F4B]">
-                        {getSpeciesNameLocalized(slotFish, isEn)}
-                      </div>
-                      <div className="truncate text-[10.5px] font-medium text-slate-500">
-                        {slotFish.waterTemperature || (isEn ? 'Temp TBD' : '水温待补')}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={`移除${slotFish.name}`}
-                      onClick={() => {
-                        updateSpeciesIds(prev => prev.filter(id => id !== slotFish.id));
-                        setSelectedQuantitiesById(prev => {
-                          const next = { ...prev };
-                          delete next[slotFish.id];
-                          return next;
-                        });
-                      }}
-                      className="absolute right-1.5 top-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/90 text-slate-400 hover:text-rose-600 cursor-pointer"
-                    >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-
-            {selectedSpecies.length > 0 && (
-              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11.5px]">
-                <span className="text-slate-400">
-                  {isEn ? `${selectedSpecies.length} / 4 selected` : `已选 ${selectedSpecies.length} / 4 种`}
-                </span>
-                <div className="flex items-center gap-3">
-                  {savedDraft && (
-                    <button
-                      type="button"
-                      data-action-id="compatibility.restore-saved-draft"
-                      onClick={restoreSavedDraft}
-                      className="font-bold text-[#1E3F4B] hover:underline cursor-pointer"
-                    >
-                      {isEn ? 'Restore' : '恢复上次'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateSpeciesIds([]);
-                      setSelectedQuantitiesById({});
-                      setPlannedLifeStageById({});
-                    }}
-                    className="font-semibold text-slate-400 hover:text-rose-600 cursor-pointer"
-                  >
-                    {isEn ? 'Clear' : '清空'}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-          {selectedSpeciesOverview.length === 1 && (
-            <section data-ui-block="compatibility-species-basics"
-              aria-label="已选物种的基础信息"
-              className="rounded-[22px] border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-              <div className="mb-3 flex flex-wrap items-end justify-between gap-1.5">
-                <h2 className="text-[15px] font-extrabold text-slate-900">已选物种 · 基础信息</h2>
-                <span className="text-[11px] text-slate-500">
-                  {selectedSpeciesOverview.length} 种鱼 · 先看各自条件，再看下方混养结论
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
-                {selectedSpeciesOverview.map(({ fish, facts }) => {
-                  const baseBinomial = fish.scientificName?.includes(' var.')
-                    ? fish.scientificName.split(' var.')[0].trim().toLowerCase()
-                    : null;
-                  const parentFish = baseBinomial
-                    ? fishData.find(candidate => candidate.id !== fish.id && candidate.scientificName?.trim().toLowerCase() === baseBinomial)
-                    : undefined;
-                  const parentFacts = parentFish ? getCompatibilitySpeciesOverview(parentFish) : null;
-                  const resolveField = <T extends { value: string; reviewed: boolean }>(field: T, parentField?: T) => {
-                    if (field.value !== '待核验') return { ...field, fromParent: false };
-                    if (parentField && parentField.value !== '待核验') {
-                      return { value: parentField.value, reviewed: false, fromParent: true };
-                    }
-                    return { ...field, fromParent: false };
-                  };
-                  const displayFields = ([
-                    ['水温', 'temperature', resolveField(facts.temperature, parentFacts?.temperature)],
-                    ['pH', 'ph', resolveField(facts.ph, parentFacts?.ph)],
-                    ['GH', 'gh', resolveField(facts.gh, parentFacts?.gh)],
-                    ['生活环境', 'environment', resolveField(facts.environment, parentFacts?.environment)],
-                    ['性格习性', 'temperament', resolveField(facts.temperament, parentFacts?.temperament)],
-                    ['饲养空间', 'space', resolveField(facts.space, parentFacts?.space)],
-                  ] as const);
-                  const hasParentFallback = displayFields.some(([, , f]) => f.fromParent);
-                  return (
-                  <article key={fish.id} data-ui-block="compatibility-species-basic-card"
-                    data-species-id={fish.id}
-                    className="min-w-0 rounded-[16px] border border-slate-200 bg-slate-50/60 p-3.5">
-                    <div className="mb-3 flex min-w-0 items-center gap-2.5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
-                        <img src={getDisplayImage(fish)} alt={fish.name}
-                          className="h-9 w-9 object-contain" referrerPolicy="no-referrer" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-[13px] font-extrabold text-slate-900">
-                          {getSpeciesNameLocalized(fish, isEn)}
-                        </h3>
-                        <p className="truncate text-[10px] italic text-slate-500">{fish.scientificName}</p>
-                      </div>
-                      {facts.identityHeld && (
-                        <span className="shrink-0 rounded-md bg-[#F4F7F8] px-2 py-1 text-[10px] font-semibold text-[#1E3F4B]">
-                          {hasParentFallback && parentFish ? `参考${parentFish.name}` : '请确认品系'}
-                        </span>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-                      {displayFields.map(([label, key, field]) => (
-                        <div key={key} data-species-field={key} className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-500">
-                            <span>{label}</span>
-                            {!field.reviewed && (
-                              <span className={`text-[9px] ${field.fromParent ? 'text-[#526D74]' : 'text-amber-700'}`}>
-                                {field.fromParent ? '原种参考' : field.value === '待核验' ? '待补' : '参考'}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 break-words text-[12px] font-bold leading-5 text-slate-800">
-                            {field.value}
-                          </p>
-                          {key === 'environment' && facts.environmentNote && (
-                            <p data-species-environment-note
-                              className="mt-1 break-words text-[10px] font-medium leading-4 text-slate-500">
-                              {facts.environmentNote}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-                  );
-                })}
-              </div>
-              {sharedWaterConditions.length > 0 && (
-                <div data-ui-block="compatibility-reviewed-water-compare"
-                  className="mt-4 border-t border-slate-100 pt-3">
-                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-1">
-                    <h3 className="text-[12px] font-bold text-slate-900">共同水质条件</h3>
-                    <span className="text-[10px] text-slate-500">对照可靠的养护范围</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {sharedWaterConditions.map(condition => (
-                      <div key={condition.key} data-condition-field={condition.key}
-                        data-condition-status={condition.status}
-                        className="min-w-0 border-l-2 border-slate-200 pl-2">
-                        <p className="text-[10px] font-medium text-slate-500">{condition.label}</p>
-                        <p className={
-                          condition.status === 'no_overlap'
-                            ? 'mt-0.5 break-words text-[12px] font-extrabold leading-5 text-rose-700'
-                            : condition.status === 'boundary_only'
-                              ? 'mt-0.5 break-words text-[12px] font-bold leading-5 text-amber-800'
-                              : condition.status === 'not_reviewed'
-                                ? 'mt-0.5 break-words text-[12px] font-medium leading-5 text-slate-500'
-                                : 'mt-0.5 break-words text-[12px] font-bold leading-5 text-slate-800'
-                        }>{condition.display}</p>
-                        <p className="mt-0.5 text-[10px] leading-4 text-slate-500">
-                          {condition.status === 'no_overlap' ? '条件冲突'
-                            : condition.status === 'boundary_only' ? '仅边界重合'
-                              : condition.status === 'not_reviewed' ? '缺少可靠数据' : '存在交集'}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  {selectedSpeciesOverview.some(item => item.facts.identityHeld)
-                    && sharedWaterConditions.some(condition => condition.status === 'not_reviewed') && (
-                    <div data-ui-block="compatibility-reviewed-water-why-pending"
-                      className="mt-3 rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 text-[11px] leading-5 text-amber-900">
-                      <p>暂时无法确认共同水质：{selectedSpeciesOverview.filter(item => item.facts.identityHeld)
-                        .map(item => item.fish.name).join('、')}的品种可能有不同类型，请先确认具体品系；不能直接把其他品系的参考值当成混养条件。</p>
-                      {selectedSpeciesOverview.filter(item => !item.facts.identityHeld
-                        && (item.facts.temperature.reviewed || item.facts.ph.reviewed)).map(item => (
-                        <p key={item.fish.id} data-reviewed-fish={item.fish.id} className="mt-1">
-                          {item.fish.name}的参考条件：
-                          {[
-                            item.facts.temperature.reviewed ? '水温 ' + item.facts.temperature.value : null,
-                            item.facts.ph.reviewed ? 'pH ' + item.facts.ph.value : null,
-                          ].filter(Boolean).join(' · ')}。这些是该鱼自己的适宜范围，不代表两种鱼已有共同适宜范围。
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {selectedAquarium && existingResidentSpecies.length >= 2 && (onRecordExistingObservation || onViewAquarium) && (
-                <div data-ui-block="compatibility-existing-observation-entry"
-                  className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                  <p className="max-w-[35rem] text-[11px] leading-5 text-slate-600">
-                    当前已登记组合的初步判断：<strong>{result.level === 'not_recommended' ? '不建议' : result.level === 'caution' ? '需要谨慎' : result.level === 'insufficient_data' ? '还不能确定' : result.level === 'compatible' ? '初筛未见冲突' : '尚待确认'}</strong>。可以记录实际观察，但暂未发现异常不代表一定安全，待测的鱼也不会自动加入鱼缸。                  </p>
-                  <button type="button"
-                    data-action-id="compatibility.observe-existing-cohabitation"
-                    onClick={() => {
-                      if (onRecordExistingObservation) onRecordExistingObservation(selectedAquarium.id);
-                      else if (onViewAquarium) onViewAquarium();
-                      else setResultFeedback('本次结果仅作待测；请从“我的鱼缸”进入观察记录。');
-                    }}
-                    className="min-h-10 shrink-0 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 hover:bg-slate-50">
-                    已经这样养了 · 记录观察
-                  </button>
-                </div>
-              )}
-              <p className="mt-3 text-[10.5px] leading-4 text-slate-500">
-                有可靠依据的养护条件可用于判断；仅供参考的数值不能证明两种鱼适合一起养。              </p>
-            </section>
-          )}
-          {isStandby ? (
-            /* Friendly Novice Standby State */
-            <div className="rounded-[22px] border border-black/6 bg-white p-6 text-left shadow-xs">
-              <h3 className="text-[18px] font-extrabold tracking-tight text-[#1E3F4B]">
-                {hasRealResidents
-                  ? (isEn
-                      ? `${totalResidentTails} fish in tank — pick new mates`
-                      : `缸里已有 ${totalResidentTails} 条鱼，点左侧加新鱼测算`)
-                  : (isEn
-                      ? 'Pick 2 fish to check if they can share a tank'
-                      : '选 2 种鱼，立刻看能不能一起养')}
-              </h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-                {isEn
-                  ? 'We compare temperature, pH, temperament, and tank space for you. Or tap a popular combo below:'
-                  : '自动帮你对照水温、pH、性格和游水空间，不用自己查表。也可以直接点下面的热门组合试试：'}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {[
-                  { label: isEn ? 'Guppy + Neon Tetra' : '孔雀鱼 + 红绿灯', names: [['孔雀鱼'], ['红绿灯']] },
-                  { label: isEn ? 'Guppy + Corydoras' : '孔雀鱼 + 鼠鱼', names: [['孔雀鱼'], ['青铜鼠', '熊猫鼠', '咖啡鼠', '鼠鱼']] },
-                  { label: isEn ? 'Betta + Neon Tetra' : '泰国斗鱼 + 红绿灯', names: [['泰国斗鱼', '斗鱼'], ['红绿灯']] },
-                ].map(combo => (
-                  <button
-                    key={combo.label}
-                    type="button"
-                    onClick={() => {
-                      const ids = combo.names
-                        .map(candidates => {
-                          for (const name of candidates) {
-                            const match = fishData.find(f => isCompatibilityLivestock(f) && (f.name === name || f.name.includes(name)));
-                            if (match) return match.id;
-                          }
-                          return null;
-                        })
-                        .filter((id): id is string => Boolean(id));
-                      if (ids.length >= 2) {
-                        updateSpeciesIds(Array.from(new Set(ids)));
-                        setMobileStudioTab('diagnosis');
-                      }
-                    }}
-                    className="rounded-2xl border border-slate-200/80 bg-[#F7F5F0] px-3.5 py-2 text-[12.5px] font-bold text-[#1E3F4B] transition-colors hover:border-[#1E3F4B]/30 hover:bg-[#EBF2F4] cursor-pointer"
-                  >
-                    {combo.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-5 lg:hidden">
+          {/* Visual-First Aquarium Cross-Section + Temperature Ruler + Load Gauge */}
+          <VisualCompatibilityStage
+            selectedSpecies={selectedSpecies}
+            tankName={selectedAquarium?.name}
+            tankVolumeLiters={tankVolumeLiters}
+            overallLevel={
+              selectedSpecies.length < 2
+                ? 'empty'
+                : result.level === 'not_recommended' || clearlyBlockedPairs.length > 0
+                  ? 'danger'
+                  : result.level === 'caution' || pairDecisions.some((p) => p.status === 'caution')
+                    ? 'caution'
+                    : 'ok'
+            }
+            overallHeadline={
+              result.level === 'not_recommended' || clearlyBlockedPairs.length > 0
+                ? (isEn ? 'Not compatible · conflict risk' : '不可混养 · 存在冲突')
+                : result.level === 'caution' || pairDecisions.some((p) => p.status === 'caution')
+                  ? (isEn ? 'Caution · check conditions' : '谨慎混养 · 留意条件')
+                  : (isEn ? 'Compatible · peaceful layers' : '可以混养 · 分层共存')
+            }
+            pairSummaries={pairDecisions.map((pair) => ({
+              speciesAId: pair.speciesA.id,
+              speciesBId: pair.speciesB.id,
+              severity:
+                pair.status === 'not_recommended'
+                  ? 'danger'
+                  : pair.status === 'caution'
+                    ? 'warning'
+                    : 'ok',
+              reason:
+                pair.status === 'not_recommended'
+                  ? (isEn ? 'Conflict risk' : '捕食/攻击风险')
+                  : pair.status === 'caution'
+                    ? (isEn ? 'Needs caution' : '需留意条件')
+                    : undefined,
+            }))}
+            isEn={isEn}
+            getSpeciesName={(fish) => getSpeciesNameLocalized(fish, isEn)}
+            onRemoveSpecies={(speciesId) => {
+              updateSpeciesIds((prev) => prev.filter((id) => id !== speciesId));
+              setSelectedQuantitiesById((prev) => {
+                const next = { ...prev };
+                delete next[speciesId];
+                return next;
+              });
+            }}
+            onClearAll={() => {
+              updateSpeciesIds([]);
+              setSelectedQuantitiesById({});
+              setPlannedLifeStageById({});
+            }}
+            onScrollToPicker={() =>
+              selectionPaneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            onCreateSeparateTank={onCreateTank}
+          />
+          {selectedSpecies.length < 2 ? (
+            <div className="flex flex-wrap items-center gap-2 px-1 py-0.5">
+              <span className="text-[11.5px] font-medium text-[#6B828D]">
+                {isEn ? 'Popular combos:' : '常见搭配一键试：'}
+              </span>
+              {[
+                { label: isEn ? 'Guppy + Neon Tetra' : '孔雀鱼 + 红绿灯', names: [['孔雀鱼'], ['红绿灯']] },
+                { label: isEn ? 'Guppy + Corydoras' : '孔雀鱼 + 鼠鱼', names: [['孔雀鱼'], ['青铜鼠', '熊猫鼠', '咖啡鼠', '鼠鱼']] },
+                { label: isEn ? 'Betta + Neon Tetra' : '泰国斗鱼 + 红绿灯', names: [['泰国斗鱼', '斗鱼'], ['红绿灯']] },
+              ].map((combo) => (
                 <button
+                  key={combo.label}
                   type="button"
-                  onClick={() => setMobileStudioTab('selection')}
-                  className="rounded-full bg-[#1E3F4B] hover:bg-[#2A5B6C] px-4 py-2 text-[12.5px] font-bold text-white shadow-2xs cursor-pointer"
-                >
-                  {isEn ? 'Choose Fish →' : '去选鱼 →'}
-                </button>
-              </div>
-            </div>
-          ) : isTestingSingleSpecies && singleCandidateSpecies ? (
-            /* Single Species Tank Admission Card */
-            <div className="rounded-[20px] border border-neutral-200 bg-white p-5 shadow-xs text-left">
-              {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 pb-3 border-b border-neutral-100">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6F8] border border-[#1E3F4B]/15 px-3 py-1 text-[11px] font-bold text-[#1E3F4B]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#1E3F4B]" />
-                  <span>单物种鱼缸准入与环境契合度诊断</span>
-                </div>
-                <span className={`text-[11px] font-bold px-3 py-0.5 rounded-full border shadow-2xs ${
-                  isSingleFitOverall
-                    ? 'bg-[#EFF6F8] text-[#1E3F4B] border-[#1E3F4B]/25'
-                    : 'bg-amber-100 text-amber-900 border-amber-300'
-                }`}>
-                  {isSingleFitOverall ? '🟢 已记录的基础条件符合推荐范围（并非入缸许可）' : (!singleTempRange || !singlePhRange || singleMinTankVolume === null) ? '🟡 缺少可靠养护数据，暂不能入缸' : (targetTankTemp === null || targetTankPh === null || tankVolumeLiters === null) ? '🟡 请补充鱼缸实际数据' : '🟡 当前条件需要核对'}
-                </span>
-              </div>
-
-              {/* Species Hero Card */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-[16px] bg-neutral-50/80 border border-neutral-200/70 mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-2xl shadow-2xs">
-                    🐟
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-serif text-[17px] font-bold text-slate-900">{getSpeciesNameLocalized(singleCandidateSpecies, isEn)}</h3>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-neutral-200/80 text-neutral-700">
-                        {singleCandidateSpecies.category || '淡水观赏'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-ink/50 italic">{singleCandidateSpecies.scientificName || 'Scientific Species'}</p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 text-[11px]">
-                  <span className="px-2.5 py-1 rounded-lg bg-white border border-neutral-200 text-neutral-700 font-medium">
-                    {singleApprovedFacts?.space.reviewed ? `建议空间：${singleApprovedFacts.space.value}` : '成体与空间信息待补'}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-white border border-neutral-200 text-neutral-700 font-medium">
-                    性情：{singleApprovedFacts?.temperament.reviewed ? singleApprovedFacts.temperament.value : '暂无可靠信息'}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-white border border-neutral-200 text-neutral-700 font-medium">
-                    水层：暂无可靠信息
-                  </span>
-                </div>
-              </div>
-
-              {/* 4 Metric Dimension Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-                {/* 1. Temp */}
-                <div className="rounded-[14px] border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10.5px] font-bold text-neutral-500">水温适配</span>
-                    <Thermometer className="h-4 w-4 text-[#1E3F4B]" />
-                  </div>
-                  <div className="text-[13px] font-black text-ink">
-                    {targetTankTemp !== null ? `${targetTankTemp}°C` : '水温未记录'} <span className="text-[10px] text-neutral-400 font-normal">/ {singleTempRange ? `推荐 ${singleTempRange[0]}～${singleTempRange[1]}°C` : '该物种水温信息待补'}</span>
-                  </div>
-                  <p className={`text-[10.5px] font-medium mt-1 ${isSingleTempMatch ? 'text-[#1E3F4B]' : 'text-amber-700'}`}>
-                    {!singleTempRange ? '缺少可靠适温数据，暂不能判断入缸条件' : targetTankTemp === null ? '请记录实际水温，再检查是否合适' : isSingleTempMatch ? '✓ 实测水温在推荐范围内' : '当前水温偏离推荐范围，请核对实测值'}
-                  </p>
-                </div>
-
-                {/* 2. pH */}
-                <div className="rounded-[14px] border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10.5px] font-bold text-neutral-500">酸碱度 pH</span>
-                    <Droplets className="h-4 w-4 text-[#1E3F4B]" />
-                  </div>
-                  <div className="text-[13px] font-black text-ink">
-                    {targetTankPh !== null ? `pH ${targetTankPh}` : 'pH 未记录'} <span className="text-[10px] text-neutral-400 font-normal">/ {singlePhRange ? `推荐 ${singlePhRange[0]}～${singlePhRange[1]}` : '该物种 pH 信息待补'}</span>
-                  </div>
-                  <p className={`text-[10.5px] font-medium mt-1 ${isSinglePhMatch ? 'text-[#1E3F4B]' : 'text-amber-700'}`}>
-                    {!singlePhRange ? '缺少可靠 pH 数据，暂不能判断入缸条件' : targetTankPh === null ? '请记录实际 pH，再检查是否合适' : isSinglePhMatch ? '✓ 实测 pH 在推荐范围内' : '当前 pH 偏离推荐范围，请核对实测值'}
-                  </p>
-                </div>
-
-                {/* 3. Volume */}
-                <div className="rounded-[14px] border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10.5px] font-bold text-neutral-500">水体容积与负荷</span>
-                    <Box className="h-4 w-4 text-[#1E3F4B]" />
-                  </div>
-                  <div className="text-[13px] font-black text-ink">
-                    {tankVolumeLiters !== null ? `${tankVolumeLiters}L（估算）` : '容量未记录'} <span className="text-[10px] text-neutral-400 font-normal">/ {singleMinTankVolume !== null ? `参考最低 ≥${singleMinTankVolume}L` : '该物种最低水体信息待补'}</span>
-                  </div>
-                  <p className={`text-[10.5px] font-medium mt-1 ${isSingleVolumeMatch ? 'text-[#1E3F4B]' : 'text-amber-700'}`}>
-                    {singleMinTankVolume === null ? '缺少可靠缸容数据，不能凭默认容量判断' : tankVolumeLiters === null ? '请补充鱼缸长宽高，不能凭默认容量判断' : isSingleVolumeMatch ? '✓ 估算水体达到该鱼最低参考值，仍须核对缸长与总数量' : '当前水体低于该鱼最低参考值'}
-                  </p>
-                </div>
-
-                {/* 4. Substrate & Layer */}
-                <div className="rounded-[14px] border border-neutral-200/80 bg-white p-3.5 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10.5px] font-bold text-neutral-500">底质与造景相容</span>
-                    <Layers className="h-4 w-4 text-[#1E3F4B]" />
-                  </div>
-                  <div className="text-[13px] font-black text-ink truncate">
-                    {selectedAquarium?.substrate || '底质未记录'} <span className="text-[10px] text-neutral-400 font-normal">/ 活动水层信息待补</span>
-                  </div>
-                  <p className="text-[10.5px] text-[#1E3F4B] font-medium mt-1">
-                    底质、活动层与真实习性仍需按该物种来源核对
-                  </p>
-                </div>
-              </div>
-
-              {/* Multi-species Clash Hint Prompt */}
-              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-2 w-2 rounded-full bg-[#EFF6F8]0 animate-pulse" />
-                  <div>
-                    <span className="text-[12px] font-bold text-slate-800 mr-2">
-                      💡 准备混养其他鱼虾？
-                    </span>
-                    <span className="text-[11.5px] text-slate-600">
-                      再选 1 种鱼，就能比较水质、体型、空间和行为风险；条件不清楚时不会直接建议入缸。
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[11px] text-[#1E3F4B] font-bold bg-[#EFF6F8] px-2.5 py-1 rounded-md shrink-0 self-start sm:self-auto">
-                  当前已选：1 种
-                </span>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-neutral-100">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      if (onSaveToWishlist) await onSaveToWishlist([singleCandidateSpecies.id]);
-                      else addSpeciesFavorite(singleCandidateSpecies.id);
-                      setResultFeedback(`已将【${singleCandidateSpecies.name}】加入心仪种草单！`);
-                    } catch {
-                      setResultFeedback('加入心仪清单失败，请重试。');
+                  onClick={() => {
+                    const ids = combo.names
+                      .map((candidates) => {
+                        for (const name of candidates) {
+                          const match = fishData.find(
+                            (f) => isCompatibilityLivestock(f) && (f.name === name || f.name.includes(name))
+                          );
+                          if (match) return match.id;
+                        }
+                        return null;
+                      })
+                      .filter((id): id is string => Boolean(id));
+                    if (ids.length >= 2) {
+                      updateSpeciesIds(Array.from(new Set(ids)));
+                      setMobileStudioTab('diagnosis');
                     }
                   }}
-                  className="px-4 py-2 rounded-full border border-neutral-300 bg-white text-[12px] font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-all cursor-pointer"
+                  className="rounded-full bg-[#F2F7FA] px-3 py-1.5 text-[12px] font-semibold text-[#162A33] transition hover:bg-[#E4EFF5] active:scale-95 cursor-pointer"
                 >
-                  加入心仪种草单 (暂不入缸)
+                  {combo.label}
                 </button>
-
-                {selectedAquarium ? (
-                  <button
-                    type="button"
-                    disabled={isAddingToAquarium}
-                    onClick={async () => {
-                      // Single-species checkout obeys the same policy as full comparison.
-                      if (resultAddPolicy !== 'allow') {
-                        handlePrimaryResultAction();
-                        return;
-                      }
-                      if (onAddToAquarium) {
-                        setIsAddingToAquarium(true);
-                        try {
-                          await onAddToAquarium([{
-                            fishId: singleCandidateSpecies.id,
-                            quantity: selectedQuantitiesById[singleCandidateSpecies.id] || 1,
-                          }], selectedAquarium.id);
-                          setAddedSpeciesIds(prev => [...prev, singleCandidateSpecies.id]);
-                          setResultFeedback(`已将【${singleCandidateSpecies.name}】成功写入鱼缸「${selectedAquarium.name}」！`);
-                        } catch {
-                          setResultFeedback('写入鱼缸失败，请重试。');
-                        } finally {
-                          setIsAddingToAquarium(false);
-                        }
-                      }
-                    }}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1E3F4B] text-white text-[12px] font-black hover:bg-[#2A5B6C] shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {isAddingToAquarium ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>正在写入鱼缸...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{resultAddPolicy === 'complete_information'
-                          ? (selectedAquarium && onRequestTankInfo && getCompatibilityMissingExplanation(result.ruleResult).missingTank.some(code => code !== 'recorded_life_stage_missing' && code !== 'tank_missing')
-                              ? '先补充鱼缸信息' : '保存备选（暂不入缸）')
-                          : resultAddPolicy === 'block' ? '调整选择' : '记录实际入缸'}</span>                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs">→</span>
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    data-action-id="compatibility.single-create-tank"
-                    disabled={!onCreateTank && !onViewAquarium}
-                    onClick={() => {
-                      // The existing caller supplies an actual create route; opening
-                      // the aquarium index instead breaks this clearly labeled action.
-                      if (onCreateTank) onCreateTank();
-                      else if (onViewAquarium) onViewAquarium();
-                    }}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1E3F4B] text-white text-[12px] font-black hover:bg-[#2A5B6C] shadow-sm transition-all cursor-pointer"
-                  >
-                    <span>{onCreateTank ? '新建我的鱼缸' : onViewAquarium ? '打开我的鱼缸' : '鱼缸入口不可用'}</span>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-xs">→</span>
-                  </button>
-                )}
-              </div>
+              ))}
             </div>
           ) : (
-            /* Active Studio Workspace */
-            <>
-              {/* One readable decision; detailed science is optional. */}
-              {(() => {
-                // If tank mode returned insufficient_data purely due to unset tank dimensions,
-                // evaluate the species combination directly so the user gets a real verdict.
-                const speciesFallback = (result.level === "insufficient_data" || result.level === "empty") && selectedSpecies.length >= 2
-                  ? evaluateCompatibilityDecision({
-                      items: selectedItems.map(item => ({
-                        species: item.species,
-                        quantity: item.quantity,
-                        origin: 'candidate' as const,
-                      })),
-                    }).aggregateResult
-                  : null;
-                // For an actual aquarium, canonical planned-addition evidence
-                // wins over a preliminary species-only attribute screen.
-                const activeRuleResult = evaluationAquarium && result.ruleResult
-                  ? result.ruleResult
-                  : speciesFallback && speciesFallback.status !== "insufficient_data"
-                    ? speciesFallback : result.ruleResult;
-                const effectiveLevel = (activeRuleResult?.status || (result.level === "empty" ? "insufficient_data" : result.level)) as "compatible" | "caution" | "not_recommended" | "insufficient_data";
+            <div className="space-y-2.5">
+              <div className="rounded-[20px] bg-white px-4 py-3.5 shadow-[0_6px_20px_-12px_rgba(22,42,51,0.1)] ring-1 ring-[#1E3F4B]/[0.06]">
+                <p className="text-[12.5px] leading-relaxed text-[#3E5763]">
+                  {result.level === 'not_recommended' || clearlyBlockedPairs.length > 0
+                    ? (result.decision?.summary ||
+                        result.reasons[0] ||
+                        (isEn
+                          ? 'High predation or aggression risk detected. Keep these species in separate tanks.'
+                          : '存在捕食、追咬或环境硬冲突，不建议放在同一个鱼缸里饲养。'))
+                    : result.level === 'caution' || pairDecisions.some((p) => p.status === 'caution')
+                      ? (result.decision?.summary ||
+                          (isEn
+                            ? 'Can cohabit with adequate tank space, hiding spots, and stable water.'
+                            : '需要注意群养数量、躲避空间与喂食分配，入缸前三天多留意有没有追尾。'))
+                      : (isEn
+                          ? 'Peaceful temperaments and compatible water range — suitable tankmates.'
+                          : '性情温和、适温重合且水层分布协调，适合同缸混养。')}
+                </p>
 
-                // Shared temperature & pH can be visualized only from reviewed ranges.
-                const tempRanges = selectedSpecies
-                  .map(f => {
-                    const range = getCompatibilitySpeciesOverview(f).reviewedRanges.temperature;
-                    return range ? { fish: f, min: range.min, max: range.max } : null;
-                  })
-                  .filter((x): x is { fish: Fish; min: number; max: number } => Boolean(x));
-                const phRanges = selectedSpecies
-                  .map(f => {
-                    const range = getCompatibilitySpeciesOverview(f).reviewedRanges.ph;
-                    return range ? { fish: f, min: range.min, max: range.max } : null;
-                  })
-                  .filter((x): x is { fish: Fish; min: number; max: number } => Boolean(x));
-                const allTempReviewed = tempRanges.length === selectedSpecies.length;
-                const allPhReviewed = phRanges.length === selectedSpecies.length;
-                const sharedTempMin = allTempReviewed && tempRanges.length >= 2 ? Math.max(...tempRanges.map(t => t.min)) : null;
-                const sharedTempMax = allTempReviewed && tempRanges.length >= 2 ? Math.min(...tempRanges.map(t => t.max)) : null;
-                const sharedPhMin = allPhReviewed && phRanges.length >= 2 ? Math.max(...phRanges.map(t => t.min)) : null;
-                const sharedPhMax = allPhReviewed && phRanges.length >= 2 ? Math.min(...phRanges.map(t => t.max)) : null;
-                const tempGap = allTempReviewed && sharedTempMin !== null && sharedTempMax !== null && sharedTempMin > sharedTempMax
-                  ? Number((sharedTempMin - sharedTempMax).toFixed(2))
-                  : 0;
-                const phGap = allPhReviewed && sharedPhMin !== null && sharedPhMax !== null && sharedPhMin > sharedPhMax
-                  ? Number((sharedPhMin - sharedPhMax).toFixed(2))
-                  : 0;
-                const isTempConflict = tempGap > 2;
-                const isPhConflict = phGap > 0.8;
-                const isNarrowTemp = allTempReviewed && sharedTempMin !== null && sharedTempMax !== null &&
-                  ((tempGap > 0 && tempGap <= 2) || (tempGap === 0 && (sharedTempMax - sharedTempMin) < 2));
-                const isNeutralPhTouch = allPhReviewed && sharedPhMin !== null && sharedPhMax !== null &&
-                  sharedPhMin <= sharedPhMax && sharedPhMin >= 6.5 && sharedPhMax <= 7.5;
-                const isNarrowPh = allPhReviewed && sharedPhMin !== null && sharedPhMax !== null &&
-                  ((phGap > 0 && phGap <= 0.8) || (phGap === 0 && (sharedPhMax - sharedPhMin) <= 0.3 && !isNeutralPhTouch));
-                const coolFish = isNarrowTemp
-                  ? tempRanges
-                      .filter(t => t.max <= 23 && (!hasRealResidents || candidateSpecies.some(candidate => candidate.id === t.fish.id)))
-                      .sort((a, b) => a.max - b.max)[0]?.fish
-                  : undefined;
-                const warmFish = isNarrowTemp
-                  ? [...tempRanges].sort((a, b) => b.min - a.min)[0]?.fish
-                  : undefined;
-                const acidicFish = isNarrowPh
-                  ? [...phRanges].sort((a, b) => a.max - b.max)[0]?.fish
-                  : undefined;
-                const alkalineFish = isNarrowPh
-                  ? [...phRanges].sort((a, b) => b.min - a.min)[0]?.fish
-                  : undefined;
-                const phOverlapText = sharedPhMin !== null && sharedPhMax !== null
-                  ? (sharedPhMin === sharedPhMax ? `${sharedPhMin}` : `${sharedPhMin}–${sharedPhMax}`)
-                  : "";
+                {(result.level === 'not_recommended' || result.level === 'caution') &&
+                  screenedAlternatives.length > 0 &&
+                  alternativeTarget && (
+                    <div className="mt-3 border-t border-[#1E3F4B]/[0.06] pt-2.5">
+                      <span className="mb-1.5 block text-[11px] font-semibold text-[#6B828D]">
+                        {isEn
+                          ? `Peaceful alternatives to ${getSpeciesNameLocalized(alternativeTarget, isEn)}:`
+                          : `可替换「${getSpeciesNameLocalized(alternativeTarget, isEn)}」的温和伙伴：`}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {screenedAlternatives.slice(0, 3).map((alt) => (
+                          <button
+                            key={alt.species.id}
+                            type="button"
+                            onClick={() => {
+                              const dropId = alternativeTarget.id;
+                              if (selectedAquarium?.fishes?.some((item) => item.fishId === dropId)) {
+                                updateSpeciesIds((prev) =>
+                                  prev.includes(alt.species.id) ? prev : [...prev, alt.species.id]
+                                );
+                              } else {
+                                updateSpeciesIds((prev) => {
+                                  const next = prev.filter((id) => id !== dropId);
+                                  return next.includes(alt.species.id) ? next : [...next, alt.species.id];
+                                });
+                              }
+                              setSelectedQuantitiesById((prev) => ({
+                                ...prev,
+                                [alt.species.id]: prev[alt.species.id] || 1,
+                              }));
+                              setResultFeedback(`已试配温和伙伴「${alt.species.name}」`);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F7FA] px-2.5 py-1 text-[11.5px] font-semibold text-[#162A33] transition hover:bg-[#E3EFF5] cursor-pointer"
+                          >
+                            <img
+                              src={getDisplayImage(alt.species)}
+                              alt={alt.species.name}
+                              className="h-4 w-5 object-contain"
+                              referrerPolicy="no-referrer"
+                            />
+                            <span>{getSpeciesNameLocalized(alt.species, isEn)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                // Clean rules: filter out raw English minimumGroupSize spam and merge into 1 friendly schooling tip
-                const rawRules = [
-                  ...(activeRuleResult?.blockingRules || []),
-                  ...(activeRuleResult?.warningRules || []),
-                ];
-                const groupRules = rawRules.filter(r => r.code === "minimum_group_not_met" || /minimumGroupSize/i.test(r.evidence || ""));
-                const cleanRules = rawRules.filter(r => r.code !== "minimum_group_not_met" && !/minimumGroupSize/i.test(r.evidence || ""));
-                const mergedGroupTip = groupRules.length > 0
-                  ? groupRules
-                      .map(r => {
-                        const fishName = selectedSpecies.find(f => r.affectedSpeciesIds?.includes(f.id))?.name;
-                        const count = String(r.evidence || "").match(/(\d+)\s*。?$/)?.[1];
-                        return fishName && count ? `${fishName} ${count} 条+` : null;
-                      })
-                      .filter(Boolean)
-                      .join("、")
-                  : "";
-
-                // Layer 1 (Presentation-only): Relaxed realistic home-aquarium evaluation across all species.
-                // Hard physical/behavioral blockers still warn clearly; neutral pH boundaries and academic
-                // proof-gate gaps no longer block normal fishkeeping combinations.
-                const tensionPoints: Array<{ title: string; detail: string }> = [];
-                if (isTempConflict) {
-                  tensionPoints.push({
-                    title: isEn ? `Temperature gap (${tempGap}°C)` : `水温相差较大（约 ${tempGap}°C）`,
-                    detail: isEn
-                      ? "Reviewed temperature ranges differ by more than 2°C; keep these species in separate tanks."
-                      : "各物种适宜水温差距超过 2°C，长期同缸难以折中，建议分缸饲养。",
-                  });
-                } else if (isNarrowTemp && sharedTempMin !== null && sharedTempMax !== null) {
-                  tensionPoints.push({
-                    title: tempGap > 0
-                      ? (isEn ? `Slight temp gap (~${tempGap}°C)` : `适宜水温略差约 ${tempGap}°C`)
-                      : (isEn ? `Narrow shared temperature (${sharedTempMin}–${sharedTempMax}°C)` : `共同水温较窄（${sharedTempMin}–${sharedTempMax}°C）`),
-                    detail: coolFish && warmFish && coolFish.id !== warmFish.id
-                      ? `「${coolFish.name}」偏喜凉，「${warmFish.name}」偏喜暖；日常用加热棒稳控水温通常可适应，或优先替换「${coolFish.name}」。`
-                      : "重合水温窗口较窄，日常稳定控温即可。",
-                  });
-                }
-                if (isPhConflict) {
-                  tensionPoints.push({
-                    title: isEn ? `pH gap (${phGap})` : `pH 相差较大（约 ${phGap}）`,
-                    detail: isEn
-                      ? "Reviewed pH ranges differ by more than 0.8; long-term co-housing risks water stress."
-                      : "各物种适宜 pH 差距超过 0.8，长期混养容易造成水质应激。",
-                  });
-                } else if (isNarrowPh) {
-                  tensionPoints.push({
-                    title: phGap > 0
-                      ? (isEn ? `Slight pH gap (~${phGap})` : `适宜 pH 略差约 ${phGap}`)
-                      : (isEn ? `Narrow shared pH (${phOverlapText})` : `共同 pH 较窄（${phOverlapText}）`),
-                    detail: acidicFish && alkalineFish && acidicFish.id !== alkalineFish.id
-                      ? `「${acidicFish.name}」偏弱酸，「${alkalineFish.name}」偏弱碱；换水少量多次保持稳定通常可适应。`
-                      : "共同 pH 区间较窄，换水少量多次避免波动即可。",
-                  });
-                }
-                const meaningfulRules = cleanRules.filter(r => {
-                  const code = r.code || "";
-                  if (/^(positive_|insufficient_data|ph_boundary|ph_overlap|temperature_overlap_narrow|direct_pair|life_stage|catalog_.*_unverified|tank_.*_missing)/i.test(code)) {
-                    return false;
-                  }
-                  if (isNeutralPhTouch && /单一边界|一个交点|边界值相交/u.test(r.evidence || "")) {
-                    return false;
-                  }
-                  if (code === "temperature_range_conflict" && !isTempConflict) return false;
-                  if (code === "ph_range_conflict" && !isPhConflict) return false;
-                  return true;
-                });
-                for (const rule of meaningfulRules) {
-                  if (tensionPoints.length >= 3) break;
-                  const alreadyCovered =
-                    (isNarrowTemp && /temp|水温/i.test(`${rule.code} ${rule.title}`)) ||
-                    (isNarrowPh && /ph/i.test(`${rule.code} ${rule.title}`));
-                  if (!alreadyCovered) {
-                    tensionPoints.push({ title: rule.title, detail: rule.evidence });
-                  }
-                }
-
-                const hasRealBlocker = (activeRuleResult?.blockingRules || []).some(r => {
-                  const code = r.code || "";
-                  if (/^(positive_|ph_boundary|ph_overlap|insufficient_data)/i.test(code)) return false;
-                  if (code === "temperature_range_conflict" && tempGap <= 2) return false;
-                  if (code === "ph_range_conflict" && phGap <= 0.8) return false;
-                  return true;
-                });
-
-                const displayLevel: "compatible" | "caution" | "not_recommended" | "insufficient_data" =
-                  isTempConflict || isPhConflict || hasRealBlocker
-                    ? "not_recommended"
-                    : tensionPoints.length > 0
-                      ? "caution"
-                      : (allTempReviewed || allPhReviewed)
-                        ? "compatible"
-                        : "insufficient_data";
-
-                const missingParamSpecies = selectedSpecies
-                  .filter(f => {
-                    const ranges = getCompatibilitySpeciesOverview(f).reviewedRanges;
-                    return !ranges.temperature || !ranges.ph;
-                  })
-                  .map(f => f.name);
-
-                const headline = displayLevel === "not_recommended"
-                  ? (isEn ? "Not recommended in one tank" : "不建议放在同一缸")
-                  : displayLevel === "caution"
-                    ? isNarrowTemp && isNarrowPh
-                      ? (isEn ? "Caution: tight temp & pH" : "谨慎混养：留意水温与 pH 波动")
-                      : isNarrowTemp && coolFish
-                        ? (isEn ? `Caution: watch temp for ${coolFish.name}` : `谨慎混养：「${coolFish.name}」偏喜凉，留意控温`)
-                        : isNarrowPh
-                          ? (isEn ? "Caution: keep pH steady" : "谨慎混养：保持水质 pH 稳定")
-                          : (isEn ? "Caution: review key points" : "谨慎混养：先留意以下要点")
-                    : displayLevel === "compatible"
-                      ? (isEn ? "No clear conflict in the initial screening" : "初步看可以考虑混养")                      : (isEn ? "Some species parameters still pending" : "部分物种参数待补充，先核对水温与 pH");
-
-                const summary = displayLevel === "not_recommended"
-                  ? (tensionPoints[0]?.detail || cleanRules[0]?.evidence || activeRuleResult?.summary || "存在明确冲突，建议分缸饲养或替换冲突鱼种。")
-                  : displayLevel === "caution"
-                    ? (() => {
-                        const parts: string[] = [];
-                        if (isNarrowTemp && sharedTempMin !== null && sharedTempMax !== null) {
-                          parts.push(tempGap > 0 ? `水温差约 ${tempGap}°C` : `共同水温 ${sharedTempMin}–${sharedTempMax}°C`);
-                        }
-                        if (isNarrowPh && phOverlapText) {
-                          parts.push(phGap > 0 ? `pH 差约 ${phGap}` : `共同 pH ${phOverlapText}`);
-                        }
-                        if (parts.length > 0) {
-                          return coolFish
-                            ? `${parts.join("，")}；日常稳控水温或优先替换「${coolFish.name}」会更省心。`
-                            : `${parts.join("，")}；共同适宜区间较窄，先确认实际水质能否长期稳定，无法满足时应换鱼或分缸。`;
-                        }
-                        return (tensionPoints[0]?.detail || cleanRules[0]?.evidence || activeRuleResult?.summary || plainVerdictIntro || "")
-                          .replace(/minimumGroupSize/gi, "建议群养数")
-                          .trim();
-                      })()
-                    : displayLevel === "compatible"
-                      ? (() => {
-                          const tempText = sharedTempMin !== null && sharedTempMax !== null && tempGap === 0
-                            ? `推荐水温 ${sharedTempMin}–${sharedTempMax}°C`
-                            : "";
-                          const phText = isNeutralPhTouch && phOverlapText
-                             ? `共同 pH 仅接近 ${phOverlapText}，还需核对是否能长期稳定维持`
-                            : (phOverlapText && phGap === 0 ? `pH ${phOverlapText}` : "");
-                          const rangeText = [tempText, phText].filter(Boolean).join("，");
-                          const groupText = mergedGroupTip ? `；建议群养（${mergedGroupTip}）` : "";
-                           return rangeText
-                             ? `${rangeText}；基础项目暂未发现明确冲突${groupText}，仍需核对鱼缸空间及实际数量。`
-                             : `基础项目暂未发现明确冲突${groupText}；这不是直接入缸的许可。`;
-                        })()
-                      : missingParamSpecies.length > 0
-                        ? `「${missingParamSpecies.join("、")}」的水温或 pH 缺少可靠参考，暂时无法判断是否有共同的适宜范围。`
-                        : "还缺少关键养护信息，暂时不能确认是否适合一起养。";
-
-                const highlights = [
-                  ...tensionPoints,
-                  ...(mergedGroupTip ? [{ title: "建议成群养更壮胆", detail: mergedGroupTip }] : []),
-                ].slice(0, 3);
-
-                const codes = new Set(cleanRules.map(r => r.code));
-                const actionSteps: Array<{ title: string; detail: string }> = [];
-                // Never derive a minimum tank volume from unreviewed catalog display text.
-                const needsTankInfo = !selectedAquarium || !selectedAquarium.dimensions?.length || !selectedAquarium.targetTemperature || !selectedAquarium.ph;
-
-                if (displayLevel === "not_recommended") {
-                  if (codes.has("water_type_conflict") || codes.has("tank_catalog_water_type_mismatch")) {
-                    actionSteps.push({ title: "必须分缸饲养", detail: "淡水和海水环境完全相反，无法用同一口缸折中。" });
-                  }
-                  if (isTempConflict || codes.has("temperature_range_conflict")) {
-                    actionSteps.push({ title: "不要折中调温", detail: "适宜水温没有交集，强行同缸至少有一方会生病。" });
-                  }
-                  if (isPhConflict) {
-                    actionSteps.push({ title: "酸碱需求冲突，建议分缸", detail: "适宜 pH 没有交集，长期同缸易引起水质应激。" });
-                  }
-                  if (codes.has("predation_risk") || codes.has("species_tank_required") || codes.has("single_housing_required")) {
-                     actionSteps.push({ title: "分缸或按要求单养", detail: "出现有依据的捕食、攻击或单养限制时，不能仅靠躲避物解除风险。" });
-                  }
-                  if (actionSteps.length < 2) {
-                    actionSteps.push({ title: "不要强行同缸试错", detail: "存在明确冲突，建议分缸或点击上方按钮移除冲突鱼重测。" });
-                  }
-                } else if (displayLevel === "caution") {
-                  if (isNarrowTemp && coolFish) {
-                    actionSteps.push({
-                      title: `优先调整或替换「${coolFish.name}」`,
-                      detail: "喜凉与喜暖鱼混养长期负担大，换成同温区鱼种会省心很多。",
-                    });
-                  }
-                  if (isNarrowPh && phOverlapText) {
-                    actionSteps.push({
-                       title: `核对 pH ${phOverlapText} 是否能长期稳定维持`,
-                       detail: "共同区间很窄时，不要为了凑数值骤然调节水质；无法长期满足则建议换鱼或分缸。",
-                    });
-                  }
-                  if (codes.has("fin_nipping_target_vulnerability") || codes.has("reviewed_behavior_fin_nipping_context")) {
-                    actionSteps.push({ title: "加遮挡并盯着鱼鳍", detail: "多放沉木和水草隔断视线，一旦看到尾鳍被啃立刻隔离。" });
-                  }
-                  if (codes.has("territorial_conflict") || codes.has("territorial_pressure_context") || codes.has("catalog_aggression_unverified")) {
-                     actionSteps.push({ title: "先核对真实缸容并留足躲避空间", detail: "参考该鱼可靠的成年体型、最低缸长、实际鱼数，再规划领地分区；未经确认的图鉴容积不作为入缸依据。" });
-                  }
-                  if (mergedGroupTip) {
-                     actionSteps.push({ title: "核对群养数量", detail: `${mergedGroupTip}；添加同类前仍需先检查鱼缸空间与总负荷。` });
-                  }
-                  if (actionSteps.length < 2) {
-                    actionSteps.push({ title: "前 3 天重点观察", detail: "入缸头 72 小时留意是否持续追咬或躲角落拒食。" });
-                  }
-                } else {
-                  actionSteps.push({ title: "先核对实际鱼缸空间", detail: "记录缸体长宽高、现有鱼数和成体尺寸，再核对可靠的最低空间条件；不要套用图鉴里的待确认数值。" });
-                  if (mergedGroupTip) {
-                    actionSteps.push({ title: "核对群养数量", detail: `${mergedGroupTip}；同类鱼数量和鱼缸总负荷要一起考虑。` });
-                  }
-                  actionSteps.push({ title: "确认入缸条件后再行动", detail: "初步比较未见冲突不等于允许入缸；应先记录真实鱼缸条件，再核对实际风险。" });
-                }
-
-                if (needsTankInfo && actionSteps.length < 3) {
-                  actionSteps.push({
-                    title: "补充鱼缸尺寸与实测水质",
-                    detail: "补齐真实条件后再判断空间是否足够、是否适合实际入缸。",
-                  });
-                }
-
-                return (
-                  <CompatibilityStageView
-                    isEn={isEn}
-                    selectedSpecies={selectedSpecies}
-                    level={displayLevel}
-                    headline={headline}
-                    summary={summary}
-                    highlights={highlights}
-                    actionSteps={actionSteps.slice(0, 3)}
-                    alternatives={screenedAlternatives}
-                    alternativeTarget={alternativeTarget}
-                    suggestedRemoval={suggestedRemoval}
-                    selectedAquarium={selectedAquarium}
-                    canAddToTank={Boolean(selectedAquarium && onAddToAquarium && (resultAddPolicy === "allow" || resultAddPolicy === "confirm"))}
-                    isAddingToAquarium={isAddingToAquarium}
-                    pairDecisions={pairDecisions}
-                    evidenceSources={resultEvidenceSources}
-                    onAddSpeciesClick={() => {
-                      setMobileStudioTab("selection");
-                      window.setTimeout(() => {
-                        selectionPaneRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                        selectionPaneRef.current?.querySelector<HTMLInputElement>("input")?.focus();
-                      }, 80);
-                    }}
-                    onRemoveSpecies={(speciesId) => {
-                      if (selectedAquarium?.fishes?.some(item => item.fishId === speciesId)) {
-                        setResultFeedback("这条鱼是缸内原住鱼，请调整待添加的候选鱼。");
-                        return;
-                      }
-                      const targetFish = selectedSpecies.find(f => f.id === speciesId);
-                      updateSpeciesIds(prev => prev.filter(id => id !== speciesId));
-                      if (targetFish) setResultFeedback(`已从备选方案移除「${targetFish.name}」，重新测算。`);
-                    }}
-                    onReplaceWithAlternative={(replacement) => {
-                      const dropId = alternativeTarget?.id;
-                      if (!dropId || selectedAquarium?.fishes?.some(item => item.fishId === dropId)) {
-                        setResultFeedback("请先选择一条需要替换的候选鱼，原住鱼保持不变。");
-                        return;
-                      }
-                      updateSpeciesIds(prev => {
-                        const next = prev.filter(id => id !== dropId);
-                        return next.includes(replacement.id) ? next : [...next, replacement.id];
-                      });
-                      setSelectedQuantitiesById(prev => ({ ...prev, [replacement.id]: prev[replacement.id] || 1 }));
-                      setResultFeedback(`已换成「${replacement.name}」，混养结果已更新！`);
-                    }}
-                    onPrimaryAddToTank={handlePrimaryResultAction}
-                    onSaveToWishlist={async () => {
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#1E3F4B]/[0.06] pt-3">
+                  {selectedAquarium &&
+                    onAddToAquarium &&
+                    candidateSpecies.length > 0 &&
+                    (resultAddPolicy === 'allow' || resultAddPolicy === 'confirm') && (
+                      <button
+                        type="button"
+                        disabled={isAddingToAquarium}
+                        onClick={handlePrimaryResultAction}
+                        className="inline-flex !h-9 !min-h-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#162A33] px-4 text-[12px] font-semibold text-white transition hover:bg-[#1E3F4B] disabled:opacity-50 cursor-pointer"
+                      >
+                        {isAddingToAquarium
+                          ? (isEn ? 'Adding…' : '正在加入鱼缸…')
+                          : (isEn
+                              ? `+ Add to ${selectedAquarium.name}`
+                              : `+ 将新鱼加入「${selectedAquarium.name}」`)}
+                      </button>
+                    )}
+                  <button
+                    type="button"
+                    onClick={async () => {
                       try {
-                        const savedSpecies = hasRealResidents ? candidateSpecies : selectedSpecies;
-                        if (onSaveToWishlist) await onSaveToWishlist(savedSpecies.map(f => f.id));
-                        else savedSpecies.forEach(fish => addSpeciesFavorite(fish.id));
-                        setResultFeedback("已收藏当前组合到水族册。");
+                        const savedSpecies = candidateSpecies.length > 0 ? candidateSpecies : selectedSpecies;
+                        if (onSaveToWishlist) await onSaveToWishlist(savedSpecies.map((f) => f.id));
+                        else savedSpecies.forEach((fish) => addSpeciesFavorite(fish.id));
+                        setResultFeedback(isEn ? 'Saved to wishlist.' : '已收藏当前组合到种草单');
                       } catch {
-                        setResultFeedback("收藏失败，请重试。");
+                        setResultFeedback(isEn ? 'Could not save.' : '收藏失败，请重试');
                       }
                     }}
-                    onEditTankSettings={onEditTankSettings}
-                    onCreateTank={onCreateTank}
-                    quantitiesById={selectedQuantitiesById}
-                    onUpdateQuantity={(speciesId, nextQty) => {
-                      setSelectedQuantitiesById(prev => ({ ...prev, [speciesId]: Math.max(1, nextQty) }));
-                    }}
-                  />
-                );
-              })()}
+                    className="inline-flex !h-9 !min-h-0 items-center justify-center rounded-full bg-[#F2F7FA] px-3.5 text-[12px] font-semibold text-[#162A33] transition hover:bg-[#E4EFF5] cursor-pointer"
+                  >
+                    {isEn ? 'Save to Wishlist' : '收藏组合'}
+                  </button>
+                </div>
+              </div>
 
-              {/* Feedback and Record Error Alerts */}
               {resultFeedback && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-[#EFF6F8] border border-[#1E3F4B]/15 text-[#1E3F4B] text-[11px] font-bold">
+                <div className="flex items-center justify-between rounded-2xl bg-[#EFF8FC] px-3.5 py-2.5 text-[11.5px] font-semibold text-[#162A33]">
                   <span>{resultFeedback}</span>
                   {addedSpeciesIds.length > 0 && onViewAquarium && (
                     <button
                       type="button"
                       onClick={onViewAquarium}
-                      className="px-3 py-1 rounded-full bg-white text-[#1E3F4B] font-black shadow-2xs hover:bg-[#EFF6F8] transition-colors"
+                      className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#0284C7] shadow-2xs cursor-pointer"
                     >
-                      查看我的鱼缸 →
+                      {isEn ? 'View tank ›' : '查看鱼缸 ›'}
                     </button>
                   )}
                 </div>
               )}
               {recordError && (
-                <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
+                <div role="alert" className="rounded-2xl bg-rose-50 px-3.5 py-2.5 text-[11.5px] font-semibold text-rose-700">
                   {recordError}
                 </div>
               )}
-            </>
+            </div>
           )}
 
         </div>

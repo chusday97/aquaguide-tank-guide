@@ -34,7 +34,7 @@ const seedStorage = async (context) => {
     localStorage.setItem('aquariums', JSON.stringify(state.aquariums));
     localStorage.setItem('wishlistFishIds', JSON.stringify(['sp_0001']));
     localStorage.setItem('aqua_care_favorites', JSON.stringify({
-      guide_water_deteriorate: { id: 'guide_water_deteriorate', title: '水质变差怎么办', favoritedAt: new Date().toISOString() },
+      care_04: { id: 'care_04', title: '水质变差怎么办', favoritedAt: new Date().toISOString() },
     }));
   }, seededState);
 };
@@ -108,15 +108,15 @@ try {
   assert.match(careFavoritesText, /我的水族册|自然水族册/);
   assert.match(careFavoritesText, /养护收藏/);
   assert.doesNotMatch(careFavoritesText, /为当前鱼缸推荐|按问题快速查找/);
-  await page.locator('#collection-care-guide_water_deteriorate button').first().click();
-  await page.getByText('水质变差怎么办', { exact: true }).last().waitFor();
+  await page.locator('#collection-care-care_04 button').first().click();
+  await page.getByText('水质突发发白变浑浊、发臭', { exact: true }).last().waitFor();
   const careDialog = page.locator('[role="dialog"]:visible').last();
   assert.match(await careDialog.getAttribute('data-surface') || '', /detail-rail|bottom-sheet|centered-dialog/);
   await careDialog.getByRole('button', { name: '关闭' }).click();
   await careDialog.waitFor({ state: 'hidden' });
-  await page.waitForFunction(() => document.getElementById('collection-care-guide_water_deteriorate')?.classList.contains('workspace-section-highlight'));
-  assert.equal(await page.locator('#collection-care-guide_water_deteriorate').evaluate(element => element === document.activeElement || element.contains(document.activeElement)), true);
-  assert.equal(await page.locator('#collection-care-guide_water_deteriorate').evaluate(element => element.classList.contains('workspace-section-highlight')), true);
+  await page.waitForFunction(() => document.getElementById('collection-care-care_04')?.classList.contains('workspace-section-highlight'));
+  assert.equal(await page.locator('#collection-care-care_04').evaluate(element => element === document.activeElement || element.contains(document.activeElement)), true);
+  assert.equal(await page.locator('#collection-care-care_04').evaluate(element => element.classList.contains('workspace-section-highlight')), true);
 
   await page.goto(`${baseUrl}/collection/achievements`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
   await page.waitForFunction(() => location.pathname === '/collection/achievements');

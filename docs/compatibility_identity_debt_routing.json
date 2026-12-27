@@ -3,8 +3,8 @@
   "policy": "Identity is reviewed per catalog object. Parent-taxon clustering only deduplicates research context; it never auto-creates a canonical bridge or Compatibility inheritance. Reviewed evidence ceilings are not re-searched without new exact-object evidence.",
   "summary": {
     "identityFirstSpecies": 157,
-    "variantLikeSpecies": 130,
-    "exactOrUnparsedSpecies": 27,
+    "variantLikeSpecies": 129,
+    "exactOrUnparsedSpecies": 28,
     "reviewedEvidenceCeilingSpecies": 15,
     "actionableIdentityReviewSpecies": 142,
     "canonicalBridgePresentSpecies": 0,
@@ -19,12 +19,12 @@
     "reasonCounts": {
       "catalog_parent_taxon_unresolved": 11,
       "catalog_scientific_name_unresolved": 12,
-      "catalog_variant_identity_unresolved": 59,
-      "commercial_hybrid_identity_unresolved": 3,
-      "compatibility_field_source_strategy_exhausted": 2,
+      "catalog_variant_identity_unresolved": 58,
+      "commercial_hybrid_identity_unresolved": 6,
+      "compatibility_field_source_strategy_exhausted": 1,
       "identity_boundary_without_reason": 25,
-      "trade_name_taxon_ambiguous": 6,
-      "variant_identity_research_exhausted": 41
+      "trade_name_taxon_ambiguous": 7,
+      "variant_identity_research_exhausted": 38
     }
   },
   "items": [
@@ -80,7 +80,6 @@
       "candidateBaseScientificName": "Pseudogastromyzon fangi",
       "identityForm": "exact_or_unparsed",
       "reasonCodes": [
-        "compatibility_field_source_strategy_exhausted",
         "identity_boundary_without_reason"
       ],
       "reviewedResearchDebtStatus": null,
@@ -147,6 +146,21 @@
       "reviewedResearchDebtStatus": null,
       "canonicalBridgePresent": false,
       "stage": "batch_identity_review",
+      "candidateForAutomaticBridge": false,
+      "nextAction": "review_exact_object_identity_with_parent_taxon_context"
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "candidateBaseScientificName": "Heros severus",
+      "identityForm": "exact_or_unparsed",
+      "reasonCodes": [
+        "trade_name_taxon_ambiguous"
+      ],
+      "reviewedResearchDebtStatus": null,
+      "canonicalBridgePresent": false,
+      "stage": "single_identity_review",
       "candidateForAutomaticBridge": false,
       "nextAction": "review_exact_object_identity_with_parent_taxon_context"
     },
@@ -442,7 +456,7 @@
       "candidateBaseScientificName": "Amatitlania nigrofasciata",
       "identityForm": "variant_like",
       "reasonCodes": [
-        "variant_identity_research_exhausted"
+        "commercial_hybrid_identity_unresolved"
       ],
       "reviewedResearchDebtStatus": null,
       "canonicalBridgePresent": false,
@@ -457,7 +471,7 @@
       "candidateBaseScientificName": "Amatitlania nigrofasciata",
       "identityForm": "variant_like",
       "reasonCodes": [
-        "variant_identity_research_exhausted"
+        "commercial_hybrid_identity_unresolved"
       ],
       "reviewedResearchDebtStatus": null,
       "canonicalBridgePresent": false,
@@ -736,21 +750,6 @@
       "nextAction": "review_exact_object_identity_with_parent_taxon_context"
     },
     {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "candidateBaseScientificName": "Leporacanthicus cf",
-      "identityForm": "variant_like",
-      "reasonCodes": [
-        "catalog_variant_identity_unresolved"
-      ],
-      "reviewedResearchDebtStatus": null,
-      "canonicalBridgePresent": false,
-      "stage": "single_identity_review",
-      "candidateForAutomaticBridge": false,
-      "nextAction": "review_exact_object_identity_with_parent_taxon_context"
-    },
-    {
       "speciesId": "sp_0203",
       "name": "绿赏皮球",
       "scientificName": "Poecilia sphenops var. Green",
@@ -967,7 +966,7 @@
       "candidateBaseScientificName": "Amatitlania nigrofasciata",
       "identityForm": "variant_like",
       "reasonCodes": [
-        "variant_identity_research_exhausted"
+        "commercial_hybrid_identity_unresolved"
       ],
       "reviewedResearchDebtStatus": null,
       "canonicalBridgePresent": false,
@@ -2297,7 +2296,7 @@
     },
     {
       "speciesId": "sp_0467",
-      "name": "黑尾大勾",
+      "name": "黑扯旗",
       "scientificName": "Hyphessobrycon megalopterus",
       "candidateBaseScientificName": "Hyphessobrycon megalopterus",
       "identityForm": "exact_or_unparsed",
@@ -2554,8 +2553,7 @@
       "variantLikeSpecies": 4,
       "exactOrUnparsedSpecies": 0,
       "reasonCodes": [
-        "commercial_hybrid_identity_unresolved",
-        "variant_identity_research_exhausted"
+        "commercial_hybrid_identity_unresolved"
       ],
       "speciesIds": [
         "sp_0021",
@@ -3306,6 +3304,23 @@
       "nextAction": "single_exact_object_identity_review"
     },
     {
+      "researchKey": "Heros severus",
+      "candidateBaseScientificName": "Heros severus",
+      "catalogObjectCount": 1,
+      "activeReviewSpecies": 1,
+      "reviewedEvidenceCeilingSpecies": 0,
+      "variantLikeSpecies": 0,
+      "exactOrUnparsedSpecies": 1,
+      "reasonCodes": [
+        "trade_name_taxon_ambiguous"
+      ],
+      "speciesIds": [
+        "sp_0056"
+      ],
+      "candidateForAutomaticBridge": false,
+      "nextAction": "single_exact_object_identity_review"
+    },
+    {
       "researchKey": "Hyphessobrycon megalopterus",
       "candidateBaseScientificName": "Hyphessobrycon megalopterus",
       "catalogObjectCount": 1,
@@ -3386,23 +3401,6 @@
       ],
       "speciesIds": [
         "sp_0458"
-      ],
-      "candidateForAutomaticBridge": false,
-      "nextAction": "single_exact_object_identity_review"
-    },
-    {
-      "researchKey": "Leporacanthicus cf",
-      "candidateBaseScientificName": "Leporacanthicus cf",
-      "catalogObjectCount": 1,
-      "activeReviewSpecies": 1,
-      "reviewedEvidenceCeilingSpecies": 0,
-      "variantLikeSpecies": 1,
-      "exactOrUnparsedSpecies": 0,
-      "reasonCodes": [
-        "catalog_variant_identity_unresolved"
-      ],
-      "speciesIds": [
-        "sp_0201"
       ],
       "candidateForAutomaticBridge": false,
       "nextAction": "single_exact_object_identity_review"
@@ -3620,7 +3618,6 @@
       "variantLikeSpecies": 0,
       "exactOrUnparsedSpecies": 1,
       "reasonCodes": [
-        "compatibility_field_source_strategy_exhausted",
         "identity_boundary_without_reason"
       ],
       "speciesIds": [

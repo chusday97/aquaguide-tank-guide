@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import { getCompatibilityProductionMaterializedAuthority } from './compatibility-production-materialized-authority.ts';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import {
   PRODUCTION_PROJECT_REF,
   START_LATEST_VERSION as FULL_CHAIN_START_LATEST_VERSION,
@@ -15,7 +16,6 @@ import {
   TARGET_REVIEWED_PAIR_RULES as FULL_CHAIN_TARGET_REVIEWED_PAIR_RULES,
   TARGET_REVIEWED_STAGE_RISKS as FULL_CHAIN_TARGET_REVIEWED_STAGE_RISKS,
   TARGET_REVIEWED_EVIDENCE as FULL_CHAIN_TARGET_REVIEWED_EVIDENCE,
-  getAuthorityKeys,
   readLinkedProjectRef,
   validateProductionCodeCompatibility,
 } from './compatibility-production-migration-guard.mjs';
@@ -52,6 +52,7 @@ export const CURRENT_PRODUCTION_LATEST_VERSION = MATERIALIZED_AUTHORITY_RECONCIL
 export const CURRENT_PRODUCTION_MIGRATION_COUNT = MATERIALIZED_AUTHORITY_RECONCILIATION_START.migrationCount;
 export const TARGET_PRODUCTION_LATEST_VERSION = MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.latestVersion;
 export const TARGET_PRODUCTION_MIGRATION_COUNT = MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.migrationCount;
+export const RELEASE_AUTHORITY_REF = 'origin/main';
 
 const run = (cmd, args) => {
   const result = spawnSync(cmd, args, { cwd: root, encoding: 'utf8' });
@@ -62,6 +63,75 @@ const query = sql => {
   const rows = JSON.parse(run('supabase', ['db', 'query', '--linked', '--output-format', 'json', sql]));
   if (!Array.isArray(rows)) throw new Error('Unexpected Supabase JSON response.');
   return rows;
+};
+
+const normalizeArray = value => [...(value ?? [])].map(String).sort();
+const normalizeProfileRows = rows => rows.map(row => ({
+  catalog_key: row.catalog_key,
+  behavior_traits: normalizeArray(row.behavior_traits),
+  minimum_group_size: row.minimum_group_size ?? null,
+  predation_targets: normalizeArray(row.predation_targets),
+  confidence: row.confidence,
+  required_facts: normalizeArray(row.required_facts),
+  source_keys: normalizeArray(row.source_keys),
+})).sort((a, b) => a.catalog_key.localeCompare(b.catalog_key));
+
+export const diffProfileSemantics = (expectedRows, actualRows) => {
+  const expectedByKey = new Map(normalizeProfileRows(expectedRows).map(row => [row.catalog_key, row]));
+  const actualByKey = new Map(normalizeProfileRows(actualRows).map(row => [row.catalog_key, row]));
+  const fields = ['behavior_traits', 'minimum_group_size', 'predation_targets', 'confidence', 'required_facts', 'source_keys'];
+  return [...new Set([...expectedByKey.keys(), ...actualByKey.keys()])].sort().flatMap(catalogKey => {
+    const expected = expectedByKey.get(catalogKey);
+    const actual = actualByKey.get(catalogKey);
+    if (!expected || !actual) return [{ catalogKey, missing: expected ? 'production' : 'release', fields: {} }];
+    const fieldDiffs = Object.fromEntries(fields.flatMap(field => (
+      JSON.stringify(expected[field] ?? null) === JSON.stringify(actual[field] ?? null)
+        ? []
+        : [[field, { release: expected[field] ?? null, production: actual[field] ?? null }]]
+    )));
+    return Object.keys(fieldDiffs).length ? [{ catalogKey, fields: fieldDiffs }] : [];
+  });
+};
+
+export const readReleasedMaterializedAuthority = (ref = RELEASE_AUTHORITY_REF) => {
+  const releaseCommit = run('git', ['rev-parse', ref]);
+  const dir = mkdtempSync(join(tmpdir(), 'aqua-release-authority-'));
+  const archivePath = join(dir, 'release.tar');
+  const snapshotPath = join(dir, 'snapshot');
+  mkdirSync(snapshotPath);
+  try {
+    run('git', ['archive', '--format=tar', '-o', archivePath, releaseCommit]);
+    run('tar', ['-xf', archivePath, '-C', snapshotPath]);
+    symlinkSync(join(root, 'node_modules'), join(snapshotPath, 'node_modules'), 'dir');
+    const program = `
+      const m = await import('./scripts/compatibility-production-materialized-authority.ts');
+      const a = m.getCompatibilityProductionMaterializedAuthority();
+      const normalize = value => [...(value ?? [])].map(String).sort();
+      console.log(JSON.stringify({
+        profile_keys: a.profiles.map(p => p.speciesId).sort(),
+        profile_rows: a.profiles.map(p => ({
+          catalog_key: p.speciesId,
+          behavior_traits: normalize(p.behaviorTraits),
+          minimum_group_size: p.minimumGroupSize ?? null,
+          predation_targets: normalize(p.predationTargets),
+          confidence: p.confidence,
+          required_facts: normalize(p.requiredFacts),
+          source_keys: normalize(p.citations.map(c => c.id)),
+        })).sort((x, y) => x.catalog_key.localeCompare(y.catalog_key)),
+        pair_keys: a.pairRules.map(r => [...r.speciesIds].sort().join('__')).sort(),
+        stage_risk_keys: a.stageRisks.map(r => r.speciesId + ':' + r.riskType).sort(),
+        evidence_keys: a.evidenceSources.map(e => e.id).sort(),
+      }));
+    `;
+    const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', program], {
+      cwd: snapshotPath,
+      encoding: 'utf8',
+    });
+    if (result.status !== 0) throw new Error(`release authority snapshot failed: ${result.stderr || result.stdout}`);
+    return { ref, releaseCommit, ...JSON.parse(result.stdout.trim()) };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 };
 
 export const classifyState = state => {
@@ -150,30 +220,25 @@ export const classifyState = state => {
     && schemaReady;
   if (materializedAuthorityStart) return 'READY_FOR_MATERIALIZED_AUTHORITY_RECONCILIATION';
 
-  const target = state.migration_count === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.migrationCount
-    && state.latest_version === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.latestVersion
+  const targetOrLater = state.migration_count >= MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.migrationCount
+    && String(state.latest_version ?? '') >= MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.latestVersion
     && state.profiles === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.profiles
     && state.pair_rules === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.pairRules
     && state.evidence === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.evidence
     && state.stage_risks === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.stageRisks
     && schemaReady;
-  return target ? 'VERIFY_CURRENT_PRODUCTION' : 'BLOCKED_STATE_DRIFT';
+  return targetOrLater ? 'VERIFY_CURRENT_PRODUCTION' : 'BLOCKED_STATE_DRIFT';
 };
 
-export const validateDetailedState = (state, detail) => {
-  const baselineKeys = getAuthorityKeys();
-  const materialized = getCompatibilityProductionMaterializedAuthority();
-  const isMaterializedTarget = state.migration_count === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.migrationCount
-    && state.latest_version === MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.latestVersion;
-  const expectedEvidenceKeys = isMaterializedTarget
-    ? materialized.evidenceSources.map(item => item.id).sort()
-    : null;
-  const expected = isMaterializedTarget
-    ? { ...baselineKeys, profiles: materialized.profiles.map(item => item.speciesId).sort() }
-    : baselineKeys;
-  const expectedEvidence = isMaterializedTarget
-    ? materialized.evidenceSources.length
-    : FULL_CHAIN_TARGET_REVIEWED_EVIDENCE;
+export const validateDetailedState = (state, detail, releasedAuthority = readReleasedMaterializedAuthority()) => {
+  const expected = {
+    profiles: releasedAuthority.profile_keys,
+    pairRules: releasedAuthority.pair_keys,
+    stageRisks: releasedAuthority.stage_risk_keys,
+  };
+  const expectedEvidenceKeys = releasedAuthority.evidence_keys;
+  const expectedEvidence = expectedEvidenceKeys.length;
+  const profileSemanticMismatches = diffProfileSemantics(releasedAuthority.profile_rows, detail.profile_rows ?? []);
   const blockers = [];
   if (state.species !== 486) blockers.push(`species:${state.species}/486`);
   if (state.feeding !== 486) blockers.push(`feeding:${state.feeding}/486`);
@@ -183,10 +248,11 @@ export const validateDetailedState = (state, detail) => {
   if (state.species_assets !== 0) blockers.push(`species_assets:${state.species_assets}/0`);
   if (state.care_assets !== 0) blockers.push(`care_assets:${state.care_assets}/0`);
   if (JSON.stringify(detail.profile_keys) !== JSON.stringify(expected.profiles)) blockers.push('profile_key_set_mismatch');
+  if (profileSemanticMismatches.length > 0) blockers.push('profile_semantic_mismatch');
   if (JSON.stringify(detail.pair_keys) !== JSON.stringify(expected.pairRules)) blockers.push('pair_key_set_mismatch');
   if (JSON.stringify(detail.stage_risk_keys) !== JSON.stringify(expected.stageRisks)) blockers.push('stage_risk_key_set_mismatch');
   if (detail.reviewed_evidence !== expectedEvidence) blockers.push(`reviewed_evidence:${detail.reviewed_evidence}/${expectedEvidence}`);
-  if (expectedEvidenceKeys && JSON.stringify(detail.evidence_keys) !== JSON.stringify(expectedEvidenceKeys)) blockers.push('evidence_key_set_mismatch');
+  if (JSON.stringify(detail.evidence_keys) !== JSON.stringify(expectedEvidenceKeys)) blockers.push('evidence_key_set_mismatch');
   if (detail.authority_singleton !== 1) blockers.push(`authority_singleton:${detail.authority_singleton}/1`);
 
   const pair = detail.tiger_guppy;
@@ -216,11 +282,14 @@ export const validateDetailedState = (state, detail) => {
   return {
     ready: blockers.length === 0,
     blockers,
+    profileSemanticMismatches,
     expected: {
       profiles: expected.profiles.length,
       pairRules: expected.pairRules.length,
       stageRisks: expected.stageRisks.length,
       evidenceSources: expectedEvidence,
+      releaseRef: releasedAuthority.ref ?? RELEASE_AUTHORITY_REF,
+      releaseCommit: releasedAuthority.releaseCommit ?? null,
     },
   };
 };
@@ -248,6 +317,7 @@ export const readDetailedState = () => {
   const pairKeys = query(`select least(a.catalog_key,b.catalog_key)||'__'||greatest(a.catalog_key,b.catalog_key) pair_key from public.species_pair_compatibility_rules r join public.species a on a.id=r.species_a_id join public.species b on b.id=r.species_b_id where r.review_status='reviewed' and r.deleted_at is null order by pair_key;`).map(row => row.pair_key);
   const stageKeys = query(`select s.catalog_key||':'||r.risk_type stage_risk_key from public.species_compatibility_profile_stage_risks r join public.species_compatibility_profiles p on p.id=r.profile_id join public.species s on s.id=p.species_id where r.review_status='reviewed' and r.deleted_at is null order by stage_risk_key;`).map(row => row.stage_risk_key);
   const evidenceKeys = query(`select source_key from public.evidence_sources where review_status='reviewed' and deleted_at is null order by source_key;`).map(row => row.source_key);
+  const profileRows = normalizeProfileRows(query(`select s.catalog_key,p.behavior_traits,p.minimum_group_size,p.predation_targets,p.confidence::text confidence,p.required_facts,coalesce(array_agg(e.source_key order by e.source_key) filter (where e.source_key is not null),'{}'::text[]) source_keys from public.species_compatibility_profiles p join public.species s on s.id=p.species_id left join public.species_compatibility_profile_sources l on l.profile_id=p.id left join public.evidence_sources e on e.id=l.source_id where p.review_status='reviewed' and p.deleted_at is null group by s.catalog_key,p.id,p.behavior_traits,p.minimum_group_size,p.predation_targets,p.confidence,p.required_facts order by s.catalog_key;`));
   const metrics = query(`select (select count(*) from public.evidence_sources where review_status='reviewed' and deleted_at is null)::int reviewed_evidence,(select count(*) from public.compatibility_authority_state where singleton=true)::int authority_singleton;`)[0];
   const pairRows = query(`select r.verdict,r.risk_type,r.reason,r.basis,r.confidence,coalesce(array_agg(e.source_key order by e.source_key) filter (where e.source_key is not null),'{}'::text[]) source_keys from public.species_pair_compatibility_rules r join public.species a on a.id=r.species_a_id join public.species b on b.id=r.species_b_id left join public.species_pair_compatibility_rule_sources l on l.pair_rule_id=r.id left join public.evidence_sources e on e.id=l.source_id where least(a.catalog_key,b.catalog_key)='sp_0436' and greatest(a.catalog_key,b.catalog_key)='sp_0439' and r.review_status='reviewed' and r.deleted_at is null group by r.id,r.verdict,r.risk_type,r.reason,r.basis,r.confidence;`);
   const stageRows = query(`select r.rule_key,r.verdict,r.risk_type,r.younger_stages,r.older_stages,r.reason,coalesce(array_agg(e.source_key order by e.source_key) filter (where e.source_key is not null),'{}'::text[]) source_keys from public.species_compatibility_profile_stage_risks r join public.species_compatibility_profiles p on p.id=r.profile_id join public.species s on s.id=p.species_id left join public.species_compatibility_profile_stage_risk_sources l on l.stage_risk_id=r.id left join public.evidence_sources e on e.id=l.source_id where s.catalog_key='sp_0436' and r.rule_key='sp_0436:conspecific_fry_predation' and r.review_status='reviewed' and r.deleted_at is null group by r.id,r.rule_key,r.verdict,r.risk_type,r.younger_stages,r.older_stages,r.reason;`);
@@ -256,6 +326,7 @@ export const readDetailedState = () => {
     pair_keys: pairKeys,
     stage_risk_keys: stageKeys,
     evidence_keys: evidenceKeys,
+    profile_rows: profileRows,
     ...metrics,
     tiger_guppy: pairRows[0] || null,
     guppy_stage_risk: stageRows[0] || null,
@@ -293,7 +364,16 @@ if (isMain) {
         : 'BLOCKED_POST_MIGRATION',
     projectRef: linkedRef,
     state,
-    detail,
+    detail: {
+      profile_keys: detail.profile_keys,
+      pair_keys: detail.pair_keys,
+      stage_risk_keys: detail.stage_risk_keys,
+      evidence_keys: detail.evidence_keys,
+      reviewed_evidence: detail.reviewed_evidence,
+      authority_singleton: detail.authority_singleton,
+      tiger_guppy: detail.tiger_guppy,
+      guppy_stage_risk: detail.guppy_stage_risk,
+    },
     productionCodeCompatibility,
     ...validation,
     runtimeReady,

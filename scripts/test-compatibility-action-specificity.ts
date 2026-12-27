@@ -39,9 +39,18 @@ const oscarZebra = evaluateCompatibilityDecision({
 });
 const oscarZebraPlan = buildCompatibilityDecisionPlan(oscarZebra, 'planned_addition');
 assert.equal(oscarZebra.status, 'not_recommended');
+// The Domain normalizes pair items by species ID. Validate identity, quantity
+// and existing/candidate provenance without treating input order as a UI contract.
+assert.equal(oscarZebra.assessmentItems?.length, 2);
 assert.deepEqual(
-  oscarZebra.assessmentItems?.map(item => [item.name, item.quantity, item.origin]),
-  [[oscar.name, 1, 'existing'], [zebrafish.name, 8, 'candidate']],
+  Object.fromEntries((oscarZebra.assessmentItems || []).map(item => [
+    item.speciesId,
+    { name: item.name, quantity: item.quantity, origin: item.origin },
+  ])),
+  {
+    [oscar.id]: { name: oscar.name, quantity: 1, origin: 'existing' },
+    [zebrafish.id]: { name: zebrafish.name, quantity: 8, origin: 'candidate' },
+  },
 );
 assert.match(oscarZebraPlan.nextSteps[0] || '', new RegExp(zebrafish.name));
 assert.match(oscarZebraPlan.nextSteps[0] || '', new RegExp(oscar.name));
@@ -88,12 +97,17 @@ assert.match(waterMismatchPlan.nextSteps[0] || '', new RegExp(neon.name));
 assert.match(waterMismatchPlan.nextSteps[0] || '', /水体需求不一致|分缸/);
 assert.match(
   waterMismatchPlan.nextSteps[1] || '',
-  /1200L|空间/,
-  'top-2 should use the second slot for an independent candidate husbandry blocker instead of repeating another conflict on the same impossible pair',
+  /捕食|更换没有该捕食冲突的组合/,
+  'a second canonical hard blocker must stay ahead of adjustable husbandry warnings',
 );
 assert.ok(
-  waterMismatchPlan.actionSequence.some(step => step.sourceRuleCode === 'predation_risk'),
-  'same-pair predation still remains in deterministic detail after independent top-2 compression',
+  waterMismatchPlan.actionSequence.some(step => (
+    step.sourceRuleCode === 'tank_volume_below_species_minimum'
+    && step.state === 'deferred'
+    && step.blockedByHardStop
+    && /1200L|空间/.test(step.action)
+  )),
+  'the reviewed 1200L condition must remain available as a deferred space action without competing with impossible-pair hard blockers',
 );
 assert.match(waterMismatchPlan.expectedAfterAdjustment, /水体需求冲突|分缸|更换/);
 assert.match(waterMismatchPlan.reviewCheckpoint, /不需要靠行为观察期/);
@@ -117,7 +131,11 @@ const zebra8 = evaluateCompatibilityDecision({
   tank: freshwater23,
   items: [{ species: zebrafish, quantity: 8, origin: 'candidate' }],
 });
-assert.equal(zebra8.status, 'compatible', 'meeting the reviewed minimum should clear the group-size caution');
+// Meeting the reviewed group minimum removes only that caution. One species
+// cannot establish a two-species compatibility/stocking permission.
+assert.ok(!zebra8.warningRules.some(rule => rule.code === 'minimum_group_not_met'));
+assert.equal(zebra8.status, 'insufficient_data', 'a single species is not a positive mixed-species pairing');
+assert.ok(zebra8.missingData.some(rule => rule.code === 'positive_pair_not_selected'));
 
 const currentCaution = evaluateCompatibilityDecision({
   tank: freshwater25,
@@ -129,14 +147,16 @@ const currentCaution = evaluateCompatibilityDecision({
   ],
 });
 const currentCautionPlan = buildCompatibilityDecisionPlan(currentCaution, 'current_tank');
-assert.equal(currentCaution.status, 'caution');
-assert.equal(currentCautionPlan.nextSteps.length, 1);
-assert.match(currentCautionPlan.nextSteps[0] || '', /被捕食脆弱性/);
-assert.match(currentCautionPlan.nextSteps[0] || '', /观察实际追食|可立即分隔/);
-assert.doesNotMatch(currentCautionPlan.nextSteps[0] || '', /存在捕食风险；尽快分隔/);
-assert.match(currentCautionPlan.reviewCheckpoint, /追逐|躲藏|受伤|分隔/);
-assert.match(currentCautionPlan.stopCondition, /立即分隔|重新评估/);
-assert.doesNotMatch(currentCautionPlan.stopCondition, /新增/);
+// Existing-stock warnings stay visible, but missing reviewed direct-pair
+// evidence cannot be upgraded into a complete caution/stocking authorization.
+assert.equal(currentCaution.status, 'insufficient_data');
+assert.ok(currentCaution.warningRules.some(rule => rule.code === 'predation_vulnerability_context'));
+assert.ok(currentCaution.missingData.some(rule => rule.code === 'positive_pair_direct_evidence_missing'));
+assert.equal(currentCautionPlan.verdict, 'need_information');
+assert.match(currentCautionPlan.nextSteps.join(' '), /资料.*审核|审核完成/);
+assert.match(currentCautionPlan.reviewCheckpoint, /资料审核完成并重新计算/);
+assert.match(currentCautionPlan.stopCondition, /不要据此继续扩大当前组合/);
+assert.doesNotMatch(currentCautionPlan.nextSteps.join(' '), /已确认可混养|可直接入缸/);
 
 const currentHard = evaluateCompatibilityDecision({
   tank: freshwater25,

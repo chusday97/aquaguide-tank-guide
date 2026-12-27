@@ -8,7 +8,7 @@
       "adult_size"
     ],
     "predationSemantics": "Predation is a soft evidence fact: missing predation authority does not itself create public_evidence_insufficient. Direct reviewed predation evidence may later add caution/not_recommended risk rules.",
-    "reviewSurfaceSemantics": "riskManagementReviewSurfacePairs counts current compatible+caution pairs where predation research could add or refine a risk reason. It is an investigation surface, not a claim that status will change.",
+    "reviewSurfaceSemantics": "riskManagementReviewSurfacePairs counts current compatible+caution pairs where predation research could add or refine a risk reason. A hard-ready object with zero such pairs is classified no_current_decision_impact and is not active research backlog.",
     "smallFishSemantics": "smallFishReviewSurfacePairs is a catalog-size prioritization heuristic only. It does not infer that the candidate eats small fish.",
     "noCounterfactualAuthority": true
   },
@@ -16,81 +16,22 @@
     "fishDomainSpecies": 308,
     "predationResearchBacklogFields": 47,
     "hardDecisionResearchDebtFields": 0,
-    "softRiskDiscoveryResearchDebtFields": 47,
-    "riskDiscoveryReadyCatalogObjects": 5,
-    "riskDiscoveryReadyUniqueTaxa": 5,
+    "softRiskDiscoveryResearchDebtFields": 50,
+    "riskDiscoveryReadyCatalogObjects": 0,
+    "riskDiscoveryReadyUniqueTaxa": 0,
+    "noCurrentDecisionImpactCatalogObjects": 6,
     "blockedByIdentityOrVariantCatalogObjects": 40,
-    "blockedByOtherHardEvidenceCatalogObjects": 2,
+    "blockedByOtherHardEvidenceCatalogObjects": 1,
     "currentPredationHardInsufficientDataBlockerFields": 0
   },
-  "taxonResearchPriority": [
-    {
-      "scientificName": "Abbottina rivularis",
-      "catalogObjectIds": [
-        "sp_0041"
-      ],
-      "names": [
-        "棒花鱼"
-      ],
-      "maxRiskManagementReviewSurfacePairs": 0,
-      "maxSmallFishReviewSurfacePairs": 0,
-      "catalogObjectCount": 1
-    },
-    {
-      "scientificName": "Acheilognathus macropterus",
-      "catalogObjectIds": [
-        "sp_0037"
-      ],
-      "names": [
-        "大鳍鱊"
-      ],
-      "maxRiskManagementReviewSurfacePairs": 0,
-      "maxSmallFishReviewSurfacePairs": 0,
-      "catalogObjectCount": 1
-    },
-    {
-      "scientificName": "Beaufortia kweichowensis",
-      "catalogObjectIds": [
-        "sp_0128"
-      ],
-      "names": [
-        "吸鳅 (中国爬岩鳅)"
-      ],
-      "maxRiskManagementReviewSurfacePairs": 0,
-      "maxSmallFishReviewSurfacePairs": 0,
-      "catalogObjectCount": 1
-    },
-    {
-      "scientificName": "Chaetodon auriga",
-      "catalogObjectIds": [
-        "sp_0186"
-      ],
-      "names": [
-        "人字蝶"
-      ],
-      "maxRiskManagementReviewSurfacePairs": 0,
-      "maxSmallFishReviewSurfacePairs": 0,
-      "catalogObjectCount": 1
-    },
-    {
-      "scientificName": "Sawbwa resplendens",
-      "catalogObjectIds": [
-        "sp_0111"
-      ],
-      "names": [
-        "亚洲红鼻"
-      ],
-      "maxRiskManagementReviewSurfacePairs": 0,
-      "maxSmallFishReviewSurfacePairs": 0,
-      "catalogObjectCount": 1
-    }
-  ],
-  "riskDiscoveryReady": [
+  "taxonResearchPriority": [],
+  "riskDiscoveryReady": [],
+  "noCurrentDecisionImpact": [
     {
       "speciesId": "sp_0037",
       "name": "大鳍鱊",
       "scientificName": "Acheilognathus macropterus",
-      "classification": "risk_discovery_ready",
+      "classification": "no_current_decision_impact",
       "authoritativeFieldCount": 5,
       "reviewedProfile": "none",
       "hardHolds": [],
@@ -110,10 +51,34 @@
       }
     },
     {
+      "speciesId": "sp_0039",
+      "name": "方氏拟腹吸鳅",
+      "scientificName": "Pseudogastromyzon fangi",
+      "classification": "no_current_decision_impact",
+      "authoritativeFieldCount": 4,
+      "reviewedProfile": "none",
+      "hardHolds": [],
+      "softTerminalFields": [
+        "social_behavior",
+        "tank_size",
+        "territoriality"
+      ],
+      "pairSurface": {
+        "totalCounterpartPairs": 307,
+        "compatible": 0,
+        "caution": 0,
+        "not_recommended": 307,
+        "insufficient_data": 0,
+        "riskManagementReviewSurfacePairs": 0,
+        "smallFishReviewSurfacePairs": 0,
+        "currentPredationRulePairs": 45
+      }
+    },
+    {
       "speciesId": "sp_0041",
       "name": "棒花鱼",
       "scientificName": "Abbottina rivularis",
-      "classification": "risk_discovery_ready",
+      "classification": "no_current_decision_impact",
       "authoritativeFieldCount": 5,
       "reviewedProfile": "none",
       "hardHolds": [],
@@ -136,7 +101,7 @@
       "speciesId": "sp_0111",
       "name": "亚洲红鼻",
       "scientificName": "Sawbwa resplendens",
-      "classification": "risk_discovery_ready",
+      "classification": "no_current_decision_impact",
       "authoritativeFieldCount": 5,
       "reviewedProfile": "none",
       "hardHolds": [],
@@ -152,14 +117,14 @@
         "insufficient_data": 0,
         "riskManagementReviewSurfacePairs": 0,
         "smallFishReviewSurfacePairs": 0,
-        "currentPredationRulePairs": 43
+        "currentPredationRulePairs": 45
       }
     },
     {
       "speciesId": "sp_0128",
       "name": "吸鳅 (中国爬岩鳅)",
       "scientificName": "Beaufortia kweichowensis",
-      "classification": "risk_discovery_ready",
+      "classification": "no_current_decision_impact",
       "authoritativeFieldCount": 5,
       "reviewedProfile": "none",
       "hardHolds": [],
@@ -182,13 +147,12 @@
       "speciesId": "sp_0186",
       "name": "人字蝶",
       "scientificName": "Chaetodon auriga",
-      "classification": "risk_discovery_ready",
-      "authoritativeFieldCount": 3,
+      "classification": "no_current_decision_impact",
+      "authoritativeFieldCount": 4,
       "reviewedProfile": "none",
       "hardHolds": [],
       "softTerminalFields": [
         "ph",
-        "social_behavior",
         "tank_size",
         "territoriality"
       ],
@@ -1600,29 +1564,6 @@
     }
   ],
   "blockedByOtherHardEvidence": [
-    {
-      "speciesId": "sp_0039",
-      "name": "方氏拟腹吸鳅",
-      "scientificName": "Pseudogastromyzon fangi",
-      "classification": "blocked_by_other_hard_evidence",
-      "authoritativeFieldCount": 2,
-      "reviewedProfile": "none",
-      "hardHolds": [
-        {
-          "field": "temperature",
-          "status": "reviewed_unknown",
-          "disposition": "terminal_hold",
-          "authoritySource": "research_evidence_ceiling",
-          "reasonCode": "compatibility_field_source_strategy_exhausted"
-        }
-      ],
-      "softTerminalFields": [
-        "ph",
-        "social_behavior",
-        "tank_size",
-        "territoriality"
-      ]
-    },
     {
       "speciesId": "sp_0040",
       "name": "中华花鳅",

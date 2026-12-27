@@ -1,11 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, ArrowLeftRight, Sparkles, ChevronsUpDown, Heart, Settings, X, Plus, Check, ArrowRight, ExternalLink } from 'lucide-react';
 import { Draggable80Sheet } from '../common/Draggable80Sheet';
 import { CompatibilityRiskCalculator } from '../CompatibilityRiskCalculator';
 import { CareQaPanel } from '../care/CareQaPanel';
+import { AquaMascotAvatar } from '../care/AquaMascotAvatar';
 import type { Fish, Aquarium } from '../../types';
 import { cn } from '@/lib/utils';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
+import { taskRoutes } from '../../services/navigation/task-routes';
 
 export interface Encyclopedia80DrawersProps {
   activeDrawer: 'search' | 'compatibility' | 'ai' | 'pagination' | 'wishlist' | 'settings' | null;
@@ -66,6 +69,7 @@ export function Encyclopedia80Drawers({
   onViewModeChange,
   isEn = false,
 }: Encyclopedia80DrawersProps) {
+  const navigate = useNavigate();
   if (!activeDrawer) return null;
 
   // 1. 搜索与生态位筛选抽屉
@@ -227,24 +231,34 @@ export function Encyclopedia80Drawers({
       <Draggable80Sheet
         isOpen={true}
         onClose={onClose}
-        title={isEn ? 'Aqua AI · Species Atlas Consultant' : '✦ Aqua AI · 图鉴智能顾问'}
+        title={isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
         subtitle={isEn ? 'Ask questions about species care, temperament, and tank setups' : '针对图鉴物种的饲养难点、混养脾气与造景搭配即时解答'}
-        icon={<Sparkles className="h-5 w-5" />}
+        icon={<AquaMascotAvatar size={32} variant="circle" />}
       >
         <div className="h-full min-h-[460px]">
           <CareQaPanel
             isEn={isEn}
             aquariumSummary={currentAquarium?.name || '图鉴水族箱'}
             selectedSpeciesIds={calculatorSpeciesIds}
-            onOpenGuide={() => {}}
+            onOpenGuide={(guideId) => {
+              onClose();
+              navigate(taskRoutes.care.topic(guideId));
+            }}
             onOpenCompatibility={() => {
               onViewModeChange('compatibility');
               onClose();
             }}
-            onOpenAquarium={() => {}}
+            onOpenAquarium={() => {
+              onClose();
+              navigate('/aquarium');
+            }}
             onOpenSpecies={(id) => {
               const target = filteredFishes.find(f => f.id === id);
-              if (target) onSelectFish(target);
+              if (target) {
+                onSelectFish(target);
+              } else {
+                navigate(`/encyclopedia?species=${encodeURIComponent(id)}&source=qa`);
+              }
               onClose();
             }}
             onClose={onClose}

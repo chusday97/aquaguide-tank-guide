@@ -152,6 +152,10 @@ const stats = {
   unresolved_members: members.filter((item) => item.grouping_confidence === 'low').length,
 };
 
-await writeFile(outputPath, `${JSON.stringify({ stats, groups }, null, 2)}\n`, 'utf8');
-console.log(`Generated Species groups: ${groups.length} base groups from ${catalog.length} catalog rows`);
+const serialized = `${JSON.stringify({ stats, groups }, null, 2)}\n`;
+const previous = await readFile(outputPath, 'utf8').catch((error) => {
+  if (error.code === 'ENOENT') return null;
+  throw error;
+});
+if (serialized !== previous) await writeFile(outputPath, serialized, 'utf8');console.log(`Generated Species groups: ${groups.length} base groups from ${catalog.length} catalog rows`);
 console.log(JSON.stringify(stats));

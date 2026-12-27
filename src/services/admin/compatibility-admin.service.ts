@@ -64,6 +64,53 @@ export type AdminCompatibilityProfileRevision = {
 };
 
 export type CompatibilityProfileDraftInput = CompatibilityProfileRevisionInput;
+
+export type CompatibilityFieldReviewInbox = {
+  taskId: string;
+  speciesId: 'sp_0458';
+  scientificName: 'Kryptopterus vitreolus';
+  field: 'social_behavior';
+  queue: 'field_review';
+  proposedValue: { mode: 'group'; minimumGroupSize: null };
+  sources: Array<{ id: string; title: string; publisher: string; url: string; contentSha256: string }>;
+  scientificSignoff: 'pending';
+  rightsSignoff: 'pending';
+  evidenceScope: 'conspecific_schooling_only';
+  sourceState: 'local_review_manifest_not_live_db_approval';
+  approvalEnabled: false;
+  writesAuthority: false;
+  writesPairRules: false;
+};
+
+/** Admin-authenticated, read-only view of the ORIGINAL 95-field Reviewer batch.
+ * This type carries no browser import of the private source JSON. */
+export type CompatibilityM2FieldReviewBatch = {
+  schemaVersion: number;
+  kind: string;
+  summary: {
+    reviewed: number;
+    unready: number;
+    directGapSlots: number;
+    [key: string]: unknown;
+  };
+  rows: Array<{
+    speciesId: string;
+    commonName: string;
+    scientificName: string;
+    field: string;
+    lane: 'draft' | 'reviewed_unknown' | 'no_review';
+    priorityCohort20: boolean;
+    nextStep: string;
+    reviewAction: string;
+    originalCitations: unknown[];
+    sourceLinks: Array<{ id: string; title: string; url: string }>;
+    unmappedOldCitationCount: number;
+    openCommercialSourceClaims: number;
+    [key: string]: unknown;
+  }>;
+  sourceInputSHA256: Record<string, string>;
+};
+
 export type AdminCompatibilityProfileRevisionWorkspace = { revisions: AdminCompatibilityProfileRevision[]; writableCatalogKeys: string[] };
 
 
@@ -104,6 +151,13 @@ export type CompatibilityOnboardingResearchPreview = {
 };
 
 export const compatibilityAdminService = {
+  // The optional private research-review inbox is not part of this release's
+  // server API or approved publication source list. Fail locally, without an
+  // HTTP call to the absent HEAD endpoint; the existing page displays pending.
+  // Restore only after T1 record rights and T6 server+client SHA QA are accepted.
+  getFieldReviewInbox: (): Promise<CompatibilityFieldReviewInbox> => Promise.reject(new Error('RESEARCH_REVIEW_INBOX_NOT_RELEASED')),
+  getM2FieldReviewBatch: () => apiRequest<CompatibilityM2FieldReviewBatch>('/admin/compatibility/field-review-batch-95'),
+
   researchOnboardingPreview: (input: { catalogKey: string; scientificName: string; commonName?: string }) => apiRequest<CompatibilityOnboardingResearchPreview>('/admin/compatibility/research-preview', {
     method: 'POST',
     body: input,

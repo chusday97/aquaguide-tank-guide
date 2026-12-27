@@ -1,6 +1,7 @@
 import type { Aquarium, Fish } from '../../types';
 import { evaluateWaterChangeDecision, type WaterChangeDecision } from '../../../packages/domain-rules/src';
 import type { CurrentTankStateEvidence } from './tank-state-evidence.service';
+import { getReviewedWaterChangeCycleDays } from '../../modules/knowledge/phase2AuthorityRegistry';
 
 const toLocalDateKey = (date: Date) => {
   const year = date.getFullYear();
@@ -21,7 +22,11 @@ export const deriveWaterChangeDecision = ({
   now?: Date;
 }): WaterChangeDecision => {
   const cycles = aquarium.fishes
-    .map(record => speciesCatalog.find(species => species.id === record.fishId)?.waterChangeCycle)
+    .map(record => {
+      const species = speciesCatalog.find(candidate => candidate.id === record.fishId);
+      if (!species) return null;
+      return getReviewedWaterChangeCycleDays(species.id) ?? species.waterChangeCycle;
+    })
     .filter((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0);
   const baselineDays = cycles.length > 0 ? Math.min(...cycles) : null;
   const history = [...(aquarium.waterChangeHistory || [])];

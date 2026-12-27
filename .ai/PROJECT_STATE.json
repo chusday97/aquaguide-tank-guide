@@ -1,6 +1,11 @@
 {
+  "statusScope": "HISTORICAL_BRANCH_AND_DEPLOYMENT_METADATA_ONLY",
+  "currentProductStateAuthority": "../CURRENT_STATE.md",
+  "currentBacklogAuthority": "../BACKLOG.md",
+  "currentActiveStageAuthority": "ACTIVE_STAGE_CONTRACT.md",
+  "productionLiveReadback": "NOT_VERIFIED_BY_THIS_SNAPSHOT",
   "schemaVersion": 2,
-  "updatedAt": "2026-10-21",
+  "updatedAt": "2026-11-05",
   "canonicalBranch": "main",
   "canonicalRole": "single code source after source convergence; production is pinned separately until release gates pass",
   "sourceConvergenceBranch": "main",
@@ -64,7 +69,8 @@
     "head": "b87ae5d69d624f7e715eabd715959498377d56d5",
     "role": "historical source-convergence branch; merged into main on 2026-08-30; retain temporarily for traceability"
   },
-  "activePullRequest": {
+  "activePullRequest": null,
+  "lastMergedPullRequest": {
     "number": 142,
     "base": "main",
     "head": "codex/main-core-foundation-v1",
@@ -81,9 +87,15 @@
     "lastReadOnlyCheck": "2026-10-21",
     "evidence": "Production post-verifier ready=true / runtimeReady=true / blockers=[] at migration 74 / latest 20261021142700 / Profiles 137 / Pair Rules 21 / Stage Risk 1 / Evidence 281; exact evidence-key set matches materialized authority"
   },
-  "localPreview": "http://127.0.0.1:4319/_preview/interactive",
-  "visualBaselinePreview": "http://127.0.0.1:4317/_preview/interactive",
-  "officialLocalWorktree": "/Users/chuchu/Documents/New project/aquaguide-main-stable",
+  "localPreview": null,
+  "localPreviewStatus": "NOT_VERIFIED_IN_CURRENT_SESSION",
+  "lastRecordedLocalPreview": "http://127.0.0.1:4319/_preview/interactive",
+  "localPreviewLastVerifiedAt": "2026-10-21",
+  "visualBaselinePreview": null,
+  "visualBaselinePreviewStatus": "NOT_VERIFIED_IN_CURRENT_SESSION",
+  "lastRecordedVisualBaselinePreview": "http://127.0.0.1:4317/_preview/interactive",
+  "visualBaselinePreviewLastVerifiedAt": "2026-10-21",
+  "officialLocalWorktree": "/Users/chuchu/aquaguide-admin-content-v0",
   "rules": [
     "Do not merge or rebase historical PR #141 as a whole.",
     "Do not execute Supabase migration without separate authorization.",

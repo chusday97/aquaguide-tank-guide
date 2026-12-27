@@ -237,20 +237,20 @@ assert.equal(denisonKnowledge.knowledge.spaceAndGrowth?.minVolumeLiters, 243);
 assert.equal(denisonKnowledge.knowledge.spaceAndGrowth?.minTankLengthCm, 120);
 assert.equal(denisonKnowledge.knowledge.reproduction, undefined, 'Denison barb reproduction stays absent until stronger reviewed captive-breeding authority exists');
 const denisonGoldKnowledge = getReviewedSpeciesKnowledgeForFish({ id: 'sp_0196', scientificName: 'Sahyadria denisonii var. Gold' });
-assert.ok(denisonGoldKnowledge, 'reviewed Gold Denison object may expose its own exact-object reviewed-unknown record once identity is resolved');
-assert.equal(denisonGoldKnowledge.environment?.waterType, 'unknown');
-assert.equal(denisonGoldKnowledge.socialBehavior?.mode, 'unknown');
-assert.equal(denisonGoldKnowledge.spaceAndGrowth?.activityLevel, 'unknown');
-assert.equal(denisonGoldKnowledge.sexIdentification?.confidence, 'unknown');
-assert.deepEqual(
-  denisonGoldKnowledge.environment?.evidence.sourceIds,
-  ['batch28-fishbase-sahyadria-denisonii-gold'],
-);
+assert.ok(denisonGoldKnowledge, 'reviewed Gold Denison color identity may inherit canonical base facts while retaining exact-object provenance');
+assert.equal(denisonGoldKnowledge.environment?.waterType, 'freshwater');
+assert.equal(denisonGoldKnowledge.socialBehavior?.mode, 'school');
+assert.equal(denisonGoldKnowledge.socialBehavior?.minimumGroupSize, 6);
+assert.equal(denisonGoldKnowledge.spaceAndGrowth?.activityLevel, 'high');
+assert.equal(denisonGoldKnowledge.spaceAndGrowth?.minTankLengthCm, 120);
+assert.equal(denisonGoldKnowledge.sexIdentification?.confidence, 'unknown', 'exact-object sex-identification uncertainty remains explicit even after color-only identity promotion');
+const denisonGoldEnvironmentSourceIds = denisonGoldKnowledge.environment?.evidence.sourceIds || [];
+assert.ok(denisonGoldEnvironmentSourceIds.includes('batch28-fishbase-sahyadria-denisonii-gold'), 'earlier exact-object reviewed-unknown provenance must remain visible');
+assert.ok(denisonGoldEnvironmentSourceIds.includes('phase2-21-quality-marine-golden-roseline'), 'reviewed Gold color-identity bridge must remain in the evidence chain');
 const denisonBaseSourceIds = denisonKnowledge.knowledge.environment?.evidence.sourceIds || [];
-assert.equal(
-  denisonGoldKnowledge.environment?.evidence.sourceIds.some(sourceId => denisonBaseSourceIds.includes(sourceId)),
-  false,
-  'Compatibility identity resolution must not grant Species Knowledge base-species husbandry inheritance',
+assert.ok(
+  denisonBaseSourceIds.every(sourceId => denisonGoldEnvironmentSourceIds.includes(sourceId)),
+  'reviewed canonical color policy may authorize verified base facts only while preserving the base evidence chain',
 );
 const denisonSources = resolveKnowledgeSources(denisonKnowledge.knowledge.environment?.evidence.sourceIds || []);
 assert.equal(denisonSources.length, 2);
@@ -445,14 +445,32 @@ assert.equal(agassiziiKnowledge.knowledge.spaceAndGrowth?.minTankLengthCm, 60);
 assert.equal(agassiziiKnowledge.knowledge.reproduction?.mode, 'cave_spawner');
 assert.equal(agassiziiKnowledge.knowledge.reproduction?.parentalCare, 'fry_guarding');
 const fireRedAgassiziiKnowledge = getReviewedSpeciesKnowledgeForFish({ id: 'sp_0221', scientificName: 'Apistogramma agassizii var. Fire Red' });
-assert.ok(fireRedAgassiziiKnowledge, 'explicit reviewed Fire Red identity correction must resolve Apistogramma agassizii Species Knowledge');
+assert.ok(fireRedAgassiziiKnowledge, 'reviewed Fire Red identity must expose exact-object reviewed CatalogFieldReview authority before any narrower parent bridge fallback');
+assert.equal(fireRedAgassiziiKnowledge.environment?.waterType, 'freshwater');
 assert.deepEqual(fireRedAgassiziiKnowledge.environment?.temperatureRangeC, { min: 22, max: 29 });
 assert.deepEqual(fireRedAgassiziiKnowledge.environment?.phRange, { min: 5, max: 7 });
-assert.equal(fireRedAgassiziiKnowledge.spaceAndGrowth?.adultLengthCm.max, 7.5);
+assert.equal(fireRedAgassiziiKnowledge.spaceAndGrowth?.adultLengthCm?.max, 7.5);
 assert.equal(fireRedAgassiziiKnowledge.spaceAndGrowth?.minVolumeLiters, 54);
 assert.equal(fireRedAgassiziiKnowledge.spaceAndGrowth?.minTankLengthCm, 60);
-assert.equal(fireRedAgassiziiKnowledge.socialBehavior?.mode, 'harem');
+assert.equal(fireRedAgassiziiKnowledge.spaceAndGrowth?.activityLevel, undefined, 'unreviewed neighboring space fields must remain absent');
+assert.equal(fireRedAgassiziiKnowledge.socialBehavior?.mode, 'variable');
+assert.equal(fireRedAgassiziiKnowledge.socialBehavior?.territoriality, 'unknown', 'reviewed territorial traits must not be auto-converted into severity');
+assert.equal(fireRedAgassiziiKnowledge.socialBehavior?.predationRisk, 'none');
+const fireRedEnvironmentSources = fireRedAgassiziiKnowledge.environment?.evidence.sourceIds || [];
+for (const sourceId of [
+  'aquarium-glaser-apistogramma-agassizii-fire-red-wave25',
+  'aquarium-coop-apistogramma-fire-red-wave25',
+  'wave25-seriouslyfish-apistogramma-agassizii-husbandry',
+  'wave25-fishbase-apistogramma-agassizii-husbandry',
+]) assert.ok(fireRedEnvironmentSources.includes(sourceId), sourceId);
+assert.deepEqual(
+  fireRedAgassiziiKnowledge.socialBehavior?.evidence.sourceIds,
+  fireRedEnvironmentSources,
+  'environment/space/social projections must share the same reviewed Wave25 field authority for this exact object',
+);
+assert.deepEqual(fireRedAgassiziiKnowledge.spaceAndGrowth?.evidence.sourceIds, fireRedEnvironmentSources);
 assert.equal(getReviewedSpeciesKnowledgeForFish({ id: 'unreviewed-agassizii-morph', scientificName: 'Apistogramma agassizii var. Blue' }), undefined, 'unreviewed Agassizii ornamental variants must not inherit standard-species authority automatically');
+assert.equal(getReviewedSpeciesKnowledgeForFish({ id: 'unknown-catalog-id', scientificName: 'Apistogramma agassizii' }), undefined, 'unknown catalog IDs must not acquire reviewed authority even when they present an exact base scientific name');
 
 
 const blueDiamondKnowledge = getReviewedSpeciesKnowledgeForFish({ id: 'sp_0177', scientificName: 'Pterophyllum scalare var. Blue Diamond' });
@@ -732,13 +750,23 @@ assert.equal(marbleAngelfishKnowledge.socialBehavior?.mode, 'group');
 const bloodRedArowana = fishData.find(fish => fish.id === 'sp_0407');
 assert.ok(bloodRedArowana, 'Blood Red A Asian arowana must exist in catalog');
 const bloodRedArowanaKnowledge = getReviewedSpeciesKnowledgeForFish(bloodRedArowana);
-assert.ok(bloodRedArowanaKnowledge, 'reviewed Blood Red A identity correction must resolve Species Knowledge through the explicit base-species bridge');
+assert.ok(bloodRedArowanaKnowledge, 'reviewed Blood Red A exact-object CatalogFieldReview authority must supersede the historical water-only bridge expectation');
+assert.equal(bloodRedArowanaKnowledge.environment?.waterType, 'freshwater');
 assert.deepEqual(bloodRedArowanaKnowledge.environment?.temperatureRangeC, { min: 22, max: 28 });
 assert.deepEqual(bloodRedArowanaKnowledge.environment?.phRange, { min: 5, max: 8 });
-assert.equal(bloodRedArowanaKnowledge.spaceAndGrowth?.adultLengthCm.max, 90);
+assert.equal(bloodRedArowanaKnowledge.spaceAndGrowth?.adultLengthCm?.max, 90);
 assert.equal(bloodRedArowanaKnowledge.spaceAndGrowth?.minTankLengthCm, 200);
-assert.equal(bloodRedArowanaKnowledge.socialBehavior?.territoriality, 'unknown', 'Species Knowledge must preserve the base authority boundary instead of importing Compatibility-only territoriality');
-assert.equal(bloodRedArowanaKnowledge.socialBehavior?.predationRisk, 'high');
+assert.equal(bloodRedArowanaKnowledge.spaceAndGrowth?.activityLevel, undefined, 'unreviewed neighboring space fields must remain absent');
+assert.equal(bloodRedArowanaKnowledge.socialBehavior?.mode, 'variable');
+assert.equal(bloodRedArowanaKnowledge.socialBehavior?.territoriality, 'unknown', 'reviewed territorial traits must not be auto-converted into severity');
+assert.equal(bloodRedArowanaKnowledge.socialBehavior?.predationRisk, 'unknown', 'reviewed small-fish predation targets must not be auto-converted into a severity label');
+const bloodRedEnvironmentSources = bloodRedArowanaKnowledge.environment?.evidence.sourceIds || [];
+for (const sourceId of [
+  'aquaculture-research-scleropages-blood-red-identity-wave22',
+  'kkp-scleropages-blood-red-first-grade-wave22',
+  'batch19-fishbase-scleropages-formosus',
+  'seriouslyfish-scleropages-formosus',
+]) assert.ok(bloodRedEnvironmentSources.includes(sourceId), sourceId);
 
 
 const albinoRedSwordtail = fishData.find(fish => fish.id === 'sp_0236');
@@ -823,7 +851,7 @@ assert.equal(legacyHousing.source, 'legacy');
 assert.equal(legacyHousing.status, 'warning');
 assert.equal(legacyHousing.communityCategory, '谨慎混养');
 
-assert.equal(phase2AuthorityBatchCount, 49, 'all Phase 2 authority batches must be registered');
+assert.ok(phase2AuthorityBatchCount >= 96, 'Phase 2 authority registry must not regress below the current Batch96 baseline');
 for (const [speciesId, authority] of Object.entries(phase2AuthorityBySpeciesId)) {
   assert.ok(fishData.some(fish => fish.id === speciesId), `${speciesId} authority must resolve to a catalog object`);
   for (const field of Object.values(authority)) {
@@ -848,7 +876,7 @@ for (const fish of fishData) {
     }
   }
 }
-assert.equal(getPhase2Authority('sp_0455')?.environment?.status, 'reviewed_unknown');
+assert.equal(getPhase2Authority('sp_0455')?.environment?.status, 'reviewed_supported', 'Batch83 exact-species habitat evidence supersedes the older environment-unknown expectation');
 assert.equal(getPhase2Authority('sp_0016')?.feeding?.status, 'reviewed_supported');
 assert.equal(getPhase2Authority('sp_0016')?.care?.status, 'reviewed_supported');
 
@@ -891,6 +919,7 @@ const directReviewedSpecies = getReviewedSpeciesKnowledgeForFish({
   id: 'sp_0016',
   scientificName: 'Mikrogeophagus ramirezi var. Gold',
 });
-assert.equal(directReviewedSpecies, goldRamKnowledge, 'exact reviewed species authority must win before base inheritance');
+assert.deepEqual(directReviewedSpecies, goldRamKnowledge, 'exact reviewed species authority must win semantically before base inheritance even when the projection layer returns a fresh object');
+assert.deepEqual(directReviewedSpecies?.environment?.evidence.sourceIds, ['aquarium-industries-ramirezi-care-sheet']);
 
 console.log('species detail knowledge assertions passed');

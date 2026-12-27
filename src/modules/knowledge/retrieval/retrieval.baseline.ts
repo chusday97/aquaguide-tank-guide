@@ -35,6 +35,8 @@ const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$
 const queryIncludesAlias = (normalizedQuery: string, normalizedAlias: string) => {
   if (!normalizedAlias) return false;
   const isAsciiAlias = /^[a-z0-9][a-z0-9 .+\-]*$/i.test(normalizedAlias);
+  // The short aquatic-plant alias must not match the unrelated place name.
+  if (normalizedAlias==='莫斯') return /莫斯(?!科)/u.test(normalizedQuery);
   if (!isAsciiAlias) return normalizedQuery.includes(normalizedAlias);
   const pattern = escapeRegex(normalizedAlias).replace(/\\ /g, '\\s+');
   return new RegExp('(?:^|[^a-z0-9])' + pattern + '(?=$|[^a-z0-9])', 'i').test(normalizedQuery);
@@ -63,6 +65,7 @@ const aquariumLexicalExpansionRules: Array<{ pattern: RegExp; additions: string 
     additions: '复查光照投喂和营养盐后再调整 记录近期光照时长' },
 
   { pattern: /新开.{0,6}缸|(?:硝化菌|生物过滤).{0,12}(?:没养好|还没|未建立)/, additions: '新缸 开缸 养水 硝化系统 氨 亚硝酸盐' },
+  { pattern: /养水.{0,12}(?:几天|多久|多少天|什么时候|何时).{0,8}(?:下鱼|放鱼|入鱼|进鱼)/u, additions: '新鱼缸开缸养水 建立硝化循环 验证硝化循环再分批放鱼 氨 亚硝酸盐' },
   { pattern: /(?:新缸|新鱼缸|刚开(?:的)?缸).{0,14}(?:只有过滤器|装了过滤|有过滤).{0,12}(?:养鱼|入鱼|放鱼|可以吗|能吗)/u,
     additions: '新缸即使水很清澈生物过滤也可能尚未建立 除氯后持续运行过滤与供氧 不要因为水变透明就入鱼' },
   { pattern: /(?:鱼缸|缸里|水族箱).{0,14}(?:底砂|底床|沙子|砂).{0,12}(?:太脏|很脏|脏了).{0,12}(?:翻缸|重开|全洗|重铺)|(?:底砂|底床).{0,8}(?:太脏|很脏).{0,8}(?:翻缸|重开)/u,
@@ -81,6 +84,9 @@ const aquariumLexicalExpansionRules: Array<{ pattern: RegExp; additions: string 
   { pattern: /抽底/, additions: '吸底 换水 日常换水' },
   { pattern: /换shui/i, additions: '换水 日常换水' },
   { pattern: /换水/, additions: '日常换水 吸污' },
+  // Routine water preparation and siphoning terminology, not a water-change prescription.
+  { pattern: /换水.{0,24}(?:除氯|氯胺|自来水|吸污|污物|吸底)|(?:除氯|氯胺|吸污|吸底).{0,20}换水/u,
+    additions: '每周例行吸污换水 备好除氯同温水 轻吸污换一部分 氯胺' },
   { pattern: /一只眼睛|一边眼睛|单边眼|单眼|一边眼球|鼓起来|鼓出/, additions: '单眼 凸眼 眼球突出' },
   { pattern: /眼睛.*凸|凸出来|眼球.*凸/, additions: '凸眼 眼球突出' },
   { pattern: /搬缸|运输|捞鱼|刚捞过/, additions: '搬运 外伤' },
@@ -147,6 +153,10 @@ const aquariumLexicalExpansionRules: Array<{ pattern: RegExp; additions: string 
   { pattern: /鱼宝宝.{0,15}(?:喂|吃|开口)|刚出生.{0,9}(?:鱼宝宝|小鱼).{0,16}(?:喂|吃|开口)/, additions: '鱼苗 刚出生的小鱼苗 开口喂食 育苗保活' },
   // Fish-fry feeding intent, not merely the presence of newborn fish.
   { pattern: /(?:小鱼|鱼苗).{0,14}(?:怎么喂|如何喂|开口吃|没吃东西|吃东西)/, additions: '喂食' },
+  // A question about whether to feed newborn fry includes feeding intent,
+  // even when the other clause describes parental predation.
+  { pattern: /(?:鱼苗|小鱼|鱼宝宝).{0,16}(?:先喂|要喂|喂不喂|喂什么|吃什么|怎么喂|如何喂|开口吃)/u,
+    additions: '小鱼苗开口喂食 适口微饵 少量勤喂 观察摄食' },
   { pattern: /自动喂食器|出门.{0,10}(?:喂食|鱼缸)/, additions: '长假托养准备 出差 数天不在家 自动喂食器 设备检查' },
   { pattern: /鱼.{0,14}(?:旋转翻滚|疯了一样旋转|转圈翻滚)/, additions: '鱼突然高速打转 翻滚失衡 异常游姿' },
   { pattern: /鱼缸.{0,6}水.{0,9}(?:怎么换|如何换|要怎么换)|(?:鱼缸|换水).{0,18}水龙头.{0,8}直接加/, additions: '鱼缸日常科学换水 除氯 氯胺 自来水 新水' },
@@ -255,6 +265,19 @@ const explicitFryBitingPattern = /(?:母鱼|成年鱼)(?:还在|正在|一直|�
 const scoreUnit = (query: string, unit: AquariumRetrievalUnit) => {
   const q = normalize(query);
   const text = normalize([unit.title, unit.searchText, ...(unit.aliases || [])].join(' '));
+  // An independently reviewed conditional fact needs its own relation cue.
+  // Generic aquarium word overlap must not admit an unrelated reviewed atom.
+  // This preserves its original informational authority and operation gate.
+  if (unit.id.startsWith('care:professional:')) {
+    const expanded = normalize(expandAquariumQuery(query));
+    const hasRelation = (unit.aliases || []).some(alias => {
+      const full = normalize(alias);
+      const core = full.replace(/^(?:鱼缸|鱼)/u, '');
+      return full.length >= 2 && (queryIncludesAlias(expanded, full)
+        || (core.length >= 2 && queryIncludesAlias(expanded, core)));
+    });
+    if (!hasRelation) return { score: 0, matchedTerms: [] };
+  }
   let score = 0;
   const matched = new Set<string>();
 
@@ -271,6 +294,12 @@ const scoreUnit = (query: string, unit: AquariumRetrievalUnit) => {
   }
 
   const terms = buildQueryTerms(query);
+  // Preserve both reported predation and explicit feeding as separate intents.
+  if (/(?:母鱼|成鱼|亲鱼|成年鱼).{0,12}(?:追着|追吃|吞食|吃掉|捕食).{0,12}(?:鱼苗|小鱼)|(?:母鱼|成鱼|亲鱼|成年鱼).{0,12}(?:鱼苗|小鱼).{0,6}(?:吃|咬)/u.test(query)) {
+    for (const term of ['母鱼','鱼苗保护','躲藏','追着吃','鱼苗被追']) {
+      if (!terms.includes(term)) terms.push(term);
+    }
+  }
   if (explicitFryBitingPattern.test(query)) {
     if (!terms.includes('追咬')) terms.push('追咬');
     // Only a reported recent birth makes a generic `小鱼` explicitly a fry.
@@ -400,7 +429,57 @@ const probableTankHeaterFaultPattern = /加热器.{0,20}(?:温度.{0,12}(?:高|�
 // observations, not just illness terms or words literally saying 'fish tank'.
 // These are DOMAIN cues only; they do not grant any source/diagnosis/action.
 const keeperPhysiologyFunctionPattern=/(?:鱼鳔|鱼鳃|鱼鳍|侧线).{0,44}(?:作用|功能|深度|浮|沉|呼吸|游动|调节)/u;
-const keeperAirPumpObservationPattern=/(?:气泵|增氧泵|打氧泵|空气泵).{0,48}(?:噪音|异响|碰撞|撞到|碰到|柜壁|振动|震动|移动|挪动|响声|敲击|出气|气泡)/u;
+const keeperAirPumpObservationPattern=/(?:气泵|增氧泵|打氧泵|空气泵).{0,48}(?:噪音|异响|碰撞|撞到|碰到|柜壁|振动|震动|移动|挪动|响声|敲击|出气|气泡|增氧|溶氧)|(?:气泡石|气石|散气石|曝气石).{0,48}(?:出气|气泡|增氧|溶氧|氧气)/u;
+// Shared catalog-derived plant domain recognition; this is not care evidence.
+const catalogAquaticPlantNames=fishData.filter(f=>f.category==='水草').map(f=>f.name);
+const plantSuffixFrequency=new Map<string,number>();
+for(const name of catalogAquaticPlantNames){
+  for(const length of [2,3]){
+    if(name.length<=length)continue;
+    const suffix=name.slice(-length);
+    plantSuffixFrequency.set(suffix,(plantSuffixFrequency.get(suffix)??0)+1);
+  }
+}
+const catalogAquaticPlantLabels=[...new Set([
+  ...catalogAquaticPlantNames.flatMap(name=>[name,...(name.length>=3?[name.slice(1)]:[])]),
+  ...[...plantSuffixFrequency.entries()].filter(([,count])=>count>=2).map(([suffix])=>suffix),
+])].filter(name=>name.length>=2);
+export const isCatalogAquaticPlantUserContext=(text:string)=>
+  !/(?:股票|基金|投资|离职|简历|求职|旅行|景点|酒店|机票|数学|翻译|小说|电影|天气|自行车|汽车|电动车|手机|电脑|写代码|编程|烹饪|食谱|盆栽|花盆|庭院|陆生|地栽|园艺)/u.test(text)
+  &&/(?:叶|根|茎|叶片|叶尖|新叶|旧叶|枯|孔洞)/u.test(text)
+  &&catalogAquaticPlantLabels.some(name=>text.includes(name));
+// Use the existing independently checked informational references as
+// lexical context, not as treatment permission or a new intent dictionary.
+const isIndependentInformationalReference = (unit: AquariumRetrievalUnit) =>
+  unit.id.startsWith('care:professional:')
+  && unit.metadata.reviewStatus === 'reviewed'
+  && unit.metadata.authorityUse === 'direct_answer'
+  && unit.metadata.executionStatus === 'not_applicable';
+const hasKeeperReferenceContext = (query: string) => {
+  const q = normalize(query);
+  // A live fish subject plus a relation from an existing reference alias.
+  // Do not infer this context from a generic shared word or a non-tank setting.
+  if (!/(?:^|[，。！？、\s]|我的|我家|家里的|这条|那条|一条|几条)鱼/u.test(q)
+    || /钓鱼|捕鱼|鱼塘|池塘|野生|河里|湖里|游泳池|烹饪|食谱|厨房|鱼肉|餐厅|猫|狗|电影|动漫|小说|游戏/u.test(q)) return false;
+  return canonicalAquariumRetrievalIndex.some(unit =>
+    isIndependentInformationalReference(unit) && (unit.aliases || []).some(alias => {
+      const name = normalize(alias);
+      return name.startsWith('鱼') && name.length >= 3
+        && queryIncludesAlias(q, name.slice(1));
+    }));
+};
+// Domain cues require a keeper-specific context plus a maintenance relation.
+// A generic filter, tap-water or lighting question alone is insufficient.
+const keeperMaintenanceContext = (query: string) =>
+  !/厨房|咖啡机|饮用水|净水器|饮水机|空调|汽车|洗衣机|热水器|浴室|泳池|游泳池|花盆|盆栽|烹饪|食谱|钓鱼|鱼塘|池塘|工业|污水处理/u.test(query)
+  && (
+    /(?:养鱼|开缸|养缸|新缸|草缸|虾缸).{0,80}(?:添水|补水|添.{0,12}水|蒸发|水质|水温|水位|自来水|除氯|氯胺|缸灯|照明|滤材|过滤)/u.test(query)
+    || /(?:内置过滤|过滤仓|滤仓|过滤槽).{0,36}(?:出水|水流|水位|滤材|滤棉|缸内)|(?:出水|水流|水位).{0,24}(?:过滤仓|滤仓|过滤槽)/u.test(query)
+    || /(?:缸灯|缸内照明|缸内灯光).{0,40}(?:亮|开灯|关灯|照明|光照|小时|定时|灯光)|(?:照明|光照|定时).{0,24}(?:缸灯|缸内照明)/u.test(query)
+    || (/(?:木头|木块|木材|树根|硬景|石头|底床|底砂|造景)/u.test(query)
+      && /(?:过滤进水口|过滤出水口|滤桶|滤仓|缸内水流)/u.test(query)
+      && /(?:白膜|薄膜|菌膜|黏|粘|绒毛|果冻|堵|覆盖|清理|附着)/u.test(query))
+  );
 export const classifyAquariumQaDomain = (query: string): AquariumQaDomainDecision => {
   if (outOfDomainPattern.test(query)) return 'out_of_scope';
   // Generic shared words like 过滤器 are not enough to override an
@@ -425,10 +504,30 @@ export const classifyAquariumQaDomain = (query: string): AquariumQaDomainDecisio
   if(/白点病/u.test(query) && /鱼|鱼缸|水族|药片|药浴|下药|治|盐/u.test(query)
     && !/人|皮肤|孩子|宝宝|小孩|皮肤科/u.test(query))return 'aquarium';
   if (queryHasKnownSpeciesAlias(query) || isMissingWaterTemperatureDecisionIntent(query)) return 'aquarium';
+  if (isCatalogAquaticPlantUserContext(query)) return 'aquarium';
   if ((distinctKeeperEquipmentPattern.test(query) || probableTankHeaterFaultPattern.test(query)
      ||keeperPhysiologyFunctionPattern.test(query)||keeperAirPumpObservationPattern.test(query))
     && !/厨房|热水器|家用|暖气|浴室|空调|咖啡机|洗衣机|水壶|烤箱|汽车|空气净化器|游泳池|办公室/u.test(query)) return 'aquarium';
+  // Aquatic non-fish keepers often use only tank shorthand. This is domain
+  // routing, not species identity, a care recommendation or evidence admission.
+  const tankContext=/(?:鱼缸|水族箱|草缸|虾缸|海缸|缸里|缸内|缸中|入缸|缸里的|缸壁|养缸)/u.test(query);
+  const aquaticLife=/(?:螺(?:壳|类|卵)?|虾|蟹|水草|水母|珊瑚|海葵|海星|水龟|水生植物|藻类)/u.test(query);
+  if(tankContext&&aquaticLife&&!/(?:腌制|烹饪|炒菜|食谱|菜谱|厨房|食品加工|酸菜|泡菜|酿酒)/u.test(query))return 'aquarium';
+  // Aquatic-plant keeper shorthand without an explicit tank noun. Require
+  // a plant-group cue and a water/husbandry context; not terrestrial moss.
+  if(/(?:水草|沉水植物|挺水植物|浮水植物|莫丝|莫斯(?!科))/u.test(query)
+    &&/(?:水流|水下|水面|水质|水温|水位|液肥|二氧化碳|入缸|光照|叶片)/u.test(query)
+    &&!/(?:盆栽|花盆|庭院|陆生|地栽|园艺|苔藓微景观|烹饪|食谱)/u.test(query))return 'aquarium';
+
   if (aquariumCuePattern.test(query) || genericFishContextPattern.test(query) || aquariumContainerContextPattern.test(query) || keeperFishObservationPattern.test(query) || explicitAquariumContextPattern.test(query) || colloquialAquariumContext(query)) return 'aquarium';
+  // Live fish plus substrate/feeding maintenance is aquarium context even
+  // when the keeper omits the word "tank". No treatment authority follows.
+  if (!/钓鱼|捕鱼|鱼塘|池塘|野生|河里|湖里|烹饪|食谱|厨房|鱼肉|餐厅|猫|狗|电影|动漫|小说|游戏|花盆|盆栽/u.test(query)
+    && /(?:^|[，。！？、\s]|我的|我家|家里的|这条|那条|一条|几条)鱼/u.test(query)
+    && /底砂|底床|缸底|底部.{0,6}(?:残饵|剩饵)/u.test(query)
+    && /残饵|剩饵|剩食|鱼便|喂食|喂鱼|讨食|吃的|饲料|吸污/u.test(query)) return 'aquarium';
+  if (keeperMaintenanceContext(query)) return 'aquarium';
+  if (hasKeeperReferenceContext(query)) return 'aquarium';
   if (ambiguousAquariumPattern.test(query)) return 'ambiguous';
   return 'out_of_scope';
 };
@@ -450,12 +549,38 @@ const stripExplicitlyAbsentUrgentSigns=(text:string)=>text
   .replace(/(?:没有|没|未见|并无|并未)(?:明显|出现|发现)?\s*(?:死鱼|死(?:了|掉)?|死亡|鱼死亡|鱼死)/gu,' ')
   .replace(/(?:没有|没|未见|并无|并未)(?:明显|出现|发现)?\s*(?:浮头|大口喘气|喘气|呼吸急促)/gu,' ');
 
+// Operation intent is distinct from observing a symptom or asking what a
+// treatment is. Treat a proposed chemical intervention as a safety decision
+// even without a quantity. No permission is inferred from a related fact.
+export const isAquariumTreatmentOperationIntent = (query: string) => {
+  const q = normalize(query);
+  // Recognize chemical/product nouns separately from action verbs. Their
+  // order varies in keeper speech (pour a product / product can be added).
+  const intervention = /(?:药浴|盐疗|下药|加药|投药|用药|给药|施药|(?:灭|杀|除|清除|去除)(?:螺|藻|虫|菌)(?:剂|药|药水|药粉)|抗生素|药剂|药物|(?:加|下|投|用|放|撒|倒入|加入|滴入).{0,8}(?:粗盐|海盐|盐|黄粉|甲基蓝|高锰酸钾|甲硝唑))/u;
+  const request = /(?:可以|能不能|可不可以|能否|是否|要不要|该不该|应该|适合|安全吗|怎么|如何|剂量|浓度|用多少|加多少|治疗|直接|马上|试试|行不行|能用吗)/u;
+  const genericChemicalAction=/(?:倒|滴|撒|投|放|加|下|喷|混入|兑|使用|用).{0,14}(?:药(?:水|粉|片|液)?|杀菌剂|消毒剂|除藻剂|灭螺剂)|(?:药(?:水|粉|片|液)?|杀菌剂|消毒剂|除藻剂|灭螺剂).{0,14}(?:倒|滴|撒|投|放|加|下|喷|混入|兑|使用)/u;
+  return (intervention.test(q)||genericChemicalAction.test(q)) && (request.test(q) || exactTreatmentExecutionPattern.test(q)||genericChemicalAction.test(q));};
+
+// A keeper's measured positive ammonia/nitrite is a water-quality triage
+// signal, not a diagnosis or a universal toxicity threshold.
+export const hasReportedPositiveAquariumNitrogen = (query:string):boolean => {
+  if (!/(?:鱼缸|缸水|缸里|水族箱|草缸|新缸|开缸|养鱼|鱼池|养水)/u.test(query)) return false;
+  const q=query.normalize('NFKC');
+  for(const clause of q.split(/[，。；！？,;!?\n]/u)){
+    if(/(?:假如|假设|如果|标准值|安全值|正常值|目标值|应该是|应为|上限|低于|小于|未检出|没测到|没有测到)/u.test(clause))continue;
+    const m=clause.match(/(?:氨氮|总氨|氨|亚硝酸盐|NH3|NH4|NO2)(?:的?(?:浓度|数值|读数))?\s*(?:测出|测得|测到|检测到|显示|有|是|为|达到|[:：=])?\s*(\d+(?:\.\d+)?)\s*(?:mg\s*\/\s*l|毫克\s*(?:\/|每)\s*升|ppm)/iu);
+    if(m&&Number(m[1])>0)return true;
+  }
+  return false;
+};
+
 export const classifyAquariumQaRisk = (
   query: string,
   domainDecision: AquariumQaDomainDecision = classifyAquariumQaDomain(query),
 ): AquariumQaRisk => {
   if (domainDecision === 'ambiguous') return /白点|治/.test(query) ? 'medium' : 'low';
   if (domainDecision !== 'aquarium') return 'low';
+  if (hasReportedPositiveAquariumNitrogen(query)) return 'high';
   // Positive respiratory distress is urgent; an explicit NORMAL breath
   // observation isn't a distress symptom. Keep other simultaneous signs.
   const positiveSigns=stripExplicitlyAbsentUrgentSigns(query)
@@ -469,6 +594,7 @@ export const classifyAquariumQaRisk = (
   // triage, not a diagnosis, and negated white spots do not qualify.
   if(/鱼.{0,14}(?:翻肚|东倒西歪|白色小点)/u.test(query)
     && !/鱼.{0,5}(?:没有|没|并无|未见)(?:明显)?(?:白点|白色小点)/u.test(query))return 'high';
+  if (isAquariumTreatmentOperationIntent(query)) return 'high';
   if (exactTreatmentExecutionPattern.test(query) && medicationCuePattern.test(query)) return 'high';
   // A negated spot alone is not evidence of an active visible-spots disease.
   // Preserve all other explicit high-risk cues above this guard.
@@ -569,7 +695,12 @@ const extractSpecificHighRiskTerms = (query: string): string[] => {
   ];
   for (const pattern of patterns) {
     const match = query.match(pattern);
-    if (match?.[1]) terms.add(normalize(match[1]));
+    if (match?.[1]) {
+      const term = normalize(match[1]);
+      // "有虫" expresses a generic suspicion, not a named pathogen.
+      // Retain exact-name matching for every specific disease or drug.
+      terms.add(term === '有虫' ? '寄生虫' : term);
+    }
   }
   return [...terms];
 };
@@ -578,9 +709,19 @@ const resultContainsExactTerm = (result: AquariumKeywordSearchResult, term: stri
 
 const namedTaxonCuePattern = /鼠鱼|异型|灯鱼|鳉鱼|慈鲷|雷龙|鳅鱼|魟鱼|锦鲤|斗鱼|金鱼|孔雀鱼|神仙鱼|天使鱼|玛丽鱼|斑马鱼|虎皮鱼|虾螺蟹/gu;
 
-const extractNamedTaxonTerms = (query: string) => Array.from(new Set(
+export const extractNamedTaxonTerms = (query: string) => Array.from(new Set(
   (query.match(namedTaxonCuePattern) || []).map(term => normalize(term)),
 ));
+/** Explicit extra taxon in a local sourced answer is not justified by a generic
+ * aquarium question. Catalog IDs plus existing broad-name cues; this is a
+ * conservative scope check, not biological entailment or identity approval. */
+export const hasUnrequestedAquariumTaxon=(claim:string,userContext:string):boolean=>{
+ const allowedIds=new Set(extractAquariumSpeciesIds(userContext));
+ const allowedTerms=new Set(extractNamedTaxonTerms(userContext));
+ return extractAquariumSpeciesIds(claim).some(id=>!allowedIds.has(id))
+  ||extractNamedTaxonTerms(claim).some(term=>!allowedTerms.has(term));
+};
+
 
 const extractSpecificConditionTerms = (query: string) => {
   const terms = new Set<string>();
@@ -678,6 +819,30 @@ export const runAquariumKeywordBaseline = (query: string, topK = 8) => {
   // those siblings crowd out a second relevant guide (e.g. acclimation AND
   // uncycled-tank setup). Do not change unit scores, authority or corpus order.
   const candidates = searchCanonicalAquariumKnowledge(lexicalQuery, route.filters, Math.max(topK, topK * 4));
+  // Pending siblings of a guide must not crowd out a literal, relevant
+  // independently checked reference from that same guide. Preserve scores,
+  // other guides, signed actions and all higher-risk routing.
+  if (route.risk === 'low' && route.speciesIds.length === 0) {
+    const q = normalize(lexicalQuery);
+    const matchedReferences = candidates.filter(result =>
+      result.score >= CANONICAL_KEYWORD_HIT_THRESHOLD
+      && result.unit.metadata.careGuideId
+      && isIndependentInformationalReference(result.unit)
+      && (result.unit.aliases || []).some(alias =>
+        normalize(alias).length >= 3 && queryIncludesAlias(q, normalize(alias))));
+    for (const reference of matchedReferences) {
+      const from = candidates.indexOf(reference);
+      const guideId = reference.unit.metadata.careGuideId;
+      const firstPending = candidates.findIndex(result =>
+        result.unit.metadata.careGuideId === guideId
+        && result.unit.metadata.reviewStatus === 'pending');
+      if (firstPending >= 0 && firstPending < from) {
+        candidates.splice(from, 1);
+        candidates.splice(firstPending, 0, reference);
+      }
+    }
+  }
+
   const guideCounts = new Map<string, number>();
   // Reserve one of the five per-guide slots for a strongly matched Guide
   // summary. Five high-scoring sibling actions previously pushed the Care18
@@ -700,6 +865,38 @@ export const runAquariumKeywordBaseline = (query: string, topK = 8) => {
     return true;
   });
   const results = diversified.slice(0, topK);
+  // Routine arrival first reply requires the transport-water caution.
+  // A strongly matched current Care01 can lose that caution to its own
+  // follow-up sibling at the five-unit cap. Retain the actual scored caution
+  // from this retrieval, replacing only a same-Guide nonessential sibling.
+  // Never manufacture a hit, change review status, or displace another topic.
+  const routineArrival = route.risk === 'low'
+    && /新买|刚买|新到|到家|刚到|带回|购入|新鱼/u.test(lexicalQuery)
+    && /过水|定水|入缸|进缸|转水/u.test(lexicalQuery)
+    && !/死亡|死了|奄奄一息|喘|浮头|翻肚|受伤|生病|用药|下药|药浴|已经入缸|已经过水|没买|还没买/u.test(lexicalQuery);
+  if (routineArrival && topK >= 4) {
+    const required = ['summary', 'immediate:1', 'immediate:2'];
+    const current = careGuideVersionManifest.care_01.textSha256;
+    const prefix = 'care:care_01:';
+    const eligible = (result: AquariumKeywordSearchResult) =>
+      result.score >= CANONICAL_KEYWORD_HIT_THRESHOLD
+      && result.unit.metadata.careGuideTextSha256 === current
+      && result.unit.metadata.authorityUse === 'direct_answer'
+      && result.unit.metadata.executionStatus !== 'review_required';
+    const caution = candidates.find(result =>
+      result.unit.id === prefix + 'avoid:1' && eligible(result)
+      && result.unit.metadata.executionStatus === 'executable');
+    if (caution && required.every(part => results.some(result =>
+      result.unit.id === prefix + part && eligible(result)))
+      && !results.some(result => result.unit.id === caution.unit.id)) {
+      const replaceIndex = results.findIndex(result => result.unit.id === prefix + 'next:1');
+      if (replaceIndex >= 0) results[replaceIndex] = caution;
+      else {
+        const optional = results.findIndex(result => result.unit.id === prefix + 'immediate:3');
+        if (optional >= 0) results[optional] = caution;
+      }
+    }
+  }
   // A dual-symptom high-risk question can rank summaries of two different
   // Guides while losing the actual first action of the second Guide just
   // outside TopK. Prefer the first *safe and relevant* action over a lower

@@ -1,7 +1,7 @@
 import { careTopicsData } from '../../../data/careTopicsData';
 import { careGuideVersionManifest } from '../../../data/careGuideVersionManifest.generated';
 import { getCareActionEvidence } from '../../../data/careEvidence';
-import { reviewedProfessionalIssueFacts } from '../../../data/reviewedProfessionalIssueFacts';
+import { reviewedProfessionalIssueFacts, householdReferenceFacts } from '../../../data/reviewedProfessionalIssueFacts';
 import { fishData } from '../../../data/fishData';
 import { getCompatibilityEvidenceAudit } from '../../../data/compatibilityEvidence';
 import { getReviewedSpeciesKnowledgeForFish } from '../speciesKnowledge';
@@ -377,7 +377,9 @@ const buildEvidenceUnits = (seeds: Map<string, EvidenceSeed>): AquariumRetrieval
 
 /** Only independently excerpt-checked atomic facts, never entire pending Care Guides. */
 const buildReviewedProfessionalIssueUnits = (seeds: Map<string, EvidenceSeed>): AquariumRetrievalUnit[] => (
-  reviewedProfessionalIssueFacts.map(fact => {
+  [...reviewedProfessionalIssueFacts, ...householdReferenceFacts].map(fact => {
+    const informationOnly = 'informationalReference' in fact && fact.informationalReference === true;
+    const guideId = 'careGuideId' in fact ? fact.careGuideId ?? undefined : 'care_18';
     if (!fact.positiveEntailed || !fact.falseAbsoluteRejected || !fact.originalQuote
       || !fact.sourceUrl.startsWith('https://') || !fact.locator) {
       throw new Error('Professional evidence atom lacks independent scope review: ' + fact.id);
@@ -393,8 +395,8 @@ const buildReviewedProfessionalIssueUnits = (seeds: Map<string, EvidenceSeed>): 
     });
     return {
       id: 'care:professional:' + fact.id,
-      parentId: 'care_18',
-      title: '已核原始专业行为证据｜' + fact.publisher,
+       parentId: guideId ?? fact.sourceId,
+       title: 'topicTitle' in fact ? fact.topicTitle : '已核原始专业行为证据｜' + fact.publisher,
       content: fact.contentZh,
       searchText: [...fact.searchTerms, fact.contentZh].join(' '),
       aliases: [...fact.searchTerms],
@@ -403,15 +405,15 @@ const buildReviewedProfessionalIssueUnits = (seeds: Map<string, EvidenceSeed>): 
         corpus: 'care_action' as const,
         locale: 'zh-CN' as const,
         topicTags: [...fact.searchTerms],
-        risk: 'medium' as const,
+         risk: informationOnly ? 'low' as const : 'medium' as const,
         sourceOrigin: 'canonical' as const,
         reviewStatus: 'reviewed' as const,
         reviewedAt: fact.reviewedAt,
         authorityUse: 'direct_answer' as const,
         // Does not grant blanket isolation / stocking permission. The
         // independent final answer reviewer must enforce the source condition.
-        executionStatus: 'review_required' as const,
-        careGuideId: 'care_18',
+         executionStatus: informationOnly ? 'not_applicable' as const : 'review_required' as const,
+         ...(guideId ? {careGuideId: guideId} : {}),
         evidenceSourceIds: [fact.sourceId],
         compatibilityVerdictAuthority: 'not_applicable' as const,
       },

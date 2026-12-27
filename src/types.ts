@@ -45,6 +45,8 @@ export interface AquariumFish {
   entryDate: string; // ISO string
   lastWaterChangeDate?: string; // ISO string; unknown until a real water-change record exists
   batches?: AquariumSpeciesBatch[];
+  /** Only show 7-day new-arrival acclimation reminders when explicitly opted in by the user. */
+  acclimationWatch?: boolean;
 }
 
 export type LifeStage = 'unknown' | 'fry' | 'juvenile' | 'subadult' | 'adult';

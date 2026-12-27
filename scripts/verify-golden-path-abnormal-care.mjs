@@ -67,7 +67,7 @@ try {
     localStorage.setItem('aquaguide_locale', 'zh-CN');
   }, state);
 
-  await page.goto(`${baseUrl}/care?topic=guide_water_deteriorate`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${baseUrl}/care?topic=care_04`, { waitUntil: 'domcontentloaded' });
 
   const dialog = page.getByRole('dialog').filter({ hasText: '水质变差怎么办？' });
   await dialog.waitFor();

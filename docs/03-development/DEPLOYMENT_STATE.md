@@ -2,9 +2,8 @@
 
 > **历史发布证据（已归档，2026-10-17）**：本文记录 2026-08 阶段的发布/迁移排查，不代表当前 Production。当前发布状态必须通过 Git refs、`npm run test:backend-release-gate`、`npm run readiness:production-preflight` 与 Vercel/Supabase 实时结果确认。当前文档入口见 [`docs/README.md`](../README.md)。
 
-**Status:** Active
-**Updated:** 2026-08-30
-
+**Status:** HISTORICAL_ARCHIVE
+**Updated:** 2026-08-30 (last historical snapshot; not a live Production read-back)
 ## 2026-08-30 source convergence and production freeze (current)
 
 - PR #142 was merged into `main` with merge commit `2d0b4cfe5416e706edb6dcf195dc9597d0c94ae6` after candidate `b87ae5d69d624f7e715eabd715959498377d56d5` passed the recorded checks. `main` is now the only code source; `release/production` remains frozen at `ed0cf38025652db901ee81aa697ca55b1c1584b6`.

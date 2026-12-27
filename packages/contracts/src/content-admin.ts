@@ -26,6 +26,14 @@ export const speciesAdminInputSchema = z.object({
   searchTerms: z.array(z.string()).default([]),
 });
 
+/** An identity-only species row is an internal Admin draft, never a public fish card.
+ * A complete/species publication still uses speciesAdminInputSchema.
+ */
+export const speciesAdminIdentityDraftInputSchema = speciesAdminInputSchema
+  .pick({ catalogKey: true, name: true, scientificName: true, category: true, searchTerms: true })
+  .extend({ catalogKey: speciesAdminInputSchema.shape.catalogKey.regex(/^sp_[0-9]{4,}$/) })
+  .strict();
+
 export const speciesAdminUpdateSchema = speciesAdminInputSchema.partial().extend({ version: versionSchema });
 
 export const careArticleAdminInputSchema = z.object({

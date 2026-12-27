@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
-import { getCompatibilityProductionMaterializedAuthority } from './compatibility-production-materialized-authority.ts';
 import {
   CURRENT_PRODUCTION_LATEST_VERSION,
   CURRENT_PRODUCTION_MIGRATION_COUNT,
   TARGET_PRODUCTION_LATEST_VERSION,
   TARGET_PRODUCTION_MIGRATION_COUNT,
+  RELEASE_AUTHORITY_REF,
   classifyState,
+  readReleasedMaterializedAuthority,
   validateDetailedState,
 } from './compatibility-production-post-migration-verifier.mjs';
 import {
-  getAuthorityKeys,
   START_MIGRATION_COUNT, START_LATEST_VERSION, START_REVIEWED_PROFILES, START_REVIEWED_PAIR_RULES, START_REVIEWED_EVIDENCE, START_REVIEWED_STAGE_RISKS,
   TARGET_MIGRATION_COUNT, TARGET_LATEST_VERSION, TARGET_REVIEWED_PROFILES, TARGET_REVIEWED_PAIR_RULES, TARGET_REVIEWED_EVIDENCE, TARGET_REVIEWED_STAGE_RISKS,
 } from './compatibility-production-migration-guard.mjs';
@@ -91,20 +91,23 @@ const materializedAuthorityStart = stateFor(MATERIALIZED_AUTHORITY_RECONCILIATIO
 assert.equal(classifyState(materializedAuthorityStart), 'READY_FOR_MATERIALIZED_AUTHORITY_RECONCILIATION');
 const currentProduction = stateFor(MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET);
 assert.equal(classifyState(currentProduction), 'VERIFY_CURRENT_PRODUCTION');
+const advancedProduction = { ...currentProduction, migration_count: 80, latest_version: '20261022123504' };
+assert.equal(classifyState(advancedProduction), 'VERIFY_CURRENT_PRODUCTION', 'later schema/ACL migrations must not masquerade as Compatibility authority drift when released authority counts remain unchanged');
 assert.equal(classifyState({ ...current, migration_count: current.migration_count - 1 }), 'BLOCKED_STATE_DRIFT');
 assert.equal(classifyState({ ...current, profiles: 100 }), 'BLOCKED_STATE_DRIFT');
 assert.equal(classifyState({ ...currentProduction, evidence: MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.evidence - 1 }), 'BLOCKED_STATE_DRIFT');
 
-const baselineKeys = getAuthorityKeys();
-const materialized = getCompatibilityProductionMaterializedAuthority();
-const keys = { ...baselineKeys, profiles: materialized.profiles.map(item => item.speciesId).sort() };
-const evidenceKeys = materialized.evidenceSources.map(item => item.id).sort();
+const released = readReleasedMaterializedAuthority();
+assert.equal(released.ref, RELEASE_AUTHORITY_REF);
+assert.equal(released.profile_keys.length, MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.profiles);
+assert.equal(released.evidence_keys.length, MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.evidence);
 const detail = {
-  profile_keys: keys.profiles,
-  pair_keys: keys.pairRules,
-  stage_risk_keys: keys.stageRisks,
-  evidence_keys: evidenceKeys,
-  reviewed_evidence: MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.evidence,
+  profile_keys: released.profile_keys,
+  profile_rows: released.profile_rows,
+  pair_keys: released.pair_keys,
+  stage_risk_keys: released.stage_risk_keys,
+  evidence_keys: released.evidence_keys,
+  reviewed_evidence: released.evidence_keys.length,
   authority_singleton: 1,
   tiger_guppy: {
     verdict: 'not_recommended',
@@ -125,16 +128,23 @@ const detail = {
   },
 };
 
-assert.equal(validateDetailedState(currentProduction, detail).ready, true);
+assert.equal(validateDetailedState(currentProduction, detail, released).ready, true);
+assert.equal(validateDetailedState(advancedProduction, detail, released).ready, true);
+const changedProfileKey = detail.profile_rows[0].catalog_key;
 const bad = validateDetailedState(currentProduction, {
   ...detail,
-  reviewed_evidence: MATERIALIZED_AUTHORITY_RECONCILIATION_TARGET.evidence - 1,
-  evidence_keys: evidenceKeys.slice(1),
+  profile_rows: detail.profile_rows.map((row, index) => index === 0 ? { ...row, minimum_group_size: (row.minimum_group_size ?? 0) + 1 } : row),
+  reviewed_evidence: released.evidence_keys.length - 1,
+  evidence_keys: released.evidence_keys.slice(1),
   tiger_guppy: { ...detail.tiger_guppy, verdict: 'caution' },
-});
+}, released);
 assert.equal(bad.ready, false);
+assert.ok(bad.blockers.includes('profile_semantic_mismatch'));
+assert.equal(bad.profileSemanticMismatches.length, 1);
+assert.equal(bad.profileSemanticMismatches[0].catalogKey, changedProfileKey);
+assert.ok(bad.profileSemanticMismatches[0].fields.minimum_group_size);
 assert.ok(bad.blockers.includes('reviewed_evidence:280/281'));
 assert.ok(bad.blockers.includes('evidence_key_set_mismatch'));
 assert.ok(bad.blockers.includes('tiger_guppy_verdict:caution'));
 
-console.log('Compatibility Production post-migration verifier contract PASS: historical states remain recognized, 73/131/279 requires materialized-authority reconciliation, and 74/137/281 is the current Production verification target with exact evidence-key validation.');
+console.log('Compatibility Production post-migration verifier contract PASS: historical migration states remain recognized, later schema/ACL migrations can advance without false authority drift, and current Production is validated against origin/main release authority with exact profile semantics + evidence/profile/pair/stage key sets.');

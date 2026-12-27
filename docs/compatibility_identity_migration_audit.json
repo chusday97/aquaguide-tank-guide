@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "generatedFrom": "source-controlled active catalog identity boundaries + deterministic Compatibility runtime",
   "policy": {
     "unitOfWork": "catalog-object identity debt, not precomputed pair packs",
@@ -7,37 +7,46 @@
     "impactSemantics": "affectedIdentityUnknownPairs counts current unresolved-identity fish pairs in which the catalog object participates. soleBoundaryIdentityUnknownPairs is the stronger prioritization signal because the opposite fish has no active identity boundary. Neither metric guarantees a compatible verdict after migration; other evidence constraints may remain.",
     "migrationPathSemantics": "migrationPath is a planning lane, not authority. identity_only_after_exact_evidence still requires exact-object identity evidence before canonical inheritance can graduate.",
     "researchDebtSemantics": "identityResearchDebt records reviewed failed/insufficient evidence passes and known false bridges. It never grants authority; it can only keep or narrow a migration lane.",
-    "terminalDispositionSemantics": "catalogIdentityBoundaries.researchDisposition=terminal_unknown_hold means the reviewed identity lane is closed to automatic re-search until new qualifying evidence or an explicit catalog correction reopens it."
+    "terminalDispositionSemantics": "catalogIdentityBoundaries.researchDisposition=terminal_unknown_hold means the reviewed identity lane is closed to automatic re-search until new qualifying evidence or an explicit catalog correction reopens it.",
+    "nonBoundaryIdentitySemantics": "unresolved_identity can also come from non-boundary identity/readiness holds such as variant identity evidence ceilings. These pairs are reported separately and must be fully attributable; they are not promoted into active CatalogIdentityBoundary migration work."
   },
-  "activeIdentityBoundaries": 93,
+  "activeIdentityBoundaries": 95,
   "fishDomainIdentityBoundaries": 91,
-  "identityUnknownPairs": 16047,
-  "identityUnknownPairsWithOneActiveBoundary": 12392,
+  "identityUnknownPairs": 21439,
+  "identityUnknownPairsWithOneActiveBoundary": 12404,
   "identityUnknownPairsWithTwoActiveBoundaries": 3655,
-  "identityUnknownPairsWithoutActiveBoundary": 0,
-  "pairAttributionCount": 19702,
+  "identityUnknownPairsWithoutActiveBoundary": 5380,
+  "identityUnknownPairsWithoutActiveBoundaryAttributed": 5380,
+  "identityUnknownPairsWithoutActiveBoundaryUnclassified": 0,
+  "nonBoundaryIdentityHoldSpeciesCount": 56,
+  "nonBoundaryIdentityHoldReadinessCounts": {
+    "unreviewed_new_object": 44,
+    "reviewed_canonical_variant": 9,
+    "legacy_reviewed_catalog_object": 3
+  },
+  "pairAttributionCount": 19714,
   "autoMigratableCount": 0,
   "boundaryCodeCounts": {
     "commercial_hybrid_identity_unresolved": 3,
+    "trade_name_taxon_ambiguous": 10,
     "catalog_parent_taxon_unresolved": 11,
-    "trade_name_taxon_ambiguous": 7,
     "catalog_scientific_name_unresolved": 12,
-    "catalog_variant_identity_unresolved": 59,
+    "catalog_variant_identity_unresolved": 58,
     "accepted_taxon_alias_trade_ambiguous": 1
   },
   "migrationBucketCounts": {
     "commercial_hybrid_hold": 3,
+    "trade_name_disambiguation_required": 10,
     "parent_taxon_resolution_required": 11,
-    "trade_name_disambiguation_required": 7,
     "catalog_structure_correction_required": 11,
-    "variant_object_evidence_required": 59,
+    "variant_object_evidence_required": 58,
     "taxonomic_research_candidate": 1,
     "accepted_alias_trade_disambiguation_required": 1
   },
   "migrationPathCounts": {
     "hybrid_object_specific_hold": 3,
-    "base_authority_or_parent_resolution": 38,
-    "trade_name_disambiguation": 8,
+    "trade_name_disambiguation": 11,
+    "base_authority_or_parent_resolution": 37,
     "catalog_structure_correction": 11,
     "exact_variant_label_disambiguation": 1,
     "partial_inheritance_review": 17,
@@ -45,13 +54,13 @@
     "taxonomic_review": 1
   },
   "migrationPathSoleBoundaryImpact": {
-    "hybrid_object_specific_hold": 461,
-    "base_authority_or_parent_resolution": 5599,
-    "trade_name_disambiguation": 809,
-    "catalog_structure_correction": 1602,
-    "exact_variant_label_disambiguation": 154,
+    "hybrid_object_specific_hold": 464,
+    "trade_name_disambiguation": 960,
+    "base_authority_or_parent_resolution": 5460,
+    "catalog_structure_correction": 1605,
+    "exact_variant_label_disambiguation": 155,
     "partial_inheritance_review": 1995,
-    "identity_only_after_exact_evidence": 1772,
+    "identity_only_after_exact_evidence": 1765,
     "taxonomic_review": 0
   },
   "catalogStructureSubtypeCounts": {
@@ -61,15 +70,15 @@
     "morphology_modifier_requires_lineage": 1
   },
   "identityEvidenceStatusCounts": {
-    "no_object_identity_review": 90,
-    "reviewed_identity_hold_present": 3
+    "no_object_identity_review": 91,
+    "reviewed_identity_hold_present": 4
   },
   "researchDebtStatusCounts": {
     "exact_object_evidence_not_found": 14,
     "catalog_label_disambiguation_required": 1
   },
   "researchedHighImpactHoldCount": 15,
-  "terminalIdentityHoldCount": 93,
+  "terminalIdentityHoldCount": 95,
   "identityOnlyAfterExactEvidenceCount": 14,
   "partialInheritanceReviewCount": 17,
   "topPriority": [
@@ -114,8 +123,54 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
+      "sharedBoundaryIdentityUnknownPairs": 85
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "lifeType": "fish",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch09-fishbase-heros-severus",
+        "seriouslyfish-heros-efasciatus-trade-boundary"
+      ],
+      "reviewedAt": "2026-10-25",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Heros severus",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -158,8 +213,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -207,8 +262,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -292,8 +347,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -336,8 +391,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -380,8 +435,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -424,8 +479,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -508,8 +563,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -552,8 +607,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -596,52 +651,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "singleCandidateHint": "Leporacanthicus cf. galaxias L240 trade identity",
-      "sourceIds": [
-        "batch11-fishbase-leporacanthicus-cf-galaxias"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Leporacanthicus",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -721,8 +732,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -789,8 +800,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -833,8 +844,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -885,8 +896,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -945,8 +956,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -990,8 +1001,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1050,8 +1061,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1094,8 +1105,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1138,8 +1149,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1182,8 +1193,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1245,8 +1256,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1289,8 +1300,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1333,8 +1344,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1377,8 +1388,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1455,8 +1466,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1499,8 +1510,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1551,8 +1562,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1595,8 +1606,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1639,8 +1650,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     }
   ],
@@ -1686,8 +1697,54 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
+      "sharedBoundaryIdentityUnknownPairs": 85
+    },
+    {
+      "speciesId": "sp_0056",
+      "name": "菠萝鱼",
+      "scientificName": "Heros severus",
+      "lifeType": "fish",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Heros severus sensu stricto",
+        "Heros efasciatus aquarium-trade Severum"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch09-fishbase-heros-severus",
+        "seriouslyfish-heros-efasciatus-trade-boundary"
+      ],
+      "reviewedAt": "2026-10-25",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "reviewed_identity_hold_present",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Heros severus",
+      "baseCandidates": [],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1730,8 +1787,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1779,8 +1836,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1864,8 +1921,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1908,8 +1965,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1952,8 +2009,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -1996,8 +2053,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2080,8 +2137,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2124,8 +2181,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2168,52 +2225,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
-      "sharedBoundaryIdentityUnknownPairs": 85
-    },
-    {
-      "speciesId": "sp_0201",
-      "name": "黑白双星异型 (L240)",
-      "scientificName": "Leporacanthicus cf. galaxias",
-      "lifeType": "fish",
-      "boundaryCode": "catalog_variant_identity_unresolved",
-      "resolvedGranularity": "variant_identity_unresolved",
-      "migrationBucket": "variant_object_evidence_required",
-      "catalogStructureSubtype": null,
-      "catalogStructureBlockedReason": null,
-      "migrationReadiness": "blocked_review_required",
-      "autoMigrationAllowed": false,
-      "candidateTaxa": [
-        "Leporacanthicus cf. galaxias L240 trade identity"
-      ],
-      "singleCandidateHint": "Leporacanthicus cf. galaxias L240 trade identity",
-      "sourceIds": [
-        "batch11-fishbase-leporacanthicus-cf-galaxias"
-      ],
-      "reviewedAt": "2026-10-12",
-      "researchDisposition": "terminal_unknown_hold",
-      "blockingRequirement": "Provide exact-object evidence for the named ornamental variant/lineage and an explicit field-level inheritance policy; base-species naming alone is insufficient.",
-      "migrationPath": "base_authority_or_parent_resolution",
-      "nextAction": "Resolve one exact parent or base taxon and ensure its Compatibility authority is ready before inheritance can be considered.",
-      "identityEvidenceStatus": "no_object_identity_review",
-      "identityResearchDebt": null,
-      "researchDebtStatus": null,
-      "researchDebtReviewedAt": null,
-      "researchDebtBlockingReason": null,
-      "researchDebtReopenRequirement": null,
-      "catalogStructureReopenRequirement": null,
-      "nonQualifyingReferenceCount": 0,
-      "blankVariantSuffix": false,
-      "morphologyRisk": false,
-      "strippedBaseScientificName": "Leporacanthicus",
-      "baseCandidates": [],
-      "readyBaseCandidates": [],
-      "readyBaseCandidateCount": 0,
-      "genericOnboardingReady": false,
-      "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2293,8 +2306,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2361,8 +2374,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2405,8 +2418,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2457,8 +2470,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2517,8 +2530,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2562,8 +2575,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2622,8 +2635,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2666,8 +2679,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2710,8 +2723,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2754,8 +2767,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2817,8 +2830,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2861,8 +2874,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2905,8 +2918,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -2949,8 +2962,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3027,8 +3040,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3071,8 +3084,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3123,8 +3136,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3167,8 +3180,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3211,8 +3224,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3255,8 +3268,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3334,8 +3347,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3413,8 +3426,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3482,8 +3495,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3542,8 +3555,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3602,8 +3615,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3662,8 +3675,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3750,8 +3763,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3794,8 +3807,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3876,8 +3889,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3920,8 +3933,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -3964,8 +3977,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4008,8 +4021,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4052,8 +4065,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4112,8 +4125,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4172,8 +4185,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4216,8 +4229,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4260,8 +4273,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 239,
-      "soleBoundaryIdentityUnknownPairs": 154,
+      "affectedIdentityUnknownPairs": 240,
+      "soleBoundaryIdentityUnknownPairs": 155,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4306,8 +4319,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 238,
-      "soleBoundaryIdentityUnknownPairs": 153,
+      "affectedIdentityUnknownPairs": 239,
+      "soleBoundaryIdentityUnknownPairs": 154,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4355,8 +4368,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4446,8 +4459,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4506,8 +4519,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4555,8 +4568,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4599,8 +4612,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4659,8 +4672,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4708,8 +4721,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4784,8 +4797,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4844,8 +4857,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4888,8 +4901,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4951,8 +4964,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -4995,8 +5008,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5039,8 +5052,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5099,8 +5112,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5159,8 +5172,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5219,8 +5232,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5263,8 +5276,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5323,8 +5336,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5383,8 +5396,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5443,8 +5456,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5487,8 +5500,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5547,8 +5560,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5591,8 +5604,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5651,8 +5664,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5711,8 +5724,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5755,8 +5768,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5815,8 +5828,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5859,8 +5872,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5919,8 +5932,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -5987,8 +6000,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6031,8 +6044,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6107,8 +6120,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6159,8 +6172,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6219,8 +6232,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6279,8 +6292,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6339,8 +6352,8 @@
       "readyBaseCandidateCount": 1,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6385,8 +6398,8 @@
       "readyBaseCandidateCount": 0,
       "genericOnboardingReady": false,
       "canonicalIdentityPresent": false,
-      "affectedIdentityUnknownPairs": 216,
-      "soleBoundaryIdentityUnknownPairs": 131,
+      "affectedIdentityUnknownPairs": 215,
+      "soleBoundaryIdentityUnknownPairs": 130,
       "sharedBoundaryIdentityUnknownPairs": 85
     },
     {
@@ -6761,6 +6774,114 @@
           "speciesId": "sp_0455",
           "name": "斑马螺",
           "scientificName": "Neritina natalensis",
+          "genericOnboardingReady": false,
+          "authoritativeFieldCount": 0
+        }
+      ],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0429",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch17-fishbase-pomacea-bridgesii",
+        "usfws-pomacea-diffusa-erss-2025"
+      ],
+      "reviewedAt": "2026-10-24",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Pomacea bridgesii",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0456",
+          "name": "神秘螺",
+          "scientificName": "Pomacea bridgesii",
+          "genericOnboardingReady": false,
+          "authoritativeFieldCount": 0
+        }
+      ],
+      "readyBaseCandidates": [],
+      "readyBaseCandidateCount": 0,
+      "genericOnboardingReady": false,
+      "canonicalIdentityPresent": false,
+      "affectedIdentityUnknownPairs": 0,
+      "soleBoundaryIdentityUnknownPairs": 0,
+      "sharedBoundaryIdentityUnknownPairs": 0
+    },
+    {
+      "speciesId": "sp_0456",
+      "name": "神秘螺",
+      "scientificName": "Pomacea bridgesii",
+      "lifeType": "invertebrate",
+      "boundaryCode": "trade_name_taxon_ambiguous",
+      "resolvedGranularity": "trade_name_only",
+      "migrationBucket": "trade_name_disambiguation_required",
+      "catalogStructureSubtype": null,
+      "catalogStructureBlockedReason": null,
+      "migrationReadiness": "blocked_review_required",
+      "autoMigrationAllowed": false,
+      "candidateTaxa": [
+        "Pomacea bridgesii sensu stricto",
+        "Pomacea diffusa commonly sold/mislabeled in the aquarium trade as P. bridgesii or mystery snail"
+      ],
+      "singleCandidateHint": null,
+      "sourceIds": [
+        "batch17-fishbase-pomacea-bridgesii-duplicate-catalog",
+        "usfws-pomacea-diffusa-erss-2025"
+      ],
+      "reviewedAt": "2026-10-24",
+      "researchDisposition": "terminal_unknown_hold",
+      "blockingRequirement": "Disambiguate the aquarium trade object to an exact taxon; the trade name currently spans multiple taxa or hybrid lineages.",
+      "migrationPath": "trade_name_disambiguation",
+      "nextAction": "Disambiguate the trade or common-name object to one exact taxon or lineage before Compatibility onboarding.",
+      "identityEvidenceStatus": "no_object_identity_review",
+      "identityResearchDebt": null,
+      "researchDebtStatus": null,
+      "researchDebtReviewedAt": null,
+      "researchDebtBlockingReason": null,
+      "researchDebtReopenRequirement": null,
+      "catalogStructureReopenRequirement": null,
+      "nonQualifyingReferenceCount": 0,
+      "blankVariantSuffix": false,
+      "morphologyRisk": false,
+      "strippedBaseScientificName": "Pomacea bridgesii",
+      "baseCandidates": [
+        {
+          "speciesId": "sp_0429",
+          "name": "神秘螺",
+          "scientificName": "Pomacea bridgesii",
           "genericOnboardingReady": false,
           "authoritativeFieldCount": 0
         }

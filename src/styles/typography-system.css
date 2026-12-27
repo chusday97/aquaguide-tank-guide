@@ -5,17 +5,24 @@
 
 :root,
 .aquaguide-app {
-  --type-display-size: 1.5rem;
-  --type-section-size: 1.125rem;
+  --type-display-size: 2rem;
+  --type-section-size: 1.25rem;
   --type-card-size: 1rem;
   --type-body-size: 0.875rem;
+  --type-caption-size: 0.75rem;
   --type-meta-size: 0.75rem;
+  --type-micro-size: 0.6875rem;
   --type-action-size: 0.875rem;
   --type-display-weight: 700;
   --type-title-weight: 600;
   --type-body-weight: 400;
   --type-meta-weight: 500;
   --type-action-weight: 600;
+
+  --radius-pill: 9999px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
 
   --surface-reading-width: 520px;
   --surface-editing-width: 560px;
@@ -56,6 +63,12 @@
   line-height: 1.45;
 }
 
+.type-micro {
+  font-size: var(--type-micro-size);
+  font-weight: var(--type-meta-weight);
+  line-height: 1.35;
+}
+
 .type-action {
   font-size: var(--type-action-size);
   font-weight: var(--type-action-weight);
@@ -70,11 +83,19 @@
     --adaptive-surface-width: var(--surface-editing-width, 560px);
   }
 
-  [data-surface="compatibility-checkout-drawer"] {
+  [role="dialog"] [data-surface="compatibility-checkout-drawer"] {
     width: min(var(--surface-decision-width, 640px), calc(100vw - var(--desktop-sidebar-width, 280px) - 48px)) !important;
     max-width: min(var(--surface-decision-width, 640px), calc(100vw - var(--desktop-sidebar-width, 280px) - 48px)) !important;
     border-top-left-radius: 24px !important;
     border-bottom-left-radius: 24px !important;
+  }
+
+  /* On standalone page, calculator fills full width */
+  [data-page="compatibility"] [data-surface="compatibility-checkout-drawer"],
+  .editorial-page [data-surface="compatibility-checkout-drawer"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 24px !important;
   }
 }
 
@@ -152,7 +173,46 @@
 @media (max-width: 767px) {
   :root,
   .aquaguide-app {
-    --type-display-size: 1.375rem;
-    --type-section-size: 1.0625rem;
+    --type-display-size: 1.625rem;
+    --type-section-size: 1.125rem;
   }
+}
+
+/* ─── 4-Layer Harmony System Primitives ─── */
+/* L1: Mobile Page Topbar: 40px height, 17-19px sans title, circular 32-34px icon actions */
+.u-topbar-title {
+  font-family: var(--aquaguide-font-sans);
+  font-size: 1.0625rem; /* 17px */
+  font-weight: 700;
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* L2: Segmented Mode Switcher: 36-38px, clean neutral track, slate active pill */
+.u-segmented-track {
+  background-color: rgba(241, 245, 249, 0.9);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 9999px;
+  padding: 0.25rem;
+}
+.u-segmented-pill-active {
+  background-color: #0F172A;
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+.u-segmented-pill-inactive {
+  color: rgba(100, 116, 139, 1);
+}
+.u-segmented-pill-inactive:hover {
+  color: rgba(15, 23, 42, 1);
+}
+
+/* L3: Section Header: Dot + 15px title + count pill */
+.u-section-dot {
+  width: 0.4375rem; /* 7px */
+  height: 0.4375rem;
+  border-radius: 9999px;
+  background-color: #0F172A;
 }

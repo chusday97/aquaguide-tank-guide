@@ -6,10 +6,11 @@ import {
 import {
   evaluateCompatibility,
   getCompatibilityTraitReadiness,
+  type CompatibilityRequiredFact,
   type DomainSpeciesFact,
 } from '../packages/domain-rules/src/compatibility';
 import { fishData } from '../src/data/fishData';
-import { buildReviewedCompatibilityProfileFromCatalogFields, getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish, getReviewedPairRule } from '../src/data/compatibilityEvidence';
+import { buildReviewedCompatibilityProfileFromCatalogFields, getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile, getReviewedCompatibilityProfileForFish, getReviewedPairRule, type ReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
 import {
   applyReviewedCompatibilityBootstrap,
   resetRuntimeCompatibilityEvidenceForTest,
@@ -18,7 +19,9 @@ import { getCompatibilityProfileAuthorityGeneration } from '../src/data/compatib
 import { reviewSpeciesAdditions } from '../src/services/aquarium/species-addition.service';
 import { buildBeginnerCompatibilityAction } from '../src/services/compatibility/compatibility-action.service';
 import { buildCompatibilityCoreFieldCoverage } from '../src/services/compatibility/compatibility-field-coverage.service';
-import type { Aquarium } from '../src/types';
+import { assessCompatibilityOnboardingGate } from '../src/services/compatibility/compatibility-onboarding-gate.service';
+import type { CompatibilityEvidenceProvider } from '../src/services/compatibility/compatibility.service';
+import type { Aquarium, Fish } from '../src/types';
 
 const audit = getCompatibilityEvidenceAudit();
 const toCitation = (source: (typeof audit.reviewedProfiles)[number]['citations'][number]) => ({
@@ -291,6 +294,171 @@ assert.doesNotMatch(
   /3\s*[–-]\s*7\s*天/,
   'generic Action Contract must not invent an unsourced 3–7 day biological threshold',
 );
+
+const syntheticSpeciesId = 'sp_test_future_generic_e2e';
+const syntheticFish: Fish = {
+  id: syntheticSpeciesId,
+  name: 'Synthetic Future Fish',
+  scientificName: 'Testus futurus',
+  category: '淡水鱼',
+  waterType: 'freshwater',
+  image: 'synthetic-test-only',
+  difficulty: 'Easy',
+  waterTemperature: '22-26°C',
+  phLevel: '6.5-7.5',
+  waterChangeCycle: 7,
+  description: 'Synthetic in-memory fixture only; not a real species.',
+  diet: 'test-only',
+  tankSize: '40L',
+  temperament: 'Peaceful',
+  size: 'Small',
+};
+const syntheticCitation = {
+  id: 'synthetic-test-only-reviewed-fact',
+  title: 'Synthetic fixture evidence (test only)',
+  publisher: 'Aqua test fixture',
+  url: 'https://example.invalid/aqua-synthetic-fact',
+  sourceType: 'curated_husbandry' as const,
+  reviewStatus: 'reviewed' as const,
+};
+const makeSyntheticProfile = (requiredFacts: CompatibilityRequiredFact[]): ReviewedCompatibilityProfile => ({
+  speciesId: syntheticSpeciesId,
+  waterType: 'freshwater',
+  waterTypes: ['freshwater'],
+  behaviorTraits: ['peaceful', 'shoaling'],
+  predationTargets: [],
+  confidence: 'high',
+  reviewStatus: 'reviewed',
+  citations: [syntheticCitation],
+  requiredFacts: [...requiredFacts],
+});
+const allReadyDispositions = Object.fromEntries(
+  coreRequiredFacts.map(fact => [fact, 'ready']),
+) as NonNullable<DomainSpeciesFact['compatibilityFactDispositions']>;
+const minimumAuthorityFacts: CompatibilityRequiredFact[] = ['water', 'temperature', 'adult_size'];
+const minimumAuthorityDispositions: NonNullable<DomainSpeciesFact['compatibilityFactDispositions']> = {
+  water: 'ready',
+  temperature: 'ready',
+  ph: 'research_pending',
+  adult_size: 'ready',
+  tank_size: 'research_pending',
+  social_behavior: 'research_pending',
+  territoriality: 'research_pending',
+  predation: 'research_pending',
+};
+const strictSyntheticProfile = makeSyntheticProfile(coreRequiredFacts);
+const minimumSyntheticProfile = makeSyntheticProfile(minimumAuthorityFacts);
+const strictSyntheticFact: DomainSpeciesFact = {
+  ...genericSpecies(syntheticSpeciesId),
+  reviewed: true,
+  compatibilityFactDispositions: allReadyDispositions,
+  compatibilityReviewedFacts: [...coreRequiredFacts],
+};
+const minimumSyntheticFact: DomainSpeciesFact = {
+  ...genericSpecies(syntheticSpeciesId),
+  reviewed: false,
+  compatibilityFactDispositions: minimumAuthorityDispositions,
+  compatibilityReviewedFacts: [...minimumAuthorityFacts],
+};
+const missingTemperatureSyntheticFact: DomainSpeciesFact = {
+  ...minimumSyntheticFact,
+  temperatureMaxC: null,
+  compatibilityFactDispositions: {
+    ...minimumAuthorityDispositions,
+    temperature: 'research_pending',
+  },
+  compatibilityReviewedFacts: ['water', 'adult_size'],
+};
+const makeSyntheticEvidenceProvider = (
+  profile: ReviewedCompatibilityProfile,
+  fact: DomainSpeciesFact,
+): CompatibilityEvidenceProvider => ({
+  getProfile: speciesId => speciesId === syntheticSpeciesId ? profile : getReviewedCompatibilityProfile(speciesId),
+  getPairRule: (leftId, rightId) => (
+    leftId === syntheticSpeciesId || rightId === syntheticSpeciesId
+      ? undefined
+      : getReviewedPairRule(leftId, rightId)
+  ),
+  getStageRisks: speciesId => audit.reviewedStageRiskProfiles.filter(rule => rule.speciesId === speciesId),
+  getReviewedSpeciesFact: species => species.id === syntheticSpeciesId ? fact : undefined,
+  authorityVersion: 'synthetic-onboarding-test-v1',
+});
+const syntheticAquarium: Aquarium = {
+  id: 'synthetic-onboarding-tank',
+  name: 'Synthetic onboarding tank',
+  fishes: [{
+    id: 'synthetic-existing-record',
+    fishId: existingId,
+    quantity: quantityFor(existingId),
+    entryDate: '2026-10-01T00:00:00.000Z',
+  }],
+  dimensions: { length: '200', width: '70', height: '60' },
+  waterType: 'Freshwater',
+  targetTemperature: '24',
+};
+const syntheticCatalog = [...fishData, syntheticFish];
+const reviewSyntheticAddition = (evidenceProvider?: CompatibilityEvidenceProvider) => reviewSpeciesAdditions({
+  aquarium: syntheticAquarium,
+  items: [{ fishId: syntheticSpeciesId, quantity: 1 }],
+  speciesCatalog: syntheticCatalog,
+  evidenceProvider,
+});
+const syntheticGate = (reviewedDirectIdentity: boolean, authoritativeFacts: CompatibilityRequiredFact[]) => (
+  assessCompatibilityOnboardingGate(
+    { id: syntheticSpeciesId, scientificName: syntheticFish.scientificName },
+    {
+      lifeType: 'fish',
+      hasReviewedCompatibilityProfile: true,
+      declaredRequiredFacts: coreRequiredFacts,
+      authoritativeFacts,
+      catalogPersisted: false,
+      reviewedDirectIdentity,
+    },
+  )
+);
+
+assert.equal(fishData.some(fish => fish.id === syntheticSpeciesId), false, 'synthetic onboarding must not mutate the canonical catalog');
+const unreviewedIdentityGate = syntheticGate(false, coreRequiredFacts);
+assert.equal(unreviewedIdentityGate.identityReadiness, 'unreviewed_new_object');
+assert.equal(unreviewedIdentityGate.decisionReady, false, 'fact completeness cannot override unreviewed identity');
+const unreviewedSyntheticReview = reviewSyntheticAddition();
+assert.ok(unreviewedSyntheticReview);
+assert.equal(unreviewedSyntheticReview.status, 'insufficient_data', 'an unreviewed new object must fail closed instead of returning caution');
+assert.equal(unreviewedSyntheticReview.decision.metadata.decisionReadiness, 'unknown');
+assert.ok(unreviewedSyntheticReview.decision.metadata.domainRuleCodes.includes('species_identity_unresolved'));
+
+const minimumIdentityGate = syntheticGate(true, minimumAuthorityFacts);
+assert.equal(minimumIdentityGate.identityReadiness, 'reviewed_direct_identity');
+assert.equal(minimumIdentityGate.decisionReady, true, 'reviewed identity plus water/temperature/adult-size authority should permit a deterministic decision');
+assert.equal(minimumIdentityGate.ready, false, 'minimum decision authority must not be mistaken for strict 8/8 generic readiness');
+const minimumAuthorityReview = reviewSyntheticAddition(
+  makeSyntheticEvidenceProvider(minimumSyntheticProfile, minimumSyntheticFact),
+);
+assert.ok(minimumAuthorityReview);
+assert.notEqual(minimumAuthorityReview.status, 'insufficient_data', 'minimum reviewed decision authority must not require a Pair Rule');
+assert.equal(minimumAuthorityReview.decision.metadata.decisionReadiness, 'partial', 'unreviewed soft-risk detail remains explicitly partial');
+assert.equal(getReviewedPairRule(existingId, syntheticSpeciesId), undefined, 'synthetic pair must not have a hand-authored Pair Rule');
+assert.ok(!minimumAuthorityReview.decision.metadata.domainRuleCodes.includes('reviewed_pair_rule'));
+
+const strictIdentityGate = syntheticGate(true, coreRequiredFacts);
+assert.equal(strictIdentityGate.ready, true, 'strict generic onboarding requires all eight reviewed fact families');
+const strictSyntheticReview = reviewSyntheticAddition(
+  makeSyntheticEvidenceProvider(strictSyntheticProfile, strictSyntheticFact),
+);
+assert.ok(strictSyntheticReview);
+assert.notEqual(strictSyntheticReview.status, 'insufficient_data');
+assert.equal(strictSyntheticReview.decision.metadata.decisionReadiness, 'reviewed');
+const strictSyntheticAction = buildBeginnerCompatibilityAction(strictSyntheticReview.decision);
+assert.ok(strictSyntheticReview.decision.evidenceIds?.includes(`evidence-${syntheticSpeciesId}`), 'new species verdict must preserve reviewed fact provenance');
+assert.ok(!strictSyntheticAction.sourceRuleCodes.includes('reviewed_pair_rule'), '8/8 generic onboarding must work without Pair Rules');
+
+const missingTemperatureReview = reviewSyntheticAddition(
+  makeSyntheticEvidenceProvider(strictSyntheticProfile, missingTemperatureSyntheticFact),
+);
+assert.ok(missingTemperatureReview);
+assert.equal(missingTemperatureReview.status, 'insufficient_data', 'missing decision-critical temperature authority must fail closed');
+assert.ok(missingTemperatureReview.decision.metadata.domainRuleCodes.includes('review_pending_temperature'));
+assert.equal(fishData.some(fish => fish.id === syntheticSpeciesId), false, 'all synthetic onboarding cases must leave the canonical catalog unchanged');
 
 console.log(
   'generic species onboarding PASS: future reviewed Profile and exact 8/8 Catalog field authority join runtime without Pair Rules; partial facts fail closed; generic rules produce reviewed verdicts and sourced executable actions.',

@@ -27,9 +27,10 @@ for (const id of ids) {
 assert.equal(getReviewedCompatibilityProfile('sp_0047'), undefined, 'yellow catfish must remain fail-closed without a stable social/prey-size authority');
 assert.equal(getKnowledgeEvidenceCeiling('sp_0047', 'social')?.researchDisposition, 'terminal_unknown_hold');
 
-for (const id of ['sp_0048','sp_0050','sp_0051','sp_0054','sp_0056','sp_0057','sp_0058']) {
+for (const id of ['sp_0048','sp_0050','sp_0051','sp_0054','sp_0057','sp_0058']) {
   assert.ok(getReviewedCompatibilityProfile(id), id + ' must have direct reviewed Compatibility authority');
 }
+assert.equal(getReviewedCompatibilityProfile('sp_0056'), undefined, 'sp_0056 must now fail closed because the catalog trade object is not proven to be H. severus sensu stricto');
 
 const barca = byId('sp_0050');
 const largeOther = byId('sp_0451');

@@ -1,4 +1,1181 @@
 # Aqua Acceptance Criteria
+## 2026-12-21 · 产品交付验收（当前执行验收范围）
+
+**2026-12-22 · 正式版图鉴冷启动与Safari性能基线（最新）**：Production d08ecd9e不变，未修改产品源码。真实线上Chrome六次新建context冷启动图鉴 wc_job_B8cnD6XLovScISJz exit0（仅GET/HEAD/OPTIONS，禁止写请求；390/1440各3次，非真实用户流量/RUM）。390首张卡片23419/11846/8323ms，中位11846ms；首屏4图完成27976/13365/9335ms，中位13365ms；LCP中位11968ms。1440首张卡片12571/11589/6935ms，中位11589ms；12图完成13582/13622/7626ms，中位13582ms；LCP中位12028ms。48张次首屏图全部成功，无图片失败/页面错误/横向溢出；每次JS transfer约1166213B，入口chunk445447B，content/compatibility bootstrap及外部字体存在慢请求。现有Safari WebDriver成功连接，macOS Safari18.3实际390×844窄窗口 wc_job_lLX0VtMndSIDgEty exit0，图鉴409、4张首屏图均完成、overflow0、完成采样12675ms；不是iPhone真机，不宣称完整Safari交互已验收。源码与线上只读GET确认：runtime-authority.json 264873B，现有schema有效，productCare species=0/articles=0、reviewed-git132 profiles/21 pairs；因此hydratePublishedContentCatalog必走content-bootstrap回退（线上486 species，437985B未压缩），兼容Git快照可用，DB增量仍需保持原审核规则。main.tsx在两个hydration结束后才动态import App并挂载，HTML提前发三份请求，外部字体同步stylesheet；优先优化公开内容交付与关键资源瀑布，不将全部bootstrap时长直接算作阻塞，不跳过authority校验。固定版dist按真实getSpeciesVisualSources核对486×2张256/768 WebP，972/972非空、缩略图中位8652B、详情30452B，未逐一GET正式域名所有资源。下一执行仅针对公开目录启动路径：对照有效快照、发布API及失败回退条件，实验减少启动串行/竞争、字体非阻塞及按需加载，不改混养权限/资料；前后同环境3次独立冷启动比较，目标首卡中位先下降≥40%（11846ms→≤7108ms），随后评估≤5秒；保留原字段、来源、图片、硬阻断和本地保存。当前完成性能诊断和可复测基线，尚未实现提速补丁、未部署、未获得真机iPhone结果。
+
+
+**2026-12-22 · 访客版交付收尾，转向真实用户体验（最新）**：正式域名已读回d08ecd9e，Production READY，原线上浏览器job wc_job_n66XiuQEjUYSyvBQ exit0，390/1440高风险阻断/返回调整/缺证备选及原鱼缸不变，页面错误0，非图片HTTP失败0。结束本轮发布治理，不再重复159组或处理旧发布冲突。新阶段只读体验基线 wc_job_8Oqq6tdUP6DTnwQ5 exit0：正式网站首页、图鉴、我的鱼缸、搜索，390/1440各一次共8次HTTP200、0页面错误、0同源HTTP>=400、0横向溢出。单次导航DOMContentLoaded约1.9–4.4秒，非完整体验指标；桌面图鉴采样仍显示加载中，移动图鉴采样可见图片尚未完成加载（并非已确认404）。实际源码及运行时核对486目录=409可展示动物+66水草+11硬景，getDisplayableSpecies明确过滤plant/hardscape；数据未丢失，需审计77条资料的真实入口和用户对计数的理解。下一步优先三次独立冷启动及图片加载终态、真实Safari验证、首轮任务完成率和反馈收集；先观察实际问题再安排修复，个性化养护保持独立，不开普通账号或RAG，不改生产。当前结果为自动化浏览器体验采样，不是真实用户反馈，不宣称已取得用户增长或激活数据。
+
+
+**2026-12-22 · 固定发布源码的Git历史收敛（最新）**：用户明确要求保留两侧历史、集成文件树与de84a9b5完全一致。本轮在原隔离工作区t6/aqua-final-release-check-20261222先验证远端main=e446d9876714898e6aca72c83b09154abd9db3d2、production=5f573a7d1ce7540fbef56b6c3d53e51916171b85；git cherry证明原生产独有5个提交均有等价补丁。原一次性裁决记录位置造成P0_OR_SUPERSESSION_CONFLICT，仅在根工作区DECISIONS.md将原文完整移至原全局P0声明之后，不改检查器/规则，原preflight恢复PASS。随后在既有隔离工作区通过本地双亲历史收敛提交 `d08ecd9e99bff0687fe03b309cc4c50d9b09e21e`，parent1=de84a9b52fd0be46ce48915e444a752c0727f7e7、parent2=5f573a7d1ce7540fbef56b6c3d53e51916171b85，tree=710cd4affe197f0a6b6633185a75fba9e75cb45c与固定候选完全相同，git diff --exit-code原候选→新提交PASS，tracked clean，两侧祖先关系PASS，远端main及release/production均具备FF历史条件，Authority preflight PASS/releaseAuthorized=false。既有159组/构建/Preview证据可按相同文件树追溯（原证据仍使用本地私有测试输入，非新SHA独立验收或机器放行）；不重复测试、不接纳103开发差异或c3bc95be养护增量。未推main/production、未切换canonical、未部署/改数据库；原生产预检与正式接纳仍未完成，不将本地历史收敛称为上线。后续只落实现有正式接纳及生产门禁，不改产品源码。
+
+
+**2026-12-22 20:59 · 固定版本正式接纳证据交接（待接纳，非批准）**：原WebCodex session ledger 已直接读回 de84a9b52fd0be46ce48915e444a752c0727f7e7 的完整159门禁成功事件 assertion:5186efbdc7a0b1ff05c1a37c（238820ms/exit0/BACKEND_RELEASE_GATE=PASS/原私有队列恢复）、标准构建 assertion:c0d3a695d9609b5f6afe5563 exit0、真实本地浏览器 assertion:6ff2d51f06e96828f0b527fa exit0、托管Preview assertion:e596d24f05f28d6496c38969 exit0、固定源码读回 assertion:6d99e019d7c9920fe746a3b8 exit0。ledger整体mixed：两次较早门禁失败同一 assertion:3eac787fc5f96c07e474a10a，分别为未跟踪ModelScope测试依赖与历史单条研究队列缺失；后续成功事件使用另一label及私有输入，未自动标记前两事件resolved；不可称为纯Git SHA无额外输入的远端可复现验收或正式接纳。原readiness入口未提供复用历史证据的参数；已查现有维护/release工具目录无正式Owner接纳动作，scope verifier仅核验来源、head-transition仅登记已发生的合法迁移。用户已明确固定SHA及生产发布授权，但现有入口仍要求干净同步main、完整检查；远端main至固定SHA整体diff-check 58处历史格式问题尚未裁决。开发恢复包及103个差异保持隔离，不执行清理重置、主线推送、生产切换或伪造审批。需要原维护者对固定SHA的历史格式差异和既有证据接纳作一次明确裁决；如果继续要求固定SHA不变、不重跑、不调整现有门禁，则当前入口不能完成该发布。
+
+
+**2026-12-22 · 固定SHA正式接纳入口复核**：用户已明确授权 de84a9b52fd0be46ce48915e444a752c0727f7e7 为唯一发布输入及原流程生产发布。固定提交、94文件增量diff-check与既有159/159及Preview证据保持；Vercel重新读回 dpl_22qnFfZB76Jjhd5bUCBPUzRVbNNY READY/de84a9b5/非生产，正式域名 dpl_BHGXReAQyaKdBjWo7gdEnt6v9Y8n READY/5f573a7d。远端main e446d987，开发目录main 500e60f9，原发布分支c3bc95be（不接纳10文件养护增量）。本轮新核实原入口 scripts/user-site-release-readiness.mjs 必须调用backend-release-gate、golden-path、vision fallback并要求干净且同步main，没有已有证据输入参数；production-promotion-preflight依赖remoteSynchronized===true。当前根工作区 scripts/project-status.mjs 相对固定SHA另有未提交修改，删除了remoteSynchronized字段（固定SHA保留）；不得混入发布。既有WORK_PROTOCOL要求完整发布范围clean diff-check，远端main→固定SHA仍58处旧格式问题，不能以本轮94文件PASS代替整体接纳检查。原head-transition入口要求已发生合法HEAD迁移、明确committed/dirty清单、证据SHA及原回执，不是绕过主线或发布授权的入口。现有开发恢复包已保全，未重置/清理、未推main/production、未部署或改代码、未重跑159；无新治理。正式发布仍BLOCK：必须由原维护者接纳精确SHA（不合并103开发差异），裁决既有格式差异及干净canonical接纳方式，并按原入口完成其必要检查；若坚持不重跑159，原入口目前无合法复用模式，须明确选择原入口必要运行或由原维护者正式接纳既有证据，不能伪造结果。用户生产授权已具备，不再索要相同业务授权。
+
+
+**2026-12-22 · 开发修改与固定发布版本隔离（最新）**：用户明确不再逐个修复103个差异文件，未重跑159、未改产品功能、未合入个性化养护。正式根目录原main 500e60f9保持；私有恢复包 `/Users/chuchu/.codex/recovery/aquaguide/development-isolation-20261222-2oe8ei0t/development-changes.tar`（634542080 bytes，SHA256 da2ac73d0d705ef1b3f28b4e0994c8886907405f399e3623a358dcdcd6dd2815）已逐文件及源文件hash/mode核验：5434文件、3删除路径、2暂存路径，原274 tracked dirty与5168 untracked路径（含5嵌套独立worktrees原位保留）及Git index/status未改变；含staged/unstaged binary patch、index/status清单、manifest.json、verification.json。忽略文件留原位，不上传、不入Git；未清理/重置原main，未移动canonical authority。固定发布仅使用现有独立同仓库任务工作区t6/aqua-final-release-check-20261222@de84a9b52fd0be46ce48915e444a752c0727f7e7（4058 tracked文件，tree 710cd4affe197f0a6b6633185a75fba9e75cb45c，tracked clean，94文件diff-check PASS，私有review queue items=0，Authority preflight PASS；49本地测试依赖等不纳入发布）。最新远端release/aqua-atlas486-mvp-preview-20261216已被其他会话快进为c3bc95be59f9dedb0a68ef6a28122e5eed01c8f9（de84a9b5祖先，另31ef9b60个性化养护，10文件+663/-9），明确不纳入本次固定发布，不回退其他会话提交、不使用移动分支HEAD作为发布输入。原独立受保护Preview dpl_22qnFfZB76Jjhd5bUCBPUzRVbNNY重新读回READY/de84a9b5/target=null，生产分支仍5f573a7d，远端main e446d987。当前开发资料保全完成、固定发布输入隔离完成；canonical main仍未接纳，不能声称正式预检PASS。原入口仍需合法接纳精确SHA并保留开发资料，解决clean canonical与既有证据复用要求；不合并103个差异、不更改门禁、不新增治理、不重复测试。
+
+
+**2026-12-22 · 原主线对账与生产预检（最新）**：固定候选de84a9b52fd0be46ce48915e444a752c0727f7e7不变，原159门禁及托管Preview既有PASS复用、未重跑159或修改产品源码。实际Git读回本地main 500e60f9（远端e446d987领先5提交），候选包含本地main全部提交，远端及本地提交历史均可FF；但正式根工作区274个tracked dirty、约5.4k普通dirty路径，两份养护文件有暂存改动（与候选内容相同）。324个候选相对本地main差分，重叠230路径中127字节/mode一致，103不同（87 tracked、16双方新增）。只读git merge-file三方演算：16可文本合并、71冲突、16双方新增不同；原git read-tree -m -u --dry-run HEAD de84a9b5实际拒绝40-DOCS/CHANGELOG.md未同步，不覆盖/清理/重置/暂存其他会话改动。原GitHub发布分支94文件增量diff-check PASS；远端main→候选整体569文件diff-check FAIL（29文件58处既有尾空白/空行，全部已存在于bf921b3e整体差分，非本轮94文件引入；本地main→候选2文件3处历史格式问题），无相对本地main受保护路径差异、无迁移/部署配置新增。Vercel CLI实际核验项目aquaguide、Production Branch=release/production；原只读生产schema脚本（与候选字节一致）wc_job_grwme46PQKYYH8bE exit0：ydiygvhuqpogmqlcvgob READY_CORE_USER_STATE_PARITY，17/17表、6/6 RPC、0 blocker、不读用户行、不写；项目ACTIVE_HEALTHY。原npm run readiness:production-preflight实际exit1，在scripts/project-status.mjs:70因canonical local main != origin/main失败，尚未进入后续user-site/159门禁；现有user-site wrapper要求干净main且内置重跑完整159，不用伪造CI/状态或绕过既有入口。原域名读回dpl_BHGXReAQyaKdBjWo7gdEnt6v9Y8n READY/production/release/production@5f573a7d，Preview de84a9b5仍有效。未推main/改生产指针/部署/改数据库；普通账号及RAG非访客版阻塞。下一步只需在原接纳入口保全103不同路径及全部其他本地工作，分离开发内容与固定发布源码，裁决既有历史格式差异并使main同步；使用原门禁合法复用既有159证据（若原入口没有复用能力，须明确裁决，不能虚报PASS），随后正式环境候选验收及域名切换。无新增功能或治理。
+
+
+**2026-12-22 · 固定发布候选完整159门禁及正式Preview验收（最新）**：冻结59a14c39，独立同仓库任务工作区 `/Users/chuchu/.codex/worktrees/aqua-managed/aqua-b16a966c-read-integration-20261218-bbc95f3f`，分支t6/aqua-final-release-check-20261222。仅2文件精确提交 `de84a9b52fd0be46ce48915e444a752c0727f7e7`，高风险底部返回调整接通既有resetAddFishAssessmentState（清除review/product/loading并递增request ID），加强单一清理入口合同PASS；未接纳个性化养护31ef9b60，不改RAG/资料/核心规则/数据库。原完整159组 `wc_job_gsWG8AMBe1hmupKk` exit0，BACKEND_RELEASE_GATE=PASS；复用原本地M2未跟踪依赖、私有cache SHA256 e97b58e5ef6c12e916ef09af0a26b9f7ce509ac072658dba032e18f0844f78d5、历史单条review queue SHA256 4d7378294dbf67069347a81879f72e113ab00cc1167abb7a2fa0b673795b35be，隔离环境禁止外部fetch，仅允许127.0.0.1，队列验收结束恢复原Git bytes，未纳入私有输入/未付费模型调用；不是远端CI可独立复现的声明。原npm run build wc_job_ZnUlkIUlWPJk_Oo8 exit0（已有大chunk警告；正常代码构建SEO staging发布跳过）。本地真实Chrome wc_job_w4Q5VP_KGOOkyl68 exit0，390/1440高风险返回→调整→缺证备选，原鱼缸未变/0 page errors。原Preview分支相对bf921b3e精确94文件路径清单SHA256 11c8d7d7d3948b0a9389dd25e190d76b24acaa8e770a10f3f9b46483f4b0fe4b，git diff --check PASS，无私有队列/受保护配置/迁移差异；wc_job_OMcztdxYJJQcR5oc exit0，远端release/aqua-atlas486-mvp-preview-20261216读回de84a9b5。受保护Preview dpl_22qnFfZB76Jjhd5bUCBPUzRVbNNY READY，https://aquaguide-efd1wzw7f-chusday97s-projects.vercel.app，SHA一致、target=null；真实托管Chrome wc_job_--m9qnpnnIY_XR6_ exit0，390/1440均普通账号暂缓/高风险返回清理/重新评估complete_information/仅备选/原鱼缸未变/0 page errors，API health200、匿名aquariums401、QA my-data404。非实际Safari（本机未安装Playwright WebKit）。正式发布原入口只读实测：canonical main HEAD 500e60f9，远端main e446d987，scripts/project-status.mjs:70明确拒绝不同步；候选相对本地main324路径，其中与本地dirty重叠230（127字节及mode一致、103真实不同），不覆盖其他本地工作；相对本地main无protected path差异，远端main未接纳。Production preflight尚未通过，DB健康/用户状态权限等后续门禁未执行；Production alias及release/production仍5f573a7d（原部署dpl_BHGXReAQyaKdBjWo7gdEnt6v9Y8n），未改生产、未合main。下一阶段仅通过原入口接纳固定de84a9b5并保全103个不同的本地修改，完成原生产预检及受控正式环境验收与域名切换；不再重复159组/开发功能或增加治理。
+
+
+**2026-12-22 · 最后五组合同与完整门禁复核**：`5115b66e` 精确7文件提交，#69/70/71/72/99各自PASS；恢复添加生物结果卡原有首要why/howTo、折叠依据、风险标识、行动顺序/复查/停止条件及原权限边界，保留20旧案例并增加3个经审核风险案例，10,440组配对可读性检查PASS，无RAG、物种资料或混养核心变更。原159组门禁在#15先后发现两个历史合同差异；`c96b71fd` 保留sp_0266/0411七字段权威及pH禁止继承、119个完整八字段与144个决策就绪，M1/M2三鱼集成PASS。完整剩余命令批量审计 `wc_job_Go9lNFe_Wbaide0y` 终态，152个独立命令执行（重复#23/24复用），#15/#23字段权威审批、#43身份复核队列、#110 Canonical架构三类真实差异及#138/#140本地HTTP被离线fetch guard误拦截，其余PASS（含最后5组复测、M2余8项、#158/#159）。`59a14c39d5ae73baf165b8893a669b55e667f58d` 精确4文件：#15/#23明确partial权威与正向风险证据缺项、#43原生成器从已裁决身份审计重建98条队列（6新增hold、1已解析退出；0自动研究/写入/晋升；68证据上限、30人工介入）、#110仅对两精确pH hold保留直接档案但禁止满字段授权；三项原测试全部PASS。#138/#140仅允许127.0.0.1 HTTP的原测试PASS，未改API。累计各组均有通过证据，但不同提交的专项PASS不等于固定候选完整159门禁PASS。另一个会话已修改共享Aquarium.tsx及TankRosterDialog.tsx个性化养护功能，本轮不覆盖、不stage、不接纳；高风险底部返回调整原单独清理review问题仍待共享页面冻结后接通既有reset helper，并在真实网页核对恢复的结果卡。原私有研究队列及本地研究依赖未纳入提交。当前发布候选`59a14c39`；停止在本地验收，未重跑最终固定版本完整门禁，未推送/原主线接纳/Preview/Production。下一步仅冻结原发布范围、消除并行工作区干扰、验证原依赖可复现及实际结果卡，执行原159组完整门禁，再经原接纳及受保护Preview流程发布；不增加功能或治理。
+
+
+**2026-12-22 · 历史发布合同第二批收敛**：固定提交 `911d57c25ef6149fcf6e8ed3ca16a7eadfca55a7`（30个审计报告/测试文件）。本批15/20通过，累计154/159（逐批验证，尚未重跑完整发布门禁）。新增PASS：#35/36/37/42/45/67/68/75/76/88/98/103/104/115/119。47,278组鱼类合成条件配对：0 compatible、3,120 caution、19,077 not_recommended、25,081 insufficient_data；缺口身份23,299、公开证据803、正向入缸证明792、审核字段继承限制187，审计未解释缺口0（不等于资料齐全或许可入缸）。身份迁移98条现行边界，5,503组无旧显式边界的缺口对应46条未审核身份对象，自动迁移0；119种八字段就绪、7,021组矩阵无误发正向许可。Shadow原4例接受1/拒绝1/跳过2、最终判断改写0；Canary离线PASS，无外部模型调用。保留原安全断言，剩余#69 V4产品评估、#70整缸评估、#71可读性、#72结果卡、#99发布Badcase未通过：旧正向预期需按现行证据门禁裁决，结果卡实际缺少旧合同要求的why/howTo与引用/展开动作序列，部分风险详情仍需核对。下一步仅处理这5项，先区分旧断言与真实展示差异，不重开已通过页面、M2、动态接入及压力场景，不新增功能/治理；完成后才统一执行完整发布检查、原主线接纳、受保护Preview及正式发布。本批未修改src/packages/supabase，未写数据库、未推送部署；原私有研究队列未纳入提交。Authority preflight PASS，releaseAuthorized=false。
+
+
+**2026-12-22 C/D/E专项：** 43761bb0a7c5a0beb1282b9b70cc4def2c1f59ea 本地18文件精确提交（2页面源码、9测试、7生成报告）。在4004d014固定基线独立复查剩余32组（压力历史报告另行审计）；原32组各自失败，不将采集job exit0当成发布PASS。覆盖层旧122→119由sp_0056身份hold及sp_0266/sp_0411禁止继承pH解释，13个对象的字段/身份差分已审计，保持486目录、308鱼域、144决策关键字段就绪、25软风险不全、94鱼身份hold、48可见软研究债（45捕食+3其他）、0可执行普通补全。研究债/身份债/批量身份计划原检查PASS；identity-first157/43自动研究候选/114人工或证据限制不变；129 variant-like、28 exact/unparsed。压力原30 case ID不变、27报告变化审计后使用原生成器，完整原压力门禁PASS。E恢复原历史私有缓存evaluation/reports/compatibility-active-completion-batch.json，源与副本SHA256 e97b58e5ef6c12e916ef09af0a26b9f7ce509ac072658dba032e18f0844f78d5相等，ignored/local only不提交，原deterministic resume 9 jobs 23字段10 supported/13仍待审核、0模型/0重新抓取/0权威写入PASS，生成review与HEAD一致；远程可复现输入仍需原安全交付机制。D: CareEncyclopedia import.meta.env?.DEV === true保证Node无env时关闭草稿图，8养护合同PASS；CollectionHub原统一overview仓储、内嵌history timeline及旧/collection/history重定向保持，修订历史静态断言；care_04替代已退役guide_water_deteriorate测试对象，canonical分类保持；诊断拆分后实际遗漏19项父组件已有状态/回调，恢复原连接，未改诊断规则或新增功能；原17问题类75题变体本地化PASS、观察记录/AddFish policy与核心流程14 Case PASS。lint、Vite build 9.50s PASS（chunk>500k警告，0当前SHA签名养护配图仍按原门禁排除），Chrome本地编译390/1440均旧history路由redirect、内嵌履历可见、诊断答案点击实际选中、0页面错误，未执行诊断模型或云端写入，非真实Safari/正式Preview验收。本轮新关闭13组#25/26/27/48/100/125/126/133/134/146/147/150/151，累计阶段139/159，20待关闭，不是单次完整发布gate PASS。原#37超时复核43.191s得到确切快照过期终态（非超时）；#42 43.475s快照过期；#45旧报告567 system_gap及#103 43 evidence_research未逐对证明分类，不重写为0。剩余#35 Core Field Coverage、36 Predation Decision Impact、37 Decision Audit Freshness、42 Identity Migration Audit、45 Decision Impact Queue、67 V4 Shadow Eval、68 V4 Live Canary Contract、69 V4 Product Assessment、70 Complex Whole Tank、71 V4 User Readability、72 Result Card、75/76 Stacked Wave04/05、88 Unified Wave16、98 Fully Informed Matrix、99 Release Badcases、103 Knowledge Coverage、104 Unified Next Wave、115 Variant Inheritance Audit、119 Catalog Identity Boundaries。下一步按同根因集中核对历史身份/捕食与正向入缸缺证审计分类、剩余V4及报告合同，D页面专项已闭合不重复；预检PASS/releaseAuthorized=false，五份原生成审计差异和私有队列留本地未stage。未推送/合main/部署，Production 5f573a7d为上次已核验正式版本，未本轮查询部署。
+
+
+**2026-12-22 动态接入和压力场景：** 4004d01448de2f6ffaf3a3917de4d848769d0ab1本地精确10文件（8源码/共享规则+2测试）：动态Provider同一已审核fact按原Domain hasDecisionAuthority三关键字段+来源+身份核对进入原档案边界，不再强制静态Profile；121组前诊断的species_runtime_profile_missing归零。sp_0242白子金龙5–8及sp_0257黄金斑马异型6–7.2已审核inherited pH在既有allowlist内恢复，pH7读取、4越界PASS；sp_0266黄金珍珠虎/sp_0411特级蓝宝石雷龙旧phase2明确inherited pH与后来a428a02d空继承清单冲突，维持原blockedFacts及历史审核来源，coverage同步reviewed_unknown/terminal_hold，不新增批准；真实generic-ready 121→119（纠正误计，不删除资料）。原动态专项完整PASS：119组0 compatible/18 caution/54 not_recommended/47 insufficient_data，47缺项全positive_入缸证明，五种10配对及两单独held/两允许继承回归通过。压力原9偏差集中裁决：sp_0039保留身份未决并以现行sp_0063硬公开温度缺证独立复核，species_only初筛与实际tank:null入缸缺输入分开；caution入缸缺证不放行；已知负荷/追鳍/群体风险在仅正向证明缺失的insufficient_data仍提供具体调整和序列；领地优先、明确群游数量优先于软空间保留；多配对hard block优先于正向缺证（addPolicy block不被complete_information覆盖），警告级领地仍deferred；单种退出混养不留旧风险、提示未选择第二物种；填尺寸后pH风险和独立配对缺证保留。原压力30个case ID全部不变，实际全部探针PASS 21→30/30（只读诊断summary failed=0，27场景与历史报告有差异）；原完整压力入口仍仅历史报告deepEqual失败，不冒充整组PASS、不写报告。wc_job_qK1DxDbushSRYdFl终态exit0、14/14（dynamic/domain/generic/approval/blind/taxon/gold-ram/wave28/pair ceilings/positive-proof/alternatives/user-conclusion/lint/API types），未重复M2。累计原159组阶段证据125→126（动态#28闭合，压力#100仅行为闭合、快照未闭合），33组待关闭，非完整gate PASS。预检PASS/releaseAuthorized=false，五份既有生成审计差异、私有队列和恢复的离线研究依赖仍本地未stage；未推送/接纳main/部署，正式5f573a7d不变。下一阶段统一审计原历史快照差异（压力27例输出及126/159剩余统计）、页面合同和其余实际失败，不再次开发已通过动态和压力行为。
+
+
+**2026-12-22 A/B专项集中验收：** A/B集中修复本地提交936fb69fcd725691a38bfa45128df4d9a89ef710（9文件，4业务+5测试）：区分直接审核品系pH与原种继承，sp_0067珠鳞6.5–8/sp_0065蝶尾6–8/sp_0143红草尾6.8–7.8均实际pH7无缺项、5.5触发tank_ph_conflict，原blockedFacts仅约束继承，未知身份仍hold；属级pH仅接通coverage已选reviewed genus/family且字段来源数值匹配的现有resolver，sp_0047现名Tachysurus测试fixture优先级与越界风险PASS，生产仍reviewed_unknown/terminal_hold，不写入测试数值。混养caution+缺正向配对依据的操作建议、计划和可读结论保留空间/领地等实际调整，始终标明备选方案、不直接入缸；60→100/120cm真实case空间→领地、addPolicy complete_information、action need_information、复评仍需配对证据全部通过。原真实用户压力离线诊断由19/30至21/30（两处调整建议偏差关闭），9处尚待裁决，未修改原压力快照。原动态接入121组批量诊断0 compatible、18 caution、54 not_recommended、49 insufficient_data；其中至少3组pH/档案缺项待进一步裁决，五物种10配对仍需入缸证明；不将该专项标为PASS。wc_job_-7Me33RFReVmPHkR终态exit0；最终wc_job_XBWb6c0HT5iC37-D exit0，12/12（generic、approval、blind、taxon、gold-ram、wave28、pair-ceilings、positive-proof、alternatives、user-conclusion、lint、API types）；替代候选入缸许可0，实际添加false，正式写入0。原159组累计阶段证据由121至125（新闭合19/20/29/31），34组尚未关闭，非单次完整gate PASS；不重复M2。预检PASS/releaseAuthorized=false，五生成审计文件、私有队列和原研究依赖留本地未stage；未推送/接纳main/部署，Production保持。后续优先动态接入及剩余真实用户风险/入缸合同，之后统一历史快照及页面合同。
+
+
+**2026-12-22 后续门禁批量审计：** 原159组backend gate前17组已有PASS（含M2 12/12）。本轮按原顺序独立执行后142组，一次全量收集不停止于首失败，外部fetch隔离、环境去凭证、仅本地临时API测试允许loopback，未改门禁脚本/未调用模型。wc_job_PINyre7agHDRHRDb终态exit1：102 PASS、39断言/依赖等FAIL、1超时（Decision Audit Freshness 45秒诊断上限）。另以原域规则裁决Domain Compatibility:551原fixture缺adult_size→insufficient_data；显式三关键字段ready+optional risk gap→compatible/partial，soft predation ceiling→caution/partial，硬水温ceiling仍unknown/insufficient_data。原domain完整PASS；Wave25原sp_0129捕食断言按743e6478正式撤回，保留territoriality并验证predation unknown/精确旧来源/无small_fish或predatory，专项PASS。2测试文件提交6dd1d2c00109d94f2b05319674c60464aebca6b7，未改业务源码。黄颡鱼原属级测试改为现行Tachysurus后覆盖率通过但实际引擎required_fact_ph_missing，试验性测试改动已精确恢复，继续待裁决。阶段证据累计121/159组通过（17+102+2），38组待关闭（37实际失败+1超时），非单次完整gate PASS。批量过程5份生成审计文件有本地差异保留诊断，旧私有队列及恢复原件仍仅本地，未stage。预检PASS/releaseAuthorized=false。未推送/合main/部署；正式5f573a7d不变。 剩余38组原gate编号/名称（本轮原始40减已闭18、59）：19 Generic Species Onboarding；20 Taxon Onboarding；25 Research Debt Routing；26 Identity Debt Routing；27 Identity Bulk Plan；28 Dynamic Species Onboarding；29 Onboarding Approval；31 Auto Onboarding Blind；35 Core Field Coverage；36 Predation Decision Impact；37 Decision Audit Freshness（超时）；42 Identity Migration Audit；45 Decision Impact Queue；48 Deterministic Resume（缺compatibility-active-completion-batch.json）；67 V4 Shadow Eval；68 V4 Live Canary Contract（测试，不是真实派发）；69 V4 Product Assessment；70 Complex Whole Tank；71 V4 User Readability；72 Result Card；75/76 Stacked Wave04/05；88 Unified Wave16；98 Fully Informed Matrix；99 Release Badcases；100 Real User Pressure（11场景首偏差）；103 Knowledge Coverage（43 unexplained）；104 Unified Next Wave；115 Variant Inheritance Audit；119 Catalog Identity Boundaries；125 Collection Favorite Boundary；126 Collection History Entry；133 Care Guidance（Node import.meta.env.DEV）；134 Core Flow V1；146 Localization Rule Boundary；147 Diagnosis Presentation i18n；150 Aquarium Localization State Boundary；151 Add Fish Compatibility i18n。按关联批次先核实实际用户混养/入缸与字段权威，区分真实缺口和旧合同；集中对账撤回捕食/身份目录统计生成物；核对收藏/养护/i18n当前入口与旧断言；原缺档和超时单列，不新增门禁/功能。
+
+
+**2026-12-22 M2集中裁决验收：** M2此前6失败集中裁决并全部PASS：历史身份名单精确3条迷你鹦鹉新增terminal_unknown_hold且无canonical桥；sp_0172长鳍白云3条/sp_0025邦盖2条原草稿来源映射从canonical按原记录恢复，不加入verified IDs、不授权字段；邦盖与玻璃猫旧内存review数组变更必须不能改变immutable public projection，原条件风险测试改用已存在的隔离reviewed-db bootstrap fixture（1/2/3数量、2/3物种、精确来源、禁止入缸保留）；原11/27玻璃猫只读审核队列1项/2原PDF在canonical存在，候选10/20快照空，恢复原队列仅供本地验收（含私有记录引用，不纳入Git/发布）；95历史槽位逐项对账仅sp_0047五项学名Pseudobagrus fulvidraco→Tachysurus fulvidraco，现有exact identity来源batch18-fishbase-tachysurus-fulvidraco，五项仍reviewed_unknown，无新增权威。6项专项全过后只执行一次原backend-release-gate wc_job_BeZz1K4b3n09huif exit1，前14组及Compatibility Engine（M2 12/12）、Compatibility Symmetry 435组、Compatibility Regression profile5/25 pair3/3 PASS，下一组Domain Compatibility止于scripts/test-domain-compatibility.ts:551（repository research pending预期caution，实际insufficient_data），未裁决不改。精确5文件本地提交c8124daf9ce9615debf014c7eea749bd939e63ea（1已有来源映射46行+4恢复后修订的原测试）；原队列tracked local dirty未stage，其他恢复研究依赖仍未跟踪，不将工作区门禁证据冒充干净提交的可复现远端验收。预检在提交前PASS/releaseAuthorized=false。无新增科学审批/Reviewer调用/正式数据写入，无产品范围扩张、推送、合main或部署。
+
+
+**2026-12-22 M2依赖恢复验收：** 原M2 licensed-field-batch测试及9项依赖按原件恢复10文件；离线专项PASS（308鱼、25候选、0 Reviewer eligible、伪造审批/商业使用拒绝、0新事实）。首次完整backend wc_job_UY4ggCWP21ncPKh0 exit2暴露其余缺M2测试；集中扫描原test:compatibility全部入口，恢复另11个原M2测试及31个依赖，合计52个本地未跟踪文件32,778,929 bytes，复测后52/52与canonical原件字节一致，manifest SHA256 fbd6835586bced1692038390fdec3d9ecf371100695a2bf548660ec93855e52d。历史研究数据含非商业来源原件，仅本地离线验收，未加入Git/发布包；HEAD 77856ce250198b738950801267af98c7df213b61，tracked clean。三项Python离线测试全部PASS（2464槽位/原始哈希/养护收益/商业来源）；8项TS集中离线测试2 PASS（longfin-l240草稿边界及glasscatfish-db-bootstrap），6 FAIL：identity-variant-review-triage:45新增身份hold true/旧false；longfin-white-cloud-first-review:24来源候选0/旧3；banggai-first-husbandry-field:21缺来源候选；glasscatfish-first-field-consumption:47 reviewed_unknown/旧reviewed_supported；full-catalog-batch及fast-review-20共用field-gap-67-25-triage:117队列items 0/旧1。M2总6/12 PASS、6 FAIL，全部实际执行，无缺模块错误。完整backend wc_job_9ueuzAZ6qp1hLmEV exit1，前14组及第15组至M2三项Python通过，止于identity-variant-review-triage:45。预检PASS/releaseAuthorized=false。未调用模型/重新研究/修改原测试断言/写数据库/推送/部署。下一步集中裁决这6项（5类根因），避免逐条重复全门禁，并明确离线研究原件不进入正式发布包的接纳方式。
+
+
+**2026-12-22 GBIF：** GBIF旧静态调用断言已按743e6478精确目录绑定实现裁决：同一resolver.resolve(species.scientificName)在持久化前重新核验，未verified/缺字段拒绝；既有数字目录绑定核对当前published记录、catalog key/UUID/版本/学名/GBIF ID及响应SHA256，不创建配对或发布物种。原GBIF模拟精确/模糊/同义名/无匹配/503专项PASS，新增1个精确目录接受和12个拒绝场景均PASS；字段权威持久化专项完整PASS。两测试文件提交77856ce250198b738950801267af98c7df213b61（58+/2-），未改业务源码。 原完整backend wc_job_dgnrwr50tBEZO-NA exit1，下一失败缺scripts/test-aqua-m2-licensed-field-batch.ts；已定位canonical原测试及候选缺失import服务，未恢复/执行M2。预检PASS，不等于完整发布PASS，未部署。
+
+
+**2026-12-22 部分字段权威：** 现有Domain Rules（compatibility.ts:379–420、759–784）区分已确认身份/关键字段+部分风险缺项partial，与身份未决/硬证据上限/无权威旧档案/硬配对边界unknown。原合成测试实际已审核water、temperature、adult_size，decisionReady=true/fullAuthorityReady=false；只读同原fixture输出readiness=partial、status=insufficient_data、policy=complete_information，来源field-authority-source保留，缺项species_runtime_profile_missing及positive_pair_direct_evidence_missing保留。仅修订原test-compatibility-field-authority-approval.ts断言并增加来源/配对缺证/身份非未决检查，原其他安全断言不变，专项完整PASS。7cf7d2e48f062b2b8733d07da4c26617b6b02473（1测试文件6+/1-）。 完整backend wc_job_M_jCnD9GEucStuZi exit1，下一失败field-authority-persistence:46 GBIF旧调用形式静态断言，未经裁决。预检PASS但非完整发布PASS，未部署。
+
+
+**2026-12-22 GH合同：** 原独立GH专项PASS；762f2760按未批准GH权威、重复合并及入缸三缺项修订1测试，user-conclusion完整PASS。完整backend wc_job_9rgYSFcbWZb7Q3Xd exit1，前14组及第15组已执行多项通过，field-authority-approval:137 unknown/partial FAIL，status insufficient_data与policy complete_information已过；剩余断言尚未执行。未改业务或正式环境，预检PASS但发布门禁未通过。
+
+
+**2026-12-22 已审核品系pH：** 790b25c2，gold-ram-compatibility-authority完整PASS（pH边界及未知品系hold），species-knowledge、pair-evidence-ceilings、environment-wave28、lint/API、预检PASS；user-conclusion金波子组合已过且缺配对证据继续阻断，完整文件停于307行红绿灯/熊猫鼠GH断言。非完整发布PASS，未改该剩余断言、未推送/部署，正式5f573a7d保持。
+
+
+**2026-12-22 剩余合同实测：** phase2-22/23、variant-hold-classification独立失败37/40，经三条商业杂交身份terminal_hold逐字段断言修订均PASS；原生成快照同步，6d8ce0a8仅3测试+1快照。独立gold-ram-compatibility-authority:54 FAIL与原user-conclusion:47同根因，phIdentityHeld使已审核canonical品系金波子范围变null；不改业务、不盲改测试。预检PASS，完整发布检查仍FAIL，尚未接纳/部署。
+
+
+**2026-12-22 合同修订专项：** 899fd3d9仅6测试文件（5修订+1原文件按SHA恢复），物种知识与phase2-21 PASS，生命周期17项PASS，正向配对/替代候选（真实放行0）/3配对证据限制双范围PASS，435组对称性PASS，lint/API typecheck wc_job_Tbiu2KHBk_yBQaEe exit0。完整backend前14组PASS，第15组test-compatibility-user-conclusion.ts:47仍FAIL，原/补pH/补pH+adult均insufficient_data，required_fact_ph_missing却无missingData，保留风险/不假定旧断言；正式预检、主线接纳、部署未完成。既有Preview bf921b3e READY及访客验收保留，正式5f573a7d未变。
+
+
+**2026-12-22 bf921b3e 原正式发布检查：** Golden Path 5条合同PASS、vision-provider-fallback模拟PASS；完整backend-release-gate第一项FAIL（assert_species_detail_knowledge.ts:241 sp_0196 freshwater/unknown）；实际运行时已审核继承来源可读，identity-corrections-phase2-21身份/8项继承通过到第77行，hold总数37/40 FAIL。production-preflight在project-status.mjs:64拒绝任务分支，未取得DB元数据/READY_TO_PROMOTE。此前托管访客专项PASS仍有效但不能等同原正式发布门禁通过。源码、main、Production未改。
+
+
+**2026-12-22 访客优先验收：** 普通账号暂缓开放，线上账号读回不适用本次范围。bf921b3e 3文件；wc_job_JniZ9y4kDDQd3Gdn exit0（lint/repository-boundary/check:api/build:web），wc_job_pF7zYDV2NKLAGdFf exit0（390/1440登录说明、无输入框、返回鱼缸、真实创建与刷新ID一致、设置登录隐藏、0云端鱼缸/token请求、0脚本异常）。无数据库变化；后端已有受认证API/管理员入口保留，非全局关闭Auth。新Preview已推BUILDING；正式未部署，尚待托管验收。
+
+终态：bf921b3e READY，wc_job_c2n7OZaWEXd7Metl exit0，双尺寸真实托管访客路径通过，0云端请求/0脚本异常，业务健康200、匿名401、QA私人数据404；正式未部署。
+
+**2026-12-22 正式公开配置本地候选验收：** wc_job_QMCkH6h_SbywQpjI exit0（完整build 12.197秒，compiledAuthMatch=true，业务bundle/入口资源存在，源码未变；未提供Staging发布输入，SEO产物正常跳过）；wc_job_r8COrpqJ0iayzdsZ exit0（实际编译bundle 3 QA404、匿名401、健康200，Chrome390/1440登录表单启用）。私有变量10项不可下载，无真实线上账号会话，不能计为Production托管验收或本人数据读回。无正式部署、无数据写入、正式域名5f573a7d READY。
+
+**2026-12-22 cb24923f托管隔离终态：** READY同SHA，81.041秒；wc_job_zPuIaSvno1XIhUtb exit0，普通/流式问答POST空无效请求404、私人数据GET404、匿名鱼缸401、业务健康200；真实Chrome390/1440各4项登录表单/搜索/养护/混养通过，问答按钮和快捷键关闭、零脚本异常。正式VITE_SUPABASE_URL与VITE_SUPABASE_ANON_KEY只production范围新增，实际等值读回PASS；未构建正式候选，不能算正式配置运行时验收。托管登录后本人鱼缸读回因无获准测试会话仍未验。无Production部署/业务数据写入，正式别名5f573a7d READY。
+
+**2026-12-22 RAG 发布隔离专项：** cb24923f基于940d72a7精确5文件。实际路由检查：production（Vercel/非Vercel）、development+Vercel均不挂载3个新QA相关路由；非Vercel development/test保留；5核心路由均挂载。API check/lint/repository-boundary wc_job_GZ1Ve02n_iQMsbJh exit0，生产web build wc_job_lnOQ5_HaSCsf13LX exit0（11.45s），真实Chrome390/1440搜索结果/养护入口/混养弹层保留、QA按钮及快捷键隔离 wc_job_OHlZPasE6-qfmilU exit0（6项，零pageErrors）。未执行真实模型/检索评测，无数据库写入。预检PASS，未推送/部署，托管隔离未验；旧Preview940d72a7、Production5f573a7d保持。后续仅托管隔离、获准账号读回、正式环境配置与独立发布验收。
+
+
+**2026-12-22 正式范围核验：** 940d72a7 READY、Production 5f573a7d READY、main e446d987，预检PASS但releaseAuthorized=false。Production公开Auth URL/anon角色/ref/与Preview等值PASS；两VITE配置缺失，待独立发布配置。托管登录本人鱼缸读回未执行（无获准线上QA会话）。git累计差异497文件，无supabase/migrations/vercel.json差异；普通QA与private-read路由新增，本地canary只test/development不等于全量RAG隔离，正式发布范围未通过。现有Preview其他PASS保持，不更改已过合同。无Production环境变更、数据写入或部署。
+
+
+**2026-12-22 Auth修复专项：** 原Preview分支新增VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY，前后端一致、anon角色/ref匹配，Auth settings200/email启用。新部署dpl_3ejEtpBgFMyDMFi328DCARvKZqUx READY（同SHA940d72a7，69.807秒），wc_job_GbvKf4wsK__RbObs exit0：390/1440登录表单和按钮启用、无未配置提示、零横向溢出、无脚本异常，匿名鱼缸401无数据、健康200。前次登录配置FAIL已关闭，托管登录后的真实本人数据GET仍未验（共享正式Supabase，缺已登记QA账号）。不将表单可用或Auth settings200当作真实登录成功。未修改Production配置、数据或正式域名5f573a7d；SSO保留。此前完整本地登录/保存/隔离与托管其他功能测试保留。
+
+
+**2026-12-22 托管940d72a7：** Vercel READY，业务健康200，公开486物种/34篇，匿名鱼缸401且无数据；真实Chrome直连Vercel短期认证，登录页可渲染但禁用（缺VITE_SUPABASE_URL与VITE_SUPABASE_ANON_KEY），托管Auth FAIL。wc_job_DVvnuemN1ZLNpqIs 390/1440实际设置账号跳转、红灯捕食/移除重算、访客本机创建刷新共6项PASS输出，零横向溢出及同源HTTP/pageErrors；阻止非GET和外部资源，不等于完整跨浏览器验收；等待任务退出码记录。已登录托管读回未验，本地真实登录/保存/隔离既有证据保持。未修改配置、代码及Production；正式域名仍5f573a7d READY。
+
+终态补记：wc_job_DVvnuemN1ZLNpqIs exit 0，6项专项PASS；完整发布验收仍未通过。
+
+
+
+**940d72a7验收补记：** 本地实际网页登录创建/保存60×30×35 API读回，刷新后可见摘要60x30x35cm（wc_job_xJVMdXcpi15mJOox，隐藏输入断言FAIL，不计全脚本PASS）；A→B→A真实可见账号隔离（wc_job_moBKSi9jh5ymDrsf，旧会话401致脚本FAIL），独立终态wc_job_hSyRr92DVdAjaV42 PASS exit0，退出旧401、新登录200且owner匹配、访客本机ID不变、云端不变、清理200。前一专项两账号清理遇旧令牌401，可能有本地QA残留。原构建及lint/repository-boundary/混养修复证据保留。预检PASS，6文件commit并push 940d72a77517c2633fbf88daa77e70359c508d0d，受保护Preview dpl_D8GdDnmzZ8EX8PS8Z7sRqcysp9yV BUILDING；托管验收未完成，Production 5f573a7d不变。
+
+终态更新：部署READY，固定SHA一致、构建64.1秒，SSO保护保持、匿名/login HTTP302；不将READY当作托管用户路径验收通过。
+
+
+
+**最新候选补充证据：** 本地真实用户A/B Auth 与业务API创建201、修改200、新会话读回200、双用户列表隔离、双向跨用户读取404、跨用户修改404、匿名401、测试鱼缸清理200均通过。混养硬冲突移除与捕食摘要优先级修复真实Chrome390/1440通过（wc_job_HOsAO0pk9kjX6dh3）。普通登录页面/设置入口与本机数据保护6文件候选 lint/repository-boundary PASS（wc_job_KFstl1JqVZp1bVed）；本地绑定构建和A网页登录实际通过，但首轮未进入创建（wc_job_szGVzQ8xsmdYRQa1，Welcome等待遗漏），修正复测 wc_job_ssrhPsnwc-YWo80G 尚未取得终态。网页真实保存/退出/刷新/同浏览器换账号及本机保护不登记PASS；完整受保护Preview未验，正式域名未变。
+
+补记：wc_job_ssrhPsnwc-YWo80G 终态 TIMEOUT 180秒（本地构建阶段，无网页保存证据）。
+
+
+
+**固定 `9cdca31e` 最新实测：** 远端 Preview SHA 与本地相等，Vercel READY；正式域名仍为 `5f573a7d`。本地 web build、API 类型、API origin、published content isolation PASS；Chrome 图鉴两尺寸图片详情抽样、养护三步/保存刷新/风险限制、访客鱼缸创建刷新 PASS。混养 Chrome job `wc_job_A-EQJaLZlXLxo4OQ` 及原生 Safari 18.3 job `wc_job_z4kkDhVQWewIELbf` 均 exit 0，各390/1440px四项共16项，验证 pH 5–6→6→5–6、数量更新及无横向溢出。原 Safari 失败属启动等待/动作时序，后续真实点击已通过。硬冲突替代、旧结论断言差异、真实登录云端回写和用户隔离尚未通过，完整 Safari/真实 iPhone/受保护 Preview 仍未验。恢复本地 Auth 返回200不代表登录保存验收；CLI status/邮件端口仍有环境缺口。Production 不变。
+
+
+本轮不登记未经实际复测的PASS。原M1→M2科学、安全、生产授权以及RAG独立机器门禁不变。
+
+| 验收项 | 通过标准 | 当前证据/状态 |
+| --- | --- | --- |
+| 同一候选 | 本地、受保护Preview与正式发布分别记录准确版本；差异已对账，无无关Dirty进入候选 | 9cdca31e为待核验本地候选；历史b16a966c提交不能代替新候选验收 |
+| 图鉴 | 486目录身份/图片映射无丢失；真实搜索、详情、返回及图片加载正常；未确认字段清楚标记 | 486发布快照与本地双分辨率资产有证据；新候选/正式网页未验 |
+| 混养 | 两/三鱼在真实页面产生一致有依据的结论，数量/条件重算、替代与风险呈现符合原边界，未知不得显示为安全 | 历史编译Chrome组合通过；最新版本待验 |
+| 养护 | 34篇与102步骤可读取，来源与已审/未审边界一致；完成与保存刷新正常，无旧41篇重复 | 原数据库发布及旧文归档已验；最新前端读写待验 |
+| 我的鱼缸 | 正常登录用户创建/保存/刷新持久化、双用户隔离、备选与现实入缸严格分离 | 历史本地证据存在；新候选真实云端待验 |
+| UI与性能 | Chrome桌面/移动及实际Safari关键路径正常，无阻塞错误；冷启动至少三次并记录中位数，图片/资源错误及前后差分可见 | 已有启动优化提交；最新统一候选待验 |
+| RAG独立 | Q04真实连续闭环、Q07原文忠实比较、陌生题真实SSE有效回答与引用安全；不推广未验新RAG | 现有程序回归PASS，Q07历史局部真实通过；Q04真实复测受阻、整体SSE未通过 |
+| 发布 | 上述可独立交付模块真实Preview验收后才进入独立Production授权；未验RAG保持原线上能力或安全降级 | 未授权、未验收，不宣称上线完成 |
+
+
+
+**2026-12-09 · T6｜Aqua 14种私有鱼卡、92条来源参考的四文件受保护 Preview 已 READY。** 复用原 Vercel SSO Preview Git base `d9660e08`，在仓库外Git archive隔离构建并仅合入`src/pages/Encyclopedia.tsx`、`src/data/catalogPendingHouseholdSpecies.ts`、`src/data/catalogHouseholdCareSourceReferences.ts`和`src/components/encyclopedia/HouseholdIdentityDraftReferences.tsx`四个路径，完整npm build/TS和Chrome 390/1440真实四场正负例PASS；独立Git提交`79533887f2e35d127f43aa052029151116ee1b8e`、branch`release/aqua-t6-catalog14-sso-preview-20261209`，远端只新增Preview分支，main SHA未变、本地正式HEAD未变且无其他Dirty混入。Vercel**部署`dpl_22dv2Ygkd956Dt2eJRezZ5y5wDYB` READY**，`https://aquaguide-mus25vai2-chusday97s-projects.vercel.app/encyclopedia?mode=browse`；匿名访问图鉴及API均302→Vercel SSO，SSO保护完整；同SHA重复手动部署已取消以节约成本。**仍需登录态真实Preview页面及Safari核验**（不可把匿名302视为页内验收），14条身份草稿依旧私有、92条来源值均非科学批准、混养0、Production写0；既有33鱼132源字段尚不在本次四文件Preview范围。证据`evals/AQUA_T6_CATALOG14_PROTECTED_SSO_PREVIEW_DEPLOY_QA_20261209.json`。
+
+**2026-12-09 · T1→T5｜14种新增鱼七字段来源参考已在真实Chrome＋Safari完成用户页闭环。** 现有14条私有身份草稿在图鉴搜索可找到，已有14×水温/pH/GH=42个数值来源参考；新增标准体长14、缸底建议13、有明确最低群体数量9、行为提示14共50个来源参考（及3个带明确情境的示例升数），统一展示在当前`src/pages/Encyclopedia.tsx`既有候选卡内。来源数据显示SL标准体长而非尾鳍总长，缸底长宽/情境升数**不等于已科学签核最低容积**；未明确群体数目保留未知。Chrome 390/1440 **5/5 PASS**，Safari18.3 390px **4/4 PASS**；旧三字段、来源链接和所有兼容性禁止标记保留，页面无JS异常/横向溢出。TS及Vite构建PASS，T1/T5各自有精确文件范围；**0 Field Authority新批准，0正式图鉴新公开物种，0Production写入，SSO Preview/Production待单独发布**。证据`evals/AQUA_T5_CATALOG14_EXTRA_HOUSEHOLD_REFERENCE_CHROME_SAFARI_QA_20261209.json`。
+
+**2026-12-09 · T5｜图鉴14种新增鱼来源分级显示已完成真实Chrome/Safari回归。** 在已有12种身份候选上仅增两种`Poecilia wingei`、`Trichogaster lalius`的原来源温度/pH/GH，均明确`pending`未审核；T5修复旧组件将温度一律标成已核对的误导，按三字段独立状态显示。真实本地Chrome390px与Safari18.3 390px均测试安德勒孔雀鱼、丽丽鱼、辣椒灯对照**各3/3 PASS**，新增两种6/6个状态正确为`pending`，来源链接正常，原12种既有supported/partial不退化；TypeScript、Vite构建均PASS。现有14条私有身份草稿仍未公开，前端14种身份搜索+42参考数值**只在本地构建**，没有Field Authority新增批准，也未改变T2或Production。下一步T0独立批准SSO Preview发布；T1针对14种继续补四个家庭养护字段，并走原 Reviewer/Field Authority。证据`evals/AQUA_T5_CATALOG14_SOURCE_GRADE_CHROME_SAFARI_QA_20261209.json`。
+
+**2026-12-09 · T5｜Safari 18.3 本地图鉴真页面与返回操作通过。** macOS 系统 Safari WebDriver 实际打开 Aqua `127.0.0.1:4173` 本地正式 Vite 构建：390px 月光鱼partial四字段、1440px 宝莲灯pending四字段、390px 黑裙鱼insufficient隐藏数值、1440px身份HOLD不出现参考卡，**4/4 PASS**；来源与许可URL/新窗口属性核对、移动端无横向溢出。真实 Safari 点击“返回”后弹窗关闭并返回`/encyclopedia?mode=browse`。与已完成Chrome4/4一起验证了T5的本地显示和来源边界，不修改科学资料和混养。**真实 iPhone Safari、SSO Preview及Production仍未验证/发布**。证据`evals/AQUA_T5_ATLAS_SOURCE_REFERENCE_SAFARI_NAVIGATION_QA_20261209.json`。
+
+**2026-12-09 · T5｜实际 Chrome 390/1440 图鉴来源参考面板 4/4 验收通过。** 使用本地正式 Vite 构建的隔离 Preview 与系统 Google Chrome，逐个打开真实`/encyclopedia?mode=browse&species=`详情：`sp_0011`月光鱼移动端partial四字段展示、`sp_0432`宝莲灯桌面端pending四字段展示、`sp_0010`黑裙鱼移动端insufficient原值隐藏、`sp_0056`身份HOLD桌面端参考卡不出现；4/4均PASS、页面JS异常0。原source-only投影33鱼132字段/当前30鱼120项参考数值，T2无消费，Field Authority批准0；真实Chrome验收不代表Safari、受保护SSO Preview或Production发布。证据`evals/AQUA_T5_ATLAS_BATCH33_REFERENCE_PANEL_QA_20261209.json`。
+
+**2026-12-08 · AQUA_T5_MINIPARROT_SAFE_VOLUME_FIT_20261208 · T5 正式修复四张迷你鹦鹉鱼卡最低水体误导。** T0给定唯一T5文件 src/components/SpeciesDetailDialog.tsx，T5按历史已批准的uchg精确受控流程保留原SHA到仓库外、短暂解锁、单文件修改、立即重新uchg，原内容已核对。四张身份未核清迷你鹦鹉卡的未经审核40/48/64升不再显示为最低水体，统一显示最小水体待核验；所有鱼缸空间适配仅由已审reviewedTank决定，不再以未经审核图鉴最小数值给green。真实Chrome 390/1440 4卡+红绿灯审核54L+兰寿金鱼未审核160L合计12/12通过；Web TypeScript与65项原混养回归PASS，0页面异常、0横向溢出。本地Vite API代理未启动，出现ECONNREFUSED，不代表后端、Preview或实体Safari验收；科学资料未增加任何批准，0Production。原T1本地模型单次请求尚未执行且平台安全拦截，不允许绕过；下一阶段回T1原 Reviewer合法入口与Field Authority。证据 evals/AQUA_T5_MINIPARROT_SAFE_VOLUME_FIT_QA_20261208.json。
+
+
+**2026-12-08 · AQUA_T0_MINIPARROT_SAFE_TANK_VOLUME_DISPLAY_20261208 · T0 将唯一下一任务分配 T5 单文件鱼缸水体展示与适配保护。** 实际Chrome确认迷你鹦鹉 sp_0021 身份HOLD且弹窗仍显示未经核验的原目录至少64升，同时写最低水体待核验，容易误导。当前 getSpeciesFitAssessment 可能让原始未经审核容量变绿。T5仅允许修改 src/components/SpeciesDetailDialog.tsx：身份未核清时隐藏原目录最低水体，所有鱼缸空间适配仅以reviewedTank真实审核值判断，未审保持info且不据此推荐入缸；不改原fishData、T1、T2、科学签发。前一T1 qwen3.5:9b精确本地单次请求 21550051b9693ab874a5435e749ca5ebcfa4823e7ebc8c146fda494cea17c7f2 因平台安全检查未执行，保留HOLD且不重放。QA需4卡真实Chrome手机/桌面+非迷你对照、TypeScript、兼容测试，封存后继续T1独立科学审核待办。证据 evals/AQUA_T0_MINIPARROT_SAFE_VOLUME_DISPLAY_SCOPE_20261208.json。
+
+
+
+**2026-12-08 · AQUA_T0_MINIPARROT_LOCAL_ONE_SHOT_SCOPE_20261208 · T0 独立授权一条本地独立 Reviewer 任务。** 原双来源source-only校验PASS，原51热带鱼保留所有权利仅私有参考，论文2026 CC BY；本机已只读检查qwen3.5:9b在Ollama存在。以精确requestId 21550051b9693ab874a5435e749ca5ebcfa4823e7ebc8c146fda494cea17c7f2 注册唯一一次本地模型请求（上限1，ledger当前SHA 71ef3a141953eeae43485c02ecbf5acffbd2b6533936f4209e1184361b15e8b2，写账本在调用之前，禁止重放，失败不重试）。T1仅可修改现有原Reviewer和原测试+精确回执，不得新建系统、不允许付费模型、不发送版权文章全文、不自动批准科学字段或Production。输出只作科学来源候选，身份/水温/pH/成体长度/行为仍须原Field Authority裁决。证据 evals/AQUA_T0_MINIPARROT_ONE_SHOT_LOCAL_REVIEW_SCOPE_20261208.json。
+
+
+**2026-12-08 · AQUA_T1_MINIPARROT_ORIGINAL_REVIEWER_ZERO_DISPATCH_20261208 · T1 原 Reviewer 双来源零模型输入接纳。** 沿用原有 run-aqua-m2-independent-field-review.ts、aqua-m2-independent-reviewer-contract.ts 和既有 Reviewer 测试，不新建脚本/审批系统。原 2026 CC BY《Biology》PDF 9,545,146B SHA817175da6…08e36、2018 ©保留所有权利家庭养护 HTML 53,446B SHA45a19bde…093bd6 均由Reviewer按原 SHA 核验，原件只存私有归档，家庭文章全文不得对外分发。核验了论文第一页许可、第四页人工杂交不确定分类/初始体长/实验水质与家庭养护文章候选值、水温25–28℃、pH5.5–7.0和原权利声明；将实验条件与家养推荐、原品系与商品卡精确身份严格隔离。原Reviewer真实source-only PASS，新增6条来源篡改负例及5条越权派发负例全部被拒，原Focus9和Html审核历史测试PASS，Web TypeScript PASS；原模型调用账本SHA未变，0模型、0新的科学审批、0Production。下一唯一步骤 T0_MINIPARROT_INDEPENDENT_LOCAL_SCIENCE_REVIEW_SCOPE_20261208：T0 独立审阅本地模型/费用与来源权利精确准入后，才允许T1在原Reviewer限次真实独立科学评价，得出结论后仍须原Field Authority裁决；2019河北原刊尚未获取，旧10cm与博文尺寸冲突待复核。证据 evals/AQUA_T1_MINIPARROT_SOURCE_INPUT_QA_20261208.json。
+
+
+**2026-12-08 · AQUA_T0_MINIPARROT_DUAL_ORIGINAL_SOURCE_SCOPE_20261208 · T0 允许 T1 原Reviewer双来源零派发输入接线。** 新确认本机两份真原件：2026《Biology》CC BY PDF 9,545,146B SHA 817175da6aba1b95…108e36；2018 51热带鱼网页 53,446B SHA 45a19bdef10b947c…afd093bd6，仅私有非商用事实引用，保留所有权利禁止转发全文。2018来源含温度25–28℃、pH5.5–7.0、成鱼5cm和繁殖领地描述，但2026论文的两品系实验初始体长分别7.70/7.45cm，旧sp_0021/10cm又来自纯斑马慈鲷旧引用，因此成鱼尺寸有冲突，所有数值仍未过科学审核。原2019《河北渔业》只见公开节选，未取得原刊，禁止假称SOURCE_READY。下一唯一T1任务 T1_MINIPARROT_ORIGINAL_REVIEWER_SOURCE_INPUT_20261208，在已有 scripts/run-aqua-m2-independent-field-review.ts、scripts/aqua-m2-independent-reviewer-contract.ts、scripts/test-aqua-t1-focus9-original-reviewer-html-20261205.ts 内，只做两原件SHA+页面/科学断言的零模型验证与负例QA，不创建新审核系统；不派发模型、不直接签发Field Authority、不改鱼缸/混养/Prod。原文许可隔离，证据见 evals/AQUA_T0_MINIPARROT_DUAL_SOURCE_OWNER_SCOPE_20261208.json。
+
+
+**2026-12-08 · AQUA_T1_MINIPARROT_HYBRID_SOURCE_AUDIT_20261208 · T1 精确来源归档通过，但科学审核未完成。** 已从研究作者机构库取得《Biology》2026 DOI:10.3390/biology15131043 的27页原刊PDF，9,545,146字节 SHA-256 817175da6aba1b95…108e36，第一页CC BY声明、第四页两种迷你鹦鹉人工杂交且属种未确定与实验初始体长逐字节校验 PASS。该研究没有独立证明任一Aqua SKU血统，也不提供家庭长期适温/pH/最小缸体；实验29.8°C和pH7.8禁止转成家庭适宜值。sp_0021原10厘米上限仍需复核斑马慈鲷旧FishBase来源，不自动撤销。2019《河北渔业》家庭来源目前仅可核网页节选，原刊未归档，不能签发。原Reviewer/Field Authority 本轮0调用0批准；源包与未批准范围见 evals/AQUA_T1_MINIPARROT_HYBRID_ORIGINAL_SOURCE_VERIFICATION_20261208.json。下一需由T0精确接纳原Reviewer的商业品系来源窗口，禁止将原GBIF或纯斑马慈鲷参数继承为已审数据。
+
+
+**2026-12-08 · AQUA_T5_MINIPARROT_FOUR_CARD_CHROME_QA_20261208 · 四张迷你鹦鹉鱼卡真实 Chrome 本地展示技术验收 8/8 PASS。** 沿用经 T1/T2 独立封存、原 Authority PASS 的身份保护；通过本机 Vite+真实 Google Chrome 在390×844和1440×900分别实际打开四张商品鱼卡 sp_0021、sp_0147、sp_0148、sp_0222。四卡都显示身份未核清·暂不混养，温度/pH证据状态为 pending（不是已审），专业参数默认折叠且可展开，0横向溢出、0前端 JS pageerror；使用隔离本地测试鱼缸，真实用户数据未修改。本地后端API没有运行，Vite代理/content-bootstrap和compatibility-bootstrap出现 ECONNREFUSED；因此后端真实数据、Safari、受保护Preview和Production均未验收，不能将本地8/8等同上线。下一 T1 专注这四张卡真实身份与家养字段原Reviewer→Field Authority 审核，不增新脚本、不降低科学门禁。本轮无业务源码更改，无模型、数据库或Production写入。证据 evals/AQUA_T5_MINIPARROT_FOUR_CARD_CHROME_QA_20261208.json。
+
+
+**2026-12-08 · AQUA_T2_MINIPARROT_LEGACY_ASSERTION_20261208 · T2 原测试断言安全校准。** 在上一轮已经正式封存的 T1 迷你鹦鹉商业品系身份保护基础上，T0 只授权 T2 修改原 scripts/test-tank-compatibility-engine.ts 一条旧断言。旧断言曾允许无对象级 approved identity 的 sp_0147 继承斑马慈鲷 territorial/breeding-defense 事实；T2 将其改为检查 identity boundary commercial_hybrid_identity_unresolved 且 ReviewedCompatibilityProfile 不存在。无 Domain 引擎、Reviewer、养护数据和发布权限更改。真实旧混养 65/65 PASS、Web TypeScript noEmit PASS、catalog identity boundaries 与 canonical architecture PASS、git diff --check PASS。T1 已完成四张卡本地身份保护、486目录仅3张状态变化。此次仅属本地代码及回归技术验收，网页 Safari/Chrome 真正展示和四鱼身份/水温/pH科学审批仍为独立待验收，Production 继续 HOLD。下一独立 T5 只读执行四张迷你鹦鹉真实页面浏览器验证，必要的源码改动必须独立T0精确写窗。证据 evals/AQUA_T2_MINIPARROT_LEGACY_ASSERTION_QA_20261208.json。
+
+
+**2026-12-08 · AQUA_T1_MINIPARROT_IDENTITY_HOLD_20261208 · T1 已真实修改，科学资料仍待审核。** 原 Authority 已恢复 PASS 并登记本轮唯一 T1 写窗；T1 仅修改 src/data/catalogIdentityBoundaries.ts，将商业迷你鹦鹉三张品系 sp_0147、sp_0148、sp_0222 从无身份保护改为 commercial_hybrid_identity_unresolved；原本 HOLD 的 sp_0021 保留。正式源码运行的全486条差分只有三条变化，其余483条一致；新四张鱼卡均为 identity_hold。TypeScript noEmit PASS，原 identity-boundaries 与 canonical-architecture 测试 PASS。旧 T2 混养回归 64 PASS / 1 FAIL：mini parrot ornamental variant inherits reviewed territorial authority，旧断言要求在没有该品系 identity/territoriality 当前已审核字段的情况下继承基础种领地事实，和本轮安全身份保护冲突。本轮状态待验收，不伪称65/65；下一唯一由 T0 精确登记 T2-LEGACY_MINIPARROT_INHERITANCE_ASSERTION_20261208，仅改旧测试对无审身份保守拒绝的预期、完成65/65再封存。不批准任何物种科学字段，不修改来源或真实亲本，不发布 Production，不触发收费 Reviewer。证据 evals/AQUA_T1_MINIPARROT_IDENTITY_HOLD_QA_20261208.json。
+
+
+**2026-12-08 · AQUA_T0_MINIPARROT_T1_EXACT_SCOPE_20261208 · T0 指定唯一后续写入 Owner T1。** 用户授权的精确恢复已完成：原91项 T5 未登记改动全部逐字节在仓库外保全，2份源码与4张现用图片按原SHA恢复，85份未登记文件隔离；原项目 preflight PASS、Git HEAD 未变。当前唯一 T1 任务为 T1_MINIPARROT_THREE_VARIANT_IDENTITY_HOLD_20261208，业务源码仅 src/data/catalogIdentityBoundaries.ts。仅对 sp_0147、sp_0148、sp_0222 添加保守商业身份待定保护，保留 sp_0021 保护，不修改学名、原 Reviewer、科学字段、混养Domain或发布权限。修改前后须通过原T1精确范围门禁、四鱼/486目录对照、Web TypeScript 和原混养引擎回归；完成后正式封存并复跑预检。科学 Field Authority 和家庭养护数值另列未完成，Production／收费模型仍 HOLD。凭据 evals/AQUA_T0_MINIPARROT_IDENTITY_SCOPE_20261208.json。
+
+
+**2026-12-07 · T1 发现并阻断 Focus9 一条真实家庭商品名→学名错配。** 原图鉴 `sp_0467` 把「黑尾大勾」关联 `Hyphessobrycon megalopterus`（黑扯旗／black phantom tetra），但多家独立水族商家的「黑尾大勾/黑尾大勾旗」商品标为 `Moenkhausia costae`；不是 GBIF 本体的错误，而是 Aqua 本地中文商品名称与物种关联的冲突，不能以 GBIF EXACT 99 或旧3条模型 taxon supported 覆盖。T1 已在原 `src/data/catalogFieldReviews.ts` 的**同一 sp_0467 identity draft** 增加来源链接及 `CONFLICT / HOLD`，未删除信息、未批准也未改共享 `fishData.ts`。原 Reviewer 精确身份预检现明确区分「学名档案3/3核对」与「数字目录名称：霓虹燕子、斑节鳉 2 条待独立审批候选；黑尾大勾 1 条冲突HOLD」；旧模型3原回执与账本SHA未变。新增真实图鉴/原回执/审核草稿联动回归 PASS，独立原Reviewer旧HTML/安全负例、TypeScript、原Field Authority保护及canonical身份测试PASS。**后续最小修复**：原 `src/data/fishData.ts` Owner门禁查得 `CHAT_TASK_OWNER_UNASSIGNED`，必须T6精确映射后由对应T1在单独范围修正商品名及相关目录数据（不能直接把黑尾大勾的养护事实嫁接到 `M. costae`），并独立送两条无名称冲突的候选进入原审批；未获审核批准不得开放身份/混养。下一唯一 `T6-FOCUS9_FISHDATA_EXACT_OWNER_MAPPING_01`。证据 `evals/AQUA_T1_FOCUS9_DIGITAL_CATALOG_IDENTITY_EVIDENCE_20261207.json`。
+
+**2026-12-07 · T1 原 Reviewer 的三条本地独立模型调用真实完成并归档。** 依T0正式一次性窗口，在唯一工作区用现有 `scripts/run-aqua-m2-independent-field-review.ts` 调用本机 `qwen3.5:9b` 三次，原尝试账本在每次调用前先落盘；三条 `SOURCE_SCOPED_IDENTITY_REVIEWER_RECEIPT_ONLY` 均有真实原始模型响应、契约校验PASS、无失败及重试，原账本SHA `be62dfe…f213d`→`caf3786…efa08`，真实原件回执SHA `6eae022…cc1a9`。霓虹燕子/黑尾大勾/斑节鳉 **3/3 GBIF taxon `supported`**，但三条 `catalogObjectBinding` 都为 `unverified`，不等于 Aqua 原 Field Authority 已签核，仍为0/3。独立读回现有数字图鉴 `src/data/fishData.ts` 与三GBIF学名/物种ID精确匹配 **3/3 PASS**，当前模型使用了针对现实中实体鱼来源的保守判定，混淆数字目录对象与实体鱼个体；**不得据此要求常见家庭鱼逐条遗传学/物理血统证据**。**下一唯一 `T1-FOCUS9_DIGITAL_CATALOG_IDENTITY_EVIDENCE_REVIEW_01`**：对准数字图鉴 Aqua ID→学名映射与归档GBIF匹配，以新来源边界审核对象关联，禁止重放已完成的3请求；实际独立审核、原 Field Authority 必须真实签收，才可开放混养所需字段。生产0写入/付费云0请求/没有自动批准。证据 `evals/AQUA_T1_FOCUS9_LOCAL_IDENTITY_ORIGINAL_REVIEW_DISPATCH_ACCEPTANCE_20261207.json`。
+
+**2026-12-07 · T0 为 Focus9 三种身份正式登记原 Reviewer 本地独立审阅的一次性窗口。** 源候选及响应契约已通过零模型测试，指定唯一写入Owner T1、现有 `scripts/run-aqua-m2-independent-field-review.ts`、原 `evaluation/product/aqua-m2-independent-field-review-attempts.json` 与 `evals/AQUA_T1_FOCUS9_LOCAL_IDENTITY_REAL_REVIEW_RECEIPTS_20261207.json`，三条确定性请求ID且旧账本命中均为0；指定 `qwen3.5:9b` 本机 Ollama、总最多3条、逐条持久化后调用、失败不重试/不重放、0付费云请求。输出严格分离 taxon 支持与 catalog 对象绑定；真实回执不等于自动 Field Authority。**下一唯一 `T1-FOCUS9_LOCAL_IDENTITY_ORIGINAL_REVIEWER_DISPATCH_01`**：沿用原 Reviewer 执行受限本地模型，安全归档原输出与尝试结果，复核原 Science/Field Authority 不可自动提升。证据 `evals/AQUA_T0_FOCUS9_LOCAL_IDENTITY_REVIEW_ONESHOT_SCOPE_20261207.json`。
+
+**2026-12-07 · T1 既有独立 Reviewer 的 Focus9 身份响应契约完成本地验收。** 仅扩展原 `scripts/aqua-m2-independent-reviewer-contract.ts`、`scripts/run-aqua-m2-independent-field-review.ts`、已有 `scripts/test-aqua-t1-focus9-original-reviewer-html-20261205.ts`：绑定三种 GBIF 归档原件SHA、Aqua物种ID/学名/usageKey/精确来源引用，区分 `taxonomySupport` 与 `catalogObjectBinding`；模型提出 supported 仅作为候选响应，**不能代替原独立模型运行回执或原 Field Authority**，三类发布/审批权限始终为 false。通过既有原 Reviewer `--verify-identity-only=true --verify-only=true --identity-response=...` 验证3条合成测试响应，16条篡改/越权负例全部拒绝；旧原始HTML/7条家庭资料及原16项来源负例、Web TypeScript PASS。仅测试假响应，不产生真实独立审核凭据；审签 `0/3`、Field Authority `0/3`，原尝试账本SHA保持 `be62dfe6…f213d`，模型调用0/Production0。**下一唯一 `T0-FOCUS9_LOCAL_IDENTITY_REVIEW_ONESHOT_SCOPE_01`**：为现有 T1 Reviewer 的独立本地 `qwen3.5:9b` 至多三条身份任务配置精确一次性写入范围、账本请求ID及回执Owner，无旧请求重试和任何付费云模型；正式调用与记录须在该窗口独立准入后执行，Review回执真实存在才交 Field Authority。证据 `evals/AQUA_T1_FOCUS9_INDEPENDENT_IDENTITY_RESPONSE_CONTRACT_QA_20261207.json`。
+
+**2026-12-07 · T1 已将三条 GBIF 身份对象精确接入原 Reviewer 的零模型输入预检。** 仅修改原 `scripts/run-aqua-m2-independent-field-review.ts` 及已有原Reviewer测试：新增严格 `--verify-identity-only=true --verify-only=true --dispatch=false --max-requests=0` 通道，逐项核对原归档 GBIF SHA、308目录来源、三种 Aqua 物种 ID＋标准学名＋GBIF usageKey、CC BY署名、当前源控制 `CatalogFieldReviews` 草稿与独立Reviewer回执不存在。3/3 正例PASS、身份包造假/原件篡改/越权派发等16反例全部拒绝，原Reviewer 7项家庭网页来源验证与8＋8原负例PASS，Web TS PASS，原模型尝试账本 SHA 不变；新脚本0、模型调用0、Field Authority0、Production0。**明确未签核**：本通道只验证原身份输入，不能签发 Reviewer 决定或直接批准 Field Authority。**下一唯一 T1 `T1-FOCUS9_IDENTITY_INDEPENDENT_RESPONSE_CONTRACT_01`**：复用原Reviewer与原账本、优先本地零费用 `qwen3.5:9b`，建立三条身份独立审阅的严格回执契约、限次及错误不重试；只在经过原独立签核和原 Field Authority 验收之后更新身份，绝不自行把本次预检升级为批准。证据 `evals/AQUA_T1_FOCUS9_ORIGINAL_IDENTITY_PRECHECK_ADAPTER_QA_20261207.json`。
+
+**2026-12-07 · T0 完成 Focus9 三物种原 Reviewer 入口及零成本预检。** 最新正式 `--preflight PASS`；以现有 `scripts/run-aqua-m2-independent-field-review.ts --verify-only=true --verify-source-only=true --dispatch=false --max-requests=0` 对原4个家庭网页、7条 source-only 候选执行真实核验 PASS，账本 SHA `be62dfe6…7ba7375b1af213d` 与GBIF原件 SHA `5d9314c4…9830d2` 前后不变。原GBIF三条学名/usageKey/图鉴对象精确比对 3/3 PASS，原审核负例和 canonical 身份体系 PASS。**第一分歧不是缺来源：**原 Reviewer 的 source-only 通道仅支持 `social_behavior/territoriality` HTML，普通独立字段通道仅支持已约束的网页/PDF/Parquet事实且输出 `canPublishField=false`，尚无三条 GBIF JSON→Aqua 身份对象的独立审核回执入口；旧ModelScope失败请求属于 `sp_0473`、不可重试。已只读查到本机 Ollama `qwen3.5:9b`，但这只是可用性，不是身份审核结果或正式调用许可。**下一唯一 T1：`T1-FOCUS9_IDENTITY_ORIGINAL_REVIEWER_INPUT_ADAPTER_01`**：在既有 Reviewer 的精确源码/原测试内添加仅限三GBIF对象的 SHA/身份字段核验与独立 Reviewer 收件契约（不另建脚本/审批系统），优先只做零模型输入/负例/回执约束，取得真实审签后才由 Field Authority 接纳。当前 `independentReview=0/3`、Field Authority `0/3`、Model/Production调用0；继续禁止模型旧请求重放、草稿自动批准。证据 `evals/AQUA_T0_FOCUS9_IDENTITY_REVIEWER_ROUTE_PREFLIGHT_20261207.json`。
+
+**2026-12-07 · T1 三种Focus9鱼种身份只读复核完成，来源已齐，独立审核仍为0/3。** 正式 `src/data/catalogFieldReviews.ts` 霓虹燕子 `sp_0135/Pseudomugil furcatus/GBIF2411765`、黑尾大勾 `sp_0467/Hyphessobrycon megalopterus/GBIF2354646`、斑节鳉 `sp_0113/Epiplatys annulatus/GBIF2348780` 均为 `draft`、`reviewedAt=null`；三条原GBIF来源已登记并核对原始归档 SHA `5d9314c4…9830d2`，Catalog原源码SHA `275d0dff…77e02` 与既有证据相符。T1原HTML Reviewer 4原页/7候选、8旧＋8来源负例、2禁止绕过派发路径均PASS；Field Authority保护与品系身份隔离测试PASS。已核实旧ModelScope单次调用用于另一物种 `sp_0473`，`ECONNRESET`且无有效回执，禁止重试/复用；三条身份本轮未触发任何新模型。T2 Focus9 API本地负例曾3/3挡住无独立审批身份，但未发布、无云端验收；不可把CC BY来源或GBIF匹配当Field Authority终签。**下一唯一 T0 `T0-FOCUS9_THREE_IDENTITY_ORIGINAL_REVIEWER_PREFLIGHT_01`**：只做原Reviewer三个精确身份对象的零成本来源/调用路线预检和一次性窗口核准；涉及可能收费的全新模型审核需独立精确许可，禁止复放旧请求。真实Review回执后才由T1在原Field Authority推进并交T2复算。证据 `evals/AQUA_T1_FOCUS9_THREE_IDENTITY_REVIEWER_READINESS_20261207.json`。
+
+**2026-12-07 · T5 已接通混养评估签名并通过真实 Chrome 防重复历史验收。** 仅修改原 `src/components/CompatibilityRiskCalculator.tsx` 的记录调用签名：以同缸、选鱼数量／生命周期、已存鱼群、实际水质/体积/稳定性、`catalogVersion`、结果与配对规则组成可跨刷新稳定的 `evaluationSignature`，向已独立封存的 T2 服务传递。真实 Chrome 1280×900：熊猫鼠＋孔雀鱼两鱼刷新 ID不变；再加宝莲灯三鱼刷新 ID不变；改变孔雀鱼数量，新ID正确生成，即使状态仍 `insufficient_data`。Chrome 移动390×844：身份HOLD的迷你鹦鹉鱼备选保存与刷新 ID不变；pH6.5→7.2 即使结论未变也生成新评估，再刷新稳定。真实鱼缸库存0意外改动、JS异常0，Web TS PASS、旧科学引擎65/65；不改Domain、Reviewer、数据审核、Production。**只验收本地 Chrome，不声称Safari/WebKit、受保护Preview或云端保存已通过**；旧自动化选择器与T2一项旧断言另列后续，不阻断已证明的真实路径。**下一唯一 T1 `T1-FOCUS9_THREE_IDENTITY_REVIEWER_READINESS_READ_01`**：只读核对三种待审鱼身份的原Reviewer凭据、回执及Field Authority门禁，能沿用现有审批即继续，不新建审核系统、不主动触发付费模型/Production。证据 `evals/AQUA_T5_COMPATIBILITY_SIGNATURE_REAL_BROWSER_QA_20261207.json`。
+
+**2026-12-07 · T2 混养记录签名防重服务已实现并完成隔离验收。** 原 `src/services/compatibility/compatibility-records.service.ts` 只增可选 `evaluationSignature` 字段，若同缸、同物种集合、同结论且同签名已记录，直接返回原记录，不改UUID/评估时间/存储、也不重复上报 `compatibility_completed`；不同签名（数量／鱼缸水质／审核版本）、结论或鱼缸仍执行原有记录更新，旧无签名调用仍保持旧语义。隔离7类场景全部PASS、原onboarding激活回归PASS、混养引擎65/65、T4计划入缸mock PASS、Web TS PASS；仅本地源码，零Production与科学/身份审核。**本轮尚未接通页面，因此真实刷新仍可能重写记录，不可宣布端到端修复。下一唯一 T5 `T5-COMPATIBILITY_RECORD_SIGNATURE_UI_HANDOFF_01`**：仅在原 `src/components/CompatibilityRiskCalculator.tsx` 接入基于原计算签名、数量、鱼缸水质、审核版本的稳定签名，并用真实Chrome两鱼／三鱼及刷新验收不再改历史；不修改科学Domain/Reviewer。证据 `evals/AQUA_T2_COMPATIBILITY_EVALUATION_SIGNATURE_SERVICE_QA_20261207.json`。
+
+**2026-12-07 · T2 混养历史记录刷新只读根因核验完成。** 本地内存模拟正式 `recordTankCompatibility` 同一鱼缸＋同一三鱼组合＋相同 `insufficient_data` 连续调用，第二次 UUID 不同并覆盖首条，历史仅保留1条；改为 `caution` 时确实需触发新记录。原因：页面 `recordedEvaluationKeyRef` 只在本次挂载内记忆计算签名，刷新后清空；T2结果存储未保留签名，每次调用重新生成 UUID；养护历史又以 UUID 为主键。T2 单文件 `src/services/compatibility/compatibility-records.service.ts` 所有权 PASS，但唯一页面调用者 `src/components/CompatibilityRiskCalculator.tsx` 明确归 T5，T2 直接写此文件被 Owner 拒绝。不能仅按鱼种与结论去重，否则相同风险等级下数量、水质、证据变化后的真实计算将被误吞。**下一唯一 T2：`T2-COMPATIBILITY_RECORD_EVALUATION_SIGNATURE_SERVICE_01`**，仅新增向后兼容的可选评估签名及同签名持久化防重；其余逻辑、旧记录、科学结论、入缸权限不变，之后由独立 T5 精确窗口在 UI 传入包含数量、鱼缸条件和结论依据的稳定签名并验收刷新不改写。证据 `evals/AQUA_T2_COMPATIBILITY_RECORD_REFRESH_READ_20261207.json`。
+
+**2026-12-07 · T4 本地真实用户路径验收通过，仍有跨 Owner 与浏览器发布缺口。** 原正式 `--preflight PASS`。本地 Chrome 1280×900 实际查鱼、熊猫鼠6＋孔雀鱼5、再加宝莲灯1，按真实页面保存备选后刷新：两鱼／三鱼备选、数量和心愿单不丢，熊猫鼠原有6尾不改、0自动入缸、0页面脚本错误；Chrome 移动390×844 对身份HOLD的迷你鹦鹉鱼保存与刷新同样通过。T4本地计划鱼仓储5例、服务器权限5例、创建/删除边界、Web TypeScript PASS，0模型／0 Production。**不等于**云端真实持久化、Safari或受保护Preview通过：本机 WebKit Playwright 版本不匹配无法启动。发现T2结果记录 `recordTankCompatibility` 在页面刷新时为未变化的三鱼判断改写 `id/evaluatedAt`；旧浏览器自动化文案断言落后于正式UI，原T2计划入缸脚本另有第99行`caution`对`insufficient_data`旧期待。以上均未跨Owner修改。**下一唯一T2** `T2-COMPATIBILITY_RECORD_REFRESH_STABILITY_READ_01`：只读核查评估记录的真实写入语义并提出最小防重方案，不擅自压制真实重新评估；后续T1独立身份Reviewer与T5 Safari/Preview分支保留HOLD。证据 `evals/AQUA_T4_LOCAL_TWO_THREE_SAVE_RELOAD_BROWSER_QA_20261207.json`。
+
+**2026-12-07 · T2 四项旧混养回归断言已按真实审核事实校准，65/65 PASS。** 仅调整既有 `scripts/test-tank-compatibility-engine.ts` 八处测试约束：七彩神仙鱼以已审 `group_requirement_gap` 提示群体差异；雷龙捕食源已审不等于所有资料就绪，保留 `species_evidence_ceiling/partial`；Karbi Anglong 的品系 pH 继承仍未获审核，继续 `insufficient_data`；小精灵鱼已审群游至少6尾，计划1尾保留警告。正式两阶段7组/42次、Focus60同条件1770对、违规自动入缸0，Web TS `--noEmit` 退出0。未改科学数据/引擎、未批准T1三种身份（0/3）、未改Production。**下一唯一 T4 `T4-HOUSEHOLD_REAL_SAVE_RELOAD_QA_01`**：验证查鱼、两／三鱼风险解释及备选鱼保存→刷新实际链路，随后 T5 Chrome/Safari/受保护 Preview；身份独立Reviewer继续独立HOLD。证据 `evals/AQUA_T2_LEGACY_TANK_FOUR_REVIEWED_EXPECTATIONS_QA_20261207.json`。
+
+**2026-12-07 · T6 完成旧混养回归单文件精确 Owner 接线。** 只在原 `scripts/aqua-authority-preflight.mjs` 将 `scripts/test-tank-compatibility-engine.ts` 归属为 T2，未改混养规则、T1 审核、Production 或模型。T2 正例 1、其他角色拒绝 6、相邻路径拒绝 3；正式 Authority 全量治理测试、精确 T6 Scope、`git diff --check` 均 PASS。当前旧混养回归为 61 PASS / 4 FAIL，4 个旧断言需由 T2 结合已审事实及身份门禁调整，尚未宣布全绿。**下一唯一 T2：`T2-LEGACY_TANK_COMPAT_FOUR_EXPECTATION_ALIGNMENT_01`**，仅允许测试文件一处，禁止以降级已审事实消除 FAIL；随后 T4/T5 做网页和鱼缸保存刷新验收。证据 `evals/AQUA_T6_LEGACY_TANK_COMPAT_EXACT_OWNER_QA_20261207.json`。
+
+**2026-12-07 · T0宝莲灯sp_0432/ph一次新Reviewer许可与写窗已登记（非派发成功声明）。** 正式preflight PASS、source-only 原件1条PASS、ledger4条/新ID0重复、T6回执精确T1 Owner PASS。T1最大一笔ModelScope可能计费请求，无重试/复用旧失败；成功回执仅验证源对应的数值，不自动签科学/权利或放宽pH判定。不能在新T1 preflight、check scope或账本出现变化时继续。证据evals/AQUA_T0_CARDINAL_PH_ONE_SHOT_REVIEWER_REGISTRATION_20261207.json。
+
+**2026-12-07 · T6 exact new Reviewer receipt owner code-level PASS。** 单新ID仅T1可写，6误Owner/3邻接请求全部拒绝，原 Authority 自检/Scope/diff PASS；该变更不授权任何可能计费的ModelScope调用，T0须另登记新一次请求及T1唯一窗口，且返回最多source-scoped审核回执、不可代替家庭范围科学终审/Field Authority。证据evals/AQUA_T6_CARDINAL_PH_EXACT_RECEIPT_OWNER_QA_20261207.json。
+
+**2026-12-07 · T0派发门禁审计PASS，模型派发未执行。** 原Reviewer新ID0重复、4条历史账本、ModelScope可用且明确可能计费；旧Beckfordi ModelScope失败请求绝不重试。T6 Owner窗口只许可为精确新ID回执增加T1所有权，其它Owner与邻接路径全部拒绝；T0/T1未取得完整新派发写窗前禁止ModelScope。即使之后单次source-scoped Reviewer返回，也不是科学终审/Field Authority/版权授权。证据evals/AQUA_T0_CARDINAL_PH_EXACT_MODEL_RECEIPT_OWNER_WINDOW_20261207.json。
+
+**2026-12-07 · T1独立科学Reviewer精确请求输入准备PASS，模型科学裁决未执行。** 请求ID按原源与字段SHA计算并与当前attempt ledger校验不重复，家养/环境/繁殖应用场景及6.5–7风险差分明确。原source-only验证仍不能替代独立Reviewer+Field Authority审核，来源权利另签；模型调用0、批准0、生产0。T0须先决定新请求一次性授权，不得绕过成本或旧ModelScope禁重试条件。证据`evals/AQUA_T1_CARDINAL_PH_INDEPENDENT_REVIEW_REQUEST_20261207.json`。
+
+**2026-12-07 · T0接纳T1宝莲灯pH范围差分证据：本地科学上下文和4个水质案例已核，模型独立科学审查/Field Authority尚未执行。** 现有环境4–6保持生效；家养4.6–7非正式批准，6.5–7的tank_ph_conflict仍保守提示，不能把已验源误作已审科学。下一T1只准备/受控申请原Reviewer精确科学裁决，旧付费失败请求不得重试。证据`evals/AQUA_T0_ACCEPT_CARDINAL_PH_SCIENCE_SCOPE_20261207.json`。
+
+**2026-12-07 · T1 pH科学差分与当前用户影响证据已核，独立审核和最终字段审批仍HOLD。** 来源4–6/4.6–7/4–7.5/3.5–7.5按自然环境/家庭条件/繁殖场景分类；4个现行真实水质案例已只读验收，所有入缸许可仍false。原Reviewer零派发来源验证之前已PASS，但本轮未执行模型或签科学值；来源权利声明和上游权利仍区分，不能直接批准任何家庭范围。证据`evals/AQUA_T1_CARDINAL_PH_INDEPENDENT_SCIENCE_SCOPE_20261207.json`。
+
+**2026-12-07 · T0接纳宝莲灯pH来源链路工程级PASS、科学审核HOLD。** 实际original HTML、条款/lineage三SHA读回与原Reviewer真实verify-only 1条PASS；原群游回归及TS检查PASS，0生产和0模型。需要T1独立科学审查家庭长期养护4.6–7与既存已审4–6、上游来源权利，再走原Field Authority。未核科学者不得转为正式pH、配对绿灯或生产。证据evals/AQUA_T0_ACCEPT_CARDINAL_PH_SOURCE_PRECHECK_20261207.json。
+
+**2026-12-07 · T1原来源归档与原Reviewer输入验收PASS（非最终科学/权利验收）。** 真正cardinal-tetra网页32,360字节/原Hash 6ab8d786…与旧308快照不同，Terms/lineage已归档读回；真实Taxon、源表格pH4.6–7、条款/来源校验通过，原Reviewer单条verify-only PASS且旧beckfordi单条回归PASS，Web/API TS、T1 Scope、diff PASS。模型请求0、Field Authority新增0、PairRule0、生产写0；对比Aqua已审pH4–6存在适用性冲突，科学与权利最终签核待审。证据`evals/AQUA_T1_CARDINAL_PH_REAL_ORIGINAL_SOURCE_INTAKE_QA_20261207.json`。
+
+**2026-12-07 · T2原HTML验证器精确宝莲灯pH分支本地工程QA PASS：1既存真实群游归档、1模拟cardinal pH、8安全负例；Web/API TS、Owner Scope、diff PASS。模拟数据不是实际网页证据；真实cardinal HTML尚未归档/签核，Reviewer科学/权利及正式模型派发0，T4/Safari/Preview/Production仍未验。证据evals/AQUA_T2_CARDINAL_PH_HTML_VERIFIER_QA_20261207.json。**
+
+**2026-12-07 · T6原来源包Owner映射代码级PASS：T1两文件精确正例2、错Owner反例12、邻接3；原治理测试PASS、Owner精确范围PASS。不得当作模型/Field Authority/Production授权，T1候选pH4.6–7仍草案。证据evals/AQUA_T6_CARDINAL_PH_EXACT_SOURCE_OWNER_MAP_QA_20261207.json。**
+
+**2026-12-07 · T0已核原Authority PASS及T0/T6精确范围PASS；新cardinal pH来源包Owner UNASSIGNED。T6仅追加两个完整T1路径，其他Owner或相邻文件仍须拒绝，要求原检验、--seal、preflight PASS。该登记不代表数据科学批准、来源许可或模型请求许可。证据evals/AQUA_T0_T6_CARDINAL_PH_SOURCE_PACKET_OWNER_WINDOW_20261207.json。**
+
+**2026-12-07 · T0已接纳pH三消费者代码级QA PASS，产品验收仍HOLD。** 三原种6条件三消费者0不一致、Focus60 1770对/7组42调用/Web+API TS PASS、0非法入缸；身份未审两种仍HOLD，7条旧unknown不得抹掉后审SpeciesKnowledge；原T4专项平台拦截，Safari/Preview/Production未验，无新科学批准。交接T1只读来源准入。证据`evals/AQUA_T0_ACCEPT_APPROVED_PH_PARITY_20261207.json`。
+
+**2026-12-07 · T2精确pH消费者本地代码验收PASS，产品发布HOLD。** `sp_0444:6–8`、`sp_0447:4.5–7`、`sp_0468:5–7`已批pH经物种概览/Domain/鱼缸适配6个真实条件一致；2个物种身份未审`sp_0134/0458`不得冒充可决策，7个早于SpeciesKnowledge的public unknown保留最新已审字段。原7组42引擎调用、Focus60 1770对一致性及0错误自动入缸通过，Web/API TS、T2 Scope、diff check PASS。原T4专项平台拦截未重试，Safari/Preview/Production未验收；科学数据批准与生产写入均0。证据`evals/AQUA_T2_APPROVED_PH_THREE_CONSUMER_PARITY_QA_20261207.json`。
+
+**2026-12-07 · T0接纳GH单文件回归PASS；正式pH消费者修复仅登记。** T2旧测试7组42次/Focus60 1770对PASS及原Authority封存预检PASS。下一T2要求5种已批pH展示、Domain、鱼缸适配三路一致，7种最新`unknown`不得假冒已批，`sp_0134`身份门禁保留；GH和正向PairRule、入缸权限不受误放宽。原T4平台阻断仍未验收。证据`evals/AQUA_T0_ACCEPT_T2_GH_REG_AND_REGISTER_PH_CONSUMER_20261207.json`。
+
+**2026-12-07 · T2 GH历史两阶段测试纠偏代码级PASS，产品验收仍HOLD。** 原`scripts/test-aqua-m2-two-stage-space-input-20261204.ts`更新`neon_rummy`的正式`stocking=insufficient_data`预期，保留初筛`screening=caution`，并校验`minimum_group_not_met`、未审PairRule与`sp_0433/predation`证据缺口、`canAddNow=false`。原回归exit0（7组42次、Focus60 1770对、19缺空间条件、0误加鱼）；`PASS_TASK_SCOPE`，diff检查PASS。T4原专项受平台拦截不得绕过，Safari/Preview/Production未测试，科学批准零新增。证据`evals/AQUA_T2_GH_LEGACY_TWO_STAGE_EXPECTATION_QA_20261207.json`。
+
+**2026-12-07 · T0 GH旧断言专项写窗登记，产品验收仍HOLD。** 原两阶段`neon_rummy`用8+8、25°C/pH7，`screening=caution`、`stocking=insufficient_data`、`canAddNow=false`；依据为红鼻剪刀最低群游10、正向配对审核缺失与捕食风险字段未就绪。下一T2只修`scripts/test-aqua-m2-two-stage-space-input-20261204.ts`旧断言、增加负例并完整复测其余分组；任何未经审批的绿灯/自动入缸一律拒绝。T4原测试、附加数量诊断平台被拦截，均未验收不得绕过；浏览器/Preview/Production未完成。登记`evals/AQUA_T0_GH_LEGACY_NEON_RUMMY_EXPECTATION_SCOPE_20261207.json`。
+
+**2026-12-07 · T2 GH双消费者代码级验收：PARTIAL PASS，最终回归HOLD。** T2精确两个业务文件修改的范围检查PASS，Web TS exit0、API TS执行成功。Focus60真实1770对PASS：0 compatible/552 caution/466 insufficient_data/752 not_recommended，未经批准GH规则0、入缸计划违规0；五鱼相同鱼缸条件下适配与混养GH均不显示旧假阳性，六组三鱼聚合与不可自动加鱼PASS。旧`scripts/test-aqua-m2-two-stage-space-input-20261204.ts`第62行FAIL：neon_rummy旧预期caution、实际insufficient_data，须按专用GH审核和正向PairRule规则核对后独立改测试；另一原T4专项平台拦截，NOT VERIFIED；独立批准GH运行时正例、浏览器/Safari/Preview/Production未验收。T1独立身份0/3继续HOLD，不能制造新绿灯或科学审批。证据`evals/AQUA_T2_GH_TWO_CONSUMER_REAL_QA_20261207.json`。
+
+**2026-12-07 · T0 GH双消费者任务登记：登记阶段PASS；T2源码修复/上线尚未验收。** 已核实原Authority`--preflight PASS`、现有两个业务源文件精确原Owner=T2、当前可见Project Jobs无运行中任务；正式下一任务`T2-FOCUS60-GH-TWO-CONSUMER-AUTHORITY-01`，仅允许`src/lib/tankCompatibilityEngine.ts`及`src/lib/speciesFitEngine.ts`。T1三种Focus9身份仍缺独立Reviewer回执0/3，保持原科学门禁。T2验收必须包含：经原Field Authority审定且可解析来源的专用GH有效、未经该门禁的旧GH不得制造假红/假黄/假匹配；保留已审非GH风险、直接PairRule、前后顺序不变性及三鱼聚合；Focus60 1770对差分不新增错误绿灯，图鉴与推荐展示/评分一致，正式入缸不因初筛放开；完整Web/API TS与T4回归。**双入口完整候选QA此前被平台阻止，当前NOT VERIFIED。** 登记证据`evals/AQUA_T0_T2_GH_TWO_CONSUMER_WINDOW_20261207.json`。
+
+**2026-12-06 · T2 Focus9 API身份门禁本地源码验收：PASS；身份真实签核：HOLD。** T0五处登记差异受控封存、T2单文件补丁封存后，正式预检PASS。验证：API TypeScript exit0；原`test-compatibility-field-authority-persistence.ts` PASS；从实际API源码提取执行的隔离负例确保133/133既有直接身份保留、3/3草案拒绝、学名冒用拒绝、4/4异常幂等回执拒绝。**未验证**真实受保护HTTP API、数据库级独立签收、Preview或Production；Focus60专项执行被平台安全过滤器拦截，不写成PASS。批准身份0/3、科学数据批准0、数据库写入0、部署0，且静态已审字段不能替代Reviewer签名。验收记录`evals/AQUA_T0_ACCEPT_T2_FOCUS9_IDENTITY_API_QA_20261206.json`。
+
+**2026-12-06 · T0 Owner交接登记PASS，T2安全门禁修复未执行。** T0已完成跨Owner任务登记：三条Focus9身份来源3/3已核验，但原Identity Reviewer/Field Authority签核0/3。现有`/onboarding/approve-fields`仅在`packet.identityStatus=verified`及GBIF重新匹配后发起写入，原数据库RPC会将identity直接置`reviewed`，两者不能代替独立身份审核；T1检查API源码归属为T2、旧SQL为UNASSIGNED。**下一个唯一写入任务：`T2-FOCUS9_IDENTITY_REVIEW_RECEIPT_GATE_API_01`**，仅允许T2修改`apps/api/src/routes/admin-compatibility.ts`，对三种Focus9身份缺少/不匹配原独立Reviewer签核的请求阻止RPC，不能将GBIF匹配视为审批；保留历史已审物种行为，并做正负例及类型回归。旧SQL不得回改；T6数据库前滚门禁只排队、须另获T0窗口。当前未修改T2源码或数据库、未进行科学批准和Production写入。登记依据 `evals/AQUA_T0_FOCUS9_IDENTITY_CROSS_OWNER_HANDOFF_20261206.json`。
+
+**2026-12-06 · T1来源核验门禁局部PASS，Identity Authority签核HOLD。** 已将`sp_0135 / sp_0467 / sp_0113`对应的3个GBIF身份来源ID登记至原`catalogContentVerifiedSourceIds`，补齐既有来源准入缺口；只基于2026-11-18归档GBIF原件，SHA `5d9314c4…b5a69830d2`，CC BY 4.0需署名，非当日联网重验。独立Identity Reviewer签核0/3、Field Authority批准0/3，原身份草案仍`draft`、三个`unreviewed_new_object`原样，不产生PairRule或Production写入。原身份回归、Web/API TypeScript、3/3来源登记与不误批检查PASS。下一唯一事项仍是原Identity Reviewer真实签核+Field Authority；未获回执则HOLD。证据`evals/AQUA_T1_FOCUS9_IDENTITY_VERIFIED_SOURCE_ADMISSION_20261206.json`。
+
+**2026-12-06 · T0接纳T1三种原种的正式身份Reviewer草案队列，下一唯一任务T1-FOCUS9_THREE_IDENTITY_INDEPENDENT_REVIEW_AND_FIELD_AUTHORITY_01。** 已复用既有`src/data/catalogFieldReviews.ts`注册3条精确`identity`草案，分别是霓虹燕子`sp_0135`↔GBIF 2411765、黑尾大勾`sp_0467`↔GBIF 2354646、斑节鳉`sp_0113`↔GBIF 2348780；所有草案的`status=draft`、`reviewedAt=null`、`confidence=unknown`，只引用已登记的GBIF原件记录并保留CC BY 4.0署名。已有 CatalogEvidenceSource 6条候选，其中3条身份来源、3条家庭养护来源均仍draft。运行时3条仍`unreviewed_new_object`，正式已批identity=0，5条已备社会/领地事实仍待独立科学审核，**不得把GBIF接受学名等同于Aqua对象经独立签核的Identity Authority**。原身份架构、身份品系审计、T1来源核验、T2六组混养、T4入缸五组安全回归全部PASS。没有模型调用、没有Field Authority或canonical bridge写入、没有正向PairRule/Production。下一个T1仅在**原Identity Reviewer及Field Authority**中独立验收3条原种身份关系并记录真实签核；如无可用合格审核回执则明确HOLD，不能自签或通过代码假装审核通过，也不重放此前ModelScope失败请求。证据 evals/AQUA_T1_FOCUS9_THREE_DIRECT_SPECIES_IDENTITY_REVIEW_20261206.json。
+
+
+**2026-12-06 · T0接纳T1三种Focus9物种的既有来源目录接入，下一唯一任务T1-FOCUS9_THREE_DIRECT_SPECIES_IDENTITY_REVIEW_01。** T1在原`src/data/catalogReviewSourceCandidates.ts`精确新增 **6条draft来源卡**：霓虹燕子`sp_0135`、黑尾大勾`sp_0467`、斑节鳉`sp_0113`各一条GBIF分类身份和一条已SHA核验的家庭养护来源。GBIF使用**2026-11-18已归档真实API快照**，三个学名均为`ACCEPTED/EXACT/99`、usageKey分别为2411765、2354646、2348780，底座**CC BY 4.0须署名**；当天网页HEAD返回403，不能假称已重新验真。现有CatalogEvidenceSource结构测试、Identity Canonical架构、身份品系审计、Focus60优先级、原Reviewer负例和T2六组风险回归PASS。**三种正式identity状态仍全部`unreviewed_new_object`，原reviewed identity=0，五条事实源仍未获科学批准/授权公开原文。** 下一T1仅沿用原 Identity Reviewer 精确处理三种非品系原种的GBIF identity证据与Aqua catalog object关联，完成合法审核后才让五条已结构化社会/领地事实进入原独立科学Reviewer；不自动继承野外习性、不根据分类身份放行配对。旧ModelScope一次终态请求不重发，新增模型调用0、科学批准0、PairRule0、Production0。证据 evals/AQUA_T1_FOCUS9_GBIF_IDENTITY_AND_HUSBANDRY_REVIEW_SOURCE_INTAKE_20261206.json。
+
+
+**2026-12-06 · T0接纳T1 Focus9五条事实型Reviewer准备包。** 已对4种来源/7个行为字段的审核预备结果完成原件SHA和字段映射验证：其中5条适合在原Reviewer中继续做条件明确的独立科学审核（霓虹燕子群游建议、黑尾大勾群游方式/雄鱼领地、斑节鳉群游建议/求偶期雄鱼局部领地），2条保持HOLD（展示性争斗≠领地性、钻石灯属名异名待身份桥接）。将编辑性推荐群游数量保留为`editorialRecommendedGroupSize`，并将`mandatoryMinimumGroupSize`留空；领地行为不擅自填写严重度。事实摘要不复制出版者原文；原HTML仅私有归档，来源使用与独立科学审核相互分离。原T1 Reviewer `independentReviewerWork=[]`、`mayDispatch=false`，0模型调用、0科学批准、0新增PairRule、0 Production写入。**下一唯一任务：T1-FOCUS9_FIVE_FACT_ONLY_INDEPENDENT_REVIEW_ADMISSION_01**，在不复用旧ModelScope终态请求的前提下，使用现有Reviewer核实事实型输入能否进入独立科学审核，并保持原Field Authority、来源署名/用途门禁；没有真实批准不能向T2报完成。证据 evals/AQUA_T1_FOCUS9_FIVE_FACT_ONLY_REVIEWER_PREP_20261206.json。
+
+
+**2026-12-06 · T0接纳T1七条来源候选的科学语境分级，继续沿用原Reviewer做五条事实型审核准备。** 已有4份原件/7条字段片段经SHA、精确学名和来源字段校验PASS；其中5条可表述为有条件的家庭养护事实（霓虹燕子群养建议、黑尾大勾群养方式及雄鱼局部领地、斑节鳉群养建议与求偶期雄鱼小领地）。另外2条保持HOLD：霓虹燕子的雄鱼展示性争斗不等于已证实领地性；钻石灯Makunaima/Moenkhausia pittieri异名需原身份Reviewer确认。四篇文章来源均无本次可证的整篇养护文章开放许可；不能因网页中出现CC BY的图标/转载标注推断正文许可。**应区分公开事实的独立摘要与受保护文章原文的复制；不以‘找不到整篇CC许可’直接判定鱼类事实不可研究，但不允许复制传播原文。** 原Reviewer worklist仍为空，7条均`licenseVerified=false`与`mayDispatch=false`，0模型/科学批准/PairRule/生产写入；原核验与16项反例、2项禁派发、T2六组安全回归PASS。下一唯一任务T1-FOCUS9_FIVE_FACT_ONLY_CANDIDATES_ORIGINAL_REVIEWER_PREP_01，使用现有Reviewer/Field Authority，准备5条事实摘要和原始来源引用，不发模型、不过度推断最低群游数、不变更加鱼绿灯。证据 evals/AQUA_T1_FOCUS9_SEVEN_SOURCE_ONLY_REVIEWER_READINESS_20261206.json。
+
+
+**2026-12-06 · T0正式接纳T1原 Reviewer 的7字段原始来源核验代码修复。** 复用既有`scripts/run-aqua-m2-independent-field-review.ts`与原测试，不新增脚本/第二审核系统；新增`--verify-only=true --verify-source-only=true`受限模式，对4个家庭水族来源/7个行为字段校验私有原件、当前SHA、精确学名、出版者段落及上一轮登记字段范围。受版权与科学审核限制，7条均标记为`source_only_rights_unverified`，原独立Reviewer worklist保持空：**仅完成合法的来源候选核验入口，不自动模型调用、批准字段、增加正向PairRule或放行加鱼。** 既有8项负例＋新增8项负例＋两种模型派发绕过全部PASS；原独立Reviewer输出契约11项恶意反例PASS；T2六组和T4五组安全回归PASS；原attempt ledger SHA保持`be62dfe6…`。旧`test-aqua-m2-original-reviewer-html-pdf-integration-20261130.ts`单项因缺失`/tmp/aqua-m2-tmc-terms.html`临时夹具ENONENT，**未通过，不等于生产流程故障**；不伪造PASS。下一唯一工作T1-FOCUS9_SEVEN_SOURCE_ONLY_CLAIMS_REVIEWER_READINESS_01：复用原审核路径，逐条核对7候选家庭语境和来源权利，把可用的继续交原Reviewer；不补建系统，不重试旧ModelScope requestId，不扩大至全部60鱼。完整证据 evals/AQUA_T1_FOCUS9_ORIGINAL_REVIEWER_SCOPED_SOURCE_INTAKE_SUPPORT_20261206.json。
+
+
+**2026-12-06 · T0接纳T1 Focus9现有来源原件SHA与字段级差分，下一唯一T1-FOCUS9_ORIGINAL_REVIEWER_SCOPED_SOURCE_INTAKE_SUPPORT_01。** 对已有5条审核草案与15条无草案字段逐一分组，新发起9次单次只读原来源GET：7份HTTP200原件与精确学名一致、已记录原始字节SHA；另外2份虽返回HTTP200却不包含目标学名/捕食内容，确认为假阳性。15条中7条有匹配来源的明确家庭养护字段主张（霓虹燕子群游/雄鱼争斗、黑尾大勾群游/雄鱼领地、斑节鳉群游/雄鱼繁殖领地、钻石灯群游），2条需限定行为语境，3条当前来源不足以支持字段，3条保持旧HOLD；原5条草案无新批复。未保存第三方网页或图片、没有模型请求、没有科学批准、没有Field Authority/PairRule/Production写入。**工程第一偏差：原`scripts/run-aqua-m2-independent-field-review.ts`的noncommercial HTML分支硬编码唯一TankmateChecker源，7条有原件SHA的新候选无法直接进入该审核入口；代码文件及原batch/manifest由T1精确Owner管理。** 下一T1仅在原Reviewer里做严格限定4来源/7字段的事实型输入支持和旧版测试扩展，原文与许可核验独立、先verify-only、禁止自动触发模型/科学批准或改变混养入缸许可；来源权利不明的不得伪造CC许可或公开复制文本。旧ModelScope失败requestId不可重发。证据 evals/AQUA_T1_FOCUS9_EXACT_SOURCE_CLAIM_SHA_DIFF_20261206.json。
+
+
+**2026-12-06 · T0接纳T2 Focus60实际Domain判定和六组安全回归，恢复T1九鱼定点证据主线。** 相同270L示例淡水缸（熊猫鼠8＋候选8）：9种判定未就绪鱼逐一经过two-stage Domain，8种species-only初筛compatible但reviewed readiness=partial且明确提示行为未审；正式入缸8种insufficient_data/complete_information、0可加鱼，Aqua需补物种档案；第9种泗水玫瑰与淡水冲突，正式not_recommended/block。另3组已知对照：宝莲灯＋熊猫鼠和红绿灯＋红鼻剪刀保持caution、缺正向PairRule只能备选；红绿灯＋宝莲灯在固定水质下为not_recommended/block。原T2六组和T4入缸原子/失败重试测试均PASS。**没有发现本轮可直接解除的Domain误拦；不得人为制造绿灯或扩大审批。** 下个唯一任务T1-FOCUS9_IDENTITY_BEHAVIOR_EXISTING_SOURCES_DIFF_01：只对这9个已知身份/行为缺口检查现有合格来源与旧Reviewer证据，形成可批次审核与真实HOLD清单；旧ModelScope ECONNRESET requestId终态不可重试，不发新模型请求，不重找全部60种或新增脚本。详见 evals/AQUA_T2_FOCUS60_NINE_GAPS_DOMAIN_CONSUMER_QA_20261206.json。
+
+
+**2026-12-06 · T0接纳T1 Focus60已审事实到运行时覆盖实测差分，下一唯一T2-FOCUS60_READY_FACT_TO_DOMAIN_CONSUMER_PARITY_01。** T1直接对60×8核心字段执行覆盖查询：最新公开字段已支持但覆盖层未就绪 **0**；判定资料就绪51/60，未就绪9/60（领地缺9、社会行为缺8、捕食缺2；9种均为unreviewed_new_object身份，不得自动继承或假绿）。另有168个覆盖就绪但最新公开投影未支持的槽位：166来自既有Species Knowledge、2来自受控原种继承，均有证据ID；仅证明覆盖，不等于Domain消费和权利签核。6种判定就绪但通用资料不完整，仍披露风险证据缺口；Focus60直接PairRule仅3条风险，正向0。原T2六组/原T4加鱼门禁回归PASS。**T2只读核对toDomainSpeciesFact到真实Domain verdict/规则、数量条件和PairRule，形成消费者差分；不得新增脚本、审批科学字段、调用模型或放宽混养门禁。** 如需代码修复由T0另行登记精确写入范围。证据 evals/AQUA_T1_FOCUS60_APPROVED_FACT_TO_RUNTIME_COVERAGE_DIFF_20261206.json。
+
+
+**2026-12-06 · T0接纳T1 ModelScope传输只读诊断，关闭本次排障写入并恢复Focus60现有事实主线。** DNS与TCP正常，目标域名在本机解析至特殊用途`198.18.0.29`并经`utun4`路由；Clash Verge/mihomo进程运行，macOS HTTP/HTTPS/SOCKS代理均已启用。Python TLS 7s超时、curl 5s超时；将curl连接预算放宽后TLS约6.24s成功，不计费的Node HEAD约3.2–8.2s得HTTP404，说明目标HTTPS可达但握手波动明显。**不能证明最初ModelScope POST ECONNRESET必定是Clash造成，也不知道是否计费。** 原一次请求账本终态不可重试，新增调用0、源码0、科学批准0、PairRule0、Production0。不修改代理/VPN设置或凭据。后续如需新模型调用须单独取得授权；现在回到T1已审核Focus60事实差分→T2既有混养规则消费，不因传输故障继续空转。证据`evals/AQUA_T1_MODELSCOPE_TRANSPORT_ECONNRESET_NETWORK_DIAGNOSTIC_20261206.json`。
+
+
+**2026-12-06 · Focus9单次ModelScope原Reviewer调用结果：终止，无有效审核回执。** T0/T6/T1精确Owner、task scope、seal和preflight均PASS；requestId `3a04a39b852d8e7fc7e1e8119e3e56b30775acc3fe6b8fea707ad79d9c8363a3` 只发起1次，传输层返回 `AQUA_MODELSCOPE_TRANSPORT_FAILURE_ECONNRESET`，原始模型响应及request receipt均不存在。账本记录唯一尝试，`retryAllowed=false`；不得重试或重放。科学批准、权利签核、Field Authority及新PairRule均为0，不能将传输失败解释为科学拒绝或批准。未来新调用必须重新取得用户授权；此记录不允许自动进入T2。详见 `evals/AQUA_T1_FOCUS9_SINGLE_MODELSCOPE_REVIEW_DISPATCH_20261206.json`。**2026-12-06 · T6本地Chrome真实交互验收更新：PASS（仅Chrome 390/1280本地）。** 使用证据`evals/AQUA_T6_CHROME390_1280_PLANNED_CANDIDATE_RELOAD_QA_20261205.json`：首次导航前初始化鱼缸/onboarding状态，直接进入`/aquarium`；两视口均完成熊猫鼠6＋宝莲灯候选评估、缺直接正向PairRule时显示`complete_information`与“保存备选（不入缸）”，保存后刷新仍保留候选且原住鱼恰为6，0页面错误。先前的按钮等待超时是测试停留在`/welcome`，不是已证实的React挂载故障。API/Vite使用原`dev-with-api.mjs`同端口启动，content/compatibility bootstrap HTTP200。**不替代**Safari原生浏览器、受保护Preview同SHA/SSO、正式RAG或Production验收；无PairRule或科学批准。
+
+
+**2026-12-05 · T6隔离端口联动验收：API直达200/网页API代理200/页面HTML200 → PASS；Chrome390实际应用挂载 → HOLD，Chrome1280尚未测。** QA没有进入「规划想养」原生弹窗，不得把T5代码文案/按钮静态正确当作端到端已通过；最新源码有原`uchg`保护且未动。原T4旧版本已验证备选读回与真实库存分离，最新T5版本仍必须在可挂载页面完成：熊猫鼠6→候选宝莲灯→审核缺PairRule原因→点击“保存备选（不入缸）”→刷新仍留候选、原6不变。下阶段先降低主机测试资源需求／只读定位模块加载，不得随意杀VM或清理其他数据；正式部署和Safari/RAG保持HOLD。证据evals/AQUA_T6_ISOLATED_AQUA_API_VITE_SYNC_QA_20261205.json。
+
+
+**2026-12-05 · T4加鱼后端策略、失败恢复和T5规划 transport本地PASS；原native弹窗UI未达到用户闭环标准。** 已验证缺PairRule→policy complete_information、原缸熊猫鼠6只不变、宝莲灯wishlist跨刷新保留、无错误入缸；模拟服务端拒绝不会假成功且可独立再次提交。**T6剩余精准前置门禁：** 不触碰已审科学数据，只核对`src/components/aquarium/modals/AddFishFlowDialog.tsx`当前uchg保护用途、SHA和可恢复Owner许可；未解除安全阻断不得宣称T5按钮文案/原因已修。之后T5本地Chrome390/1280实测评估→明确风险与待补信息→点击“保存备选（不入缸）”→刷新读回，同一用户操作不允许记录真实鱼。已完成事项与HOLD事项分别见evals/AQUA_T4_REAL_TANK_ADD_FISH_SAVE_REFRESH_20261205.json、evals/AQUA_T5_NATIVE_AQUARIUM_PLAN_REVIEW_ACTIONS_20261205.json。
+
+
+**2026-12-05 · T4底层安全回归PASS，原生规划弹窗用户闭环HOLD。** 黄灯但缺直接PairRule时原评估review.policy需complete_information，不能显示可直接确认；T4本地Mock服务器拒绝无假成功且可重试，原6鱼库存与候选wishlist刷新读回分离。**T5验收明确：** 用户选择候选→评估后见可理解的风险与缺口、可保存备选或返回重选；点击保存不会新建缸内真实生物，刷新依旧可读；任何计算器回调必须证明不会把planned新增转成record_existing绕过审核。Chrome390/1280实际操作及失败反馈PASS才封存。真实云端、受保护Preview、Safari仍未验。证据evals/AQUA_T4_REAL_TANK_ADD_FISH_SAVE_REFRESH_20261205.json。
+
+
+**2026-12-05 · T2+T5本地验收通过：** 1770/1770同数量同范围状态一致，交换输入无差异，数量不同的合法黄灯保留；计算器在两层结果上方展示实时输入鱼种×数量，390/1280 Chrome两鱼1和3、390三鱼均PASS，0自动入缸，lint/六真实组合/原正向PairRule门禁PASS。下一T4需以真实用户场景证明原住鱼不丢失、保存备选不等于入缸、刷新读回和失败回退，验证仍用既有源码/测试；真正Safari、RAG API及可核验源SHA的SSO Preview尚未验。证据：evals/AQUA_T2_FOCUS60_SAME_CONTEXT_SCREENING_PARITY_20261205.json、evals/AQUA_T5_COMPATIBILITY_VISIBLE_QUANTITY_CONTEXT_20261205.json。
+
+
+**2026-12-05 · T2同条件判断PASS：** Focus60 1770组合在“已审最低群养数量/无缸初筛”条件下旧与新版无分歧，前后顺序不影响结论；旧82组差异来自8+8数量，非规则冲突。新T5要在结果卡显式展示两鱼／三鱼当前数量、解释群游数量可影响结果，不擅自改绿灯或真实加鱼权限；要求390px Chrome+1280px本地浏览器实际点击和数量变化后说明同步，TS、六组两/三鱼及原门禁PASS后封存。正式受保护Preview和真实RAG/Safari仍另验。证据：evals/AQUA_T2_FOCUS60_SAME_CONTEXT_SCREENING_PARITY_20261205.json。
+
+
+**2026-12-05 · T2首轮真实用户行动指引本地验收PASS，不是入缸门禁放宽。** 修复确认“初筛绿但缺系统资料”时会显示具体未审行为和Aqua必须核验的PairRule/Profile；缺用户尺寸/水体/生命周期则显示用户下一步，真实红灯保留阻断；不以提高绿灯比例作为验收指标。1770固定示例缸中green145带未审提示全部明确显示原因、176仅系统+64双缺口与70红区分；1099次可操作/系统归属断言PASS，0未经授权allow。Chrome390/1280通过本地已有缸实例与真实按钮，入缸未写；旧六真实QA/黄灯PairRule保护/用户结论/TS PASS。下一项优先比对legacy与TwoStage相同数量/相同scope结果，再由T3/T4/T5在单一可核验受保护Preview真实API/存取/Safari验收；正式上线NOT TESTED。证据：evals/AQUA_T2_FOCUS60_CONTEXTUAL_GREEN_TO_STOCKING_FIRST_DIVERGENCE_20261205.json。
+
+
+**2026-12-05 · T1四保守冲突科学未裁决但对当前安全产品决策NONBLOCKING；下一T2两层结论First Divergence只读分析待验收。** 来源与运行值：金三角灯群养5→8、樱桃灯5→6、黄金灯体长5→5.5cm、熊猫鼠3.8→5cm，身份Held两物种不解锁。现有T1/Focus60/六真实PairRule门禁QA PASS。Focus60 species-only全1770组合358绿（其中157伴资料提示）/857黄/555红；固定示例缸planned-addition allow0、complete_information973、block797。此数据既不批准科学事实，也不允许假绿。T2应把每个“不允许加入”分成用户补水质/空间、系统缺Profile/PairRule和真实红灯冲突，并给可执行下一步；不得仅为比例达标而改Domain。原生Safari、真实RAG与新SSO Preview仍未验。证据：evals/AQUA_T0_FOCUS60_TWO_LAYER_1770_PRODUCT_BLOCKER_20261205.json。
+
+
+**2026-12-05 · T2 Focus60消费者一致性本地验收PASS，不等于用户页面生产验收。** `evals/AQUA_T2_FOCUS60_REVIEWED_FACT_CONSUMER_PARITY_20261205.json`给出60物种逐鱼最新公共审核及真实Domain消费60×5矩阵：正群养13/13不丢失，11原值+2保守高值；已审明确群养但无数值保持未知；当前身份已确认的体长上限不低于已审最大值；领地行为20/20已审核标签不丢失；九种身份未就绪的体长不可当入缸许可。原黄灯缺直接正向PairRule仍complete_information，红灯+三鱼不得被绿灯覆盖。TS、Domain、六组两/三鱼及用户结论PASS。未验收正式RAG答案、原生Safari、同一受保护Preview部署或真实反馈API；T1核对保守源差异而不是再增加脚本。
+
+
+**2026-12-05 · 用户反馈功能本地合格、上线未验。** 混养结果页可折叠入口实际Chrome390/1280成功路径和390失败路径已验证：必须选择实际经历及共养时长并确认曾同养；POST body含精确当前物种ID/数量与公开可选缸况；模拟服务器201后才报告提交成功，500后明确失败且可重试；不会修改鱼缸、科学规则或默认绿灯。实际API后台插入与审核Inbox读回、受保护Preview及Safari.app仍NOT TESTED。下一T2的60×5事实到Domain消费差分必须分辨已审支持、已审未知、内部Profile不能公开、缺失；六真实两鱼/三鱼保持错误绿灯为0，初筛可用不等于授权入缸。证据：evals/AQUA_T5_COMPATIBILITY_EXPERIENCE_FEEDBACK_QA_20261205.json。
+
+
+**2026-12-05 · 当前阶段不得认定同版本受保护Preview验收通过。** T2旧动态测试仅源文件/Owner/TypeScript/精确范围通过，实际canary最后版本因工具安全检查而NOT VERIFIED；必须在允许的正常测试环境重跑，不能跳过红灯、身份、正向PairRule安全门禁。Vercel旧READY版本缺输入源码SHA且创建于12/05修改前，不能拿来核对T3/T4/T5当前代码。T6须满足完整受审源码+合法静态资源+release guard PASS及新的部署ID、源包SHA、SSO；随后在**同一个**部署ID下逐一进行T3正式API混养话术/跳转、T4候选/真实缸内保存刷新与错误恢复、T5真实Safari移动端交互，生产独立审批。0新脚本/0生产写/0Preview部署。证据：evals/AQUA_T0_SAME_PROTECTED_PREVIEW_SOURCE_AND_SSO_GATE_20261205.json。
+
+
+**2026-12-05 · 两层判断与三入口本地交互限定PASS，非最终发布验收。** 真正运行的390/1280 Chrome与本机缓存WebKit390已确认「初筛只供参考」与「实际入缸addPolicy」分离；月光鱼+未入库模拟鱼初筛caution/partial、正式insufficient_data/complete_information，不能加鱼；熊猫鼠实存6条+候选宝莲灯两层皆caution、addPolicy complete_information、canAddNow=false，刷新/本地鱼只数量不变；WebKit390阿卡西短鲷+迷你鹦鹉鱼保存备选两ID、刷新读回一致。AI的open_compatibility跳转经模拟SSE验证，不代表正式RAG。旧动态canary要求正式状态无资料不足是过时契约、旧两项浏览器断言等待旧文本；只能改既有测试，不能改科学安全。Safari.app、Protected Preview/Production、真实LLM答复NOT TESTED。证据：evals/AQUA_T0_DYNAMIC_TWO_STAGE_THREE_ENTRY_REAL_UI_ACCEPTANCE_20261205.json。
+
+**2026-12-05 · T2后处理建议/加鱼权限本地回归PASS，旧用户结论回归仍需精确修订。** 已确认金波子＋熊猫鼠、宝莲灯＋熊猫鼠、红绿灯＋红鼻剪刀风险caution但加鱼策略complete_information，建议不能写“按计划加入”；红灯/三鱼仍不可加入，已养事实及species-only仍可正常处理。6组真实QA、两阶段空间/水体、运行时配对正反例、TS类型检查全部PASS。旧`scripts/test-compatibility-user-conclusion.ts:48`要求missingData.length=0与现行安全契约冲突，不得以删除真实missingData来适配；只允许后续T6精确Owner映射→T2修**该现有测试**→重跑。Safari/API/Preview/Production未作全链验收。证据：evals/AQUA_T2_FOCUS60_COMPATIBILITY_ACTION_PARITY_20261205.json。
+
+
+**2026-12-05 · 新P0产品验收标准已正式登记，实际用户页面验收仍未执行。** 第一阶段Focus60必须在同一条确定性链路提供条件性的两鱼/三鱼风险、已知风险依据、可执行下一步及可保存备选；T2/鱼缸加鱼/AI说明不能给出互相矛盾的新增许可。T1下一输入为60鱼×5风险字段已审/未知/缺失+来源许可+Domain消费差分，复用现有系统，禁止额外单项脚本和论文数量KPI。已知水体/捕食/空间等硬冲突的错误绿色数必须为0，缺字段不能假定无风险；资料不足为独立状态，初筛绿色与实际stocking addPolicy必须分开。Top100–120和Top150须有需求与物种去重证据，不得把80%覆盖列为已达标；用户反馈不是自动科学批准。T0本轮仅决策/门禁注册：五字段新的正式支持值0、PairRule0、Production0，真实Safari/Preview NOT TESTED。证据：evals/AQUA_T0_HOME_FIRST_5RISK_TOP60_120_150_ACCEPTANCE_20261205.json。
+
+
+**2026-12-05 · T1现有原Reviewer当代HTML家养来源正式输入：SOURCE-ONLY QA PASS，SCIENCE NOT APPROVED。** Focus9当代红肚铅笔鱼1条精确原站HTML+条款+来源说明文件的原字节验证PASS，原Reviewer`--verify-only`1/1 PASS，8项阴性用例PASS；ABWAK泗水玫瑰源PDF已归档但无具体开放许可，未排入可执行Reviewer。商业旧1条/历史非商业旧7条来源预检回归仍PASS（Parquet的原物种行仍不可宣称验证）。Science Reviewer真实调用0，独立最终签核0，Field Authority0，T2新消费/六案例0，Production0。原Reviewer付费调用/独立审核与Field Authority仍属下一独立验收，不能把源预检PASS算成行为字段已补齐。证据：evals/AQUA_T1_FOCUS9_ORIGINAL_REVIEWER_INTAKE_20261205.json。
+
+
+**2026-12-05 · T6 Focus9原Reviewer文件Owner映射验证入口。** 仅T1可写两个入队JSON及一条专项HTML测试，六个其他role必须MISMATCH，三个近邻路径仍UNASSIGNED；完整文档测试及精确--check-task-scope后封存。**T1新批次和HTML适配尚未执行；只验证权限归属，不是科学签核。** 证据：evals/AQUA_T6_FOCUS9_REVIEWER_INTAKE_OWNER_MAPPING_20261205.json。
+
+
+**2026-12-05 · T0串行精确入队范围注册PASS，仅注册，不代表执行。** 最新Authority T0 Task-Scope PASS、登记文件列明T6确切新路径Owner映射、T1原Reviewer入队的现有脚本与两条精确物种、科学/许可/收费/负例门禁。T6 Owner-map源码与T1正式Review batch均NOT RUN，Reviewer签核0、T2本轮复算0、生产0。应按T6→T1分别独立--check-task-scope/--seal/--preflight，严禁跳过阶段。证据：evals/AQUA_T0_REGISTER_T6_T1_REVIEWER_HTML_INTAKE_20261205.json。
+
+
+**2026-12-05 · T1原独立Reviewer进料实测结果：两批来源预检PASS但科学批准NOT RUN。** 默认商业原来源批次1/1文件通过，目标Focus9=0；非商业历史FishBase批次7/7文件通过（Focus9 6条）但原验证器明确没有验证Parquet逐物种行，不可据此前进家养群游数值；旧sp_0134一次Invalid回执不可重复。原Reviewer合同11项否定用例+权限拒绝通过。**First Divergence是目标当代原件尚无受控原Reviewer正式task输入以及非商业HTML校验入口**，不是T2条件计算错误；T0现行Owner精确范围只涵盖本轮证据与四份根Authority，新增审核批次/脚本不在范围，必须先取得T0精确排他注册。当前模型新调用0、正向PairRule0、FieldAuthority0、T2复算0、上线0。证据：evals/AQUA_T1_NINE_BEHAVIOR_REVIEWER_SOURCE_DIFFERENTIAL_20261204.json。
+
+
+**2026-12-05 · T1九鱼行为资料的原始来源可达性第二轮验收：限定PASS。** Mac受控GET原始来源五草稿中三份HTTP200并获字节SHA：Zenodo原记录+官方API许可CC BY 4.0、TankmateChecker已核原页/官方terms+methodology（非科研最低群游）、ABWAK 2008 PDF且SHA与既有存档一致；AquariumHQ2份429，未绕过。15字段的15个不同参考URL中14 HTTP200/1 HTTP429，仅是访问验证，尚未验证14个事实主张和独立复用权。JSON parse/schema与20=5+15、3/2、14/1、0新审批断言PASS，T1精确Owner范围PASS；**原Reviewer科学批准、Field Authority消费、T2六组新结果、真实Safari/Preview与Production一律NOT RUN或0写**。科学审查不得把实验组N、静态群游建议、被捕食、同种成对风险泛化。证据：evals/AQUA_T1_NINE_BEHAVIOR_REVIEWER_SOURCE_DIFFERENTIAL_20261204.json。
+
+**2026-12-05 · T1九鱼行为来源差分局部PASS，原Reviewer/Field Authority尚NOT RUN。** 已从正式T0队列核对20字段=5既有draft+15无Review，为后者15/15关联精确物种的reference-only线索；已核关键身份Pseudomugil furcatus≠P. gertrudae，实验N≠家养最低群体、猎物风险≠捕食习性。JSON结构与20/5/15统计、T1精确Owner Scope PASS；尚无本轮原文件字节SHA或独立审查签名，0新增正式字段、0 PairRule、T2九Profile/六组复算和真实Safari/Preview均NOT RUN，0 Production写。不得将来源匹配视为科学资料补全完成。证据：evals/AQUA_T1_NINE_BEHAVIOR_REVIEWER_SOURCE_DIFFERENTIAL_20261204.json。
+
+
+**2026-12-04 · T0接受T2 missing-positive-PairRule规划建议本地源码+QA PASS，T1批量审核入口已精确登记。** 真实宝莲灯熊猫鼠和红绿灯红鼻剪刀风险caution、planned need_information、服务器complete_information三者不矛盾；已养事实仍可登记，红灯不降级。6+8真实案例、Focus60 1770、T4 server/client、Web/API TS PASS；9种行为Profile缺口计20字段，其中原Reviewer已有5草稿、15无记录，科学批准0、生产写0。证据：evals/AQUA_T0_ACCEPT_T2_REGISTER_T1_NINE_BEHAVIOR_QUEUE_20261204.json。
+
+**2026-12-04 · T2黄灯缺直接正向PairRule的规划建议修复PASS。** 宝莲灯＋熊猫鼠和红绿灯＋红鼻剪刀仍caution，但规划操作need_information/备选，source reason positive_pair_direct_evidence_missing与服务端complete_information一致，current_tank事实建议保留；红灯/三鱼不降级。T2六组+原8组、T4两套各5、Focus60 1770、Web/API TypeScript PASS；0 Reviewer批准、0 Production写。证据：evals/AQUA_T2_PLANNED_PAIR_PROOF_ADVICE_PARITY_20261204.json。
+
+**2026-12-04 · T0已接纳T1 60鱼×7字段可追溯差分，仅产品数据诊断，无新科学批准；登记T2精确建议修复。** 旧黄色风险与原planned_addition许可存在“add_with_conditions vs complete_information”不一致。允许T2改建议文字/行动层，不改四档风险或独立科学审核，用户已养鱼事实记录与服务端守卫维持。六组混养+独立QA、TypeScript后封存，Production0写。证据：evals/AQUA_T0_ACCEPT_T1_REGISTER_T2_PLANNED_ADVICE_20261204.json。
+
+**2026-12-04 · T1 60×7=420字段正式状态与T2 Profile消费差分PASS。** 60行各7字段supported/Reviewed Unknown/未审缺口+审后来源ID，51种可取已审核Profile；9种核心公开参数已齐但缺社交+领地、2还缺捕食字段，原Reviewer必须先批准，不能凭资料采集自动授绿。25种已有Profile但字段公开投影不齐；GH公开独立审查0。报告为精确比对而非科学许可批准、生产0写。证据：evals/AQUA_T1_FOCUS60_SEVEN_FIELD_APPROVED_TO_CONSUMER_DIFF_20261204.json。
+
+**2026-12-04 · T0接纳T6局部隔离编译QA并恢复Authority，登记T1真实Focus60七字段差分范围PASS。** 公共投影35/60具备温度+pH+体长，Reviewed runtime Profile 51/60可用但不等于三个字段均已批准；公开GH 0/60不等于不存在其他硬度已审来源。T1下一任务必须区分三个状态并核实消费者，不修改科学审批或T2；Production0。证据：evals/AQUA_T0_ACCEPT_T6_ASSIGN_T1_FOCUS60_CONSUMER_DIFF_20261204.json。
+
+**2026-12-04 · T6可信39路径本地构建：API bundle PASS，Web/API strict TS FAIL（原旧FactEvidence不含gh键），按门禁未扩大执行完整build。** GH有单独原Reviewer校验路径；本轮没有静默丢GH事实、未改源码或部署。下一T2精确一处泛型映射兼容再重试构建，T1 public-reviewed来源发布签核未完成。证据：evals/AQUA_T6_OLD32_PLUS39_PUBLIC_FIELD_LOCAL_QA_20261204.json。
+
+**2026-12-04 · T0接纳T2单文件安全引擎修复PASS及T6精确39源码本地QA任务登记PASS（非Preview批准）。** T2保留真实Review和direct PairRule准入，当前本地Web/API TS及混养/T4测试均PASS。可信候选只额外纳入T1两个原public-reviewed字段文件供QA，不把内部170 Profile/287citation复制进浏览器；还缺独立pub rights gate。证据：evals/AQUA_T0_ACCEPT_T2_REGISTER_T6_SAFE_PUBLIC_FIELD_LOCAL_BUILD_20261204.json。
+
+**2026-12-04 · T2 browser-safe compatibility consumer源码回归PASS：删3内部-only Profile/Citation/ById snapshot导入与static fallback，Web/API TS及混养8例、T4计划5例/API5例、Focus60 1770例通过。** 当前原生T1审核字段可读，0新增正向PairRule、0科学审批，实际计划入缸许可仍需直接正向审核证据。受保护Preview真实构建/页面/生产尚未验收。证据：evals/AQUA_T2_PUBLIC_REVIEWED_COMPATIBILITY_CONSUMER_QA_20261204.json。
+
+**2026-12-04 · T0接纳T1非商业家养数据公共边界差分PASS，T2单文件安全消费窗口已登记。** 内部generated的引用题名/URL不可直接捆绑；API已审Profiles可通过Reviewed runtime bootstrap，Field Authority可通过已有approved-only字段通道。T2不得引入原Reviewer草稿或造假绿；TypeScript、混养真实场景、T4事实及计划保护门禁为验收条件。受保护Preview和Production均未开放。证据：evals/AQUA_T0_ACCEPT_T1_ASSIGN_T2_SAFE_PROFILE_CONSUMER_20261204.json。
+
+**2026-12-04 · T1 170 reviewed Profiles、287来源引用与公开Field Authority 1375字段只读差分PASS，许可审批与新科学批准均为0。** 433引用关系均已匹配、citation对象0个显式许可证属性，内部生成模块仍不得直接进入公开Bundle；原公共字段1,089 supported/286 reviewed unknown可供T2只读消费但需独立来源署名发布审核。下一T2单文件移除内部-only Profile导入，不造假绿，保留实际混养条件和record_existing；受保护Preview暂HOLD。证据：evals/AQUA_T1_BROWSER_SAFE_REVIEWED_COMPAT_PROJECTION_RIGHTS_DIFF_20261204.json。
+
+**2026-12-04 · T0接受T6内部reviewed snapshot不具备公开使用权的真实门禁，T1独立发布权差分任务已登记。** 旧32＋8无Git副本SHA正确/清理PASS，但Web/API类型检查因缺5个T1生成模块FAIL；该类文件内部metadata明确禁止公开，不得简单复制进浏览器。T1本轮先基于现有非商业来源条款和原Reviewer提出approved-only public字段/引用ID接口，来源不明保留HOLD，T2后续按审核接口消费，不新建Reviewer。证据：evals/AQUA_T0_ACCEPT_T6_REGISTER_T1_BROWSER_SAFE_REVIEWED_PROJECTION_20261204.json。
+
+**2026-12-04 · T6最小37发布候选审核结果：受控源重建PASS，Web/API TypeScript FAIL（缺T1仅内部使用的公开投影依赖），完整构建按正式门禁未执行。** 最新混养引擎直接导入170 reviewed Profile/287引用的generated internal-only模块，其metadata禁止进入公开bundle；本轮没有实际公开泄漏、Vercel/Production修改或科学批准。必须T1原Reviewer/许可核对并生成可对外投影，再由T2安全消费、T6构建/SSO Preview，不能仅为“让编译通过”复制内部材料。证据：evals/AQUA_T6_OLD32_PLUS8_STRICT_QA_20261204.json。
+
+**2026-12-04 · T0接纳T5 Toast源码修复与精确37文件候选来源清单PASS（发布构建还未验收）。** 新候选为可信HEAD＋旧32压缩包＋8个当前源文件，覆盖旧32其中3路径，净37；不使用当前工作区全部91 runtime Dirty或T1/T3新增草稿。下一T6严守先API bundle后TS检查与完整受原版权Guard构建。Preview和Production仍未获发布许可。证据：evals/AQUA_T0_ACCEPT_T5_REGISTER_OLD32PLUS8_COMPAT_20261204.json。
+
+**2026-12-04 · T5 Aqua规划种草清单Toast一行纠错局部验收PASS。** 单行info→success、实际未入缸文案保留；当前正式源码npm lint、T4客户端5例/API5例、原混养回归全部PASS，精确T5 Owner检查PASS。正式Preview新源发布/Safari尚未完成，无法据本次TypeScript通过直接允许Production。证据：evals/AQUA_T5_WISHLIST_TOAST_TONE_QA_20261204.json。
+
+**2026-12-04 · T0接纳T6最小35源码候选构建成功证据及首处TypeScript失败，但Preview继续HOLD。** 当前正式Aqua有真实ToastTone.info错误，T5只允许一行修复，要求严格TS和T4事实/规划回归；不能为了上线降低证据门禁。T6继续独立处理旧基线缺少3个精确依赖，最终必须新版Preview-only授权及Safari验收，Production未执行。证据：evals/AQUA_T0_ACCEPT_T6_MIN_SOURCE_AND_ASSIGN_T5_TOAST_20261204.json。
+
+**2026-12-04 · T6 HEAD＋old32＋5临时源构建 Vercel npm build PASS；Web/API tsc FAIL 且失败根因定位。** 35路径源码无Git工作树复制，构建新版规划UI和安全API，产物指定Reviewer草稿0命中，临时输出完全删除。Web ts除过时组件类型外，原Aqua页使用ToastTone.info是当前源码真实TypeScript错误；T5单Owner修复后须用当前正式源与孤立候选同时验证，随后T6增3依赖文件再做完整QA。暂不能发布Preview或Production。证据：evals/AQUA_T6_OLD32_PLUS5_RECONSTRUCT_QA_20261204.json。
+
+**2026-12-04 · T0旧32＋5最小Preview来源方案静态导入验收PASS，真实构建尚未测试。** 旧Preview匿名访问四路径均SSO 302；Vercel旧bootstrap HEAD与32覆盖SHA存在且本地archive同hash；新5文件跨T2/T4/T5，覆盖旧32其中2个，唯一覆盖文件35个，631个JS/TS模块无缺失（3 CSS存在于HEAD）。尚需T6原守卫下临时COPY构建、API和前端独立检查，再单独批准SSO Preview发布，不等于生产或科学内容授权。证据：evals/AQUA_T0_OLD32_PLUS5_SOURCE_RECONSTRUCTION_20261204.json。
+
+**2026-12-04 · T6精确11文件Owner修复原治理测试PASS：11 Owner正例、66其他Owner拒绝、77相邻路径拒绝、2混合范围拒绝；API noEmit PASS。** 仅解决文件归属，不批准T1草稿/源版权、未验证server helper公开分发，也未生成Git发布SHA；Vercel Preview/Production均未发布。证据：evals/AQUA_T6_EXACT_11_RUNTIME_OWNER_MAP_20261204.json。
+
+**2026-12-04 · T0运行时91文件归属差分审计PASS，未授予发布许可。** 11条待映射Owner路径由业务职责逐条指定精确Owner；T1/T3共33条已核验路径/哈希/前后端归属，T1 11草稿仍未经Reviewer；真实no-write esbuild构建API409输入、5.84MB包含T4安全守卫。编译服务端产物内含未审核引用文字，尚缺服务端文件分发边界证明。下一T6只允许原2治理文件+精确测试范围做Owner映射；不得发布Preview或生产。证据：evals/AQUA_T0_RELEASE_91_OWNER_AND_API_BUILD_APPROVAL_20261204.json。
+
+**2026-12-04 · T6原Vite版权守卫编译后的71 JS定点扫敏感Reviewer草稿标记：引用ID与冲突备注均0命中，规划按钮1命中，原research queue相对路径1命中。** 公开runtime-authority.json相同草稿标记未检出；相对路径单独待复核，并不说明任何未审科学值获批准。只限精确样本，未做所有密文/知识许可完整扫描；Temp已删、Authority PASS、Vercel/Production 0写。证据：evals/AQUA_T6_COMPILED_WEB_DRAFT_SCAN_20261204.json。
+
+**2026-12-04 · T0正式验证Web候选到Reviewer草稿的静态导入链，Vite bundle真实内容尚未确定。** 草稿status=draft、上游权利未确认；公开Field Authority接口应仅经catalogReviewedPublicProjection，需T6独立编译JS精确命中验证。当前只批准读取和本地临时编译/自动清理，未授权任何Preview/Production发布。证据：evals/AQUA_T0_PRIVATE_REVIEW_IMPORT_PATH_AUDIT_20261204.json。
+
+**2026-12-04 · T6 Aqua临时Vite完整构建验收PASS（不等于发布验收）。** 原Guard完整运行，11.72秒、2324文件/235MB、新规划按钮出现在Aquarium bundle，0当前SHA签核的care图片发布；独立生成目录已清理且保留原dist；当前Source未形成可恢复Git发布SHA，91 Dirty/11无Owner、API构建、私有Reviewer内容泄漏及SSO Preview仍待验收。Production 0写。证据：evals/AQUA_T6_ONE_TIME_INROOT_BUILD_RESULT_20261204.json。
+
+**2026-12-04 · T0精确发布依赖清单与原Owner审计PASS（不是Preview发布PASS）。** 首发5条T2/T4/T5核心源码均在Web/API运行时导入闭包；完整Web 547中75 Dirty，API 427中50 Dirty，合并659中91 Dirty（30未跟踪），其中11条无原Authority文件Owner；逐文件记录SHA。下一T6仅做受原Care图片授权守卫保护的仓库内独立目录一次性构建并清理，严禁绕过Guard或误包未审科学候选；Production/Preview均尚未接纳。证据：evals/AQUA_T0_EXACT_RELEASE_CANDIDATE_DEPENDENCY_CLOSURE_20261204.json。
+
+**2026-12-04 · T6 Vercel受保护Preview只读差分PASS（尚非发布验收）。** latest READY Nov30 2026且未含可核对SHA，项目SSO开启；本地Dec04源码仍已登记Dirty不能自动进入远端。隔离外目录Vite build被CARE_RELEASE_UNSAFE_DIST_OUTSIDE_PROJECT拒绝，源文件未改、preflight仍PASS。需T0分配精确合法构建/发布范围；Preview/Production未部署，Safari最终风险结果未独立验收。证据：evals/AQUA_T6_PREVIEW_BUILD_PARITY_20261204.json。
+
+**2026-12-04 · T0本地真实浏览器验收：Chrome计划与事实闭环PASS，原生Safari入口及已养鱼保存读回PASS（风险结果展示待查）。** 完整Chrome 390/1280按钮、黑裙鱼登记、规划月光鱼需要关键信息、刷新无新增都PASS。Safari 18.3实际W3C点击和黑裙鱼保存刷新PASS，但月光鱼风险结果尚不稳定，不能声称全链路PASS。受保护Preview不代表当前已部署，Production0写。证据：evals/AQUA_T0_ACCEPT_T5_CHROME_SAFARI_LOCAL_QA_20261204.json。
+
+**2026-12-04 · T5 Aquarium真实规划入口本地产品验收PASS（Chrome两视口）。** 390px/1280px均可见“规划想养”并打开planned_addition评估；真实黑裙鱼事实保存+刷新后仍1条、计划月光鱼评估结果“需要关键信息”、刷新名册月光鱼缺席。Chrome JS错误0、外部写0；T5 Owner范围、TypeScript、T4服务5例通过。未跑通系统Safari、受保护Preview、云端写读；不能将局部成功当Production交付。证据：evals/AQUA_T5_VISIBLE_PLAN_ACTION_CHROME_QA_20261204.json。
+
+**2026-12-04 · T0真实Chrome本地鱼缸基础闭环PASS，但计划入口可见性阻断定位。** Chrome移动390px欢迎→新建鱼缸→刷新读回→黑裙鱼事实入缸→刷新名册/学名/参数都PASS；页面错误0、远端写0。T5已封存planned/fact分离源码；实际首页快捷坞计划按钮缺失，需要T5独立一文件修复并浏览器验证。Safari/受保护Preview/Production NOT VERIFIED，不能把Chrome局部通过当完整线上验收。证据：evals/AQUA_T0_ACCEPT_T5_BROWSER_GUEST_FIRST_DIVERGENCE_20261204.json。
+
+**2026-12-04 · T5 Aquarium两条计划新增UI入口局部验收PASS（源码+单测）。** 新planned transport调用2处，原事实record_existing调用2处；黄灯缺PairRule种草清单、保存真实活体分离，事实录入/高风险确已养记录保留。TypeScript与T4 5+5场景及T2原8案例PASS，Safari/Preview/Production NOT TESTED。证据：evals/AQUA_T5_AQUARIUM_PLANNED_ACTION_INTENT_QA_20261204.json。
+
+**2026-12-04 · T0接纳T4独立计划新增保存服务，T5精确页面语义范围登记PASS。** 已确认两条Aquarium真实规划入口与四条实际已有鱼事实登记入口不同，T5只允许修复两条真实规划，不覆盖原事实记录。T4服务0生产写、五项模拟PASS。下一T5本地TypeScript、保存语义、种草清单及Safari/Preview分开验收。证据：evals/AQUA_T0_ACCEPT_T4_PLAN_CLIENT_ASSIGN_T5_AQUARIUM_20261204.json。
+
+**2026-12-04 · T4计划新增独立存储命令本地测试PASS。** 真实混养候选黄灯无正向依据零repo请求、红灯零请求、未审核多鱼批次零请求；单鱼要求显式确认后以planned_addition与同版Catalog+compatibilityConfirmation写入，已养鱼事实登记仍record_existing；原事实服务回归/TS PASS。尚需T5三页面、Safari、Preview与Production独立验收。证据：evals/AQUA_T4_PLANNED_LIVESTOCK_CLIENT_TRANSPORT_20261204.json。
+
+**2026-12-04 · T0接纳T4 API保存门禁PASS（本地服务端）并登记下一T4单Owner客户端传输任务。** API HTTP400/409在RPC之前生效、原API回归和TypeScript通过；计划与事实登记客户端尚未拆分，依旧禁止宣称线上修复。T4新服务必须经过缺证据零写、硬冲突零写、已养鱼不受影响、成功命令明确planned_addition与Catalog版本测试。证据：evals/AQUA_T0_ACCEPT_T4_API_ASSIGN_PLANNED_CLIENT_20261204.json。
+
+**2026-12-04 · T4 API server入缸许可本地验收PASS。** 只在planned_addition分支执行addPolicy独立白名单：complete_information HTTP400、block HTTP409、allow/confirm保持原确认路径；实际RPC前断言。新5项内存回归、旧API坏例、存量事实登记意图、TypeScript PASS。真实客户端仍有record_existing旁路，Safari/Preview/Production未验收。证据：evals/AQUA_T4_PLANNED_STOCKING_API_POLICY_20261204.json。
+
+**2026-12-04 · T6 Aqua水族API路由精确Owner测试 PASS。** T4唯一拥有apps/api/src/routes/aquariums.ts，其他六个Owner拒绝、4兄弟路径不获授权，混合范围被拒；Node语法与原Authority静态回归PASS。只恢复文件归属，不代表接口科学或网站发布。证据：evals/AQUA_T6_EXACT_AQUARIUM_API_OWNER_MAP_20261204.json。
+
+**2026-12-04 · T0验收T2计划新增证据Domain并登记T6 API路由精确Owner：PASS（交接，仅本地）。** T2两黄一红、单鱼、已养、原8组与Focus60 1770通过；当前API仍有未拦截addPolicy的首处业务缺口。原Owner映射该API文件未分配；T6任务必须以T4精确路径正例与其他Owner/兄弟路径负例验收。科学批准0、Production写0。证据：evals/AQUA_T0_ACCEPT_T2_DOMAIN_ASSIGN_T6_API_ROUTE_OWNER_20261204.json。
+
+**2026-12-04 · T2计划新增正向证据门禁局部源码验收PASS（非网站/Production验收）。** 两个真实黄灯例保留caution但addPolicy=complete_information，已养鱼/单鱼/初筛不受双鱼证据拦截，红灯仍block；TypeScript、原8组案例及Focus60 1770组合回归PASS，API只读模拟也能读到新addPolicy。**后端POST仍未执行addPolicy拦截**，T4/T5未修、Safari未验收、生产零写。独立科学批准0。记录：evals/AQUA_T2_PLANNED_STOCKING_PROOF_POLICY_20261204.json。
+
+**2026-12-04 · T0接受T1原三源6字段差分并正式分配T2写入窗口 PASS（任务分派，不是T2代码实现）。** 来源差分1一致5较宽、三条CC0身份候选、0正式科学批准；已明确T2唯一作用是分离计划新增的证据准入与真实已养鱼记录，T2不得改T4/T5代码、科学Reviewer或生产库。T2首轮需在测试中保留危险红灯阻断、黄灯仅备选、空缸单种无需双鱼PairRule、登记现有鱼可保存。证据：evals/AQUA_T0_ACCEPT_T1_ALTERNATE_FIELDS_ASSIGN_T2_STOCKING_20261204.json。
+
+**2026-12-04 · T1三源6字段家庭养护范围/许可差分验收 PASS（仅来源核对）。** 3准确学名、3条CC0 Wikidata身份证明、3原专业网页可读；6温度/pH数值1完全一致5较宽。原文许可缺失不缓存Saltcorner/未取得Seriously Fish全文转载授权，未经原Reviewer签核不变更原有范围。原Reviewer可正式派发0、科学批准0、Production写0，Thayeria pH仍独立HOLD。正式网站、Safari、真实Admin RPC均NOT TESTED。证据：evals/AQUA_T1_FOCUS60_ALTERNATE_HUSBANDRY_THREE_SOURCE_FIELD_DIFFERENTIAL_20261204.json。
+
+**2026-12-04 · T0三替代家庭养护原页发现与路由验收 PASS（仅来源差分）。** 原Fishipedia三页403；Mac能GET Seriously Fish的两个淡水鱼和Saltcorner海水鱼原页，原文观测SHA仅为单次HTTP响应且未归档。六字段1项完全相同、5项宽范围包含当前候选，不能由此签核科学值；Saltcorner明确限制未经许可缓存，Seriously Fish内容再分发权利未确认。原Reviewer准入0、正式批准0、Production零写，Thayeria pH仍HOLD；证据：evals/AQUA_T0_ACCEPT_T1_ORIGINAL_SOURCE_403_ALTERNATE_ROUTE_20261204.json。
+
+**2026-12-04 · T1原Fishipedia原件可用性差分 PASS（仅诊断）：** 3物种6项温度/pH在既有网页索引与候选一致；Mac原站HTTP403共3、原HTML文件0、Publisher SHA0；原Reviewer可派发0，科学字段批准0，Production写0。不能把搜索索引当原始出版社SHA，Thayeria pH持续HOLD。正式Reviewer/数据库/Safari均NOT TESTED。证据：evals/AQUA_T1_FOCUS60_THREE_SOURCE_ORIGINAL_EXCERPT_SHA_ACQUISITION_20261204.json。
+
+**2026-12-04 · T0六字段独立Reviewer候选队列接纳 PASS（候选级）。** 原T1队列SHA验证并含6项温度/pH和独立Thayeria pH HOLD；三个原站页面从本机直接HTTP 403，出版社原始文件SHA缺失，故现阶段0正式Reviewer派发、0独立批准、0 Production写。原代码和审核准入规则均未更改，下一由T1沿既有出处档案取得精确原文和出版社文件哈希；本次不能作为真实科学签核或可入缸证据。记录：evals/AQUA_T0_ACCEPT_T1_FOCUS60_SIX_PRIMARY_HUSBANDRY_REVIEWER_QUEUE_20261204.json。
+
+**2026-12-04 · T1 Focus60六条家庭养护原Reviewer前置队列验收：PASS（仅候选队列）。** 3种鱼、3个原Fishipedia来源、6温度/pH家庭范围直接匹配，Thayeria pH家庭与自然语义HOLD 1；现有独立Reviewer接口保留，不新增系统。source-qualified正式派发0、科学批准0、Production写0，contentVerified未冒充。原Reviewer、真实Auth/Admin、数据库RPC及Safari网页验收均NOT TESTED。证据：evals/AQUA_T1_FOCUS60_SIX_PRIMARY_HUSBANDRY_ORIGINAL_REVIEWER_QUEUE_20261204.json。
+
+**2026-12-04 · T0 Authority双Owner异常恢复验收：PASS（仅治理完整性）。** 原正式预检恰有T3/T5两个UNREGISTERED_DIRTY_CHANGE；旧baseline/receipt完整、两变更SHA精确、各自T3/T5路径归属PASS。T3两项本地来源/动作门禁QA PASS；T5两项图片使用权/发布隔离QA PASS；一次性恢复后再次执行原preflight返回PASS。旧回执、基线及两份源码已保存仓库外、其他Dirty未清理；不包含独立产品通过、科学字段批准、云端用户实测、Safari或Production发布。证据 evals/AQUA_T0_EXACT_T3_T5_OWNER_INTEGRITY_RECOVERY_20261204.json。
+
+**2026-12-04 · T0接受原始家庭养护数值6项与1项范围冲突**：前三种鱼的pH/温度原网页『水族饲养建议』完全匹配；`Thayeria boehlkei` pH6–8在自然环境范围，而家庭稳定建议6.8–7.2；该字段不允许自动转为家养Authority，后续原Reviewer决定语义归类及是否替换。6项原Reviewer候选、1项独立HOLD、0正式字段批准、0生产写；4 GBIF exact也需独立身份审核。证据`evals/AQUA_T0_ACCEPT_T1_FOCUS60_PRIMARY_HOME_SCOPE_ROUTE_ORIGINAL_REVIEWER_20261204.json`。
+
+
+**2026-12-04 · T1家庭鱼原页适用范围审计**：本轮4鱼5源4个Fishipedia原页可读（原SeriouslyFish精确全文不可取）；七候选中6个家庭饲养建议数值直接相符，`sp_0472/ph=6–8`是自然环境适用范围而同原页家养建议6.8–7.2，需现有Reviewer独立区分scope/重新审核，不能静默改原Local Reviewed或发布。四鱼GBIF exact候选身份≠正式身份Reviewer通过；保留源URL、出版社、非商业用途和来源署名，未确认复用许可证不整篇复制图文。全部只读，本轮零Reviewer批准、零Production FieldAuthority，证据`evals/AQUA_T1_COHORT_B_FIVE_SOURCE_PRIMARY_CLAIM_REVIEWER_PACKET_20261204.json`。
+
+
+**2026-12-04 · T1原五来源/七数值家庭养护Reviewer证据只读验收**：先核验源页面的物种精确学名、原页是否可达、pH与温度是否逐项在原页受支持，许可证与署名逐字段标注。对4条GBIF exact accepted仅判身份候选，不替代原Reviewer对具体字段科学审核。只读输出每项 `verified_direct / conflict / unavailable / needs independent reviewer` 分类及现有 API research-packet 请求缺口，禁止把本地reviewed数值直接发布。独立真实Owner Auth/Role安全处理另案；Production 0写。QA`evals/AQUA_T1_COHORT_B_FIVE_SOURCE_PRIMARY_CLAIM_REVIEWER_PACKET_20261204.json`；T0交接`evals/AQUA_T0_ACCEPT_T6_REAL_AUTH_REGISTER_T1_FOCUS60_SOURCE_20261204.json`。
+
+
+**2026-12-04 · T6真实Owner/Auth入驻只读验收**：Production账户0/角色0，默认`user`及`auth_user_created`触发器/权限RLS均由真实SQL核实；原Admin API必须先验证真实JWT，再检查`user_roles.admin`。Staging-only脚本能精确校验Auth UUID/Email及拒绝Production目标，合同PASS；Staging迁移Readiness因7条新SQL有意fail-closed，需独立版本差分，不可静默同步生产。T6未建用户、不写角色、无模型/生产修改。最小后续是用户提供真实Owner身份并在正式项目采用受控邀请/创建与单用户角色授权验收，之前T1只能准备原科学Reviewer包并保持未批准状态。证据`evals/AQUA_T6_REAL_AUTH_FIRST_OWNER_ADMIN_LEGITIMATE_BOOTSTRAP_AUDIT_20261204.json`。
+
+
+**2026-12-04 · T6真实首位Owner/Auth安全预检验收要求**：原Admin API `requireAuth+requireAdmin`不能绕过，前端登录并非开户；首次真实Auth用户必有可追溯主体，`public.user_roles`的真正admin权限必须由受控的云管理员操作授予并审计/支持撤销。仅核对真实数据库计数、触发器/默认角色、Staging安全测试/恢复路径，禁止在Production创建任何假邮箱账号、任意设置admin、直接服务角色执行`persist_species_compatibility_field_authority`。下一步需给出最小Owner真实入驻/审批先决条件，并保持原Reviewer独立科学审核门禁。T6证据`evals/AQUA_T6_REAL_AUTH_FIRST_OWNER_ADMIN_LEGITIMATE_BOOTSTRAP_AUDIT_20261204.json`。
+
+
+**2026-12-04 · T1正式五来源/七字段 原Reviewer接纳预检（read-only）**：真实数据库现有`public.persist_species_compatibility_field_authority`先`INSERT evidence_sources ON CONFLICT`、再原GBIF identity、字段review，服务角色执行可用、直接authenticated不可执行；原Admin API把真Auth user ID作为p_actor_id，要求`packet.identityStatus=verified`、重核GBIF和直接支持证据，并确保只能经过既有Reviewer。四鱼、七本地已审数字、五源元数据已经成批；正式Auth0/Admin0/FieldReview0，暂无真实独立云批准，**五来源需随正式审核入库，不是额外科学研发任务或独立SQL门禁**。下项T0应安全登记真实管理员初始化与独立Reviewer受控执行流程（不自动创建账号/伪造review）。证据`evals/AQUA_T1_COHORT_B_ORIGINAL_REVIEWER_FIVE_SOURCE_INTAKE_PREFLIGHT_20261204.json`。
+
+
+**2026-12-04 · T0正式接纳T5 Chrome+WebKit真实本地页面2/2及水体/尺寸用户提示，T1下一阶段Source intake精准预检**：新建缸两项缺口提示独立于科学证据，安全门禁仍不授权合缸；测试浏览器和临时服务已关闭、截图工作区外，未上生产。T1需对真实原Reviewer程序及DB字段/精确证据键做只读核验：5源缺、4 Identity未签及7本地Reviewed不等于云已批准；独立验证原存储/账号路径和可审批条件，禁无真实Actor写入。唯一证据`evals/AQUA_T1_COHORT_B_ORIGINAL_REVIEWER_FIVE_SOURCE_INTAKE_PREFLIGHT_20261204.json`。T0登记`evals/AQUA_T0_ACCEPT_T5_WATER_SPACE_REAL_REGISTER_T1_REVIEWER_20261204.json`。
+
+
+**2026-12-04 · T5原始React两阶段用户水体＋尺寸提示双浏览器真实验收**：Chromium与WebKit真实本地UI均检到可操作的`missingUserInputs.water_type`、`missingUserInputs.space`中文提示，`pendingSystemEvidence`不再误承接这两个用户输入，`stocking=insufficient_data`且`canAddNow=false`。两截图保存在项目外且SHA逐份验证。曾因首次建缸SPA路由等待太短出现两次自动化超时，经延时并重新逐项操作后2/2 PASS；这不涉及变更科学判断。仅localhost本地可用数据；真实云API、远程Preview、实体iPhone Safari和Production均未验收。T0接纳后回T1来源/身份原Reviewer，不在本次赋予新物种或PairRule权威。证据`evals/AQUA_T5_TANK_WATER_TYPE_AND_SPACE_REAL_BROWSER_RECHECK_20261204.json`。
+
+
+**2026-12-04 · T5新建缸双缺口本地真实浏览器验收登记**：仅Chromium/WebKit+localhost，两鱼实际页面应出现两条用户可填「核对鱼缸淡/海水」「记录实际长宽高」，不再把这两条当科学系统审核；仍保留真正未审核物种和PairRule证据、基础初筛非入缸许可。所有文件证据外置快照，远程Production/正式API/iPhone仍未验收。QA`evals/AQUA_T5_TANK_WATER_TYPE_AND_SPACE_REAL_BROWSER_RECHECK_20261204.json`，T0登记`evals/AQUA_T0_ACCEPT_T2_WATER_TYPE_FIX_REGISTER_T5_REAL_BROWSER_20261204.json`。
+
+
+**2026-12-04 · T2水体类型可填写项分类正式本地验收**：18次真实Domain/TwoStage对照，原3鱼组×6条件中10种用户水体信息缺失正确补`missingUserInputs.water_type`，8组原`missing_water_type/tank_water_type_missing`不再假称系统科学来源缺口；真实物种身份/PairRule未审仍归系统且0自动放行。旧42次两阶段缺尺寸、19次`space`提示不回退，Domain/Tank/typecheck/文件精确范围PASS。Chrome/WebKit的**本轮水体类型补丁**尚未运行真实页面，需T5重新检查；T1原FieldAuthority仍HOLD。证据`evals/AQUA_T2_TANK_WATER_TYPE_USER_INPUT_MAPPING_FIX_QA_20261204.json`。
+
+
+**2026-12-04 · T2最小用户可填waterType分类修复验收约束**：未填waterType且Domain明确给`missing_water_type/tank_water_type_missing`时`missingUserInputs.water_type`必须出现仅一次、`pendingSystemEvidence`不得再次显示该可填项；已填类型不能多提示；仍保留未审物种本体水体事实、Identity以及直接PairRule为系统待核。旧缺尺寸`space`19/19提示、原四档结论与`canAddNow`不变。完整源码精确范围`src/services/compatibility/compatibility-two-stage.service.ts`及新测`scripts/test-aqua-m2-two-stage-water-type-input-20261204.ts`，证据`evals/AQUA_T0_ACCEPT_T2_WATER_TYPE_REGISTER_MIN_FIX_20261204.json`。
+
+
+**2026-12-04 · T2水体类型空值来源归属差分已在原Domain/TwoStage 18组真实调用确认。** `missing_water_type`、`tank_water_type_missing`对实际未填 `tank.waterType`是**用户可补信息**，现被列为系统待证据；`positive_tank_water_unverified`已有正确分类，`species_identity_unresolved`与`positive_pair_direct_evidence_missing`必须保留系统待审。下一独立T2修复需先由T0登记精确源码及正反例，不得借用户补值伪造科学批准或改变`canAddNow`。证据`evals/AQUA_T2_NEW_TANK_WATER_TYPE_GAP_ORIGINAL_REASON_CODE_READONLY_QA_20261204.json`。
+
+
+**2026-12-04 · T0接纳T5真实Chromium/WebKit两鱼混养／尺寸保存／刷新验收**：两个内核实际UI传入长度120、宽45、高45厘米后容量207L（估算），原`missingUserInputs.space`消失且保留PH边缘谨慎和`canAddNow=false`，390px WebKit屏幕宽无横向溢出；Vercel远程、真实iPhone Safari、正式API未验收。下项T2精准只读比对新建缸未知水体`waterType`在 `pendingSystemEvidence`的真实Domain原因，必须区分“用户可填”与“学术来源待批准”，不可把用户填水体参数当作来源权威批准。证据`evals/AQUA_T0_ACCEPT_T5_REAL_BROWSER_REGISTER_T2_WATER_TYPE_20261204.json`。
+
+
+**2026-12-04 · T5本地真实浏览器两阶段尺寸闭环验收**：Chromium+Playwright WebKit(桌面)实际建缸、选择宝莲灯/熊猫鼠、缺尺寸显示「你可以补充→记录实际长宽高」并禁止加鱼；编辑输入120×45×45保存返回207L估算、缺尺寸提示消失，刷新组合与数据保持，pH边界仍谨慎且`canAddNow=false`。390px WebKit touch/mobile视口提示CSS可见、页面document宽390=viewport，不横向溢出。所有Vite缓存与截图工作区外、Screenshot SHA附QA，结束后服务器关闭。因本地API未运行只测试本地fallback，`ipapi.co`报跨域错误；实体iPhone Safari、Vercel Preview、Production数据读回均未测，不得发布结论。证据`evals/AQUA_T5_TWO_STAGE_SPACE_ISOLATED_CHROME_WEBKIT_REAL_UI_QA_20261204.json`。
+
+
+**2026-12-04 · T5隔离 Chrome/WebKit 实页独立验收**：只允许回环 localhost 服务器与工作区外缓存/截图，终止本轮生成进程，禁止修改源码；应真实点击两鱼混养、选择或录入鱼缸、缺长宽高出现`compatibility-user-input-gaps`、填写完整后该提示消失、系统来源缺口另列且无入缸许可；截图需附浏览器、路由、渲染文字与可复验记录。若本地前端被登录或既有功能阻断，标明确NOT_TESTED，不得把React静态8/8说成Safari PASS。唯一 QA`evals/AQUA_T5_TWO_STAGE_SPACE_ISOLATED_CHROME_WEBKIT_REAL_UI_QA_20261204.json`。登记`evals/AQUA_T0_ACCEPT_T5_STATIC_REGISTER_ISOLATED_WEBKIT_20261204.json`。
+
+
+**2026-12-04 · T5两阶段缺尺寸提示静态UI消费链8/8 PASS、真实浏览器NOT_TESTED。** 源码确有`evaluateCompatibilityTwoStages`→`missingUserInputs`「你可以补充」→`pendingSystemEvidence`「Aqua仍需核验」及真实`canAddNow`禁止放鱼；运行中本地预览不存在，WebKit虽然安装但未获得活网页，无Chrome/WebKit/Safari截屏/交互/刷新证据，不得视为用户可见功能正式验收。受保护Preview、Production均未发布。证据`evals/AQUA_T5_TWO_STAGE_SPACE_ACTIONABLE_UI_SAFARI_READONLY_QA_20261204.json`。
+
+
+**2026-12-04 · T5浏览器可见性只读验收登记**：准确复用T2已PASS的`42/42`域调用+`19/19`缺尺寸用户操作，在真实`CompatibilityRiskCalculator`内检查`twoStageResult`消费、`space`提示是否可见且能指向长宽高字段，`pendingSystemEvidence`不再假称需要系统补尺寸，但真实PairRule与品系身份系统缺口保留；选缸/编辑/刷新、Safari/WebKit可达性应有实际截图/测试回执，无浏览器则标`NOT_TESTED`不得臆造PASS。T5只读证据`evals/AQUA_T5_TWO_STAGE_SPACE_ACTIONABLE_UI_SAFARI_READONLY_QA_20261204.json`。证据`evals/AQUA_T0_ACCEPT_T2_SPACE_FIX_REGISTER_T5_UI_SAFARI_20261204.json`。
+
+
+**2026-12-04 · T2缺体积/长度两阶段输入映射本地修复验收**：原 `tank_volume_missing` 作为系统待核的Bug已复现RED；现在仅两阶段分类函数将真实用户未填的长宽高变为一条 `missingUserInputs.space`，并把对应code从`pendingSystemEvidence`移走。7鱼组×6情境＝**42真实调用全PASS**，实际19次缺尺寸提示准确、0错误立即加鱼，未选缸仍禁止、红灯温度水质优先、缺独立正向配对和身份依然系统待审、原GH/pH结论不变；原Domain/Tank/家庭pH回归和前端`tsc --noEmit`通过。尚未 Safari/Preview/Production 验收，见`evals/AQUA_T2_TWO_STAGE_MISSING_TANK_SPACE_CLASSIFICATION_FIX_QA_20261204.json`。
+
+
+**2026-12-04 · T2 两阶段缺尺寸输入映射修复的独立验收条件**：当前28实际组合回归0放养违规，7/7缺尺寸均错归系统；`T2-TWO_STAGE_TANK_MISSING_SPACE_CLASSIFICATION_FIX_01`修后要求 `tank_volume_missing` / `tank_length_missing` 在未填长宽高时唯一提示`missingUserInputs.space`并从`pendingSystemEvidence`排除，已填尺寸不提示，真正`species_identity_unresolved`、`positive_pair_direct_evidence_missing`仍保留为系统；四档状态、Domain、GH/pH风险与`canAddNow`所有旧预期不变。只允许`src/services/compatibility/compatibility-two-stage.service.ts`+`scripts/test-aqua-m2-two-stage-space-input-20261204.ts`+`evals/AQUA_T2_TWO_STAGE_MISSING_TANK_SPACE_CLASSIFICATION_FIX_QA_20261204.json`及根Authority。证据`evals/AQUA_T0_ACCEPT_T2_REGISTER_TWO_STAGE_SPACE_INPUT_FIX_20261204.json`。
+
+
+**2026-12-04 · T2两阶段六重点＋1绿色对照×四种缸场景 28/28安全PASS，用户空间提示 FAIL**：原引擎无缸 `canAddNow=false`，实际超温/pH/GH全部`not_recommended`，无尺寸7/7 `insufficient_data`无自动放鱼；**7/7场景丢失 `missingUserInputs.space`，却在`pendingSystemEvidence`显示`tank_volume_missing`**。必须仅修改T2两阶段展示分类，把用户真实缺少的长宽高识别为space并删除其错误系统归类，保留未审核PairRule、物种身份缺口等真正系统证据及所有风险/结果，测试六组及绿灯。证据`evals/AQUA_T2_FOCUS60_SIX_HOME_TWO_STAGE_TANK_GATE_QA_20261204.json`。
+
+
+**2026-12-04 · T2六组家庭混养真实两阶段现有引擎回归**：仅`T2-FOCUS60_SIX_HOME_COMBINATIONS_TWO_STAGE_TANK_GATE_QA_01`单QA`evals/AQUA_T2_FOCUS60_SIX_HOME_TWO_STAGE_TANK_GATE_QA_20261204.json`，至少两组正向温和社区鱼、两组咬鳍领地谨慎鱼、两组三鱼真实evaluateCompatibilityTwoStages与已有tank结果；无缸species_only绿灯不能CanAddNow，GH/pH/温度不满足则明确报告，实际已有生物保护规则和生物负载只注意保留；科学行为/温水/来源由原T1 Reviewer负责，0新正向PairRule时不可擅自自动批准。若回归失败需分清原预期语义漂移与真正domain bug，T2须返回最小准确修复范围，不直接改T1/UX。T0证据`evals/AQUA_T0_ACCEPT_T1_GBIF_REGISTER_T2_HOME_TWO_STAGE_20261204.json`。
+
+
+**2026-12-04 · T1四鱼GBIF严格验证和原五来源可复核候选：** `sp_0025:2397627`、`sp_0115:2354578`、`sp_0362:2354381`、`sp_0472:5204168`，GBIF所有匹配均置信99且exact accepted species；原身份解析器模糊/同义/无匹配负例PASS。五原SourceKey的title/publisher/url/status真实还原，七原本地Reviewed pH/温度与原记录一致，但SourceKey云0、独立Identity审批0、正式FieldAuthority0、真实Admin0。`p_identity`资料可以作为原Reviewer候选，未获独立批准不能发布；`sp_0212`交易品系不能继承`sp_0362`原种。详见`evals/AQUA_T1_COHORT_B_4FISH_5SOURCE_GBIF_REVIEWER_CANDIDATE_20261204.json`。
+
+
+**2026-12-04 · T1 Cohort B 原Reviewer身份和5来源候选仅准备不审批。** 唯一`T1-COHORT_B_4FISH_5SOURCE_GBIF_ORIGINAL_REVIEWER_CANDIDATE_01`只新建`evals/AQUA_T1_COHORT_B_4FISH_5SOURCE_GBIF_REVIEWER_CANDIDATE_20261204.json`以及Authority，验收每鱼原标准学名、正式Catalog UUID、已有GBIF物种身份的真实匹配凭据（未核即UNVERIFIED）、温度/pH原本地Reviewed的7字段和5原精确SourceKey/URL、同物种行为资料与数值用途分离，最终明确各Field Authority仍缺什么。不得伪造身份、来源批准或云审计Actor；非商业研究可以查证/链接原页，但逐字段遵守来源许可和署名。证据`evals/AQUA_T0_ACCEPT_T1_COHORT_B_REGISTER_SOURCE_IDENTITY_REVIEWER_20261204.json`。
+
+
+**2026-12-04 · T1 Cohort B四鱼七字段真实来源身份差分验收**：四个精确Catalog科学名与正式库已发布行一致；本地原Reviewer七项pH/温度支持但五个原数值SourceKey在正式`evidence_sources`不存在、四鱼无直接identity approved，FieldAuthority正式0。额外已存在的`seriouslyfish-hyphessobrycon-amapaensis-behavior-phase2-05`和`wave30-seriouslyfish-hemigrammus-rodwayi`为Behaviour reviewed，不允许代替pH/温度已批准来源。下一T1原GBIF exact身份+原Reviewer来源路径须精确查当前记录并批次复用，无科学阈值下调、无新审批系统、无Production写。见`evals/AQUA_T1_COHORT_B_4FISH_7FIELD_SOURCE_IDENTITY_READONLY_20261204.json`。
+
+
+**2026-12-04 · T0接纳T6正式DB Schema只读QA，新发现管理员身份P0**：真实Auth用户0、角色表0、管理员0，Aqua `requireAdmin`以及独立审计发布不可签发真实Actor；表/触发器、527版本及双语数据匹配，不代表已获真实Production发布许可。新的唯一T1`T1-FOCUS60_COHORT_B_4FISH_7FIELD_SOURCE_IDENTITY_GAP_01`仅`evals/AQUA_T1_COHORT_B_4FISH_7FIELD_SOURCE_IDENTITY_READONLY_20261204.json`和交接文件，核四鱼七Reviewed旧字段的身份及来源键/许可适用性，不得自行发布/认可/修改T2。真实管理员用户及明确角色需经合法身份绑定，不得自动推定。证据`evals/AQUA_T0_ACCEPT_T6_REAL_SCHEMA_REGISTER_T1_COHORT_B_20261204.json`。
+
+
+**2026-12-04 · 正式Supabase内容审计Schema只读兼容PASS、账号Actor发布BLOCK**：Aqua PostgreSQL17.11真实列/触发器/ACL已核，527 Snapshot（486 Species/41 care，版本差异0，486中英双语存在），审计历史迁移及新SQL均未上线，原非审计RPC仅service_role。审计SQL依赖字段匹配但未执行真实DB迁移，49后续版本完整重放仍NOT_TESTED。**Auth.users=0，user_roles=0、active admin=0，原auth.ts RequireAdmin及新SQL均无法获得真实可用Actor**；任何Reviewer Actor必须从实际合法登录与角色授权获取，禁止自行伪造/使用NULL/无审计回退。见`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_REAL_SUPABASE_SCHEMA_READONLY_QA_20261204.json`。
+
+
+**2026-12-04 · T6正式Aqua Supabase只读Schema前检**：唯一`T6-CONTENT_AUDIT_FORWARD_ONLY_REAL_SUPABASE_SCHEMA_READONLY_01`仅生成`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_REAL_SUPABASE_SCHEMA_READONLY_QA_20261204.json`和原Authority，验证真实数据库表/列/触发器/`user_roles`现有角色字段、`auth.users`主键、527条publication的总数与资源分布、版本/时间条件、当前RLS、`is_admin()`函数依赖、`publish_content_snapshot`的service_role执行ACL，以及81个已应用迁移中49条后续变更与审计事件缺失。新SQL`supabase/migrations/20261204143000_content_publication_audit_forward_reconciliation.sql`必须能映射到当前结构，不得在生产SQL编辑器执行DDL、写入、调用审核RPC或伪造admin身份。任何缺失标记FAIL/NOT_TESTED并要求T0分配修复。证据`evals/AQUA_T0_ACCEPT_T6_FORWARD_AUDIT_SQL_REGISTER_REAL_SCHEMA_20261204.json`。
+
+
+**2026-12-04 · T6 forward-only SQL本地隔离PG17验证完成，Production仍HOLD**：代码新SQL SHA`0e573b88…`、旧原SQL SHA`70ce33fe…`；模拟486鱼＋41文章＝527已发布快照，首次527 baseline、第二次和归档后第三次无重复；身份NULL/非管理员拒绝，管理员Actor存在，RLS仅管理员可读，RPC仅service_role，版本CAS与回滚、双语快照/归档事件正反通过。不能把模拟PG17当作真实Aqua Supabase迁移/Reviewer/客户端发布验收：49晚于原9月的迁移未全部重放；正式Schema差分和可重建、真实Auth admin/Publication/Field Authority/SSR/Safari仍需独立QA。详见`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_ONLY_SQL_PG17_QA_20261204.json`。
+
+
+**2026-12-04 · T6 forward-only审计SQL隔离验收精确范围已登记**：`T6-CONTENT_AUDIT_FORWARD_ONLY_SQL_PG17_01`仅允许`supabase/migrations/20261204143000_content_publication_audit_forward_reconciliation.sql`与`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_ONLY_SQL_PG17_QA_20261204.json`和正式Authority交接。须证明527旧快照快照/版本/时间不改；一次回填527、重复SQL无重复事件；拒NULL及非admin发布人，拒旧版本，业务/事件同时回滚；admin RLS能见、普通登录与匿名不可见；service_role独占RPC；双语发布/归档事件正确；隔离PG17资源退出；明示49后续迁移覆盖级别。不得宣称PG17模拟通过就可实际生产上线。证据`evals/AQUA_T0_ACCEPT_T6_OWNER_REGISTER_FORWARD_SQL_PG17_20261204.json`。
+
+
+**2026-12-04 · T6 exact forward SQL Owner测试已通过，实际向前迁移另行授权。** 单SQL路径T6归属及六角色/邻近/混合负例均PASS，治理脚本两文件SHA与全量Authority见`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_MIGRATION_EXACT_OWNER_MAP_QA_20261204.json`。本轮只代码权限映射，下一T0登记准确SQL源码及单QA，不自动引导Production。前向迁移验收须：527记录一次且可安全重试，审计event类型/SourceVersion/原始快照一致；NULL/非管理员Actor拒绝、旧版本冲突回滚；RLS/权限及中文英文一致；使用最新迁移历史兼容性证据，真正Prod独立审批。
+
+
+**2026-12-04 · T6前向内容审计迁移精确文件Owner接纳标准**：唯一`T6-CONTENT_AUDIT_FORWARD_MIGRATION_EXACT_OWNER_MAP_01`只改`aqua-authority-preflight.mjs`与`test-documentation-authority.mjs`、新增`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_MIGRATION_EXACT_OWNER_MAP_QA_20261204.json`，将`supabase/migrations/20261204143000_content_publication_audit_forward_reconciliation.sql`单文件归T6，T0/T1/T2/T3/T4/T5全部拒绝，至少3个邻近迁移名及旧`202609050003`必须保持Unassigned；原七角色和全Authority回归PASS。不得提前创建SQL或改变原DB/发布/Reviewer。接纳后T0另登记实际向前迁移：当前527快照基线幂等，拒NULL真实管理员actor，service_role-only、RLS、版本CAS、Rollback、双语和49后续迁移兼容。
+
+
+**2026-12-04 · T6 恢复原内容审计发布迁移前的真实性隔离验收**：唯一`T6-FOCUS60_CONTENT_AUDIT_FORWARD_MIGRATION_RECONCILIATION_01`仅一QA`evals/AQUA_T6_CONTENT_AUDIT_FORWARD_MIGRATION_ISOLATED_RECONCILIATION_20261204.json`：真Supabase源仓库9月审计SQL未应用、81正式Migration且49晚于旧号、527旧发布快照；用隔离PG17验证原RLS/角色授权、527事件初始归档、审核员Actor、双语版本CAS和回滚，严禁不受控把旧Migration直接在Production重放。默认原非审计publish RPC仅service_role执行，需原审计功能恢复后再发3物种4养护数值与5鱼7Reviewed Field Authority。无Production/版本发布。
+
+**2026-12-04 · 正式5鱼7已审Field Authority上云与4旧双语值更新的接纳门禁**：T6`T6-FOCUS60_COHORT_A_REVIEWER_AND_FOUR_SNAPSHOT_PRODUCTION_PREFLIGHT_01`仅新建`evals/AQUA_T6_COHORT_A_REVIEWER_ACTOR_AND_FOUR_SNAPSHOT_PRODUCTION_PREFLIGHT_20261204.json`核原admin Reviewer实际Actor、安全独立Production范围、原已审5个来源10条Identity和数值Source，以及原`publish_content_snapshot_audited`内容版本 CAS。已通过真实PG17隔离函数行为：5 identity/7字段/7关联，负例回滚，物种/快照不变；不能以隔离成功代替实际生产数据写回，不能使用NULL Actor或无人工身份伪造审批，也不能未经审查直接覆写4旧快照。
+
+**2026-12-04 · T6 第一批5鱼7已审核字段原正式RPC在隔离PostgreSQL17执行验收**：仅T6`T6-FOCUS60_COHORT_A_ORIGINAL_RPC_ISOLATED_PG17_INTEGRATION_01`新增`evals/AQUA_T6_COHORT_A_5FISH_7FIELD_ORIGINAL_RPC_REAL_PG17_QA_20261204.json`；原production函数pg_get_functiondef只读镜像、原5条身份及7条已审字段/字段来源5个、身份来源5个，期望5 identity+7 field=12记录及7关联；旧5物种/双语内容快照不自动改变；拒绝学名冲突和缺失EvidenceSource的事务回滚；数据库一律本机临时清理，真实Production不写，不能把模拟测试升级为发布完成。
+
+**2026-12-04 · T1 第一批5鱼7字段原Field Authority受控接纳候选**：唯一`T1-FOCUS60_COHORT_A_5FISH_7FIELD_EXISTING_RPC_DRYRUN_01`只生成`evals/AQUA_T1_COHORT_A_5FISH_7FIELD_REVIEWED_RPC_CANDIDATE_20261204.json`；实际GBIF strict exact identity 5/5 accepted +99、真实Aqua published species UUID/deterministic UUID 5/5、原科学Reviewer值/出处7/7、原身份与字段EvidenceSource各5/5已审；必须标明旧正式温度/pH 4处差异、RPC所需`p_actor_id`独立且不伪造、既有RPC可能upsert源元数据/写字段，需要单独生产许可才可调用，禁止本次外部写。
+
+**2026-12-04 · T1 14已审养护值正式Field Authority接纳前的5来源/身份关联精确查收**：仅`evals/AQUA_T1_REVIEWED14_IDENTITY_SOURCE_EXACT_RECEIPT_READ_20261204.json`；保持14/14原Reviewer数值/原出处，9/9已发布物种和现有5已审source key与5缺source keys分开，4鱼无直接本地Identity reviewed不可推定为未发布物种；必须从原审核链确认provider/external/source URL及Reviewed source linkage再由既有Field Authority受控发布，禁自动审批、禁生产写、禁降低GH硬冲突。
+
+**2026-12-04 · T1 本地14项已审字段与真实Aqua Supabase 0条正式审核行差分**：唯一T1`T1-FOCUS60_LOCAL14_REAL_DB_FIELD_AUTHORITY_GAP_01`只新增`evals/AQUA_T1_LOCAL_14_REVIEWED_VS_REAL_DB_FIELD_AUTHORITY_GAP_QA_20261204.json`；核9鱼14条pH/温度在原Catalog Reviewer、Field Authority、客户端已审投影、正式`species_compatibility_field_reviews`之间各自存活状态，不能自动由本地已审推导生产发布，不重复研究野外论文或放宽科学GH/PairRule。Source许可仅对实际再利用内容独立审查。
+
+**2026-12-04 · T6 真实Aqua Supabase科学权威数据只读差分**：唯一`T6-FOCUS60_REAL_SUPABASE_REVIEWED_AUTHORITY_READONLY_01`只新建`evals/AQUA_T6_REAL_SUPABASE_REVIEWED_AUTHORITY_READONLY_QA_20261204.json`，仅已连接确认真实Aqua Project方可查SELECT聚合已审Profiles/PairRules/FieldReviews、Published Species及当前rollout keysets，严格禁SQL写/迁移/密钥和其它项目数据；真实API读回需与SQL结果区分，不可由隔离模拟200/409误推真实DB状态。
+
+**2026-12-04 · T6真实本地Bootstrap HTTP独立隔离验收**：唯一T6`T6-FOCUS60_ISOLATED_LOCAL_BOOTSTRAP_API_HTTP_READBACK_01`只新增`evals/AQUA_T6_ISOLATED_BOOTSTRAP_API_HTTP_QA_20261204.json`，必须先证明不触.env/真实外部数据源；仅localhost与假DB或无凭据安全路由GET、真实HTTP返回；严格区分HTTP成功/路由成功和真Supabase Reviewer数据读回，清理服务与临时缓存，禁止本轮直接Preview/Production。
+
+**2026-12-04 · T6 Aqua当地正式API First Divergence只读**：唯一`T6-FOCUS60_LOCAL_BOOTSTRAP_API_FIRST_DIVERGENCE_READ_01`只新增`evals/AQUA_T6_LOCAL_BOOTSTRAP_API_FIRST_DIVERGENCE_QA_20261204.json`，核Vite代理目标和实际localhost backend listener/Route，对content-bootstrap与compatibility-bootstrap的请求拒绝逐项定位，区分客户端退化与真实服务器Reviewed Field Authority，禁止读.env/启动持久服务/生产云写；不再因第三方License缺证禁止无关UI/Domain/local build，商业内容另按具体使用权验证。Scope/Seal/Preflight。
+
+**2026-12-04 · T5 T2原已审Profile消费者修改后的用户实际WebKit验收**：唯一T5`T5-FOCUS60_POST_T2_PROFILE_CONSUMER_REAL_WEBKIT_01`只生成`evals/AQUA_T5_POST_T2_PROFILE_CONSUMER_REAL_WEBKIT_QA_20261204.json`；当前源码真实WebKit390和1280选鱼，两鱼虎皮+斑马慎养、红绿灯+宝莲灯GH硬冲突红灯、三鱼配对与移除重算，正确给出原因，不自动入缸；非localhost网络隔离、结束关闭服务删缓存，不能宣称物理Safari或Vercel已部署。Scope/Seal/Preflight。
+
+**2026-12-04 · T6 T2已审Profile消费者完成后的真实前端打包检查**：唯一T6`T6-FOCUS60_POST_T2_SANITIZED_PROFILE_FULL_CLIENT_IMPORT_AUDIT_01`只新增`evals/AQUA_T6_POST_T2_APPROVED_PROFILE_CLIENT_IMPORT_AUDIT_20261204.json`，esbuild不落盘，核原raw兼容Profile import是否已在T2引擎消失、残余15内源模块和10引用的真实路径/内容类型、原33继承与6/6风险不会放宽；ID本身不得当版权侵权，受限文字、图片、原批量资料才定点阻断内容发布，未得到独立许可不得发布真实数据。
+
+**2026-12-04 · T2 原Reviewer Profile两个查询入口消费者替换验收**：单T2`T2-FOCUS60_ORIGINAL_REVIEWED_PROFILE_CLIENT_CONSUMER_REPLACE_01`只改`src/lib/tankCompatibilityEngine.ts`和`evals/AQUA_T2_ORIGINAL_PROFILE_CONSUMER_REPLACEMENT_QA_20261204.json`；保留原byId130/byFish170及40 byFish-only保护、433原Citation映射全等，Domain六组结论和warn code不变、GH硬冲突与入缸权限不放宽、tsc PASS、esbuild源码图对比。T1源审批只读，禁止误称全源导入已隔离或可商用发布。
+
+**2026-12-04 · T1 Compatibility byId资格不能放宽**：唯一T1`T1-FOCUS60_REVIEWED_PROFILE_BYID_ENTITLEMENT_SNAPSHOT_01`只新增`src/data/catalogReviewedCompatibilityByIdEligibility.generated.ts`和`evals/AQUA_T1_PROFILE_BYID_ELIGIBILITY_PARITY_QA_20261204.json`。按原486鱼`getReviewedCompatibilityProfile`仅130 byId资格ID，与byFish170分离，核40额外项绝无byId授权，原33原种／品系继承不变，数据仅ID无新科学审批；之后T2消费单独验收。
+
+**2026-12-04 · T1 已审Profile引用元数据等效**：唯一T1`T1-FOCUS60_REVIEWED_COMPATIBILITY_CITATION_METADATA_PARITY_01`只生成`src/data/catalogReviewedCompatibilityCitationProjection.generated.ts`和`evals/AQUA_T1_REVIEWED_COMPATIBILITY_PROFILE_CITATION_PARITY_QA_20261204.json`；原Reviewer 170 Profile的433 Citation对象逐一身份、title、publisher、URL、sourceType、reviewStatus相等，处理通用目录9缺和64不等，禁止复制第三方正文/图像或把链接当商用许可；SCI原已审核，T2需后续独立6例Domain和GH回归。
+
+**2026-12-04 · T1原已审Profile快照精确文件路径修正**：T1只增`src/data/catalogReviewedCompatibilityProfileProjection.generated.ts`和`evals/AQUA_T1_APPROVED_COMPATIBILITY_PROFILE_CLIENT_PROJECTION_QA_20261204.json`；原文件名因Owner Unassigned不得写，旧流程Scope BLOCK被尊重；原170已审Profile、纯Citation ID和完整来源对比不变。
+
+**2026-12-04 · T1 原Reviewer兼容Profile精简投影**：唯一T1`T1-FOCUS60_ORIGINAL_REVIEWED_COMPATIBILITY_PROFILE_PUBLIC_PROJECTION_01`只新增`src/data/compatibilityReviewedPublicProjection.generated.ts`和`evals/AQUA_T1_APPROVED_COMPATIBILITY_PROFILE_CLIENT_PROJECTION_QA_20261204.json`；从现有486目录中170条真正Reviewed Profile复制无原始文案的字段与Citation ID、全量SHA核对和六组候选。不得重新审批科学值、不得复制原第三方受限网页正文/图片/URL，不以Citation ID算获得商用授权；不动Domain/PairRules。完成后T2需独立消费等效性验收，禁止直接上线。
+
+**2026-12-04 · T2 前端原始审核资料导入链第一处偏差**：唯一T2`T2-FOCUS60_CLIENT_RAW_SOURCE_IMPORT_BOUNDARY_READ_01`仅新增`evals/AQUA_T2_CLIENT_RAW_REVIEW_SOURCE_IMPORT_FIRST_DIVERGENCE_QA_20261204.json`。核`tankCompatibilityEngine→compatibilityEvidence→原始Review批次`及`knowledgeSources`的真实消费和改由原已审公众投影的可能性；必须保留已审核GH硬冲突、群游/追鳍风险和二鱼三鱼6例；不得为消除source IDs而删除科学行为、改PairRule阈值或公开原始不许可资料。之后受控精确T2修复与T6内存打包检验分开申请，未经通过不发布Preview/Production。
+
+**2026-12-04 · T6代码与第三方数据权利隔离的实际编译门禁**：只新增`evals/AQUA_T6_CODEONLY_IN_MEMORY_BUNDLE_RIGHTS_ISOLATION_QA_20261204.json`；当前真实已验源码esbuild内存`write:false`编译并检查是否携带第三方限制数据/站点引用，必要时只用纯模拟fixture验证编译与逻辑，不写生产或云。代码/隔离测试不因无第三方源许可证全面BLOCK；真实来源内容若有受限商业数据再发布仍HOLD。禁止读env/密钥，禁止自行认定模拟构建可上线，Scope/Seal/Preflight。
+
+**2026-12-04 · 来源权利不再全局阻断无关功能**：T1唯一`T1-FOCUS60_APPROVED14_SOURCE_RIGHTS_USAGE_SPLIT_01`只新增`evals/AQUA_T1_APPROVED14_RIGHTS_USAGE_SPLIT_20261204.json`，对9鱼14个既有Reviewed水温/pH参数精确区分科学数值、引用、受条款限制的商业再利用、文字/图片/数据库复制；核源已有许可和独立可用替代，缺证必须保持针对数据公开发布HOLD，不能给整个本地UI/Domain功能或模拟数据隔离构建一刀切HOLD。**不因此获得真实第三方资料的商用许可。** Scope/Seal/Preflight。
+
+**2026-12-04 · T6 最新已审14字段＋最终安全建议Preview候选门禁**：只新增`evals/AQUA_T6_APPROVED14_FINAL_GUIDANCE_PREVIEW_CANDIDATE_GATE_20261204.json`，核本轮T2`compatibility.service.ts`当前SHA在下一候选中不可缺，合并原7已审Projection/11Domain UI/1Storage/21其他保留旧版的Owner准入，真实图片81零批准/OCR/版权/SSO必须严格隔离，禁止将本地WebKit当Preview或将模拟API当真实Supabase；不获单独发布Scope禁止Vercel/Production写入。
+
+**2026-12-04 · T5 最终物种初筛安全文案 WebKit 验收**：只增`evals/AQUA_T5_SPECIES_ONLY_GUIDANCE_REAL_WEBKIT_QA_20261204.json`，实际移动和桌面WebKit从当前源码点击选鱼，验证虎皮+斑马慎养不可直接入缸/旧“可加入”不见、GH冲突红灯和三鱼移除重算，并同步核已审来源；阻断外部网络，服务结束清缓存，不宣称正式iPhone/Preview。Scope/Seal/Preflight PASS。
+
+**2026-12-04 · T2 物种初筛最终建议一致性**：只改`src/services/compatibility/compatibility.service.ts`和新增`evals/AQUA_T2_SPECIES_ONLY_FINAL_SUGGESTION_FIX_QA_20261204.json`；最终风险状态若经过审核升为caution或not_recommended，旧Legacy“当前条件可加入”建议必须消失，任何species_only一律不能授予入缸许可；六例status/风险码不变，真实鱼缸路径不更改，tsc/Scope/Seal/Preflight PASS。
+
+**2026-12-04 · T2 旧32→当前Reviewed14的真实Domain源合同**：仅新增`evals/AQUA_T2_APPROVED14_GH_DOMAIN_SOURCE_CONTRACT_QA_20261204.json`。对原6组二鱼/三鱼、红绿灯GH+宝莲灯等典型条件，原`evaluateSpeciesCombination`当前Domain判断、来源依据和最新已审unknown保护，保证严重度不降级、无批准正向PairRule不造绿、未核鱼缸不自动授权入缸；混合旧源码的安全性未证明时HOLD，不得自己批准数据或修改UI；Scope/Seal/Preflight。
+
+**2026-12-04 · T1 Approved14公开Reviewed Projection只读来源验收**：唯一T1`T1-FOCUS60_APPROVED14_PUBLIC_PROJECTION_SOURCE_PARITY_01`仅创建`evals/AQUA_T1_APPROVED14_PUBLIC_PROJECTION_SOURCE_PARITY_QA_20261204.json`，独立比对9物种14项已审的原Catalog/FieldAuthority审核标志、实际数值、生成快照来源SHA和许可，不把数据可读取等同商业化授权；draft GH/pH不得提升；不改Domain/UI/Review/Production。结果技术PASS与来源权利HOLD要分开，Scope/Seal/Preflight。
+
+**2026-12-04 · T6 新Preview候选源合同门禁**：只增`evals/AQUA_T6_APPROVED14_CLEAN_OVERLAY_SOURCE_CONTRACT_20261204.json`，19个概览/计算器改动必须逐项有SHA和Owner证据，T1 Reviewer/Field Authority批准值原样可见，T2不造绿灯，T5页面14/14、旧版兼容单测未做时HOLD；App外21条原则保留HEAD+旧Exact32但需要构建证据。81 Care图片零已准发必须原build prune，OCR/法务/SSO/不可变版本身份完成后才可另登记Preview-only build。禁止本阶段构建部署、Production、Git推送。
+
+**2026-12-04 · T6 approved14 Preview候选40文件Owner分类**：唯一T6`T6-FOCUS60_APPROVED14_SOURCE_OWNER_MINIMUM_OVERLAY_TRIAGE_01`只增`evals/AQUA_T6_APPROVED14_SOURCE_OWNER_MINIMAL_OVERLAY_TRIAGE_20261204.json`，对已有T6来源图的40路径逐个输出SHA、原HEAD/旧32差异、T1/T2/T5/T6 Owner、14字段真正必要性及须独立批准范围。先默认留旧；Draft/非商用来源不准进入公开数据，无构建和云写；不能把静态图视为最终包或避免图片/法务/OCR门禁。必须Scope/Seal/Preflight。
+
+**2026-12-04 · T6 Preview新版候选源码依赖闭环**：仅新增`evals/AQUA_T6_APPROVED14_PREVIEW_CANDIDATE_DEPENDENCY_CLOSURE_20261204.json`，精确列差分路径SHA、当前App入口导入依赖、图片发布合法性、OCR数据隔离、build-info和SSO保护；不能把三处已知差异等同充分可发布文件总数，所有未识别引用要阻断而非自动放行。无源码改动、云构建/发布/数据库读写，结束scope/seal/preflight。
+
+**2026-12-04 · 已验收源码与受保护Preview对齐准备**：唯一T6`T6-FOCUS60_PREVIEW_SOURCE_CONVERGENCE_READINESS_01`仅QA，不得部署。准确核Vercel项目、Ready Preview deployment及SSO、缺源码SHA阻断，使用原Authority查14修复精确文件、当前源码SHA、合法权限和已有构建门禁；拒绝全量dirty上传或未经许可的素材。下一发布必须另由T0唯一窗口批准Protected Preview-only。
+
+**2026-12-04 · T6 Aqua真实受保护Preview只读归属核验**：仅新增`evals/AQUA_T6_FOCUS60_PROTECTED_PREVIEW_REAL_AUTHORITY_READINESS_QA_20261204.json`，通过正式Vercel只读关联核部署ID、源SHA和SSO状态，核真实审核DB只读条件但不得读取凭据、绕过SSO、发起云或生产写；区别模拟DB API 9/14成功与真实数据入库。若无授权能力标明BLOCK，Seal/Preflight后交T0。
+
+**2026-12-04 · T6 原API Field Authority隔离14项映射验收**：只新增`evals/AQUA_T6_APPROVED_14_API_FIELD_AUTHORITY_ISOLATED_QA_20261204.json`；原`contentRouter`+`compatibility-authority`和Git132/21规则；从原T2已审核QA获取9鱼14个pH/温度数值，模拟DB原Reviewer身份及引用，核200映射+identity缺失或引用未审拒绝；记录真实响应计数、无.env/外网/生产，更不能把模拟数据认作生产审核或真实API读回；必须Scope→Seal→Preflight。
+
+**2026-12-04 · T6 隔离原Bootstrap HTTP验收**：唯一T6 `T6-FOCUS60_ISOLATED_BOOTSTRAP_REAL_ROUTER_HTTP_QA_01` 只新增 `evals/AQUA_T6_ISOLATED_CONTENT_COMPAT_BOOTSTRAP_HTTP_QA_20261204.json`；esbuild内存束装原`contentRouter`，拦截DB/配置依赖，禁止dotenv，loopback随机端口只测原GET接口成功/输入拒绝/审核数据为空时拒绝；不含真实数据库、SSO、Preview。完成无网络外呼、无缓存写入和端口关闭的证据，Scope/Seal/Preflight PASS。
+
+**2026-12-03 · T6本地正式API First Divergence门禁**：只读定位Vite `/api`代理目标、后端服务进程存在性、两GET Route定义及后端依赖。新QA限`evals/AQUA_T6_API_BOOTSTRAP_LOCAL_FIRST_DIVERGENCE_20261203.json`，绝不读出env secret值、不得请求真实Supabase/生产或启动带真实凭据的服务、不得改源码。若无安全隔离环境，只可证明首次连接失败并记录真正的业务API读回仍未完成；最后Scope/Seal/Preflight PASS。
+
+**2026-12-03 · T5 14项已审Catalog字段用户WebKit验收门禁**：独立从当前正式源码起本地Vite3144，用WebKit实际搜索选入9物种逐项检查14项pH/温度的批准值及已审标签，严禁从TS/CLI推定用户网页PASS。截图/DOM证据可以只在内存计算，唯一Repo写入`evals/AQUA_T5_FOCUS60_APPROVED_CATALOG_14_FIELD_REAL_WEBKIT_20261203.json`，浏览器阻断外部请求并完全关闭服务、清空唯一临时缓存。无法定位或展示的字段逐项标明BLOCK。T2 Domain、FieldAuthority与云端不变；后端bootstrap Proxy后续独立First Divergence。
+
+**2026-12-03 · T6当前唯一Aqua源码本机WebKit真实验收**：只在本地端口3143临时启动当前源码Vite，缓存限定一个精确`/private/tmp/aqua-t6-focus60-current-vite-cache-20261203`，全程不调用公网、不部署Vercel/GitHub/Supabase；Playwright现有WebKit2336移动与桌面测试2鱼/3鱼、GH来源、14处已审核展示、移除重算和单鱼空间口径。失败如实写QA，单一进程受控关闭/缓存精确清理。不得宣称实体Safari或受保护Preview已验收，最终Seal/Preflight PASS。
+
+**2026-12-03 · T5家庭用户已审资料真实浏览器验收**：下一唯一`T5-FOCUS60_APPROVED_CATALOG_OVERVIEW_REAL_WEBKIT_READ_QA_01`只能新增一份网页/浏览器结果QA，须核真实鱼类物种概览14个已审pH/水温字段显示、用户二鱼三鱼页面结果与其原因、退回/刷新和不自动加鱼；浏览器打不开则标记真实BLOCK，不得伪装已验。保持未审GH/pH草案隔离，T6 protected Preview后续单独许可。
+
+**2026-12-03 · 家庭水族四字段下一项许可与使用场景QA门禁**：只新增一份`evals/AQUA_T1_FOCUS60_HOME_HUSBANDRY_GH_PH_SOURCE_RIGHTS_QA_20261203.json`，红眼灯/血心灯GH与红绿灯GH/宝莲灯pH四个字段逐项给原始数字对照、家庭适用条件、确切源URL、license是否明确、与既审值冲突、能否按原Reviewer送审。Aquarium Compass公开75份不等于CC0/CC BY授权；许可证不明确只能引用为线索，未批准值不进入规则或页面。旧请求禁重发，最后真实scope PASS→Seal→Preflight。
+
+**2026-12-03 · T1 FishBase原档跨表身份证据验收**：下一唯一`T1-FOCUS60_FISHBASE_SPECIES_STOCKS_EXACT_JOIN_QA_01`核两个原始Parquet SHA、4个唯一SpecCode精确species+stocks内联、GH/pH字段及DataRef，单独保存可复核JSON QA，不接纳无证书目原书页或推断缺失下限。结果是来源身份验证，不是家庭水族GH建议或科学Field Authority批准，禁止同旧requestId重放Reviewer、不改Domain和部署；必须新的scope PASS/Seal/Preflight。
+
+**2026-12-03 · T1原Reviewer标量证据契约修复最低验收**：仅改原Reviewer两精确源码＋专用QA，不新建审核器。模型审核上下文必须显示Catalog目标学名但不能以它证明原来源同物种；GH/pH要求证据独立具备上下限、单位、报告环境/家庭适用性区别和原始引用，不默认强迫捕食/猎物或lifeStage肯定；缺下限仍insufficient/partial而非批准。JSON来源引用校验、已有原始校验、无付费、单次请求防重放、`canPublishField=false`和PairRule禁权不可削弱；对已有两条失败请求禁止再发。仅静态/本地验证，T2/用户网页另验。
+
+**2026-12-03 · 原Reviewer标量字段修复权限边界**：下一唯一T6`T6-FOCUS60_ORIGINAL_REVIEWER_SCALAR_EXACT_OWNER_MAP_01`仅修改原Owner判断器和文档测试、登记两个精确现有Reviewer源码归T1。必须2正例+12跨角色负例+邻近文件拒绝+混合拒绝+原docs test和Seal/Preflight PASS；不允许本轮改GH模型提示词或原Reviewer回执，更不能重试旧requestId。T0以后按独立T1代码窗口修正原`scientificName`证据联结与GH标量专用审查语义，负例仍禁止科学自动升权。
+
+**2026-12-03 · T1独立Reviewer失败也是合格证据门禁**：FishBase已合法非商业私有归档与原Reviewer2/2 Source precheck PASS，真实本地两次source reviewer结果均insufficient，只有SOURCE_SCOPED_REVIEWER_RECEIPT_ONLY，Field Authority/PairRule批准0，不能把来源数字变成新的家庭混养权威。本轮`T1-FOCUS60_GH_REVIEWER_SCALAR_FIRST_DIVERGENCE_QA_01`只读核入参`exactSpecies`和GH标量Reviewer prompt对原水质字段适配的First Divergence、缺失原书页／血心下限，不允许再作同source请求自动重试；任何修改和新Reviewer发单需新证据与独立T0精确范围。
+
+**2026-12-03 · 原Reviewer本地无付费双源单次审核门禁**：T1`T1-FOCUS60_FISHBASE_2_SOURCE_REVIEWER_LOCAL_OLLAMA_01`只用现有原Reviewer，FishBase股票原档精确SHA、2项来源输入`--verify-only`PASS；仅允许使用本机已安装`qwen3.5:9b`，最多两次且无重试，账本与SHA确定的两个回执路径精确allowlist。结果不得写科学审批、扩大许可、正向PairRule、Runtime或生产；血心GH dHMin NULL须保留部分来源状态，不能因模型文本出现1–12就自动填1。失败时立即停止、保留原ledger并只读检查，不伪报成功。
+
+**2026-12-03 · FishBase原数据归档与独立原Reviewer输入准备门禁**：`T1-FOCUS60_FISHBASE_STOCKS_RECOVERY_ORIGINAL_REVIEWER_VERIFY_01`仅限Git根3个精确文件＋原Reviewer允许的外部Aqua-Recovery原版`stocks.parquet`一个精确SHA文件；非商业CC BY-NC、原网页/发行者署名不变。SHA/字段SpecCode/StockCode/DataRef逐条读回；非商业原Reviewer本来仅支持Parquet/PDF，必须用原独立`--verify-only`证据，且模型调用0。原GH 5–19与1–2/pH4–6是来源数值，sp_0218 dHMin NULL不能补1。通过这个门禁不代表Field Authority数值批准或Preview/Production验收。
+
+**2026-12-03 · T6精确Owner接纳/T1交还验收标准**：T6唯一Owner映射精确四条已证正例4、跨角色负例24、相邻文件负例7、混合负例2，文档测试与seal/preflight通过；T0登记T1唯一`T1-FOCUS60_GH_PH_VERIFIABLE_SOURCE_INTAKE_01`五文件，须在新封存基线上真实运行`--check-task-scope --task-id=T1`取得PASS。权限不赋予第三方内容复制许可、不代表原Reviewer字段批准；四字段准入0/4，业务变更与真实Safari/Preview另行验。
+
+**2026-12-03 · T6 Focus60来源文件精确Owner映射门禁**：T0已核验四个确切`evaluation/product/aqua-m2-focus60-gh-ph-*`目标当前未归属，T1 scope check真实BLOCK。新唯一T6任务`T6-FOCUS60_GH_PH_EXACT_SOURCE_OWNER_MAP_01`只在原Owner判断器登记四个T1精确路径并补正反测试，确保额外同目录、后缀、其他角色及混合批次继续BLOCK；通过`node scripts/test-documentation-authority.mjs`、T6 `--check-task-scope`、`--seal`、最终`--preflight`。此权限只授权精确工作文件Owner，不代表第三方HTML可合法复制、独立Reviewer已具备资格或批准。
+
+**2026-12-03 · T1专业来源与原Reviewer资格门禁**：四个目标`sp_0062/gh`、`sp_0218/gh`、`sp_0431/gh`、`sp_0432/ph`必须精确物种、家庭饲养适用、原页面真实版本字节SHA、用权证据、独立Reviewer科学审核和Field Authority最终批准逐层实现。当前原Reviewer仅1项非本批已就绪，四目标0/4，属于SOURCE_HOLD；引用LICG/SeriouslyFish数值不等于批量使用许可或正式科学审批。下一`T1-FOCUS60_GH_PH_VERIFIABLE_SOURCE_INTAKE_01`仅建立来源资格材料和原Reviewer输入，禁止未核版权HTML原文归档、无许可数据复用/模型调用和直接修改Runtime。T2修复的14处已审概览字段仍仅LOCAL_TEST_PASS，网页、Safari、Preview待验。
+
+**2026-12-03 · T0接纳T2受控修复并登记T1下一唯一窗口。** 14处已批准字段概览错误以真实源码运行14/14 PASS（pH7/温度7）、已有正确8处未改、6组两鱼/三鱼Domain风险保持6/6、TypeScript全量检查PASS。仅LOCAL_TEST_PASS，正式网页/移动Safari/受保护Preview尚未验。下一个T1 `T1-FOCUS60_GH_PH_ORIGINAL_REVIEWER_SOURCE_CHECK_01`严格逐条审学名、原始来源和记录级许可、GH/pH适用场景；仅准生成`evals/AQUA_T1_FOCUS60_GH_PH_ORIGINAL_REVIEWER_SOURCE_CHECK_20261203.json`资格QA，不以公共网页引用或模型生成值替代原Reviewer结果，数据新批准仍为0；需要收费或正式Ledger写入须另行精确登记与调用验证。后续T2/T5/T6依批顺序。
+
+**2026-12-03 · T0接纳T2六组approved-only局部QA／下一T2已审核展示消费验收**：旧任务6/6真实服务结果均`caution`，原始证据SHA及3源码SHA验证通过，判LOCAL_DOMAIN_QA_PASS非USER_E2E_PASS。新任务`T2-FOCUS60_APPROVED_CATALOG_OVERVIEW_14_CONSISTENCY_01`仅两精确文件，要求原Catalog公开`reviewed+supported`优先映射混养概览温度/pH，在60重点鱼消除14处9鱼已审字段旧值或“未审”展示，不触动GH、科学阈值、无批准正向PairRule/入缸权限；对未批准或身份held字段须继续保守。六组Domain输出保持一致，来源完整；黄灯“当前条件可加入”是独立未修复安全文案问题，禁止视为入缸许可。T1原Reviewer与后续T5/T6网页Safari、受保护Preview单独验收。证据`evals/AQUA_T0_T2_SIXCASE_ACCEPT_AND_OWNER_HANDOFF_20261203.json`。
+
+**2026-12-03 · T1批量核对→T2真实事实消费验收**：58/60 GitHub taxonomy-only匹配≠家庭水族数据覆盖；外部两仓库只有17/60实际家庭养护档案，13条新候选须在原Reviewer取得独立专业来源签核后才进入Field Authority。当前原批准字段和已审T2 GH仍有效，新增已批准0。T2最低验收：两鱼/三鱼选中后输出四档、可核对pH/GH/群游及行为冲突、给出可执行条件；未审PairRule不自动正向入缸，不靠假绿完成指标。实测只能标本地，不得推定最新预览已更新。
+
+**2026-12-03 · GitHub现成物种资料与60重点鱼实差分**：精确可用外部养护资料去重覆盖17/60，不等于58/60分类匹配；13条候选字段/8鱼及35处来源差异均尚未通过原Reviewer。必须有明确数值、身份、出处、许可和独立专业核对才可提交审核；仅当原Field Authority真实批准后T2才能消费。当前直接T2两鱼三鱼测试：宝莲灯+熊猫鼠黄灯pH边界，红绿灯+红鼻剪刀黄灯GH边界，虎皮+斑马黄灯追鳍，迷你鹦鹉+天使黄灯追鳍/领地，三鱼红绿灯+熊猫鼠+喷火灯黄灯GH边界。不得用GitHub范围直接覆盖这些边界以强行变绿。Aquarium Compass实际文件未取得，尚未核验许可；云与图片仍暂停。
+
+**2026-12-03 · T1/T2家庭用户首先能用的验收目标**：T1在60种常见鱼真实图鉴/详情按物种ID显示已批准的温度、pH、GH、成年体长、群游与最小缸体、专业出处；不得把变种误当原种、把候选/研究草稿误当正式事实，也不能对已有已审资料显示假性资料不足。T2用这同一组已审数据完成实际两鱼/三鱼选鱼→清楚四档结论→解释支撑事实/缺口→针对实际鱼缸给可执行条件，弱证据只能谨慎/资料不足不自动绿灯。前60鱼/1770组合绿358黄857红555灰0均为初筛而非用户完整验收，其中157行为证据仍待审、直接批准正向PairRule=0，必须真实页面逐案例确认。T3 RAG仍保留后序，不作为当前唯一写入阻断；云端与图片排除当前产品主线。
+
+**2026-12-03 · 产品三条核心体验验收**：(1) 物种页面：常见家庭鱼身份和已审核温度/pH/GH/成体尺寸/群游、出处一致，未审核字段显示待核，重点60鱼按有效审核事实覆盖率评估；(2) 混养：用户实际选两鱼或三鱼→看懂绿黄红灰及支持事实→结合鱼缸条件给出可执行调整，已审直接配对缺口不能靠猜填补或假绿；(3) RAG：新鲜真实养护问题走正式API检索→Writer→独立Reviewer→正确引用→限时首答及连续追问，记录404/403/超时First Divergence，不把本地特殊脚本过关当正式上线。仅在真实网页/正式API版本成功才USER_E2E_PASS。云端同步和图片不列本轮开发P0。
+
+**家庭用户五条主链的交付验收（2026-12-03 生效）**：图鉴必须经实际页面看到正确身份与已审核养护事实；两鱼/三鱼必须真实点击得到初筛与当前鱼缸分别的结论、黄灯需确认、红灯阻断、未经审核不假绿；鱼缸必须创建→设置→已有鱼/备选→保存→刷新→登录后云端→第二设备恢复且字段/数量一致；RAG需用未知新问题走正式API Writer→独立Reviewer→真实引用→首答可用、限时内返回；最新网站需受保护Preview真实SSO与Safari浏览器测试。仅后者的完整实际证据可标`USER_E2E_PASS`，单元/隔离/本地模拟都只标`LOCAL_TEST_PASS`，QA封存数量不再作为产品完成度指标。当前云端预检是`LOCAL_TEST_PASS`，云端迁移`NOT_DELIVERED`。
+
+**2026-12-03 · 云端Repository写入第一阶段权限与验收**：T4对两文件的精确Owner已接纳；首轮开发只允许明确调用后读取真实云端的已有鱼缸、对比本地身份和数量、输出无损迁移预检，不对用户记录产生服务器写入、不在登录时自动启动、不提前置`cloudMigrationConfirmed`。错误和疑似重复必须返回待处理，后续冲突审批/幂等写入/写后读回另立阶段；不能因为本地UI标签显示而断言云端已通。
+
+**2026-12-03 · 云端迁移正式产品门禁**：真实本机鱼缸保存、审批条件及双视口状态已PASS；已登录但本地有数据仍local，必须在正式Repository层解决无损迁移和真实云端写后读回。T4契约规定明确确认、远端预读及冲突处理、稳定幂等、ID映射/关联关系和局部失败不清理本地；先T6精确源码Owner映射与负例PASS，再T0批准单一T4写入窗口。Preview/Production仍不可因本地成功而上线。
+
+**2026-12-03 · 鱼缸存储状态UI已验收，下一项无损云端**：真实Chrome390/1440通过本机状态可见、建缸尺寸保存刷新，云端模式没有实账号证明，绝不宣称数据已同步。下一T4只读必须给出原Repository分流First Divergence及最小安全迁移契约；迁移期间保留本地副本、用户明确触发、远端先读取、版本冲突拒绝覆盖、幂等写入、成功读回才能记`cloudMigrationConfirmed`。之后单独分配源码与真实测试账号窗口。
+
+**2026-12-03 · 鱼缸存储模式不误导用户**：源码实测登录有历史本地记录时仍选local。T5最小修复需在鱼缸信息区显示真实本机/云端/未知状态，不承诺已上传；保存/刷新不重置已有鱼，移动端不遮挡编辑按钮。成功的登录态只说明有session，不允许擅自调用云端迁移。
+
+**2026-12-03 · T4本地真实鱼缸产品闭环 PASS**：手机390 25°C/pH6.5/GH6、红绿灯原住+熊猫鼠黄灯解释不能直接加入、宝莲灯红灯拒绝；桌面1440黄灯已有生物录入必须二次确认才改变保存状态，刷新读回。下一必须定位“已登录但本地已有记录”仍使用local存储的模式选择、数据迁移/权限提示和无损恢复；本阶段只读QA，生产云端无写操作，不能宣称云端成功。
+
+**2026-12-03 P0家庭水族用户真实闭环**：T4需在真实移动/桌面Chrome完成有体积和水质的鱼缸→已有鱼→建议新增→黄灯展示风险及明确确认→红灯不可绕过→本地读回，检查没有自动入缸、不会用未经审核资料显示适合；明确记录未测的生产云端及Safari。图片版权另作发布门禁，不妨碍本地闭环开发。
+
+**2026-12-03 · Geist静态字体许可证包**：原postbuild脚本经精确SHA和Owner Guard安全修改，SIL OFL-1.1原文按上游SHA随完整构建发布包生成，1178件且1095旧媒体SHA一致、原项目dist未动，本地PASS。不代表1090张WebP和2个SVG有许可，不代表本地代码已上线。下一T5`T5-COMMONS7_AND_LOCAL_ORIGINAL_RIGHTS_BATCH_QA_01`只读对7 Commons与两组本地源图批次权利提供可核验记录或明确缺口，再以受保护Preview与Safari单独验证。
+
+**2026-12-03 · 字体许可修复源文件门禁**：T6唯一精确postbuild路径Owner映射已通过1正例/6反例/2邻接反例与原Authority测试；可在下一独立窗口修改一个脚本，追加font license文本可读公开路径并验证源SHA、构建静态文件和主目录dist不变，绝不因此放宽图像版权或生产发布。
+
+**2026-12-03 · 编译收尾脚本写入资格**：必须先运行T6 exact owner-map任务，证明`scripts/prune-vercel-static-assets.mjs`由T6拥有且其他所有Owner/近邻路径仍被拒绝；原脚本SHA`6c30f24db390f31bc73ba705637cc58f97fa416f6ec81d43f84b78bb28caa33c`应保持不变。成功后才能执行已暂停的字体OFL许可证附带工程，不以T0文字任务登记代替实际Owner guard。
+
+**2026-12-03 · T5素材原图路径审计/独立字体许可工程门禁**：60重点鱼中53原图本地可追溯、7条Commons远程来源未确认具体授权；118养护WebP对应59张PNG原图，仍缺逐来源发布权利。T6只修Geist字体文件发布时缺少OFL许可证文本的问题，并以固定版本和精确许可证SHA受控验证。保留原有构建删除未经签核养护素材的功能；不得通过删除全部972物种WebP虚假关闭素材许可。Preview HOLD，Production BLOCKED。
+
+**2026-12-03 · 公共素材发布门禁**：T6已证明1,095个实际媒体资源SHA与本地源文件1:1一致。972物种WebP、118养护WebP、2 SVG的复制存在不等于许可已批，全部保留待确认标识；3 Geist字体上游SIL OFL-1.1可追溯但静态包缺许可声明，不能把字体证据扩展到图片。T5下一只读`T5-FOCUS60_MEDIA_PROVENANCE_AND_SAFE_FALLBACK_QA_01`需要交付60常用鱼的批次源图权利/衍生链和用户看得懂的安全占位方案，严禁为了发布把所有鱼图片移除。前端/混养/鱼缸真实浏览器测试已验部分不等于云端SSO/正式权限/Safari验收。
+
+**2026-12-03 T6发布候选验收：** 最新固定源码62/62 SHA、隔离完整1177文件+Chrome六组+TS/disclosure PASS；孤立管理接口已修。实际授权仍HOLD：81养护图全部未批准但0进入构建，其他1090 WebP与SVG待权利差分；私有审查文稿已做定点扫描而全量来源ID还需复核；SSO配置开启不代表实际用户/管理员登录测过。下一`T6-PUBLIC_ASSET_RIGHTS_CUTLINE_01`仅证据，产出每公开资源精确SHA和许可分类及可隔离安全候选，不允许自动发布。
+
+**2026-12-03 · 家庭养鱼主线本地集成验收**：T5物种身份、已审核资料防假绿，T2两/三鱼黄红判断与防误入缸，T4实际Chrome创建缸/尺寸/目标水温/pH/GH/客观已养sp_0431记录保存刷新PASS、缺缸数据时UI阻断。已验为本地持久化，无云账户数据库回执；未完成黄灯真实Modal点击与Safari。下一T6`T6-FAMILY_PREVIEW_SOURCE_SSO_RIGHTS_READINESS_QA_01`只做精确发布候选、私有来源／版权／SSO真门禁差分，不能虚报本地=生产或默认强制通过素材授权。Preview HOLD、Production BLOCKED。
+
+**2026-12-03 · T4本地鱼缸链路阶段验收**：真实Chrome本地创建、60x30x35尺寸保存、刷新读回、原种sp_0431已有鱼记录一条、刷新仍准确，全PASS；T2实际planned-addition中黄灯未确认拒绝、红灯无条件拒绝，实际用户页面风险确认待验。下一T4`T4-WATER_PARAMS_CAUTION_MODAL_LOCAL_BROWSER_QA_01`只证实温度/pH/GH与底层审核链消费、Modal确认，不写源或云端；之后受保护Preview/真实账号与Safari仍单独门禁。
+
+**2026-12-03 · 真实家庭水族主线集成验收转向T4**：已通过T5图鉴原种/品系真实身份区分和真实两三鱼展示（4图鉴+2混养Chrome、tsc/disclosure/1177文件隔离build）。下一T4`T4-REAL_TANK_SAVE_REFRESH_REVIEWED_PAIR_QA_01`必须报告从创建缸、设置体积水温、水质、添加备选鱼到保存/刷新/恢复的第一处不闭环；已审核字段才可形成肯定性混养条件；任何仅本地/离线测试不得冒充登录后Production保存。项目三源：T1 Field Authority、T2 Domain、T4 Tank repository／UI，严禁新审批或未经允许直接上生产。Preview HOLD、Production BLOCKED。
+
+**2026-12-03 · T0 精确图鉴品系身份选择验收窗口：** T6已证`sp_0155`已审21–25℃/pH5–7.5/≥40L与`sp_0431`已审20–26℃/pH5–7/≥54L没有领域事实矛盾；实际错误是组内模糊匹配`sp_0155`先于完全匹配`sp_0431`。T5必须执行精确名称/学名/ID优先选择，对用户搜索“红绿灯”和“长鳍红绿灯”、手动切换品系各验证精确ID和水质范围；两鱼/三鱼规则、披露、tsc与真实390/1440 Chrome回归不得倒退。T5任务范围仅一个图鉴UI源码和QA，不得修改科学审查/补新论文。Preview HOLD，Production BLOCKED，实际Safari/鱼缸保存另验。
+
+**2026-12-03 · T0物种详情最终用户端LOCAL验收**：受保护SpeciesDetailDialog与实际`Encyclopedia.tsx`图鉴路径均获独立T5单文件QA与SEALED_LOCAL。琥珀灯未审水温/pH必须待核验；红绿灯已审显示审核来源标签；列表不直接从raw温度宣称加热必需；缺最低水体/体长不得编造数值。Chromium/Chrome390和1440真实搜索、选卡及两鱼/三鱼回归、TS/disclosure/五阶段build均PASS；**但Browser运行期审核数值不一致仍BLOCK发布**，下一T6`T6-REVIEWED_DISPLAY_RUNTIME_REVISION_QA_01`仅差异原因证据QA，不能把本地成功当SSO Preview或Production完成。物种源码guard仍uchg，旧UI-action契约失败为先前已存在；实体Safari、版权、真实Role 403/200分别HOLD。
+
+**2026-12-03 · 真实图鉴入口额外P0精准修复**：独立`SpeciesDetailDialog.tsx`已核来源UI修复有单文件SHA/uchg重锁、披露PASS、tscPASS及Chrome两鱼/三鱼PASS。但`Encyclopedia.tsx` selectedGroup Dialog仍直显 raw`fish.waterTemperature/phLevel/tankSize`及22–28、6.5–7.5、30L默认与加热肯定文案，琥珀灯已在Chrome390真实搜索点击复现。下一`T5-ENCYCLOPEDIA_LIVE_ATLAS_REVIEWED_FIT_01`需证真图鉴路径的琥珀灯未审核显示待核验、红绿灯已审水温/pH仍显示正确，卡片加热不再由raw触发，缺已审水体/成鱼尺寸不造数；不能改T1/T2或最终入缸门禁。披露+tsc+真实Chrome390/1440图鉴与两/三鱼回归、保护文件仍uchg、Preview/Production未部署。
+
+**2026-12-03 · T0锁定T5详情局部假阳性修复验收**：原`SpeciesDetailDialog.tsx` SHA `d3a4ea5c…` 有`uchg`，先外部备份+精确源SHA+Owner，再只对原文件临时`nouchg`→版本栅栏编辑→即刻`uchg`。琥珀灯（25°C/pH6.5）无已审范围必须显示信息待核而非`ok`；红绿灯已审核温度/pH不得误降级；缺水温不许0-99默认匹配；加热/水体不应用待审科学原值作肯定性结论；高级折叠加`advanced_data`以使`node scripts/verify-disclosure-contract.mjs`PASS；完整`npm run lint`和Chrome1440/390两/三鱼实际交互PASS。T5不得改Domain和任何审批，生产发布仍HOLD。
+
+**2026-12-03 · T0真实浏览器验收结论**：T2客户端孤儿请求已隔离且runtime fetch0；T6旧HEAD后端与新JS物理包前后端可选科研Inbox路由一致，五阶段build PASS、1177完整静态扫描PASS、来源许可仍独立HOLD；T5实Chrome158桌面1440/移动390：图鉴、混养、鱼缸欢迎页、管理员页可达，2鱼红绿灯+熊猫鼠谨慎、3鱼加宝莲灯不推荐且3组配对，均不自动入缸，无横向溢出及JS异常；但本轮为**本地静态构建、不含真实认证和后端数据**。实体Safari/受保护Preview、真实鱼缸保存刷新、后台角色403/200与未审图片权利不算PASS。下一T5`T5-SPECIES_DETAIL_UCHG_FALLBACK_READONLY_QA_01`只能只读报告详情参数默认值和OS uchg门禁。Preview HOLD／Production BLOCKED。
+
+**2026-12-03 · T0 API源契约验收与UI真浏览器窗口**：T2服务改为本地fail-closed（0 fetch，tsc PASS），T6从固定HEAD+SHA全五阶段build PASS，1177静态文件全部SHA扫描、已知私有来源/说明/Care图零命中，浏览器JS失配研究路由0且旧后端0，95项原后台入口仍在。**仅隔离LOCAL版本对齐PASS**；下一T5`T5-REAL_BROWSER_UX_AFTER_ROUTE_ALIGN_01`只生成一份实际Chrome1440/390网页验收证据，不操作OS uchg、不更改Domain、不伪造Safari或Production结果。真实Safari、实体设备、管理员403/200、其它素材许可独立BLOCKED；Preview HOLD、Production BLOCKED。
+
+**2026-12-03 · T2 API孤儿请求的源码修复：LOCAL PASS。** 新源SHA`8f94dd2f…`，`getFieldReviewInbox`在本地明确拒绝且实际fetch0，旧管理员页catch为待审；95条原接口不改、tsc PASS、科学审批0。下一T6`T6-RESEARCH_INBOX_ROUTE_ALIGNED_ARTIFACT_QA_01`仅两份QA输出，要在真实隔离前端JS与旧HEAD服务器API物理包证明请求完全消失、其他路由未误删、私有资料不泄漏。构建通过也不等于Vercel Preview已部署，真机Safari和其余许可证单独验收。Preview HOLD／Production BLOCKED。
+
+**2026-12-03 · T0明确API版本闭包路径**：T2报告6份HEAD和当前SHA均匹配，前端服务确实调用HEAD后端不存在的`research-field-review`，当前后端版本虽有路由，却依赖未获数据再分发批准的私有文件。原页面已有catch回退状态，故选择最小可逆的T2前端服务隔离，避免为可选审核工具增加发布私有依赖。下一独立T2窗口必须验证：不存在网络请求、95行原审核入口仍保留、前端不把待审信息标记为已批准、tsc PASS；T6随后独立构建物理前后端接口匹配、静态隐私；T5再进行受保护Preview/真实设备体验验收。后台真实403/200及云函数仍NOT_TESTED；Preview HOLD／Production BLOCKED。
+
+**2026-12-03 · 用户三项优先级阶段性验收结果**：(1) T6实际完整HEAD+SHA隔离build与1177文件隐私LOCAL PASS，因前端调用`research-field-review`但HEAD服务器路由缺失而SOURCE CLOSURE FAIL，不准发版；(2) T5黄灯文案分层8/8与tsc PASS，仅presentation，未改变引擎；Safari、SpeciesDetailDialog uchg仍HOLD；(3) T2真实60鱼1770对358初筛绿拆201无missingData和157行为未审，T1前24个初筛候选及两边缘组均无获批正向直接PairRule，真实入缸绿灯许可不得据此批准。下一T2`T2-ADMIN_RESEARCH_ROUTE_SOURCE_CONTRACT_QA_01`限1份原后台路由差分QA；之后T6单独收敛候选，T5真机和T1已审直配继续独立执行。Preview HOLD，Production BLOCKED。证据`evals/AQUA_T0_THREE_PRIORITY_DELIVERY_AND_NEXT_API_ROUTE_QA_20261203.json`。
+
+**2026-12-03 · T0真实家庭鱼201初筛候选接纳：** T2重算源SHA及1770组结果PASS，201组无基础缺项、157组行为未审，直接认可正向PairRule=0，所以**没有新增真实鱼缸入缸绿灯授权**。下一T1`T1-FOCUS60_EXISTING_DIRECT_SOURCE_QA_01`仅验证前24个现有社区鱼候选及2组边界组合的原始合法来源能否用于直接配对，结果必须输出APPROVED/PENDING/NO_DIRECT_EVIDENCE且无自动签核，不得扩野外论文，T2后续单独接收审核。T5黄灯解释8/8＋tsc已PASS，Safari及物种详情uchg仍待验收；源闭包/素材/实际403200独立HOLD。Preview HOLD、Production BLOCKED。证据`evals/AQUA_T0_T2_GREEN_ACCEPT_T1_SOURCE_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0 T5与60鱼绿灯基线**：T5精确UI copy-only 8组规则分类与项目TypeScript PASS，红灯/绿灯severity不变，物种详情Mac uchg与真实Safari未解。T2用原真实脚本复算60/1770组合：358初筛compatible中201无缺口，157仍有`behavior_evidence_unreviewed`，当前真实可入缸正向规则审批0；宝莲灯熊猫鼠pH边缘及红绿灯红鼻剪刀GH边缘不得强行绿。下一T2`T2-FOCUS60_REVIEWED_PRELIM_GREEN_QA_01`限一份候选证据，不改科学数据；T1随后只从既有合法来源审核直配配对依据。Preview HOLD/Production BLOCKED，独立服务端路由闭包与Safari/素材仍BLOCK。证据`evals/AQUA_T0_T5_ACCEPT_T2_GREEN_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0发布候选局部验收结论**：T6真实固定HEAD隔离五阶段build PASS、全部1177静态文件SHA/已知私有标记扫描PASS，但正式路由闭包FAIL：前端加载`research-field-review`，HEAD后端不包含新版路由。后端独立T2归属尚未发布接纳，不能自动增补。下一T5`T5-CAUTION_EVIDENCE_VS_RISK_UI_01`只改结果呈现组件及一份验收报告：黄灯中`catalog_temperament_caution`和`screening_science_review_pending`不能直接等同具体已审核配对危险；包含其他实际规则时必须保留风险，红灯硬阻断与绿灯筛选权限不变，分别对两鱼/三鱼返回真实可理解原因。物种详情uchg单独处理。后续T2/T1恢复有证绿灯，不做论文扩大。Preview HOLD、Production BLOCKED。证据`evals/AQUA_T0_T6_BUILD_ACCEPT_T5_CAUTION_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0接纳T1+T6可选后台本地验收但不授予发布权限**：T1明确论文CC BY4=2/2可佐证、原行版权签核0/2、独立科学批准0；T6 HEAD旧0项与当前1项仅待审的fail-closed、匿名无token 401实际本地PASS，管理员503只在现有源码校验而非真实登录后HTTP测试。决定可选研究审核队列不得硬绑定家庭鱼类用户体验；下一`T6-CLEAN_RELEASE_SOURCE_CLOSURE_ISOLATED_QA-01`只两份QA文件核验Git HEAD与SHA闭包及隔离真实构建，未验证远端或权利仍FAIL/HOLD，严禁将私有研究JSON放入前端。需后续独立验证实际非管理员403/管理员200、实体Safari、其它图片/第三方版权与Host原子租约。Preview HOLD、Production BLOCKED。证据`evals/AQUA_T0_OPTIONAL_INBOX_QA_ACCEPT_SOURCE_CLOSURE_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0来源权利与发布隔离验收：** 两篇来源文章本身CC BY4许可证证据充分，但Aqua原导入行2/2仍处待审、独立科学批准0、家庭群游数量不得按实验研究猜测；T1证据本地核对通过。由于相关私有队列为**后台可选待审核能力**，不把它的出版签核自动扩大成Aqua家庭水族主功能上线的通用前置条件；需要T6下一`T6-OPTIONAL_ADMIN_INBOX_FAIL_CLOSED_RELEASE_QA-01`独立证明干净候选里的服务器模块依赖闭合、缺失私有队列会限制后台入口但不误开放公开内容、任何原始JSON不进public。云函数实际读回和403/200尚未测试，Safari及其余素材权利仍未通过；Preview HOLD/Production BLOCKED。证据`evals/AQUA_T0_T1_RIGHTS_ACCEPT_AND_ADMIN_INBOX_OPTIONAL_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0双阶段验收结论：** (1) T2服务端current=1 pending、HEAD=0失配与资源缺失皆fail closed，12类原始元数据不输出，来源/科学不获批准；(2) T6真实esbuild仅内存406输入，私有管理端代码在bundle但队列JSON不是静态输入，Vercel未配置明确includeFiles，云函数文件包含NOT TESTED且不可宣称发布PASS；(3) T1原队列的两个来源license元数据缺失，权利复核未完成。下一仅T1`T1-PRIVATE_QUEUE_SOURCE_RIGHTS_QA-01`产生1份有限权利核对证据，后续验证合法private function输入、后台真实403/200、实体Safari与静态许可。Preview HOLD、Production BLOCKED。证据`evals/AQUA_T0_PRIVATE_QUEUE_RUNTIME_ACCEPTANCE_AND_RIGHTS_NEXT_20261203.json`。
+
+**2026-12-03 · T0验收T2私有服务端读取测试：LOCAL PASS（不是线上可用性PASS）**：HEAD旧队列0、工作区待审1、丢失文件、12私有字段隔离、管理员鉴权中间件静态检查均真实PASS；无有效Token则403/200 NOT TESTED。下一唯一T6`T6-PRIVATE_REVIEW_QUEUE_PACKAGING_PROOF_QA-01`仅两份包装证据，必须区分服务端代码被bundle引用、私有原文件实际被Vercel追踪、公共dist中是否泄漏三种不同结论；禁止复制原科研队列以修复打包。T1私有记录许可证及科学尚PENDING，项目仍HOLD。证据`evals/AQUA_T0_T2_RUNTIME_READ_ACCEPT_T6_PACKAGING_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0私有队列精确Owner PASS，T2读取验收登记**：T1唯一业务Owner精确治理生效，其他6角色与5邻近路径和2混合批次拒绝通过；仅允许T2`T2-PRIVATE_REVIEW_QUEUE_SERVER_READ_QA-01`新增一测试脚本及一证据，测试实际HEAD空队列是否fail closed、当前1条是否仅pending、runtime文件缺失是否fail closed，静态路由保护与原队列SHA不变；不得将队列视为可发布或科学许可。随后T6隔离私有打包证据，不能复制原始文件至public/dist。有效403/200、Safari和T1权利仍待验收。证据`evals/AQUA_T0_PRIVATE_QUEUE_T2_RUNTIME_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0私有队列归属与使用权决策（发布许可未授予）**：`evaluation/product/compatibility-research-review-queue.v1.json`明确T1唯一可写来源/待审科研资产，T2只有认证后台的白名单读取使用权，T6仅进行受控打包测试，严禁任意角色自动科学/版权批准。队列HEAD版0条、工作区1条且SHA不同，后台模块仅业务投影并非运行时资源打包证明；两个来源无已核验可再分发许可证、用户研究群大小没有家庭最小饲养数量审批。下一`T6-PRIVATE_REVIEW_QUEUE_EXACT_OWNER_MAP-01`仅变更两治理脚本和一证据，要求T1正例、T0/T2/T3/T4/T5/T6跨Owner负例、相邻路径拒绝和混合batch拒绝PASS，之后分开T2行为与T6私有打包测试。不得公开原JSON、原Reviewer95条、带来源的未经审核材料；Preview与Production保持BLOCKED。证据`evals/AQUA_T0_PRIVATE_QUEUE_OWNER_RIGHTS_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0接纳T2审核队列只读QA LOCAL_PASS**：固定SHA的源码+队列未修改，真实投影1/1通过，28/28篡改输入被拒绝，注入私有字段剔除、缺失manifest关闭均PASS；`adminRouter.use(requireAuth,requireAdmin)`源码存在，非管理员403与管理员200**不能由静态证据冒充实测**。同时HEAD审核队列0条、当前工作区1条，HEAD队列投影实际抛`RESEARCH_REVIEW_MANIFEST_UNSAFE`，构建PASS不能替代部署后的可用性。下一`T6-ADMIN_INBOX_RUNTIME_INPUT_CLOSURE_QA-01`精确只能写两份差分证据，需证明SHA与服务端资源归属，不能自动发布待审数据；公开文件及素材许可证另验。Preview HOLD／Production BLOCKED。证据`evals/AQUA_T0_T2_ACCEPTANCE_RUNTIME_CLOSURE_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0接纳T6精确归属修复，并为T2登记仅QA窗口**：`apps/api/src/compatibility-field-review-inbox.ts`被精确识别为T2 Owner，7角色既有回归与13项正反范围测试PASS，来源SHA `368128a23478d1…`未变。新窗口`T2-ADMIN_INBOX_READONLY_SOURCE_QA-01`只能创建`scripts/test-aqua-m2-admin-review-inbox-readonly.ts`和`evals/AQUA_T2_ADMIN_INBOX_READONLY_SOURCE_QA_20261203.json`，对单条只读待审核task的真实文件读取、禁止promotion/Authority/PairRule、字段剔除、来源SHA和内部ID不泄漏、身份和来源篡改等负例形成可复现测试。禁止修改原业务模块或审核队列；成功仅意味着T2本地只读投影安全，不授予科学审核或发布权限。尚未获得真实非管理员403／管理员200、实体Safari、素材授权、封闭源版本。Preview HOLD / Production BLOCKED。证据`evals/AQUA_T0_T2_INBOX_SOURCE_QA_REGISTRATION_20261203.json`。
+
+**2026-12-03 · T0物理静态隐私局部验收与Owner映射范围**：T6最终1177文件全扫描私有17 ID/71长说明/未准Care图0命中，原62源码完整build FAIL；诊断补`apps/api/src/compatibility-field-review-inbox.ts` SHA `368128a23478d1037071a281cebc5b08a0e06fd7a5059362b2408d629a802756`之后完整build与tsc PASS，但非正式发布许可。T0指派此文件业务Owner=T2，登记唯一T6`T6-ADMIN_INBOX_EXACT_OWNER_MAP-01`只改两个指定治理校验脚本与`evals/AQUA_T6_ADMIN_INBOX_OWNER_MAP_QA_20261203.json`，要求精确T2正例、非T2负例、相邻API路径阻断并保持已封存7角色Owner回归。管理员实际403/200、实体Safari、其他静态资产版权及正式闭包尚NOT TESTED/HOLD；磁盘0.338 GiB低于2GiB，不准额外大型构建。证据`evals/AQUA_T0_API_INBOX_OWNER_REGISTRATION_20261203.json`。
+
+**2026-12-03 · T0对T6已封存两份证据执行独立验收：LOCAL_SHA_AUDIT_PASS（不是发布PASS）**：两份证据SHA `8258960ccd03d863…`、`3e326b8d169834dc…`；实际62/62源码SHA匹配，旧37中的28匹配/9过期，另25项不在旧37；客户端API transport纠正分类，服务端路由与原95 JSON继续私有。只登记T6 `T6-PHYSICAL-DIST-PRIVACY-AUTH-QA-01` 独立窗口，项目内只准写`evals/AQUA_T6_PHYSICAL_DIST_PRIVACY_AUTH_QA_20261203.json`、`evals/release-candidates/aqua-t6-isolated-dist-qa-manifest-20261203.json`。通过条件：隔离候选依赖闭包与源SHA完整；真实物理dist的JS/HTML/CSS/所有public资源不含私有draft ID/说明/原95 JSON；81项未批准Care图片实际缺席；管理员无Token 401、合法非管理员Token 403、合法管理员Token 200，缺合法身份即NOT_TESTED；磁盘安全与无源码越权。实体Safari、SVG/public及第三方许可签核留给独立窗口，Preview与Production均未获批准。证据`evals/AQUA_T0_T6_SHA_ACCEPTANCE_AND_RELEASE_QA_DISPATCH_20261203.json`。
+
+**2026-12-03 · T0 发布准备拆分与T6精确证据任务登记，非发布许可**：以最新HEAD `500e60f9…` 为唯一锚，旧37包28 SHA匹配、9过期，另25个变动前端路径，62项仅审计超集。T6 `T6-RELEASE-CANDIDATE-EXACT-SHA-01` 严格只写 `evals/AQUA_T6_RELEASE_CANDIDATE_EXACT_SHA_20261203.json`、`evals/release-candidates/aqua-t6-release-candidate-exact-sha-20261203.json`，必须给出全路径SHA、tracked/untracked和client/server-only分类、与旧37差分、私有Reviewer原数据隔离、权益资源排除说明，并列明PASS/FAIL/NOT TESTED；不能直接纳入62文件或声称发布候选PASS。现有Vite内存隐私负例PASS，但实际物理dist公开资源扫描、非管理员403／管理员200、实体Safari、图片/SVG及依赖商用权利均NOT TESTED／HOLD，Preview与Production不得发布。T0证据 `evals/AQUA_T0_RELEASE_GATE_SPLIT_AND_T6_REGISTRATION_20261203.json`。
+
+**2026-12-03 · T0 关闭管理员审核资料静态泄漏专项并形成正式交接**：T6精确Owner映射、T2已鉴权管理员95项只读API（两文件）、T5管理员单页异步消费（三个独立写入窗口）均 `SEALED_LOCAL`；T6独立QA `SEALED_LOCAL`，真实Vite生产模式 `write:false` 编译出71个JS chunk，原始Reviewer全15条draft记录对应的17项来源ID、71条内部审核说明在编译输出皆0命中，原 `catalogFieldReviews.ts` 与95项原JSON模块均未进入浏览器，原95审核数据 SHA `66a5c447…` 不变。原科学审批、新PairRule及Production数据库均零写。**当前没有活动T1–T6源码写入窗口**，仅由T0按Authority另行注册；可发布版本仍须完整clean-HEAD SHA候选、实际dist静态素材复制与权利守卫、真实有效管理员200/非管理员403及实体iPhone Safari验证。旧release37有9个SHA过期、另25个前端变动路径，62文件只是审计候选而非合法发布包；目前81张Care图全部不可发布（76待审＋5阻断），公开资产/SVG权利及依赖许可证独立签核未完成。证据 `evals/AQUA_T6_ADMIN_FIELD_REVIEW_FULL_PRIVACY_QA_20261203.json`、`evals/release-candidates/aqua-t6-admin-review-safe-client-manifest-20261203.json`。Preview HOLD／Production BLOCKED；Host层硬互斥仍未实现。
+
+**2026-12-03 · T0 在T5独立SEALED_LOCAL后登记T6全面隐私与发布前QA窗口。** Authority `5cdf6d22bb790b5b58e372c2339057976f739119a5091b5cb1c3d546b9f7fefd`、HEAD `500e60f9…`，T6 Owner已映射、T2鉴权只读API两文件和T5单页面均分开封存；95项原Reviewer JSON SHA `66a5c447…`未改，T5内存3327模块bundle的17个draft source ID和71条长审核说明皆0命中。T6任务 `T6-ADMIN_FIELD_REVIEW_FULL_PRIVACY_QA_01` 仅可创建自己的QA证据和版本manifest，源码零写入。需核对全部17ID、源文件可达性、API auth/缓存、已核验SHA、旧37覆盖差分与构建资源，审计图片/SVG/外部许可证；**必须**有真正Vite发布JS/HTML/资源全扫描与真实Safari、独立权利签核才能进入受保护Preview，不能从esbuild内存结果推断正式上线。Mac剩约1.2GiB，低于已设2GiB安全门槛禁止挤占磁盘；Production独立阻断。
+
+**2026-12-03 · T5 管理员95项审核静态JSON已改为鉴权异步读取，本地隐私负例PASS**。唯一修改 `src/pages/CompatibilityAdmin.tsx` SHA `0f996bdd32b6070eda6ad9909d40e0582ba6b47c6b3e088b6df018d20626d32e`，使用T2已封存 `getM2FieldReviewBatch()`，仅管理员API返回原95行；前端增加 loading、失败提示、重新加载、无数据不伪装已审，保留六类筛选（Focus60/历史20/全部95/无记录61/unknown25/草案9）、已审核/未就绪统计和引用展示。`npm run check:api`、`npm run lint`、旧95行证据和20项重点筛选用例、T5精确写入范围/git diff check PASS。**esbuild write:false 全前端内存3327模块扫描**：原始 `src/data/generated/aqua-m2-95-field-review-batch-20261128.json` 和 `catalogFieldReviews.ts` 都不可达，原Reviewer的15条draft记录/17个唯一来源ID **0命中**，71条长度≥32的原内部conflictNotes **0命中**。该结果仅证明受测内存bundle，不是生产Vite全资源负例。旧 `scripts/test-aqua-m2-focus60-review-admin-20261130.ts` 文件不存在，未执行，也尚未获得带真实管理员会话的页面请求/实体Safari测试；不应冒充交互PASS。T2服务器批次需独立合法使用权/真实401/403和受保护Preview联调，使用权及素材签核尚未通过，磁盘剩约1.1GiB，Production/Preview HOLD。下一T0单独登记T6发布负例QA，禁止对现有DIRTY主工作区直接发布。
+
+**2026-12-03 · T0 在T2已封存95项鉴权只读端点后登记T5单页消费者独立窗口。** Authority 基线 `c4a9939cec84afce901511d992e937f659aea0d05cfa716dffbcce4e5a42dcfc`、HEAD `500e60f9…`，T2服务端 `GET /admin/compatibility/field-review-batch-95` 在现有`requireAuth+requireAdmin`下，只读返回原95行、61/25/9摘要，源JSON未改，TS及欠缺登录401测试PASS。下一唯一可写 `T5-ADMIN_FIELD_REVIEW_ASYNC_CONSUMER_01` 精确 `src/pages/CompatibilityAdmin.tsx`，必须删除 `src/data/generated/aqua-m2-95-field-review-batch-20261128.json` 的静态导入，改 `compatibilityAdminService.getM2FieldReviewBatch()` 异步鉴权查询，加入加载/错误/重试和缺失时阻断展示，保留原95项筛选、审阅来源状态、只读功能与对用户不自动晋级。T5封存后T6才可重扫全部17项草案私有来源ID、原JSON是否不在浏览器入口、真实Vite、资源许可和Safari。磁盘余量不足2GiB，不得强制大型构建；Preview/Production仍禁止发布。
+
+**2026-12-03 · T2 管理员95项只读鉴权数据接口已本地实现并通过验收。** 仅 `apps/api/src/routes/admin-compatibility.ts` 与 `src/services/admin/compatibility-admin.service.ts` 两文件变更，利用已存在 `adminRouter.use(requireAuth,requireAdmin)` 下的 `GET /admin/compatibility/field-review-batch-95` 返回原 `aqua-m2-95-field-review-batch-20261128.json` 的完整95行和原summary；设置 `Cache-Control:private,no-store`、`Vary:Authorization`，不新增审批或写库接口。原JSON SHA `66a5c447…`不变，61项无审核、25项审核未知、9项草案不升级，批准科学字段/正向PairRule新增0。`npm run check:api`、`npm run lint`、T2精确范围、git diff check、真实Express鉴权中缺失令牌401/缺失管理员请求401、该路径只注册GET等本地PASS；尚未凭有效非管理员Token执行真实403集成回归，不能声称远端鉴权部署已验收。**T5管理员页面目前仍静态导入95项JSON，整个浏览器10/17私有ID依然泄漏**。T2独立封存后由T0登记T5仅 `src/pages/CompatibilityAdmin.tsx`，保留原95行条件筛选和来源提示并增加载入／错误／重新加载状态。后续T6全17项负例、真实Vite/图片许可、Safari验收，Preview仍HOLD。
+
+**2026-12-03 · T0 在T6精确Owner映射 SEALED_LOCAL 后登记T2独立管理员95项只读数据通道。** 最新基线 `c25e34585423f81d1094703686b5e39f2d3573739c32c9e49ee545a4fcec572a`，原数据文件SHA `66a5c447…` 完全保留。唯一T2业务写入 `apps/api/src/routes/admin-compatibility.ts`（原SHA `8604357d…`）和 `src/services/admin/compatibility-admin.service.ts`（原SHA `9fe5071c…`），新增已有 `requireAuth+requireAdmin` 管理路由下的只读95项批次，并在现有apiRequest服务加入取数接口；不得导出为公开JS/静态资源，不得提供新的批准、上传或写库接口。T2自测必须验证95行、来源及摘要保持原样，管理员路由未授权请求拒绝（403/401）、无审核结果晋级；T2封存后由T0另登记T5仅 `src/pages/CompatibilityAdmin.tsx` 移除静态JSON并在管理员页面异步加载。T6后续17项全量隐私扫描、真实Vite及权利/Safari门禁均待验收；Mac仅约1.2GiB不启动大型构建。
+
+**2026-12-03 · T0 依据已封存 T6 QA 为管理员审核批次泄漏登记唯一治理映射窗口。** 最新 Authority 基线 `d30b21767584c4a79914f5a5cabb465424ba33a9889f10f2db0f6ff8564c53d4`，HEAD `500e60f9…`；T6 全17私有来源ID扫描发现10个ID沿 `src/main.tsx→src/App.tsx→src/pages/CompatibilityAdmin.tsx→src/data/generated/aqua-m2-95-field-review-batch-20261128.json` 进入客户端下载。`src/pages/CompatibilityAdmin.tsx` 已归 T5；原数据 JSON 必须保留审核证据，**不得转移为新批准来源或继续静态打包**。T0 只授权 `T6-ADMIN_FIELD_REVIEW_EXACT_OWNER_MAP_01` 修改 `scripts/aqua-authority-preflight.mjs`、`scripts/test-documentation-authority.mjs` 精确映射 `apps/api/src/routes/admin-compatibility.ts` 与 `src/services/admin/compatibility-admin.service.ts`→T2、验证跨Owner及近邻拒绝；此后由T0分别登记 T2 两文件只读鉴权 API 窗口、T5 单页面异步读取窗口、T6 17来源ID全量负例+Vite/rights/Safari QA。现有 `/admin/compatibility` 由 `requireAuth + requireAdmin` 保护，客户端静态资源不受该保护。Mac可用约1.2GiB，真实构建须安全HOLD，Preview/Production不可发布。
+
+**2026-12-03 · T6 独立发布候选QA第一轮收敛为“已修复公共混养Reviewer链、管理员审核静态批次仍泄漏”**：已完成低磁盘 `src/main.tsx` esbuild write=false 全前端元图3328模块，`catalogFieldReviews.ts` 原私有聚合不再可达、此前3条draft ID及rightsVerified=false为0命中，T1/T2源码回归PASS。但本轮扩大扫描原Reviewer全部**15条draft记录/17个不同来源ID**，发现**10个不同待审source ID仍在浏览器JS**，70+条较长内部conflictNotes原文未被检出；来源全部精确归因 `src/pages/CompatibilityAdmin.tsx` **静态import** `src/data/generated/aqua-m2-95-field-review-batch-20261128.json`（95项、98KB），导入路径 `src/main.tsx→src/App.tsx→CompatibilityAdmin.tsx→JSON`。即使 `/admin/compatibility` 需要登录，JS chunk本身可被下载，不能依赖React权限保护机密原数据。已核对现有 `apps/api/src/routes/admin.ts` 对 `/admin/compatibility` 挂载前通过 `requireAuth + requireAdmin`，可复用既有授权为95项审核快照加只读服务端端点；现有 `getFieldReviewInbox` 仅sp_0458，不等于95项，不能直接替代。安全修复须维护原95项摘要/筛选/只读审查，不引入第二Reviewer：T0先为目前Owner UNASSIGNED的 `apps/api/src/routes/admin-compatibility.ts` 和 `src/services/admin/compatibility-admin.service.ts` 注册精确归属（建议T2），然后T2用现有admin-auth API承接只读批次并在客户端服务提供请求，T2封存后由已有Owner T5只改 `src/pages/CompatibilityAdmin.tsx` 删静态JSON导入、改鉴权异步加载和失败状态；`src/data/generated/...json` 保留只作为**服务端**源，不推入公开JS。T6必须重做**全17个draft来源ID**与internal notes在所有实际Vite chunks的负例，加上API 401/403正反测试、管理员95项页面恢复、来源许可/静态素材/Safari。原37包9SHA过期、浏览器静态可达源码差分26个不在旧包，共63文件仅审计候选，不是发布白名单。Mac仅约1.1–1.3GiB低于2GiB最小安全构建余量，隔离Vite真实构建已**安全HOLD**，不能用in-memory PASS冒充正式dist。证据 `evals/AQUA_T6_CLIENT_DRAFT_FULL_RELEASE_QA_20261203.json` 与 `evals/release-candidates/aqua-t6-reviewed-client-preview-manifest-20261203.json`。无代码及远端发布写入，Production不变、Preview HOLD。
+
+**2026-12-03 · T0 在T1/T2分别SEALED_LOCAL后，登记T6独立真实发布QA（不是发布许可）**。原 HEAD `500e60f9…`、Authority 基线 `ae3a0821…`，T1公开审核投影与4消费者、T2适养与风险保护2文件共8项已完成一致性回归；内存esbuild 3,328模块扫描原始 `catalogFieldReviews.ts` 不可达、3个已发现待审ID和`rightsVerified=false`不存在。T6唯一下一任务 `T6-CLIENT-DRAFT-FULL-RELEASE-QA-01`：只允许生成 `evals/AQUA_T6_CLIENT_DRAFT_FULL_RELEASE_QA_20261203.json` 与 `evals/release-candidates/aqua-t6-reviewed-client-preview-manifest-20261203.json` 两个本地证据文件；先只读核对SHA、clean-HEAD与旧37归档差分、真实 Vite build 准备和磁盘余量，在隔离可恢复且不危及Mac空间条件下执行；扫描**全部最终JS、HTML和静态资源**及待审来源字符串，图片原发布守卫仍须fail-closed，独立取得公共资产/SVG与外部资料使用权依据、移动Safari验证。未签核不能作为Preview release PASS。T6未取得部署许可，不改T1/T2、Reviewer、科学规则或Git主分支。资源不足需HOLD并输出明确阻断；Preview、Production仍未发布。
+
+**2026-12-03 · T2 最后两个浏览器原Reviewer消费者已安全迁移并通过本地验收**：在T0独立登记后仅修改 `src/lib/speciesFitEngine.ts` SHA `031cfb5b…` 与 `src/services/compatibility/compatibility-authority-guard.ts` SHA `aeb30aa0…`。使用T1已审公开投影读取水体类型、最低容量/缸长、已审核领地及捕食证据，不再运行时导入 `catalogFieldReviews.ts`，不改GH审批、PairRule或加鱼授权。修改前后**45个适养场景、6组两鱼／三鱼双层结果完全一致**；API/前端TypeScript、species-fit、multi-water、8组真实混养、Domain权限/三鱼聚合、field-authority、Owner负例及精确范围PASS。`src/main.tsx` **不落盘esbuild全入口334?→3328模块** 元图证明原Reviewer直接父节点从2降至0，私有Reviewer原模块不可达，3条先前draft source ID和rightsVerified=false在内存JS未发现；这是重大隐私闭环证据，**不能等同正式Vite生产build或全体第三方来源法律许可验收**。完整dist、Care图0已授权守卫、public资产/SVG、所有JS否定扫描、真实Safari、受保护Preview尚未进行；受磁盘约1.3GiB约束不得盲目创建大型worktree。证据 `evals/AQUA_T2_CLIENT_DRAFT_FIT_GUARD_CLOSURE_P0_20261203.json`。下一T0登记T6单独发布候选QA窗口，T6需获取真实全站Vite构建以及权利签核才可受保护Preview，Production独立阻断。
+
+**2026-12-03 · T0 按原Authority在T1封存后登记 T2 两文件唯一写入窗口**：已核实最新基线 `520b6ce12970ea1d28140adf09f7316484ce65112c0468c3354a21ddbbbd6b9f`、HEAD `500e60f9…`；T1已审公开投影6文件SHA及测试证据见 `evals/AQUA_T1_CLIENT_DRAFT_REVIEWED_PROVENANCE_CLOSURE_P0_20261203.json`，四个T1消费者已关闭原始Reviewer直接导入。剩余 T2两个浏览器可达原始依赖为 `src/lib/speciesFitEngine.ts` SHA `791d0813…`（只为水体/空间源使用 `applyApprovedCatalogFieldReviews`）与 `src/services/compatibility/compatibility-authority-guard.ts` SHA `7be5855e…`（只为已审行为风险使用原 getApprovedCatalogFieldReviews）。T2仅允许两文件读取T1新投影 `getPublicApprovedCatalogFieldReviews`，准确保留原Reviewer字段事实、confidence、出典ID和已审unknown阻断；明确保留四档基础判断与正式stocking/addPolicy不变。测试需对至少真实两鱼、三鱼、海淡水/缸容量/体长、绝对风险硬阻断、原Owner negative以及全部JS私有source ID否定检查。源码与模型/正式库不并行写；**本阶段仅登记、不代表T2代码已经修改**。Preview与Production继续HOLD，磁盘约1.3GiB，优先内存扫描，不做扩大临时构建。
+
+**2026-12-03 · T1 浏览器审核草案隔离已完成六文件本地验收（待原Authority封存）**：T1精准修改 `src/data/catalogReviewedPublicProjection.ts`、`src/data/catalogReviewedPublicProjection.generated.ts`、`src/data/compatibilityEvidence.ts`、`src/data/catalogCanonicalIdentity.ts`、`src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts`、`src/modules/knowledge/speciesBeginnerSummary.ts`；从原Reviewer **1,089条supported＋286条有效reviewed_unknown** 保留全部值和引用，新增有效 `reviewedAt` 1,375条、置信度high637／medium453／unknown285，以及按原审核继承规则生成的46条直接/继承枚举（不发布raw conflictNotes），GH正式批准0。`npm run check:api`、`npm run lint`、Species Knowledge投影与品系回归、图鉴摘要486目录项、身份桥接、8组两鱼三鱼Domain回归均PASS；先前保存的10个典型物种在身份／知识／混养证据／初学者展示四处100%不变；独立T1公开投影浏览器内存打包不含3条已知draft来源ID、内部rights说明/原始URL。全前端 `src/main.tsx` 依赖图共3342模块，原6个 raw Reviewer 浏览器直接入口降低为仅T2两个 `speciesFitEngine.ts`、`compatibility-authority-guard.ts`；它们仍让全站内存JS包含3条draft来源ID和rightsVerified=false，**不能视为整站隐私PASS、也没有授权Preview**。无新增Reviewer、科学字段/PairRule或数据库改动；磁盘剩约1.3GiB，本阶段避免全量构建。证据 `evals/AQUA_T1_CLIENT_DRAFT_REVIEWED_PROVENANCE_CLOSURE_P0_20261203.json`；下一由T0独立登记T2两个文件，T2封存后T6再执行完整隔离构建、全部JS扫描及素材与使用权核验。
+
+**2026-12-03 · T6 `T6-CLIENT-DRAFT-EXACT-OWNER-MAP-01` 已真实写入、正反权限验收及原Authority封存完成**：唯一修改源码 `scripts/aqua-authority-preflight.mjs` SHA256 `d7b68222c45925c84cf54fcd9f3205f9d74bc717a6485f29912059a9fa289dde`，`scripts/test-documentation-authority.mjs` SHA256 `3dad0a0a3f6edc557e5979365ae6b3363b7275c36edc320696bfdc9d779ba572`；Owner仅显式登记 `src/lib/speciesFitEngine.ts`→T2 与 `src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts`、`src/modules/knowledge/speciesBeginnerSummary.ts`→T1，不扩展整个 `src/lib/` 或 `src/modules/knowledge/`。原七角色与既有负例 PASS；新增 **3 正向、18 跨Owner拒绝、6 相邻路径未授权、2 混合批次拒绝** PASS；双脚本 `node --check` PASS、`git diff --check` PASS、T6两文件 `--check-task-scope PASS`、`--seal SEALED_LOCAL`、`--preflight PASS`，T6封存后基线 `33af396ab556a98cee0aad805a1fe56b81ffd7bf4e6852521d85b724a138f7ec`。T0随后只做原Authority交接并登记下一唯一写入窗口 `T1-CLIENT-DRAFT-REVIEWED-PROVENANCE-CLOSURE-P0-01`：仅已批准公开投影两个文件＋`src/data/compatibilityEvidence.ts`＋`src/data/catalogCanonicalIdentity.ts`＋`src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts`＋`src/modules/knowledge/speciesBeginnerSummary.ts` 共六文件，T1精确路径预检查 PASS。先对照原Reviewer的1,089条supported、286条valid unknown和审核元数据，独立保留 reviewedAt、confidence、明确继承/直接证据标记；不得将conflictNotes原始文本或未经审核来源带到前端，不得引入未批准GH、改变身份/继承保护。T2业务窗口需T1完成并封存后单独登记；当前6个客户可达原Reviewer父入口、原三条draft来源ID及rights警告未完成负例扫描，不能宣布隐私门禁关闭；独立素材/SVG/来源权利及Safari验收仍未通过。**T6仅治理映射已完成，不是Host原子硬锁，不是已发布**。证据 `evals/AQUA_T6_CLIENT_DRAFT_EXACT_OWNER_MAP_20261203.json`。
+
+**2026-12-03 · T0-CLIENT-DRAFT-INDIRECT-CLOSURE-READ-01 已完成，发现6条真实浏览器原始Reviewer直接依赖（比原交接4条多2条）**。在唯一正式主目录基于 HEAD `500e60f9…`、Authority基线 `daeec94a…` 已只读核验 `AGENTS.md`、`.ai/CROSS_SESSION_START.md`、Authority及6个源码，并用 esbuild `write:false` 在内存中追踪实际 `src/main.tsx`：3342个输入模块，公开JS模拟产物含3个未审来源ID和 `rightsVerified=false`；这是CSS等外部化的依赖/否定检测，**不是**正式Vite完整发布验收。原 `catalogFieldReviews.ts` 的**6个直接浏览器引用父节点**为 T1 已归属 `src/data/compatibilityEvidence.ts` (SHA `65bf2a02…`)、`src/data/catalogCanonicalIdentity.ts` (SHA `c6bf4c00…`)，T2 已归属 `src/services/compatibility/compatibility-authority-guard.ts` (SHA `7be5855e…`)，以及**Owner校验返回UNASSIGNED**的 `src/lib/speciesFitEngine.ts` (SHA `791d0813…`)、`src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts` (SHA `2e1235c5…`)、`src/modules/knowledge/speciesBeginnerSummary.ts` (SHA `8bccf8ef…`)。T0建议显式归属：speciesFitEngine→T2；两个Knowledge目录字段投影/初学者事实模块→T1（只读已审核家庭饲养事实，不是T3正式RAG生成与T5视觉展示）；不可把整个 src/lib/ 或 src/modules/knowledge/ 泛化授权。`speciesKnowledgeCatalogFieldProjection.ts` 同时读取已审reviewedAt/confidence及conflictNotes中经审核的继承信号，现有T1静态安全快照仅保留字段值及citationIds，**必须先由T1在审核快照追加无私有原文的已验证继承枚举、置信度和审核时间**，保持身份、原种继承、低置信度限制和科学审批一致，不能直接替换import。可追溯步骤：A）T6唯一治理映射窗口仅 `scripts/aqua-authority-preflight.mjs`＋`scripts/test-documentation-authority.mjs`，需3项精确正负Owner断言且不得改变硬锁/来源签核；B）T1独立窗口6文件：公开投影2+ `compatibilityEvidence.ts`、`catalogCanonicalIdentity.ts`、Knowledge投影+初学者摘要，按Source SHA不变、1,089 approved/286 qualified unknown、17 draft source ID排除、品系/继承/审核溯源语义回归；C）T2独立窗口 `speciesFitEngine.ts`＋`compatibility-authority-guard.ts`，保留两层screening、风险红黄灰、添加许可和实际两鱼／三鱼结果；D）T6按全前端、全部JS否定扫描、图片/SVG/第三方许可、Safari与受保护Preview单独验收。所有窗口必须顺序开闭、每次独立 `--check-task-scope → --seal → --preflight`；当前**只完成T0只读核验及最小治理窗口登记，未改6个业务源码，未做完整Vite或远端发布**。缺口报告 `evals/AQUA_T0_CLIENT_DRAFT_INDIRECT_CLOSURE_READ_20261203.json`。
+
+**2026-12-03 · T2 三个正式消费者已按原Authority精确写入，域回归PASS，但整链路隐私仍HOLD**：`src/lib/tankCompatibilityEngine.ts` SHA `3b662fc5…`、`src/services/compatibility/compatibility-species-overview.service.ts` SHA `c09a4387…`、`src/services/compatibility/compatibility-field-coverage.service.ts` SHA `803a4f44…`。三个模块的直接 `catalogFieldReviews`/`catalogReviewSourceCandidates` import 均移除、消费T1静态核验投影（1,089 supported +286 valid unknown）；保留19物种边界、已审unknown与身份规则，无法从独立已审注册表解析的来源不伪造为Reviewed引用。修改前的19鱼fields/overview及8组两鱼三鱼 `screening`/`stocking`/addPolicy逐项 **100%相同**；`npm run check:api`、`npm run lint`、8真实用户组合、Domain边界/服务权限、multispecies/symmetry、core-field 486×8、field-authority onboarding PASS。**未关闭事项**：整个T2 engine隔离esbuild浏览器bundle仍包含3个待审source ID和 `rightsVerified=false`，依赖元图显示四个直接原Reviewer输入父模块 `src/lib/speciesFitEngine.ts`、`src/data/compatibilityEvidence.ts`、`src/data/catalogCanonicalIdentity.ts`、`src/modules/knowledge/speciesKnowledgeCatalogFieldProjection.ts`；不属于本轮三个精确源码，只能后续由T0分配相应Owner处理。原有测试断言还有失败：`test-aqua-reviewed-gh-compatibility-20261121.ts` 基础compatible不等于入缸许可；`test-aqua-m2-home-reviewed-gh-authority-20261202.ts` 数值快照预期与当前1–2/2–15不一致；`test-compatibility-runtime-provenance.ts` 要求正向compatibility_clear>0；`test-compatibility-evidence-coverage.ts` 期待caution实际not_recommended；`test-compatibility-knowledge-coverage.ts` 存在43项未解释的研究缺口，且旧脚本副作用修改了三份已登记Dirty报告。该三份报告**已从Aqua-Recovery受控快照按Authority原SHA全部精确恢复**，分别为 `d5c1b6cf…`、`5ee684cd…`、`c199477e…`，此后 `--check-task-scope PASS`，未删减或覆写其它任务的成果；这些失败不靠降低科学阈值修复。T1两个源码SHA保持不变，未改Reviewer/PairRule/数据库、未推Git或部署。磁盘约1.5GiB，不再启动大型构建；Preview HOLD、Production BLOCKED。证据 `evals/AQUA_T2_CLIENT_REVIEWED_PROJECTION_CONSUMERS_P0_20261203.json`。下一项 T0 只读梳理上述四父模块及跨Owner的精确发布/权利收敛，再单一写入与T6全站安全验证。
+
+**2026-12-03 · T0 已在 T1 SEALED_LOCAL／preflight PASS 后独立登记 T2 第一批安全消费者写入**：最新 T1 源码 `src/data/catalogReviewedPublicProjection.ts` SHA `cddc8bef…` 与 `src/data/catalogReviewedPublicProjection.generated.ts` SHA `b2f39c11…` 已完成1,089 approved +286 valid reviewed_unknown、17个draft来源ID排除、单模块browser bundle9项泄漏负例PASS；不能据此认为全站已经修复。当前 T2 任务 `T2-CLIENT-REVIEWED-PROJECTION-CONSUMERS-P0-01` 仅能修改三个精确归属文件：① `src/lib/tankCompatibilityEngine.ts`（现SHA `55d62d84…`），② `src/services/compatibility/compatibility-species-overview.service.ts`（现SHA `b3a77712…`），③ `src/services/compatibility/compatibility-field-coverage.service.ts`（现SHA `f2a52e1b…`）；原科学 Reviewer/SourceCandidates、T1投影、其他T2辅助研究文件及跨Owner知识模块只读。先在隔离静态依赖图定位这三处的原 `catalogFieldReviews.ts` 与 `catalogReviewSourceCandidates.ts` 引用，将正式显示/判断消费改为已审核的安全投影，未审核来源不可进入运行时正向 PairRule/文案/入缸许可；审批来源ID必须真实可回读，缺乏公开归属时 fail-closed、不得制作假citation。通过域规则、实际两鱼三鱼、GH不必填/unknown覆盖、来源稳定及原权威决策回归后，再由T0调度剩余其它Owner的原模块直引入分批审查，T6完整clean-HEAD构建与全部browser JS负例才能解除Preview隐私阻断。**当前仅完成T0登记，没有修改T2业务源码、没有构建最新全站Preview，也没有批准第三方来源/图片权利。** 证据 `evals/AQUA_T2_CLIENT_REVIEWED_PROJECTION_REGISTRATION_20261203.json`。
+
+**2026-12-03 · T1 独立前端安全审核投影已本地完成并通过定点验收**：`T1-CLIENT-REVIEWED-PUBLIC-PROJECTION-P0-01` 仅新增两个文件：`src/data/catalogReviewedPublicProjection.ts` SHA256 `cddc8bef850dfb3ba1f8ab0cae521450433d6c57b1c552166c1d48e9d3a30a9e` 和 `src/data/catalogReviewedPublicProjection.generated.ts` SHA256 `b2f39c1159a6ce20844d1fdf5155f7e813830a9a193eefd59934b245d29e0e7f`。使用原Reviewer 1,447条（1,432 reviewed／15 draft）的**原有** 来源verified、value-valid、usageScope及status规则离线生成紧凑快照：**1,089 条 supported＋286 条真正核验有效 reviewed_unknown，涉及168个有合格记录物种、356个已核验来源ID**；49个无效reviewed_unknown继续排除；17个draft来源ID全部排除。按照原始审核顺序，171个物种ID逐条 `deepEqual`，1,291个字段最新状态对照一致；GH 仅2条待审草案，批准GH=0，reviewed_unknown GH=0，保持水质硬度可选且不放宽。静态快照无原始来源网址、版权/权利备注、conflictNotes、Reviewer草案与未核验source IDs；投影本身只有生成文件这个 runtime import，生成文件仅有type-only import，不从原 `catalogFieldReviews`、Batches、`catalogReviewSourceCandidates` 引入原始数据。原项目 `npm run check:api`、`npm run lint`、`test-catalog-review-contract.ts`、`test-catalog-review-batches.ts`、`test-species-knowledge-catalog-field-projection.ts` PASS，隔离esbuild **只打包这一个新公开投影**（79,588 bytes，SHA `b1223b767284d92df7d51c36c0b931fa0184976461cfeacda14a959dcb9e3ea7`）9个泄漏负例PASS；isolated bundle与临时快照均已删除。本轮不修改原Reviewer、科学审批、Field Authority、T2引擎、GH来源或生产数据库。**完整App仍会通过旧T2等消费者引入原始Reviewer草案，不能宣称全站隐私已修复，亦未做新Preview/Production发布。** 现有科学来源独立商业使用权及原图片/内嵌SVG签核仍PENDING。证据 `evals/AQUA_T1_CLIENT_REVIEWED_PUBLIC_PROJECTION_P0_20261203.json`。下一仅由T0登记T2独立窗口后，T2对 `src/lib/tankCompatibilityEngine.ts` 与 `src/services/compatibility/` 的旧数据引用实施保守只读投影消费，来源引用不许编造；之后T6完整隔离build和全部JS负例扫描。
+
+**2026-12-03 · T1-CLIENT-DRAFT-REVIEW-BOUNDARY-READ-01 已完成只读定位，T0登记 T1 单写入修复窗口**。根因是原 `src/data/catalogFieldReviews.ts` 一边聚合源审核记录（1447行：1432 reviewed，15 draft），一边直接提供前端 `getApprovedCatalogFieldReviews` / `getApprovedCatalogGhReview` 等函数；其静态 import 直接连接11个待审草案批次，客户端引用会把原始 source ID、网址和 `conflictNotes` 一并打入JS。`src/data/catalogReviewSourceCandidates.ts` 也包含待审来源 URL，混养引擎还直接引用。当前 GH 审核记录只有2个 draft、0 approved GH、0 reviewed GH unknown；但鱼类目录中存在1089条经原Reviewer/验证来源过滤可消费的其他正式正向字段记录，**不能删除整个审核模块或把草案标成reviewed**。静态审计显示 `src`/`apps`/`packages` 共22个真实运行时 import、涉及18个文件；不止物种概览，`tankCompatibilityEngine.ts`、字段覆盖、知识简介等模块仍引用原聚合。T6隔离构建已在 `assets/index-CYHqqiCz.js` 证实3个draft来源ID与权利文字泄漏（而四档结果领域逻辑未因此自动批准草案），故属于发布隐私/权利阻断。T1下一唯一源码写入任务 `T1-CLIENT-REVIEWED-PUBLIC-PROJECTION-P0-01`：只准新增 `src/data/catalogReviewedPublicProjection.ts`、`src/data/catalogReviewedPublicProjection.generated.ts`，基于原Reviewer实际已审、已核验来源、科学领域/身份门禁形成**独立的前端安全发布投影**，不引入原草案模块/候选网址/内部conflictNotes；保留已审 supported、reviewed_unknown、原顺序覆盖与citation有效性，GH 0项不能伪造。测试须与原 Field Authority 对照、验证不被draft影响，生成 SHA 与负例证据，严禁新Reviewer/科学签核。完成并封存T1后，T0再单独登记 `T2-CLIENT-REVIEWED-PROJECTION-CONSUMERS-P0-01`，按明确Owner路径检查 `src/lib/tankCompatibilityEngine.ts`、`src/services/compatibility/compatibility-species-overview.service.ts`、`src/services/compatibility/compatibility-field-coverage.service.ts` 等使用方与跨Owner知识页面，不可仅删除单个import即宣称无泄漏。最终T6重建clean-HEAD、对所有JS做原三来源ID/网址/内部说明否定扫描＋真实两/三鱼、GH安全、图片守卫及原资产权利验收；签核前Preview HOLD、Production BLOCKED。证据 `evals/AQUA_T1_CLIENT_DRAFT_REVIEW_BOUNDARY_READ_20261203.json`。
+
+**2026-12-03 · T6 clean-HEAD 双层混养候选 QA 已执行，构建PASS／隐私门禁FAIL／受保护Preview HOLD**。T0正式登记后，在原仓库外单个可销毁临时目录用 `git archive HEAD 500e60f9…`＋旧37 SHA `2c3662f0…`＋18个精确当前源SHA覆层重建，QA覆盖53个不重复文件。对上一轮32项额外可达依赖逐项裁定：**16项仅纳入本地QA、15项保留Git HEAD、1项未在HEAD基线且排除**；旧37中的7处现行SHA不一致，QA只有2处升到当前源码、5处仍保留原37版本。首版类型失败发现新版T5需 `local-app-state.ts` 备选保存与 `compatibility-species-overview.service.ts` 的环境备注；后者又实际依赖 `catalogFieldReviews.ts` 公开GH选择器，静态导入11份未签核的审核草案。补齐真实依赖后，隔离 `npm run build:business-api` PASS、`npm run lint` PASS、`npm run build:web` PASS（71 JS、dist约235MB），四组真实两鱼／三鱼及红灯入缸限制PASS。图片构建守卫PASS（81张未签核Care图，发布0张），但浏览器 `assets/index-CYHqqiCz.js` **实际包含三条未审来源ID、部分来源网址及rightsVerified=false冲突说明**，属于 `PRIVATE_DRAFT_BUNDLE_LEAK`，必须判为发布硬阻断；不能用“draft不进入运行时科学判定”代替“draft未进入浏览器代码”。原public图片许可、SVG归属及全部外部资料授权仍PENDING。全量`npm run build`因隐私硬阻断与磁盘不足未继续，不声明全构建PASS。唯一QA临时目录已精确安全销毁，`node_modules` 原目录保留；项目正式源码、HEAD、Production未变，本地剩约4GiB。完整精确QA构建配方与18覆盖SHA见 `evals/release-candidates/aqua-t6-two-stage-clean-head-qa-20261203.manifest.json`（**NOT RELEASE CANDIDATE**），证据 `evals/AQUA_T6_TWO_STAGE_CLEAN_HEAD_CANDIDATE_QA_20261203.json`。下一由T0先交T1只读梳理审核草案客户端隔离，再与T2分配审过GH读取接口，不增新Reviewer、不放行草案；回到T6重构隔离候选、安全扫描和合法权利签核全部PASS后才单独登记受保护Preview，Production独立审批。
+
+**2026-12-03 · T0 正式登记 `T6-TWO-STAGE-CLEAN-HEAD-CANDIDATE-QA-01`**。以正式HEAD `500e60f9…` 加SHA锁定候选覆盖，在原仓库外单次临时目录进行 clean-HEAD build QA，不新建Git worktree/Authority，不改原业务源码。T6仅准写上述两个验收/manifest；37文件旧发布包7 SHA过期、App新增静态可达32文件必须分组，隔离构建验证最小覆盖与必要依赖、TypeScript、bundle未经审核的数据/图片不泄漏、81张Care插图签核0且fail-closed。合法素材、SVG归属和旧公共资产仍需独立核验，不能用编译PASS代替权利签核。当前磁盘仅约4.8GiB；控制构建临时文件，超限HOLD，不得删除原worktree/其他任务文件。明确禁止GitHub push、Preview/Production部署和科学审核授权。下一步T6先做最小候选隔离测试、逐项证据裁决，再按原Authority封存；Preview另开窗口。
+
+**2026-12-03 · T6 双层混养受保护 Preview 版本／权利审计已完成，发布 HOLD**：原 Authority `--preflight PASS`，HEAD `500e60f9…`；旧32包SHA `e3272f47…` 与37包SHA `2c3662f0…` 均真实匹配归档，但37文件中 **7个现行SHA不同**，新T2 `compatibility-two-stage.service.ts` 不在归档、T5组件现行SHA `fcf5df5e…` 也不等于旧包。对 TypeScript 转译后静态 import 可达模块只读追踪：App 508模块、63处对 HEAD 有差异，其中**32项不在旧37**、7项旧37已过期；T2服务自身15项不在旧37、T5组件17项不在旧37（包括审核草案、存储/文案等）。旧37＋当前32构成69项**仅供审计比对**的源码指纹，不是可发布白名单、更未完成 CSS/静态素材/Vite构建证明。权利：81张Care插图0正式批准、原图像守卫fail-closed，先前exact32独立总体权利签核PENDING；新增可达草案含TankmateChecker CC BY声称但rightsVerified=false及AquariumHQ CC0原页HTTP429，不能视为已审核或默认商用批准；需隔离构建查是否泄露待审记录、核对旧public素材与SVG归属。Vercel最近READY Preview建于11/30（与12/03最新改动不符）。**本轮不登记Preview发布范围、不创建release包、不构建、不推送或部署。** 交接证据 `evals/AQUA_T6_TWO_STAGE_PREVIEW_EXACT_SCOPE_RIGHTS_READ_20261203.json` 含7项过期SHA与32项静态可达差分的逐文件现行SHA及临时指纹；下一项T0仅可分配T6隔离clean-HEAD候选与许可收敛验证，真正精确发布PASS后再单独登记受保护Preview，不动Production。
+
+**2026-12-03｜T5-COMPATIBILITY-TWO-STAGE-SAFARI-PREVIEW-READ-01 真实 Safari 验收：本地两鱼 PASS，远端 Preview HOLD。** macOS Safari 18.3 原生 WebDriver 隔离会话，正式Aqua本地源 `http://127.0.0.1:3135/encyclopedia?mode=compatibility` 版本 `d7c5cb9ecfd4`。1280px双列、390px缩窗单列，无水平溢出；黑裙鱼＋樱桃灯基础caution、当前缸caution/confirm，已审追鳍/数量风险可见且 `canAddNow=false`；阿卡西短鲷＋月光鼠基础compatible，但实际缸insufficient_data、`canAddNow=false`，清楚分开用户可补pH/生命周期与Aqua待审核直接正向PairRule。真实Safari原生点击「保存备选」成功，隔离browser `compatibilityDrafts` 保存2鱼数量/未知阶段，刷新后证据读回与hydration后选择恢复，真实鱼缸生物数0。390px为macOS Safari缩窗**不是实体iPhone**，未做像素截图主观验收；第三组Safari实际自动化：首轮数据含非鱼类sp_0001被正常排除，重试WebDriver HTTP500，标记 NOT VERIFIED，不能伪称三鱼Safari通过（现有T2 Domain三鱼回归PASS）。已知单独问题 `T5-TANK-SWITCH-URL-READ-01` 仍待关闭；局部GH术语还需简化。**远端Vercel `aquaguide` 最新可见READY预览为2026-11-30部署、非当前12/03双层源码；旧exact32/release37候选未收录新的T2服务，T5组件SHA也不同；素材/使用权独立签核待完成，因此本次受保护Preview发布HOLD，未commit/push/deploy，Production不变。** 最后 Authority 本轮前 `--preflight PASS`，源码SHA T5 `fcf5df5ee9cfdd5ee73110c21e8e43f6186663b0e46b52f8b2746eabe30a137b`、T2 `f540ea83462dfadb9c19356bd72a3bec41677523f4ad6f2932cb5c2f90393ac5`，测试0生产/科学/模型调用，Safari会话全部关闭，Mac剩约6.9GiB。证据 `evals/AQUA_T5_TWO_STAGE_SAFARI_PREVIEW_READ_20261203.json`。下一项T6只读形成当前两层结果精确可重建发布包与来源许可清单；T0独立登记Preview许可后再按批次部署。
+
+**2026-12-03 · T5-COMPATIBILITY-TWO-STAGE-CONSUMER-P0-01 本地页面接入 PASS；Safari/Preview待验收**：已在原唯一工作区修改 `src/components/CompatibilityRiskCalculator.tsx`（SHA `fcf5df5ee9cfdd5ee73110c21e8e43f6186663b0e46b52f8b2746eabe30a137b`），消费 T2 `evaluateCompatibilityTwoStages`，在原混养主结果卡内增加移动单列/桌面双列的①物种基础相容性（仅初筛，显示已审核/待审核风险）②当前鱼缸入缸判断（真实Domain结论、用户可补pH/温度/尺寸/阶段、Aqua待审PairRule和科学证据）。同批选鱼、数量、现有记录阶段、真实鱼缸及Reviewer revision重算；未选缸显式“尚未评估”，基础绿灯不得触发加鱼。**原 `resultAddPolicy`、`handlePrimaryResultAction`、`performAddToAquarium`、`onAddToAquarium`、保存备选、生命阶段未持久化阻断均保持原样**，没有新增操作按钮，也没有改Domain/PairRule/科学来源。API/前端TypeScript、8组两鱼三鱼、用户结论、308目录选择回归、只读组件接线与原权限路径断言、T5精确scope、git diff --check全PASS。**未做真实Safari触控/截图、受保护Preview、Production和正式设备保存刷新读回**；旧T2绿黄灰预期差异与物种详情GH锁仍单独待审。磁盘最近约6GiB空余，启动Safari须防临时文件暴涨。0模型调用、0 DB/科学/生产写入。证据 `evals/AQUA_T5_TWO_STAGE_CONSUMER_P0_20261203.json`。下一项 `T5-COMPATIBILITY-TWO-STAGE-SAFARI-PREVIEW-READ-01` 只读真实页面校对，后续T0独立安排受保护Preview，Production继续BLOCKED。
+
+**2026-12-03 · T0登记唯一T5双层结果消费任务 `T5-COMPATIBILITY-TWO-STAGE-CONSUMER-P0-01`**：只读审计确定 `src/components/CompatibilityRiskCalculator.tsx` 通过 `calculateRisk`→`result.level`/`getCompatibilityPresentation` 组织单一四档主结论，现有零散 `missingPlan` 没有并列展示 T2 的 `screening`/`stocking`。主结果区 `compatibility-simple-result` 可在同一卡内使用手机单列/桌面双列显示双层结论及依据，底部区分用户可填pH/水温/尺寸/阶段与系统待审 PairRule、身份/科学证据；未选真实鱼缸时明确'尚未评估'。仅修改 T5 一个已批准组件，`useMemo`调用现有 `evaluateCompatibilityTwoStages`，继承当前同批选鱼数量、阶段、实际鱼缸及Reviewer版本，无GH必填。当前 `resultAddPolicy`/`handlePrimaryResultAction`/`performAddToAquarium`/实际保存回调独立受Domain控制，本轮完全不改，初筛绿灯不得授权加鱼。0新按钮，0科学/Domain/数据库写入；后续TypeScript、内联源码断言、真实两鱼三鱼与原入缸Domain测试，避免耗盘浏览器。`scripts/`不是T5映射目录，不新建测试脚本。证据 `evals/AQUA_T5_TWO_STAGE_CONSUMER_P0_20261203.json`。
+
+**2026-12-03 · T2 双层混养结果契约本地 PASS，页面仍待接入**：新增 `src/services/compatibility/compatibility-two-stage.service.ts`（SHA `f540ea83462dfadb9c19356bd72a3bec41677523f4ad6f2932cb5c2f90393ac5`），对相同两鱼／三鱼分别执行原 Domain 的 `species_only` 与真实 tank `planned_addition`，返回基础初筛与真实入缸两层 typed 契约；仅真实 tank 可读取原 `getCompatibilityDecision().addPolicy` 并发出许可，基础绿灯不授权。当前黑裙鱼＋樱桃灯：初筛谨慎（已审追鳍风险），模拟真实缸资料不足（用户可补实测pH/生命阶段；系统待审直接正向PairRule）。三鱼三对关系保留；红灯真实tank仍 block；阿卡西短鲷＋月光鼠基础绿灯但入缸灰灯且 `canAddNow=false`；无缸亦永不授权；普通GH缺失非必填。定点6组、另外8组绿灯验证、TS、Domain/service authority、8组真实两鱼/三鱼、multispecies/symmetry、用户结论、actions与T2精确scope PASS。既有旧用例仍FAIL：`test-compatibility-engine-usable.ts` 宝莲灯＋熊猫鼠已审pH只边界相接故caution非预期compatible；`test-compatibility-pair-evidence-ceilings.ts` 预期gray现caution；`test-compatibility-v4-user-readability.ts` R-COMP-01 预期compatible现tank灰灯；`test-compatibility-presentation.ts` 已有未知文本断言。未动Domain/PairRule/科学审核，不伪造绿灯或源证。**T5页面尚未消费新契约；Safari/Preview/Production均未验收。**Mac可用磁盘约2GiB，已停止扩大构建/测试；不自动清理其他项目。0模型、0 DB与Production写。证据 `evals/AQUA_T2_TWO_STAGE_RESULT_CONTRACT_20261203.json`。下一项T5只读定位双层输出接入点，后续T0登记唯一T5写入。
+
+**2026-12-03 · T0登记 T2 双层混养结果契约 P0**：上一轮真实 R-COMP-01 黑裙鱼sp_0010＋樱桃灯sp_0012，在species_only=谨慎混养（真实已审追鳍警告），在带120×50×50cm、温度25但pH/个体生命阶段未登记的tank=资料不足（缺直接正向PairRule、pH、生命周期）。并非GH缺失造成。产品需将“物种基础习性/条件初筛”与“当前鱼缸实际入缸授权”作为两个并存且不互相覆盖的结果；基础初筛的绿灯不能视为执行许可，真实红灯/黄灯及缺字段原门禁不可降低。T2仅在owned `src/services/compatibility/`新增 typed 纯服务入口，实际调用同一T2真实 Domain `evaluateCompatibilityDecision` 两次（tank:null及传入tank），输出两层各自原状态/证据/用户提示和tank的真实 `getCompatibilityDecision(...planned_addition).addPolicy`，把用户可补实测pH/空间/生命阶段与系统待审PairRule等缺口分开，不能伪造已审正向配对、自动补GH/默认pH或将无缸物种初筛当作入缸许可。T2新增文件需先精确scope确认；测试采用只读内联Node真实两鱼/三鱼，涵盖黄、红、灰、绿/正向拦截、无缸情况和 GH Optional，API/前端类型检查、原领域回归。契约完成后交T5独立写入窗口消费，当前不发布Preview/Production。证据 `evals/AQUA_T2_TWO_STAGE_RESULT_CONTRACT_20261203.json`。
+
+**2026-12-03 · T5 GH 可读性和数据真实性四页面修复已完成，完整统一仍待验收**：在 Aqua 原工作区只修改 `src/pages/Aquarium.tsx`、`src/components/aquarium/WaterQualityTrendDialog.tsx`、`src/components/CompatibilityRiskCalculator.tsx`、`src/components/aquarium/modals/DiagnosisWizardDialog.tsx` 四个 T5 UI 文件：GH改为「水的软硬程度（GH）」并解释钙镁矿物质和选填规则，移除GH占位推荐数值6、粗糙的普适软硬水/“中性适宜”标签，混养结果说明基础初筛GH非必填、实际入缸仍按原已审安全门禁核查；诊断页无实测pH/GH不再伪显示6.8/6和“适宜”。不改原GH实测存储/类型/计算器四档逻辑/科学Reviewer。`npm run check:api`、`npm run lint`、四文件只读内联断言、`test-compatibility-user-conclusion.ts`、`test-compatibility-user-path-scope.ts`及原T5精确scope PASS。阻断：`src/components/SpeciesDetailDialog.tsx` 有macOS `uchg`不可变标记，事务失败已回滚，此文件保持原字面GH；计划新建 `scripts/test-aqua-t5-gh-clarity-20261203.ts` 被 T5 owner scope 拒绝，未创建，内联只读断言替代。旧 `test-compatibility-v4-user-readability.ts` 中 R-COMP-01 预期compatible但实际insufficient_data；`test-compatibility-presentation.ts`存在raw unknown文案断言FAIL，未改T2 Domain也未为旧测试放宽安全规则，属于后续只读核查，不列为本轮全量PASS。未做真实Safari/受保护Preview/Production，未付费模型或修改数据库。证据 `evals/AQUA_T5_GH_READABILITY_AND_OPTIONALITY_20261203.json`。下一项T2只读检视条件过严是否来自资料缺口、正向PairRule/生命阶段或单纯文案，并保持正式入缸高风险门禁。
+
+**2026-12-03 · T0登记 T5 家庭用户水质术语/输入可选性 P0**：正式代码证实 `missing_hardness` 不单独阻断普通混养初筛，GH仅在特定已审/敏感组合有意义；但鱼缸/趋势图/物种详情仍展示 `GH/dGH` 未解释，混养提示把GH和水温pH空间数量生命阶段一起列为必须核对，容易错误理解为必填；`DiagnosisWizardDialog` 在未录入时以 `pH 6.8/GH 6` 伪默认并显示'适宜'，有事实表示风险。首轮只由T5执行精确六文件 UI 修复：统一通俗名称 `水的软硬程度（GH）`、保留数值和单位并解释钙镁矿物质、明确普通用户不测 GH 仍可做基础初筛，硬度敏感物种/已审核范围冲突时再建议补测；把基础初筛与真实入缸安全核验文案分层；对未测pH/GH显式'未记录'，不能显示虚拟数值或默认'适宜'，不改变原值/事件/判定输出。禁修改T2混养Domain、RAG与科学审查/官方字段；本轮只做桌面和移动同一React UI的定点测试+TypeScript，Safari/受保护Preview单独验收。后续T0分配T2只读核对'资料不足'的关键性和频次，优先把系统证据缺口与用户补充项分开，不降低合法入缸门禁。证据 `evals/AQUA_T5_GH_READABILITY_AND_OPTIONALITY_20261203.json`。
+
+**2026-12-03 · T3-RAG-CARE-OPERATION-ADMISSION-P0-01 本地定点 PASS；整体RAG及Production仍 BLOCKED。** `aquarium-qa-care-grounded-rail.ts` 现在要求逐条操作的当前SHA、真实Reviewer签核、原文段落定位、来源一致性、action与索引审核状态均有效，才允许把该动作以KB形式输出；不再把旧 `direct_answer/executable` 或整篇指南版本一致误当操作审批。正式API `answerAquariumQuestion` 对尚未签核的五专题 Care18/09/19/21/10 均输出相关、安全的观察/排查首步，`answerMode:null`、`qualityGate:review`、零来源/grounding，保留 `open_care` 导航但不授予转缸、滤材清洗、用药及固定换水等执行许可。隔离测试对单条Care18临时合规签核，仅接纳准确原文与真实来源；过期签名/缺原文定位被拒，内存审核记录完全回滚（生产真实签核数仍0）。5/5当前问法、本地真实Express SSE、独立Reviewer正反例、SSE、25条基础RAG、TypeScript、其他观察/繁殖/设备与旧evidence_answer回退测试通过；本轮0次付费模型请求、0科学/Production写入。旧测试仍FAIL并保留：`test-care-grounded-rail-boundaries.ts`要求Care18 draft直接KB；`test-aquarium-qa-user-answer.ts`要求Care19 draft直接KB；`test-aquarium-qa-formal-outage-source-gate-20261203.ts`要求Care19初步安全回答 `qualityGate:fail`（新契约改为review且无KB）；此前物种资料不足的旧文案断言亦FAIL。未扩大至 `composeSourceBoundCareObservations` 和 `composeRoutineCurrentGuideFirstAnswer` 两条独立的Care快路径，不能宣称所有Care已修；前端风险标记、百炼403配额、正式Writer+Reviewer四域28秒及Safari/受保护Preview/Production仍待验收。证据 `evals/AQUA_T3_CARE_OPERATION_ADMISSION_P0_20261203.json`。下一项T3只读审计其余Care快路径，T0另登记唯一写入。
+
+**2026-12-03 · T0 登记 `T3-RAG-CARE-OPERATION-ADMISSION-P0-01` 唯一源码任务**：只读实证：Care18、09、21、10 当前 `careGuideVersionManifest.reviewStatus=unverified`，对应 Care 操作 `reviewStatus=draft`，`careActionReviewRegistry` 无真实Reviewer签核/段落定位；但正式 `answerAquariumQuestion` 返回 `kb_answer`、`qualityGate` 缺失、可见来源0、grounding含pending单元，并下发部分执行步骤。根因 `retrieval.index.ts` 将未审动作设为 `direct_answer/executable`（仅区分治疗阈值/剂量是否需要特别审核），`aquarium-qa-care-grounded-rail.ts` 只验SHA和执行标志，不验真实action Reviewer；`reviewedCareCitationsForUnit` 则另行严格校验，所以答案权限与引用权限分裂。Care19旧rail要求原文必须含“禁止用自来水直接冲洗生化陶瓷环”，当前现行指南是“不要用未经除氯的自来水强冲承担生物过滤的滤材...”，旧测试与当前SHA不一致，不能通过恢复过时文案提高权限。仅允许T3修改现有快速回答rail、正式answer-service及新增离线/Express SSE精准测试，复用原 `careActionReviewRegistry/getCareActionEvidence/hasCareReviewPassageLocators`；逐动作批准才能以该动作原文作为KB可执行建议，未签核操作不能自动 `kb_answer`。持续追咬、浮头、滤材、换水、白点须保留相关、保守、有用的初步观察与风险提示，但明确 `answerMode:null`、`qualityGate:review|fail`、不可伪造出处、不得给未经审核的转缸/加药/清洗等步骤；必要导航 `open_care` 仅链接不授权。预期会改变旧断言，逐项记入证据，不改原科学审批系统，不为了测试强行批准。当前存储仅约3.0GiB，禁增大工作树或大型构建。证据 `evals/AQUA_T3_CARE_OPERATION_ADMISSION_P0_20261203.json`。
+
+**2026-12-03 · T3-RAG-EVIDENCE-OUTAGE-P0-01 本地定点修复 PASS，Production 仍 BLOCKED**：正式 `answerAquariumQuestion` 模型失败后的 `evidence_answer` 不再将上游错标 `direct/supports` 的外部摘录通过 `fallbackDraft` 作为独立审核事实发布；现在 `answerMode:null`、`qualityGate:fail`、空来源与 grounding，并提供无科学授权的谨慎首步。已审核物种／繁殖专项、保守夜间观察和正常成功 Writer 路径保持独立。`scripts/test-aquarium-qa-evidence-outage-gate-20261203.ts`：水草与水质两组跨域错配2/2阻断、相关外部资料但 Writer 失败亦不假冒已审、夜间正常模型生成原引用保留、原 Care 安全首答及真实本地 Express SSE 全 PASS，0 付费模型调用；原KB故障回退、独立 Reviewer 负例、25项RAG契约、SSE、繁殖专项等 PASS；API/前端 TypeScript 和 Authority 精确文件范围 PASS。**旧失败断言不得隐瞒**：HLLE 外部证据模型失败旧测试要求 `evidence_answer` 和引用，已与安全降级新契约冲突；旧外部不确定性测试在“不能肯定完全正常”的否定措辞触发此前的危险输出门禁；外部量化忠实度回归要求固定“不建议连续照明24小时”文字，实际已有安全不同表达；Care19未签核指南KB预期及物种资料不足文案旧回归仍待独立裁决，不为让旧断言变绿而提升科学／操作权限。Care18/19 指南未签核但 Care18 仍可返回KB安全操作，V2 `citation_only` 合成 ID，百炼 `403 insufficient_quota` 及真实四领域28s验证仍为独立阻断。无科学、生产DB、Preview/Production写入。详见 `evals/AQUA_T3_EVIDENCE_OUTAGE_P0_20261203.json`。下一项由T0只读核查 Care 审核权限与安全答复契约，然后精确分配唯一写入。
+
+**2026-12-03 · T0 登记唯一 T3-RAG-EVIDENCE-OUTAGE-P0-01**：原T3只读审计复现，水草新叶缺铁问题若上游外部候选误标 `direct/supports` 却实际给出鱼类夜间休息内容，Writer 被隔离故障注入后，正式 `answerAquariumQuestion` 的 `evidence_answer` 通用 `fallbackDraft` 会直接复述错配外部内容，保留 external grounding 与外部引用，且 `qualityGate` 缺失。只允许 T3 修改正式回答服务及新增一份真实 Express SSE 负向回归，限 Writer 失败后的外部事实接纳：无独立直接结论审核时 `answerMode:null`、`qualityGate:fail`、无未审核引用/grounding，给实际能执行的非诊断首步；保留源边界清晰的已审物种/繁殖特殊安全分支，避免破坏模型成功后的正式引用链路，不为特定题目硬编码正确答案。用两个跨域错配、一个外部直接来源但 Writer 失败的负向、一个旧安全首答正向、实际 SSE、TypeScript/Authority 回归验收；同时记录已知旧 Care18/19 Reviewer 权限缺口，不借本任务扩权。0 付费模型调用、0 科学/数据库/Production 修改。证据 `evals/AQUA_T3_EVIDENCE_OUTAGE_P0_20261203.json`。
+
+**2026-12-03 · T3 正式 API Writer 故障回退 P0 定点验收 PASS，Production 继续 BLOCKED**：模型 403/未完成生成时，原通用 `kb_answer` 回退会把同一浑浊水质问句误检到的 `care_09`/`care_33`/`care_34` 等 `reviewStatus=pending` 内容拼成“鱼浮头、母鱼临产、脊柱弯曲”，且无 qualityGate。现于 `apps/api/src/aquarium-qa-answer-service.ts` 的通用 KB Writer catch 中 fail-closed：当没有现有独立可用的来源固定 Guide／物种／日常／繁殖首答时，返回 `answerMode:null`、`qualityGate:fail`、空 sources/grounding 和保守首步核查建议；不再引用相似待审资料。若检索前两条为同一高匹配 Care 专题，可保留“查看养护指南”的**导航**，但不能升级为已审核知识或操作许可。新增 `scripts/test-aquarium-qa-formal-outage-source-gate-20261203.ts` 覆盖原浑水错误问句、未经特制的同义问法、Care19 待审专题仅导航、已存在 Care18 安全首答、真实 Express SSE qualityGate 失败及0外网模型请求，全部 PASS。之前 T3 两组显性危险 Writer 拦截与隐性主张接纳负向测试、25项 RAG 契约、SSE、6项现行指南首答、温度数值保护、过滤断电与供氧、5项观察回退、繁殖专项等定点回归 PASS；API/前端 TypeScript PASS，原Authority精确范围 PASS。**未通过的旧测试需单独裁决**：`test-aquarium-qa-user-answer.ts` 现在首先因要求未签核 Care19 返回 `kb_answer` 而 FAIL（此前另有“生化陶瓷环/陶瓷环”文案期望）；`test-aquarium-qa-species-intent-fallback.ts` 的“没有拿到足够可靠的资料”不匹配旧文字正则也 FAIL，尚未归因于本任务。不能取消审核以迎合旧断言。仅修已复现的通用KB故障分支，不宣称 evidence_answer 等其他故障回退全修复。外部百炼首选 `403 insufficient_quota`（另外两备用模型HTTP403，未独立核实错误代码）、真实成功 Writer+Reviewer 28秒性能、Safari、受保护Preview、Production仍是阻断。0次本次付费模型调用；0科学/Production写入；证据 `evals/AQUA_T3_FORMAL_OUTAGE_SOURCE_GATE_P0_20261203.json`。下一项T0只读核对其他回退分支与旧验收契约，再单独处理外部模型额度与真实端到端验收。
+
+**2026-12-03 · T0 唯一 T3 正式 API 模型故障回退 P0 写入登记**：真实正式 Express SSE 中，家庭淡水缸浑浊问题首选与两备用百炼模型全部 HTTP 403（首选单独确认为 `insufficient_quota`），3.49s 返回 `kb_answer` 却包含浮头、母鱼临产、脊柱弯曲，0可见来源、无qualityGate。对同一问题注入生成失败可确定复现：检索Top3 `care_09`/`care_33`/`care_34` 均 `reviewStatus=pending`，原 `fallbackDraft` 把无关 Care 文字当作答复，`completeMissingCareAnswerDimensions` 补句；未走 Writer 独立审核。T3-RAG-FORMAL-OUTAGE-SOURCE-GATE-P0-01 独占写入仅 `apps/api/src/aquarium-qa-answer-service.ts` 与新 `scripts/test-aquarium-qa-formal-outage-source-gate-20261203.ts`；优先解决已复现的未审核/无关资料拼接及误标 `kb_answer`。模型失败且无可直接采用的已审Care/物种/常规首答时，必须返回相关、保守且可操作的基础核查建议，附明确 `qualityGate:fail`，`answerMode:null`，不携带不相关来源或grounding；继续保留已有已审源支撑的安全指南、物种、常规、繁殖专用回退；不硬编码单一题目，不修改科学审批、模型配置或付费调用。验收水质真实故障复现、同义未见题、正常已审分支、正式SSE、类型与原安全回归，精确范围且原Authority封存。新证据 `evals/AQUA_T3_FORMAL_OUTAGE_SOURCE_GATE_P0_20261203.json`。正式四领域成功模型+Reviewer/28秒、外部额度、移动Safari、Preview与Production另验收。
+
+**2026-12-02 · T3-RAG-INDEPENDENT-CLAIM-ADMISSION-01 本地定点验收PASS，正式模型效果仍BLOCKED**：正式 `answerAquariumQuestion` 已接入原V2独立引文核验适配层：只从同轮已审核 `direct_answer` 来源构建候选，Reviewer逐主张核验后还需同源连续原文引用校验；最终只保留经验证原文，不用来源相关性给模型推断升级，真实原文也不自动批准加药、加鱼或设备操作。缺来源、来源 `citation_only`／待审、Reviewer伪造引用/误判、失效/超时均安全降级；Reviewer预算最多7秒，总Express截止28秒。隔离真实服务+Express SSE：原隐性无证据结论2/2阻断，已审原文正向保留，来源/操作权限与延迟负例PASS；旧显性危险2/2＋变体2/2＋谨慎回复2/2回归PASS；25项基础RAG、SSE、常规指南6例、温度数值、V2引用、11项追问及API/前端TypeScript均PASS。**限制**：测试使用受控Reviewer回执而非实际付费模型；四领域真实首答、实际外部证据接纳率、28秒全链路、成本与用户体验未验收；缺乏合格来源时回复可能安全但信息量不足。`test-aquarium-qa-user-answer.ts` 原有“生化陶瓷环/陶瓷环”文字断言仍FAIL，Care03旧HTTP断言待单独处理。原Reviewer→Field Authority不变，0科学/生产写入，远程Preview/Safari/Production未发布。证据 `evals/AQUA_T3_INDEPENDENT_CLAIM_ADMISSION_20261202.json`；下一项T3只读核对正式API真实首答阶段耗时及正向质量，再由T0登记后续唯一写入。
+
+**2026-12-02 · T0 唯一 T3-RAG-INDEPENDENT-CLAIM-ADMISSION-01 已登记**：正式 `answerAquariumQuestion` 仍可把温和但无直接证据的“水绿=硝化成熟”“尾鳍异常更像细菌感染”输出为 `kb_answer`；新注入负例2/2复现。原V2 `checkAquaV2CitedDraft` 仅审核带逐句引用的稿；无引用则模型Reviewer调用0、用户稿不变；`reviewAquaV2FinalClaimScope`只读，返回changesToUserAnswer=0。T3唯一写入范围：原 `apps/api/src/aquarium-qa-answer-service.ts`，新T3适配器 `apps/api/src/aquarium-qa-final-claim-admission.ts`，新回归 `scripts/test-aquarium-qa-independent-review-admission.ts`；复用旧V2严格引文与证据模块，不编辑旧源码、不另建Field Authority。先映射每条模型主张与同轮已审真实来源，再由独立Reviewer核验原文、数字、条件和因果；未审核／超时／拒绝时只保留低风险可证实内容，禁止未经许可的加药、加鱼和设备操作；区分用户原话、来源事实、模型推断。Reviewer必须受Express28秒总预算约束，不能在超时后继续付费调用。验收：两组新隐性错误2/2阻断、原T3负例不回归、合法来源支持的正向结果与真实现有安全提醒保留、无来源及伪来源/Reviewer错判不升级、SSE/类型/原Authority PASS。实际付费模型与Safari、受保护Preview、Production另验收，不强制调用。证据`evals/AQUA_T3_INDEPENDENT_CLAIM_ADMISSION_20261202.json`。
+
+**2026-12-02 · T3 正式 RAG 定点失败关闭已完成（本地验收，通用 Reviewer 未验收）**：仅改 `apps/api/src/aquarium-qa-answer-service.ts` 并新增 `scripts/test-aquarium-qa-claim-gate-p0-20261202.ts`，对未审核 Writer 的无依据绝对判断、放弃必要核查和擅自加药／加鱼等实际操作在最终答复前 fail-closed。原两组负例 2/2 阻断、变体 2/2 阻断、谨慎表达 2/2 保留；真实本地 Express SSE 输出 `answerMode:null`＋`qualityGate:fail`，无错误原文和无关来源。API/前端 TypeScript、SSE、25题基本契约、6个已审指南场景、温度数字保护、11条追问等关键回归 PASS。**限制**：它是规则化临时屏障，不是对所有主张的独立语义 Reviewer；正式真实模型首答四领域28秒性能、Safari/受保护 Preview/Production均未验收；`test-aquarium-qa-user-answer.ts` 仍有“生化陶瓷环”vs“陶瓷环”的旧文本断言 FAIL，Care03 旧HTTP期待也待独立调整，不能声称完整回归 PASS。来源、Field Authority、混养Domain、鱼缸库存和Production数据库零更改；未发起付费模型请求。证据 `evals/AQUA_T3_RAG_CLAIM_GATE_P0_20261202.json`。下一步 T3 只读核对正式独立逐主张Reviewer契约和正式API阶段耗时，T0另分配唯一后续任务。
+
+**2026-12-02 · T0 唯一 T3 正式 RAG 最终审核缺口修复登记：** 先前正式 `answerAquariumQuestion` 注入错误 Writer 主张的两条负例均保留无依据的确定性结论、原因和越权操作，仍返回 `kb_answer`；需先在最后下发前 fail-closed。仅允许 T3 修改 `apps/api/src/aquarium-qa-answer-service.ts` 与新增 `scripts/test-aquarium-qa-claim-gate-p0-20261202.ts`，对明确未经授权的绝对诊断／现实操作予以阻断，不新增来源许可，不改混养科学或 RAG Runner。2/2 负例及同义变体必须阻断，正常已审回答、否定安全建议、SSE、TypeScript 不回归；程序化拦截不等于通用独立语义 Reviewer。正式模型调用、28秒性能、Safari、受保护 Preview、Production 均不在本次写入范围，另行验收。证据 `evals/AQUA_T3_RAG_CLAIM_GATE_P0_20261202.json`。
+
+**2026-12-02 · T0 全项目真实用户链路＋RAG 审计（只读）**：原Authority PASS/HEAD500e60f，已核实选鱼→切缸→保存备选（鱼种、数量、生命阶段）→刷新显式恢复→修改B缸温度→返回原组合的本地Chrome用户链路；来源evals/AQUA_T6_USER_FLOW_SAVE_RESTORE_20261202.json。RAG方面：基础契约25例/正式SSE心跳截止与断流/独立上下文追问11例PASS，桌面与移动模拟SSE两轮UI PASS；但G3真实本地4领域4/4约28s未完成，正式Express API的全新四域首答/来源/独立Reviewer/耗时尚未验收。3135的QA是独立uvicorn实验服务，不等于正式API；Care03 HTTP回归旧期待kb_answer与当前审签待审导致的answerMode:null冲突，不应绕过审核。当前本地390px实际RAG入口被preview版本浮层挡住，桌面可点；Care页 targetTemperature缺省被转成25°C并送进RAG上下文，属高优先代码风险；Search走JSON+错误转普通回答，Care走SSE，用户体验不一；Care/Search读取当前缸快照useMemo[]可能过期。正式默认answerAquariumQuestion用生成+程序化限制，不等于已独立签核的通用Reviewer；独立Reviewer仅在特殊本地 canary/G3实验中可见。强制延后远程Preview/Production发布，先由T3只读定位正式API首答First Divergence，再由T0按精确Owner分配P0修复。因Mac本机磁盘仅余约3.7GiB，禁止无边界额外Chrome测试/清理受保护资源。详见evals/AQUA_T0_END_TO_END_USER_FLOW_RAG_AUDIT_20261202.json。
+
+
+**2026-12-02 · T6 家庭用户操作与保存恢复链路实际验收完成（本地Chrome PASS）**：T5将混养目标tank URL精确随用户选择更新，B→A→刷新A及A→B→刷新B于1280/390 Chrome均PASS；T4沿用LocalAppState原子保存按鱼缸最近一份混养备选，含fishId/quantity/lifeStage，保存失败全键回滚；T5原“保存备选（不入缸）”及“恢复上次方案”已接入，桌面/手机真实页面验证红绿灯8成体、宝莲灯6幼体保存→刷新→显式恢复，A缸不能读取B缸草稿，真实A缸原住6条不变/B缸仍空。T6另真实打开B缸参数设置，修改24→25°C、点击保存后回原B缸＋原两鱼混养页，再恢复B草稿PASS；没有自动放养、科学门禁变更或React错误。当前最新本地Aqua3135版本97040c1fe974，来源三文件SHA与全Job收于 evals/AQUA_T6_USER_FLOW_SAVE_RESTORE_20261202.json。限制：只有每缸最近一份本机草稿，无跨设备同步；真实实体Safari、三鱼完整草稿浏览器、远程受保护Preview、Production尚未验收或发布，需独立阶段完成。Authority原流程单写入已封存，Host技术互斥未实施，现无写入者。
+
+
+**2026-12-02 · T4/T5 完整混养备选方案闭环本地验收PASS**：本次沿用 LocalAppState v1，按选定目标鱼缸只保存最新备选方案（鱼种ID、数量、生命阶段、保存时间）并与现有wishlist原子保存；界面“保存备选（不入缸）”已写结构化草稿，原“当前待测物种”区新增“恢复上次方案”入口。真实隔离Chrome桌面1280和移动390均完整验证红绿灯8条成体＋宝莲灯6条幼体保存→刷新→显式恢复原数量和阶段，切换A缸不会读取B缸草稿，返回B可恢复，原A缸6条库存和B缸0条都不受影响。原保存失败原子回滚、旧收藏兼容、11项鱼缸状态与TS编译/Authority检查PASS。没有新增科学事实/正向PairRule/用户实际入缸许可。当前只在本浏览器本机保存每个缸最新一份，不保证跨设备云同步；鱼缸参数仍从实际缸读取，恢复后由原引擎重新计算。Safari、实际鱼缸设置保存返回、受保护Preview、Production仍未验收/部署。证据evals/AQUA_T4_FULL_COMPAT_DRAFT_20261202.json与evals/AQUA_T5_FULL_COMPAT_DRAFT_UI_20261202.json，当前本地代码指纹97040c1fe974。
+
+
+**2026-12-02 · T0 T5 衔接 T4 完整方案保存与恢复：** T4-FULL-PLAN-STORE-01原Authority seal PASS后，新版LocalAppState提供saveCompatibilityDraft/getSavedCompatibilityDraft及同事务wishlist保存、按目标鱼缸隔离最近方案、失败回滚，结构含fishId/quantity/lifeStage。现仅T5-FULL-PLAN-UI-01将现有混养结果页“保存备选（不入缸）”接入这份结构化草稿，并在原“当前待测物种”区增加一个“恢复上次方案”小入口，不新增独立模块。恢复只采用准确目标鱼缸的草稿和有效物种，重置数量/阶段后自动复算原Domain；禁止自动记录已有鱼、修改Aquarium.fishes、跨缸错载和科学结果提升。精确源码只src/components/CompatibilityRiskCalculator.tsx，候选用户数据已存在时仍显示收藏、当前缸绑定，桌面1280/移动390隔离Chrome真实保存→刷新→恢复数量8/6和成体/幼体→实际缸不变。Owner T5 受控写入后原Authority seal，证据evals/AQUA_T5_FULL_COMPAT_DRAFT_UI_20261202.json；Safari/远程Preview/Production仍独立验收。
+
+
+**2026-12-02 · T4 完整备选混养草稿持久化本地验收 PASS**：沿用原LocalAppState v1可选compatibilityDrafts，单目标鱼缸保留最新草稿（fishId/quantity/lifeStage、savedAt，空缸也可存），旧数据正常读回；与wishlist合并在同一次原子LocalStorage保存中，配额/最终key写失败时全键回滚，不碰Aquarium.fishes也不改变实际入缸权限。原服务 src/services/storage/local-app-state.ts 和原收藏测试 scripts/test-favorites-service.ts 精确T4变更。A/B分缸草稿、数量8/6、成体/幼体、异常数量拒绝、收藏兼容和模拟失败回滚全部通过，TypeScript与11项鱼缸状态PASS。当前产品按钮尚未接入，T5下一独占窗口才从实际页面保存与恢复；不宣称UI已验收。证据evals/AQUA_T4_FULL_COMPAT_DRAFT_20261202.json；云端和Production不写入。
+
+
+**2026-12-02 · T0 第二步：已有混养草稿持久化 P0**。只读证据确认现有“保存备选（不入缸）”仅调用本地 favorites 的 wishlist species ID；数量selectedQuantitiesById、计划生命阶段plannedLifeStageById、目标tank未存储；页面state刷新与关闭浏览器无法无损恢复整套混养方案。现沿用 LocalAppState 的版本1可选字段增加“每目标鱼缸最新备选草稿”结构，不建第二套数据库/审核架构；T4-FULL-PLAN-STORE-01 仅负责 src/services/storage/local-app-state.ts 和原 scripts/test-favorites-service.ts，严格校验每个speciesId数量/生命阶段，目标tankId可为空，草稿只作计划不更改水体科学判断或Aquarium.fishes。原多键保存事务失败自动回滚，含并入wishlist需使用同一次LocalAppState写入；测试A/B两缸草稿隔离、普通收藏兼容、未授权入缸0、失败回滚和旧数据读取兼容。之后T5再单独精确接入现有UI按钮与“恢复上次方案”入口，恢复数据仍须再次计算当前真实鱼缸条件和安全规则，不能自动批准入缸。当前其他T5切缸问题已完成；实体Safari/远程Preview仍暂缓。证据evals/AQUA_T4_FULL_COMPAT_DRAFT_20261202.json。
+
+
+**2026-12-02 · T5 切缸刷新恢复修复实际完成：** 修改仅src/pages/Encyclopedia.tsx，在混养目标鱼缸下拉选择时同步URL tank ID（replace，不增加历史），并允许普通混养路由按 URL 恢复目标。实际隔离Chrome桌面1280和移动390均复现并验证B→A→刷新A、A→B→刷新B，保持mode/source/species不变。备选物种收藏保存与刷新读回PASS；原A缸6条不变/B缸0条不变，未自动入缸。TypeScript、原 Authority所有角色负例 PASS。证据evals/AQUA_T5_TANK_SWITCH_URL_PERSIST_20261202.json，最新本地指纹266e34b5750b。用户完整混养方案数量与生命阶段仍是另一个真实缺口，由T4单独读取现有Schema后再开发，不能把收藏鱼种等同完整计划。Safari／实际设置页保存返回／远程Preview/Production仍 NOT_TESTED/NOT_DEPLOYED。
+
+
+**2026-12-02 · T0 T5 用户操作／保存恢复闭环首项：** 已用本地3135当前源码的真实隔离Chrome复现混养源设置返回路由参数tank=B，切换下拉至A后onAquariumChange={setTargetAquariumId}仅改变内存React状态，URL仍tank=B，reload恢复B，任务T5-TANK-SWITCH-URL-WRITE-01。唯一源码写入文件src/pages/Encyclopedia.tsx，仅在混养视图处理受控选择事件同步当前准确鱼缸ID到URL、保持species/source/其它查询参数并用replace不污染历史；原已有鱼缸参数、库存/审核/实际入缸API不变。继续用隔离存储验证A/B双向切换、刷新、收藏保存、从设置页返回后仍准确及无误入缸。独立全混养方案草稿持久化不在本任务范围，后续T4另立精确任务。浏览器和TypeScript PASS后再seal；远程Preview和Production仍不发布。证据evals/AQUA_T5_TANK_SWITCH_URL_PERSIST_20261202.json。
+
+
+**2026-12-02 · T5 已审核多水体家庭展示完成（本地真实浏览器 PASS）**：486种全量扫描10种有reviewed淡水+汽水水体记录，生活环境基础值显示淡水，下方小字“另有汽水环境记录，不代表家庭饲养需要加盐”，区分野外出现记录与家庭操作建议；原始科学waterTypes及混养引擎未改。孔雀鱼sp_0436和白云金丝sp_0434作为正反样本，3135本地当前源码Chrome桌面1280与移动390均通过，React无异常、TypeScript和原Authority PASS，代码指纹eeb1ab035e62；证据evals/AQUA_T2_WATER_ENV_DISPLAY_20261202.json、evals/AQUA_T5_WATER_ENV_DETAIL_20261202.json。Safari、远程受保护Preview、Production均未验收或部署。切缸URL与刷新问题是另一个待办，不混写。
+
+
+**2026-12-02 · T0 授权 T5 展示双水体说明：** 上一 T2-WATER-ENV-DISPLAY-01 已在原 Authority seal PASS：10/486 已审淡水+汽水物种从服务取得环境=淡水、environmentNote=“另有汽水环境记录，不代表家庭饲养需要加盐”，Domain scientific waterTypes 原样保留。T5-WATER-ENV-DETAIL-01 的唯一 UI 业务源码是 src/components/CompatibilityRiskCalculator.tsx，精确插入基础信息卡环境行的小字并保留参考/已审标签、布局、原表格六字段；不硬编码种名、不加另一张卡。原测试由 T2 保留；T5 在隔离浏览器3135检查孔雀鱼展示小字和单淡水物种不显示不相关提示。T5需把真实测试写入evals/AQUA_T5_WATER_ENV_DETAIL_20261202.json和既有交接后原Authority seal；T1/科学与生产不变。另一个T5切缸后刷新问题仍独立待办，不能合并写。
+
+
+**2026-12-02 · T2 多水体显示数据修复完成：** 全库486种中10种已审 freshwater/brackish 物种（含孔雀鱼）不再把两种出现环境并列为家庭日常养法；service 返回简洁“淡水”及单独 environmentNote“另有汽水环境记录，不代表家庭饲养需要加盐”。未声称正式推荐加盐/推断盐度，无科学来源水体类型、温度、pH、GH、混养判定/实际入缸的改动。10/486逐种回归、多水体适配、8组两三鱼、science gate、TS noEmit 全通过；T5 需要独立接入页面小字。下阶段唯一T5-WATER-ENV-DETAIL-01精确文件 src/components/CompatibilityRiskCalculator.tsx，另行注册不得并行。证据 evals/AQUA_T2_WATER_ENV_DISPLAY_20261202.json。
+
+
+**2026-12-02 · T0 分配家庭饲养环境展示统一修复：** 全量486种真实物种中，10种已审水体记录出现“淡水 / 汽水”，包括sp_0436孔雀鱼及清道夫、大鳍鱊、棒花鱼、麦穗鱼、大刺鳅、红宝石鱼、刺鳅、黄金灯、高体鳑鲏。来源waterTypes包含freshwater+brackish，通常代表出现环境，不自动等于家庭推荐加盐。T2-WATER-ENV-DISPLAY-01 精确源码仅src/services/compatibility/compatibility-species-overview.service.ts与scripts/test-aqua-compatibility-species-overview-20261130.ts，提供淡水简洁展示和独立已审汽水记录提示，保留原科学证据与Domain。T5随后另行独占前端结果卡显示和物种详情一致性。切缸 URL 问题仍留T5队列，不与当前任务混改。最新本地Aqua3135验收，无Production/远端Preview发布。证据evals/AQUA_T2_WATER_ENV_DISPLAY_20261202.json。
+
+
+**2026-12-02 · T6 Aqua 本地预览版本归一（LOCAL PROVENANCE VERIFIED）**：唯一最新源码本地入口为 http://127.0.0.1:3135/encyclopedia?mode=compatibility，端点 http://127.0.0.1:3135/__aqua_local_preview_version 返回 local-worktree d299374cb79f，已独立 SHA-256 计算核对六份产品 UI 源码完全一致，且 3135 对 T4 local-app-state.ts 与 T5 CompatibilityRiskCalculator.tsx 返回当前修改代码。页面另示 Git 500e60f9 是原HEAD基线，不是包含Dirty修改的版本号；已为九项关键源码另存独立综合SHA（见证据 evals/AQUA_T6_PREVIEW_PROVENANCE_20261202.json），避免混淆。当前 /compatibility 会按 src/App.tsx 正式路由重定向到图鉴混养页，需 source=tank-settings-return 与准确tank/species查询才从设置返回恢复原组合；之前把3135误判为旧预览的结论已纠正。3140是旧P0-2 v2构建，5173为FSNow，不代表最新 Aqua，未覆盖或停机。真实隔离Chrome在3135核验当前页面两鱼+B缸、备选保存、刷新读回与鱼缸不被误写 PASS；同时重现切换B→A后URL仍绑定B、刷新退回B的真实用户缺陷，归 T5-TANK-SWITCH-URL-READ-01 后续单独修，版本核验不掩盖该FAIL。未重跑实体Safari，未独立验收鱼缸设置真实保存返回；没有Git commit/push、远程受保护Preview或Production部署。这次只封存版本归属和真实QA，不修改产品逻辑；T0下一轮分配精确Owner与文件范围。
+
+
+**2026-12-02 · T4 保存失败恢复（本地回归 PASS，最新浏览器仍待验收）**：已在原 Authority 精确T4范围内修复 src/services/storage/local-app-state.ts 的多键本地保存部分提交：主状态最后提交；任意一键写失败按已保存旧值逆序回滚；同步和700ms延迟保存共用同一持久化操作，失败诊断自身异常不掩盖原数据恢复。扩展既有 scripts/test-favorites-service.ts，模拟中途wishlist镜像与主状态写失败及延迟失败+重试，全键原值保持、异常明确且正常读回 PASS；双鱼缸目标绑定/返回、原仓库配额负例、TypeScript tsc --noEmit 和原角色 Authority 检查 PASS。源码/测试两文件SHA及完整证据见 evals/AQUA_T4_SAVE_RESTORE_20261202.json。隔离浏览器实际尝试未完成：3135运行旧版本 d299374cb79f，将 /compatibility 重定向到图鉴页且未恢复 URL 物种，等待保存按钮超时；5173 实际是 FSNow，不能借用。当前新源码的真实点击、保存、刷新、切缸回归均明确 NOT_TESTED，不宣称上线或整条闭环 PASS。现有收藏只持久化物种 ID，并不存储完整混养方案的鱼缸ID/数量/生命阶段；属于待明确的产品缺口，不自动新建独立系统。下一 T6 仅只读定位可信最新 Aqua Preview 和路由版本，随后恢复 T4 真实浏览器验收，T0 再分配精确后续写入。无科学审核、真实入缸、云数据库、Git提交或Production变更。
+
+
+**2026-12-02 · T0 安排 T4 实际存储失败恢复 P0**：在隔离 LocalStorage 内复现：一次收藏操作写 canonical aqua state 成功，第二键 aquariums 写失败，调用者收到保存失败异常，但 canonical wishlist 实际持久化新候选；出现 partial write/report mismatch。正常收藏＋双鱼缸选中返回测试 PASS。根因在现有 src/services/storage/local-app-state.ts 一次事务多键顺序写入、失败未回滚，且 debounce 分支复制同样逻辑。先由 T6 在原 scripts/aqua-authority-preflight.mjs 精确分配这一个存储文件及原 scripts/test-favorites-service.ts 的 T4 所有权，不改其他业务。随后仅 T4-SAVE-ROLLBACK-01 在这2文件实现“同一次保存失败时恢复此前各键与原鱼缸，不能静默成功；成功时收藏读回、切缸、返回目标绑定不受损”之最小修复与负例回归；浏览器仍需明确独立证据，禁止以单测代替真实 Safari。T1 来源审批不阻断本产品修复，不动科学与真实放养许可。证据 evals/AQUA_T4_SAVE_RESTORE_20261202.json。
+
+
+**2026-12-02 · T5-TANK-CREATE-ENTRY-01 本地工程交付（等待真实浏览器验收）**：修复混养只选一鱼且未建立鱼缸时「新建我的鱼缸」实际误进总览的问题；原页面已有 onCreateTank，现优先执行建缸回调；只有缺少建缸回调时才用 onViewAquarium 总览兜底，并同步「打开我的鱼缸」文案，两个回调皆无则禁用按钮。精确业务文件仅 src/components/CompatibilityRiskCalculator.tsx，SHA-256 99974087…→219daffb…；Domain、科学、数据存储零修改。无浏览器源码/回调/路由静态门禁 PASS，双鱼缸选定目标与返回契约 PASS，鱼缸状态 11/11 PASS，操作建议与两鱼三鱼安全回归 PASS，文档角色与越权负例 PASS，npm run lint/tsc --noEmit 退出0。用户明确暂缓浏览器/Safari，本轮点击、真实保存与刷新 E2E 均 NOT_TESTED，不能宣称产品完整验收或生产发布。下一 T4 只读核对备选保存→刷新读回→鱼缸数据未被误入缸，找首个真实缺口后由 T0 分配唯一小范围写入。证据 evals/AQUA_T5_CREATE_TANK_ENTRY_20261202.json。
+
+
+**2026-12-02 · T0 产品 P0 定点写入：混养单物种创建鱼缸入口**。首个源码级可复现的用户操作缺陷：当 selectedAquarium 缺失，src/components/CompatibilityRiskCalculator.tsx 单物种按钮显示「新建我的鱼缸」但执行 onViewAquarium()，完全忽略已由 src/pages/Compatibility.tsx 和图鉴入口传入的 onCreateTank。预期：创建回调存在时进入已有建缸流程；仅缺创建回调而总览回调存在时显示匹配的总览入口。Owner T5，唯一允许业务文件 src/components/CompatibilityRiskCalculator.tsx，其余仅既有四份交接文档及测试证据 evals/AQUA_T5_CREATE_TANK_ENTRY_20261202.json。测试：新增无浏览器的入口静态约束检查、现有路由/保存回归、完整 TypeScript；实际Safari/浏览器点击按用户要求 NOT_TESTED。T1 原来源审核仍只读，任何科学审批/PairRule/真实加鱼权限/Production 均不变。
+
+
+**2026-12-02 · T6 单项回归关闭／T1 直接配对来源只读核查：** 已修复操作建议测试的三项旧预期：规范化物种排序不等于输入顺序、单物种8条满足群游不等于跨物种混养绿灯、已存四鱼缺直接正向PairRule时不可将捕食脆弱性谨慎直接升级为可入缸结论。仅改原 Authority 逐文件 T6 归属及 `scripts/test-compatibility-action-specificity.ts`，未改 Domain、科学来源或许可。操作建议回归 PASS、真实两鱼/三鱼8/8 PASS、正向proof和备选安全 PASS、60种1770组理论初筛 PASS、七角色负例 PASS、`npm run lint` TS0 PASS；浏览器/Safari本轮按用户决定 NOT_TESTED。T1已只读核对 `sp_0468__sp_0469` 金三角灯＋喷火灯 AquaInfo 原始明确配对提及及原始 SHA，商业复用权未获批、生命周期／长期同缸独立科学审核未通过；原 Reviewer 回执 `REVIEW_FAILED_CLOSED` 且可能收费，禁止自动重试。真正批准的正向PairRule仍0；无生产、无部署。原证据登记：`evals/AQUA_T0_T6_LOCK01_REGISTRATION_20261202.json`。
+
+
+**2026-12-02 · T0 关闭 T6 只读验收并授权单项测试修复：** T6-P0-ACCEPT-01 已取得真实 8/8 两三鱼Domain测试 PASS、60种家养鱼1,770组理论初筛 PASS；独立脚本 `scripts/test-compatibility-action-specificity.ts` 在第42行对 `assessmentItems` 固定输入顺序假设 FAIL；`normalizeCompatibilityItems` 实际按物种ID规范化，现有失败属于旧测试断言，不是已经证实的混养用户逻辑故障。T0 现将唯一写入任务切换为 `T6-ACTION-REGRESSION-01`，精确源码路径仅 `scripts/aqua-authority-preflight.mjs` 的单条测试归属校验和 `scripts/test-compatibility-action-specificity.ts` 的断言修复；另可更新既有 BACKLOG/CURRENT_STATE/ACCEPTANCE/.ai/CHANGELOG 和本 T6 既有证据记录。必须先以原 Authority --check-task-scope --task-id=T6 验证，测试 PASS 且无其他源码修改后才 --seal；不以假绿灯修科学规则。下一项只读科学交接 T1：金三角灯＋喷火灯已存在直接配对来源逐项核对原站许可、字段适用情境、冲突证据和 Reviewer 证据；正式批准仍为0，不能自动触发付费模型或 Field Authority。Host锁仍暂缓，浏览器／Safari仍按用户要求暂缓。
+
+
+**2026-12-02 · T0 产品主线恢复／Host 技术锁非阻断：** 已确认通用 Host 源码工作区并不存在于当前已登记项目，结束持续寻找与 D030 审查，不创建新工作树。原 `T6-LOCK-01` **Host 实现阶段暂缓（NOT_IMPLEMENTED / NOT_TESTED）**；该技术限制不再阻断 Aqua 本地产品开发。继续使用原 Authority 精确路径、基线、单会话人工串行写入；这**不是技术强互斥**，外部 Shell、后台 Job 和其他对话仍可能越过流程，必须核实没有其他写入者。当前产品 P0 仍为家庭混养 M1→M2。当前执行窗口调整为 `T6-P0-ACCEPT-01`（唯一工程集成／验收负责人；T1–T5 仍只读）：先在正式 Aqua 工作区只读核验两鱼／三鱼实际结果、可见依据、保存／刷新、安全权限及现有 Preview/Safari 证据，输出首个真实故障与精确文件范围；T0 按发现的故障重新分配**一个**业务写入窗口，完成后用原 `--check-task-scope --task-id=T#`、测试、`--seal` 交接。不得先行审批科学证据，不自动改 Production、Host/Runner、D030。详见同一 `evals/AQUA_T0_T6_LOCK01_REGISTRATION_20261202.json`。
+
+
+**2026-12-02 · T0 受控恢复与 T6 精确候选清单（原 Authority PASS）**：原封存基线 89b8e00692260a29e6e8e763e63a0992e1fca145af4dcefd377c78a7180f75c6 已通过五份逐字 SHA 恢复及一份新增文件外部保全恢复；六份当前修改持久备份于 /Users/chuchu/Documents/AquaGuide-T6-LOCK-01-preserved-20261202。原 --preflight PASS，正向PairRule门禁、备选鱼入缸权限回归均PASS，未批准任何新科学事实。Host 15个原候选+31个扩展路径（46个）逐项固定 D030 源码 Git blob，仅是条件候选**不是正式写入许可**；通用 Host/Runner 源码项目归属仍未确认，D030 不能直接用于 Aqua，不实施硬互斥或上线。T6-LOCK-01 唯一写入任务、T1–T5 只读。证据 evals/AQUA_T0_T6_LOCK01_REGISTRATION_20261202.json。
+
+
+### 2026-12-02 · T6-LOCK-01 唯一写入任务登记验收（Host 技术锁 OPEN）
+- T0 已指派 T6 单一活动写入窗口，T1–T5 全部只读；原 P0 继续为混养 M1→M2。Aqua `500e60f9…`、原 Authority `cac3968f…d0258a42` 预检及范围检查 PASS。
+- `~p33@5d61151338f6f5e3418d7264f9c760c9475a75a7` 是 D030 分支候选而非运行 Host，精确 allowlist/排除路径/可写前置证据见 `evals/AQUA_T0_T6_LOCK01_REGISTRATION_20261202.json`；不得触碰在线 Host、共享 Runner 或扩展文件。
+- 仅登记未实施；`HOST_LOCK_PASS=NOT_TESTED`。完成条件：已认证 T6/task-project 独占租约、所有 mutation 和 Job 进程树、两个真实会话竞争、旧 SHA/token/取消/超时负例通过，并交回 T0 验收；无推送/部署。
+
+### 2026-12-02 · Aqua 七对话当前可执行准入（CLI PASS／Host互斥OPEN）
+- 在已有`.ai/CROSS_SESSION_START.md`、`.ai/WORK_PROTOCOL.md`与AGENTS注册T0–T6七个明确领域，不另建Reviewer/Stage/工作区或治理系统；同仓库、同Authority、统一受控交接。
+- 原`scripts/aqua-authority-preflight.mjs`为`--check-task-scope`／`--seal`新增可选`--task-id`域归属拒绝，非凭空授权；`scripts/test-documentation-authority.mjs`七角色正向/八负向/混合越权通过；真实`T6`验证PASS、`T2`对T6文件模拟写入BLOCK，传统Authority所有历史负向测试仍PASS，代码语法/diff通过。
+- **OPEN**：WebCodex Host没有已验证的项目级独占租约/已认证role和进程树完整持锁；`run_shell`/`edit_project_files`未强制调用上述CLI，跳过task-id可绕过。两个独立对话真实并行写入拒绝及取消/超时/旧SHA负向尚未验收。流程上的一个写入者不能误报成真实技术互斥。
+- 原RAG四领域真实本地超时、真实正向PairRule 0及Production BLOCKED继续保留；无Git提交/正式DB/远端部署。证据`evals/AQUA_CHAT_TASK_ROLE_SCOPE_BOOTSTRAP_20261202.json`。
+
+
+### 2026-12-02 · 真实本地G3延迟实验与Static/DB已审GH Authority回归
+- G3实验（不是正式API）：真实本地Qwen3.5:9b+已收录英文原文、Writer+独立Reviewer，合并排名/写作，四新手问题疾病/水质/水草/混养均28秒超时（4/4 FAIL）；11/27基线3/4超时、1/4为24秒来源支持但未完整。性能问题尚未关闭，不能靠取消审核、添加预制题或默认打开优化来宣称RAG通过。原本地实验文件与12/02新隔离文件及精确分调用ms在`evals/AQUA_RAG_G3_LOCAL_REAL_LATENCY_AND_AUTHORITY_REGRESSION_20261202.json`。
+- 修复旧Authority测试误将红绿灯+宝莲灯期望黄：已审 GH 范围1–2及5–12dGH无交集，真实引擎结果应红`not_recommended`。静态Fallback和Reviewed DB状态均实际审验硬GH阻断，旧PairRule的黄警示仍保留；没有改核心科学规则。Test `scripts/test-runtime-compatibility-authority.ts` PASS、原正向proof及两三鱼回归PASS、完整`npm run lint` TS0 (job wc_job_qI0aKuk0kt01EJqN)。模型真实费用0、生产写0、新科学批准0，未发布。
+
+
+### 2026-12-02 · 有已审习性但仅缺直接配对证据的用户首答闭环（PASS/HOLD）
+- 代码仅改`src/components/CompatibilityRiskCalculator.tsx`显示，不改Domain/任何规则权威。限定`insufficient_data`且仅`positive_pair_direct_evidence_missing`、无其它身份/鱼缸/科学缺口、无任何已审黄红风险的严谨前提才显示“习性初筛相容 · 配对待核”；已审核条件不代表可合缸。
+- 真Chrome脚本`scripts/test-aqua-m2-verified-traits-vs-direct-pair-hold-browser-20261202.mjs`：390/1440两新成年家庭鱼8+8、完整鱼缸水质和空间，具体结论与清楚系统待审行动PASS；390宝莲灯+熊猫鼠谨慎、1440迷你鹦鹉+金波子谨慎保留；0React错误/0鱼缸实际入库。Job`wc_job_MTpsVAa7aZvQS10l`PASS，回归四组PASS，`npm run lint` TS0 Job`wc_job_kZcjuEjLqRhPFLLJ`。
+- 实际科学正式批准0、真实入缸绿0，不冒用TankmateChecker与AquariumHQ派生规则；禁止盲付费Reviewer重试。Mac剩余硬盘空间降至不足0.5GiB，需先单独安全定位，未执行对其他项目的删除。完整SHA与环境事实见`evals/AQUA_M2_HOME_PAIR_SOURCE_ONLY_CONCLUSION_20261202.json`。
+
+
+### 2026-12-02 · 运行时正向PairRule和两条计划鱼生命周期门禁真实QA（技术PASS，科学HOLD）
+- 测试`scripts/test-aqua-m2-runtime-positive-pair-proof-source-parity-20261202.ts`纯内存构造完整132条原已审Profile、21条原PairRule + 1条**example.invalid虚构已审**PairRule，验证原Authority拒绝未审citation，合法仿真加载后Domain与终审同源、原静态误判消失，两条待测新鱼双方选成体时测试绿；任一鱼阶段未知/实际原住鱼阶段无记录/三鱼仅一个配对已批均阻断，模拟撤销后再次因没有真正已审PairRule返回资料不足。正式已批=0，零入缸/远端DB写入。
+- Chrome390/1440真实本地界面选择金三角灯+喷火灯各8条并明确成年、隔离鱼缸水体/25℃/pH6.5/120×50×50cm，真实最终主结论仍“目前还不能确认能否混养”，页面解释缺实际审核的直接配对依据，0 React错误、0实际存鱼；测试job `wc_job__HsOC5EM6bxcUdhG` PASS。完整npm run lint TS0，原正向proof和两鱼三鱼科学回归PASS。
+- 旧`test-runtime-compatibility-authority.ts`对红绿灯+宝莲灯硬编码黄色已落后于现有静态GH不重合＋正式PairRule规则，实际返回红灯，旧用例FAIL是独立断言欠账，不意味着本轮新增正向失效，禁止改科学数据凑测试。
+- 严禁以AquaInfo/Fishkeepers未获商业复用许可的全文/表替代授权；AquariumHQ自有CC0编辑配对结论属于性状计算，不是独立直接观察。证据和SHA见`evals/AQUA_M2_RUNTIME_APPROVED_PAIR_FIRST_DIVERGENCE_20261202.json`。
+
+### 2026-12-02 · 60种家养鱼初筛证据完整性和用户可见绿色诚实性（PASS/HOLD）
+- 专项脚本`scripts/test-aqua-m2-focus60-green-evidence-clarity-20261202.ts`使用真实`AQUA_M2_FOCUS_60_IDS`/Domain返回1,770对初筛：绿358(201干净、157行为未审)、黄857、红555、灰0；校验红绿灯+黑莲灯未审行为仍绿时不可当入缸许可、金三角灯+喷火灯事实初筛绿可保留、宝莲灯+熊猫鼠pH谨慎、红绿灯+红鼻剪刀GH谨慎、虎皮+孔雀鱼红。21条正式直接配对正向=0，真实鱼缸需单独PairRule，不能把整批初筛358称为能加缸。
+- 真实Chrome390红绿灯+黑莲灯设置8+8后主标题**初筛未见冲突·行为待核**、黄色标签及Aqua自行补核下一步PASS；Chrome1280金三角灯+喷火灯同样8+8仍为正常绿色初筛PASS；Chrome390宝莲灯+熊猫鼠8+8仍pH6.0边缘黄，0 React错误；根`npm run lint`TypeScript0、两鱼三鱼/GH原回归通过。
+- 先前精确3对原网页配对候选来源商业使用权和独立科学签核=0，不盲目重试未知费用Qwen Reviewer；3条科学/版权未批家养pH/GH仍仅draft。已记录完整工作回执`evals/AQUA_M2_FOCUS60_GREEN_EVIDENCE_FIRST_DIVERGENCE_20261202.json`，未部署、未改生产鱼缸/数据库、未签发绿灯入缸许可。
+
+
+### 2026-12-02 · GH 原 Reviewer → 真实混养消费（技术 PASS，科学审核 HOLD）
+- 新增原 GH 字段接受非负 min<=max；验证草稿+未认证来源不能应用、品系不可继承、最新 reviewed unknown 不能使用过期 GH、原 8 项核心不增加门槛。仅 in-memory 模拟来源与科学两批准时，GH 1–2/2–15 边界变为 GH1–8 正常交集（UI+Domain 同步），但仍不能签发绿灯，且测试恢复所有内存数据。
+- 标准 npm run lint TypeScript0；两鱼三鱼 Domain/authority 回归 PASS；Chrome 1280/390 真实 GH、pH、温度条件、3→2重算、未审第四鱼不能掩盖冲突及草稿保存刷新 PASS。未运行最新完整 Vercel build/Safari，不应宣称上线。
+- GH 2条仅 draft，记录级版权及独立科研签核均缺，Mac HTTP429 无原 HTML SHA。来源情况与源码 SHA 见 evals/AQUA_M2_GH_REVIEWER_RUNTIME_CONSUMPTION_20261202.json；GitHub、SSO Preview、Production、正式数据库没有变更。
+
+### 2026-12-02 · 家养数据源草稿与混养浏览器闭环（LOCAL PASS / SCIENCE HOLD）
+- 既有TankmateChecker exact-species snapshot与Wikidata目录读取验证；自有CC BY 4.0许可声明仅站点声明，原`rightsVerified=false`原样保留。宝莲灯pH4.6–7通过现有`getCatalogFieldReviews/getCatalogReviewSourceCandidates`精确注册**1个draft**，`getApprovedCatalogFieldReviews`未新增，source ID不在`catalogContentVerifiedSourceIds`；模拟两鱼仍`caution`，商品迷你鹦鹉身份HOLD不变、rummy错误Taxon未映射；测试`scripts/test-aqua-m2-home-cardinal-ph-review-safety-20261202.ts` PASS，现有Beckfordi CC BY草稿回归PASS。
+- 真Chrome 1280/390: 备选保存、替代物种操作、三鱼结果重算及草稿保存刷新、共同温度/pH/GH展示PASS。旧`test-aqua-compatibility-settings-return-browser-20261130.mjs`因为预览鱼缸fixture缺失导致不可见按钮FAIL；独立建立仅浏览器环境的真实鱼缸后，保存水温25→26℃、返回同一`sp_0439/sp_0435`选择、刷新读回PASS，没有真实入缸写入；正式账号同步未测试。具体证据`evals/AQUA_M2_HOME_HUSBANDRY_EXACT_SOURCE_TRIAGE_20261202.json`。
+- 发布科学/许可门禁HOLD：一项版权待核pH候选不能直接取代旧已审值，也不能创造正向配对授权；4组原科学目标尚未收敛，用户可见结论需维持可靠风险，原exact37 SHA不是当前最新代码。
+
+### 2026-12-02 · 家庭观赏鱼混养结果页多风险/身份/温度（UI PASS，科学结论HOLD）
+- 只改2份presentation/readable-copy正式代码，精确SHA记录；根`npm run lint`0错（job `wc_job_I--m83daz0XNIzxv`），`git diff --check` PASS。兼容性引擎判定四组状态仍为caution/caution/insufficient_data/not_recommended，且`test-compatibility-real-pairs-and-triples-20261117.ts`与`test-compatibility-service-authority.ts`真实运行PASS。
+- 真Chrome桌面1440／移动390测试：宝莲灯+熊猫鼠=已审pH6.0单点交集＋已审最低群体8/6共显；红绿灯+红鼻剪刀=GH2dGH边界＋群体8/10共显；加入第三种鱼实际重算3组配对；迷你鹦鹉+天使鱼品系身份待审＋行为条件在结果直接可见；隔离测试鱼缸25℃虎皮+斑马保持“不建议”并显示已审共同20–24℃及编辑水温按钮，须重算不能当作可入缸。UI数据从现有Review读取，没有虚构研究来源。
+- 残余`scripts/test-compatibility-action-specificity.ts`旧断言比较有序数组，当前assessmentItems按ID排序导致FAIL，单独标记为回归债。并未取得专业新PairRule、品系身份批准、全4案例期望绿黄达成、实体Safari或新版远端SSO Preview发布证据；任何成功提示必须限定为UI展示QA。报告`evals/AQUA_M2_HOUSEHOLD_WATER_RISK_UI_REPAIR_20261202.json`。
+
+### 2026-12-02 · Exact37家养物种候选（工程PASS、业务验收FAIL）
+- Git HEAD`500e60f9...`+37个SHA固定覆盖文件，旧32中4个已变更SHA，新添详情/摘要/空研究观察（0条且需科研与权利双签）/设置页/历史测试修复；压缩包SHA`2c3662f0...`，根目录原源码不修改。37版root`npm run lint`0错、标准`npm run build` exit0、Chrome 1440/390、6.5s晚到审核**模拟DB**与身份HOLD、真实macOS Safari经首次超时后第二次真实PASS、混养service authority脚本PASS，0未批准手绘图。
+- 指定四组家庭混养**与此前产品目标不一致**：`sp_0432+sp_0443`谨慎（pH两区间仅在6.0相切），`sp_0431+sp_0433`谨慎（GH交集边缘），`sp_0021+sp_0446`灰（品系身份未确认，咬鳍和领地风险仍存在），`sp_0439+sp_0435`在25℃红（温度边界），在23–24℃灰（配对直接依据/水体/生命周期缺证）。不能通过造假值或放宽未审PairRule强制转为绿/黄。
+- **结果：技术门禁PASS，但业务验收FAIL → Release HOLD。** 四组case需以家庭养护专业来源/已审核权限与真实两鱼、三鱼操作闭环修复；真实生产DB审结事务、SSO远端Preview、实体iPhone验收尚缺。证据`evals/AQUA_M2_P0_RELEASE37_SCOPE_20261202.json`。
+
+### 2026-12-02 · 冻结候选五阶段完整构建与本地双浏览器验收（QA PASS / REMOTE HOLD）
+- 基于`HEAD 500e60f9...`构建不可改写的本地QA源码包+SHA manifest（5,141源文件、压缩包SHA`85b128d6...`，另一个精确3.2KB schema overlay `4fe01457...`），隔离运行时重新验证所有文件及原文不变，不复制.env/研究NC原始数据/未签核手绘图。
+- 初版`tsc`FAIL 1因漏了现役历史评测schema，补入精确独立v2覆盖之后**标准lint PASS/0**。最终`npm run build`exit0：API、Web、SEO Admin真实生成，Species/Care SEO按标准无Staging snapshot显式SKIP，postbuild旧静态资源剪除195.4MB，Care图片签核门禁PASS且0未签核图进入dist；最终1178文件、38.3MB、产物根SHA`0221580a...`。
+- 完整冻结构建在**真实Chrome和macOS原生Safari**各按1440/390px验证页面：`sp_0437`已审核temp/pH、`sp_0021`身份HOLD继续pending，React 0错误，SEO Admin HTTP200，临时本地服务停止；非实体iPhone。根源码无额外改动，Source Detail原SHA和Mac uchg保持。
+- **未形成正式独立Git Release SHA，也未获得跨域/版权最终发布许可；新SSO Preview和Production仍HOLD**。当前结果是可重建的本地QA，不是生产已上线。正式证据`evals/AQUA_M2_FULL5_LOCAL_RELEASE_CANDIDATE_QA_20261202.json`。
+
+### 2026-12-01 · 全量TypeScript与历史脚本安全回归（PASS，发布HOLD）
+- 根目录标准`npm run lint`真实exit0，0个诊断；历史错误46→24→1→0。报告有全量历程与22份脚本SHA；仅历史旧工作区归档`docs/legacy-evidence/**`从当前根编译边界排除，归档文件原样保留，所有现役scripts均仍纳入并实际确认关键RAG/Reviewer/混养测试在编译列表中。
+- 两组11/11纯本地测试真实PASS：混养政策与生命周期风险、G3质量/来源账本/M2 Reviewer与来源许可/不放行的负例。未执行可能收费的模型审核脚本，无运行时科学审批与生产DB写入。
+- 当前TS门禁可关，但**完整五阶段构建、候选发布版本可恢复SHA及新SSO保护Preview Safari验收仍HOLD**；不把旧Vercel READY作为新补丁通过。证据`evals/AQUA_M2_LEGACY_TS_DIAGNOSTICS_REPAIR_20261201.json`。
+
+### 2026-12-01 · 物种详情晚到DB更新与真正Safari验收（LOCAL PASS / RELEASE HOLD）
+- Chrome真正已打开详情后触发原`hydrateReviewedCompatibilityEvidence(true)`，独立审核字段模拟响应6.5秒返回：`sp_0040`静态未审核温/pH重新显示reviewed，简明18–24℃/≥100L、展开pH6.5–7.5，一致；`sp_0021`身份HOLD仍pending。合成测试值仅QA，不进入Field Authority或数据库。前版静态Preview测试的初始请求可能先耗尽12秒请求限额，本轮改为**在同一浏览器实际打开后发起刷新**确认没有测试时序假阳性。Chrome业务页面0 JS错误。
+- 新源码隔离Vite Web build PASS，许可图片拦截PASS且发布0未签核图；源文件已恢复Mac `uchg`、QA构建及临时3147 Dev已停止。真实Safari 18.3通过macOS原生WebDriver浏览器`window.innerWidth=1440/390`，玛丽鱼reviewed温/pH/≥81L、迷你鹦鹉温/pH pending，非实体iPhone；相关旧审核边界脚本与486/486养护状态回归PASS。
+- 全项目`npm run lint`实际返回**FAIL / 46项历史scripts TS诊断**，本轮生产代码0诊断，但绝不当作整体通过；Vercel已核查`aquaguide`最近一个`READY`旧Preview SSO开启，新补丁未部署/无法声称该受保护Preview通过。必须正式收敛完整门禁并部署明确SHA候选后才能开展新Preview QA；GitHub、Production保持不变。证据`evals/AQUA_M2_HOME_DETAIL_DB_LATE_REFRESH_TYPE_SAFARI_PREVIEW_20261201.json`。
+
+### 2026-12-01 · 受保护物种详情修复正式接纳与跨端验收（LOCAL PASS）
+- source owner: Mac当前执行用户=保护文件所有者chuchu；原SHA`9f5fad2a...`与候选patch`eafb55c6...`均精确预检，采用所有者临时用户级`uchg`维护＋WebCodex revision fenced 10-hunk编辑，完成后`uchg`重新打开、源SHA`95bbf26b...`，不可把此前旧HOLD状态混为当前有效阻断。
+- 当前新源码Vite隔离构建exit0、图片许可门禁通过（手绘图0发布）；真实隔离Preview3145的Chrome1440玛丽鱼显示已审21–28℃/已审pH/≥81L、Chrome390迷你鹦鹉鱼温和pH待核、没有旧未经审核范围及“最佳生长温区”，复测脚本修复模式exit0、React错误0。
+- `test-species-detail-husbandry-presentation.ts`整体486/486养护与feeding/habitat资格回归PASS。临时Preview已停、QA构建产物已核对后删除，正式dist/public未改。全量`npm run lint`上轮超时，本轮未再次声称通过；WebKit/Safari、完整五阶段build/正式受保护Preview/Production仍HOLD。证据`evals/AQUA_M2_FOCUS60_PROTECTED_DETAIL_FIX_ACCEPTANCE_20261201.json`。
+
+### 2026-12-01 · 物种详情真实问题证据／隔离Web构建（LOCAL BUILD PASS / DETAIL HOLD）
+- 正式源码仍受`uchg`保护，`SpeciesDetailDialog.tsx`SHA不变，候选补丁仅SHA与`git apply --check`、内存patch/TSX语法0问题通过。**绝未声称补丁已写入或发布**。现有真实Chrome1440玛丽鱼简明21–28℃而展开22–28℃，最小水体≥81L与旧48L不一致；Chrome390迷你鹦鹉身份证据HOLD却展示20–28℃、pH7–8、最佳温区。两端页面错误0。
+- `scripts/test-aqua-focus60-detail-review-consistency-20261201.mjs` baseline模式真实PASS=明确问题，固定模式当前会`AQUA_DETAIL_PATCH_NOT_ACCEPTED`并拒绝，是**正确HOLD，不是修复通过**。
+- 原图片保护器拒绝在项目外输出，项目内隔离`vite build`退出0，用约30.75秒，图片签核门禁发布0项，未改正式dist/public；专属235MB输出验证后回收。全项目lint225s超时、内存虚拟patch全依赖TS160s超时、WebKit缺安装、Safari与远端Preview未验收。参见`evals/AQUA_M2_FOCUS60_PROTECTED_SPECIES_DETAIL_BUILD_AND_UI_20261201.json`。
+
+### 2026-12-01 · 已审混养资料非阻塞初始化和DB审核补充验收（LOCAL PASS）
+- 首屏Git-reviewed baseline Node48ms、真Chrome390约401ms；模拟DB6.5秒后返回有效审核字段可补入，正式PairRule/Profile仍来自Git，版本事件通知React已打开的结果/快捷事实卡重新计算。管理后台主动`fresh=true`等待真实请求，引用为draft的候选被科学门禁拒绝并回到Git。
+- 两个并发请求旧4.4秒新0.7秒，旧响应不得覆盖新审核字段；目标Typescript 3个root及依赖0诊断。真实Chrome390孔雀鱼＋公子小丑仍红灯不建议、1280红绿灯＋熊猫鼠＋红鼻剪刀谨慎三对且具体原因/下一步可见，未自动入缸。
+- 已改`src/data/runtimeCompatibilityEvidence.ts`及`src/components/CompatibilityRiskCalculator.tsx`，未改Reviewer/FieldAuthority/PairRule，没有全项目构建、Safari及Production验收；`SpeciesDetailDialog.tsx`的`uchg`合法文件保护仍HOLD。证据`evals/AQUA_M2_HOME_ASYNC_REVIEWED_BOOTSTRAP_QA_20261201.json`。
+
+### 2026-12-01 · Aqua临时前后端真实HTTP联调与bootstrap响应（LOCAL PASS / CLIENT TIMEOUT HOLD）
+- 使用已修复正式`dev-with-api.mjs`独立启一套临时服务：`8788/api/v1/business-health`200、`3136/api/v1/business-health`经Vite200、`3136/compatibility`200，启动器识别占用并启动成功。停止后3136与8788均空闲，8787原uvicorn仍占用；未修改现有3135服务。
+- 正式Express直接处理真实Supabase只读查询：`content-bootstrap?locale=zh-CN`HTTP200、3838ms；`compatibility-bootstrap`HTTP200、5592ms。当前`src/data/runtimeCompatibilityEvidence.ts`前端超时5000ms，说明一次冷请求即使服务端成功也可能落入原Git/static fallback。**端口故障已修复，不代表混养审核知识补充一定稳定加载**；此项性能/一致性仍未关闭。
+- 物种详情不可变`uchg`补丁、永久预览与正式构建、Safari和Production发布仍未验收；无新科研字段审批或自动入缸权限。合并证据`evals/AQUA_M2_HOME_API_DEV_PORT_CONFLICT_QA_20261201.json`。
+
+### 2026-12-01 · 本地 Node API／Vite 代理占用冲突修复验收（DEVELOPMENT PASS）
+- 故障复现：8787由`uvicorn logic.server`占用、`/api/v1/business-health`在该端口为404；本地端口探测证实`EADDRINUSE`。原`npm run dev`默认让Node API与Vite都使用8787，误路由。
+- 新逻辑：默认可用则保留8787；被占用时回退到8788–8790；`API_PORT`显式指定若忙则直接失败；同一有效端口传入两个子进程，不强杀其他服务。
+- 定点测试PASS：`node --check`三文件、`scripts/test-aqua-dev-api-port-20261201.mjs`真实占用/回退/拒绝/边界；本机选择8788，Express在8788实际监听，`/api/v1/business-health` HTTP200；经Vite官方加载配置验证dev与preview代理都使用8788。
+- HOLD：实际`npm run dev`完整启动和3135旧M0预览未替换；两个Supabase bootstrap端点真实数据库读取未验收（先前独立测试超时）；完整构建、远端Safari及Production不在本次范围。详情页`uchg`阻断不变。证据`evals/AQUA_M2_HOME_API_DEV_PORT_CONFLICT_QA_20261201.json`。
+
+### 2026-12-01 · 无鱼缸修复封存后四组回归＋完整目标依赖TS（LOCAL PASS）
+- 最新`CompatibilityRiskCalculator.tsx`源码未改变：以它和`src/vite-env.d.ts`为root运行TypeScript依赖级noEmit，全部diagnostics=0，exit0；此前105秒超时的专项检查现已确实PASS。
+- 真实Chrome: 390宝莲灯＋熊猫鼠谨慎/pH边界；1280迷你鹦鹉鱼＋神仙鱼谨慎/领地追鳍；390孔雀鱼＋公子小丑不建议/淡海水；1280红绿灯＋熊猫鼠＋红鼻剪刀谨慎/群游数量与3组配对，4个独立脚本退出0，无React错误或入缸写入；结果操作仍为保存备选与用户可执行的原因对应建议。
+- 正式受保护`SpeciesDetailDialog.tsx`原文件`uchg`、SHA没变，10处候选修复通过官方编辑入口尝试后`transaction_failed`及完整回滚，**没有实际生效**。全项目lint/build、API实际数据加载、远端Safari、Preview/Production仍HOLD，科学审核/PairRule无变化。证据`evals/AQUA_M2_HOME_NO_FAKE_TANK_POSTSEAL_REGRESSION_20261201.json`。
+
+### 2026-12-01 · 无真实鱼缸时不得展示示例实测值（LOCAL UI PASS / Full gate HOLD）
+- 实际源码仅处理`selectedAquarium=null`显示分支：无虚构60L/25°C，手机也显示真实容量／水温／pH待记录信息；真实Chrome390及1280各exit0，React错误0。
+- 轻量JS语法＋TSX转译0问题；全依赖TS noEmit因本机高负载105秒超时，未取得PASS；本轮双鱼／三鱼未重新验收，不继承旧PASS当新代码完整发布证明。
+- Express在独立Node进程内`/api/v1/business-health` HTTP200，bootstrap超时，3135/8787的uvicorn404非同一服务；`SpeciesDetailDialog.tsx`仍immutable`uchg`、候选补丁只完成上下文与SHA校验，不声称详情已修。正式报告`evals/AQUA_M2_HOME_NO_FAKE_TANK_CONTEXT_QA_20261201.json`。完整构建、保护Preview、Safari与Production未发布。
+
+### 2026-12-01 · Focus60 单鱼直达与真实回归专项（LOCAL PASS / RELEASE HOLD）
+- PASS：当前源码手机390单鱼“查看单鱼条件”入口可操作，迷你鹦鹉鱼未审身份不出现图鉴旧水温/pH或绿色基本适配；桌面1280金波子已审24–28°C、pH5–7.2显示正确，但未记录鱼缸实测pH时不能绿。两项真实Playwright分别exit0、React错误0。
+- PASS：原手机390宝莲灯＋熊猫鼠继续谨慎（pH边界），原桌面1280三鱼红绿灯／熊猫鼠／红鼻剪刀继续谨慎（三组配对和群游最低数量）；可保存备选，未自动入缸。源码及依赖专项TypeScript诊断数0。
+- HOLD：本次未执行全量lint/build和远端Safari；`SpeciesDetailDialog.tsx`的`uchg`仍阻止详情页候选补丁进入正式源码；本地bootstrap API 404尚未恢复。因此仅本地单鱼与代表性两/三鱼验收PASS，不能宣称所有物种或线上用户已验收。证据`evals/AQUA_M2_HOME_SINGLE_FISH_PRODUCT_QA_20261201.json`。
+
+### 2026-12-01 · 家庭鱼已审参数一致性 P0（局部PASS，完整发布HOLD）
+- **真实用户样例PASS**：迷你鹦鹉鱼＋金波子两设备(1280/390)选鱼卡的温度/pH已审与未审层级、身份HOLD与下方领地风险说明一致，React错误0/入缸0；另四组两鱼／三鱼真实Chrome回归PASS。
+- **源码及TSX语法PASS**：三个选鱼入口改为已审来源；单鱼卡缺专属水温/pH/缸容量时不再从原图鉴默认数生成假绿；新增摘要有按鱼memo，避免搜索每次键入都重新计算审定事实。
+- **未完成/HOLD**：单鱼卡实际浏览器独立验证由于机器高负载超时；专项完整TypeScript noEmit超时；Vite本地后端bootstrap两个API返回404，尚未验收真正后端数据；完整构建、受保护Preview/Safari、Production均未执行。不能以旧回归PASS替代新源码的全量验收。没有新增科学批准或PairRule。证据`evals/AQUA_M2_HOME_APPROVED_FACTS_SELECTION_UI_20261201.json`。
+
+### 2026-12-01 · 旧图鉴 pH 假已审来源保护：定点科学安全PASS，发布HOLD
+- **PASS**：身份已知但没有可显示已审 pH 的企鹅灯＋金波子正反两鱼选择、物种级与实际缸共4例，不得出现旧 `ph_range_gap/ph_range_overlap` 假 reviewed 规则。旧商业品系身份HOLD正反×两入口4例、已审宝莲灯＋熊猫鼠 pH 边界谨慎均仍PASS；专项 TypeScript0错误、原 `PASS_TASK_SCOPE`。
+- **HOLD**：由于Mac运行高负载，当前源码浏览器截图场景仅桌面1280已通过，手机390等待搜索框超时；新变更之后的完整两鱼／三鱼/保存及构建未全面验收，不能继承以前的全PASS作为新版本的全PASS；全 lint 历史错误未收敛，Production及Preview未发布。无科学新增批准、真实入缸及云端写入。证据 `evals/AQUA_M2_HOME_REVIEWED_PH_PRESENTATION_GUARD_20261201.json`。
+
+### 2026-12-01 · 家庭混养截图并行改动增量质量验收
+- **PASS**：当前原用户配对迷你鹦鹉鱼＋金波子，390/1280真实Chrome已审风险展示、身份未核条件与行动层级；两顺序×物种/实际缸共4条pH假审核负例及真实领地风险保留；已审三鱼、另外四组常见两/三鱼、用户/系统资料缺口两例、备选保存/重算均PASS。新pH测试fixture显式Aquarium类型，专项TypeScript 0错误。
+- **HOLD/未声称**：完整`npm run lint`依然存在非本轮来源的历史TypeScript错误、旧兼容性测试期望假绿灯不符合已审pH边界事实。未跑全构建，也未发布Preview/Production或完成远端Safari与SSO验收。数据源许可、真实入缸和Field Authority门禁不变。复测回执`evals/AQUA_M2_HOME_RESULT_PH_POSTSEAL_TYPECHECK_20261201.json`。
+
+### 2026-12-01 · 并行产品UI+科学来源边界一体回归（非远端发布）
+- 本地PASS：身份未核旧pH假性已审比较已保护，金波子已审温度/pH继续呈现；截图两鱼桌面1280/手机390展示已知领地风险、待审品系与单鱼水质，并提供换鱼/保存两项主操作，实际引擎仍insufficient_data。回归另4两/三鱼组合、2类用户／系统不足原因、真实保存与三鱼重算PASS，实际入缸0。
+- 原独立证据：evals/AQUA_M2_HOME_IDENTITY_HELD_PH_GUARD_20261201.json及evals/AQUA_M2_HOME_RESULT_CARD_DECISION_FIRST_20261201.json；收敛证据evals/AQUA_M2_HOME_PH_RESULT_CARD_CONVERGENCE_20261201.json。旧admin impact温度断言仍未验过、全构建未跑、远端未发布，明确保留HOLD。
+
+### 2026-12-01 · 身份未核商业品系的pH来源可信度门禁（真实两鱼与设备回归PASS）
+- PASS：迷你鹦鹉鱼sp_0021身份HOLD，原图鉴pH7–8不能标为已审家庭水质；金波子sp_0016确有已审水温24–28°C/pH5–7.2。sp_0021与sp_0016两方向species_only+tank共4例均不再产生reviewed ph_range_gap或ph_range_overlap，已审territorial_conflict保留，tank总体insufficient_data和原添加权限不变。
+- PASS：已审核边界常见组合宝莲灯＋熊猫鼠仍保留原ph_range_edge_overlap风险；Chrome 1280/390真实截图配对、另4组两鱼三鱼、2种“用户鱼缸条件vsAqua专业证据”操作与原三鱼水温回归通过，实际入缸0。
+- HOLD：本地完成未部署任何Vercel/Production，其他非身份未核的旧pH原图鉴比较是否可误标reviewed需另外有边界的产品回归。旧admin impact测试温度断言不满足（与本次pH检查不同，尚未确认历史基线）；不能声称完整构建门禁关闭。证据evals/AQUA_M2_HOME_IDENTITY_HELD_PH_GUARD_20261201.json。
+
+### 2026-12-01 · 用户实际截图同配对身份与已有资料分层验收
+- PASS：原字段库金波子sp_0016已审24–28°C/pH5–7.2；迷你鹦鹉鱼sp_0021商业品系身份HOLD，不能据原种参考数值算共同交集。已审核领地风险仍保留，实际缸原insufficient_data不放宽。
+- PASS：Chrome桌面1280与手机390现实选两鱼，“为什么”单独解释身份HOLD、结果强调已知领地风险、“共同水质”注明金波子自己的已审范围与两鱼交集未核、行动由Aqua核实身份且能保存备选。React运行错误0、实际入缸0。原两/三鱼四组、鱼缸输入不足两组、备选保存及审定科学风险回归PASS。
+- HOLD：历史原图鉴ph_range_gap reviewed标记与商业品系身份HOLD的科学适用性需独立检查；不能自动宣称已审pH冲突。未发Vercel/GitHub/Production。正式证据evals/AQUA_M2_HOME_MINI_PARROT_GOLD_RAM_SCREENSHOT_20261201.json。
+
+### 2026-12-01 · P0不足原因用户/系统责任分离（本地真实UI PASS）
+- **真实诊断PASS**：Focus60 240对、全fishData486条目1458对无缸物种级抽样均无`insufficient_data`；含用户实际缸时月光鱼+樱桃灯缺尺寸则`tank_volume_missing`→不足，不能称物种资料缺失；有缸尺寸后直接配对审核及水质、阶段缺口仍可使入缸`insufficient_data`，不能自动变绿。
+- **真实Chrome 390/1280 PASS**：移动390“缺实际鱼缸条件；这不等于物种资料不足”并提示填写长宽高；桌面1280显示用户水质/生命阶段动作与系统直接配对审核责任；两场保留原`insufficient_data`和真实入缸0。原四对/三鱼真实动作、备选保存、科学安全回归均PASS。
+- **发布状态明确HOLD**：这次只改本地混养展示与测试，原科学字段Reviewer/Field Authority/PairRule不动；Production旧发布与受保护Preview未更新，因此不能把本地PASS说成用户当前线上页面已好。证据`evals/AQUA_M2_HOME_INSUFFICIENT_CAUSES_20261201.json`。
+
+### 2026-12-01 · 家庭养护产品真实里程碑：Focus60资料审计＋有用的两鱼/三鱼建议
+- **Focus60已审数据可展示PASS（不是全领域完成）**：水体60/60、温度60/60、pH51/60、GH34/60、空间59/60、成鱼体型60/60、性情51/60；能给具体最低群养数量的仅27/60（其余33不可把群游实验数/行为表述当最低数）。六项基础已审展示43/60，逐鱼JSON/CSV可复跑。
+- **真实用户交互PASS**：桌面1280与移动390 Chrome上的宝莲灯+熊猫鼠(pH边界)、迷你鹦鹉+神仙鱼(追鳍/领地)、孔雀鱼+公子小丑(淡海水不兼容)、红绿灯+熊猫鼠+红鼻剪刀(三组配对/群体数量不够)均显示准确原因与**具体的可执行下一步**。三鱼各选1时以原核最低数8/6/10逐项提示，绝不自动入缸；已有390/1280心仪备选保存和三鱼重算回归PASS。240对Focus60初筛样本绿50/黄119/红71，其中22初筛绿有缺资料，仍不可作为实际入缸批准。
+- **详情页待修/HOLD，不能伪称完成**：真实手机React迷你鹦鹉鱼新手区身份未核专业区仍展示旧20–28°C、pH7–8；企鹅灯新手22–28°C与专业旧23–28°C不一致。源码`src/components/SpeciesDetailDialog.tsx`受Mac`uchg`保护、受控普通编辑被拒；SHA锁定补丁隔离TSX解析通过，**未写回正式页面，也未有补丁版本的真实浏览器验收**。需要受控权利接纳再开展390/1440 Safari/Chrome验证，不得绕过保护。
+- **安全界限**：此次只修改一处混养展示与新增只读评测/补丁，科学字段正式新增0、PairRule0、真实入缸0、GitHub/Preview/Production均未发布。证据`evals/AQUA_M2_HOME_FOCUS60_PRODUCT_QA_20261201.json`。
+
+### 2026-12-01 · 家庭观赏鱼产品验收标准（新增目标，不能提前标PASS）
+- **覆盖：** 对Focus60逐种核对已审及可合法引用的家庭水体/温度/pH/必要GH/成鱼尺寸/水体空间/数量/性情等资料，区分已审事实、带条件建议、待签核和野外研究只读观察。先交付真实家庭档案，不要求26份原始科研都签核才可展示普通家庭知识。
+- **安全判断：** 在真实两鱼/三鱼页面对温和、谨慎及严重不推荐组合验证合理四档、明确水质空间数量和行为风险、解释来源与可执行下一步；证据不足时保持适当谨慎/不足，不能为消灭不足强行提高绿灯。
+- **用户闭环：** 真实选鱼→查看家庭场景依据→改温度/水量/数量→共享引擎重算→保存备选与刷新读回；记录有效回答率、事实准确率、风险拦截和用户操作成功，不以科研来源数量为成绩。
+- **不变门禁：** 新增决定性专业字段仍须科学审核、商业使用许可及原Field Authority；野外研究只作重大风险例外，真实入缸继续由原PairRule与完整缸条件独立批准。此标准是新任务验收目标，并非已完成验收。
+
+### 2026-12-01 · M2 Focus60余16槽商业数据源负例/608原出处科学权利分层
+- **PASS／精确原文归属高置信而不能自动发布**：Pereira等2007 Neotropical Ichthyology Table2原记录物种、N=68、fishes 2.674%与TroPhish608内容及1999–2003时间一致；SciELO原论文页面CC BY-NC 4.0，与TroPhish汇总CSV CC BY 4.0并非统一许可。尚缺原source_id官方crosswalk、研究对象到家庭鱼缸具体捕食适用性和记录级商用签核，全部**HOLD**。
+- **PASS／16字段已存结构化源查重**：AquaCompat/USGS 0、Neotropical精确身份或生态code 7(不能证明领地或捕食)、Tankmate仅身份1、FishBase私有CC BY-NC摄食线索5(具体命名猎物0)；**本次新商用可审字段0，Reviewer READY0、Field Authority新批准0、混养PairRule0、模型/生产写0**。GloBI接口HTTP403，不宣称匹配。以已审真实两/三鱼历史回归为基线；无新增正式字段不能声称新的判断差异。
+- 可恢复证据`evals/AQUA_M2_FOCUS60_16_SOURCE608_REVIEW_20261201.json`和逐字段`evaluation/product/aqua-m2-focus60-16-license-scoped-bulk-recheck-20261201.json`/CSV。
+
+### 2026-12-01 · M2余17字段／TroPhish开放源校验（待审观察数据，不是专业Field批准）
+- **源文件PASS**：Zenodo版本13905414公开元数据许可CC-BY-4.0、12.35MB原CSV MD5`df5ddf63…`与出版记录一致；54,750条/982鱼精确学名扫描、17目标字段中1字段命中，其他16未命中（不做属级推断）。命中`sp_0062/predation`的9条饮食观察包括`fishes` 2.674% (volume)，源`608`、流水观察1999–2003。
+- **科学与权利HOLD**：精确饮食观察不等于水族箱内捕食关系，源608原文书目/上游数据再使用权和真实物种阶段需独立核对；原Reviewer合格送审0、Field Authority新增审批0、正向PairRule0。未改现有混养判断；下一次有正式批准新字段才做2/3鱼判断变化、来源、保存刷新实际验收。证据`evals/AQUA_M2_FOCUS60_17_OPEN_SOURCE_SCAN_20261201.json`。
+
+### 2026-12-01 · M2 60鱼26直接科学字段：真实批量预审与产品保护回归
+- **PASS／来源候选限定**：原7源线索，另1条已存原出版社历史种群研究观察和1条未获权利/科学签核的鱼类繁殖实验数值仅作关联；17字段缺精确来源，Wikidata身份匹配14种不升级养护建议，Tankmate表2字段未独立获批。逐字段记录来源、原页、许可、适用性及阻断，原Reviewer队列不增第二套。
+- **Reviewer HOLD（真实执行）**：原独立Reviewer对Focus26 verify-only返回`NO_ORIGINAL_FIELD_CLAIM_WITH_SCIENCE_SCOPE_READY`，实际READY0、模型请求0、Field Authority批准0、PairRule0、云/生产写0。
+- **既有功能PASS而新字段差异不适用**：3条真已审鱼在25°C为红、22°C为资料不足，修改水温不伪造正向PairRule；Chrome1280/390三鱼重算、替代与备选保存PASS、入缸0。新增正式字段为0，因此不得报告用户新混养判断改善。证据`evals/AQUA_M2_FOCUS60_26_BATCH_EXECUTION_20261201.json`。
+
+
+> **ACTIVE CURRENT P0 · 混养 M1→M2**。验收标准和通过状态见下文的正式记录。
+### 2026-12-01 · P0-2 受保护 Preview 线上静态与 API 负例
+- **STATIC PASS（有限）**：精确32文件v2 JSON SHA真实线上读回匹配，3个网页路由返回SPA HTML，部署JS/CSS/favicon分别HTTP200且MIME正确；不能从HTML入口得出React交互成功。
+- **API FAIL**：`/api/v1/compatibility`实际返回HTTP200 **text/html** 而非API JSON，与无Serverless Functions一致；禁止计入后端验收。
+- **REMOTE SAFARI HOLD**：真实在线10项未在认证浏览器运行；同版本地Safari10/10独立已通过。SSO/Production/GitHub没有变更。证据`evals/AQUA_P0_2_VERCEL_PREVIEW_STATIC_SMOKE_20261201.json`。
+
+### 2026-12-01 · P0-2线上受保护版本读回 PASS／Safari真实操作 HOLD
+- **PASS**：已通过Vercel原生受保护GET校验线上`/__aqua_release.json`真实HTTP200、32文件v2 SHA`e3272f472309…`相同，`/compatibility`真实HTTP200并返回AquaGuide HTML。短时验收分享链接已请求撤销，SSO全局保持开启。Production原部署不变，未推GitHub。
+- **HOLD**：线上真实Safari被SSO保护；向本地测试进程传递临时授权数据遭安全阻止，未绕过。远端10项动作未执行，不可复用本地10/10冒充线上验收。必须获合法同域授权浏览器会话后再执行。原构建无Serverless Functions，后端API不在本次页面验收范围。证据`evals/AQUA_P0_2_VERCEL_PREVIEW_REMOTE_SAFARI_20261201.json`。
+
+### 2026-12-01 · P0-2受保护Vercel Preview发布完成（READY；实际线上浏览器HOLD）
+- **PASS**：使用用户明确授权、无GitHub推送的直接文件部署，远端`dpl_ANckGXAo14oYwRY8ofy1fdP8wwbd`状态READY，Build日志核对32文件v2源码SHA`e3272f472309`，部署`target=null`且alias=[]，SSO启用。Production单独列表仍指向历史`dpl_BHGXReAQyaKdBjWo7gdEnt6v9n`，无生产替换/写库。
+- **HOLD**：真实macOS Safari访问部署URL触发Vercel SSO登录；尚未通过认证访问保护下的JSON版本接口、远端实际UI及10项完整交互，不能以本地独立预览Safari通过替代。构建日志明示未识别Serverless Functions，RAG/API相关流程不属于本次Preview通过范围。保留保护、认证后继续准确版本验收。证据`evals/AQUA_P0_2_VERCEL_PREVIEW_20261201.json`。
+
+### 2026-11-30 · 现运行的 P0-2 精确32文件 v2 本地 Preview 验收 PASS
+- **通过**：`http://127.0.0.1:3140/compatibility` 的实际返回200、`/__aqua_release.json`证实归档SHA `e3272f472309`、Chrome1280/390与真实Safari18.3 10/10项操作；安全隔离缸26°C设置保存并返回相同鱼种组合，真实自动入缸0，完整构建安全Guard不变。此验收对象是隔离版本3140，**不是3135全部Dirty开发工作区**。
+- **远端尚未验收**：Vercel最新已知Ready Preview SHA`5f573a7d`早于本版本，不能标新版本已在线。必须独立获得受保护Preview发布权限、实际发布v2精确代码并确认部署SHA、URL和Safari真实操作。Production独立审批；项目明确`continue_or_advance_means_publish: false`。证据`evals/AQUA_P0_2_V2_LOCAL_PREVIEW_20261130.json`。
+
+### 2026-11-30 · P0-2精确32文件v2本地发布安全验收（TECHNICAL PASS；REMOTE HOLD）
+- **PASS：** 旧32文件归档仅有两个构建/图片展示文件修复并更新精确SHA `e3272f472309`。Vite注入经权限和SHA验证的图片路径，不向浏览器暴露81条内部审核记录。原图片发布Guard正反11/11，Vercel等价`npm run build`，70+JS文件审核字段泄漏0，输出未授权养护图片0，源码map0；Chrome1280/390，真实Safari18.3 10/10（正式预览种子入口）和0自动入缸。原47,278对混养状态与warning规则SHA继续由未变更域层保证。
+- **HOLD：** 32文件中的内联SVG来源/使用权未取得外部签核；继承自原HEAD的公共图片版权与第三方依赖授权不以构建PASS代替批准。远端保护Preview尚未申请发布、Production单独审批。实际证据`evals/AQUA_P0_2_RELEASE_32_V2_SECURITY_20261130.json`。
+
+### 2026-11-30 · 精确32文件P0-2发布候选本地验收（PASS／远端独立HOLD）
+- 源码可恢复：原`500e60f9`HEAD＋32个SHA登记文件，覆盖包`5162251486fb…`，其他27项研究/RAG/无关修改均不纳入、正式Dirty成果保留。独立Vite构建和图片发布Guard PASS（81项0批准，构建0张未授权手绘图）。
+- 业务/科学/Safari：308种鱼47,278对逐对状态及warningCode SHA和正式当前完全相同（3366/33053/10859/0），已审行为未丢。精确tar构建的Chrome1280/390及真实Safari18.3全部10项真实操作PASS，温度26°C保存/同缸同两鱼返回、心仪备选不自动入缸。
+- 3135本地版本提示PASS；32条发布文件独立范围/权利/安全接纳和远端Vercel Preview尚未批准。Production与GitHub写0。完整证据`evals/AQUA_P0_2_RELEASE_32_ACCEPTANCE_20261130.json`。
+
+### 2026-11-30 · P0-2四阶段最新验收
+- PASS：完整59文件独立图片Guard构建，81条0批准→实际发布0张；3135本地版本指纹/Git HEAD分离、变更提醒、真实刷新；Chrome1280/390混养操作、390版本标识不溢出。
+- HOLD：隔离静态Safari首鱼候选输入，WebDriver元素点击和标准指针动作在正确命中目标后均无DOM点击事件，已选物种保持空；该结果不能代替真实Safari产品验收。三路由41变更＋整站18变更的必要性及来源权限尚待独立发布签核；远端Preview/Production均未发布。证据`evals/AQUA_P0_2_PREVIEW_REFRESH_20261130.json`。
+
+### 2026-11-30 · P0-2 HEAD+精确源码覆盖候选（ISOLATED BUILD + CHROME PASS / SAFARI & RELEASE HOLD）
+- `src/main.tsx`整站esbuild静态运行闭包518，HEAD差分57文件，SHA完整清单与可恢复覆盖tar逐项57/57；不是整个3559 Dirty的复制。隔离HEAD源码+57覆盖包构建Vite PASS，真实Chrome1280/390混养操作、替代鱼/图鉴/保存不入缸PASS。
+- 受控候选**不能发布**：45跨域源码未独立审，HEAD默认Vite缺当前图片许可guard，type-only/API/静态资产尚无完整发布签核；隔离构建Safari尝试间出现首鱼选择等待超时和26°C按钮点击不可交互，未取得全链PASS，不得自动推断已解决。证据`evals/AQUA_P0_2_ISOLATED_BUILD_20261130.json`，下一验收集中依赖边界与隔离Safari First Divergence；GitHub、Vercel和Production写0。
+
+### 2026-11-30 · P0-2 真实Safari本地功能验收 PASS／受保护远程Preview版本验收 HOLD
+- **本地真 Safari**：Safari 18.3 macOS独立WebDriver，1280／390 viewport，10项功能真实操作PASS：选鱼/重算、替代物种展开/替换/图鉴、操作与建议独立、收藏备选、隔离测试缸水温26°C保存返回、尺寸设置、无自动入缸，390无横向溢出。证据`evals/AQUA_P0_2_REAL_SAFARI_20261130.json`。
+- **待验收，绝不冒充已发布**：Vercel当时最新READY Preview源自2026-10-23的旧SHA，不含本轮P0-2本地Dirty。必须先受控建立版本候选并取得远程Preview发布授权，再用Safari验证精确SHA及真实URL。Production/GitHub写0，见`evals/AQUA_P0_2_PREVIEW_VERSION_GATE_20261130.json`。
+
+> **P0-2最新核心交付：LOCAL PASS／Safari Preview HOLD／Production HOLD**。真实验收覆盖独立建议区/操作区；调整选鱼、替代鱼打开图鉴与替换重算、原鱼缸参数编辑保存返回、备选保存刷新；核对每次修改后同一引擎重算、来源可查看、桌面移动布局正常，真实鱼缸记录不自动增加。不能以科研扩张或添加规则替代该体验验收。既有证据 `evals/AQUA_COMPATIBILITY_RESULT_ACTIONS_20261130.json`。
+
+### 2026-11-30 · 结果操作入口独立与真实用户闭环（LOCAL PASS）
+- 用户只在独立操作区触发选鱼／替代鱼／鱼缸条件／保存备选；建议区没有操作按钮。Chrome 1280和390真实点击：选择新鱼即时重算、替代鱼列表展开/替换/图鉴、保存刷新无鱼缸写入、移动端无水平溢出均PASS。
+- 隔离Preview鱼缸水温26°C写后读回、返回源两鱼ID和同一鱼缸ID；独立水质与尺寸设置能打开真实编辑器，保留原直接加鱼审批；旧三四鱼、独立来源、完整build PASS。未验Safari/Production，未发布。证据`evals/AQUA_COMPATIBILITY_RESULT_ACTIONS_20261130.json`。
+
+### 2026-11-30 · P0 复用原已审行为字段与 RAG 自然问法（LOCAL PASS，SCIENCE/PRODUCTION HOLD）
+- **可重复的基线及差分**：原10,961组仅目录标签黄→剩8,848组；2,113组重新标为正式CatalogFieldReviews支持的具体**物种/生命阶段/情境警告**（仍黄），涉及当前剩63鱼／优先60中3鱼。全308鱼47,278对绿3,366、黄33,053、红10,859、不足0，红色总量和原硬规则code不变，invalidGreen0。`scripts/audit-aqua-10961-catalog-behavior-reviewer-batch-20261130.ts`及`evals/AQUA_COMPATIBILITY_10961_LABEL_ONLY_BATCH_DIFF_20261130.json`。
+- **负例／来源／入缸**：`scripts/test-aqua-catalog-reviewed-behavior-reuse-20261130.ts`证明蓝曼龙／糖果KOI斗鱼／红剑鱼／麦穗鱼的既有正式字段具具体情境且可通过原已审source URL展示，红眼灯的无风险空列表不被自动当安全依据，跨水体和捕食原红保留，实际加鱼权限无新增。
+- **RAG可见一致**：`scripts/test-aqua-rag-freephrasing-compatibility-20261130.ts`对12种不同问句的最终SSE正文、exact ID与顺序、scope、ruleCodes和引擎status对齐，9种喂食/外观/观察攻击等非配对问题不走确定性配对分支，模型调用0；原8情境也通过。Chrome1280/390两三鱼与替代鱼跳转、保存、完整构建通过。尚非真实Production/付费模型/Safari全语义验收，也不表示任何科学新批准、数据库入库或部署。
+
+### 2026-11-30 · 目录性情 P0 和 RAG 同源可见回答本地回归（PARTIAL PASS／待线上验收）
+- 全量47,278对：green 3,301→3,366、caution 33,118→33,053、hard red 10,859不变、insufficient 0。0条仍使用旧通用`catalog_temperament_caution`；只由目录标签引发的未核黄色仍10,961对（有依据的物种层领地/追鳍/捕食情境继续黄，不称作已批准直接PairRule），严禁“全量性情黄灯解决”或强制绿。
+- `scripts/test-aqua-compatibility-temperament-rag-parity-20261130.ts`校对完整已审硬阻断code、0无效绿色、低领地例外和仍未批准的真实鱼缸加鱼；8种指定两／三鱼组合，RAG实际最终SSE `result.text`与投影严格一致，同ID、scope、domainRuleCodes，模型调用0。旧mini PASS。原`test-compatibility-engine-usable.ts`为旧目标宝莲灯熊猫鼠pH单边界返回HOLD，本轮正确保留谨慎。
+- Chrome1280/390混养结果、红黄替换、替代物种正式图鉴、3→2→4水质、来源、保存刷新及真实鱼缸写入0回归PASS；`npm run build` PASS，仅原分包警告。尚未验真实线上自由问法RAG、Safari和Production，不改科学正式批准／Supabase／Git部署。证据`evals/AQUA_COMPATIBILITY_TEMPERAMENT_RAG_PARITY_20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 · 本地完成“仅审核待完成造成假性黄灯”第一阶段／发布待审
+- 47,278对全回归绿**3,301**、黄**33,118**、红**10,859**、不足**0**；原7,090对仅science-pending警告分别转换为2,830对部分证据的理论绿和4,260对有明确身份/目录温度/pH交集问题的谨慎；纯“审核等待”黄色已0，所有原红色阻断与核心已审规则code不变。绿不是入缸许可，新批准科学字段0。证据`evals/AQUA_COMPATIBILITY_47278_FALSE_YELLOW_REGRESSION_20261130.json`。
+- 不推荐时展示风险对应的分缸／单养建议，候选不凭空编造；已审条件筛选的2–3条替代鱼可一键替换重算、跳转原图鉴物种；Chrome 1280/390真实浏览器谨慎与不推荐均通过，真实鱼缸写入0。脚本`scripts/test-aqua-compatibility-alternative-navigation-browser-20261130.mjs`。
+- **仍OPEN**：仅目录性情黄灯19,713对的真实风险分层、308鱼所有替代场景覆盖率、RAG回答与计算器最终可见一致性，以及未进行的Safari/生产验收。不得把本地PASS称为线上发布。
+
+### 2026-11-30 · 新产品P0验收口径：混养308鱼全量四档分布、理论/tank分层、替代和RAG一致
+- **已完成基线，不代表功能目标全PASS**：486总目录有308鱼和178其他实体，鱼鱼有效分母47,278；实测绿471/黄35,948/红10,859/不足0；271鱼零绿。黄灯只`screening_science_review_pending`7090，只`catalog_temperament_caution`19713，其他真实/情境风险9120，无warning25。需对照每个来源规则逐项排查假性黄灯，而非继续制造数值审批或把红改绿。证据`evaluation/product/aqua-compatibility-308-fish-four-verdict-matrix-readonly-20261130.json`。
+- **指标1（待完成）**：理论初筛只有基础水体/温度/大小/性情不可确定时才发`insufficient_data`，低于5%的目标当前就鱼鱼分母已为0%；关键新重点是绿色覆盖并保留全部真实红阻断，待科学审核的证据层级独立呈现，明确不把基础初筛当成入缸许可；pH/GH边界现黄不得强行绿。
+- **指标2（待完成）**：`species_only`基于物种事实直接出结论，免实际鱼缸和个体鱼龄；`tank`同时展示理论结果与具体鱼缸未核项、绝不以缺长宽高抹掉理论结论或绕过加鱼安全门禁。
+- **指标3（待完成）**：红/黄提供2–3个经过保守筛选且可点击替换的待核验候选，若无合格候选不假造"安全替代"；原服务现仅focus60且不代表正式许可。
+- **指标4（待完成）**：计算器和`scripts/aqua-rag-m0-typed-runner.ts`共用原引擎，必须对同一物种ID/同一scope和已审事实做可见回复100%定性/主冲突对账，不能仅凭共享函数宣布最终语言输出已验收。
+
+### 2026-11-30 · ACTIVE CURRENT P0 混养M1→M2 · 原正式Reviewer对历史PDF独立版权页的来源核验（LOCAL PASS／SCIENCE REVIEW HOLD）
+- 研究对象：`sp_0473/territoriality`／`Nannostomus beckfordi aripirangensis`，原 Naturalis Beaufortia 1957 PDF18页 SHA `b73f731e5444e55966e2a1c8e009fe97c14f6787ba77f4635e1a64c3ad9c3e35`、出版授权页 CC BY4 SHA `4ea6c49a15250dc49508887b7f06704cc503406926b20d3e24e6db1445b8478f`。原`run-aqua-m2-independent-field-review.ts --verify-only=true`隔离真实任务来源1/1通过，16项错论文、错学名、错许可、改原句、错页码、冒充审批负例拒绝；无正式95队列状态变更、无付费/本地模型请求、无QA临时原文件残留。原PDF页码策略和HTML验收回归PASS；Chrome1280/390三鱼GH阻断保持、四鱼6对、完整npm build PASS，修改目标TS0错（仓库旧46）。一手论文许可可核但群体最低饲养数／1982雄鱼领地对照科学评估、最终记录级权益与FieldAuthority未签核；不可称科学字段新批准。证据`evaluation/product/aqua-m2-beckfordi-original-reviewer-verified-only-receipt-20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 混养M1→M2 · CC BY原始科学研究回补与物种表Group权利边界（LOCAL PASS／APPROVAL HOLD）
+- `sp_0473/territoriality` 原无任何适用来源线索，新增原始Naturalis研究候选 `m2-naturalis-beaufortia-1957-beckfordi-aripirangensis-territoriality`，源为Wickler1957 Beaufortia18页可解析PDF、SHA `b73f731e5444e55966e2a1c8e009fe97c14f6787ba77f4635e1a64c3ad9c3e35`、原件元数据CC BY4和ITIS163100异名桥。报告严格保留800L/75cm/24°C混合鱼缸、成年雄鱼争斗但当时未见占领地，与1982研究同种雄鱼争斗占地的条件差异；不产生跨鱼种正向规则、普遍无领地/“6尾科学最低”结论。新增来源线索后原无来源19→18，仅**科学来源候选**变化，原26审批缺口仍26/READY0，科学审批0。Tankmate HTML now核验物种表本身Group字段与站点CC BY声明匹配，但FAQ文字权利和上游独立性仍HOLD，真实来源表被篡改即使SHA重算也拒绝。科学源12负例、HTML 32负例、原PDF/HTML Reviewer E2E、桌面1280和390三鱼硬冲突及四鱼回归、完整npm build PASS，修改文件TS0新错（其他原仓库46）；未付费/写Prod/发布。证据`evaluation/product/aqua-m2-focus60-beckfordi-primary-territoriality-license-scope-20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 混养M1→M2 · 原Reviewer统一HTML/PDF原件验证（LOCAL PASS／FIELD APPROVAL HOLD）
+- 原`run-aqua-m2-full-reviewer-pipeline-20261128.ts`和`run-aqua-m2-independent-field-review.ts`均可识别显式`html`／原`pdf`；原PDF出版物/页码验证与付费审批保持不变。对两真实Tankmate物种HTML、官方terms与how-we-check共4原件逐一核SHA、唯一Taxon学名和对应FAQ原主张、条款与上游版权声明；22项错SHA等负例＋8项**篡改内容但重新计算有效SHA**的伪原文负例一律拒绝。隔离原Reviewer联合验证2 HTML＋2原PDF通过，sp0473已对接原sourceId但仍 `COMMERCIAL_RIGHTS_HOLD`，sp0470新增养护draft没有合并Zenodo研究主张。原Reviewer `--verify-only` HTML通过并有6项额外严拒负例，无模型/ledger写入；原95仅sp0458 PDF ready1，重点26 ready0、科学/记录级审批0、6+不是通过的群体最低数量。Chrome1280/390三鱼、移除重算、四鱼和已审GH不重叠回归PASS；`npm run build`PASS/修改目标TS0错（历史无关46）。私有完整HTML仅QA隔离短时存在且完成清理，不进入正式Git；不等于真实线上数据已批准。证据`evaluation/product/aqua-m2-original-html-reviewer-bridge-20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 混养M1→M2 · 两精确HTML来源ID回接（LOCAL PASS / SCIENCE HOLD）
+- 原 `sp_0470/social_behavior` 的Zenodo研究观察citationId仍唯一，另有Tankmate exact binomial draft来源 ID `m2-tankmatechecker-2026-h-herbertaxelrodi-care-social`；`sp_0473/social_behavior` 的原Reviewer已引用 ID `m2-tankmatechecker-2026-nannostomus-beckfordi-social`与Catalog来源注册一致。正式物种网页原始HTML SHA、JSON-LD Taxon与FAQ段落SHA在原26候选附件逐条绑定。无重复Review任务，无将研究N或站点6+假转家庭养殖最低数。原Reviewer PDFs-only合同使2 HTML字段保持`ORIGINAL_EVIDENCE_HOLD`，当前26 Reviewer-ready0，scientific/rights/Authority签核0，模型0。13新增负例与原26/60QA PASS，现行Chrome两三四鱼+移动端及完整build PASS。旧浏览器测试固定已废弃“🟠资料不足”文案超时，仅属测试断言不兼容；未改判定，未生产上线。证据`evaluation/product/aqua-m2-focus60-ccby-exact-publisher-source-preflight-20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 混养 M1→M2：原Reviewer 60种26槽: 2份原页版指纹与权利门禁（PREFLIGHT PASS / APPROVAL HOLD）
+- 基于实际原Review Intake26槽和全95 Reviewer执行器实读：7个源线索不等于具备Reviewer先决证据；26个READY=0，全95仅玻璃猫鱼研究观察1条READY（非本60）。官方站点`https://tankmatechecker.com/terms/`、`how-we-check/`、`fish/black-neon-tetra/`、`fish/pencilfish/`四HTML已成功下载、SHA256记录；学名精确 `Hyphessobrycon herbertaxelrodi`/`Nannostomus beckfordi`，站点自有物种表标CC BY4但图片例外，自述核对过FishBase NC和Seriously Fish，不擅自批准上游导出权利和`6+`最低饲养数。2字段现仍`ORIGINAL_EVIDENCE_HOLD`/`ORIGINAL_VERIFIED_FIELD_PASSAGE_MISSING`，原候选sourceId与原Reviewer已登记ID未直接一致，不凭引用自动晋级。防伪审批等11反例、原26/60 QA PASS。未执行独立付费Reviewer、FieldAuthority、Supabase或线上发布，不能声称本轮新专业字段已覆盖。证据`evaluation/product/aqua-m2-focus60-ccby-exact-publisher-source-preflight-20261130.json`。
+
+### 2026-11-30 · P1已混养实际观察和科学判断独立（本地PASS）
+- Aqua混养页当且仅当目标鱼缸实际登记至少2种不同原住鱼时，允许记录当前观察，显示原科学风险不变；未加鱼候选仅为计划。Chrome1280和390真实隔离网页正常报告与异常报告分别写原`observationRecords`和`careEvents`，保留鱼种数量快照、日期与`changesCompatibility=false`；刷新数据保留。症状勾选时禁止按“未见异常”保存；异常进入原诊断；仅1种鱼的负例拒绝。白云金丝＋孔雀鱼＋红绿灯风险原GH冲突仍“不建议”，stocking列表与风险覆盖均不变。原308/三四鱼对比、添加鱼焦点回归、完整build PASS，变更目标TS0错/仓库历史46。未验证Safari/正式发布，无科学/生产写。证据`evals/AQUA_ALREADY_COHABITING_OBSERVATION_SEPARATE_RISK_20261130.json`。
+
+### 2026-11-30 · 混养 P0 已审共性条件与原引擎风险对照（本地真实网页 PASS）
+- **用户可读顺序**：已选物种照片+水温/pH/GH/习性基础卡 → 仅已审数据的三项共同条件 → 原引擎整体结论、主因与调整 → 折叠全部2鱼配对及来源。白云金丝／孔雀鱼／红绿灯三鱼3对、温20–22°C、pH仅7.0相接（不当稳定交集）、GH无共同范围、总体不建议；移除红绿灯后两鱼3项全有交集、显示更新。再加未审迷你鹦鹉第四鱼，温/pH待核、GH原已审部分冲突必须保留、4鱼6对。Chrome1280和390px无溢出/React错误，原308可搜/24常见、来源和候选保存刷新测试PASS；完整build PASS/变更TS0错（仓库历史46）。科学与入缸规则未改、Supabase/正式发布0。证据`evals/AQUA_COMPATIBILITY_REVIEWED_SHARED_WATER_COMPARISON_20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 仍为混养 M1→M2；鱼缸弹层焦点及RAG连续追问（LOCAL PASS）
+- **鱼缸添加:** 隔离`/aquarium?preview=interactive`浏览器1280/390真实输入，Before侧栏每字重启`useEffect([isOpen,onClose])`引发blur/focus闪烁并失去焦点；After两种鱼连续输入且0 blur、Esc关闭焦点恢复、原鱼缸3种记录无写入。**编辑设置:** 目标水温编辑26仅为未保存草稿，焦点稳定、持久值25不变。**RAG:** 测试请求均在Playwright拦截并延迟回执；Before初开及回答3次`smooth scrollIntoView`，答复完成清掉生成中输入的下一问；After仅内部消息区滚动、0祖先滚动、生成期间可写草稿但不能并发发送，完成后保留输入，第二轮真实发送保留前两条历史，1280/390PASS。旧跨页搜索、顶部滚动和混养三鱼基础资料回归PASS；`npm run build` PASS，变更源TS0错/历史46。未验证真实付费模型长流或Safari/Production，科学入缸门禁不改。证据`evals/AQUA_ADD_FISH_CARE_QA_INPUT_SCROLL_FIRST_DIVERGENCE_20261130.json`。
+
+### 2026-11-30 · ACTIVE CURRENT P0 仍是混养 M1→M2；输入焦点与滚动容器稳定性修复（LOCAL PASS / FULL APP PARTIAL）
+- **Before：** 图鉴点击搜索后`setTimeout(100ms)`延时聚焦，快速中文输入“孔雀鱼”漏字成“雀鱼”；React状态updater副作用使同次打开触发2次`smooth scrollIntoView`。共用“顶部”按钮桌面同时滚动3个、手机2个根。**After：** 图鉴输入框render同步聚焦，桌面1280和390px点击立即输入“孔雀鱼”“迷你鹦鹉鱼”完整，0重定位/焦点丢失；共用顶部桌面1次滚动MAIN(499→0)、手机1次HTML(887→0)。全局/search、养护/care、混养两鱼后搜索均通过连续输入回归，原三鱼资料/结果无破坏。完整`npm run build` PASS，修改源TS0错（历史46）。只验本地3135；增鱼受登录/Onboarding阻断的页面、全RAG长时滚动仍OPEN；禁止据此宣布全站所有表单PASS。证据`evals/AQUA_INPUT_FOCUS_SCROLL_FIRST_DIVERGENCE_20261130.json`。
+
+### 2026-11-30 · 用户已选物种基础资料优先（LOCAL PASS）
+- 右侧一旦选择物种，应先见到按物种的水温、pH、GH、水域/水层、性格习性和空间，再见到简化整体混养结论，不恢复冗长规则多卡；三鱼3张卡、移除红绿灯实时成2张、第四鱼对数仍n(n-1)/2。白云金丝水温已审核18–22°C而非旧目录14–22°C，红绿灯GH1–2、孔雀鱼GH9–19、白云金丝GH5–19；迷你鹦鹉身份未决、GH与环境不伪造、目录温度标参考。Chrome1280/390无React异常和溢出，原分享/收藏刷新、阻断不入缸规则/来源折叠、308搜索/24常见回归PASS，完整build PASS/修改类型错误0，仓库历史46。仅本地，Supabase/生产/正式科学审批均无变更。证据`evals/AQUA_COMPATIBILITY_SPECIES_BASICS_BEFORE_RESULT_20261130.json`。
+
+### 2026-11-30 · 混养结果简明首屏（LOCAL CHROME QA PASS）
+- 只展示“能不能养 / 为什么 / 怎么调整”，最严重已审核风险优先于次要数量提醒，原审核规则不变；白云金丝＋孔雀鱼＋红绿灯整体“不建议”，2对GH阻断、1对谨慎。11条来源和全部3对在单个默认折叠区。移除红绿灯重新计算剩余2鱼（不修改实际鱼缸），3条备选收藏保存刷新读回、390px横向无溢出、用户可以返回选鱼、0 React错误。24常见鱼/308可搜/4鱼6对回归PASS，`npm run build` PASS，组件TS0错误/仓库历史46。无生产写入、无科学批准。证据`evals/AQUA_COMPATIBILITY_PLAIN_LANGUAGE_UI_20261130.json`。
+
+### 2026-11-30 · 308鱼真实选择与多鱼诊断页面（LOCAL PASS）
+- 用户截图：白云金丝+孔雀鱼+红绿灯不再误显示为仅A-B；原Domain一次计算三对，展示3/3单对状态、原因及全组合不推荐（红绿灯分别与另两鱼GH已审区间无交集），切换单对不改变总判断。四鱼6对、4→3→2更新、桌面1280和手机390px可见/无横向溢出、零React错误均PASS。迷你鹦鹉`sp_0021`可搜索、常见物种画廊24款、全308鱼目录搜索；M2原60种及26字段后台科研门禁未改，8负例PASS。`npm run build` PASS，变更文件TS错误0，全库原历史46。不可把物种初筛当入缸授权；生产部署/数据库写入均0。详`evals/AQUA_COMPATIBILITY_308_SEARCH_THREE_PAIR_UI_20261130.json`。
+
+### ACTIVE CURRENT P0 · 2026-11-30 · 原60鱼26字段精确来源及许可范围收敛（SOURCE AUDIT PASS / SCIENCE HOLD）
+- **2026-11-30 引用与正式复用分层回归：** 原26字段同一批次保留7来源核查/19字段匹配任务，加入只读引用候选，6字段已有精确来源链接可在回答中按主张直接引用，不以整库商用复制权为前置；站点访问、引用真实性需独立核对。8项负例禁止引用自动升级成`sourceTextOrTableReuseApproved`或`newFieldApproval`，测试PASS；正式审核0、PairRule0、生产0。来源已记录不等于全部RAG页面展示已验收。
+- **308鱼开放数据私有写入验收（PASS）：** Aqua Supabase `aqua_import`真实新增两批：Wikidata CC0 105精确唯一QID，源许可数据库枚举`OTHER`但metadata保留准确`CC0-1.0`、rights_verified=true；TankmateChecker CC BY4 34精确物种、170个`scope_hold`候选、rights_verified=false（上游科学与合法性待核）。总量9→11批、624→763源行、278→448候选，新增行全部`exact_match`；`public.species`486、Profiles137、PairRules21、FieldReviews0前后不变，`aqua_import`不对anon/authenticated开放。USGS本轮仅许可/用途核对未入库，不能夸称三个站点都已导入。证据`evals/AQUA_M2_WIKIDATA_TANKMATE_SUPABASE_PRIVATE_IMPORT_20261130.json`。- **批次真实性：** 原26槽/14鱼，7原有线索与19原待匹配各自完整保留。读取校验原版FishBase`fb/v24.07 species.parquet` SHA256=`571c60b0b47cf50ca28d49b01b6abc17ab0506d8233e7ff41fb3c`，18/19字段对应精确Species行，12/13学名直接命中，但只有2个字段存在原文字义直接相关的非商用定性描述（Ref6398及12225）；`sp_0433` `Hemigrammus rhodostomus`→`Petitella rhodostoma`是身份候选，不能当作科学证据或自动改库。
+- **合法来源：** TankmateChecker条款、来源说明、黑莲灯与铅笔鱼4页真实字节 SHA 已取，网站自声明CC BY4.0及自主编制；但本地旧源上游法律和科学场景未独立签核，源论文/原始PDF缺失。原审计安全断言26项/7+19/18原种行/2定性线索/1身份HOLD、来源sha及独立Reviewer 11项拒绝负例PASS。**本批新Reviewer任务0、批准字段0、正向PairRule0、模型0、生产写0**；此前3135 RAG QA PASS不受影响。证据`evals/AQUA_M2_FOCUS60_26_SOURCE_RIGHTS_FIELD_AUDIT_20261130.json`。
+
+### ACTIVE CURRENT P0 · 2026-11-30 · 60鱼来源差分 × RAG真实混养回答修复（局部PASS）
+- 同一真实60鱼26项直接专业缺口（14种鱼）保持7旧来源待核、19精确来源缺口；历史另一份19数值候选只和当前26相交`sp_0024/ph`、`sp_0452/ph`，后者实验繁殖pH不可推广为家养耐受值；0可签核新字段，0新PairRules。三个原报告回归连同12个负例PASS，不自动模型调用、科学批准或生产写入。
+- 原3135 Typed RAG 首题迷你鹦鹉鱼＋天使鱼返回用时21.1s、最终质量FAIL且丢失四档结论/替代答复；新明确配对路径只复用原Compatibility Domain与来源，真实SSE：迷你鹦鹉＋天使鱼谨慎/4来源/QA PASS，迷你鹦鹉＋雷龙不推荐/2来源/QA PASS，宝莲灯＋熊猫鼠边界谨慎/4来源/QA PASS并说明替换而非加第三鱼。原LaunchAgent受控重启、HTTP200；4配对本地单测PASS；实际入缸权限不变；完整build PASS，新RAG目标TS0错/历史46。仅覆盖命名配对问题，不代表泛RAG/多轮全面PASS，Production与科学批准HOLD。证据`evals/AQUA_M2_FOCUS60_SOURCE_MATCH_AND_RAG_20261130.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-30 · Compatibility Engine 物种初筛与真实入缸权限分离（PARTIAL）
+- **自动化：** 首批60种240对，28 compatible（仅初筛）/141 caution/71 not_recommended/0 insufficient；原54绿色中26个关键已审事实未就绪改为谨慎，绿色不带关键事实缺口。四个指定组合：迷你鹦鹉鱼＋天使鱼谨慎（追鳍/领地）、＋白金雷龙不推荐（捕食）、淡水＋海水不推荐；宝莲灯＋熊猫鼠因已审pH仅6.0边界相接为谨慎，未满足用户期望，明确保留HOLD。
+- **既有正式保护：** 原正向PairRule与Field Authority不伪造，实际鱼缸`reviewSpeciesAdditions`拒绝无证入缸；435对顺序一致性、原正向证据门禁、候选推荐安全、mini单测PASS。候选樱桃灯/咖啡鼠/刚果美人仅为待核初筛，不批准直接配对。
+- **工程：** 完整`npm run build`退出0，编辑相关TS错误0、全仓历史48；3135现存本地预览（HTTP200）1280桌面两/三鱼来源6/9、刷新保存/不误入缸PASS，390待审来源/保存PASS；数量各1尾谨慎→各8尾初筛可行真实网页变更PASS。RAG源码已共用规则但真实回答NOT TESTED；3135 LaunchAgent自动重启59945→74520，原Typed Pilot环境保持、HTTP200且桌面两/三鱼和390复验PASS；无Production/付费/科学批准。证据`evals/AQUA_COMPATIBILITY_ENGINE_SCREENING_VS_STOCKING_20261130.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-30 · 60种两三鱼真实网页 + 26原Reviewer intake 实测
+- **真实Chrome：** 1280px熊猫鼠`sp_0443`+孔雀鱼`sp_0436`判资料不足/来源6，增加宝莲灯`sp_0432`后来源9但仍资料不足；收藏写入与刷新成功，原熊猫鼠6尾不变，候选没有入缸；390px原熊猫鼠+黑莲灯`sp_0470`资料不足，来源展开/收藏刷新成功，未以候选代替真实鱼。原结果使用已有Reviewed字段及确定性PairRule安全门禁；无新增绿色授权。
+- **管理后台：** 默认26项、原95/旧20以及61/25/9各自仍可点开；1280/390浏览器0JS异常、0横向溢出，历史玻璃猫鱼原双PDF仍可展开，无新增审批按钮。旧20脚本已切换到显式历史筛选。Vite隔离完整构建PASS；TypeScript本次修改文件0错（根全库仍48项历史错）。
+- **批次科学真实差分：** 26项/14鱼，14无Review、7原unknown、5草案；7槽已有来源但不能直接批准，19槽缺精确候选；2条现行家养建议来源仅候选。原308/95数据和248鱼现有资料保留，0模型、0Supabase/Production写、0科学字段正式批准。证据`docs/05-validation/AQUA_M2_FOCUS60_REAL_BROWSER_AND_26_REVIEWER_INTAKE_20261130.json`。
+
+### ACTIVE CURRENT P0 · 2026-11-29 · 60种优先混养与旧308物种不删除
+- 新产品范围唯一目录ID 60/308、余248暂缓新增M2；60个不同双名学名、海水5独立判水体，已有通用资料Ready45、身份/科学待证15；原95个直接字段缺口仅26进入当前新审核，69暂缓。不得将45解释成45个正向配对已获批、不得将15直接推成禁养、不得凭群组自动让两鱼安全入缸。
+- `npm run -s research:compatibility:m2-active`输出JSON/CSV；`npm run -s test:compatibility:m2-active`精确数值+8个拒绝篡改负例PASS；原`full308`、`CatalogFieldReviews`、老30首发和用户原鱼缸记录不得变更。
+- 本地Chrome1280/390：混养搜索“孔雀鱼”可选，“金龙鱼”（非60）不出现在**新增搜索**结果，界面说明60范围；已存旧鱼缸/旧深链不被静默删除，原证据不足/已审风险/PairRule安全门禁保持。新字段科学批准与Production部署**仍未执行**，此处为候选选择与范围的真实网页验收。
+
+
+### ACTIVE CURRENT P0 · 2026-11-29 · 95-field licensed-source matching batch 1
+- Original denominator preserved: 95 direct gap fields / 39 species. Exact licensed source-page candidates found: 2 field rows; 1 new source-field pair added, 1 pre-existing draft source revalidated. TankmateChecker's own species table and verdicts are explicitly CC BY 4.0; exact page candidates: `Hyphessobrycon herbertaxelrodi/social_behavior` (peaceful; group 6+) and `Nannostomus beckfordi/social_behavior` (peaceful/quiet; group 6+). Upstream lineage is not automatically relicensed; both remain review-only. Nannostomus has a material 6/8/10 group-size conflict and is escalated for source reconciliation.
+- Excluded from commercial import: FishBase CC BY-NC, Fishkeep proprietary/no bulk reuse, AquaInfo all-rights-reserved, Aquarium Compass unconfirmed license. AquaCompat's earlier 30 candidate slots remain semantically mismatched. GBIF/WoRMS are taxonomy/occurrence support, not aquarium husbandry evidence. USGS FishTraits has CC BY metadata and ecology traits but US freshwater scope; no exact target species coverage established yet.
+- Counts: 95 fields audited; 2 exact source-page matches; 1 newly added pending source-field candidate; 0 new formal approvals; 95 fields still lack formal approval; 93 fields have no exact TankmateChecker match. No model calls, no Field Authority approvals, no PairRule or production writes. Evidence `evaluation/product/aqua-m2-95-licensed-source-match-batch-20261129.json`; test `scripts/test-aqua-m2-95-licensed-source-match-batch-20261129.mjs`.
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · Gong 2025完整摘要来源修复PASS；新Reviewer调用待单独授权
+- 同一IOP出版社原PDF第2页的完整Abstract已恢复为1564字符；PDF SHA保持`267376ced386d29c647f604fba66334bba73fb3fa1d0478b5b364b6ee407428b`，新passage SHA=`98862bfc0b9dbf24ae78fcbba55329a9058ac92073e1bf45063ce0e9660ddd30`。原文包含最近邻/鱼群中心距离结果及低于25%氧饱和度时协调群游恶化的结果。原Reviewer verify-only、2份Publisher PDF核验及`npm run -s test:compatibility:m2-full-reviewer-precheck`全部PASS。
+- 旧Gong无效请求与Smith来源限定回执原样保留，Ledger仍2条、无重试；修正后的Gong新requestId已生成但未发送，Smith不重排。本轮模型调用0。独立科学终审0、记录级rights签核0、Field Authority批准0、PairRule0、Production写0；`minimumGroupSize`仍null。新Reviewer请求必须另行明确授权。证据`evals/AQUA_M2_GONG_FULL_ABSTRACT_SOURCE_REPAIR_20261128.json`。
+- 同一批次8草案HOLD已归类，其中2篇论文主题与social_behavior群养最低数不符（雄鱼口孵／种群遗传），6条仍缺可商用原文和用途条件。新批量排错与反例回归PASS，原Reviewer独立科学终审0、最终rights签核0、Field Authority新批准0、PairRule0、生产写0。证据`evals/AQUA_M2_308_REVIEWER_COST_HOLD_AND_95_TRIAGE_20261128.json`。
+
+
+### 历史验收基线 · 2026-11-28 · 308鱼全量字段→原Reviewer商业开放来源准入与零收费预检PASS（执行前）
+- 原正式308鱼×8字段=2464，95直接缺口61无记录/25原unknown/9原draft：通过同一`CatalogFieldReviews`与原玻璃猫鱼`research-review-6a61099631b78e794b23`归并分流。`sp_0458/social_behavior`通过2条出版社CC BY论文原PDF SHA+原页学名/原文+许可证明核验；原Reviewer自己重新读取PDF核对2/2，`--verify-only=true`不依赖模型、不写出审核结论，不建立第二套队列或入缸许可。**一字段两条来源任务处于source-qualified，只是待正式独立Reviewer执行，不是scientifically approved**。
+- `npm run -s research:compatibility:m2-full-reviewer-precheck`完整执行PASS，`npm run -s test:compatibility:m2-full-reviewer-precheck`实测PDF篡改8项负例PASS，原正式`npm run -s test:compatibility`PASS、`npm run -s build:web`PASS。原来源重校验防止上游谎报`verified=true`，审批前复核署名范围与原文适用语境；ModelScope实际收费请求0，受控Ledger零新增，正式rights签核0，独立科学最终签核0，Field Authority批准0，PairRule0，云/生产写0。未取得新正式字段，2鱼/3鱼本轮仅既有回归而无新字段生效验收。受保护Admin登录服务仍不因CLI预检而被自动授权。证据`evals/AQUA_M2_308_ORIGINAL_REVIEWER_PRECHECK_20261128.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · M2全308鱼原审核字段批次正式本地验收
+- 全量真实跑308鱼×8字段=2464行；同一现有FieldCoverage/Reviewer状态1271已审/1193未就绪；1193分为728身份领域、370品系、95直接科学（39鱼）；95精确分流61无Review/25reviewed_unknown/9draft，重复物种学名不同ID不合并。10来源注册表本地原始文件3份SHA校验，6直接字段有开放许可**声明来源线索**，记录级商用使用权与科学全部仍不得自动晋级。
+- **同一个管理端**`/admin/compatibility`：优先20子筛选/全95/61/25/9真实1280与390 Chrome点击、展开、来源回链、0JS错误、0额外批准按钮/无手机横溢PASS；前端`build:web`PASS，`npm run -s test:compatibility:m2-full-catalog`PASS。原玻璃猫鱼1任务2受保护PDF不改，不引入第二套Reviewer；正式新增FieldAuthority批准=0、混养绿灯=0、云端写入=0；M2用户新增字段判断效果仍NOT RUN，必须有真实签核后单独验收。证据`evaluation/product/aqua-m2-full-308-batch-20261128.json`及管理端投影SHA。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · 玻璃猫鱼正式原始PDF与公开许可证据闭环PASS；科学／rights签核仍HOLD
+- 原`sp_0458/social_behavior`唯一审核任务（2 PDF）中，受保护本地原出版社文件SHA均与来源manifest一致2/2，大学/出版社官方下载页分别注明文章CC BY（允许商用但须遵守署名及实际使用范围）。原草案的陈旧“PDF未核”已修，现有20项管理页PC1280及390px Chrome均真实展示2/2已核且仍不可批准；原`minimumGroupSize=null`，0真实字段批准、0正向PairRule、0用户加鱼许可。测试`node --import tsx scripts/test-aqua-m2-glasscatfish-original-pdf-reconciliation-20261128.ts`、原Reviewer任务权限负例、真实2/3鱼字段隔离回归PASS。证据`evals/AQUA_M2_SP0458_PUBLISHER_ORIGINAL_RIGHTS_SCOPE_20261128.json`。
+- 科学来源只能支持**同种群游观察／公共水族馆福利建议**，不是家庭最低群数和跨物种兼容；最终记录级Rights/独立科学Reviewer及FieldAuthority并未审批，私有Supabase仍`rights_verified=false`且未写入。正式95直接缺口无净减，后续必须按原Field Authority批准后才跑新增字段的网页变更验收。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · M2首批20个既有专业字段同一管理端只读集中核对PASS
+- 源于当前`CatalogFieldReviews`而非新知识库：9个待审+11个原unknown；实际PC1280/移动390 Chrome同页展示20/20、可展开下一步/已知来源链接，0JS异常、0批准按钮、移动无横向溢出；`npm run -s build:web`、完整`npm run -s test:compatibility`与原玻璃猫鱼1任务/2原始PDF负向门禁PASS。管理端匿名本地预览原受保护收件箱不可读取（登录服务未配置），不可表述为完整审核/批准通路恢复；UI无签核/写库能力。
+- 本批次**仅收敛原Reviewer的批量查看与阻断分流**：0新增独立科学批准、0正式FieldAuthority字段、0正向PairRule、0生产写入。仍95直接缺口=61无review/25unknown/9draft；新字段产品2/3鱼判定变化仍NOT RUN。下一步原独立科学/权利Reviewer优先处理sp0458、sp0472、sp0470。证据`evals/AQUA_M2_FAST_20_EXISTING_REVIEW_ADMIN_20261128.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · CC0三鱼独立科学对照与不实最小群数纠偏PASS／Field Authority仍HOLD
+- `sp_0106`原待审“最少2尾”与FWS文献评述“未定义社会系统，缸中可聚集”不构成同一主张，撤数字2并改`mode=variable,minimumGroupSize=null`；`sp_0134`原8尾与ANGFA 5+、Aquagreen 6+及专业总结8+冲突，保留群养`mode=group`但撤具体最低数；`sp_0472`CC0编辑6+与专业养护6+可相互印证，仅保持带条件待审建议，非科学实验硬阈值。三物种均未科学最终签核，记录级权利、原网页SHA及原 Field Authority未通过，不进入正式runtime、PairRule或真实新增字段2/3鱼网页判定。
+- 通过项目原FieldReview独立草案/未知直差分/玻璃猫鱼原任务保留专项门禁。95直接未就绪仍61/25/9；无新的科学字段批准及生产写入。详`evals/AQUA_M2_CC0_THREE_SPECIES_SCIENCE_CROSSCHECK_20261128.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · 混养 M1→M2开放CC0养护批量3物种／科学仍HOLD
+- 精确对象/字段为`sp_0106/social_behavior`(2+)、`sp_0134/social_behavior`(8+)、`sp_0472/social_behavior`(6+,更优8+)。来源AquariumHQ自有编辑性养护资料声明CC0，不意味着3个数值是实验得出的绝对生理最低限；原始HTML SHA(HTTP429)、记录级Rights及独立Science签核仍HOLD，3条均`draft,resolution=null`，不存在新增Field Authority批准、runtime覆盖或正向PairRule；95缺口现分61/25/9，正式批准0。保留玻璃猫鱼1Reviewer/2论文。既有两鱼／三鱼网页PASS只针对**已有已审字段**，本轮新字段真实网页验收NOT RUN。证据`evals/AQUA_M2_OPEN_CC0_HUSBANDRY_BULK_20261128.json`。
+- 不进行专有数据库批量授权申请；合法开放来源权利核验仍必须独立完成。新字段科学及rights经合法确认后继续原Field Authority与真实2/3鱼来源、结论变化、候选/实际入缸、保存刷新验收；不得因群体推荐数绕过正向配对科学许可。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · 混养 M1→M2首条可商业复用声明的养护数字建议进入原Reviewer／未批准
+- `sp_0473/Nannostomus beckfordi/social_behavior`真实家庭水族箱群养6+是TankmateChecker编辑养护建议，并非已验证普适阈值；别的专业养护来源存在8+及理想10+差异，独立科学签核及适用范围仍OPEN。网站声称自有数据表CC BY4，必须核上游资料独立权利、原始HTML证据及字段级最终授权，缺一则保持draft。玻璃猫鱼Reviewer原1任务/2 PDF不变，仅新增单独的补充来源候选；当前64无审／25 unknown／6 draft=95真实直接缺口，0正式字段审批，0正向PairRule。
+- 此轮只验收新证据进入原Field Reviewer和安全不晋级，**不声称新的两鱼/三鱼判断变化或新增合法入缸**。先取得准确许可和独立科学审批，再按原Field Authority+真实网页（选鱼/说明来源/判断变化/候选或入缸/保存刷新）验收。Seriously Fish/Aqua Life/TankmateChecker询问稿只准备、未发送。证据`evals/AQUA_M2_OPEN_CC_BY_HUSBANDRY_SOURCE_AND_LICENSE_20261128.json`。
+
+
+### ACTIVE CURRENT P0 · 2026-11-28 · 混养 M1→M2：现有已审专业字段真实网页用户验收已达成／新增M2字段仍OPEN
+- 真实Chrome本地前台1280px的两鱼/三鱼选择→正确来源6/9→新增风险→`insufficient_data`防虚假绿灯→候选收藏实际落盘→刷新读回→原鱼缸不变PASS；390px身份未审品系的资料不足/证据/收藏刷新/不得入缸也PASS。原旧绿色预期与现有缺直接配对证据规则冲突，8组回归已改为正确的现行独立科学门禁，实际8/8 PASS。无伪造可混养、无绕开判断将候选写入鱼缸。
+- 新科学字段的正式科学、rights、FieldAuthority及新增字段使两鱼／三鱼判断改变的验收仍**NOT RUN**；原95直接字段缺口、sp_0458玻璃猫鱼Reviewer及其2 PDF不变。不得将现有字段页面PASS冒充新科学字段批准。回执：`evals/AQUA_M2_EXISTING_FIELD_TWO_THREE_BROWSER_20261128.json`。
+
+
+> **M2 sp_0458**：原始PDF 2/2 SHA PASS，原队列`field_review`；科学/权利签核HOLD，正式字段0、网页OPEN。
+### 2026-11-25 · M2科学观察与饲养建议权限分层（审计PASS／新工程NOT RUN）
+- 原FieldAuthority有来源/状态审核但无`display_only`用途授权；目前reviewed社群字段同时用于Knowledge展示与Compatibility字段覆盖。`sp_0470`draft仍阻断，PairRule不会自动正向发布。
+- 建议的只读研究观察必须仅展示被审核的研究事实及实验适用范围、作者/许可/改动说明；严禁转换为`minimumGroupSize=16`、自动饲养建议或混养许可。新增观察时原两鱼/三鱼判断应不变，图鉴来源展示与真实刷新读回须另验，不能用模拟测试宣布通过。
+- 本轮已执行Zenodo draft负例、原字段Authority批准fixture、字段持久化fixture、M1M2三鱼真实数据服务回归PASS；新观察独立入口未开发，真实网页验收NOT RUN。证据`evals/AQUA_M2_FIELD_AUTHORITY_OBSERVATION_VS_HUSBANDRY_AUDIT_20261125.json`。
+
+### 2026-11-25 · sp_0470 Zenodo M2 来源许可、专业签核及真实网页门禁
+- **源完整性/可商用许可证条件复核：PASS（不等于签核）**：Zenodo元数据`cc-by-4.0`、27CSV ZIP和SHA一致；论文为N=16同种群游习惯化实验，不能推出观赏缸最小群数、领地行为或绿灯入缸。商用引用需作者署名、来源及CC BY4链接、标示改动，第三方材料单独审查。
+- **独立专业Reviewer＋记录级最终使用权：HOLD**：现有Qwen审查只是实验主张范围评估，不能替代具名专业科学签核；正式FieldAuthority当前0新增，未修改`draft`/`rights_verified=false`。
+- **新字段用户网页闭环：NOT RUN**：通过上述签核及原FieldAuthority后，再验证真实两鱼/三鱼结果、出处、保存和刷新读回；模拟/单元测试不算真实网页。只有`mode=group,minimumGroupSize=null`未必带来判断变化，必须记录实际差异而非虚报通过。证据`evals/AQUA_M2_SP0470_CCBY_SCOPE_AND_HUMAN_SIGNOFF_GATE_20261125.json`。
 
 ### 2026-11-21 · Authority跨对话治理最小防回退门禁（当前任务；不改变产品P0）
 - 启动必须从唯一pin的工作区、main和登记HEAD/Dirty SHA成功读取根Authority，确认M1→M2与Decision-ID Supersedes；错误detached目录、缺基线、非法路径、被改旧优先级或未登记Dirty必须退出非0，不得自动清理或重设。
@@ -10,6 +1187,28 @@
 - **M1唯一入口**：新增真实用户决策QA必须接到既有`npm run -s test:compatibility`而不是再建一个单独发布门禁；不覆盖RAG现有`AQUA_RAG_M0_ACTIVE_CHAIN_V1`、不改已审负面规则、不清理dirty、不提交/部署。当前源码Authority唯一文件按`docs/PROJECT_FILE_AUTHORITY_INDEX.md`。
 - **M2现有数据闭环PASS口径**：真实Aqua目录`sp_0042/sp_0053/sp_0045`三鱼24项核心字段全部具有已审状态与来源；当前缸25°C正式`reviewSpeciesAdditions`得`not_recommended`且温度冲突规则有Reviewed引文；同缸条件改22°C后转`insufficient_data`（缺直接正向PairRule），用户即使手动确认亦不能入缸，不能把“无温度冲突”误变绿色；对`sp_0056`保留已有Reviewed字段但身份HOLD。复现脚本`scripts/test-aqua-m1m2-reviewed-source-to-real-product-20261121.ts`，必须纳入`npm run -s test:compatibility`。
 - **M2新科学增量仍FAILED/OPEN**：必须经独立专业Reviewer逐字段绑定来源/精确学名/具体适用条件和许可，至少有一项新增权威字段生效并可被真实产品读取后才算M2知识覆盖提升。科学Review不自动由现有脚本或模型拟稿授权，真实数据提交或用户鱼缸写入仍需安全门禁。不得因现有121完整/144基础可判断、GBIF分类、FishBase页数值一致或435顺序一致性而提前关闭M2/M3/M4。
+
+### 2026-11-23 · M2许可双轨字段分类局部验收（不代表发布）
+- 执行`python3 scripts/aqua_m2_field_license_audit_20261123.py`和`python3 scripts/test-aqua-m2-field-license-audit-20261123.py`：必须308鱼×9字段2772条且唯一、SHA与来源报告一致、许可与科学状态独立；商用、科学新字段、图片及PairRule授权均0。历史Reviewed并非许可已审；CC BY-NC在商业化产品禁用；图片独立核权。
+- 来源URL/署名与权利链、具体字段与适用阶段经逐项独立审批后才能由候选升级；自动初筛PASS并不关闭M2科学增量与真实两/三鱼网页验收。
+
+### 2026-11-23 · M2 CC BY第一条实际入库验收
+- 生产Supabase`ydiygvhuqpogmqlcvgob`仅允许源暂存`aqua_import`新增exact `sp_0458 Kryptopterus vitreolus/social_behavior`两条独立CC BY研究，检索License/DOI、科学对象、实验vs综述适用性、来源JSON SHA，空缺最小群数/领地/配对决策不允许继承。来源权利`rights_verified=false`、科学`scope_hold`，网页正式字段为0直到独立审批。
+- 云端双执行幂等前后批次6→8、源行621→623、候选275→277且RLS禁止anon/authenticated；正式486物种和负/正向Domain判断不改。必须有云端SQL读回与`npm run -s test:compatibility`通过，不能靠本地拟造成功。证据`evals/AQUA_M2_CCBY_KRYPTOPTERUS_PRIVATE_IMPORT_20261123.json`。
+
+### 2026-11-23 · M2玻璃猫鱼科学字段正式审查链负正门禁
+- 必须从原`CatalogFieldReviews/getCatalogReviewSourceCandidates`检索到`sp_0458`的单条定性`social_behavior`草案及2篇CC BY学术来源，且`minimumGroupSize=null`；未取得最终出版原件SHA与独立审核签核时，引用均不得加入`catalogContentVerifiedSourceIds`，`getApprovedCatalogFieldReviews`不得返回此项。`node --import tsx scripts/test-aqua-m2-glasscatfish-field-draft-20261123.ts`通过不等于正式科学审批。
+- `npm run -s test:compatibility`保留原有混养保护；94个其他直接缺口没有可证的新增字段不得编造来源、自动继承品系、凑云端行数。新增正式科学批准0、正向PairRule0、用户页面新科学判定验收OPEN。证据`evals/AQUA_M2_GLASSCATFISH_OFFICIAL_DRAFT_AND_REMAINING94_TRIAGE_20261123.json`。
+
+### 2026-11-23 · M2商用开放来源批量净增与审核自动分层（本地局部PASS）
+- `npm run -s test:compatibility:m2-commercial-bulk-net-gain`必须先核308鱼中39对象95直接未审核心的唯一目录ID，已有SHA复核AquaCompat29与TankmateChecker99的128真行，净新增0并拒绝云端上传；现有玻璃猫鱼两源只算1项draft候选，6条旧德国社群版权HOLD不能当可商用，正式科学/PairRule新增均0。任何来源可读取但不具有可商用许可或完整原始数据时都不能标为已下载。
+- 自动批量只能判断精确物种身份、原文件哈希、许可声明、数值区间/单位/字段实际语义和风险路线；俗名/品系冲突、领地/捕食/群体数量与硬养护空间条件走独立人类领域审批和原FieldAuthority，且绝对不自动绿灯。
+- 原`npm run -s test:compatibility`必须实际包含批量预检测试并保持三鱼已有Domain正负回归。产品完成还需新来源正净增入既有`aqua_import`私有库、独立科学签核、正式字段被引擎读到，真实2/3鱼网页判断/来源/鱼缸保存刷新读回；本轮净增和正式批准都是0，产品验收OPEN。
+
+### 2026-11-23 · M2 HTTPS临时路由恢复与真正开放来源净增入库
+- Mac本地代理排障：仅对单任务临时切换Clash🐟漏网之鱼候选节点，每个访问都必须`try/finally`恢复并读回原路由；不得长期更改系统代理/TUN/DNS。已验证官方Zenodo HTTPS元信息与27/27原始图表CSV下载，每份长度、发布方MD5校验PASS，元数据许可`cc-by-4.0`，原版元数据SHA/本地重打包SHA分开记录，3份646MB原始记录尚未取得，不称全套原始实验轨迹。
+- `npm run -s test:compatibility:m2-commercial-bulk-net-gain`必须从308鱼、95未就绪直接专业槽对合法精确来源计算**1个商用候选净增**，source `zenodo17141691_schooling`关联唯一sp_0470与`social_behavior`，N=16只是实验样本不可成为minimumGroupSize；不允许自动领地、配对/新正向PairRule。Supabase现有私有`aqua_import`真实读回8/623/277→9/624/278，二次SQL幂等，无公开授权/RLS破坏，正式FieldAuthority0。原`CatalogFieldReviews`仅`draft`且在`getApprovedCatalogFieldReviews`与`catalogContentVerifiedSourceIds`中必须拒绝。
+- 本地专项测试、完整混养回归和`npm run -s build`通过不等于正式产品验收：最终版权核验与独立领域科学签核未取得，必须将新已审字段真正经过原引擎并在实体浏览器两鱼/三鱼网页验证结果/来源/保存刷新；在此之前产品P0仍OPEN。
 
 ### 2026-11-21 · B1/B2 原始原文证据复用防回退（SOURCE PASS / 科学许可HOLD）
 - `npm run -s test:compatibility-b1b2-source-scope`必须同时核对原有308差分/15条GH/10鱼56条饮食，以及历史`aqua-fishbase-four-prey-independent-source-review-20261118.json`与本地已存在原始PDF SHA（`009c626028db1b085414f8b11dd3c94348ac46e8383007de09239e0c54655430`）。4条唯一`autoctr/SpecCode/RefNo`摄食源记录复用成功，2条原文支持“鱼卵或鳞片胃内容物”的观察，其他2条保留PRIMARY文本HOLD；公子小丑必须显式归类`FISH_EGGS_AND_SCALES_STOMACH_OBSERVED_EGG_GUARDING_HYPOTHESIS`而不是确认主动捕食。
@@ -2299,3 +3498,12 @@ For each actionable user feedback round:
 - Flow classification requires explicit flow wording; `currently` must never be parsed as a current/flow statement. Natural habitat records must not be presented as mandatory aquarium setup without aquarium-specific evidence.
 - Pass: new full-catalog helper tests, existing feeding evidence-boundary/species knowledge/swimming-zone/source-completeness tests, TypeScript, web build, and local desktop/phone browser checks. No Production claim.
 
+
+
+### 2026-11-27 · M2 研究观察展示本地通过
+
+- 390px 和 1440px 的隔离 Chrome 中，双签核测试记录显示转述、原始资料、署名及许可，未签核测试记录始终隐藏。真实草稿保留在待审层，三鱼服务与伪造审批负例通过。实际签核、正式记录发布及真实鱼缸写入刷新另验。证据 `evals/AQUA_M2_RESEARCH_OBSERVATION_DISPLAY_LOCAL_BROWSER_20261127.json`。
+
+
+## AC-AQUA-FIXED-TREE-ADMISSION-20261222 — REGRESSION_VERIFIED
+For the already accepted one-time d08ecd9e decision, the original registrar validates canonical current Authority and authentic protected receipt separately from the fixed candidate Git tree and exact historical ledger. Unrelated repo, unregistered workspace, changed HEAD/tree/index/parents, changed local remote refs, actual P0 conflict, changed decision/path/format/evidence and concurrent input drift must reject. Default generic strict remains unchanged. Actual installed local+WebCodex PASS, 19 admission and7 installer regressions; independent Critic six dimensions PASS. This case neither approves other trees nor executes Production. Evidence: /Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md

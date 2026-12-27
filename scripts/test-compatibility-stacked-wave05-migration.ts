@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { getCompatibilityEvidenceAudit, getReviewedCompatibilityProfile } from '../src/data/compatibilityEvidence';
 import { nextWaveUnified05ProfileIds, nextWaveUnified05Sources } from '../src/data/catalogReviewBatches/next-wave-unified-05';
 import { compatibilitySourceControlledPendingProfileIds, compatibilityStackedWave05PendingProfileIds, compatibilityUnifiedNextWave } from '../src/data/compatibilityNextWaveBatch';
-import { getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
+import { getCatalogIdentityBoundary, catalogIdentityBoundaries } from '../src/data/catalogIdentityBoundaries';
+import { resolvedCatalogIdentityCorrectionSpeciesIds } from '../src/data/catalogIdentityCorrections';
 
 const migrationPath = 'supabase/migrations/20261012014500_compatibility_unified_wave05_authority.sql';
 const migration = readFileSync(migrationPath, 'utf8');
@@ -76,7 +77,14 @@ for (const member of batch.members.filter(item => !item.expectProfile)) {
     continue;
   }
   assert.equal(getReviewedCompatibilityProfile(member.speciesId), undefined);
-  assert.equal(getCatalogIdentityBoundary(member.speciesId)?.researchDisposition, 'terminal_unknown_hold');
+  if (resolvedCatalogIdentityCorrectionSpeciesIds.has(member.speciesId)) {
+    assert.equal(catalogIdentityBoundaries[member.speciesId]?.researchDisposition, 'terminal_unknown_hold',
+      member.speciesId + ': historical Wave05 identity hold must stay auditable after a reviewed direct-identity correction');
+    assert.equal(getCatalogIdentityBoundary(member.speciesId), undefined,
+      member.speciesId + ': later reviewed direct identity supersedes the historical Wave05 hold at runtime');
+  } else {
+    assert.equal(getCatalogIdentityBoundary(member.speciesId)?.researchDisposition, 'terminal_unknown_hold');
+  }
 }
 
 console.log('Compatibility stacked wave05 migration PASS: predecessor 95/171 -> target 99/175, 4 Profiles, 21 identity holds, 4 new sources, 9 links.');

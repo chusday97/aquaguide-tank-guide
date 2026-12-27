@@ -6,6 +6,7 @@ import { fishData } from '../data/fishData';
 import type { KeepingHistoryEvent, KeepingHistorySnapshot } from '../modules/collection/collection.types';
 import { loadCurrentKeepingHistory, subscribeToCollection } from '../services/collection/collection.service';
 import { taskRoutes } from '../services/navigation/task-routes';
+import { SmartBackButton } from '../components/common/SmartBackButton';
 
 type HistoryPayload = {
   source: 'local' | 'cloud';
@@ -114,14 +115,7 @@ export default function CollectionHistory() {
   return (
     <div data-workspace-layout="standard" className="page-frame-wide mx-auto w-full pb-24">
       <header className="mb-6">
-        <button
-          type="button"
-          onClick={() => navigate('/collection')}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-black text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {isEn ? 'My Collection' : '我的水族册'}
-        </button>
+        <SmartBackButton fallbackPath="/collection" currentPageTitle={isEn ? 'Keeping history' : '个人养鱼履历'} />
         <div className="mt-5 flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-700">

@@ -40,7 +40,7 @@ export function HeaterReminderCard({
     : 38;
   const heaterTone = heaterRequired
     ? 'border-red-100 bg-red-50 text-red-600'
-    : 'border-emerald-100 bg-emerald-50 text-emerald-700';
+    : 'border-[#1E3F4B]/10 bg-[#F4F7F8] text-[#1E3F4B]';
 
   return (
     <section className="flex h-full min-w-0 flex-col justify-between gap-2 rounded-sm border border-border bg-white p-2.5 shadow-sm">
@@ -48,11 +48,11 @@ export function HeaterReminderCard({
         <div className="relative h-12 w-6 shrink-0">
         <div className="absolute left-1/2 top-0 h-9 w-3 -translate-x-1/2 rounded-full border-2 border-ink/20 bg-sky-50">
           <div
-            className={`absolute bottom-0.5 left-1/2 w-1.5 -translate-x-1/2 rounded-full transition-all ${heaterRequired ? 'bg-red-500' : 'bg-emerald-500'}`}
+            className={`absolute bottom-0.5 left-1/2 w-1.5 -translate-x-1/2 rounded-full transition-all ${heaterRequired ? 'bg-red-500' : 'bg-[#1E3F4B]'}`}
             style={{ height: `${thermometerLevel}%` }}
           />
         </div>
-        <div className={`absolute bottom-0 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-white shadow-sm ${heaterRequired ? 'bg-red-500' : 'bg-emerald-500'}`}>
+        <div className={`absolute bottom-0 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-white shadow-sm ${heaterRequired ? 'bg-red-500' : 'bg-[#1E3F4B]'}`}>
           <Thermometer className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 text-white" />
         </div>
       </div>

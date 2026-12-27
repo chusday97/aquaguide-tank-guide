@@ -21,6 +21,9 @@ try {
   assert.equal(getResponse.status, 200);
   assert.equal(getResponse.headers.get('access-control-allow-origin'), officialOrigin);
   assert.match(getResponse.headers.get('vary') || '', /Origin/i);
+  assert.match(getResponse.headers.get('access-control-expose-headers') || '', /Retry-After/i,
+    'cross-origin Care Ask must read quota wait without inventing a countdown');
+  assert.match(getResponse.headers.get('access-control-expose-headers') || '', /X-Request-Id/i);
 
   const preflight = await fetch(`${baseUrl}/api/v1/ai/species-recognition`, {
     method: 'OPTIONS',

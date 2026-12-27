@@ -53,6 +53,19 @@ const activeBoundaryRows = fishData
   .map(species => ({ species, boundary: getCatalogIdentityBoundary(species.id) }))
   .filter((item): item is { species: Fish; boundary: NonNullable<ReturnType<typeof getCatalogIdentityBoundary>> } => Boolean(item.boundary));
 const activeBoundaryIds = new Set(activeBoundaryRows.map(item => item.species.id));
+const hasNonBoundaryIdentityReadinessHold = (speciesId: string) => {
+  const row = coverageById.get(speciesId);
+  if (!row) return false;
+  if (row.identityReadiness === 'unreviewed_new_object') return true;
+  return Object.values(row.fields).some(cell => (
+    cell.disposition === 'terminal_hold'
+    && (
+      String(cell.reasonCode || '').includes('identity')
+      || cell.authoritySource === 'variant_evidence_ceiling'
+    )
+  ));
+};
+
 
 const baseTank: Aquarium = {
   id: 'compatibility-identity-migration-audit',
@@ -134,11 +147,13 @@ const catalogStructureAction = (subtype: CatalogStructureSubtype | null) => {
 };
 
 const getExistingIdentityEvidenceStatus = (speciesId: string): ExistingIdentityEvidenceStatus => {
-  const identityReviews = getCatalogFieldReviews(speciesId).filter(review => review.field === 'identity');
-  if (identityReviews.some(review => review.status === 'reviewed' && review.resolution === 'supported')) {
+  const latestReviewedIdentity = getCatalogFieldReviews(speciesId)
+    .filter(review => review.field === 'identity' && review.status === 'reviewed')
+    .at(-1);
+  if (latestReviewedIdentity?.resolution === 'supported') {
     return 'supported_identity_review_present';
   }
-  if (identityReviews.some(review => review.status === 'reviewed')) {
+  if (latestReviewedIdentity) {
     return 'reviewed_identity_hold_present';
   }
   return 'no_object_identity_review';
@@ -263,6 +278,9 @@ let identityUnknownPairs = 0;
 let identityUnknownPairsWithOneActiveBoundary = 0;
 let identityUnknownPairsWithTwoActiveBoundaries = 0;
 let identityUnknownPairsWithoutActiveBoundary = 0;
+let identityUnknownPairsWithoutActiveBoundaryAttributed = 0;
+let identityUnknownPairsWithoutActiveBoundaryUnclassified = 0;
+const nonBoundaryIdentityHoldSpeciesIds = new Set<string>();
 
 for (let leftIndex = 0; leftIndex < fishDomainSpecies.length; leftIndex += 1) {
   for (let rightIndex = leftIndex + 1; rightIndex < fishDomainSpecies.length; rightIndex += 1) {
@@ -285,7 +303,16 @@ for (let leftIndex = 0; leftIndex < fishDomainSpecies.length; leftIndex += 1) {
     const boundarySpeciesIds = [left.id, right.id].filter(id => activeBoundaryIds.has(id));
     if (boundarySpeciesIds.length === 1) identityUnknownPairsWithOneActiveBoundary += 1;
     else if (boundarySpeciesIds.length === 2) identityUnknownPairsWithTwoActiveBoundaries += 1;
-    else identityUnknownPairsWithoutActiveBoundary += 1;
+    else {
+      identityUnknownPairsWithoutActiveBoundary += 1;
+      const heldSpeciesIds = [left.id, right.id].filter(hasNonBoundaryIdentityReadinessHold);
+      if (heldSpeciesIds.length > 0) {
+        identityUnknownPairsWithoutActiveBoundaryAttributed += 1;
+        heldSpeciesIds.forEach(speciesId => nonBoundaryIdentityHoldSpeciesIds.add(speciesId));
+      } else {
+        identityUnknownPairsWithoutActiveBoundaryUnclassified += 1;
+      }
+    }
 
     for (const speciesId of boundarySpeciesIds) {
       const impact = impactBySpecies.get(speciesId);
@@ -430,8 +457,14 @@ const terminalIdentityHoldCount = rows.filter(row => row.researchDisposition ===
 const fishDomainBoundaryCount = rows.filter(row => row.lifeType === 'fish').length;
 const pairAttributionCount = rows.reduce((sum, row) => sum + row.affectedIdentityUnknownPairs, 0);
 
+const nonBoundaryIdentityHoldReadinessCounts = [...nonBoundaryIdentityHoldSpeciesIds].reduce<Record<string, number>>((acc, speciesId) => {
+  const readiness = coverageById.get(speciesId)?.identityReadiness || 'unknown';
+  acc[readiness] = (acc[readiness] || 0) + 1;
+  return acc;
+}, {});
+
 const report = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedFrom: 'source-controlled active catalog identity boundaries + deterministic Compatibility runtime',
   policy: {
     unitOfWork: 'catalog-object identity debt, not precomputed pair packs',
@@ -440,6 +473,7 @@ const report = {
     migrationPathSemantics: 'migrationPath is a planning lane, not authority. identity_only_after_exact_evidence still requires exact-object identity evidence before canonical inheritance can graduate.',
     researchDebtSemantics: 'identityResearchDebt records reviewed failed/insufficient evidence passes and known false bridges. It never grants authority; it can only keep or narrow a migration lane.',
     terminalDispositionSemantics: 'catalogIdentityBoundaries.researchDisposition=terminal_unknown_hold means the reviewed identity lane is closed to automatic re-search until new qualifying evidence or an explicit catalog correction reopens it.',
+    nonBoundaryIdentitySemantics: 'unresolved_identity can also come from non-boundary identity/readiness holds such as variant identity evidence ceilings. These pairs are reported separately and must be fully attributable; they are not promoted into active CatalogIdentityBoundary migration work.',
   },
   activeIdentityBoundaries: rows.length,
   fishDomainIdentityBoundaries: fishDomainBoundaryCount,
@@ -447,6 +481,10 @@ const report = {
   identityUnknownPairsWithOneActiveBoundary,
   identityUnknownPairsWithTwoActiveBoundaries,
   identityUnknownPairsWithoutActiveBoundary,
+  identityUnknownPairsWithoutActiveBoundaryAttributed,
+  identityUnknownPairsWithoutActiveBoundaryUnclassified,
+  nonBoundaryIdentityHoldSpeciesCount: nonBoundaryIdentityHoldSpeciesIds.size,
+  nonBoundaryIdentityHoldReadinessCounts,
   pairAttributionCount,
   autoMigratableCount: rows.filter(row => row.autoMigrationAllowed).length,
   boundaryCodeCounts,
@@ -479,6 +517,10 @@ const markdown = [
   '- Current unresolved-identity fish pairs: **' + report.identityUnknownPairs + '**',
   '- One-boundary pairs: **' + report.identityUnknownPairsWithOneActiveBoundary + '**',
   '- Two-boundary pairs: **' + report.identityUnknownPairsWithTwoActiveBoundaries + '**',
+  '- Non-boundary identity/readiness-hold pairs: **' + report.identityUnknownPairsWithoutActiveBoundary + '**',
+  '- Non-boundary pairs attributed to terminal identity/readiness holds: **' + report.identityUnknownPairsWithoutActiveBoundaryAttributed + '**',
+  '- Non-boundary unresolved-identity pairs left unclassified: **' + report.identityUnknownPairsWithoutActiveBoundaryUnclassified + '**',
+  '- Non-boundary identity/readiness-hold species involved: **' + report.nonBoundaryIdentityHoldSpeciesCount + '**',
   '- Auto-migratable active boundaries: **' + report.autoMigratableCount + '**',
   '',
   '## Migration buckets',
@@ -515,7 +557,7 @@ const markdown = [
   '| --- | --- | --- | ---: | --- | ---: | ---: |',
   ...rows.slice(0, 30).map(row => '| ' + row.speciesId + ' ' + row.name + ' | ' + row.boundaryCode + ' | ' + row.migrationPath + ' | ' + row.readyBaseCandidateCount + ' | ' + (row.morphologyRisk ? 'yes' : 'no') + ' | ' + row.affectedIdentityUnknownPairs + ' | ' + row.soleBoundaryIdentityUnknownPairs + ' |'),
   '',
-  'Pair impact is diagnostic prioritization only. A row remains fail-closed until its identity review graduates through the canonical identity/onboarding gate.',
+  'Pair impact is diagnostic prioritization only. Active CatalogIdentityBoundary rows remain separate from non-boundary terminal identity/readiness holds. Neither class becomes authority from pair impact; both stay fail-closed until the relevant reviewed gate graduates.',
   '',
 ].join('\n');
 

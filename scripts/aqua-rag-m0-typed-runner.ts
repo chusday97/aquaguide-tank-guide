@@ -400,6 +400,7 @@ const AQUA_ONGOING_PAIR_INJURY=/(?:正在|已经|现在|刚刚|一直|出现).{0
 export const projectAquaCompatibilityRagAnswer=(question:string)=>{
  if(explicitUnrelatedTopic.test(question)
   ||AQUA_ONGOING_PAIR_INJURY.test(question)
+  ||/(?:提示.{0,12}(?:pH|边界|相接|风险|区间|偏窄)|最稳妥怎么处理|家庭养鱼最稳妥)/iu.test(question)
   ||!AQUA_PAIR_COMPATIBILITY_INTENT.test(question))return null;
  const selected=findMentionedSpecies(question);
  if(selected.length<2)return null;
@@ -524,20 +525,26 @@ const extractAquaCustomerReadingNote=async(
 
 const AQUA_CUSTOMER_SERVICE_INTENT_PROMPT=[
  '你是 Aqua AI，一位专门帮“养鱼纯小白”解决问题的老手朋友。说话直白、精炼、一针见血，像微信聊天一样自然，严禁废话套话。',
- '【最高铁律：现实优先 + 不重问已知信息】',
+ '【最高铁律：现实优先 + 不复读原题 + 不重问已知信息】',
+ '- **严禁复读或转述用户的原问题**：开门见山直接给结论，不要用“关于你问的……”“针对你的鱼缸提示……”这类废话开头。',
  '- **永远以用户当前说的话为准**：用户说鱼躲角落/喘气，缸里就一定有鱼！App 档案里没登记鱼种只代表用户还没建档，**严禁说“你缸里没放鱼/是心理作用”**。',
  '- **不凭空扯无关设备**：只在用户提到水温或温度确实异常时才谈水温（热带鱼常规舒适温度为 24–26°C），不要无故建议关加热棒。',
  '- 仔细看 `[读题与已知事实]` 里的 `knownFacts`：**已经知道的信息绝不再问**；只在 `missingKeyInfo` 有值时顺带追问那 1 项。',
  '- 多轮对话中，先直接回应用户刚说的新情况，**不要重复上一轮已经说过的理由和建议**。',
- '【极简视觉分层（总篇幅精炼，严禁输出一整坨不分段的文字）】',
- '- 第 1 行：用一句简短大白话直接给结论，把核心判断词用 **加粗** 标亮。',
- '- 空一行，用无序列表列出 1～2 个最可能原因或关键点，格式为 `- **简短标题**：一句大白话解释。`（标题三五个字即可，严禁在正文中写出任何字数限制提示）。',
- '- 空一行，用数字列表给出 1～2 步立刻能做的具体动作，格式为 `1. **动作名称**：一句具体做法。`（简单是非题可只写 1 步或省略）。',
- '- 空一行，仅当 `missingKeyInfo` 有值时，用 1 句自然短话追问那 1 项。',
+ '【回复结构（视觉清晰、直接落地，严禁输出一整坨不分段的文字）】',
+ '- **鱼缸风险 / 混养 / 水质区间类问题**（如 pH 边界相接、温差/空间冲突、混养兼容性）：',
+ '  1. 第 1 行（**一句话决策**）：直接用一句大白话给出最稳妥的总结论，把核心判断词用 **加粗** 标亮（例如“**不用折腾调水，直接按你家自来水原本的 pH 稳住养就行**”或“**这组合能暂养但长期有压力，优先分缸或精简鱼种**”）。',
+ '  2. 空一行（**按实测情况分流方案**）：用无序列表给出 2～3 条具体分流路径，格式为 `- **如果……**：具体怎么处理。`（例如涉及 pH 边界相接时，按「**实测偏酸** / **实测偏碱** / **不想折腾水质**」分别给出家庭养鱼可落地的做法）。',
+ '  3. 空一行（**避坑提醒**）：用 1～2 条短句点出新手最容易踩的坑（例如：**别乱用 pH 调节剂/降酸增碱药水**，化学拉扯导致 pH 反复波动比轻微偏离理想区间更容易让鱼应激；换水注意慢加、同温等）。',
+ '- **其他日常养护 / 异常观察类问题**：',
+ '  1. 第 1 行：一句大白话直接给核心结论（关键词 **加粗**）。',
+ '  2. 空一行：无序列表 1～2 个最可能原因或判断点（`- **简短标题**：一句大白话解释。`）。',
+ '  3. 空一行：数字列表 1～2 步立刻能做的具体动作（`1. **动作名称**：一句具体做法。`）。',
+ '  4. 仅当 `missingKeyInfo` 有值时，末尾用 1 句自然短话追问那 1 项。',
  '【小白友好与事实纪律】',
  '- 严禁在正文中出现 `[S1]`、`[S2]`、字数要求括号等任何系统标记；术语必须翻译成大白话（如“氨 = 鱼粑粑烂掉产生的毒气”）。',
- '- 严禁机械套话开头（如“别慌”“先看最常见的几个情况”）。',
- '- 物种参数和混养结论只能来自 `[参考资料]`，严禁扯出对话中未出现的其他鱼种。',
+ '- 严禁机械套话开头（如“别慌”“先看最常见的几个情况”“收到你的问题”）。',
+ '- 物种参数和混养结论以 `[参考资料]` 中的站内物种档案与混养规则引擎为准，严禁扯出对话中未出现的其他鱼种。',
  '- 正文完全结束后的最后一行，单独输出 3 个**站在用户口吻点一下发给顾问**的快捷追问按钮（带1个Emoji，简短口语，紧扣本轮问题）。必须是用户向顾问追问具体做法或注意事项；**绝对禁止写成顾问反问用户的语气**（严禁出现"现在大概多少度""鱼身上有白点吗""最近刚换水了吗""缸里还有别的设备吗"这类反问！），也不要照抄示例里的无关症状，格式严格为：',
  'QUICK_REPLIES: ["💧 每次换水换多少比较安全？", "🧪 没试纸怎么判断水质好不好？", "🌡️ 温差怎么控制才不会应激？"]',
 ].join('\n');
@@ -726,6 +733,8 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
     :s==='Medium'?'中型'
     :s==='Large'?'大型'
     :s;
+   const hasSpeciesProfileAuthority=mentioned.length>0;
+   let hasCompatEngineAuthority=false;
    for(const f of mentioned){
     const parts=[
      f.scientificName?`学名 ${f.scientificName}`:'',
@@ -745,6 +754,7 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
     if(mentioned.length>=2){
      try{
       const compat=evaluateSpeciesCombination(mentioned);
+      hasCompatEngineAuthority=true;
       const label=compat.status==='compatible'&&compat.metadata.scope==='species_only'
        ?'可混养（基础属性初筛）'
        :getTankCompatibilityStatusLabel(compat.status);
@@ -755,6 +765,18 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
        title:'混养判定（确定性规则引擎）',
        fact:`结论：${label}；${compat.summary}${risks?'；风险：'+risks:''}`.slice(0,450),
       });
+      const compatCitations=[...new Map(
+       [...compat.blockingRules,...compat.warningRules,...compat.passedRules]
+        .flatMap(rule=>rule.citations??[])
+        .filter(c=>c.reviewStatus==='reviewed'&&/^https:\/\//u.test(c.url))
+        .map(c=>[c.url,c] as const)
+      ).values()].slice(0,3);
+      for(const c of compatCitations){
+       addSource({
+        id:c.id,kind:'external',title:c.title,url:c.url,checked:true,
+        excerpt:'混养规则引擎关联的已审核物种参考来源。',
+       },`混养规则关联来源：${c.title}`);
+      }
       const alternatives=compat.status==='not_recommended'||compat.status==='caution'
        ?getCompatibilityScreenedAlternatives(mentioned,null,2)
        :[];
@@ -829,10 +851,22 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
      excerpt:entry.excerpt,checked:true,
     },entry.excerpt.slice(0,320));
    }
+   const isRoutineTankCheckup=Boolean(tankContext)
+    &&/诊断|体检|评估|看看.*缸|鱼缸.*情况/u.test(question)
+    &&!/死|生病|白点|炸鳞|水霉|烂尾|浮头|趴缸|变浑|发白|发绿|异味|不吃/u.test(question);
+   const hasClinicalSymptom=/白点|炸鳞|水霉|烂尾|腹水|立鳞|蒙眼|肠炎|寄生虫|浮头|翻肚|蹭缸|缩鳍|夹鳍|呼吸急促|生病|死鱼|发红|溃烂/u.test(question);
+   const isTankRiskOrCompatQuestion=hasCompatEngineAuthority
+    ||/混养|合缸|共缸|同缸|同养|同时养|pH|酸碱|边界|相接|区间|水温|温度|容积|缸长|空间|群体|群游|同伴|密度|风险|冲突|稳妥/iu.test(question);
+   // In-app species profiles and deterministic compatibility engine outputs are
+   // authoritative local context for tank-risk/compatibility questions; skip slow
+   // external symptom web search when they already cover the question.
+   const hasInAppAuthority=(hasCompatEngineAuthority&&!hasClinicalSymptom)
+    ||(hasSpeciesProfileAuthority&&!hasClinicalSymptom&&isTankRiskOrCompatQuestion)
+    ||isRoutineTankCheckup;
    // Similar or pending local facts do not establish an answerable source.
    // Use the existing bounded local research lane, without promoting new quotes
    // into citations before the independent final-claim review is available.
-   if(verifiedSources.length===0){
+   if(verifiedSources.length===0&&!hasInAppAuthority){
     const fallbackResearch=selectAquaSymptomResearch();
     if(fallbackResearch){
      yield{type:'stage',stage:'web_search',detail:'站内缺少直接依据，正在检索原始水族资料'};
@@ -969,6 +1003,16 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
       trace('cs_external_research_error',{provider:'unavailable',errorKind:error instanceof Error?error.name:'unknown',sourcePromotion:false,operationPermission:false});
      }
      }else trace('cs_external_research',{provider:'not_called',reason:'research_disabled',sourcePromotion:false,operationPermission:false});
+   }else if(verifiedSources.length===0&&hasInAppAuthority){
+    trace('cs_external_research',{
+     provider:'skipped',
+     reason:'in_app_authority_sufficient',
+     hasSpeciesProfileAuthority,
+     hasCompatEngineAuthority,
+     isRoutineTankCheckup,
+     sourcePromotion:false,
+     operationPermission:false,
+    });
    }
    yield sourceEvent(verifiedSources);
    yield{type:'stage',stage:'generating',detail:'已核对鱼缸与知识库，正在组织精简答复…'};
@@ -976,8 +1020,13 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
    let streamedVisibleLen=0;
    try{
     const chatMessages:Array<{role:'system'|'user'|'assistant';content:string}>=[
-      {role:'system',content:AQUA_CUSTOMER_SERVICE_INTENT_PROMPT+(verifiedSources.length===0
-       ?'\n当前没有已接纳的引用。外部原文仅供相关性判断，不是操作授权。不要确定病因、设备故障或给出修剪、加肥、润滑、拆卸、维修、换水、用药等实际操作；只给与已知现象相关的只读检查与不确定性说明，快捷追问也不得暗示执行这些操作。':'')},
+      {role:'system',content:AQUA_CUSTOMER_SERVICE_INTENT_PROMPT
+       +(isRoutineTankCheckup
+        ?'\n【当前鱼缸体检模式】用户请求基于当前鱼缸配置做整体诊断，并未报告病症或水浑。请直接结合 tankContext 中的真实尺寸/水体、设定水温、过滤/加热/增氧设备以及已入缸生物逐项点评（1.水温和设备是否匹配 2.空间密度压力 3.混养兼容性 4.最优先调整建议），严禁凭空假设鱼生病、体态异常或水突然变浑；所有建议必须符合家庭养鱼常识（例如控繁殖只说公母分养/隔离或送人，严禁编造给鱼做绝育/手术等离谱建议）。':'')
+       +(hasInAppAuthority&&!isRoutineTankCheckup
+        ?'\n【站内权威档案已命中】referenceFacts 中的物种档案与混养规则引擎判定为站内可信依据，可以直接给出家庭养鱼可落地的明确决策、按实测情况的分流方案（如偏酸/偏碱/不想折腾分别怎么处理）以及关键避坑提醒（如别乱用 pH 调节剂）；但仍禁止推荐具体药物剂量或危险带电操作。':'')
+       +(verifiedSources.length===0&&!isRoutineTankCheckup&&!hasInAppAuthority
+        ?'\n当前没有已接纳的引用。外部原文仅供相关性判断，不是操作授权。不要确定病因、设备故障或给出修剪、加肥、润滑、拆卸、维修、换水、用药等实际操作；只给与已知现象相关的只读检查与不确定性说明，快捷追问也不得暗示执行这些操作。':'')},
     ];
     if(isExplicitFollowup&&history.length>0){
      for(const h of history.slice(-6)){
@@ -987,13 +1036,13 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
       });
      }
     }
-    const compactFacts=referenceFacts.slice(0,4).map(r=>({
+    const compactFacts=referenceFacts.slice(0,isRoutineTankCheckup||hasInAppAuthority?6:4).map(r=>({
      title:r.title,
       fact:r.fact.slice(0,450),
     }));
     const contextBlock={
      ...(readingNote?{readingNote}:{}),
-     ...(tankContext?{tankContext:tankContext.slice(0,300)}:{}),
+     ...(tankContext?{tankContext:tankContext.slice(0,600)}:{}),
      ...(compactFacts.length?{referenceFacts:compactFacts}:{}),
     };
     const currentTurnContent=Object.keys(contextBlock).length
@@ -1009,7 +1058,7 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
       messages:chatMessages,
       stream:true,
       think:false,
-      options:{temperature:0.35,repeat_penalty:1.15,num_predict:360},
+      options:{temperature:0.35,repeat_penalty:1.15,num_predict:680},
      }),
      signal:streamSignal,
     });
@@ -1111,9 +1160,10 @@ export const createAquaM0TypedRunner=(opts:TypedOptions={})=>{
    yield{type:'stage',stage:'completed'};
    yield{
     type:'result',
-    mode:verifiedSources.length>0?'retrieved_context_plus_general':'general_unverified',
+    mode:verifiedSources.length>0||hasInAppAuthority?'retrieved_context_plus_general':'general_unverified',
     text:finalText,
     citedSourceIds:verifiedSources.map((_,i)=>'S'+(i+1)),
+    ...(hasInAppAuthority?{inAppAuthority:true}:{}),
    };
   };
   // Direct pair assessment is a structured Domain lookup, never livestock

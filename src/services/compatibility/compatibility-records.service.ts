@@ -9,6 +9,8 @@ export interface CompatibilityRecord {
   status: TankCompatibilityStatus;
   scope: 'tank';
   evaluatedAt: string;
+  /** Stable for the same evaluated inputs and evidence, including across reloads. */
+  evaluationSignature?: string;
 }
 
 export const isCompatibilityRecord = (value: unknown): value is CompatibilityRecord => {
@@ -28,6 +30,21 @@ export const recordTankCompatibility = (input: Omit<CompatibilityRecord, 'id' | 
   const state = loadAppStateFromStorage();
   const speciesIds = [...new Set(input.speciesIds)].sort();
   if (!input.aquariumId || speciesIds.length < 2) return null;
+  // React remounts after refresh; an in-component ref cannot prevent a second
+  // history entry. Only suppress records carrying the SAME caller-supplied
+  // evaluation fingerprint. Same species/status without a fingerprint may
+  // reflect changed quantities, tank conditions, or reviewed evidence.
+  const evaluationSignature = input.evaluationSignature?.trim() || undefined;
+  if (evaluationSignature) {
+    const prior = state.compatibilityRecords.find(item => (
+      isCompatibilityRecord(item)
+      && item.aquariumId === input.aquariumId
+      && item.status === input.status
+      && item.evaluationSignature === evaluationSignature
+      && [...new Set(item.speciesIds)].sort().join('|') === speciesIds.join('|')
+    ));
+    if (prior && isCompatibilityRecord(prior)) return prior;
+  }
   const alreadyActivated = state.compatibilityRecords.some(item => (
     isCompatibilityRecord(item) && state.aquariums.some(aquarium => aquarium.id === item.aquariumId)
   ));
@@ -39,6 +56,7 @@ export const recordTankCompatibility = (input: Omit<CompatibilityRecord, 'id' | 
     status: input.status,
     scope: 'tank',
     evaluatedAt: new Date().toISOString(),
+    ...(evaluationSignature ? { evaluationSignature } : {}),
   };
   const existing = state.compatibilityRecords.filter(item => {
     if (!isCompatibilityRecord(item)) return true;

@@ -12,6 +12,7 @@ import { compatibilityAuthorityPatchManifests } from '../src/data/compatibilityA
 import { getCatalogFieldReviews } from '../src/data/catalogFieldReviews';
 import { catalogIdentityBoundaries, getCatalogIdentityBoundary } from '../src/data/catalogIdentityBoundaries';
 import { getCatalogCanonicalIdentity, hasFullGenericCompatibilityInheritance } from '../src/data/catalogCanonicalIdentity';
+import { resolvedCatalogIdentityCorrectionSpeciesIds } from '../src/data/catalogIdentityCorrections';
 import { getCompatibilityDomainBoundary } from '../src/data/compatibilityDomainBoundaries';
 import { getKnowledgeEvidenceCeiling } from '../src/data/knowledgeEvidenceCeilings';
 import { compatibilityVariantResearchCeilings } from '../src/data/compatibilityVariantResearchCeilings';
@@ -127,6 +128,13 @@ for (const batch of compatibilityUnifiedNextWave.releasedBatches) {
           assert.equal(domainBoundary.researchDisposition, 'terminal_unknown_hold');
         } else if (lifeType !== 'fish') {
           assert.equal(profile, undefined, 'correctly classified non-fish release member must remain outside fish Compatibility Profiles: ' + member.speciesId);
+        } else if (resolvedCatalogIdentityCorrectionSpeciesIds.has(member.speciesId)) {
+          assertHistoricalIdentityHoldAuditable(
+            member.speciesId,
+            'reviewed direct identity must preserve its original next-wave identity hold or variant evidence ceiling: ' + member.speciesId,
+          );
+          assert.equal(identityBoundary, undefined,
+            'reviewed direct identity must supersede historical next-wave identity hold at runtime: ' + member.speciesId);
         } else if (getCatalogCanonicalIdentity(member.speciesId)?.identityStatus === 'reviewed') {
           assertHistoricalIdentityHoldAuditable(
             member.speciesId,
@@ -186,15 +194,16 @@ for (const speciesId of compatibilityUnifiedNextWave.identityBoundaryHoldSpecies
       'later reviewed identity correction may add a Profile without rewriting historical next-wave holds: ' + speciesId,
     );
     assert.equal(boundary, undefined, 'later reviewed object-level identity correction must supersede the historical identity hold: ' + speciesId);
-  } else if (getCatalogCanonicalIdentity(speciesId)?.identityStatus === 'reviewed') {
+  } else if (getCatalogCanonicalIdentity(speciesId)?.identityStatus === 'reviewed'
+    || resolvedCatalogIdentityCorrectionSpeciesIds.has(speciesId)) {
     assertHistoricalIdentityHoldAuditable(
       speciesId,
-      'reviewed canonical identity may supersede a historical next-wave identity hold only when its legacy boundary or durable variant ceiling remains auditable: ' + speciesId,
+      'reviewed canonical/direct identity may supersede a historical next-wave identity hold only when its legacy boundary or durable variant ceiling remains auditable: ' + speciesId,
     );
     assert.equal(
       boundary,
       undefined,
-      'reviewed canonical identity must supersede the historical next-wave identity hold at runtime: ' + speciesId,
+      'reviewed canonical/direct identity must supersede the historical next-wave identity hold at runtime: ' + speciesId,
     );
   } else if (supersededClassificationIdentityHolds.has(speciesId)) {
     assert.equal(

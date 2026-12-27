@@ -11,6 +11,7 @@ import {
   supportedLocaleSchema,
   contentStatusMutationSchema,
   speciesAdminInputSchema,
+  speciesAdminIdentityDraftInputSchema,
   speciesAdminUpdateSchema,
   uuidSchema,
 } from '../../../../packages/contracts/src/index';
@@ -89,6 +90,91 @@ adminRouter.get('/species', asyncRoute(async (request, response) => {
   const { data, error } = await client.from('species').select('*,species_assets(*)').order('updated_at', { ascending: false }).limit(100);
   if (error) throwDatabaseError(error, '物种内容暂时无法加载。');
   return sendData(request, response, camelize(data || []));
+}));
+
+/** Identity-only draft live full-directory preflight.
+ * Database UNIQUE constraints remain the final atomic key/taxon protection.
+ */
+const normalizeDraftTaxonToken = (value: string) =>
+  value.normalize('NFKC').trim().toLocaleLowerCase('en').replace(/\s+/g, ' ');
+
+const verifyNextCanonicalIdentityDraft = async (
+  client: ReturnType<typeof getAdminSupabase>,
+  proposal: { catalogKey: string; scientificName: string; searchTerms: string[] },
+) => {
+  const existing: Array<{ catalog_key: string; scientific_name: string; search_terms: string[] }> = [];
+  const pageSize = 500;
+  for (let offset = 0; offset < 100000; offset += pageSize) {
+    const { data, error } = await client.from('species')
+      .select('catalog_key,scientific_name,search_terms')
+      .order('catalog_key', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error || !data) {
+      throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '无法完整读取原物种目录，禁止分配身份编号。');
+    }
+    existing.push(...data.map(row => ({
+      catalog_key: row.catalog_key,
+      scientific_name: row.scientific_name,
+      search_terms: row.search_terms || [],
+    })));
+    if (data.length < pageSize) break;
+    if (offset + pageSize >= 100000) {
+      throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种目录超过安全核验上限。');
+    }
+  }
+  if (!existing.length) throw new ApiError(503, 'DEPENDENCY_UNAVAILABLE', '物种目录为空，禁止自动占号。');
+  const keys = new Set<string>();
+  const allNames = new Set<string>();
+  let highwater = 0;
+  for (const row of existing) {
+    const match = /^sp_([0-9]{4,})$/.exec(row.catalog_key);
+    const serial = Number(match?.[1]);
+    if (!match || !Number.isSafeInteger(serial) || serial < 1
+      || keys.has(row.catalog_key) || !row.scientific_name?.trim()) {
+      throw new ApiError(409, 'DUPLICATE_RESOURCE', '物种目录包含异常编号或空学名。');
+    }
+    keys.add(row.catalog_key);
+    highwater = Math.max(highwater, serial);
+    allNames.add(normalizeDraftTaxonToken(row.scientific_name));
+    for (const alias of row.search_terms) {
+      if (typeof alias === 'string' && alias.trim()) allNames.add(normalizeDraftTaxonToken(alias));
+    }
+  }
+  const expectedKey = 'sp_' + String(highwater + 1).padStart(4, '0');
+  if (proposal.catalogKey !== expectedKey) {
+    throw new ApiError(409, 'VERSION_CONFLICT', '目录编号已更新，请重新计算。', {
+      nextCatalogKey: expectedKey,
+    });
+  }
+  if ([proposal.scientificName, ...proposal.searchTerms]
+    .map(normalizeDraftTaxonToken).filter(Boolean)
+    .some(term => allNames.has(term))) {
+    throw new ApiError(409, 'DUPLICATE_RESOURCE', '已有学名或别名与草稿重复。');
+  }
+};
+
+// An authenticated admin can register a species identity without fabricating
+// unknown husbandry fields. This never grants Field Authority or publication.
+adminRouter.post('/species/identity-draft', asyncRoute(async (request, response) => {
+  const parsed = speciesAdminIdentityDraftInputSchema.safeParse(request.body);
+  if (!parsed.success) throw new ApiError(400, 'VALIDATION_ERROR', '物种身份草稿无效。', parsed.error.flatten());
+  const idempotency = await beginIdempotentWrite(request);
+  const client = getAdminSupabase();
+  if (idempotency.replay?.resourceId) {
+    const { data, error } = await client.from('species').select('*').eq('id', idempotency.replay.resourceId).maybeSingle();
+    if (error) throwDatabaseError(error, '暂时无法读取身份草稿。');
+    if (data?.identity_only_draft === true && data?.status === 'draft')
+      return sendData(request, response, camelize(data), idempotency.replay.responseStatus);
+    if (data) throw new ApiError(409, 'DUPLICATE_RESOURCE', '原幂等回执指向的并非身份草稿。');
+  }
+  await verifyNextCanonicalIdentityDraft(client, parsed.data);
+  const id = deterministicUuid(`catalog:species:${parsed.data.catalogKey}`);
+  const { data, error } = await client.from('species')
+    .insert({ id, ...snakeize(parsed.data), status: 'draft', identity_only_draft: true })
+    .select('*').single();
+  if (error || !data) throwDatabaseError(error, '物种身份草稿未保存，或已存在相同的 catalogKey。');
+  await finishIdempotentWrite(request, idempotency, 'species', id, 201);
+  return sendData(request, response, camelize(data), 201);
 }));
 
 adminRouter.post('/species', asyncRoute(async (request, response) => {
@@ -308,6 +394,15 @@ const registerStatusRoute = (action: 'publish' | 'archive') => {
     const client = getAdminSupabase();
 
     if (action === 'publish') {
+      if (resourceType === 'species') {
+        const { data: speciesRow, error: statusError } = await client.from('species')
+          .select('identity_only_draft').eq('id', id).maybeSingle();
+        if (statusError) throwDatabaseError(statusError, '无法核对鱼种身份草稿状态。');
+        if (!speciesRow) throw new ApiError(404, 'NOT_FOUND', '物种不存在。');
+        if (speciesRow.identity_only_draft) {
+          throw new ApiError(409, 'VERSION_CONFLICT', '仅录入身份的草稿不得发布。请先完成养护资料与原 Reviewer／Field Authority 审核。');
+        }
+      }
       const { source, snapshot } = await buildCurrentPublication(resourceType, id);
       if (source.version !== parsed.data.version) {
         throw new ApiError(409, 'VERSION_CONFLICT', '内容已被更新，请刷新后再发布。');

@@ -545,11 +545,19 @@ const unreviewedButSourceTracked = evaluateCompatibility({
     ...base,
     id: 'source-tracked-candidate',
     reviewed: false,
-    compatibilityFactDispositions: { territoriality: 'research_pending' },
+    compatibilityReviewedFacts: ['water', 'temperature', 'adult_size'],
+    adultLengthMaxCm: 6,
+    compatibilityFactDispositions: {
+      water: 'ready',
+      temperature: 'ready',
+      adult_size: 'ready',
+      territoriality: 'research_pending',
+    },
   },
 });
-assert.equal(unreviewedButSourceTracked.status, 'caution', 'repository review work in progress must be conservative, not unavailable');
-assert.ok(unreviewedButSourceTracked.ruleCodes.includes('species_review_pending'));
+assert.equal(unreviewedButSourceTracked.status, 'compatible', 'optional risk-detail research must not manufacture a caution verdict once decision-critical authority is ready');
+assert.equal(unreviewedButSourceTracked.decisionReadiness, 'partial');
+assert.ok(unreviewedButSourceTracked.ruleCodes.includes('risk_coverage_partial'));
 
 const publicEvidenceCeiling = evaluateCompatibility({
   intent: 'planned_addition',
@@ -559,7 +567,14 @@ const publicEvidenceCeiling = evaluateCompatibility({
     ...base,
     id: 'public-evidence-candidate',
     reviewed: false,
-    compatibilityFactDispositions: { predation: 'public_evidence_insufficient' },
+    compatibilityReviewedFacts: ['water', 'temperature', 'adult_size'],
+    adultLengthMaxCm: 6,
+    compatibilityFactDispositions: {
+      water: 'ready',
+      temperature: 'ready',
+      adult_size: 'ready',
+      predation: 'public_evidence_insufficient',
+    },
   },
 });
 assert.equal(publicEvidenceCeiling.status, 'caution', 'manageable public evidence ceilings should preserve a usable conservative verdict');

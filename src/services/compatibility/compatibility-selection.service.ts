@@ -1,4 +1,5 @@
 export const COMPATIBILITY_SELECTION_SESSION_KEY = 'aquaguide_compatibility_selection';
+export const COMPATIBILITY_SELECTION_CHANGED_EVENT = 'aquaguide:compatibility-selection-changed';
 
 const normalizeIds = (value: unknown) => (
   Array.isArray(value)
@@ -18,7 +19,21 @@ export const getCompatibilitySelection = () => {
 export const setCompatibilitySelection = (ids: Iterable<string>) => {
   const normalized = normalizeIds(Array.from(ids));
   if (typeof window !== 'undefined') {
-    window.sessionStorage.setItem(COMPATIBILITY_SELECTION_SESSION_KEY, JSON.stringify(normalized));
+    const prev = window.sessionStorage.getItem(COMPATIBILITY_SELECTION_SESSION_KEY);
+    const nextJson = JSON.stringify(normalized);
+    window.sessionStorage.setItem(COMPATIBILITY_SELECTION_SESSION_KEY, nextJson);
+    if (prev !== nextJson) {
+      window.dispatchEvent(new Event(COMPATIBILITY_SELECTION_CHANGED_EVENT));
+    }
   }
   return normalized;
+};
+
+export const subscribeCompatibilitySelection = (listener: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => listener();
+  window.addEventListener(COMPATIBILITY_SELECTION_CHANGED_EVENT, handler);
+  return () => {
+    window.removeEventListener(COMPATIBILITY_SELECTION_CHANGED_EVENT, handler);
+  };
 };

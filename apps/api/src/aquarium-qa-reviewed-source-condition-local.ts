@@ -22,7 +22,8 @@ export const isAquaReviewedSourceApiLocal=()=>
  (process.env.NODE_ENV==='test'||process.env.NODE_ENV==='development')
  &&process.env.AQUA_REVIEWED_SOURCE_API_LOCAL_CANARY==='1';
 
-const review=async(content:string):Promise<string>=>{
+const review=async(content:string,signal?:AbortSignal):Promise<string>=>{
+ const timeout=AbortSignal.timeout(20000);
  const response=await fetch('http://127.0.0.1:11434/api/chat',{
   method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({model:'qwen3.5:9b',stream:false,think:false,
@@ -30,7 +31,7 @@ const review=async(content:string):Promise<string>=>{
     {role:'system',content:AQUA_REVIEWED_CONDITION_INDEPENDENT_REVIEW_SYSTEM},
     {role:'user',content}
    ],options:{temperature:0.12,num_predict:950}}),
-  signal:AbortSignal.timeout(20000),
+  signal:signal?AbortSignal.any([signal,timeout]):timeout,
  });
  if(!response.ok)throw Error('REVIEWER_UNAVAILABLE');
  const parsed=await response.json() as {message?:{content?:string}};
@@ -40,6 +41,7 @@ const review=async(content:string):Promise<string>=>{
 
 export const answerAquariumReviewedSourceApiLocal=async(
  raw:unknown,deps:Readonly<{
+  signal?:AbortSignal;
   onProgress?:(stage:Progress)=>void;
   onKnowledgeSummary?:(summary:{matchedCount:number;
    answerableFromKnowledge:boolean;elapsedMs:number})=>void;
@@ -82,7 +84,7 @@ export const answerAquariumReviewedSourceApiLocal=async(
  deps.onProgress?.('evidence_check');
  const rawReview=await review(JSON.stringify(aquaReviewedConditionReviewInput({
   projected:projection,currentUser:input.question,previousUser:previous
- })));
+ })),deps.signal);
  const admitted=admitAquaReviewedConditionAfterIndependentReview({
   projected:projection,rawReviewer:rawReview,
   currentUser:input.question,previousUser:previous,evidence

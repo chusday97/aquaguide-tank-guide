@@ -697,6 +697,20 @@ export const evaluateCompatibility = ({
     ...existingSpecies,
     ...(candidateSpecies && !existingSpecies.some(species => species.id === candidateSpecies.id) ? [candidateSpecies] : []),
   ];
+  // A certified exact-species group-mode observation is not a verified
+  // minimum social group size or interspecies stocking permission.
+  if (candidateSpecies?.behaviorTraits?.includes('conspecific_group_behavior_documented_no_minimum')
+    && !candidateSpecies.reviewed) {
+    // An informational partial-field warning cannot downgrade a complete
+    // already-reviewed species verdict into a newly invented risk.
+    raise('caution', 'conspecific_group_behavior_without_minimum');
+  }  // This is a *potential* conspecific risk after pair formation; planned
+  // quantities do not prove an established pair or interspecies aggression.
+  if (candidateSpecies?.behaviorTraits?.includes('conspecific_aggression_after_pair_formation')
+    && plannedQuantityFor(candidateSpecies) != null
+    && plannedQuantityFor(candidateSpecies)! > 1) {
+    raise('caution', 'conspecific_pair_aggression_context');
+  }
   if (behaviorGroupSpecies.some(species => (
     hasConspecificTerritorialTrait(species)
     && plannedQuantityFor(species) != null

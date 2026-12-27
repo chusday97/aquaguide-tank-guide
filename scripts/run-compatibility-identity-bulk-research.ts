@@ -11,6 +11,7 @@ import {
   type IdentityBulkQueueManifest,
   type IdentityResolutionLike,
 } from '../src/services/compatibility/identity-bulk-research.service';
+import { assertLegacyIdentityBulkResearchAllowed } from './identity-bulk-supersession';
 
 const arg = (name: string) => {
   const prefix = '--' + name + '=';
@@ -22,6 +23,7 @@ const outputPath = arg('output') || 'evaluation/product/compatibility-identity-b
 const resume = arg('resume') !== 'false';
 const concurrency = Math.max(1, Math.min(12, Number(arg('concurrency') || 6)));
 const queue = JSON.parse(readFileSync(queuePath, 'utf8')) as IdentityBulkQueueManifest;
+assertLegacyIdentityBulkResearchAllowed(`identity bulk base research for ${queuePath}`);
 const preparation = buildIdentityBulkPreparation(queue, fishData);
 const resolver = createGbifSpeciesIdentityResolver();
 

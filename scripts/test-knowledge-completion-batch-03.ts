@@ -7,8 +7,20 @@ import { getReviewedSpeciesKnowledge } from '../src/modules/knowledge/speciesKno
 const ids = Object.keys(phase2Batch03Subjects);
 for (const id of ids) {
   assert.ok(fishData.some(item => item.id === id), `${id}: missing catalog object`);
-  assert.equal(getReviewedSpeciesKnowledge(id), phase2Batch03Knowledge[id], `${id}: missing direct knowledge`);
-  assert.equal(getReviewedCompatibilityProfile(id), undefined, `${id}: unexpected compatibility profile`);
+  const effective = getReviewedSpeciesKnowledge(id);
+  if (id === 'sp_0112' || id === 'sp_0115') {
+    // Later reviewed behavior/space evidence supersedes the early source-limited batch.
+    assert.ok(effective, `${id}: missing later reviewed knowledge`);
+    assert.equal(effective.socialBehavior?.evidence.reviewStatus, 'reviewed');
+    assert.equal(effective.socialBehavior?.swimmingZone, id === 'sp_0112' ? 'upper' : 'middle');
+  } else {
+    assert.equal(effective, phase2Batch03Knowledge[id], `${id}: missing direct knowledge or unsupported promotion`);
+  }
+  if (['sp_0052', 'sp_0112', 'sp_0115'].includes(id)) {
+    assert.ok(getReviewedCompatibilityProfile(id), `${id}: later reviewed Compatibility authority must supersede the old batch-03 absence expectation`);
+  } else {
+    assert.equal(getReviewedCompatibilityProfile(id), undefined, `${id}: unsupported variant must not gain a Compatibility profile from this old batch`);
+  }
   for (const section of [phase2Batch03Knowledge[id]?.environment, phase2Batch03Knowledge[id]?.socialBehavior, phase2Batch03Knowledge[id]?.spaceAndGrowth]) {
     assert.equal(section?.evidence.reviewStatus, 'reviewed');
     assert.ok(section?.evidence.sourceIds.length);

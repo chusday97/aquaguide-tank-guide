@@ -1,3 +1,5 @@
+> **HISTORICAL RELEASE READINESS RECORD — 2026-09-12.** The verdict below applies only to that dated release event; it is not a live Production read-back or current release authorization. Current release status requires an authorized live verification.
+
 # Aqua Admin Main Promotion Readiness — 2026-09-12
 
 ## Verdict

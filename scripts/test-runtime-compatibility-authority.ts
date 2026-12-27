@@ -81,7 +81,14 @@ const profilesFor = (keys: ReadonlySet<string>) => bootstrap.profiles.filter(pro
 resetRuntimeCompatibilityEvidenceForTest();
 const staticSignature = signature();
 assert.equal(getRuntimeCompatibilityStatus().source, 'static-fallback');
-assert.equal(staticSignature.status, 'caution');
+// The old expectation of caution preceded reviewed exact GH evidence:
+// neon tetra 1–2 dGH and cardinal tetra 5–12 dGH have no approved overlap.
+// A softer trait-only reviewed pair rule MUST NOT override that hard conflict.
+assert.equal(staticSignature.status, 'not_recommended');
+assert.ok(staticSignature.blocking.includes('gh_range_conflict'),
+  'reviewed disjoint GH ranges must remain a hard blocker');
+assert.ok(staticSignature.warning.includes('pair_rule_group_size_and_shared_water_window'),
+  'the older caution pair rule stays visible but cannot downgrade reviewed GH conflict');
 assert.equal(staticSignature.ruleVersion, COMPATIBILITY_RULE_VERSION);
 assert.equal(staticSignature.authorityVersion, 'tank-compatibility-v3-reviewed-evidence');
 const invalidPartialProfiles = profilesFor(rolloutKeysets.target).slice(0, -3);
@@ -180,6 +187,13 @@ applyReviewedCompatibilityBootstrap(bootstrap);
 const postTargetStatus = getRuntimeCompatibilityStatus();
 assert.equal(postTargetStatus.source, 'reviewed-db', 'complete released target plus reviewed source-controlled Profiles must be accepted as post-target authority growth');
 assert.equal(postTargetStatus.profiles, 132);
+// The dynamic reviewed-DB bootstrap must keep the same hard GH blocker;
+// exchanging evidence stores cannot turn a verified no-overlap into caution.
+const postTargetSignature = signature();
+assert.equal(postTargetSignature.status, 'not_recommended');
+assert.ok(postTargetSignature.blocking.includes('gh_range_conflict'),
+  'reviewed-DB authority must not weaken disjoint GH ranges');
+assert.equal(postTargetSignature.authorityVersion, postTargetStatus.authorityVersion);
 
 resetRuntimeCompatibilityEvidenceForTest();
 

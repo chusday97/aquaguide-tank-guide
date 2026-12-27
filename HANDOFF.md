@@ -1,3 +1,5 @@
+> **HISTORICAL HANDOFF ARCHIVE.** The dated notes below are not current project status. Use root `CURRENT_STATE.md`, root `BACKLOG.md`, and `.ai/ACTIVE_STAGE_CONTRACT.md` for current work.
+
 # AquaGuide 交接文档
 
 ## 2026-08-31 专业身份核实进展（当前）
@@ -694,3 +696,21 @@
 下一步：继续逐页核实剩余来源；每条来源必须记录可访问 URL、发布者、访问日期及明确支持的字段。无法确认就保留 `reviewed + unknown`。完成后重建 Snapshot/checksum、435组矩阵并交同一 Critic 复验，再申请一次性推送数据短分支。
 
 禁止重踩：不要从名称、分类、模板、搜索结果或 AI 摘要推断水体、行为或数量；不要把本地测试描述为生产权限验证；不要在本阶段改 UI 或执行生产 migration。
+## 2026-11-06 Route A scheduler canary
+
+The non-product `scheduler-adapter-canary` was authorized and emitted. n8n V4 task `3466ce2f-180b-4acc-b33e-3d36fc1540c1` created one Coding Agent Run and failed during execute (`AGENT_FAILED`). It never reached validation, review or delivery. Failure evidence is recorded in `.ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD.json`; Runner status is `BLOCKED`, `nextAction=null`, and no retry is authorized. Parent M0 remains not tested. Do not remove the halt until the original Run diagnostic is recovered.
+
+
+
+## 2026-12-18 — Agent Failure Handling Protocol shared startup
+
+User confirmed Aqua and FSNow only. Existing `.ai/BOOTSTRAP.md` now references the single shared definition in `/Users/chuchu/Documents/New project/AGENTS.md` section17. Exact bootstrap digest registration completed; both existing local preflights and independent document review PASS. No other Dirty sealed, business stage/candidate/grants changed, or existing product fault declared fixed; no runtime tool or permission system added. Existing business next step remains in its canonical authority. Exact integration evidence: workspace `docs/rules/AFHP_BOOTSTRAP_INTEGRATION_20261218.patch`.
+
+
+2026-12-18 WebCodex 入口恢复：work_on_project(mode=checkout) 已成功打开既有注册项目 agent:webcodex-all-bridge-runner-20260915:aqua-b16a966c-read-integration-20261218-d455de31，路径 .webcodex-worktrees/aqua-b16a966c-read-integration-20261218，HEAD44ae08ce1c7bbd786d99bf82e6106fcd3783b309。保留未跟踪evals证据与node_modules；不重放b16补丁或另建候选。当前 exact-source allowed_root 的内部 .webcodex-worktrees 被 Runner 的禁止源内嵌套检查排除（managed_worktree.rs: managed_worktree_namespace_candidate），并非目录缺失。续办使用现有隔离项目 checkout；顶层根作为 source 的自动创建限制未更改，不声称普遍创建能力已修复。未扩大allowed_roots、重装或发布。
+
+
+## 2026-12-22 — Fixed-tree admission entry repaired (d08ecd9e)
+Original registrar installed; local and original WebCodex fixed-tree admission PASS. 19+7 targeted tests and independent Critic/Evaluator six dimensions PASS. Candidate/source tree preserved; no Production changes. Current command, limitations and next step: CURRENT_STATE.md. Evidence: /Users/chuchu/Documents/New project/aqua-release-entry-20261222/RESULT.md
+
+2026-12-22 fixed-tree admission evidence commit: 9ef528376336f353291367be4a2b129717b5b86e in workspace evidence repo, branch codex/aqua-fixed-tree-admission-20261222. No push. Canonical registrar installed and independently verified; source candidate remains d08ecd9e. See CURRENT_STATE.md and workspace aqua-release-entry-20261222/RESULT.md.

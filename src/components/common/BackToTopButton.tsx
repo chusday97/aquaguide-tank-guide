@@ -68,17 +68,26 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = ({
   }, [threshold]);
 
   const scrollToTop = () => {
-    const desktopScroller = document.querySelector<HTMLElement>('.desktop-workspace-scroll');
-    const mobileScroller = document.querySelector<HTMLElement>('.phone-shell-active main');
-
-    if (desktopScroller && desktopScroller.scrollTop > 0) {
-      desktopScroller.scrollTo({ top: 0, behavior: 'smooth' });
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto' : 'smooth';
+    // The desktop workspace and the mobile page have different scroll roots.
+    // Calling scrollTo on all of them at once starts competing animations and
+    // visibly shakes the page. Move exactly ONE active scroll container.
+    const root = [
+      document.querySelector<HTMLElement>('.desktop-workspace-scroll'),
+      document.querySelector<HTMLElement>('.phone-shell-active main'),
+    ].find(element => element && element.getClientRects().length > 0 && element.scrollTop > 0);
+    if (root) {
+      root.scrollTo({ top: 0, behavior });
+      return;
     }
-    if (mobileScroller && mobileScroller.scrollTop > 0) {
-      mobileScroller.scrollTo({ top: 0, behavior: 'smooth' });
+    const pageRoot = document.scrollingElement;
+    if (pageRoot && pageRoot.scrollTop > 0) {
+      pageRoot.scrollTo({ top: 0, behavior });
+      return;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+    // Fallback for environments where the scrolling element is not exposed.
+    window.scrollTo({ top: 0, behavior });
   };
 
   if (!isVisible) return null;

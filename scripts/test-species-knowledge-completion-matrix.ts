@@ -97,9 +97,11 @@ const rosyBitterling = matrix.rows.find(row => row.species_id === 'sp_0475');
 assert.equal(rosyBitterling?.field_status.feeding, 'reviewed_supported', 'Rhodeus ocellatus feeding must use direct peer-reviewed captive husbandry evidence');
 assert.equal(rosyBitterling?.field_status.care, 'reviewed_supported', 'Rhodeus ocellatus care must use direct peer-reviewed captive husbandry evidence');
 const platinumSnakehead = matrix.rows.find(row => row.species_id === 'sp_0224');
-for (const field of ['feeding', 'social', 'care'] as const) {
+assert.equal(platinumSnakehead?.field_status.feeding, 'inherited_reviewed', 'platinum snakehead feeding must use the approved Channa argus feeding-only bridge');
+assert.equal(platinumSnakehead?.reviewed_unknown_resolutions.some(item => item.field === 'feeding'), false, 'approved feeding-only bridge must supersede the older variant feeding ceiling');
+for (const field of ['social', 'care'] as const) {
   const resolution = platinumSnakehead?.reviewed_unknown_resolutions.find(item => item.field === field);
-  assert.equal(resolution?.mode, 'do_not_repeat_ordinary_research', `platinum snakehead ${field} must be an explicit evidence ceiling`);
+  assert.equal(resolution?.mode, 'do_not_repeat_ordinary_research', `platinum snakehead ${field} must remain an explicit evidence ceiling`);
   assert.equal(resolution?.reason, 'explicit_evidence_ceiling');
   assert.equal(resolution?.code, 'variant_husbandry_not_established');
 }
@@ -112,12 +114,12 @@ const koiSocial = koiBetta?.reviewed_unknown_resolutions.find(item => item.field
 assert.equal(koiSocial?.mode, 'do_not_repeat_ordinary_research');
 assert.equal(koiSocial?.reason, 'explicit_evidence_ceiling');
 assert.equal(koiSocial?.code, 'variant_social_not_established');
-for (const field of ['feeding', 'care'] as const) {
-  const resolution = koiBetta?.reviewed_unknown_resolutions.find(item => item.field === field);
-  assert.equal(resolution?.mode, 'do_not_repeat_ordinary_research', `Koi Betta ${field} must be an explicit variant evidence ceiling`);
-  assert.equal(resolution?.reason, 'explicit_evidence_ceiling');
-  assert.equal(resolution?.code, 'variant_husbandry_not_established');
-}
+assert.equal(koiBetta?.field_status.feeding, 'inherited_reviewed', 'Koi Betta feeding must use the approved Betta splendens feeding-only bridge');
+assert.equal(koiBetta?.reviewed_unknown_resolutions.some(item => item.field === 'feeding'), false, 'approved feeding-only bridge must supersede the older variant feeding ceiling');
+const koiCare = koiBetta?.reviewed_unknown_resolutions.find(item => item.field === 'care');
+assert.equal(koiCare?.mode, 'do_not_repeat_ordinary_research', 'Koi Betta care must remain an explicit variant evidence ceiling');
+assert.equal(koiCare?.reason, 'explicit_evidence_ceiling');
+assert.equal(koiCare?.code, 'variant_husbandry_not_established');
 const blackSkirt = matrix.rows.find(row => row.species_id === 'sp_0010');
 assert.equal(blackSkirt?.field_status.feeding, 'reviewed_supported', 'black skirt feeding must use the reviewed husbandry expansion source');
 assert.equal(blackSkirt?.field_status.care, 'reviewed_supported', 'black skirt care must use the reviewed husbandry expansion source');

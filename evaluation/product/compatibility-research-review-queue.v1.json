@@ -1,16 +1,17 @@
 {
   "version": 1,
   "kind": "compatibility_research_review_queue",
-  "generatedAt": "2026-10-20T08:51:27.180Z",
+  "generatedAt": "2026-11-27T10:53:13.632Z",
   "generatedFrom": [
-    "evaluation/reports/compatibility-active-completion-batch.json"
+    "evaluation/reports/compatibility-active-completion-batch.json",
+    "evaluation/product/aqua-m2-sp0458-live-source-intake-20261127.json"
   ],
   "rawSourceTextCommitted": false,
   "writesAuthority": false,
   "promotionAllowed": false,
   "summary": {
-    "total": 0,
-    "field_review": 0,
+    "total": 1,
+    "field_review": 1,
     "variant_bridge_review": 0,
     "multi_water_review": 0,
     "targeted_source_expansion": 0,
@@ -24,5 +25,101 @@
     "terminal_hold": 0,
     "onboarding_review": 0
   },
-  "items": []
+  "items": [
+    {
+      "id": "research-review-6a61099631b78e794b23",
+      "researchKey": "Kryptopterus vitreolus",
+      "scientificName": "Kryptopterus vitreolus",
+      "catalogObjects": [
+        {
+          "speciesId": "sp_0458",
+          "name": "玻璃猫鱼",
+          "scientificName": "Kryptopterus vitreolus",
+          "isVariant": false,
+          "isExactBaseTaxon": true
+        }
+      ],
+      "requestedGapFields": [
+        "social_behavior"
+      ],
+      "unresolvedFields": [
+        "social_behavior"
+      ],
+      "sourceReport": "evaluation/product/aqua-m2-sp0458-live-source-intake-20261127.json",
+      "sourceReportGeneratedAt": "2026-11-27",
+      "sourceQueue": "aqua_import",
+      "queue": "field_review",
+      "reasonCodes": [
+        "real_aqua_import_source_record_received",
+        "publisher_original_source_pdf_sha_verified",
+        "source_record_rights_unverified",
+        "scientific_scope_independent_review_pending",
+        "no_numeric_group_minimum_or_pairing_evidence"
+      ],
+      "identity": {
+        "status": "exact_match",
+        "canonicalName": "Kryptopterus vitreolus",
+        "reasonCode": "published_catalog_species_id_matched_to_import_rows"
+      },
+      "fieldCandidates": [
+        {
+          "field": "social_behavior",
+          "proposedValue": {
+            "mode": "group",
+            "minimumGroupSize": null
+          },
+          "sourceIds": [
+            "m2-ccby-gong2025-kryptopterus-schooling",
+            "m2-ccby-smith2023-kryptopterus-welfare"
+          ],
+          "notes": [
+            "PRIVATE_IMPORT_STAGED_ONLY: original PDF SHA verified; no independent science or rights approval.",
+            "Publisher PDF SHA is separate from imported row SHA and held privately outside deployable source.",
+            "Each cloud source still has rights_verified=false, authorized_use=unverified and scope_hold.",
+            "Experiment groups are NOT a minimum stocking number; no numeric minimum, territoriality, or interspecies compatibility.",
+            "DB_CANDIDATE 1899bf86-b203-4480-b3ea-715cb372cf81 ROW 0bfd54ba-e202-4f3f-891f-fb60d0ac7c48 DATASET ccby_gong2025_kryptopterus_schooling DOI https://doi.org/10.1088/1748-3190/ae17fd ROW_SHA256 0fbc2991ac41f46d84d58c255d6c491ac9bc94a3d706af8477073a8960ee90a3 SCOPE PRIMARY_STUDY_SCHOOLING_OBSERVED_NO_MIN_GROUP_OR_STOCKING_RULE",
+            "DB_CANDIDATE a6976c8a-46a3-483b-aea0-20dd1c6b1fd9 ROW 14507616-1c6e-43ba-a4aa-64c02bd93534 DATASET ccby_smith2023_kryptopterus_welfare DOI https://doi.org/10.3390/ani13162548 ROW_SHA256 170b27dd353ff16996d17a2ac034c83d137445e5c5cc29dc315d353545f62e23 SCOPE WELFARE_REVIEW_SPECIES_EXAMPLE_GROUP_BEHAVIOR_NOT_GROUP_NUMBER"
+          ],
+          "confidence": "medium"
+        }
+      ],
+      "verifiedSources": [
+        {
+          "id": "m2-ccby-gong2025-kryptopterus-schooling",
+          "url": "https://iopscience.iop.org/article/10.1088/1748-3190/ae17fd/pdf",
+          "title": "Running on empty: locomotor compensation preserves fish schooling under hypoxia and informs principles for bioinspired swarms",
+          "publisher": "IOP Publishing",
+          "sourceType": "peer_reviewed",
+          "contentSha256": "267376ced386d29c647f604fba66334bba73fb3fa1d0478b5b364b6ee407428b"
+        },
+        {
+          "id": "m2-ccby-smith2023-kryptopterus-welfare",
+          "url": "https://vtechworks.lib.vt.edu/server/api/core/bitstreams/e346ab3e-b808-408e-8b87-c7adc6113d07/content",
+          "title": "Fish Welfare in Public Aquariums and Zoological Collections",
+          "publisher": "Virginia Tech repository / Animals (MDPI)",
+          "sourceType": "peer_reviewed",
+          "contentSha256": "49e04c475bcceecef4e857e97d5ef4dffde285e9f5bf2dabd3bc73f330b92178"
+        }
+      ],
+      "researchHistory": {
+        "rounds": 0,
+        "attemptedUrls": [
+          "https://doi.org/10.1088/1748-3190/ae17fd",
+          "https://doi.org/10.3390/ani13162548"
+        ],
+        "attemptedSourceTypes": [
+          "peer_reviewed"
+        ],
+        "preferredNextSourceTypes": [
+          "peer_reviewed",
+          "university"
+        ],
+        "attemptedRouteIds": []
+      },
+      "nextResearch": null,
+      "requiresHumanReview": true,
+      "promotionAllowed": false,
+      "writesAuthority": false
+    }
+  ]
 }
