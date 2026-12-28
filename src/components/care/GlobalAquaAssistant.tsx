@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Maximize2, X } from 'lucide-react';
+import { ArrowUp, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { Aquarium } from '../../types';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
@@ -62,6 +62,85 @@ export function GlobalAquaAssistant() {
   const [hasOpenedCompat, setHasOpenedCompat] = useState(false);
   const [initialPrompt, setInitialPrompt] = useState('');
   const [hasExternalDialogOpen, setHasExternalDialogOpen] = useState(false);
+
+  // Floating side-dock & standalone back-to-top states
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [isDockIdle, setIsDockIdle] = useState(false);
+  const [isDockScrolling, setIsDockScrolling] = useState(false);
+  const [isDockCollapsed, setIsDockCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('aquaguide:side-dock-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const idleTimerRef = useRef<number | null>(null);
+  const scrollScaleTimerRef = useRef<number | null>(null);
+
+  const wakeDock = useCallback(() => {
+    setIsDockIdle(false);
+    if (idleTimerRef.current != null) window.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = window.setTimeout(() => {
+      setIsDockIdle(true);
+    }, 2500);
+  }, []);
+
+  const toggleDockCollapsed = useCallback(() => {
+    setIsDockCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('aquaguide:side-dock-collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+    wakeDock();
+  }, [wakeDock]);
+
+  useEffect(() => {
+    const readScrollTop = () => {
+      const desktopScroller = document.querySelector<HTMLElement>('.desktop-workspace-scroll');
+      const desktopTop = desktopScroller ? desktopScroller.scrollTop : 0;
+      const winTop = window.scrollY || document.documentElement.scrollTop || 0;
+      return Math.max(desktopTop, winTop);
+    };
+
+    const handleScroll = () => {
+      setShowBackToTop(readScrollTop() > 160);
+      setIsDockScrolling(true);
+      if (scrollScaleTimerRef.current != null) window.clearTimeout(scrollScaleTimerRef.current);
+      scrollScaleTimerRef.current = window.setTimeout(() => {
+        setIsDockScrolling(false);
+      }, 180);
+      wakeDock();
+    };
+
+    setShowBackToTop(readScrollTop() > 160);
+    wakeDock();
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll, true);
+      if (idleTimerRef.current != null) window.clearTimeout(idleTimerRef.current);
+      if (scrollScaleTimerRef.current != null) window.clearTimeout(scrollScaleTimerRef.current);
+    };
+  }, [location.pathname, wakeDock]);
+
+  const handleBackToTop = useCallback(() => {
+    const desktopScroller = document.querySelector<HTMLElement>('.desktop-workspace-scroll');
+    if (desktopScroller && desktopScroller.scrollTop > 0) {
+      desktopScroller.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    wakeDock();
+  }, [wakeDock]);
 
   // Compatibility calculator state (kept in sync with Compatibility page selection storage)
   const [aquariums, setAquariums] = useState<Aquarium[]>([]);
@@ -380,44 +459,108 @@ export function GlobalAquaAssistant() {
 
   return (
     <>
-      {/* Restored Dual Floating Triggers: Top = 混养测算 (Dual-Fish), Bottom = 问 Aqua (Mascot) */}
-      <div
-        className={`fixed bottom-[82px] right-4 md:bottom-6 md:right-6 z-[70] flex flex-col items-end gap-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          hideDock
-            ? 'scale-75 opacity-0 pointer-events-none translate-y-2'
-            : 'scale-100 opacity-100 translate-y-0'
+      {/* Standalone Back-to-Top Floating Button (Left Edge, independent from right tool dock) */}
+      <button
+        type="button"
+        onClick={handleBackToTop}
+        onPointerEnter={wakeDock}
+        onPointerDown={wakeDock}
+        aria-label={isEn ? 'Back to top' : '回到顶部'}
+        title={isEn ? 'Back to top' : '回到顶部'}
+        className={`fixed bottom-[82px] left-4 md:bottom-6 md:left-6 z-[65] flex h-10 w-10 items-center justify-center rounded-full border border-[#162A33]/12 bg-white/90 text-[#162A33] shadow-[0_8px_22px_-8px_rgba(22,42,51,0.24),0_2px_5px_rgba(22,42,51,0.08)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:opacity-100 active:scale-90 cursor-pointer ${
+          hideDock || !showBackToTop
+            ? 'scale-75 translate-y-2 opacity-0 pointer-events-none'
+            : isDockIdle
+              ? 'scale-100 translate-y-0 opacity-35'
+              : 'scale-100 translate-y-0 opacity-100'
         }`}
       >
-        <MagneticWrapper strength={0.2}>
-          <button
-            type="button"
-            onClick={() => openCompatibilityPanel()}
-            aria-label={isEn ? 'Open Compatibility Check' : '打开混养测算'}
-            aria-expanded={isCompatOpen}
-            className="flex items-center gap-2 rounded-full bg-[#162A33] p-1.5 sm:pr-3.5 text-white shadow-[0_12px_28px_-6px_rgba(22,42,51,0.30)] ring-2 ring-white/95 hover:bg-[#1E3F4B] hover:scale-[1.03] active:scale-95 transition-all duration-200 cursor-pointer"
-          >
-            <CompatibilityPairIcon size={32} variant="circle" />
-            <span className="hidden sm:inline text-[12.5px] font-medium tracking-tight whitespace-nowrap">
-              {isEn ? 'Mix Check' : '混养测算'}
-            </span>
-          </button>
-        </MagneticWrapper>
+        <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.4} />
+      </button>
 
-        <MagneticWrapper strength={0.2}>
+      {/* Collapsible, Idle-Fading Right-Edge Tool Dock: 混养测算 + 问 Aqua */}
+      <aside
+        aria-label={isEn ? 'Quick tools' : '快捷工具侧边栏'}
+        onPointerEnter={wakeDock}
+        onPointerDown={wakeDock}
+        onFocusCapture={wakeDock}
+        className={`fixed bottom-[82px] md:bottom-6 z-[70] flex flex-col items-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-bottom-right ${
+          isDockCollapsed ? 'right-0' : 'right-3 md:right-5'
+        } ${
+          hideDock
+            ? 'scale-75 opacity-0 pointer-events-none translate-y-2'
+            : isDockIdle
+              ? 'opacity-35 hover:opacity-100'
+              : 'opacity-100'
+        }`}
+      >
+        <div
+          className={`flex flex-col items-center backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isDockCollapsed
+              ? 'gap-0 rounded-l-full rounded-r-none border border-r-0 border-[#162A33]/12 bg-white/80 p-0 text-[#48626E] shadow-[0_6px_16px_-8px_rgba(22,42,51,0.22)] hover:bg-white'
+              : `gap-1.5 rounded-full border border-[#162A33]/10 bg-white/88 p-1.5 shadow-[0_10px_28px_-8px_rgba(22,42,51,0.24),0_2px_6px_rgba(22,42,51,0.08)] ${
+                  isDockScrolling ? 'scale-[0.92]' : 'scale-100'
+                }`
+          }`}
+        >
+          <div
+            className={`flex flex-col items-center gap-1.5 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isDockCollapsed
+                ? 'max-h-0 max-w-0 opacity-0 scale-75 pointer-events-none'
+                : 'max-h-[140px] max-w-[60px] opacity-100 scale-100'
+            }`}
+          >
+            <MagneticWrapper strength={0.2}>
+              <button
+                type="button"
+                onClick={() => openCompatibilityPanel()}
+                aria-label={isEn ? 'Open Compatibility Check' : '打开混养测算'}
+                aria-expanded={isCompatOpen}
+                title={isEn ? 'Mix Check' : '混养测算'}
+                className="flex items-center justify-center gap-1.5 rounded-full bg-[#162A33] p-1.5 text-white shadow-[0_6px_16px_-6px_rgba(22,42,51,0.35)] hover:bg-[#1E3F4B] hover:scale-[1.04] active:scale-95 transition-all duration-200 cursor-pointer"
+              >
+                <CompatibilityPairIcon size={30} variant="circle" />
+              </button>
+            </MagneticWrapper>
+
+            <MagneticWrapper strength={0.2}>
+              <button
+                type="button"
+                onClick={() => openAiPanel('')}
+                aria-label={isEn ? 'Open Aqua AI Assistant' : '打开 Aqua 养鱼顾问'}
+                aria-expanded={isAiOpen}
+                title={isEn ? 'Ask Aqua' : '问 Aqua'}
+                className="flex items-center justify-center gap-1.5 rounded-full bg-[#0E7490] p-1.5 text-white shadow-[0_6px_16px_-6px_rgba(14,116,144,0.38)] hover:bg-[#0C647D] hover:scale-[1.04] active:scale-95 transition-all duration-200 cursor-pointer"
+              >
+                <AquaMascotAvatar size={30} variant="circle" />
+              </button>
+            </MagneticWrapper>
+          </div>
+
           <button
             type="button"
-            onClick={() => openAiPanel('')}
-            aria-label={isEn ? 'Open Aqua AI Assistant' : '打开 Aqua 养鱼顾问'}
-            aria-expanded={isAiOpen}
-            className="flex items-center gap-2 rounded-full bg-[#162A33] p-1.5 sm:pr-3.5 text-white shadow-[0_12px_28px_-6px_rgba(22,42,51,0.32)] ring-2 ring-white/95 hover:bg-[#1E3F4B] hover:scale-[1.03] active:scale-95 transition-all duration-200 cursor-pointer"
+            onClick={toggleDockCollapsed}
+            aria-label={
+              isDockCollapsed
+                ? (isEn ? 'Expand quick tools' : '展开侧边工具')
+                : (isEn ? 'Collapse quick tools' : '收起侧边工具')
+            }
+            aria-expanded={!isDockCollapsed}
+            title={isDockCollapsed ? (isEn ? 'Expand' : '展开') : (isEn ? 'Collapse' : '收起')}
+            className={`flex items-center justify-center transition-colors cursor-pointer ${
+              isDockCollapsed
+                ? 'h-9 w-5 rounded-l-full text-[#48626E] hover:text-[#162A33]'
+                : 'h-5 w-8 rounded-full bg-[#162A33]/[0.06] text-[#48626E] hover:bg-[#162A33]/[0.12] hover:text-[#162A33]'
+            }`}
           >
-            <AquaMascotAvatar size={32} variant="circle" />
-            <span className="hidden sm:inline text-[12.5px] font-medium tracking-tight whitespace-nowrap">
-              {isEn ? 'Ask Aqua' : '问 Aqua'}
-            </span>
+            {isDockCollapsed ? (
+              <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.5} />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+            )}
           </button>
-        </MagneticWrapper>
-      </div>
+        </div>
+      </aside>
 
       {/* Panel 1: Aqua AI Assistant Floating Popover (Desktop) / 90dvh Bottom Sheet (Mobile) */}
       {hasOpenedAi && (
