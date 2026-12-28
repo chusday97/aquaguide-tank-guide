@@ -2756,8 +2756,8 @@ export default function CareEncyclopedia() {
         )
       ) : (<>
       {/* 移动端页面标题行 + 分段切换按钮：下滑时紧贴 GlobalBrandHeader 吸顶 */}
-      <div className="care-mobile-header sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 px-4 pt-1 pb-2.5 mb-2 flex flex-col md:hidden bg-white/95 backdrop-blur-md border-b border-[#162A33]/[0.06]">
-        <div className="flex h-10 items-center justify-between gap-2 w-full">
+      <div className="care-mobile-header sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex w-[calc(100%+2rem)] flex-col self-stretch border-b border-[#162A33]/[0.06] bg-white/95 px-4 pt-1 pb-2.5 mb-2 backdrop-blur-md md:hidden">
+        <div className="flex h-10 w-full items-center justify-between gap-2">
           <div className="flex items-baseline gap-1.5 shrink-0 min-w-0">
             <span className="font-serif text-[18px] font-bold text-[#162A33] tracking-tight whitespace-nowrap">
               {isEn ? 'Care Guide' : '养护百科'}
@@ -2769,34 +2769,32 @@ export default function CareEncyclopedia() {
         </div>
 
         {/* Row 2: 移动端模式分段控制器（随标题一起吸顶） */}
-        <div className="w-full max-w-sm mx-auto mt-1">
-          <div>
-            <div className="flex items-center p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setMobileCareTab('simulator')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
-                  mobileCareTab === 'simulator'
-                    ? 'bg-[#1E3F4B] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Activity className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Symptom Locator' : '鱼缸透视排查'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileCareTab('catalog')}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-full text-[12px] font-bold transition-all ${
-                  mobileCareTab === 'catalog'
-                    ? 'bg-[#1E3F4B] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>{isEn ? `Guides (${careTopicsData.length})` : `养鱼指南 (${careTopicsData.length})`}</span>
-              </button>
-            </div>
+        <div className="mt-1.5 w-full max-w-[380px] mx-auto">
+          <div className="grid w-full grid-cols-2 items-center gap-1 rounded-full border border-slate-300/70 bg-slate-200/80 p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setMobileCareTab('simulator')}
+              className={`inline-flex min-h-9 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden rounded-full px-3 py-1.5 text-[12px] font-bold transition-all ${
+                mobileCareTab === 'simulator'
+                  ? 'bg-[#1E3F4B] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{isEn ? 'Symptom Locator' : '鱼缸透视排查'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileCareTab('catalog')}
+              className={`inline-flex min-h-9 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap overflow-hidden rounded-full px-3 py-1.5 text-[12px] font-bold transition-all ${
+                mobileCareTab === 'catalog'
+                  ? 'bg-[#1E3F4B] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{isEn ? `Guides (${careTopicsData.length})` : `养鱼指南 (${careTopicsData.length})`}</span>
+            </button>
           </div>
         </div>
       </div>
