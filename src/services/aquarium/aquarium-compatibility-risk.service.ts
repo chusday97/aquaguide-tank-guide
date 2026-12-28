@@ -100,9 +100,21 @@ export function classifyCompatibilityRule(
     || code === 'fin_nipping_group_pressure'
     || code.startsWith('conspecific_group_')
   ) {
-    const reqMatch = detail.match(/(\d+)\s*[条尾只]/);
-    const required = reqMatch ? Number(reqMatch[1]) : undefined;
     const current = subjects[0]?.quantity;
+    const explicitReqMatch = detail.match(/(?:至少|不少于|建议|需要|推荐|最低|≥|>=)\s*(?:约\s*)?(\d+)\s*[条尾只]/);
+    let required: number | undefined = explicitReqMatch ? Number(explicitReqMatch[1]) : undefined;
+    if (required == null) {
+      const allCounts = Array.from(detail.matchAll(/(\d+)\s*[条尾只]/g))
+        .map(m => Number(m[1]))
+        .filter(n => Number.isFinite(n) && n > 0);
+      const candidates = current != null ? allCounts.filter(n => n > current) : allCounts;
+      if (candidates.length > 0) {
+        required = Math.min(...candidates);
+      }
+    }
+    if (required != null && current != null && required <= current) {
+      required = undefined;
+    }
     return {
       riskType: 'schooling_group',
       recommendedAction: 'add_buddies',

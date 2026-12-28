@@ -6918,6 +6918,22 @@ export default function AquariumManager() {
                       targetTemperature={activeAquarium.targetTemperature}
                       events={careTimelineEvents}
                       isEn={Boolean(isEn)}
+                      spaceBlockedSpeciesIds={Array.from(
+                        new Set(
+                          tankRiskItems
+                            .filter((r) => r.severity !== 'info' && (r.riskType === 'tank_length' || r.riskType === 'tank_volume'))
+                            .map((r) => r.subjects?.[0]?.id)
+                            .filter((id): id is string => Boolean(id))
+                        )
+                      )}
+                      shownSchoolingSpeciesIds={Array.from(
+                        new Set(
+                          tankRiskItems
+                            .filter((r) => r.severity !== 'info' && r.riskType === 'schooling_group')
+                            .map((r) => r.subjects?.[0]?.id)
+                            .filter((id): id is string => Boolean(id))
+                        )
+                      )}
                       onOpenCareGuide={(guideId) => routeNavigate(`/care?topic=${guideId}`)}
                       onOpenSplitTank={() => setSplitTankTarget({ open: true, speciesId: null })}
                       onSaveTemperature={async (tempC) => {

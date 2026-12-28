@@ -12,6 +12,8 @@ type Props = {
   targetTemperature?: string;
   events?: CareTimelineRecord[];
   isEn: boolean;
+  spaceBlockedSpeciesIds?: string[];
+  shownSchoolingSpeciesIds?: string[];
   onOpenCareGuide: (guideId: string) => void;
   onSaveTemperature?: (tempC: number) => Promise<void>;
   onToggleAcclimationWatch?: (speciesId: string, enabled: boolean) => void;
@@ -147,11 +149,16 @@ export function TankSmartCareSummaryCard({
   targetTemperature,
   events = [],
   isEn,
+  spaceBlockedSpeciesIds = [],
+  shownSchoolingSpeciesIds = [],
   onOpenCareGuide,
   onSaveTemperature,
   onToggleAcclimationWatch,
   onOpenSplitTank,
 }: Props) {
+  const spaceBlockedSet = useMemo(() => new Set(spaceBlockedSpeciesIds), [spaceBlockedSpeciesIds]);
+  const shownSchoolingSet = useMemo(() => new Set(shownSchoolingSpeciesIds), [shownSchoolingSpeciesIds]);
+  const hasSpaceLengthOrVolumeRisk = spaceBlockedSpeciesIds.length > 0;
   const [showTempTray, setShowTempTray] = useState(false);
   const [showBasisNote, setShowBasisNote] = useState(false);
 
@@ -352,6 +359,11 @@ export function TankSmartCareSummaryCard({
               <p className="mt-1 text-center text-[11px] text-[#6B828D] tabular-nums">
                 {spaceLoad.volumeLiters}L · {isEn ? spaceLoad.statusLabelEn : spaceLoad.statusLabelZh}
               </p>
+              {hasSpaceLengthOrVolumeRisk && (
+                <p className="mt-1 text-center text-[10.5px] font-medium text-amber-700">
+                  {isEn ? 'Bioload light, tank space short' : '水体宽松，但缸长/空间偏短'}
+                </p>
+              )}
               {spaceLoad.status === 'overloaded' && onOpenSplitTank && (
                 <button
                   type="button"
@@ -500,6 +512,13 @@ export function TankSmartCareSummaryCard({
           <div className="space-y-2.5">
             {groupNudges.map((nudge) => {
               const thumb = getSpeciesThumb(nudge.speciesId);
+              const isSpaceBlocked = spaceBlockedSet.has(nudge.speciesId);
+              const isShownAbove = shownSchoolingSet.has(nudge.speciesId);
+              const labelText = isSpaceBlocked
+                ? (isEn ? 'Upgrade tank first' : '扩缸后再补')
+                : isShownAbove
+                  ? (isEn ? 'Schooling progress' : '群养进度')
+                  : (isEn ? 'Needs buddies' : '建议补同伴');
               return (
                 <div key={nudge.speciesId}>
                   <div className="flex items-center justify-between gap-2">
@@ -515,7 +534,7 @@ export function TankSmartCareSummaryCard({
                         <span className="text-[13px]">🐟</span>
                       )}
                       <span className="truncate text-[12.5px] font-semibold text-[#162A33]">
-                        {nudge.name} · {isEn ? 'Needs buddies' : '建议补同伴'}
+                        {nudge.name} · {labelText}
                       </span>
                     </div>
                     <span className="shrink-0 text-[13px] font-bold text-[#162A33] tabular-nums">

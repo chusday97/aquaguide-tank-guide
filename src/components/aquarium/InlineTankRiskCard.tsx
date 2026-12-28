@@ -20,12 +20,14 @@ type Props = {
 function renderStructuredRiskView(
   item: AquariumCompatibilityRiskItem,
   isEn: boolean,
+  hasMergedSchoolingHint = false,
 ): {
   title: string;
   fixLine: string;
   actionKind: StructuredRiskAction;
   actionLabel: string;
   dotColor: string;
+  buttonStyle?: 'danger' | 'advisory' | 'teal' | 'outline';
 } {
   const fishName = item.subjects?.[0]?.name || '';
   const m = item.metrics;
@@ -39,13 +41,18 @@ function renderStructuredRiskView(
           ? `（${m.current}cm < 建议 ${m.required}cm）`
           : '';
       return {
-        title: isEn ? item.title : `缸长偏短${suffix}`,
+        title: isEn ? item.title : `缸长略紧${suffix}`,
         fixLine: isEn
-          ? `Move ${fishName || 'this species'} to a longer or separate tank.`
-          : `建议给${fishName || '该物种'}换大缸或单独分缸`,
+          ? hasMergedSchoolingHint
+            ? `Not a hard blocker; upgrade ${fishName || 'this species'}'s tank first before adding buddies.`
+            : `Not a hard blocker; keep stocking light and consider a longer tank when convenient.`
+          : hasMergedSchoolingHint
+            ? '非绝对不能养；建议优先扩缸或分缸，升级后再补同伴'
+            : '非绝对不能养；可控制尾数、留足游动区，有条件优先扩缸',
         actionKind: item.recommendedAction,
         actionLabel: isEn ? '⇄ Split' : '⇄ 分缸',
-        dotColor: 'bg-[#D9483B]',
+        dotColor: 'bg-amber-500',
+        buttonStyle: 'advisory',
       };
     }
     case 'tank_volume': {
@@ -54,13 +61,18 @@ function renderStructuredRiskView(
           ? `（${m.current}L < 建议 ${m.required}L）`
           : '';
       return {
-        title: isEn ? item.title : `水体空间偏紧${suffix}`,
+        title: isEn ? item.title : `水体略紧${suffix}`,
         fixLine: isEn
-          ? `Move ${fishName || 'this species'} to a larger or separate tank.`
-          : `建议给${fishName || '该物种'}换大缸或分缸减负`,
+          ? hasMergedSchoolingHint
+            ? `Not a hard blocker; boost filtration and upgrade tank size before adding buddies.`
+            : `Not a hard blocker; keep stocking light with steady filtration and water changes.`
+          : hasMergedSchoolingHint
+            ? '非绝对不能养；建议加强过滤并控制尾数，扩缸后再补同伴'
+            : '非绝对不能养；可加强过滤、勤换水并控制尾数',
         actionKind: item.recommendedAction,
         actionLabel: isEn ? '⇄ Split' : '⇄ 分缸',
-        dotColor: 'bg-[#D9483B]',
+        dotColor: 'bg-amber-500',
+        buttonStyle: 'advisory',
       };
     }
     case 'schooling_group': {
@@ -106,7 +118,9 @@ function renderStructuredRiskView(
         fixLine:
           !isEn && m?.min != null && m?.max != null
             ? `同缸建议稳在 pH ${m.min}–${m.max}，少折腾水质`
-            : conciseDetail,
+            : !isEn && item.detail.includes('边界')
+              ? '已审核 pH 仅在边界相接，长期稳水容错较低'
+              : firstSentence,
         actionKind: item.recommendedAction,
         actionLabel: isEn ? 'Ask Aqua' : '问 Aqua',
         dotColor: 'bg-amber-500',
@@ -155,17 +169,39 @@ export function InlineTankRiskCard({
   const actionableRisks = risks.filter((r) => r.severity !== 'info');
   if (actionableRisks.length === 0) return null;
 
+  // Space-before-schooling gating: if a species already needs a longer/larger tank,
+  // merge its schooling hint into that space warning instead of offering a contradictory "+ 补同伴" action.
+  const spaceBlockedSpeciesIds = new Set<string>();
+  const schoolingSpeciesIds = new Set<string>();
+  for (const r of actionableRisks) {
+    const primaryId = r.subjects?.[0]?.id;
+    if (!primaryId) continue;
+    if (r.riskType === 'tank_length' || r.riskType === 'tank_volume') {
+      spaceBlockedSpeciesIds.add(primaryId);
+    } else if (r.riskType === 'schooling_group') {
+      schoolingSpeciesIds.add(primaryId);
+    }
+  }
+  const visibleRisks = actionableRisks.filter((r) => {
+    if (r.riskType !== 'schooling_group') return true;
+    const primaryId = r.subjects?.[0]?.id;
+    return !primaryId || !spaceBlockedSpeciesIds.has(primaryId);
+  });
+
   return (
     <section
       id="aquarium-inline-risks"
       aria-label={isEn ? 'Tank risks to address' : '待处理风险'}
       className="rounded-[16px] bg-white ring-1 ring-[#162A33]/[0.08] divide-y divide-[#162A33]/[0.07]"
     >
-      {actionableRisks.map((item, idx) => {
+      {visibleRisks.map((item, idx) => {
         const subject = item.subjects?.[0];
         const fish = subject ? fishData.find((f) => f.id === subject.id) : null;
         const thumb = fish ? getSpeciesDisplayImage(fish) : null;
-        const view = renderStructuredRiskView(item, isEn);
+        const hasMergedSchoolingHint =
+          (item.riskType === 'tank_length' || item.riskType === 'tank_volume')
+          && Boolean(subject?.id && schoolingSpeciesIds.has(subject.id));
+        const view = renderStructuredRiskView(item, isEn, hasMergedSchoolingHint);
 
         const handleAction = () => {
           if (view.actionKind === 'split_tank') {
@@ -186,11 +222,13 @@ export function InlineTankRiskCard({
         };
 
         const buttonClass =
-          view.actionKind === 'split_tank'
-            ? 'bg-[#162A33] text-white hover:bg-[#1E3F4B]'
-            : view.actionKind === 'add_buddies'
-              ? 'bg-[#E9F3F5] text-[#0E7490] hover:bg-[#DCECEF]'
-              : 'bg-white text-[#162A33] ring-1 ring-[#162A33]/[0.14] hover:bg-[#F5F8FA]';
+          view.buttonStyle === 'advisory'
+            ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100'
+            : view.actionKind === 'split_tank'
+              ? 'bg-[#162A33] text-white hover:bg-[#1E3F4B]'
+              : view.actionKind === 'add_buddies'
+                ? 'bg-[#E9F3F5] text-[#0E7490] hover:bg-[#DCECEF]'
+                : 'bg-white text-[#162A33] ring-1 ring-[#162A33]/[0.14] hover:bg-[#F5F8FA]';
 
         return (
           <div
