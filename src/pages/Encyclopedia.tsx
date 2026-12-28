@@ -2357,7 +2357,7 @@ export default function Encyclopedia() {
           <div ref={inlineFilterHostRef} className="w-full" />
         </div>
 
-        <div id="atlas-grid" className="mt-4 grid scroll-mt-[178px] grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 w-full px-0">
+        <div id="atlas-grid" className="mt-4 grid scroll-mt-[calc(204px+env(safe-area-inset-top))] md:scroll-mt-[156px] grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 w-full px-0">
           {pagedAtlasItems.map((item) => {
             if (item.kind === 'identity') {
               return <PublicIdentitySpeciesCard

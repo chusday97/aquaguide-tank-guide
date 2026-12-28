@@ -71,13 +71,49 @@ const getStickyOffset = (scroller: HTMLElement) => {
 
   scroller.querySelectorAll<HTMLElement>('[data-workspace-sticky="true"]').forEach((element) => {
     const rect = element.getBoundingClientRect();
-    const isPinned = rect.top <= scrollerRect.top + 4 && rect.bottom > scrollerRect.top;
+    if (rect.height <= 0) return;
+    const isPinned = rect.top <= scrollerRect.top + 8 && rect.bottom > scrollerRect.top;
     if (isPinned) {
       offset = Math.max(offset, rect.bottom - scrollerRect.top + 12);
+    } else if (rect.top > scrollerRect.top && rect.top < scrollerRect.bottom * 0.6) {
+      // Even before the sticky bar pins, account for its height when scrolling past it.
+      offset = Math.max(offset, rect.height + 12);
     }
   });
 
   return offset;
+};
+
+const getWindowStickyOffset = (targetElement: HTMLElement) => {
+  const candidates = document.querySelectorAll<HTMLElement>(
+    '[data-testid="global-brand-header"], [data-workspace-sticky="true"], .atlas-sticky-toolbar, .aquarium-toolbar',
+  );
+  let headerHeight = 0;
+  let maxStickyBottom = 0;
+  let unpinnedToolbarHeight = 0;
+
+  candidates.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.height <= 0 || rect.width <= 0) return;
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') return;
+    const isHeader = el.matches('[data-testid="global-brand-header"]');
+    const isFixedOrSticky = style.position === 'fixed' || style.position === 'sticky';
+    if (!isFixedOrSticky) return;
+    if (isHeader) {
+      headerHeight = Math.max(headerHeight, rect.bottom > 0 ? rect.bottom : rect.height);
+    }
+    const isPinned = rect.top <= headerHeight + 8 && rect.bottom > 0;
+    if (isPinned) {
+      maxStickyBottom = Math.max(maxStickyBottom, rect.bottom);
+    } else {
+      unpinnedToolbarHeight = Math.max(unpinnedToolbarHeight, rect.height);
+    }
+  });
+
+  const computedScrollMargin = Number.parseFloat(window.getComputedStyle(targetElement).scrollMarginTop) || 0;
+  const measured = Math.max(maxStickyBottom, headerHeight + unpinnedToolbarHeight);
+  return Math.max(20, measured + 12, computedScrollMargin);
 };
 
 const focusAndHighlight = (element: HTMLElement) => {
@@ -96,18 +132,21 @@ const focusAndHighlight = (element: HTMLElement) => {
 const scrollElementIntoWorkspace = (element: HTMLElement, behavior: ScrollBehavior) => {
   const scroller = getWorkspaceScroller();
   if (!scroller) {
-    const fixedBar = document.querySelector<HTMLElement>('.atlas-mobile-toolbar, .aquarium-toolbar');
-    const fixedBarHeight = fixedBar ? fixedBar.getBoundingClientRect().height : 0;
-    const top = window.scrollY + element.getBoundingClientRect().top - Math.max(20, fixedBarHeight + 16);
-    window.scrollTo({ top: Math.max(0, top), behavior });
+    const offset = getWindowStickyOffset(element);
+    const targetTop = Math.max(0, window.scrollY + element.getBoundingClientRect().top - offset);
+    if (Math.abs(targetTop - window.scrollY) > 6) {
+      window.scrollTo({ top: targetTop, behavior });
+    }
     focusAndHighlight(element);
     return;
   }
 
   const scrollerRect = scroller.getBoundingClientRect();
   const elementRect = element.getBoundingClientRect();
-  const top = scroller.scrollTop + elementRect.top - scrollerRect.top - getStickyOffset(scroller);
-  scroller.scrollTo({ top: Math.max(0, top), behavior });
+  const top = Math.max(0, scroller.scrollTop + elementRect.top - scrollerRect.top - getStickyOffset(scroller));
+  if (Math.abs(top - scroller.scrollTop) > 6) {
+    scroller.scrollTo({ top, behavior });
+  }
   focusAndHighlight(element);
 };
 
