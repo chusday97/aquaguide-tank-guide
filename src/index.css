@@ -817,16 +817,12 @@ button.font-serif {
   }
 
   .atlas-sticky-toolbar {
-    position: relative;
+    position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 30;
     isolation: isolate;
     margin-top: 0;
     margin-bottom: 12px;
-    padding: 0;
-    background: transparent;
-    backdrop-filter: none;
-    box-shadow: none;
   }
 
   .atlas-sticky-toolbar::before {
@@ -2740,21 +2736,17 @@ select {
     flex-shrink: 0 !important;
   }
 
-  /* 移动端图鉴搜索区回归自然流式排版；吸顶统一由全局 40px 贴合副栏承担 */
+  /* 移动端图鉴顶部标题与搜索筛选区紧贴 GlobalBrandHeader 吸顶 */
   .atlas-sticky-toolbar {
-    position: relative !important;
-    top: 0 !important;
+    position: sticky !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
     margin-top: 0 !important;
-    z-index: 10 !important;
+    z-index: 30 !important;
   }
 
   .atlas-sticky-toolbar[data-scrolled="true"] {
-    position: relative !important;
-    top: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    border: none !important;
+    position: sticky !important;
+    top: calc(52px + env(safe-area-inset-top)) !important;
   }
 
   .interactive-tank-external-header .interactive-tank-tools::-webkit-scrollbar {

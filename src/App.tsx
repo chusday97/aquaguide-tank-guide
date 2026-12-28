@@ -253,9 +253,9 @@ function BottomNavigation() {
   return (
     <nav
       aria-label="移动端底部导航"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/80 bg-white/92 pb-[calc(8px+env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-4px_24px_rgba(15,23,42,0.06)] backdrop-blur-2xl transition-all"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2 transition-all"
     >
-      <div className="mx-auto grid w-full max-w-xl grid-cols-4 gap-1 px-4">
+      <div className="pointer-events-auto mx-auto grid w-full max-w-[384px] grid-cols-4 items-center gap-1 rounded-full border border-white/90 bg-white/88 p-1.5 shadow-[0_14px_36px_-10px_rgba(22,42,51,0.18),0_2px_8px_rgba(22,42,51,0.06)] ring-1 ring-[#1E3F4B]/[0.06] backdrop-blur-2xl">
         {mobileNavItems.map((item) => {
           const isActive = item.path === '/collection'
             ? location.pathname.startsWith('/collection')
@@ -273,43 +273,32 @@ function BottomNavigation() {
               onPointerDown={() => preloadRoute(item.path)}
               onFocus={() => preloadRoute(item.path)}
               className={cn(
-                "group relative flex flex-col items-center justify-center py-0.5 rounded-2xl transition-transform duration-150 cursor-pointer select-none active:scale-[0.94] focus-visible:outline-none",
-                isActive ? "text-[#1E3F4B]" : "text-slate-400 hover:text-slate-600"
+                "group relative flex h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 transition-all duration-150 cursor-pointer select-none active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/40",
+                isActive ? "text-white" : "text-[#7B929C] hover:bg-[#F2F7FA]/80 hover:text-[#1E3F4B]"
               )}
             >
-              {/* 高阶动效微胶囊 (Spring layoutId Gliding Pill) */}
-              <div
-                className={cn(
-                  "relative flex h-7.5 w-12 items-center justify-center rounded-full transition-colors duration-200",
-                  isActive
-                    ? "text-white"
-                    : "bg-transparent text-slate-400 group-hover:bg-slate-100/60 group-hover:text-slate-600"
-                )}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="mobile-nav-active-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-[#1E3F4B] shadow-xs"
-                  />
-                )}
-                <Icon
-                  className={cn(
-                    "relative z-10 h-5 w-5 transition-transform duration-200",
-                    isActive
-                      ? "stroke-[2.1] scale-105 text-white"
-                      : "stroke-[1.7] text-slate-400 group-hover:text-slate-600"
-                  )}
+              {/* 整项胶囊选中态 (Spring layoutId Gliding Capsule) */}
+              {isActive && (
+                <motion.span
+                  layoutId="mobile-nav-active-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-[#1E3F4B] shadow-[0_8px_18px_-6px_rgba(30,63,75,0.45)]"
                 />
-              </div>
-
-              {/* 标签文字：字号统一、字重明确、呼吸感对齐 */}
+              )}
+              <Icon
+                className={cn(
+                  "relative z-10 h-[17px] w-[17px] transition-transform duration-200",
+                  isActive
+                    ? "stroke-[2.1] text-white"
+                    : "stroke-[1.75] text-[#7B929C] group-hover:text-[#1E3F4B]"
+                )}
+              />
               <span
                 className={cn(
-                  "mt-0.5 text-[10.5px] leading-tight tracking-tight transition-colors duration-200",
+                  "relative z-10 text-[10px] leading-none tracking-tight transition-colors duration-200",
                   isActive
-                    ? "font-extrabold text-[#1E3F4B]"
-                    : "font-semibold text-slate-400 group-hover:text-slate-600"
+                    ? "font-semibold text-white"
+                    : "font-medium text-[#7B929C] group-hover:text-[#1E3F4B]"
                 )}
               >
                 {isEn ? shortEnglishLabels[item.path] : t(item.labelKey)}

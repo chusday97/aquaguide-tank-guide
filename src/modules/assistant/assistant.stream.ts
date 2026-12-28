@@ -42,26 +42,13 @@ export const askAquariumWithProgress=async (
    aquaQaClientTimeoutMs(typeof window==='undefined'?'':window.location.hostname,
     typeof window==='undefined'?'':window.location.port));
  try{
-   // Only literal loopback dev hosts can use the opt-in pilot. Resolve this
-   // before headers so a user's Supabase access token is never sent to the
-   // unauthenticated local model preview.
-   const useLocalTypedPreview=typeof window!=='undefined'
-     && (window.location.hostname==='127.0.0.1'||window.location.hostname==='localhost')
-     && ['3000','3015','5173'].includes(window.location.port);
    const headers=new Headers({'Accept':'text/event-stream','Content-Type':'application/json'});
-   if(supabase&&!useLocalTypedPreview){
+   if(supabase){
      const {data}=await supabase.auth.getSession();
      if(data.session?.access_token)headers.set('Authorization','Bearer '+data.session.access_token);
    }
-   // LOCAL HOST ONLY: actual React 3000 now connects directly to the
-   // separately running intent-first RAG → Qwen SSE server on 3135.
-   // No browser test interception or stale 3132 route is involved.
-   // Production/remote hosts still use their original authenticated API.
-   // The local 3135 endpoint accepts no Supabase access tokens and gives
-   // no authority for medication, stocking or electrical interventions.
-   const streamUrl=useLocalTypedPreview
-     ? 'http://127.0.0.1:3135/api/v1/aquarium-qa/ask/stream'
-     : resolveApiV1Url('/aquarium-qa/ask/stream');   const response=await fetch(streamUrl,{
+   const streamUrl=resolveApiV1Url('/aquarium-qa/ask/stream');
+   const response=await fetch(streamUrl,{
      method:'POST',headers,body:JSON.stringify(input),signal:controller.signal,
    });
    if(response.status===404||response.status===405){

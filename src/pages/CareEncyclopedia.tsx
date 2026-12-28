@@ -2712,77 +2712,7 @@ export default function CareEncyclopedia() {
     };
   }, [isDetailDrawerOpen]);
 
-  const careSubBar = useMemo(() => {
-    if (isCanonicalTopicRoute) return null;
-    return (
-      <>
-        {/* Mobile: 切换鱼缸透视 / 指南库 */}
-        <div className="flex h-full items-center gap-5 md:hidden">
-          {([
-            { id: 'simulator', label: isEn ? 'Symptom' : '鱼缸透视' },
-            { id: 'catalog', label: isEn ? 'Guides' : '指南库' },
-          ] as const).map(tab => {
-            const active = mobileCareTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMobileCareTab(tab.id)}
-                className={cn(
-                  'relative flex h-full items-center text-[12.5px] transition-colors cursor-pointer',
-                  active ? 'font-semibold text-[#162A33]' : 'font-normal text-[#7B929C] hover:text-[#35505B]',
-                )}
-              >
-                {tab.label}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Desktop: 真实可用的文章分类快捷吸顶切换 */}
-        <div className="hidden h-full items-center gap-6 md:flex">
-          {([
-            ['all', isEn ? 'All' : '全部'],
-            ['water_quality', isEn ? 'Water' : '水质'],
-            ['fish_health', isEn ? 'Disease' : '疾病'],
-            ['maintenance', isEn ? 'Daily' : '日常'],
-            ['equipment', isEn ? 'Equipment' : '设备'],
-          ] as Array<[CareCategoryId, string]>).map(([catId, catLabel]) => {
-            const active = activeCategory === catId && !selectedAreaId;
-            return (
-              <button
-                key={catId}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(catId);
-                  setSelectedAreaId(undefined);
-                  setCareResultPage(0);
-                }}
-                className={cn(
-                  'relative flex h-full items-center text-[12.5px] transition-colors cursor-pointer',
-                  active ? 'font-semibold text-[#162A33]' : 'font-normal text-[#7B929C] hover:text-[#35505B]',
-                )}
-              >
-                {catLabel}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <span className="truncate text-[11px] font-normal text-[#7B929C] tabular-nums">
-          {isEn ? `${careTopicsData.length} guides` : `${careTopicsData.length} 篇指南`}
-        </span>
-      </>
-    );
-  }, [isCanonicalTopicRoute, mobileCareTab, activeCategory, selectedAreaId, isEn]);
-
-  useGlobalStickySubBar(careSubBar, 110);
+  useGlobalStickySubBar(null);
 
   return (
     <PageShell
@@ -2825,9 +2755,9 @@ export default function CareEncyclopedia() {
           </section>
         )
       ) : (<>
-      {/* 移动端页面标题行：随内容自然滚动，唯一吸顶由 GlobalBrandHeader 承担 */}
-      <div className="care-mobile-header flex flex-col md:hidden w-full py-0.5 mb-1">
-        <div className="flex h-11 items-center justify-between gap-2 w-full">
+      {/* 移动端页面标题行 + 分段切换按钮：下滑时紧贴 GlobalBrandHeader 吸顶 */}
+      <div className="care-mobile-header sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 px-4 pt-1 pb-2.5 mb-2 flex flex-col md:hidden bg-white/95 backdrop-blur-md border-b border-[#162A33]/[0.06]">
+        <div className="flex h-10 items-center justify-between gap-2 w-full">
           <div className="flex items-baseline gap-1.5 shrink-0 min-w-0">
             <span className="font-serif text-[18px] font-bold text-[#162A33] tracking-tight whitespace-nowrap">
               {isEn ? 'Care Guide' : '养护百科'}
@@ -2838,8 +2768,8 @@ export default function CareEncyclopedia() {
           </div>
         </div>
 
-        {/* Row 2: 移动端模式分段控制器（自然随标题区滚动，无吸顶跳动） */}
-        <div className="w-full max-w-sm mx-auto mt-1.5 mb-0.5">
+        {/* Row 2: 移动端模式分段控制器（随标题一起吸顶） */}
+        <div className="w-full max-w-sm mx-auto mt-1">
           <div>
             <div className="flex items-center p-1 rounded-full bg-slate-200/80 border border-slate-300/70 shadow-2xs">
               <button
@@ -2871,13 +2801,48 @@ export default function CareEncyclopedia() {
         </div>
       </div>
 
-      {/* 1. Compact Desktop Utility Row (No duplicate giant title below GlobalBrandHeader) */}
-      <div className="hidden md:flex items-center justify-between gap-4 pt-1">
-        <p className="text-[12.5px] text-[#7B929C]">
-          {isEn
-            ? 'Troubleshooting · Water Care · Tank Setup & Daily Maintenance'
-            : '鱼病排查 · 水质处理 · 开缸与日常换水指南'}
-        </p>
+      {/* 1. Desktop Sticky Header Row (标题 + 分类切换 + 养护收藏吸顶) */}
+      <div className="hidden md:flex sticky top-0 z-30 -mx-8 px-8 py-2.5 mb-2 items-center justify-between gap-4 bg-white/95 backdrop-blur-md border-b border-[#162A33]/[0.06]">
+        <div className="flex items-center gap-5 min-w-0">
+          <div className="flex items-baseline gap-1.5 shrink-0">
+            <span className="font-serif text-[18px] font-bold text-[#162A33] tracking-tight whitespace-nowrap">
+              {isEn ? 'Care Guide' : '养护百科'}
+            </span>
+            <span className="text-[11px] font-medium text-[#7B929C] tabular-nums">
+              {careTopicsData.length}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {([
+              ['all', isEn ? 'All' : '全部'],
+              ['water_quality', isEn ? 'Water' : '水质'],
+              ['fish_health', isEn ? 'Disease' : '疾病'],
+              ['maintenance', isEn ? 'Daily' : '日常'],
+              ['equipment', isEn ? 'Equipment' : '设备'],
+            ] as Array<[CareCategoryId, string]>).map(([catId, catLabel]) => {
+              const active = activeCategory === catId && !selectedAreaId;
+              return (
+                <button
+                  key={catId}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(catId);
+                    setSelectedAreaId(undefined);
+                    setCareResultPage(0);
+                  }}
+                  className={cn(
+                    'inline-flex h-7 items-center rounded-full px-3 text-[12px] transition-colors cursor-pointer whitespace-nowrap',
+                    active
+                      ? 'bg-[#1E3F4B] font-semibold text-white'
+                      : 'bg-[#F2F7FA] font-medium text-[#526D74] hover:bg-[#E6F1F7] hover:text-[#162A33]',
+                  )}
+                >
+                  {catLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <button
           type="button"
           ref={favoriteShelfRef}
@@ -2909,7 +2874,7 @@ export default function CareEncyclopedia() {
             }
           }}
           className={cn(
-            "space-y-4 lg:sticky lg:top-4",
+            "space-y-4 lg:sticky lg:top-16",
             mobileCareTab !== 'simulator' && "hidden lg:block"
           )}
         >

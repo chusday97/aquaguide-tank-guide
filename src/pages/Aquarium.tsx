@@ -337,38 +337,7 @@ function AquariumWorkspace({
     { id: 'records', label: isEn ? 'Records' : '记录' },
   ] as const;
 
-  const aquariumSubBar = useMemo(() => (
-    <>
-      <div className="flex h-full items-center gap-5">
-        {sections.map(item => {
-          const active = section === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSection(item.id)}
-              className={cn(
-                'relative flex h-full items-center text-[12.5px] transition-colors cursor-pointer',
-                active ? 'font-semibold text-[#162A33]' : 'font-normal text-[#7B929C] hover:text-[#35505B]',
-              )}
-            >
-              {item.label}
-              {active && (
-                <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-      {stickySummary && (
-        <span className="truncate text-[11px] font-normal text-[#7B929C] tabular-nums">
-          {stickySummary}
-        </span>
-      )}
-    </>
-  ), [section, isEn, stickySummary]);
-
-  useGlobalStickySubBar(aquariumSubBar, 500);
+  useGlobalStickySubBar(null);
   useEffect(() => {
     const target = `${location.hash} ${location.search}`;
     if (/livestock/i.test(target)) setSection('livestock');
@@ -384,18 +353,18 @@ function AquariumWorkspace({
   return (
     <div data-testid="aquarium-management-workspace" className="mx-auto w-full max-w-[1280px] min-w-0 pb-36 pt-0 sm:px-6 sm:pt-4 md:pb-16">
       {/* Desktop Split-View (Left fixed 3D tank + Right care/livestock/records) · Mobile stacked */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,1fr)] lg:items-start lg:gap-7">
-        {/* Left Column: Tank Selector Header + Immersive 3D Stage */}
-        <section aria-label={isEn ? '3D aquarium' : '3D鱼缸'} className="relative min-w-0 lg:sticky lg:top-4">
-          {/* Unified Single-Row Top Header */}
-          <header className="mb-3 flex min-h-11 items-center justify-between gap-2 px-0">
-            <div className="min-w-0 max-w-[66%] sm:max-w-[72%]">{status}</div>
-            <div className="flex shrink-0 items-center gap-2">
-              {tankTools}
-              {headerTools}
-            </div>
-          </header>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,1fr)] lg:items-start lg:gap-x-7">
+        {/* Unified Single-Row Top Header: direct child of workspace so mobile sticky spans the full scroll height */}
+        <header className="sticky top-[calc(53px+env(safe-area-inset-top))] z-30 -mx-4 mb-2 flex h-12 items-center justify-between gap-2 border-b border-[#162A33]/[0.06] bg-white/95 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:static lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mb-3 lg:border-b-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+          <div className="min-w-0 max-w-[66%] sm:max-w-[72%]">{status}</div>
+          <div className="flex shrink-0 items-center gap-2">
+            {tankTools}
+            {headerTools}
+          </div>
+        </header>
 
+        {/* Left Column: Immersive 3D Stage */}
+        <section aria-label={isEn ? '3D aquarium' : '3D鱼缸'} className="relative min-w-0 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2">
           <div
             data-testid="aquarium-management-3d-stage"
             className="aquarium-immersive-scene-container relative h-[clamp(280px,42dvh,400px)] w-full min-w-0 overflow-hidden bg-[#E5F0EE] sm:h-[clamp(340px,46dvh,460px)] sm:rounded-[28px] sm:shadow-[0_18px_48px_rgba(30,63,75,0.10)] lg:h-[clamp(440px,calc(100dvh-195px),620px)]"
@@ -414,7 +383,7 @@ function AquariumWorkspace({
         </section>
 
         {/* Right Column (Desktop) / Below Tank (Mobile): Quick Actions + Care / Livestock / Records */}
-        <div className="min-w-0 px-0 pb-6 pt-4 sm:pt-5 lg:border-l lg:border-[#162A33]/[0.07] lg:pl-7 lg:pt-1">
+        <div className="min-w-0 px-0 pb-6 pt-4 sm:pt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-l lg:border-[#162A33]/[0.07] lg:pl-7 lg:pt-1">
           {/* Clear Primary / Secondary Action Hierarchy */}
           <section
             id="aquarium-manage-zone"
@@ -429,7 +398,7 @@ function AquariumWorkspace({
           <section className="mt-4 min-w-0" aria-label={isEn ? 'Aquarium management' : '鱼缸管理'}>
             <nav
               aria-label={isEn ? 'Management sections' : '管理栏目'}
-              className="flex items-center gap-6 overflow-x-auto border-b border-[#162A33]/[0.08] sm:gap-8"
+              className="sticky top-[calc(53px+env(safe-area-inset-top)+48px)] z-20 -mx-4 flex items-center gap-6 overflow-x-auto border-b border-[#162A33]/[0.08] bg-white/95 px-4 pt-1.5 backdrop-blur-md sm:-mx-6 sm:gap-8 sm:px-6 lg:top-0 lg:mx-0 lg:px-0"
             >
               {sections.map(item => {
                 const active = section === item.id;

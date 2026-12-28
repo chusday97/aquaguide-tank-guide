@@ -46,7 +46,7 @@ export const StandardSubpageHeader: React.FC<StandardSubpageHeaderProps> = ({
     return (
       <header
         className={cn(
-          'interactive-tank-external-header w-full pb-3 pt-1 transition-all',
+          'interactive-tank-external-header sticky top-[calc(52px+env(safe-area-inset-top))] md:top-0 z-30 -mx-4 px-4 md:mx-0 md:px-0 bg-white/95 backdrop-blur-md border-b border-[#162A33]/[0.06] w-auto md:w-full pb-3 pt-2 transition-all',
           className
         )}
       >

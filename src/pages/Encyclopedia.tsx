@@ -1932,67 +1932,7 @@ export default function Encyclopedia() {
     };
   }, [isDetailDrawerOpen]);
 
-  const encyclopediaSubBar = useMemo(() => {
-    if (viewMode === 'scene' || isOverlayOpen) return null;
-    return (
-      <>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-[#F2F7FA] px-3 h-7">
-          <Search className="h-3.5 w-3.5 shrink-0 text-[#7B929C]" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => handleSearchTermChange(e.target.value)}
-            placeholder={isEn ? 'Search species…' : '搜鱼名或特点…'}
-            aria-label={isEn ? 'Search species' : '搜索物种'}
-            className="min-w-0 flex-1 bg-transparent text-[12px] text-[#162A33] placeholder:text-[#8FA3AC] focus:outline-none"
-          />
-          {searchTerm.length > 0 && (
-            <button
-              type="button"
-              onClick={() => handleSearchTermChange('')}
-              aria-label={isEn ? 'Clear search' : '清除搜索'}
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#7B929C] hover:bg-white hover:text-[#162A33] cursor-pointer"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setDraftFunctionTag(activeFilters.functionTag);
-            setDraftEnvironment(activeFilters.environment);
-            setDraftDifficulty(activeFilters.difficulty);
-            setDraftHousing(activeFilters.housing);
-            setFilterSheetMessage('');
-            setIsMoreFilterOpen(true);
-          }}
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#F2F7FA] px-2.5 text-[11.5px] font-medium text-[#35505B] hover:bg-[#E6F1F7] hover:text-[#162A33] cursor-pointer"
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>{isEn ? 'Filter' : '筛选'}</span>
-        </button>
-        {resultItemCount > 0 && (
-          <span className="hidden sm:inline shrink-0 font-mono text-[11px] font-medium text-[#7B929C] tabular-nums">
-            {resultItemCount}{isEn ? '' : '种'}
-          </span>
-        )}
-      </>
-    );
-  }, [
-    viewMode,
-    isOverlayOpen,
-    searchTerm,
-    isEn,
-    activeFilters.functionTag,
-    activeFilters.environment,
-    activeFilters.difficulty,
-    activeFilters.housing,
-    resultItemCount,
-  ]);
-
-  // Threshold 240 ensures sticky sub-bar only appears AFTER the top search toolbar scrolls completely out of view
-  useGlobalStickySubBar(encyclopediaSubBar, 240);
+  useGlobalStickySubBar(null);
 
   return (
     <div
@@ -2003,10 +1943,10 @@ export default function Encyclopedia() {
         isDetailDrawerOpen && "encyclopedia-workspace--split"
       )}
     >
-      {!isOverlayOpen && (
+      {!isOverlayOpen && viewMode !== 'browse' && (
       <div
         data-scrolled={isToolbarScrolled}
-        className="atlas-mobile-toolbar mx-auto flex h-11 w-full max-w-xl items-center justify-between md:hidden px-0"
+        className="atlas-mobile-toolbar sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex h-11 items-center justify-between border-b border-[#162A33]/[0.06] bg-white/95 px-4 backdrop-blur-md md:hidden"
       >
         <div className="flex items-baseline gap-1.5 shrink-0">
           <span className="font-serif text-[18px] font-bold tracking-tight text-[#162A33] whitespace-nowrap">
@@ -2014,11 +1954,6 @@ export default function Encyclopedia() {
               ? (isEn ? '3D Discovery Tank' : '3D 灵感缸')
               : (isEn ? 'Aquarium Atlas' : '水族图鉴')}
           </span>
-          {viewMode !== 'scene' && (
-            <span className="text-[11px] font-medium text-[#7B929C] tabular-nums">
-              {allFishes.length + publicIdentitySpecies.length}
-            </span>
-          )}
         </div>
         {viewMode === 'scene' && (
           <button
@@ -2219,13 +2154,25 @@ export default function Encyclopedia() {
           }}
         />
       ) : viewMode === 'browse' ? (
-      <div className="flex flex-col gap-2 md:gap-4 max-w-[1440px] mx-auto w-full pt-1 md:pt-2 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-12">
+      <div className="flex flex-col gap-2 md:gap-4 max-w-[1440px] mx-auto w-full pt-0 md:pt-1 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-12">
         <div
           id="atlas-toolbar"
           data-workspace-sticky="true"
-          data-scrolled={false}
-          className="atlas-sticky-toolbar relative z-10 scroll-mt-[76px] flex flex-col gap-2 w-full py-1"
+          data-scrolled={isToolbarScrolled}
+          className="atlas-sticky-toolbar sticky top-[calc(52px+env(safe-area-inset-top))] md:top-0 z-30 -mx-4 px-4 md:mx-0 md:px-0 pt-1 pb-2 md:py-2.5 bg-white/95 backdrop-blur-md border-b border-[#162A33]/[0.06] scroll-mt-[76px] flex flex-col gap-2"
         >
+            {!isOverlayOpen && (
+              <div className="atlas-mobile-toolbar flex h-9 items-center justify-between md:hidden">
+                <div className="flex items-baseline gap-1.5 shrink-0">
+                  <span className="font-serif text-[18px] font-bold tracking-tight text-[#162A33] whitespace-nowrap">
+                    {isEn ? 'Aquarium Atlas' : '水族图鉴'}
+                  </span>
+                  <span className="text-[11px] font-medium text-[#7B929C] tabular-nums">
+                    {allFishes.length + publicIdentitySpecies.length}
+                  </span>
+                </div>
+              </div>
+            )}
             {/* Clean borderless search + 2-row micro-chip filters */}
             <>
               {/* Row 0: Always-visible Search + Real Count + Reset + Pager + Advanced Filter */}

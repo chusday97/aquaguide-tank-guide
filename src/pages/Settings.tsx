@@ -85,18 +85,19 @@ export default function SettingsPage({ embedded = false, registerDrawerClose }: 
 
   return (
     <div className={embedded ? "w-full pb-4" : "workspace--content page-frame mx-auto w-full max-w-[1180px] pb-24"}>
-      {!embedded && (<>
-      <div className="mb-2">
-        <SmartBackButton fallbackPath="/aquarium" currentPageTitle={t('settingsPage.title')} />
-      </div>
-      <header className="flex items-center gap-3 border-b border-slate-200/80 px-1 pb-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-800 text-white"><Settings2 className="h-5 w-5" /></span>
-        <div className="min-w-0">
-          <h1 className="text-[22px] md:text-[25px] font-black tracking-tight text-ink">{t('settingsPage.title')}</h1>
+      {!embedded && (
+      <div className="sticky top-[calc(52px+env(safe-area-inset-top))] md:top-0 z-30 -mx-4 px-4 md:mx-0 md:px-1 pt-2 pb-3 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="mb-2">
+          <SmartBackButton fallbackPath="/aquarium" currentPageTitle={t('settingsPage.title')} />
         </div>
-      </header>
-
-      </>)}
+        <header className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-emerald-800 text-white"><Settings2 className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <h1 className="text-[22px] md:text-[25px] font-black tracking-tight text-ink">{t('settingsPage.title')}</h1>
+          </div>
+        </header>
+      </div>
+      )}
       <div data-settings-workspace className={embedded ? "grid min-w-0 gap-4" : "mt-5 grid min-w-0 gap-5 min-[900px]:grid-cols-[210px_minmax(0,1fr)]"}>
         {!embedded && (
         <aside data-settings-navigation className="hidden min-[900px]:block">

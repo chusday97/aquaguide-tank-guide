@@ -33,3 +33,10 @@ api/v1/_business-app.bundle.mjs
 .local-recovery/
 test-results/
 
+# Non-source evaluation artifacts, legacy evidence & scratch outputs (kept locally)
+evals/
+evaluation/product/
+docs/legacy-evidence/
+scratch/
+
+

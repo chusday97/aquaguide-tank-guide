@@ -52,7 +52,7 @@ const cleanJsonText = (value: string) => {
 };
 
 export const textJsonRequestExtrasForModel = (model: string) => (
-  /(^|\/)(?:deepseek-v4(?:\.1)?|qwen3(?:\.\d+)?)(?:-|$)/i.test(model)
+  /(^|\/)(?:deepseek-v4(?:\.1)?|qwen[34](?:\.\d+)?)(?:-|$)/i.test(model)
     ? { enable_thinking: false as const }
     : {}
 );

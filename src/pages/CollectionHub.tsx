@@ -728,40 +728,7 @@ export default function CollectionHub() {
     );
   };
 
-  const collectionSubBar = useMemo(() => (
-    <>
-      <div className="flex h-full items-center gap-5">
-        {([
-          { id: 'wishlist', label: isEn ? 'Wishlist' : '种草' },
-          { id: 'care', label: isEn ? 'Care' : '养护' },
-          { id: 'memorial', label: isEn ? 'Memorial' : '纪念' },
-        ] as const).map(tab => {
-          const active = activeModule === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveModule(tab.id)}
-              className={cn(
-                'relative flex h-full items-center text-[12.5px] transition-colors cursor-pointer',
-                active ? 'font-semibold text-[#162A33]' : 'font-normal text-[#7B929C] hover:text-[#35505B]',
-              )}
-            >
-              {tab.label}
-              {active && (
-                <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#0EA5E9]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <span className="truncate text-[11px] font-normal text-[#7B929C] tabular-nums">
-        {isEn ? `${wishlistIds.length} saved` : `种草 ${wishlistIds.length}`}
-      </span>
-    </>
-  ), [activeModule, isEn, wishlistIds.length]);
-
-  useGlobalStickySubBar(collectionSubBar, 140);
+  useGlobalStickySubBar(null);
 
   return (
     <PageShell
@@ -770,8 +737,9 @@ export default function CollectionHub() {
       className="collection-hub"
     >
       <div className="flex w-full min-w-0 flex-col gap-5">
-      {/* ─── 移动端页面标题行：随内容自然滚动，唯一吸顶由 GlobalBrandHeader 承担 ─── */}
-      <div className="collection-mobile-header flex h-11 md:hidden items-center justify-between gap-2 w-full px-0">
+      {/* ─── 页面标题与栏目切换统一吸顶 ─── */}
+      <div className="sticky top-[calc(52px+env(safe-area-inset-top))] md:top-0 z-30 -mx-4 px-4 md:-mx-8 md:px-8 pt-1 md:pt-2 bg-white/95 backdrop-blur-md">
+      <div className="collection-mobile-header flex h-10 md:hidden items-center justify-between gap-2 w-full px-0">
         <div className="flex items-baseline gap-1.5 shrink-0">
           <span className="font-serif text-[18px] font-bold text-[#162A33] tracking-tight whitespace-nowrap">
             {isEn ? 'Collection' : '我的水族册'}
@@ -792,7 +760,7 @@ export default function CollectionHub() {
       </div>
 
       {/* ─── 极简下划线 3-Tab 模块切换（砍掉占半屏的大空框，内容直顶首屏） ─── */}
-      <section data-collection-modules-hub className="w-full pt-0 md:pt-2">
+      <section data-collection-modules-hub className="w-full pt-1 md:pt-1">
         <div className="flex items-center justify-between gap-4 border-b border-[#162A33]/[0.08]">
           <nav aria-label={isEn ? 'Collection sections' : '水族册栏目'} className="flex items-center gap-6 sm:gap-8 overflow-x-auto app-scrollbar-hidden">
             {([
@@ -808,7 +776,7 @@ export default function CollectionHub() {
                   data-module-card={tab.id}
                   onClick={() => setActiveModule(tab.id)}
                   className={cn(
-                    'relative shrink-0 pb-3 text-[13.5px] transition-colors cursor-pointer whitespace-nowrap',
+                    'relative shrink-0 pb-2.5 text-[13.5px] transition-colors cursor-pointer whitespace-nowrap',
                     active
                       ? 'font-semibold text-[#162A33]'
                       : 'font-normal text-[#7B929C] hover:text-[#35505B]',
@@ -834,6 +802,7 @@ export default function CollectionHub() {
           </button>
         </div>
       </section>
+      </div>
 
       {/* ─── 2. 左右双栏主体：左侧模块内容，右侧纵向时光轴（移动端自动上下堆叠） ─── */}
       <div className="grid w-full min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_380px] lg:items-start">

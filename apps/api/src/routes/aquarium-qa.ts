@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Response } from 'express';
 import { ZodError } from 'zod';
 import { answerAquariumQuestion, aquariumQaAskInputSchema } from '../aquarium-qa-answer-service';
+import { answerAquariumQuestionStream } from '../aquarium-qa-stream-backbone';
 import {answerAquariumReviewedSourceApiLocal,isAquaReviewedSourceApiLocal} from '../aquarium-qa-reviewed-source-condition-local';
 import {getAquaCareReadOnlyReference,selectAquaCareReadOnlyGuide} from '../../../../src/modules/assistant/care-readonly-reference';
 import { FeedbackRateLimiter } from '../feedback-rate-limit';
@@ -39,7 +40,15 @@ const checkAquariumQaInput=(raw:unknown)=>{
 // returns internal model chain-of-thought, prompts, raw evidence or secrets.
 // The original JSON /ask route remains intact for older clients.
 type QaStage = 'intake'|'knowledge'|'web_search'|'evidence_check'|'answer';
-type QaAnswer = typeof answerAquariumQuestion;
+type QaAnswer = (
+  rawInput: unknown,
+  deps?: Readonly<{
+    signal?: AbortSignal;
+    onProgress?: (stage: QaStage) => void;
+    onKnowledgeSummary?: (summary: { matchedCount: number; answerableFromKnowledge: boolean; elapsedMs: number }) => void;
+    onToken?: (token: string) => void;
+  }>,
+) => ReturnType<typeof answerAquariumQuestion>;
 // Leave time to emit the terminal response before the 30s host limit.
 const QA_TIMEOUT_MS = 28_000;
 const QA_TIMEOUT_MESSAGE = '回答超时，请重试或使用养护指南。';
@@ -73,7 +82,7 @@ const runQaRequest = async (
   }
 };
 export const writeAquariumQaStream = async (
-  response: Response, body: unknown, answer: QaAnswer = answerAquariumQuestion, timeoutMs = QA_TIMEOUT_MS,
+  response: Response, body: unknown, answer: QaAnswer = activeAquariumQaAnswer(), timeoutMs = QA_TIMEOUT_MS,
 ) => {
   response.status(200);
   response.setHeader('Content-Type','text/event-stream; charset=utf-8');
@@ -83,7 +92,7 @@ export const writeAquariumQaStream = async (
   response.flushHeaders?.();
   const startedAt=Date.now();
   let activeStage:QaStage|null=null;
-  const emit=(event:'progress'|'knowledge_summary'|'heartbeat'|'result'|'error',data:unknown)=>{
+  const emit=(event:'progress'|'knowledge_summary'|'heartbeat'|'token'|'result'|'error',data:unknown)=>{
     if(response.writableEnded||response.destroyed)return;
     response.write('event: '+event+'\n'+'data: '+JSON.stringify(data)+'\n\n');
     (response as Response & {flush?:()=>void}).flush?.();
@@ -103,6 +112,9 @@ export const writeAquariumQaStream = async (
       },
       onKnowledgeSummary: summary => {
         if (!signal.aborted) emit('knowledge_summary',summary);
+      },
+      onToken: text => {
+        if (!signal.aborted && text) emit('token', { text });
       },
     }), timeoutMs);
     emit('result',result);
@@ -171,11 +183,14 @@ export const answerAquariumWithCareReferenceLocal:typeof answerAquariumQuestion=
   suggestedActions:[...original.suggestedActions.filter(x=>x.type!=='open_care'),
    {type:'open_care' as const,label:'查看对应家庭养护指南',careGuideId:reference.guideId}]};
 };
-// The real API route defaults to its existing implementation in Production.
-const activeAquariumQaAnswer=():typeof answerAquariumQuestion=>
- isAquaReviewedSourceApiLocal()?answerAquariumReviewedSourceApiLocal
- :isAquaCareReferenceApiLocal()?answerAquariumWithCareReferenceLocal
- :answerAquariumQuestion;
+// Default to the minimalist single-pass streaming + lightweight red-lines
+// backbone. Set AQUA_QA_ENGINE=legacy only if an explicit rollback is needed.
+const activeAquariumQaAnswer=():QaAnswer=>
+ process.env.AQUA_QA_ENGINE==='legacy'
+  ? (isAquaReviewedSourceApiLocal()?answerAquariumReviewedSourceApiLocal
+     :isAquaCareReferenceApiLocal()?answerAquariumWithCareReferenceLocal
+     :answerAquariumQuestion)
+  : answerAquariumQuestionStream;
 
 aquariumQaRouter.post('/aquarium-qa/ask/stream', asyncRoute(async (request, response) => {
   const input=checkAquariumQaInput(request.body);
