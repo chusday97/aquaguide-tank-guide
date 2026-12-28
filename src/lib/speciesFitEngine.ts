@@ -102,6 +102,13 @@ const getAquariumLengthCm = (aquarium?: Aquarium | null) => {
 
 const getSpeciesMinVolumeLiters = (species: Fish) => {
   species = getCanonicalRuntimeFish(species) || species;
+  const raw = String(species.tankSize || '').replace(/－/g, '-').replace(/~|～|至|到/g, '-');
+  // Extract only values attached to volume units so dimensions like "180×60 cm"
+  // inside parentheses are never misread as 60 L.
+  const volumeMatches = [...raw.matchAll(/(\d+(?:\.\d+)?)\s*(?:-\s*\d+(?:\.\d+)?\s*)?(?:升|公升|L|l)\b/g)];
+  if (volumeMatches.length > 0) {
+    return Math.min(...volumeMatches.map(m => Number(m[1])).filter(n => Number.isFinite(n) && n > 0));
+  }
   const range = parseRange(species.tankSize);
   return range?.min ?? null;
 };
@@ -110,8 +117,10 @@ const getSpeciesMinLengthCm = (species: Fish) => {
   species = getCanonicalRuntimeFish(species) || species;
   const explicit = (species as Fish & { minLengthCm?: unknown }).minLengthCm;
   if (typeof explicit === 'number' && Number.isFinite(explicit)) return explicit;
-  const text = `${species.tankSize} ${textOf(species)}`;
-  const match = text.match(/(\d+(?:\.\d+)?)\s*(?:cm|厘米|公分)/i);
+  // Scan only tankSize (not free-form description) so body/shell sizes like
+  // "壳高可达约 6 cm" are never mistaken for minimum tank length.
+  const text = String(species.tankSize || '');
+  const match = text.match(/(\d+(?:\.\d+)?)\s*(?:×\s*\d+(?:\.\d+)?)?\s*(?:cm|厘米|公分)/i);
   return match ? Number(match[1]) : null;
 };
 
@@ -360,12 +369,15 @@ export const evaluateSpeciesForAquarium = (
     confirmations.push({ type: 'missing_volume', title: '需要确认水体容量', detail: '当前鱼缸或物种缺少可靠容量数据。' });
     score -= 8;
   } else if (volumeLiters < minVolume * 0.8) {
-    hardBlocks.push({ type: 'volume_too_small', title: '水体严重不足', detail: `当前约 ${volumeLiters}L，低于该物种最低 ${minVolume}L 要求。`, severity: 'high' });
+    // Keep volume shortfall aligned with canonical-result.adapter.ts: warn clearly
+    // about long-term space/maintenance load instead of hard-blocking alone.
+    warnings.push({ type: 'volume_too_small', title: '水体明显偏小', detail: `按 85% 有效水体估算约 ${volumeLiters}L，明显低于该物种参考 ${minVolume}L，建议评估升级空间。`, severity: 'medium' });
+    score -= 24;
   } else if (volumeLiters < minVolume) {
-    warnings.push({ type: 'volume_needs_adjustment', title: '水体略小', detail: `当前约 ${volumeLiters}L，建议至少 ${minVolume}L。`, severity: 'medium' });
+    warnings.push({ type: 'volume_needs_adjustment', title: '水体略小', detail: `按 85% 有效水体估算约 ${volumeLiters}L，略低于参考 ${minVolume}L。`, severity: 'medium' });
     score -= 16;
   } else {
-    matchedItems.push({ type: 'volume', title: '水体容量匹配', detail: `当前约 ${volumeLiters}L，满足最低 ${minVolume}L。` });
+    matchedItems.push({ type: 'volume', title: '水体容量匹配', detail: `按 85% 有效水体估算约 ${volumeLiters}L，满足参考 ${minVolume}L。` });
     score += 16;
   }
 

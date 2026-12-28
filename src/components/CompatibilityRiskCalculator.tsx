@@ -909,12 +909,21 @@ export function CompatibilityRiskCalculator({
     else setInternalSpeciesIds(next);
   };
 
-  // Keep the real tank baseline in checkout whenever a planning candidate has
-  // been selected. This prevents a candidate-only calculation from silently
-  // dropping existing livestock, while leaving empty tanks as an explicit
-  // planning flow with no generated species.
+  // Seed the real tank baseline only once per selected tank (on initial load
+  // or when switching tanks). Do NOT re-inject existing livestock whenever
+  // activeSpeciesIds changes, otherwise Clear / Remove / Start-from-scratch
+  // presets immediately bounce back with the tank's old fish.
+  // Backend/service write gates (`reviewSpeciesAdditions`) still verify against
+  // the real aquarium residents whenever adding fish to an actual tank.
+  const lastSeededTankIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!selectedAquarium || currentLivestock.length === 0) return;
+    const tankId = selectedAquarium?.id ?? null;
+    if (!tankId || currentLivestock.length === 0) {
+      if (!tankId) lastSeededTankIdRef.current = null;
+      return;
+    }
+    if (lastSeededTankIdRef.current === tankId) return;
+    lastSeededTankIdRef.current = tankId;
     const existingIds = currentLivestock
       .map(item => item.species?.id)
       .filter(Boolean) as string[];
@@ -2094,6 +2103,9 @@ export function CompatibilityRiskCalculator({
               updateSpeciesIds([]);
               setSelectedQuantitiesById({});
               setPlannedLifeStageById({});
+              setSelectedAddableSpeciesIds([]);
+              setAddedSpeciesIds([]);
+              setResultFeedback(isEn ? 'Cleared. Start building a fresh mix.' : '已清空当前组合，可以从零开始试配。');
             }}
             onScrollToPicker={() =>
               selectionPaneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
