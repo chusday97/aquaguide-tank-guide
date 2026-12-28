@@ -5,7 +5,8 @@ import { ResponsiveSideDrawer } from '../common/ResponsiveSideDrawer';
 import { useWorkspaceNavigation } from './WorkspaceNavigationProvider';
 import { openGlobalAquaAssistant } from '../care/GlobalAquaAssistant';
 import { openGlobalSpeciesDetail } from './GlobalSpeciesDetailModal';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import { runtimeCareTopicsData } from '../../data/runtimeContentCatalog';
 import { getSpeciesVisualSources, getSpeciesImageClass, getSpeciesImageSurfaceClass } from '../../lib/speciesVisual';
 import { getCommonSpeciesSearchAliases } from '../../lib/speciesSearchAliases';
@@ -180,7 +181,10 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
                             </div>
                             <div className="truncate text-[11px] text-[#7B929C]">
                               {fish.scientificName || fish.category}
-                              {fish.waterTemperature ? ` · ${fish.waterTemperature}` : ''}
+                              {(() => {
+                                const clean = getCleanSpeciesProfile(fish, isEn);
+                                return clean.hasTemp ? ` · ${clean.tempText}` : '';
+                              })()}
                             </div>
                           </div>
                         </div>

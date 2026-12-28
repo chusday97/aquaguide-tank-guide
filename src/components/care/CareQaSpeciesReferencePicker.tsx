@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import type { Fish } from '../../types';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 
@@ -216,7 +217,10 @@ export function CareQaSpeciesReferencePicker({
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-bold text-[#1A2B32] truncate">{fish.name}</div>
                     <div className="text-[11.5px] text-slate-500 truncate">
-                      {fish.waterTemperature || '—'} · pH {fish.phLevel || '—'} · {isEn ? (fish.temperament || 'Peaceful') : mapTempZh(fish.temperament)}
+                      {(() => {
+                        const clean = getCleanSpeciesProfile(fish, isEn);
+                        return `${clean.hasTemp ? clean.tempText : '—'} · ${clean.phText || 'pH —'} · ${clean.temperamentLabel}`;
+                      })()}
                     </div>
                   </div>
                 </div>

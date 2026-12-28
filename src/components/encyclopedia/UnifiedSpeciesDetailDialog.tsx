@@ -34,6 +34,7 @@ import { getSpeciesHousingAuthority } from '../../modules/knowledge/speciesHousi
 import { getCompatibilitySpeciesOverview } from '../../services/compatibility/compatibility-species-overview.service';
 import { buildBeginnerSpeciesSummary } from '../../modules/knowledge/speciesBeginnerSummary';
 import { SpeciesSpecBar } from './SpeciesSpecBar';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import { buildSpeciesKnowledgeProfile } from '../../modules/knowledge/speciesKnowledge';
 import {
   formatUserFacingFeedingText,
@@ -628,11 +629,7 @@ export function UnifiedSpeciesDetailDialog({
                             ? '淡水'
                             : `${getCareTaxonomyPath(selectedGroupVariant).waterType}（分类参考）`}{' '}
                       ·{' '}
-                      {selectedGroupVariant.temperament === 'Peaceful'
-                        ? '温和'
-                        : selectedGroupVariant.temperament === 'Aggressive'
-                          ? '好斗'
-                          : '有领地性'}
+                      {getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn)).temperamentLabel}
                     </span>
                     {(() => {
                       const temp = getCompatibilitySpeciesOverview(
@@ -994,19 +991,12 @@ export function UnifiedSpeciesDetailDialog({
                         : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`
                       : undefined,
                   };
+                  const cleanProfile = getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn));
                   const catalogFallback: Partial<Record<Field, string>> = {
-                    temperature: selectedGroupVariant.waterTemperature || undefined,
-                    ph: selectedGroupVariant.phLevel
-                      ? selectedGroupVariant.phLevel.toLowerCase().startsWith('ph')
-                        ? selectedGroupVariant.phLevel
-                        : `pH ${selectedGroupVariant.phLevel}`
-                      : undefined,
-                    tank_size: selectedGroupVariant.tankSize || undefined,
-                    temperament: selectedGroupVariant.temperament
-                      ? isEn
-                        ? selectedGroupVariant.temperament
-                        : ({ Peaceful: '温和', 'Semi-aggressive': '半攻击性', Aggressive: '偏凶猛' } as Record<string, string>)[selectedGroupVariant.temperament] || selectedGroupVariant.temperament
-                      : undefined,
+                    temperature: cleanProfile.hasTemp ? cleanProfile.tempText : undefined,
+                    ph: cleanProfile.phText || undefined,
+                    tank_size: cleanProfile.tankSizeText || undefined,
+                    temperament: cleanProfile.temperamentLabel,
                   };
                   const fields: Array<{
                     key: Field;
@@ -1300,11 +1290,7 @@ export function UnifiedSpeciesDetailDialog({
                       </span>
                       <span className="text-[10.5px] font-semibold text-slate-800">
                         {getSpeciesRole(selectedGroupVariant, isEn)} ·{' '}
-                        {selectedGroupVariant.temperament === 'Peaceful'
-                          ? '性格温顺'
-                          : selectedGroupVariant.temperament === 'Aggressive'
-                            ? '具攻击性'
-                            : '领地意识明显'}
+                        {getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn)).temperamentDetailLabel}
                       </span>
                     </div>
                     <p className="text-[10.5px] text-slate-600 leading-relaxed">

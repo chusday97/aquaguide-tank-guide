@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Aquarium, AquariumFish, Fish, type LifeStage, type SpeciesAdditionIntent } from '../types';
-import { fishData } from '../data/fishData';
+import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
 import i18n from '../i18n';
 import { getLocalizedAquariumName, englishTranslations } from '../i18n/localizeData';
 import { autoTranslations } from '../i18n/localizeDataAuto';
@@ -1242,11 +1242,6 @@ const normalizeAquariumPlants = (aquariums: Partial<Aquarium>[]) => aquariums.ma
   };
 });
 
-const parseLiters = (value: string | undefined, fallback = 0) => {
-  const match = (value || '').match(/([\d.]+)/);
-  return match ? parseFloat(match[1]) : fallback;
-};
-
 const getTankGrossVolumeLiters = (dimensions?: Aquarium['dimensions']) => {
   if (!dimensions?.length || !dimensions.width || !dimensions.height) return 0;
   const length = parseFloat(dimensions.length);
@@ -1266,9 +1261,9 @@ const getTankVolumeLiters = (aquarium: Aquarium) => {
 };
 
 const needsHeaterForSpecies = (fish: Fish) => {
-  const match = fish.waterTemperature.match(/(\d+)-(\d+)/);
-  if (!match) return false;
-  return parseInt(match[1], 10) >= 20;
+  const range = getCleanSpeciesProfile(fish).tempRange;
+  if (!range) return false;
+  return range.min >= 20;
 };
 
 const loadDiscoveryState = () => {
@@ -2468,14 +2463,14 @@ export default function AquariumManager() {
     });
 
     // 1. Temperament
-    const hasAggressive = curFishes.some(f => f.temperament === 'Aggressive');
-    const hasPeaceful = curFishes.some(f => f.temperament === 'Peaceful');
+    const hasAggressive = curFishes.some(f => getCleanSpeciesProfile(f).temperamentKey === 'aggressive');
+    const hasPeaceful = curFishes.some(f => getCleanSpeciesProfile(f).temperamentKey === 'peaceful');
     const hasSmall = curFishes.some(f => f.size === 'Small');
     const hasLarge = curFishes.some(f => f.size === 'Large');
 
     const isEn = i18n.language?.startsWith('en');
     if (hasAggressive && hasPeaceful) {
-      const aggressiveItems = animalItems.filter(({ fish }) => fish.temperament === 'Aggressive');
+      const aggressiveItems = animalItems.filter(({ fish }) => getCleanSpeciesProfile(fish).temperamentKey === 'aggressive');
       const aggressiveNames = aggressiveItems.map(({ fish }) => fish.name).slice(0, 3).join(isEn ? ', ' : '、');
       risks.push({
         group: isEn ? '混养风险' : '混养风险', // Keep internal key matching if needed, or map display
@@ -2532,7 +2527,7 @@ export default function AquariumManager() {
     // 4. Tank volume / stocking density
     const tankLiters = getTankVolumeLiters(aquarium);
     if (tankLiters > 0 && animalItems.length > 0) {
-      const minRequiredLiters = Math.max(...animalItems.map(({ fish }) => parseLiters(fish.tankSize, 30)));
+      const minRequiredLiters = Math.max(...animalItems.map(({ fish }) => getCleanSpeciesProfile(fish).minTankLiters ?? 30));
       const bioLoadLiters = animalItems.reduce((sum, { aqFish, fish }) => {
         return sum + getBioLoadLiters(fish) * Math.max(aqFish.quantity || 1, 1);
       }, 0);
@@ -6943,6 +6938,7 @@ export default function AquariumManager() {
                     onSplitSpecies={(speciesId) => setSplitTankTarget({ open: true, speciesId: speciesId ?? null })}
                     onAddBuddies={(speciesId) => openSpeciesAddition('planned_addition', speciesId ?? undefined)}
                     onOpenTempSettings={() => openAquariumSettings('parameters')}
+                    onOpenSizeSettings={() => openAquariumSettings('size')}
                     onAskAqua={(prompt) => openGlobalAquaAssistant(prompt)}
                   />
 

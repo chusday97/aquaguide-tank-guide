@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import type { Fish } from '../../types';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import { evaluateCompatibilityDecision } from '../../modules/knowledge/compatibilityKnowledge';
@@ -142,7 +143,10 @@ export function CareQaDisambiguationCard({
               {f.name}
             </span>
             <span className="mt-0.5 text-[11px] text-slate-500">
-              {f.waterTemperature || '—'} · {mapTempZh(f.temperament)}
+              {(() => {
+                const clean = getCleanSpeciesProfile(f, false);
+                return `${clean.hasTemp ? clean.tempText : '—'} · ${clean.temperamentLabel}`;
+              })()}
             </span>
           </button>
         ))}
@@ -195,7 +199,10 @@ export function CareQaInlineSpeciesCard({
           <div className="min-w-0">
             <div className="text-[14px] font-extrabold text-[#1E3F4B] truncate">{f.name}</div>
             <div className="text-[12px] text-slate-500 mt-0.5 truncate">
-              🌡️ {f.waterTemperature || '—'} · 💧 pH {f.phLevel || '—'} · {isEn ? (f.temperament || 'Peaceful') : mapTempZh(f.temperament)}
+              {(() => {
+                const clean = getCleanSpeciesProfile(f, isEn);
+                return `🌡️ ${clean.hasTemp ? clean.tempText : '—'} · 💧 ${clean.phText || 'pH —'} · ${clean.temperamentLabel}`;
+              })()}
             </div>
           </div>
         </div>
@@ -209,10 +216,12 @@ export function CareQaInlineSpeciesCard({
 
   // Two-species inline visual compatibility card
   const [a, b] = species;
-  const tA = parseRange(a.waterTemperature);
-  const tB = parseRange(b.waterTemperature);
-  const pA = parseRange(a.phLevel);
-  const pB = parseRange(b.phLevel);
+  const cleanA = getCleanSpeciesProfile(a, isEn);
+  const cleanB = getCleanSpeciesProfile(b, isEn);
+  const tA: [number, number] | null = cleanA.tempRange ? [cleanA.tempRange.min, cleanA.tempRange.max] : null;
+  const tB: [number, number] | null = cleanB.tempRange ? [cleanB.tempRange.min, cleanB.tempRange.max] : null;
+  const pA: [number, number] | null = cleanA.phRange ? [cleanA.phRange.min, cleanA.phRange.max] : null;
+  const pB: [number, number] | null = cleanB.phRange ? [cleanB.phRange.min, cleanB.phRange.max] : null;
 
   const sharedT: [number, number] | null =
     tA && tB && Math.max(tA[0], tB[0]) <= Math.min(tA[1], tB[1])
@@ -291,7 +300,7 @@ export function CareQaInlineSpeciesCard({
           />
           <div className="text-[13px] font-extrabold text-[#1E3F4B] truncate">{a.name}</div>
           <div className="text-[10.5px] text-slate-500 truncate mt-0.5">
-            {a.waterTemperature || '—'} · pH {a.phLevel || '—'}
+            {cleanA.hasTemp ? cleanA.tempText : '—'} · {cleanA.phText || 'pH —'}
           </div>
         </div>
 
@@ -311,7 +320,7 @@ export function CareQaInlineSpeciesCard({
           />
           <div className="text-[13px] font-extrabold text-[#1E3F4B] truncate">{b.name}</div>
           <div className="text-[10.5px] text-slate-500 truncate mt-0.5">
-            {b.waterTemperature || '—'} · pH {b.phLevel || '—'}
+            {cleanB.hasTemp ? cleanB.tempText : '—'} · {cleanB.phText || 'pH —'}
           </div>
         </div>
       </div>
@@ -432,8 +441,9 @@ export function CareQaInlineGuideCard({
   const species = resolveMentionedFish(question, mentionedSpeciesIds);
   if (species.length >= 2) return null;
 
-  const combined = `${question} ${answer}`;
-  const matched = INLINE_CARE_GUIDES.find(g => g.test.test(combined));
+  // Match strictly against the user's actual question so casual mentions in the AI reply
+  // (e.g. "密度与换水风险") never inject an unrelated care guide card.
+  const matched = INLINE_CARE_GUIDES.find(g => g.test.test(question));
   if (!matched) return null;
 
   return (

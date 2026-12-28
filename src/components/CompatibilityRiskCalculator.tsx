@@ -2,7 +2,8 @@ import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Loader2, Search, X, Sparkles, Scale, ShieldCheck, Zap, Thermometer, Ruler, Swords, Droplets, Box, Layers } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { fishData } from '../data/fishData';
+import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../services/aquarium/clean-profile.service';
 import { getCompatibilityMissingExplanation } from '../services/compatibility/compatibility-missing-explanation.service';
 import { getCompatibilityScreenedAlternatives } from '../services/compatibility/compatibility-alternative-screening.service';
 import { CompatibilityStageView } from './compatibility/CompatibilityStageView';
@@ -500,7 +501,7 @@ const getActionHints = (result: ReturnType<typeof calculateRisk>, species: Fish[
   if (result.ruleResult?.suggestions.length) return result.ruleResult.suggestions.slice(0, 3);
   if (level === 'not_recommended') {
     const single = species.find(isReviewedSolitaryRequirement);
-    const aggressive = species.find(item => item.temperament === 'Aggressive');
+    const aggressive = species.find(item => getCleanSpeciesProfile(item).temperamentKey === 'aggressive');
     const removeName = single?.name || aggressive?.name || species[species.length - 1]?.name;
     return [
       removeName ? `优先移除 ${removeName}，重新计算组合。` : '先移除高风险对象，重新计算组合。',
@@ -1198,12 +1199,24 @@ export function CompatibilityRiskCalculator({
   // supports a one-number stocking-safety percentage here.
   const tankVolumeLiters = useMemo(() => getAquariumVolumeLiters(selectedAquarium), [selectedAquarium]);
 
-  const residentTempRange = useMemo(() => parseRangeValues(currentResident?.waterTemperature, 20, 28), [currentResident]);
-  const candidateTempRange = useMemo(() => parseRangeValues(currentCandidate?.waterTemperature, 22, 28), [currentCandidate]);
+  const residentTempRange = useMemo<[number, number]>(() => {
+    const r = currentResident ? getCleanSpeciesProfile(currentResident).tempRange : null;
+    return r ? [r.min, r.max] : [20, 28];
+  }, [currentResident]);
+  const candidateTempRange = useMemo<[number, number]>(() => {
+    const r = currentCandidate ? getCleanSpeciesProfile(currentCandidate).tempRange : null;
+    return r ? [r.min, r.max] : [22, 28];
+  }, [currentCandidate]);
   const tempOverlap = useMemo(() => getRangeOverlap(residentTempRange, candidateTempRange), [candidateTempRange, residentTempRange]);
 
-  const residentPhRange = useMemo(() => parseRangeValues(currentResident?.phLevel, 6.5, 7.5), [currentResident]);
-  const candidatePhRange = useMemo(() => parseRangeValues(currentCandidate?.phLevel, 6.5, 7.5), [currentCandidate]);
+  const residentPhRange = useMemo<[number, number]>(() => {
+    const r = currentResident ? getCleanSpeciesProfile(currentResident).phRange : null;
+    return r ? [r.min, r.max] : [6.5, 7.5];
+  }, [currentResident]);
+  const candidatePhRange = useMemo<[number, number]>(() => {
+    const r = currentCandidate ? getCleanSpeciesProfile(currentCandidate).phRange : null;
+    return r ? [r.min, r.max] : [6.5, 7.5];
+  }, [currentCandidate]);
   const phOverlap = useMemo(() => getRangeOverlap(residentPhRange, candidatePhRange), [candidatePhRange, residentPhRange]);
 
   const residentSizeRange = useMemo(() => parseRangeValues(currentResident?.size, 3, 5), [currentResident]);
@@ -1954,7 +1967,10 @@ export function CompatibilityRiskCalculator({
                     {getSpeciesNameLocalized(fish, isEn)}
                   </div>
                   <div className="text-[11px] text-slate-500 truncate">
-                    {fish.waterTemperature || (isEn ? 'Temp TBD' : '水温待补')} · {getTemperamentLocalized(fish.temperament, isEn)}
+                    {(() => {
+                      const clean = getCleanSpeciesProfile(fish, isEn);
+                      return `${clean.hasTemp ? clean.tempText : (isEn ? 'Temp TBD' : '水温待补')} · ${clean.temperamentLabel}`;
+                    })()}
                   </div>
                 </div>
               );

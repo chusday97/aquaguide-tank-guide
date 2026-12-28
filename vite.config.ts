@@ -141,6 +141,9 @@ export default defineConfig(({mode}) => {
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
+      watch: {
+        ignored: ['**/.worktrees/**', '**/dist/**'],
+      },
       proxy: {
         '/api': {
           target: `http://localhost:${apiPort}`,

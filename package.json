@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "verify:ui-logic": "node scripts/check-species-single-source.mjs && node --import tsx scripts/test-clean-profile.ts && node --import tsx scripts/test-p2-structured-risks.ts && node scripts/test-p3-rag-registry.mjs && tsc --noEmit",
     "runner:status": "node scripts/aqua-rag-stage-runner.mjs status",
     "runner:dry-run": "node scripts/aqua-rag-stage-runner.mjs dry-run",
     "runner:once": "node scripts/aqua-rag-stage-runner.mjs once",

@@ -10,7 +10,8 @@ import {getCareAnswerObservationBranches} from './care-answer-presentation';
 import { CareQaExecutionTimeline } from './CareQaExecutionTimeline';
 import { CareQaDisambiguationCard, CareQaInlineSpeciesCard, CareQaInlineGuideCard } from './CareQaInlineVisualCard';
 import { CareQaAttachedSpeciesChips, CareQaSpeciesReferencePicker } from './CareQaSpeciesReferencePicker';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import type { Aquarium, Fish } from '../../types';
 import { TankHealthDashboardCard } from './TankHealthDashboardCard';
 import { careTopicsData } from '../../data/careTopicsData';
@@ -107,12 +108,6 @@ export function CareQaPanel({
       .filter(a => a.type === 'open_care' && a.careGuideId)
       .map(a => a.careGuideId!),
   );
-  const usedCareGuides = result
-    ? careTopicsData.filter(topic =>
-        suggestedGuideIds.has(topic.id) ||
-        result.grounding.canonicalUnitIds.some(id => id.startsWith('care:' + topic.id + ':')),
-      )
-    : [];
   const canonicalCount = result?.grounding.canonicalUnitIds.length ?? 0;
   const externalCount = result?.sources.filter(source=>source.sourceOrigin==='external_ephemeral').length ?? 0;
   const observationChoices = !conciseLocalPreview && result && !result.clarification && !selectedObservation
@@ -219,12 +214,46 @@ export function CareQaPanel({
     retryRef.current={value,extraContext,supplemental,displayQuestion};
     const controller=new AbortController();
     abortRef.current=controller;
-    const mergedSpeciesIds = Array.from(new Set([...referencedSpeciesIds, ...selectedSpeciesIds])).slice(0, 20);
+
+    // Context isolation: when user explicitly asks about another tank ("别的缸/另一个缸")
+    // or asks solely about a species NOT in their default tank (e.g. "迷你鹦鹉幼鱼频繁死亡"),
+    // do NOT leak the default aquarium summary, default species IDs, or prior tank history.
+    const explicitOtherTank = /别的缸|另一个缸|另外一?个?缸|其他缸|朋友的?缸|不是这个缸|不是我的?缸|another tank|other tank/i.test(value);
+    const mentionsMixingWithCurrentTank = /混养|放一起|合缸|加进|放进|我这个缸|这口缸|主缸/i.test(value);
+    const currentTankFishObjs = selectedSpeciesIds
+      .map((id) => fishData.find((f) => f.id === id))
+      .filter((f): f is Fish => Boolean(f));
+    const mentionsCurrentTankFish = currentTankFishObjs.some(
+      (f) => value.includes(f.name) || (f.name.length >= 2 && value.includes(f.name.replace(/鱼$/, '')))
+    );
+    const mentionedOutsideFish =
+      referencedSpeciesIds.some((id) => !selectedSpeciesIds.includes(id)) ||
+      fishData.some(
+        (f) =>
+          !selectedSpeciesIds.includes(f.id) &&
+          f.name.length >= 2 &&
+          value.includes(f.name)
+      );
+    const detachDefaultTankContext =
+      explicitOtherTank ||
+      (mentionedOutsideFish && !mentionsCurrentTankFish && !mentionsMixingWithCurrentTank);
+
+    const effectiveSpeciesIds = detachDefaultTankContext
+      ? Array.from(new Set(referencedSpeciesIds)).slice(0, 20)
+      : Array.from(new Set([...referencedSpeciesIds, ...selectedSpeciesIds])).slice(0, 20);
+    const effectiveSummary = detachDefaultTankContext
+      ? [extraContext, '注意：用户当前询问的是独立的另一个鱼缸/物种，与软件内已登记的默认鱼缸无关，请勿提及默认鱼缸的容积或原有鱼只。']
+          .filter(Boolean)
+          .join('；')
+          .slice(0, 1200)
+      : [aquariumSummary, extraContext].filter(Boolean).join('；').slice(0, 1200);
+    const effectiveHistory = detachDefaultTankContext ? [] : getCareQaRequestHistory(conversation);
+
     try {
       const response = await assistantService.askWithProgress({
         question: value,
-        history: getCareQaRequestHistory(conversation),
-        context: {aquariumSummary: [aquariumSummary,extraContext].filter(Boolean).join('；').slice(0,1200), selectedSpeciesIds: mergedSpeciesIds},
+        history: effectiveHistory,
+        context: {aquariumSummary: effectiveSummary, selectedSpeciesIds: effectiveSpeciesIds},
       },(stage,detail)=>{
         setProgress(previous=>previous.includes(stage)?previous:[...previous,stage]);
         if(detail)setProgressDetails(previous=>({...previous,[stage]:detail}));
@@ -290,7 +319,10 @@ export function CareQaPanel({
     const refIds = currentRefs.map(f => f.id);
     const refNames = currentRefs.map(f => f.name).join('、');
     const refFacts = currentRefs.length > 0
-      ? '用户明确引用的物种：' + currentRefs.map(f => `${f.name}（水温 ${f.waterTemperature || '未知'}，pH ${f.phLevel || '未知'}，${f.temperament || '温和'}）`).join('；')
+      ? '用户明确引用的物种：' + currentRefs.map(f => {
+          const clean = getCleanSpeciesProfile(f, false);
+          return `${f.name}（水温 ${clean.hasTemp ? clean.tempText : '未知'}，${clean.phText || 'pH 未知'}，${clean.temperamentLabel}）`;
+        }).join('；')
       : '';
     const rawUserText = original || (currentRefs.length >= 2 ? '这几种鱼能一起混养吗？' : '帮我看看这种鱼怎么养');
     const effectiveQuestion = currentRefs.length > 0 && !currentRefs.every(f => rawUserText.includes(f.name))
@@ -1081,34 +1113,6 @@ export function CareQaPanel({
             </p>
           )}
 
-          {usedCareGuides.length > 0 && (
-            <section data-care-qa-illustrated-guides className="space-y-2 pl-10">
-              {usedCareGuides.slice(0, 2).map(topic => (
-                <button
-                  type="button"
-                  key={topic.id}
-                  data-care-qa-illustrated-guide={topic.id}
-                  onClick={() => onOpenGuide(topic.id)}
-                  className="flex w-full items-center gap-3 rounded-2xl bg-[#EEF4F6] hover:bg-[#E2ECEF] px-3 py-2.5 text-left transition-colors cursor-pointer"
-                >
-                  <img
-                    src={topic.imageUrl}
-                    alt={answerIsEn ? (topic.titleEn || topic.title) : topic.title}
-                    className="h-10 w-10 shrink-0 rounded-xl object-cover"
-                    loading="lazy"
-                    onError={e => { e.currentTarget.style.visibility = "hidden"; }}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] font-semibold text-[#1E3F4B] truncate">
-                      {(isEn ? 'Care Guide · ' : '相关图文指南 · ') + (answerIsEn ? (topic.titleEn || topic.title) : topic.title)}
-                    </span>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#1E3F4B]/60" />
-                </button>
-              ))}
-            </section>
-          )}
-
           {!conciseLocalPreview && result.answerMode === "safe_guidance" && result.requiresClarification && (
             <div data-care-qa-background className="rounded-[20px] border border-slate-200/80 bg-white p-3.5 shadow-2xs space-y-2">
               {result.clarification && (
@@ -1163,7 +1167,11 @@ export function CareQaPanel({
             </div>
           )}
 
-          <CareAnswerActions actions={result.suggestedActions} onClick={openAction} isEn={answerIsEn} />
+          <CareAnswerActions
+            actions={result.suggestedActions.filter((a) => !/查看完整图文指南|Open care guide/i.test(a.label))}
+            onClick={openAction}
+            isEn={answerIsEn}
+          />
         </div>
       )}
 

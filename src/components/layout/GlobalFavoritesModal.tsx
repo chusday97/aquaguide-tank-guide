@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { ResponsiveSideDrawer } from '../common/ResponsiveSideDrawer';
 import { useWorkspaceNavigation } from './WorkspaceNavigationProvider';
 import { openGlobalSpeciesDetail } from './GlobalSpeciesDetailModal';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { runtimeCareTopicsData } from '../../data/runtimeContentCatalog';
 import {
   getCareFavorites,

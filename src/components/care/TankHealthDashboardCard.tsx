@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { Aquarium, Fish } from '../../types';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
+import { evaluateTankStockingLoad } from '../../services/aquarium/tank-space-standard.service';
 import { getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../../lib/speciesVisual';
 import { getLocalDayKey } from '../../services/diagnosis/diagnosis-records.service';
 
@@ -30,25 +32,17 @@ type ConflictSummary = {
 const TURTLE_OR_PREDATOR_REGEX = /龟|鳖|蟹|螯虾|龙虾|鳄|雷龙|地图|罗汉|鹦鹉|招财|银龙|红龙|虎鱼|狗头|潜水艇|斗鱼/;
 const SCHOOLING_REGEX = /红绿灯|宝莲灯|蓝眼灯|三角灯|红鼻剪刀|黑莲灯|樱桃灯|斑马|白云金丝|鼠鱼|熊猫鼠|咖啡鼠|金苔鼠|灯鱼/;
 
-function parseTempRange(raw?: string): [number, number] | null {
-  if (!raw) return null;
-  const nums = raw.match(/\d+(?:\.\d+)?/g)?.map(Number).filter(Number.isFinite);
-  if (!nums || nums.length === 0) return null;
-  if (nums.length === 1) return [nums[0] - 2, nums[0] + 2];
-  return [Math.min(nums[0], nums[1]), Math.max(nums[0], nums[1])];
-}
-
 function isPredatorOrTurtle(fish: Fish): boolean {
   const text = `${fish.name} ${fish.category || ''} ${fish.housingReason || ''}`;
   return (
     TURTLE_OR_PREDATOR_REGEX.test(text) ||
     fish.housingMode === '建议单养' ||
-    fish.temperament === 'Aggressive'
+    getCleanSpeciesProfile(fish).temperamentKey === 'aggressive'
   );
 }
 
 function isSmallPeacefulFish(fish: Fish): boolean {
-  return !isPredatorOrTurtle(fish) && fish.temperament === 'Peaceful';
+  return !isPredatorOrTurtle(fish) && getCleanSpeciesProfile(fish).temperamentKey === 'peaceful';
 }
 
 export function TankHealthDashboardCard({
@@ -72,11 +66,11 @@ export function TankHealthDashboardCard({
 
     const totalCount = entries.reduce((sum, e) => sum + e.quantity, 0);
 
-    // 2. Volume calculation
-    const l = Number(aquarium.dimensions?.length) || 0;
-    const w = Number(aquarium.dimensions?.width) || 0;
-    const h = Number(aquarium.dimensions?.height) || 0;
-    const volumeL = l > 0 && w > 0 && h > 0 ? Math.round((l * w * h) / 1000) : 0;
+    // 2. Unified effective water volume & real stocking load (matches /aquarium Care page)
+    const cleanMetrics = getCleanTankMetrics(aquarium);
+    const volumeL = cleanMetrics.effectiveLiters;
+    const spaceLoad = evaluateTankStockingLoad(aquarium, fishData);
+    const isCrowded = spaceLoad?.status === 'overloaded' || spaceLoad?.status === 'near_full';
 
     // 3. Detect high-risk conflicts (e.g. turtle/predator + peaceful small fish)
     const riskyEntries = entries.filter((e) => isPredatorOrTurtle(e.fish));
@@ -107,10 +101,13 @@ export function TankHealthDashboardCard({
       };
     }
 
-    // 4. Temperature comfort window intersection
+    // 4. Temperature comfort window intersection (via unified clean-profile)
     const currentTemp = Number(aquarium.targetTemperature) || 0;
     const tempRanges = entries
-      .map((e) => parseTempRange(e.fish.waterTemperature))
+      .map((e) => {
+        const r = getCleanSpeciesProfile(e.fish).tempRange;
+        return r ? ([r.min, r.max] as [number, number]) : null;
+      })
       .filter((r): r is [number, number] => Boolean(r));
 
     const safeMin = tempRanges.length > 0 ? Math.max(...tempRanges.map((r) => r[0])) : 22;
@@ -163,21 +160,23 @@ export function TankHealthDashboardCard({
       }
     }
 
-    // 7. Space assessment
+    // 7. Unified space assessment (matches evaluateTankStockingLoad on /aquarium)
     const spaceNote =
       volumeL > 0
         ? totalCount === 0
           ? isEn ? `${volumeL}L empty tank` : `${volumeL}L 空缸待入鱼`
-          : totalCount / Math.max(volumeL, 1) <= 0.35
-            ? isEn ? `${volumeL}L · Spacious` : `${volumeL}L 空间充裕`
-            : totalCount / Math.max(volumeL, 1) <= 0.7
-              ? isEn ? `${volumeL}L · Moderate load` : `${volumeL}L 密度适中`
-              : isEn ? `${volumeL}L · Crowded` : `${volumeL}L 略偏拥挤`
+          : spaceLoad?.status === 'overloaded'
+            ? isEn ? `${volumeL}L · Crowded` : `${volumeL}L 密度偏高`
+            : spaceLoad?.status === 'near_full'
+              ? isEn ? `${volumeL}L · Near limit` : `${volumeL}L 空间偏紧`
+              : isEn ? `${volumeL}L · Spacious` : `${volumeL}L 空间充裕`
         : isEn ? 'Tank size unset' : '未填鱼缸尺寸';
 
     // 8. Honest health score (0-100)
     let score = 96;
     if (conflict) score -= 28;
+    if (spaceLoad?.status === 'overloaded') score -= 12;
+    else if (spaceLoad?.status === 'near_full') score -= 6;
     if (tempStatus === 'out_high' || tempStatus === 'out_low') score -= 14;
     else if (tempStatus === 'edge_high' || tempStatus === 'edge_low') score -= 6;
     if (lonelySchoolers.length > 0) score -= 5;
@@ -230,7 +229,13 @@ export function TankHealthDashboardCard({
     if (lonelySchoolers.length > 0) {
       const name = lonelySchoolers[0].fish.name;
       followUps.push(
-        isEn ? `How many ${name} should I keep in ${volumeL || 35}L?` : `${volumeL > 0 ? `${volumeL}L缸` : '我这口缸'}补几条${name}合适？`,
+        isCrowded
+          ? (isEn
+              ? `${name} needs buddies but ${volumeL}L is tight — what should I do?`
+              : `${name}缺同伴但 ${volumeL > 0 ? `${volumeL}L缸` : '这口缸'}偏挤，怎么调整？`)
+          : (isEn
+              ? `How many ${name} fit comfortably in ${volumeL || 35}L?`
+              : `${volumeL > 0 ? `${volumeL}L缸` : '我这口缸'}补几条${name}合适？`),
       );
     }
     if (followUps.length < 2) {
@@ -490,12 +495,12 @@ export function TankHealthDashboardCard({
             <span>{isEn ? 'Ask Aqua next:' : '想继续了解？点一下直接问 Aqua：'}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {report.followUps.map((q) => (
+            {report.followUps.slice(0, 2).map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => onAskFollowUp(q)}
-                className="rounded-full bg-[#EFF8FD] px-3 py-1.5 text-[11px] font-medium text-[#0369A1] transition hover:bg-[#E0F2FE] active:scale-95 cursor-pointer"
+                className="!h-auto !min-h-0 rounded-lg bg-[#F3F7F9] px-2.5 py-1 text-[11.5px] leading-snug font-medium text-[#3D5863] ring-1 ring-[#162A33]/[0.07] transition-colors hover:bg-[#E5EFF3] active:scale-[0.98] cursor-pointer"
               >
                 {q}
               </button>

@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maximize2, X } from 'lucide-react';
 import type { Aquarium } from '../../types';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
 import { CareQaPanel } from './CareQaPanel';
 import { AquaMascotAvatar } from './AquaMascotAvatar';
 import { CompatibilityPairIcon } from '../compatibility/CompatibilityPairIcon';
@@ -307,30 +308,55 @@ export function GlobalAquaAssistant() {
       };
     }
     const ids = (tank.fishes || []).map((f) => f.fishId);
-    const l = Number(tank.dimensions?.length) || 0;
-    const w = Number(tank.dimensions?.width) || 0;
-    const h = Number(tank.dimensions?.height) || 0;
-    const volumeL = l > 0 && w > 0 && h > 0 ? Math.round((l * w * h) / 1000) : 0;
+    const cleanMetrics = getCleanTankMetrics(tank);
+    const volumeL = cleanMetrics.effectiveLiters;
+    const l = cleanMetrics.lengthCm || 0;
     const waterLabel = tank.waterType === 'Saltwater' ? '海水缸' : '淡水缸';
     const tempVal = tank.targetTemperature ? `${tank.targetTemperature}°C` : '未设水温';
     const filterVal = tank.equipment?.filter || '未设过滤';
     const heaterVal = tank.equipment?.heater ? '有加热棒' : '无加热棒';
     const oxygenVal = tank.equipment?.oxygen ? '有增氧' : '无增氧';
-    const speciesNames = (tank.fishes || [])
+    const stockedProfiles = (tank.fishes || [])
       .map((item) => {
         const sp = fishData.find((f) => f.id === item.fishId);
-        return sp ? `${sp.name}×${item.quantity || 1}` : null;
+        if (!sp) return null;
+        return {
+          sp,
+          qty: item.quantity || 1,
+          clean: getCleanSpeciesProfile(sp, isEn),
+        };
       })
-      .filter((name): name is string => Boolean(name));
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
+
+    const speciesNames = stockedProfiles.map(({ sp, qty, clean }) => {
+      const specs = [
+        clean.hasTemp ? `适温${clean.tempText}` : '',
+        clean.phText || '',
+      ].filter(Boolean);
+      return specs.length > 0
+        ? `${sp.name}×${qty}（${specs.join('，')}）`
+        : `${sp.name}×${qty}`;
+    });
+    const tempRanges = stockedProfiles
+      .map((row) => row.clean.tempRange)
+      .filter((r): r is NonNullable<typeof r> => Boolean(r));
+    const sharedTempText =
+      tempRanges.length > 0 && Math.max(...tempRanges.map((r) => r.min)) <= Math.min(...tempRanges.map((r) => r.max))
+        ? `${Math.max(...tempRanges.map((r) => r.min))}–${Math.min(...tempRanges.map((r) => r.max))}°C`
+        : '';
+
     const speciesText = speciesNames.length > 0 ? speciesNames.join('、') : '暂未入缸生物';
-    const sizeText = volumeL > 0 ? `${l}×${w}×${h}cm（约${volumeL}L）` : '未填尺寸';
-    const richSummary = `${tank.name}（${waterLabel}，${sizeText}，水温${tempVal}，${filterVal}，${heaterVal}，${oxygenVal}；缸内生物：${speciesText}）`;
+    const sizeText =
+      volumeL > 0
+        ? `实际有效水体约${volumeL}L${l > 0 ? `（缸长${l}cm）` : ''}`
+        : '未填尺寸';
+    const richSummary = `${tank.name}（${waterLabel}，${sizeText}，当前水温${tempVal}，${filterVal}，${heaterVal}，${oxygenVal}；缸内生物及核实参数：${speciesText}${sharedTempText ? `；整缸共同适温区间：${sharedTempText}` : ''}）`;
     const prompt = isEn
       ? `Please diagnose my current aquarium "${tank.name}" (${waterLabel}, ${sizeText}, ${tempVal}, ${filterVal}, ${heaterVal}, ${oxygenVal}; livestock: ${speciesText}). Check water/temperature fit, stocking load, compatibility risks, and give the top 3 actionable maintenance steps.`
-      : `请帮我全面诊断一下我现在的鱼缸「${tank.name}」：${waterLabel}，尺寸${sizeText}，水温${tempVal}，${filterVal}、${heaterVal}、${oxygenVal}；当前缸内生物：${speciesText}。请按大白话帮我排查：1）水温和设备是否合适；2）密度与空间压力；3）混养风险和最优先要调整的养护动作。`;
+      : `请帮我全面诊断一下我现在的鱼缸「${tank.name}」：${waterLabel}，${sizeText}，水温${tempVal}，${filterVal}、${heaterVal}、${oxygenVal}；当前缸内生物：${speciesText}${sharedTempText ? `（共同适温${sharedTempText}）` : ''}。请按大白话帮我排查：1）水温和设备是否合适；2）密度与空间压力；3）混养风险和最优先要调整的养护动作。`;
     const displayPrompt = isEn
       ? `Diagnose my tank: ${tank.name}`
-      : `一键诊断鱼缸：${tank.name}（${volumeL > 0 ? `${volumeL}L · ` : ''}${speciesNames.length}种生物）`;
+      : `一键诊断鱼缸：${tank.name}（${volumeL > 0 ? `${volumeL}L · ` : ''}${stockedProfiles.length}种生物）`;
     return {
       tankSpeciesIds: ids,
       aquariumSummary: richSummary,

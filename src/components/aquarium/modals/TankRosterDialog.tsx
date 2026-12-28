@@ -1,7 +1,8 @@
 import React from 'react';
 import { ResponsiveSideDrawer } from '@/src/components/common/ResponsiveSideDrawer';
 import { Aquarium } from '@/src/types';
-import { fishData } from '@/src/data/fishData';
+import { runtimeFishData as fishData } from '@/src/data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '@/src/services/aquarium/clean-profile.service';
 import { getSpeciesDisplayImage } from '@/src/lib/speciesVisual';
 import { SlidingNumber } from '@/src/components/common/AquaMotionPrimitives';
 
@@ -124,9 +125,15 @@ export const TankRosterDialog: React.FC<TankRosterDialogProps> = ({
                           </span>
                         </div>
                         <div className="mt-0.5 truncate text-[10.5px] text-[#92A6B0]">
-                          {[fishInfo?.waterTemperature, fishInfo?.phLevel ? `pH ${fishInfo.phLevel}` : '']
-                            .filter(Boolean)
-                            .join(' · ') || (isEn ? 'Recorded in tank' : '缸内记录')}
+                          {(() => {
+                            if (!fishInfo) return isEn ? 'Recorded in tank' : '缸内记录';
+                            const clean = getCleanSpeciesProfile(fishInfo, isEn);
+                            return (
+                              [clean.hasTemp ? clean.tempText : '', clean.phText || '']
+                                .filter(Boolean)
+                                .join(' · ') || (isEn ? 'Recorded in tank' : '缸内记录')
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>

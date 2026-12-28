@@ -12,5 +12,4 @@ export { CareCalendarDialog } from './CareCalendarDialog';
 export { BuildPlanDialog } from './BuildPlanDialog';
 export { AquariumSettingsDialog } from './AquariumSettingsDialog';
 export { AquariumGuideDialog } from './AquariumGuideDialog';
-export { ConflictDetailsDialog } from './ConflictDetailsDialog';
 export { TankRosterDialog } from './TankRosterDialog';

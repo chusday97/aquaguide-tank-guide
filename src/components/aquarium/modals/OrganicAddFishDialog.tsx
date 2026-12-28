@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { ResponsiveSideDrawer } from '@/src/components/common/ResponsiveSideDrawer';
 import { FluidHeightContainer } from '@/src/components/common/AquaMotionPrimitives';
+import { openGlobalSpeciesDetail } from '@/src/components/layout/GlobalSpeciesDetailModal';
 import type { LifeStage, SpeciesAdditionIntent } from '@/src/types';
 
 export interface OrganicAddFishDialogProps {
@@ -336,9 +337,9 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                   <button
                     type="button"
                     onClick={() => setFishSearchTerm('')}
-                    className="!h-auto !min-h-0 text-[11px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
+                    className="!h-auto !min-h-0 shrink-0 whitespace-nowrap text-[11.5px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
                   >
-                    清除
+                    {isEn ? 'Clear' : '清除'}
                   </button>
                 )}
               </div>
@@ -350,44 +351,61 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                     const isSelected = selectedAddFishItems.some((item: any) => item.fishId === fish.id);
                     const imgSrc = fish.imageUrl || fish.image || '';
                     return (
-                      <button
+                      <div
                         key={fish.id}
-                        type="button"
-                        onClick={() => toggleSelectedAddFish(fish)}
-                        className="flex !h-auto !min-h-0 w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-[#162A33]/[0.02] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 py-2.5 transition-colors hover:bg-[#162A33]/[0.02]"
                       >
-                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                        {/* Tap fish thumbnail/name -> open species detail on top without losing drawer state */}
+                        <button
+                          type="button"
+                          onClick={() => openGlobalSpeciesDetail(fish.id)}
+                          className="group flex !h-auto !min-h-0 min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
+                        >
                           {imgSrc ? (
                             <img
                               src={imgSrc}
                               alt={fish.name}
                               loading="lazy"
                               referrerPolicy="no-referrer"
-                              className="h-8 w-11 shrink-0 object-contain"
+                              className="h-8 w-11 shrink-0 object-contain transition-transform group-hover:scale-105"
                             />
                           ) : (
                             <span className="h-8 w-11 shrink-0" />
                           )}
                           <div className="min-w-0 flex-1">
-                            <div className={`truncate text-[13px] ${isSelected ? 'font-medium text-[#162A33]' : 'font-normal text-[#162A33]'}`}>
-                              {getSpeciesNameLocalized(fish, isEn)}
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className={`truncate text-[13px] group-hover:text-[#0369A1] transition-colors ${isSelected ? 'font-semibold text-[#162A33]' : 'font-medium text-[#162A33]'}`}>
+                                {getSpeciesNameLocalized(fish, isEn)}
+                              </span>
+                              <span className="shrink-0 text-[10.5px] text-[#0369A1]/80">
+                                {isEn ? 'Info ›' : '详情 ›'}
+                              </span>
                             </div>
                             <div className="truncate font-serif text-[10.5px] italic text-[#92A6B0]">
                               {fish.scientificName || fish.category}
                             </div>
                           </div>
-                        </div>
+                        </button>
 
-                        <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] transition-all ${
-                            isSelected
-                              ? 'bg-[#162A33] text-white'
-                              : 'border border-[#162A33]/20 text-transparent'
-                          }`}
+                        {/* Dedicated comfortable tap zone for selecting/deselecting */}
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectedAddFish(fish)}
+                          aria-label={isSelected ? (isEn ? 'Deselect species' : '取消选择') : (isEn ? 'Select species' : '选择该物种')}
+                          aria-pressed={isSelected}
+                          className="flex !h-9 !w-10 !min-h-0 shrink-0 items-center justify-end cursor-pointer"
                         >
-                          ✓
-                        </span>
-                      </button>
+                          <span
+                            className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] transition-all ${
+                              isSelected
+                                ? 'bg-[#162A33] text-white'
+                                : 'border border-[#162A33]/25 text-transparent hover:border-[#162A33]/60'
+                            }`}
+                          >
+                            ✓
+                          </span>
+                        </button>
+                      </div>
                     );
                   })
                 ) : (
@@ -414,13 +432,20 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                   </div>
 
                   <div className="divide-y divide-[#162A33]/[0.06]">
-                    {selectedAddFishDetails.map(({ item, fish }: any) => {
+                    {selectedAddFishDetails.map((entry: any) => {
+                      const item = entry?.item ?? entry;
+                      const fish = entry?.fish;
+                      if (!item || !fish) return null;
                       const stage = item.lifeStage || 'unknown';
                       return (
                         <div key={item.fishId} className="flex items-center justify-between gap-2 py-2.5">
-                          <span className="min-w-0 truncate text-[12.5px] font-medium text-[#162A33]">
+                          <button
+                            type="button"
+                            onClick={() => openGlobalSpeciesDetail(fish.id)}
+                            className="!h-auto !min-h-0 min-w-0 truncate text-left text-[12.5px] font-medium text-[#162A33] hover:text-[#0369A1] transition-colors cursor-pointer"
+                          >
                             {getSpeciesNameLocalized(fish, isEn)}
-                          </span>
+                          </button>
                           <div className="flex shrink-0 items-center gap-3.5">
                             <select
                               aria-label="成长阶段"

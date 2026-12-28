@@ -15,6 +15,34 @@ export type AquariumCompatibilityRiskGroup =
   | '混养风险'
   | '信息不足';
 
+export type StructuredTankRiskType =
+  | 'tank_length'
+  | 'tank_volume'
+  | 'schooling_group'
+  | 'temperature'
+  | 'ph_water'
+  | 'gh_hardness'
+  | 'predation_aggression'
+  | 'salinity_water_type'
+  | 'life_stage'
+  | 'missing_info'
+  | 'other';
+
+export type StructuredRiskAction =
+  | 'split_tank'
+  | 'add_buddies'
+  | 'adjust_temp'
+  | 'edit_tank_size'
+  | 'ask_aqua';
+
+export type StructuredRiskMetrics = {
+  current?: number;
+  required?: number;
+  min?: number;
+  max?: number;
+  unit: 'cm' | 'L' | 'tail' | '°C' | 'pH' | 'dGH';
+};
+
 export type AquariumCompatibilityRiskItem = {
   group: AquariumCompatibilityRiskGroup;
   severity: 'info' | 'warning' | 'danger';
@@ -29,7 +57,126 @@ export type AquariumCompatibilityRiskItem = {
   authority: 'canonical_compatibility';
   decisionStatus: CompatibilityDecision['status'];
   sourceRuleCodes: string[];
+  riskType: StructuredTankRiskType;
+  recommendedAction: StructuredRiskAction;
+  metrics?: StructuredRiskMetrics;
 };
+
+export function classifyCompatibilityRule(
+  ruleCode: string,
+  detail: string,
+  subjects: Array<{ id: string; name: string; quantity?: number }> = [],
+): {
+  riskType: StructuredTankRiskType;
+  recommendedAction: StructuredRiskAction;
+  metrics?: StructuredRiskMetrics;
+} {
+  const code = String(ruleCode || '').trim();
+
+  if (code === 'tank_length_below_species_minimum') {
+    const cmNums = detail.match(/(\d+(?:\.\d+)?)\s*cm/gi)?.map(s => Number(s.replace(/cm/i, '').trim())).filter(Number.isFinite) || [];
+    const required = cmNums[0];
+    const current = cmNums[1];
+    return {
+      riskType: 'tank_length',
+      recommendedAction: 'split_tank',
+      metrics: required != null || current != null ? { required, current, unit: 'cm' } : undefined,
+    };
+  }
+
+  if (code === 'tank_volume_below_species_minimum' || code.startsWith('bioload_screening_')) {
+    const literNums = detail.match(/(\d+(?:\.\d+)?)\s*L\b/gi)?.map(s => Number(s.replace(/L/i, '').trim())).filter(Number.isFinite) || [];
+    const required = literNums[0];
+    const current = literNums[1];
+    return {
+      riskType: 'tank_volume',
+      recommendedAction: 'split_tank',
+      metrics: required != null || current != null ? { required, current, unit: 'L' } : undefined,
+    };
+  }
+
+  if (
+    code === 'minimum_group_not_met'
+    || code === 'fin_nipping_group_pressure'
+    || code.startsWith('conspecific_group_')
+  ) {
+    const reqMatch = detail.match(/(\d+)\s*[条尾只]/);
+    const required = reqMatch ? Number(reqMatch[1]) : undefined;
+    const current = subjects[0]?.quantity;
+    return {
+      riskType: 'schooling_group',
+      recommendedAction: 'add_buddies',
+      metrics: required != null || current != null ? { current, required, unit: 'tail' } : undefined,
+    };
+  }
+
+  if (
+    code === 'temperature_range_conflict'
+    || code === 'tank_temperature_conflict'
+    || code === 'temperature_contextual_overlap'
+    || code === 'tank_temperature_contextual_caution'
+  ) {
+    const range = detail.match(/(\d+(?:\.\d+)?)\s*[–—\-~]\s*(\d+(?:\.\d+)?)/);
+    return {
+      riskType: 'temperature',
+      recommendedAction: 'adjust_temp',
+      metrics: range ? { min: Number(range[1]), max: Number(range[2]), unit: '°C' } : undefined,
+    };
+  }
+
+  if (code === 'ph_range_conflict' || code === 'ph_range_edge_overlap' || code === 'tank_ph_conflict') {
+    const range = detail.match(/(\d+(?:\.\d+)?)\s*[–—\-~]\s*(\d+(?:\.\d+)?)/);
+    return {
+      riskType: 'ph_water',
+      recommendedAction: 'ask_aqua',
+      metrics: range ? { min: Number(range[1]), max: Number(range[2]), unit: 'pH' } : undefined,
+    };
+  }
+
+  if (code === 'gh_range_conflict' || code === 'gh_range_edge_overlap' || code === 'tank_gh_outside_reviewed_range') {
+    const range = detail.match(/(\d+(?:\.\d+)?)\s*[–—\-~]\s*(\d+(?:\.\d+)?)/);
+    return {
+      riskType: 'gh_hardness',
+      recommendedAction: 'ask_aqua',
+      metrics: range ? { min: Number(range[1]), max: Number(range[2]), unit: 'dGH' } : undefined,
+    };
+  }
+
+  if (code === 'fry_predation_risk' || code === 'juvenile_predation_risk') {
+    return { riskType: 'life_stage', recommendedAction: 'split_tank' };
+  }
+
+  if (code === 'water_type_conflict' || code === 'candidate_tank_water_type_conflict') {
+    return { riskType: 'salinity_water_type', recommendedAction: 'split_tank' };
+  }
+
+  if (
+    code.startsWith('predation_')
+    || code.startsWith('territorial_')
+    || code === 'fin_nipping_target_vulnerability'
+    || code === 'species_tank_required'
+    || code === 'single_housing_required'
+    || code === 'conspecific_pair_aggression_context'
+    || code === 'breeding_territory_active'
+    || code.startsWith('pair_rule_')
+    || code === 'reviewed_pair_rule'
+    || code === 'observed_intervention'
+    || code === 'observed_emergency'
+  ) {
+    return { riskType: 'predation_aggression', recommendedAction: 'split_tank' };
+  }
+
+  if (code.endsWith('_missing') || code === 'species_evidence_unreviewed' || code === 'water_type_unknown') {
+    const isSizeMissing = code === 'tank_volume_missing' || code === 'tank_length_missing';
+    const isTempMissing = code === 'tank_temperature_missing';
+    return {
+      riskType: 'missing_info',
+      recommendedAction: isSizeMissing ? 'edit_tank_size' : isTempMissing ? 'adjust_temp' : 'ask_aqua',
+    };
+  }
+
+  return { riskType: 'other', recommendedAction: 'ask_aqua' };
+}
 
 export type AquariumCanonicalCompatibilityRiskState = {
   decision: CompatibilityDecision | null;
@@ -108,13 +255,17 @@ export const buildAquariumCompatibilityRiskItems = (
       action.observeAfterAction,
     ].filter((step): step is string => Boolean(step));
 
+    const subjects = subjectsForRule(decision, rule);
+    const detail = rule.evidence || action.primaryReason;
+    const structured = classifyCompatibilityRule(rule.code, detail, subjects);
+
     return {
       group: decision.status === 'insufficient_data' ? '信息不足' : groupForRule(rule.code),
       severity,
       title: rule.title || action.headline,
-      detail: rule.evidence || action.primaryReason,
+      detail,
       nextStep: action.immediateAction,
-      subjects: subjectsForRule(decision, rule),
+      subjects,
       actionSteps: Array.from(new Set(actions)),
       avoidActions: action.stopCondition ? [action.stopCondition] : [],
       primaryAction,
@@ -122,6 +273,9 @@ export const buildAquariumCompatibilityRiskItems = (
       authority: 'canonical_compatibility',
       decisionStatus: decision.status,
       sourceRuleCodes: Array.from(new Set([rule.code, ...action.sourceRuleCodes].filter(Boolean))),
+      riskType: structured.riskType,
+      recommendedAction: structured.recommendedAction,
+      metrics: structured.metrics,
     };
   });
 };

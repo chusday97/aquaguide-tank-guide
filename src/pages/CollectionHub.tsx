@@ -28,7 +28,8 @@ import { PageShell } from '../components/layout/PageShell';
 import { BackToTopButton } from '../components/common/BackToTopButton';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { careTopicsData } from '../data/careTopicsData';
-import { fishData } from '../data/fishData';
+import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../services/aquarium/clean-profile.service';
 import { getCareVisualSources } from '../lib/careVisual';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
 import { UnifiedSpeciesDetailDialog as SpeciesDetailDialog } from '../components/encyclopedia/UnifiedSpeciesDetailDialog';
@@ -94,14 +95,13 @@ const getSpecimenTags = (fish: Fish) => {
   } else if (fish.category) {
     tags.push(fish.category);
   }
-  if (fish.phLevel) {
-    tags.push();
-  } else if (fish.waterTemperature) {
-    tags.push(fish.waterTemperature);
+  const clean = getCleanSpeciesProfile(fish, false);
+  if (clean.hasTemp) {
+    tags.push(clean.tempText);
   }
-  if (fish.temperament === 'Peaceful') {
+  if (clean.temperamentKey === 'peaceful') {
     tags.push('温和群游');
-  } else if (fish.difficulty === 'Easy') {
+  } else if (clean.difficultyKey === 'easy') {
     tags.push('好养易活');
   } else if (fish.housingMode) {
     tags.push(fish.housingMode);
@@ -766,7 +766,7 @@ export default function CollectionHub() {
   return (
     <PageShell
       layoutMode="standard"
-      maxWidth="max-w-6xl"
+      maxWidth="max-w-7xl"
       className="collection-hub"
     >
       <div className="flex w-full min-w-0 flex-col gap-5">
@@ -835,13 +835,14 @@ export default function CollectionHub() {
         </div>
       </section>
 
-      {/* ─── 2. 点击大模块就地展开展示相应内容 (默认展示种草图鉴) ─── */}
-      <section data-collection-active-module-content className="w-full">
+      {/* ─── 2. 左右双栏主体：左侧模块内容，右侧纵向时光轴（移动端自动上下堆叠） ─── */}
+      <div className="grid w-full min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <section data-collection-active-module-content className="w-full min-w-0">
         {/* Module 1: 种草图鉴 (Wishlist - 标本台设计：小图封面 + 物种标签 + 标本编号) */}
         {activeModule === 'wishlist' && (
           wishlistFishes.length > 0 ? (
             <div className="space-y-3">
-              <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5" aria-label={isEn ? 'Species Wishlist Specimens' : '种草标本台'}>
+              <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-3.5" aria-label={isEn ? 'Species Wishlist Specimens' : '种草标本台'}>
                 {wishlistFishes.map((fish, idx) => {
                   const specimenTags = getSpecimenTags(fish);
                   return (
@@ -914,7 +915,7 @@ export default function CollectionHub() {
               </section>
             </div>
           ) : (
-            <section className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
+            <section className="flex min-h-[280px] lg:min-h-[340px] flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6F8] text-[#1E3F4B] shadow-2xs mb-3">
                 <Heart className="h-6 w-6" />
               </span>
@@ -939,183 +940,120 @@ export default function CollectionHub() {
 
         {/* Module 2: 养护收藏 (Care - 完整展示海报封面 896:1200 画幅无裁切) */}
         {activeModule === 'care' && (
-          <div className="rounded-[22px] border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-700 border border-sky-100 shadow-2xs">
-                  <BookOpenCheck className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="font-serif text-[15px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>{isEn ? 'Saved Care Guides' : '养护收藏锦囊'}</span>
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.2 rounded-full bg-slate-100 text-slate-600">
-                      {careTopics.length} 篇
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {isEn ? 'Quickly access essential water chemistry, disease prevention, and tank maintenance SOPs' : '水质防病调理实战档案，完整海报封面直观查阅'}
-                  </p>
-                </div>
+          careTopics.length === 0 ? (
+            <section className="flex min-h-[280px] lg:min-h-[340px] flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
+              <div className="h-12 w-12 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
+                <BookOpenCheck className="h-6 w-6 stroke-[1.5]" />
               </div>
+              <div className="text-[14px] font-bold text-slate-800">
+                {isEn ? 'No saved care guides yet' : '暂无收藏养护指南'}
+              </div>
+              <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
+                {isEn
+                  ? 'Save helpful disease diagnosis and water care guides from the Care Encyclopedia to read anytime.'
+                  : '浏览养护百科时收藏关键调理与病理指南，在此快速回查。'}
+              </p>
               <button
                 type="button"
                 onClick={() => navigate('/care')}
-                className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#1E3F4B] bg-[#EFF6F8] hover:bg-[#E3EDF1] border border-[#1E3F4B]/15 px-3 py-1.5 rounded-full transition-colors cursor-pointer shrink-0"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1E3F4B] text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-[#1E3F4B]/90 transition-all cursor-pointer"
               >
-                <Compass className="h-3.5 w-3.5" />
-                <span>{isEn ? 'Care Encyclopedia' : '养护百科'}</span>
+                <BookOpenCheck className="h-3.5 w-3.5" />
+                <span>{isEn ? 'Explore Care Encyclopedia' : '前往养护百科'}</span>
               </button>
-            </div>
-
-            {/* Content List: 完整展示封面画廊 */}
-            {careTopics.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center text-center">
-                <div className="h-12 w-12 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
-                  <BookOpenCheck className="h-6 w-6 stroke-[1.5]" />
-                </div>
-                <div className="text-[14px] font-bold text-slate-800">
-                  {isEn ? 'No saved care guides yet' : '暂无收藏养护指南'}
-                </div>
-                <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
-                  {isEn
-                    ? 'Save helpful disease diagnosis and water care guides from the Care Encyclopedia to read anytime.'
-                    : '浏览养护百科时收藏关键调理与病理指南，在此快速回查。'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/care')}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1E3F4B] text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-[#1E3F4B]/90 transition-all cursor-pointer"
+            </section>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4">
+              {careTopics.map(topic => (
+                <div
+                  key={topic.id}
+                  onClick={() => navigate(`/care/${topic.id}`)}
+                  className="group relative flex flex-col justify-between rounded-[22px] border border-slate-200/90 bg-white p-3 sm:p-3.5 shadow-2xs hover:border-[#1E3F4B]/35 hover:shadow-sm transition-all text-left overflow-hidden cursor-pointer"
                 >
-                  <BookOpenCheck className="h-3.5 w-3.5" />
-                  <span>{isEn ? 'Explore Care Encyclopedia' : '前往养护百科'}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-                {careTopics.map(topic => (
-                  <div
-                    key={topic.id}
-                    onClick={() => navigate(`/care/${topic.id}`)}
-                    className="group relative flex flex-col justify-between rounded-[22px] border border-slate-200/90 bg-white p-3 sm:p-3.5 shadow-2xs hover:border-[#1E3F4B]/35 hover:shadow-sm transition-all text-left overflow-hidden cursor-pointer"
-                  >
-                    {/* Full Cover Poster Box (896:1200 native uncropped aspect ratio) */}
-                    <div className="relative w-full aspect-[896/1200] overflow-hidden rounded-[16px] bg-slate-50 border border-slate-150/80 shrink-0">
-                      <img
-                        src={topic.imageUrl || getCareVisualSources(topic.imageUrl).thumbnail}
-                        alt={topic.title}
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-102"
-                        loading="lazy"
-                      />
-                      <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-white/92 backdrop-blur-xs px-2 py-0.5 text-[9px] font-bold text-sky-800 border border-sky-200/80 shadow-2xs">
-                        {topic.category || '养护实战'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const next = { ...careFavorites };
-                          delete next[topic.id];
-                          setCareFavorites(next);
-                          void getCurrentAquaGuideRepository().then(repo => repo.updateFavorite({ type: 'care', catalogKey: topic.id, title: topic.title, favorite: false }));
-                          showToast(isEn ? 'Removed from saved care guides' : '已取消养护收藏');
-                        }}
-                        className="absolute top-2 right-2 z-10 flex h-6.5 w-6.5 items-center justify-center rounded-full bg-white/92 text-rose-500 hover:bg-rose-50 transition-colors shadow-2xs cursor-pointer border border-rose-100"
-                        title={isEn ? 'Remove from favorites' : '取消收藏'}
-                        aria-label={isEn ? 'Remove from favorites' : '取消收藏'}
-                      >
-                        <Heart className="h-3.5 w-3.5 fill-rose-500" />
-                      </button>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="mt-2.5 flex-1 min-w-0">
-                      <h4 className="font-serif text-[14.5px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors truncate">
-                        {topic.title}
-                      </h4>
-                      <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-slate-500 font-medium">
-                        {topic.summary || '水族养护与防病实战参考指南'}
-                      </p>
-                    </div>
-
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[9.5px] font-mono text-slate-400">
-                        SOP 调理方案
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#1E3F4B]">
-                        <span>{isEn ? 'Read' : '查看'}</span>
-                        <ChevronRight className="h-3 w-3" />
-                      </span>
-                    </div>
+                  {/* Full Cover Poster Box (896:1200 native uncropped aspect ratio) */}
+                  <div className="relative w-full aspect-[896/1200] overflow-hidden rounded-[16px] bg-slate-50 border border-slate-150/80 shrink-0">
+                    <img
+                      src={topic.imageUrl || getCareVisualSources(topic.imageUrl).thumbnail}
+                      alt={topic.title}
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-102"
+                      loading="lazy"
+                    />
+                    <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-white/92 backdrop-blur-xs px-2 py-0.5 text-[9px] font-bold text-sky-800 border border-sky-200/80 shadow-2xs">
+                      {topic.category || '养护实战'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const next = { ...careFavorites };
+                        delete next[topic.id];
+                        setCareFavorites(next);
+                        void getCurrentAquaGuideRepository().then(repo => repo.updateFavorite({ type: 'care', catalogKey: topic.id, title: topic.title, favorite: false }));
+                        showToast(isEn ? 'Removed from saved care guides' : '已取消养护收藏');
+                      }}
+                      className="absolute top-2 right-2 z-10 flex h-6.5 w-6.5 items-center justify-center rounded-full bg-white/92 text-rose-500 hover:bg-rose-50 transition-colors shadow-2xs cursor-pointer border border-rose-100"
+                      title={isEn ? 'Remove from favorites' : '取消收藏'}
+                      aria-label={isEn ? 'Remove from favorites' : '取消收藏'}
+                    >
+                      <Heart className="h-3.5 w-3.5 fill-rose-500" />
+                    </button>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+
+                  {/* Card Body */}
+                  <div className="mt-2.5 flex-1 min-w-0">
+                    <h4 className="font-serif text-[14.5px] font-bold text-slate-900 group-hover:text-[#1E3F4B] transition-colors truncate">
+                      {topic.title}
+                    </h4>
+                    <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-slate-500 font-medium">
+                      {topic.summary || '水族养护与防病实战参考指南'}
+                    </p>
+                  </div>
+
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[9.5px] font-mono text-slate-400">
+                      SOP 调理方案
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#1E3F4B]">
+                      <span>{isEn ? 'Read' : '查看'}</span>
+                      <ChevronRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
         )}
 
-        {/* Module 3: 生命纪念 (Memorial - 包含主动登记死亡留痕入口) */}
+        {/* Module 3: 生命纪念 (Memorial) */}
         {activeModule === 'memorial' && (
-          <div className="rounded-[22px] border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs">
-            {/* Header with "+ 登记离世" button */}
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-stone-600 border border-stone-200 shadow-2xs text-sm">
-                  🕯️
-                </span>
-                <div>
-                  <h3 className="font-serif text-[15px] font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>{isEn ? 'Life Memorials' : '生命纪念留痕'}</span>
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.2 rounded-full bg-slate-100 text-slate-600">
-                      {memorials.length} 条
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {isEn ? 'Silent records & memories of departed creatures' : '生息留痕与守护复盘，铭刻生命轨迹'}
-                  </p>
-                </div>
+          memorials.length === 0 ? (
+            <section className="flex min-h-[280px] lg:min-h-[340px] flex-col items-center justify-center rounded-[24px] border border-dashed border-slate-200 bg-white/90 px-5 py-12 text-center shadow-2xs">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500 mb-3 text-xl">
+                🕯️
+              </span>
+              <div className="text-[14px] font-bold text-slate-800">
+                {isEn ? 'No memorial records yet' : '暂无离世纪念记录'}
               </div>
+              <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
+                {isEn
+                  ? 'Records of departed fish and their keeping history will be preserved here peacefully.'
+                  : '游鱼沉静，岁月有光。记录物种生老病死，为曾陪伴的生灵保留一份温存记忆。'}
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setMemorialTargetFish(historySpecies[0] || fishData[0]);
                   setIsRecordMemorialModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1 text-[11.5px] font-bold text-stone-800 bg-stone-100 hover:bg-stone-200 border border-stone-200 px-3 py-1.5 rounded-full transition-colors cursor-pointer shrink-0"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-stone-800 text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-stone-900 transition-all cursor-pointer"
               >
                 <span>🕯️</span>
-                <span>{isEn ? 'Record Memorial' : '+ 登记离世物种'}</span>
+                <span>{isEn ? 'Record First Departure' : '立即登记物种离世'}</span>
               </button>
-            </div>
-
-            {/* Memorial List */}
-            {memorials.length === 0 ? (
-              <div className="py-12 flex flex-col items-center justify-center text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500 mb-3 text-xl">
-                  🕯️
-                </span>
-                <div className="text-[14px] font-bold text-slate-800">
-                  {isEn ? 'No memorial records yet' : '暂无离世纪念记录'}
-                </div>
-                <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
-                  {isEn
-                    ? 'Records of departed fish and their keeping history will be preserved here peacefully.'
-                    : '游鱼沉静，岁月有光。记录物种生老病死，为曾陪伴的生灵保留一份温存记忆。'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMemorialTargetFish(historySpecies[0] || fishData[0]);
-                    setIsRecordMemorialModalOpen(true);
-                  }}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-stone-800 text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-stone-900 transition-all cursor-pointer"
-                >
-                  <span>🕯️</span>
-                  <span>{isEn ? 'Record First Departure' : '立即登记物种离世'}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            </section>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">
                 {memorials.map(record => {
                   const fish = fishData.find(f => f.id === record.fishId);
                   return (
@@ -1158,29 +1096,44 @@ export default function CollectionHub() {
                   );
                 })}
               </div>
-            )}
-          </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMemorialTargetFish(historySpecies[0] || fishData[0]);
+                    setIsRecordMemorialModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11.5px] font-bold text-stone-700 bg-stone-100/90 hover:bg-stone-200/80 border border-stone-200/80 px-3 py-1.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>🕯️</span>
+                  <span>{isEn ? 'Record Memorial' : '+ 登记离世物种'}</span>
+                </button>
+              </div>
+            </div>
+          )
         )}
       </section>
 
-      {/* ─── 3. 岁月长河 · 竖向历史履历时间轴 (全宽展示在下方) ─── */}
-      <section className="w-full">
+      {/* ─── 3. 岁月长河 · 竖向历史履历时间轴 (桌面端固定在右侧栏，移动端位于下方) ─── */}
+      <aside className="w-full min-w-0 lg:sticky lg:top-20">
         
         {/* ════════ 岁月长河 · 历史履历（提供 3 种展示方案自由切换） ════════ */}
-        <div data-collection-shelf="history-timeline" className="rounded-[22px] border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs flex flex-col justify-between">
+        <div data-collection-shelf="history-timeline" className="rounded-[22px] border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs flex flex-col justify-between lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <div>
             {/* Header: 方案一 时光轴 · 纯净中性风格无标签绿 */}
-            <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-600 font-bold text-sm">⏳</span>
-                <h3 className="font-serif text-[15px] font-bold text-slate-900">
-                  {isEn ? 'Keeping History' : '生息变迁 · 历史履历'}
-                </h3>
-                <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60">
+            <div className="pb-3.5 mb-4 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-slate-600 font-bold text-sm shrink-0">⏳</span>
+                  <h3 className="font-serif text-[15px] font-bold text-slate-900 truncate">
+                    {isEn ? 'Keeping History' : '生息变迁 · 历史履历'}
+                  </h3>
+                </div>
+                <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/60 shrink-0">
                   {isEn ? 'Timeline' : '纵向时光轴'}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-slate-400 hidden sm:block">
+              <p className="mt-1.5 text-[11px] font-medium text-slate-400">
                 {isEn ? 'Continuous vertical timeline of additions and memorials' : '连续记录迎新与离世轨迹'}
               </p>
             </div>
@@ -1476,7 +1429,8 @@ export default function CollectionHub() {
           </div>
         </div>
 
-      </section>
+      </aside>
+      </div>
 
       {/* ════════ CANONICAL SPECIES DETAIL DIALOG (还原官方原生物种详情弹窗 · 完整死亡标记联动) ════════ */}
       <SpeciesDetailDialog

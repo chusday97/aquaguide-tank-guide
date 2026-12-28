@@ -44,6 +44,7 @@ import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailConten
 import { ResilientImage } from '../components/common/ResilientImage';
 import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
 import { SpeciesSpecBar } from '../components/encyclopedia/SpeciesSpecBar';
+import { getCleanSpeciesProfile } from '../services/aquarium/clean-profile.service';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
 import {
   evaluateSpeciesForAquarium,
@@ -322,17 +323,15 @@ const renderSpeciesEditorialChips = (
   isEn: boolean
 ) => {
   const { needsHeater, needsOxygen } = getSpeciesEquipmentTags(fish, theme.tempRange);
-  const tempRaw = String(fish.temperament || '');
-  const temperamentChip = /aggressive|凶猛|好斗|攻击/i.test(tempRaw) && !/semi|半|领地/i.test(tempRaw)
-    ? { label: isEn ? 'Aggressive' : '凶猛', cls: 'bg-rose-50 text-rose-700' }
-    : /peaceful|温和|温顺/i.test(tempRaw)
-      ? { label: isEn ? 'Peaceful' : '温和', cls: 'bg-[#F0F5F6] text-[#1E3F4B]' }
-      : { label: isEn ? 'Territorial' : '有领地性', cls: 'bg-amber-50 text-amber-700' };
-  const difficultyLabel = fish.difficulty === 'Easy'
+  const cleanProfile = getCleanSpeciesProfile(fish, isEn);
+  const temperamentChip = cleanProfile.temperamentKey === 'aggressive'
+    ? { label: cleanProfile.temperamentLabel, cls: 'bg-rose-50 text-rose-700' }
+    : cleanProfile.temperamentKey === 'peaceful'
+      ? { label: cleanProfile.temperamentLabel, cls: 'bg-[#F0F5F6] text-[#1E3F4B]' }
+      : { label: cleanProfile.temperamentLabel, cls: 'bg-amber-50 text-amber-700' };
+  const difficultyLabel = cleanProfile.difficultyKey === 'easy'
     ? (isEn ? 'Easy' : '易养')
-    : fish.difficulty === 'Medium'
-      ? (isEn ? 'Medium' : '中等')
-      : (isEn ? 'Hard' : '较难');
+    : cleanProfile.difficultyLabel;
 
   return (
     <div className="flex min-h-[26px] flex-wrap items-center gap-1.5">
@@ -599,7 +598,7 @@ const getSpeciesFitText = (fish: Fish) => {
   ].filter(Boolean);
   const unsuitable = [
     housing.solitaryRequired ? '混养缸' : null,
-    fish.temperament !== 'Peaceful' ? '长鳍慢游鱼' : null,
+    getCleanSpeciesProfile(fish, false).temperamentKey !== 'peaceful' ? '长鳍慢游鱼' : null,
     // Without a reviewed equipment prescription, do not infer an unsuitable heater condition.
   ].filter(Boolean);
   return {
@@ -2220,33 +2219,7 @@ export default function Encyclopedia() {
           }}
         />
       ) : viewMode === 'browse' ? (
-      <div className="flex flex-col gap-2 md:gap-4 max-w-[1440px] mx-auto w-full pt-1 md:pt-0 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-12">
-      {/* ─── Compact Desktop Utility Row (No duplicate giant title below GlobalBrandHeader) ─── */}
-      {!isDetailDrawerOpen && (
-        <div className="hidden md:flex items-center justify-between gap-4 pt-2">
-          <p className="text-[12.5px] text-[#7B929C]">
-            {isEn
-              ? `Browse ${allFishes.length + publicIdentitySpecies.length} species · Water parameters, temperament & compatibility`
-              : `收录 ${allFishes.length + publicIdentitySpecies.length} 种水族生物 · 按水温、习性与缸型快速筛选`}
-          </p>
-          <button
-            type="button"
-            onClick={() => openGlobalCompatibilityModal(calculatorSpeciesIds)}
-            aria-label={isEn ? 'Compatibility' : '测混养'}
-            title={isEn ? 'Compatibility' : '测混养'}
-            className="relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#F2F7FA] px-3.5 text-[12px] font-medium text-[#162A33] hover:bg-[#E6F1F7] active:scale-95 transition-all cursor-pointer"
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5 text-[#35505B]" />
-            <span>{isEn ? 'Mix Check' : '测混养'}</span>
-            {calculatorSpeciesIds.length > 0 && (
-              <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9.5px] font-mono font-bold text-white">
-                {calculatorSpeciesIds.length}
-              </span>
-            )}
-          </button>
-        </div>
-      )}
-
+      <div className="flex flex-col gap-2 md:gap-4 max-w-[1440px] mx-auto w-full pt-1 md:pt-2 pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-12">
         <div
           id="atlas-toolbar"
           data-workspace-sticky="true"
@@ -3150,7 +3123,8 @@ export default function Encyclopedia() {
                           {getDifficultyLabel(selectedGroupVariant.difficulty)}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-medium text-slate-700">
-                          {selectedGroupVariant.waterType === 'saltwater' || isSaltwaterSpecies(selectedGroupVariant) ? (isEn ? 'Marine' : '海水') : selectedGroupVariant.waterType === 'brackish' ? (isEn ? 'Brackish' : '汽水') : (isEn ? 'Freshwater' : '淡水')} · {selectedGroupVariant.temperament === 'Peaceful' ? (isEn ? 'Peaceful' : '温和') : selectedGroupVariant.temperament === 'Aggressive' ? (isEn ? 'Aggressive' : '好斗') : (isEn ? 'Territorial' : '有领地性')}                        </span>
+                          {selectedGroupVariant.waterType === 'saltwater' || isSaltwaterSpecies(selectedGroupVariant) ? (isEn ? 'Marine' : '海水') : selectedGroupVariant.waterType === 'brackish' ? (isEn ? 'Brackish' : '汽水') : (isEn ? 'Freshwater' : '淡水')} · {getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn)).temperamentLabel}
+                        </span>
                         {(() => {
                           const temp = getCompatibilitySpeciesOverview(selectedGroupVariant).reviewedRanges.temperature;
                           if (!temp) return null;
@@ -3349,13 +3323,12 @@ export default function Encyclopedia() {
                         tank_size: minTank ? `≥${minTank}L` : undefined,
                         adult_size: adult?.max ? (minReportedMaxLength ? `≥${adult.max} cm` : `${adult.min ? `${adult.min}–` : ''}${adult.max} cm`) : undefined,
                       };
+                      const cleanProfile = getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn));
                       const catalogFallback: Partial<Record<Field, string>> = {
-                        temperature: selectedGroupVariant.waterTemperature || undefined,
-                        ph: selectedGroupVariant.phLevel ? (selectedGroupVariant.phLevel.toLowerCase().startsWith('ph') ? selectedGroupVariant.phLevel : `pH ${selectedGroupVariant.phLevel}`) : undefined,
-                        tank_size: selectedGroupVariant.tankSize || undefined,
-                        temperament: selectedGroupVariant.temperament
-                          ? (isEn ? selectedGroupVariant.temperament : ({ Peaceful: '温和', 'Semi-aggressive': '半攻击性', Aggressive: '偏凶猛' } as Record<string, string>)[selectedGroupVariant.temperament] || selectedGroupVariant.temperament)
-                          : undefined,
+                        temperature: cleanProfile.hasTemp ? cleanProfile.tempText : undefined,
+                        ph: cleanProfile.phText || undefined,
+                        tank_size: cleanProfile.tankSizeText || undefined,
+                        temperament: cleanProfile.temperamentLabel,
                       };
                       const fields: Array<{key:Field,label:string,full?:boolean}> = [
                         {key:'temperature',label:isEn?'🌡️ Temperature':'🌡️ 适宜水温'},
@@ -3952,7 +3925,7 @@ export default function Encyclopedia() {
                             {atlasHousingMode || '自然生息'}
                           </span>
                           <span className="text-[10.5px] font-semibold text-slate-800">
-                            {getSpeciesRole(selectedGroupVariant)} · {selectedGroupVariant.temperament === 'Peaceful' ? '性格温顺' : selectedGroupVariant.temperament === 'Aggressive' ? '具攻击性' : '领地意识明显'}
+                            {getSpeciesRole(selectedGroupVariant)} · {getCleanSpeciesProfile(selectedGroupVariant, Boolean(isEn)).temperamentDetailLabel}
                           </span>
                         </div>
                         <p className="text-[10.5px] text-slate-600 leading-relaxed">

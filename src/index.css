@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../.worktrees";
+@source not "../dist";
 @import "./styles/typography-system.css";
 
 .workspace-section-highlight {
@@ -1647,13 +1649,6 @@ body.modal-open {
 [role="dialog"] * {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
-}
-
-input,
-textarea,
-select,
-button {
-  font-size: 16px;
 }
 
 input,

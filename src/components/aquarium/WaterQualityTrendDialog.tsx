@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Check } from 'lucide-react';
 import type { Aquarium } from '../../types';
-import { fishData } from '../../data/fishData';
+import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import { ElasticSlider } from '../common/AquaMotionPrimitives';
 
@@ -158,11 +159,12 @@ export function WaterQualityTrendDialog({
       .slice(0, 3)
       .map(([id, qty]) => {
         const info = fishData.find((x) => x.id === id || x.name === id);
+        const clean = info ? getCleanSpeciesProfile(info, isEn) : null;
         return {
           id,
           name: info?.name || id,
           qty,
-          tempRange: info?.waterTemperature || '',
+          tempRange: clean?.hasTemp ? clean.tempText : '',
           img: info ? getSpeciesDisplayImage(info) : null,
         };
       });

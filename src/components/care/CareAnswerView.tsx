@@ -115,10 +115,17 @@ export function CareAnswerView({ answer, currentQuestion, isEn, hideFollowUp = f
         [/升|尺寸|空间|密度/, '📏 我这个缸最多还能再加几条鱼？'],
       ];
 
+      // Strip trailing boilerplate disclaimers ("温馨提示：请结合实际水温与水质...")
+      // so template words never trigger irrelevant temp/water-change follow-up chips.
+      const coreTextForMatching = bodyText
+        .split(/\n+/)
+        .filter((line) => !/^(?:温馨提示|注意事项|免责声明)[：:]/u.test(line.trim()))
+        .join('\n');
+
       const result = [...cleaned];
       for (const [pattern, suggestion] of candidates) {
         if (result.length >= 2) break;
-        if (pattern.test(bodyText) && !isSameAsCurrent(suggestion) && !result.some(item => item === suggestion)) {
+        if (pattern.test(coreTextForMatching) && !isSameAsCurrent(suggestion) && !result.some(item => item === suggestion)) {
           result.push(suggestion);
         }
       }

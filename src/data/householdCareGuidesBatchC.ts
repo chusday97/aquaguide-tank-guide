@@ -114,14 +114,14 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     observation:
       '每天检查伤口、呼吸和隔板两侧行为；伤口扩散、呼吸异常或无法游动时及时求助。未确认混养条件合适前不重新合缸。',
     observationEn:
-      'Check wounds, breathing and behavior across the divider daily; seek prompt help for spreading injury, breathing problems or inability to swim. Do not reunite fish until compatibility is established.',
+      'Check wounds, breathing and behavior daily across the breeder box; ask a trusted local fish store or experienced keeper for spreading injury or breathing problems. Do not reunite fish until compatibility is sorted out.',
     steps: [
       {
         step: 1,
         title: '立刻用隔板或隔离盒分开',
         titleEn: 'Separate Fighters Immediately',
         how: '立即分开：用带孔透水的缸内隔离盒，或把弱鱼轻放到浮在主缸水面的干净小塑料盒里；检查伤情：留意破鳍、掉鳞、出血和呼吸；保持打氧：确保水流通畅、温度平稳。',
-        howEn: 'Separate now with a secure divider allowing water exchange or a prepared stable aerated filtered tank; Check wounds, scale loss, bleeding and breathing; Maintain suitable water, temperature and oxygen on both sides.',
+        howEn: 'Separate now using a slotted in-tank breeder box or clean floating plastic cup in the main tank; Check wounds, scale loss, bleeding and breathing; Keep steady temperature and oxygen.',
         why: '先物理隔开才能立刻止损，避免弱鱼一直挨打受伤加重。',
         whyEn: 'Immediate separation stops further injury and gives the weak fish rest.',
       },
@@ -244,11 +244,11 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     title: '鱼突然打转、翻滚失衡',
     titleEn: 'Fish Spinning, Tumbling, or Losing Balance',
     cardExcerpt: '突然打转失衡先保打氧、防撞伤并查温度过滤，严重立即求助。',
-    cardExcerptEn: 'For sudden spinning, maintain aeration, prevent injury and test water; seek urgent help for severe or ongoing signs.',
+    cardExcerptEn: 'For sudden spinning, keep aeration strong, prevent injury and check heater/filter; ask for help if severe.',
     summary:
       '突然持续打转或翻滚失衡可能是紧急异常。先维持打氧、避免撞伤并排查温度和过滤，持续或严重失衡及时求助。',
     summaryEn:
-      'Sudden persistent spinning or rolling can be urgent. Maintain aeration, prevent injury and test water first; record signs without delaying care and seek prompt help for severe or ongoing imbalance.',
+      'Sudden persistent spinning or rolling can be urgent. Keep aeration strong, prevent injury and check temperature and filter first; ask for help promptly if it continues.',
     avoid:
       '别急着乱下重药或用力去抓正在打转的鱼，也别把它跟凶猛的鱼放一起，免得它失去平衡时被别的鱼啄伤或咬尾巴。',
     avoidEn:
@@ -281,7 +281,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         title: '严重或持续打转立即求助',
         titleEn: 'Seek urgent help for severe or persistent spinning',
         how: '安全隔离：只有怕撞伤或被欺负时才轻放进缸内隔离盒；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时咨询靠谱水族店或资深鱼友。',
-        howEn: 'Separate safely: move only when it reduces harm and a stable matched tank is ready; Avoid trial treatment: do not guess medications or salt or treat fasting as a cure; Seek urgent help: contact an aquatic veterinarian for persistent rolling, inability to swim normally or respiratory distress.',
+        howEn: 'Separate safely: move into an in-tank breeder box only if it prevents injury; Avoid trial treatment: do not guess medications or salt; Seek help: share clear video with a trusted local fish store or experienced keeper for persistent rolling or breathing trouble.',
         why: '持续失衡可能需要紧急诊断，不应为观察视频或试药耽误。',
         whyEn: 'Persistent loss of balance may need urgent diagnosis; recording or trying treatment should not delay help.',
       },
@@ -292,7 +292,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     title: '鱼头朝下悬停、浮力异常',
     titleEn: 'Head-Down Hovering & Balance Issues',
     cardExcerpt: '核对是否饭后出现与鱼种习性，先查水质，持续异常及时求助。',
-    cardExcerptEn: 'Check timing and normal species behavior, test water first, and seek help for persistent abnormal posture.',
+    cardExcerptEn: 'Check timing and normal species posture first; seek help for persistent abnormal swimming.',
     summary:
       '鱼老是头朝下、尾巴往上浮，或者要一直拼命划水才能稳住身体，先看看是不是饭后吞气，同时排查水质、温度和打氧有没有出问题。',
     summaryEn:
@@ -340,7 +340,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     title: '小鱼苗夹尾无力（针尾）',
     titleEn: 'Fry Clamped Tails & Weakness',
     cardExcerpt: '先查水温和打氧，同温轻换1/4，稳住温度别太挤。',
-    cardExcerptEn: 'Test water right away, do gentle 1/4 changes, ease crowding, and keep steady warmth.',
+    cardExcerptEn: 'Check warmth and oxygen first, do gentle 1/4 changes, and ease crowding.',
     summary:
       '小鱼苗尾巴夹成细细一根、在水面或缸底无力打晃，说明环境压力很大。赶紧先查温度和打氧，勤做轻柔换水、别养太挤，先把水稳干净。',
     summaryEn:
@@ -352,7 +352,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     observation:
       '每天记录鱼苗摄食、尾鳍与受影响数量；持续衰弱、多鱼快速恶化或死亡时尽快拍清视频咨询靠谱水族店或资深鱼友。',
     observationEn:
-      'Track fry intake, fin posture and affected numbers daily and retest water; seek prompt qualified help for ongoing weakness, rapid group deterioration or deaths.',
+      'Track fry intake, fin posture and affected numbers daily; share clear video with a trusted local fish store or experienced keeper for ongoing weakness or losses.',
     steps: [
       {
         step: 1,
@@ -388,7 +388,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     title: '鱼越来越瘦、背脊变尖',
     titleEn: 'Thin Fish & Sunken Belly (Knifeback)',
     cardExcerpt: '记录摄食、体形和便便，保持水质干净，持续消瘦及时求助。',
-    cardExcerptEn: 'Record feeding, body condition and feces, test water and promptly assess ongoing weight loss.',
+    cardExcerptEn: 'Record feeding, body condition and feces, keep water clean and ask for help for ongoing weight loss.',
     summary:
       '鱼后背变薄、肚子凹进去，哪怕还能吃东西也慢慢消瘦，别急着自己乱喂驱虫药。先记录吃食和便便情况，把弱鱼护好并测清缸里水质。',
     summaryEn:

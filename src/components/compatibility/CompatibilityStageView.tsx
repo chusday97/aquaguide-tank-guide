@@ -4,6 +4,7 @@ import type { Aquarium, Fish } from '../../types';
 import type { TankCompatibilityStatus } from '../../services/compatibility/compatibility.service';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import { getCompatibilitySpeciesOverview } from '../../services/compatibility/compatibility-species-overview.service';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 export type StageAlternativeOption = {
   species: Fish;
   temperatureOverlap: [number, number];
@@ -100,7 +101,7 @@ const getFishBadge = (
       if (r.min >= 26 && avgOtherMax <= 24)
         return { text: isEn ? `🔥 Warm ≥${r.min}°C` : `🔥 喜暖 ≥${r.min}°C`, tone: 'warn', removable: true };
     }
-  }  if (fish.temperament === 'Aggressive' && getCompatibilitySpeciesOverview(fish).temperament.reviewed) {    return { text: isEn ? '⚡ Aggressive' : '⚡ 偏凶爱追', tone: level === 'not_recommended' ? 'bad' : 'warn', removable: true };
+  }  if (getCleanSpeciesProfile(fish).temperamentKey === 'aggressive' && getCompatibilitySpeciesOverview(fish).temperament.reviewed) {    return { text: isEn ? '⚡ Aggressive' : '⚡ 偏凶爱追', tone: level === 'not_recommended' ? 'bad' : 'warn', removable: true };
   }
   if (conflictFishIds.has(fish.id)) {
     return {
@@ -657,19 +658,19 @@ export function CompatibilityStageView({
                         {fish.name}
                       </div>
                       <div data-reviewed-temp={String(overview.temperature.reviewed)} data-reviewed-ph={String(overview.ph.reviewed)} className="text-[13px] text-slate-500 mt-0.5 truncate">
-                        {overview.temperature.reviewed
-                          ? overview.temperature.value
-                          : (fish.waterTemperature ? `${fish.waterTemperature}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'Temp —' : '水温待补'))}
-                        {' · '}
-                        {overview.ph.reviewed
-                          ? `pH ${overview.ph.value}`
-                          : (fish.phLevel ? `pH ${fish.phLevel}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'pH —' : 'pH 待补'))}
-                        {' · '}
-                        {layerLabel}
-                        {' · '}
-                        {overview.temperament.reviewed
-                          ? overview.temperament.value
-                          : (overview.temperament.value !== '待核验' ? `${overview.temperament.value}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'Behavior —' : '习性待补'))}
+                        {(() => {
+                          const clean = getCleanSpeciesProfile(fish, isEn);
+                          const tempLabel = overview.temperature.reviewed
+                            ? overview.temperature.value
+                            : (clean.hasTemp ? `${clean.tempText}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'Temp —' : '水温待补'));
+                          const phLabel = overview.ph.reviewed
+                            ? `pH ${overview.ph.value}`
+                            : (clean.phText ? `${clean.phText}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'pH —' : 'pH 待补'));
+                          const behavLabel = overview.temperament.reviewed
+                            ? overview.temperament.value
+                            : (overview.temperament.value !== '待核验' ? `${overview.temperament.value}${isEn ? ' (ref)' : '(参考)'}` : (isEn ? 'Behavior —' : '习性待补'));
+                          return `${tempLabel} · ${phLabel} · ${layerLabel} · ${behavLabel}`;
+                        })()}
                       </div>                    </div>
                   </button>
                   {onUpdateQuantity && (
