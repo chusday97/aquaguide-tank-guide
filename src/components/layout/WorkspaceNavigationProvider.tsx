@@ -120,11 +120,16 @@ const focusAndHighlight = (element: HTMLElement) => {
   const hadTabIndex = element.hasAttribute('tabindex');
   if (!hadTabIndex) element.setAttribute('tabindex', '-1');
 
-  element.classList.add('workspace-section-highlight');
+  const skipVisualOutline = element.id === 'atlas-grid';
+  if (!skipVisualOutline) {
+    element.classList.add('workspace-section-highlight');
+  }
   element.focus({ preventScroll: true });
 
   window.setTimeout(() => {
-    element.classList.remove('workspace-section-highlight');
+    if (!skipVisualOutline) {
+      element.classList.remove('workspace-section-highlight');
+    }
     if (!hadTabIndex) element.removeAttribute('tabindex');
   }, 1200);
 };

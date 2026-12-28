@@ -2296,8 +2296,8 @@ export default function Encyclopedia() {
                   { key: '新手好养', label: isEn ? 'Easy' : '新手' },
                   { key: '小缸适合', label: isEn ? 'Nano' : '小缸' },
                   { key: '适合草缸', label: isEn ? 'Planted' : '草缸' },
-                  { key: '清洁工具', label: isEn ? 'Algae' : '除藻' },
-                  { key: '观赏鱼', label: isEn ? 'Peaceful' : '观赏' },
+                  { key: '除藻', label: isEn ? 'Algae' : '除藻' },
+                  { key: '观赏鱼', label: isEn ? 'Fish' : '观赏' },
                 ].map(opt => {
                   const isActive = opt.key === '全部' ? !activeFilters.functionTag : activeFilters.functionTag === opt.key;
                   return (
@@ -2357,7 +2357,7 @@ export default function Encyclopedia() {
           <div ref={inlineFilterHostRef} className="w-full" />
         </div>
 
-        <div id="atlas-grid" className="mt-4 grid scroll-mt-[calc(204px+env(safe-area-inset-top))] md:scroll-mt-[156px] grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 w-full px-0">
+        <div id="atlas-grid" className="mt-4 grid scroll-mt-[calc(204px+env(safe-area-inset-top))] md:scroll-mt-[156px] grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 w-full px-0 focus:outline-none">
           {pagedAtlasItems.map((item) => {
             if (item.kind === 'identity') {
               return <PublicIdentitySpeciesCard
