@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-17",
+  "authoritative_root": "/Users/chuchu/aquaguide-admin-content-v0",
+  "current_git_head": "e446d9876714898e6aca72c83b09154abd9db3d2",
+  "ui_policy": "user-approved Gemini UI is protected; no overwrite without page-specific acceptance",
+  "execution_policy": "all new Aqua source and project progress go to authoritative_root; historical directories are non-authoritative sources",
+  "completed_sources": [
+    {
+      "source": "/Users/chuchu/Documents/New project/n8n/deployment/private/aqua-v5-acceptance-worktree",
+      "files_verified": 5,
+      "tracked_source_git_head": "e446d9876714898e6aca72c83b09154abd9db3d2",
+      "destination": ".ai/legacy-execution-snapshots/v5-20261114/",
+      "source_removed": true
+    },
+    {
+      "source": "/Users/chuchu/aqua-acceptance-shot",
+      "files_verified": 63,
+      "destination": "docs/legacy-evidence/20261117/aqua-acceptance-shot/",
+      "source_removed": true
+    },
+    {
+      "source": "/Users/chuchu/Documents/New project/.worktree-safety-archive",
+      "files_verified": 42,
+      "destination": "docs/legacy-evidence/20261117/worktree-safety-archive/",
+      "source_removed": true
+    }
+  ],
+  "archived_but_originals_retained": [
+    {
+      "source": "/Users/chuchu/.evalpilot-local/projects/aquaguide-frontend",
+      "files_verified": 155,
+      "destination": "docs/legacy-evidence/20261117/evalpilot-aquaguide-frontend/",
+      "blocker": "EvalPilot registry still references old projectRoot/outputDir"
+    },
+    {
+      "source": "/Users/chuchu/Documents/New project/aquaguide_frontend",
+      "different": 243,
+      "unique": 105,
+      "blocker": "historic Git/UI/SEO sources and EvalPilot projectRoot; approved Gemini UI parity not complete"
+    },
+    {
+      "source": "/Users/chuchu/Documents/New project/aquaguide-species-seo-preview",
+      "different": 234,
+      "unique": 61,
+      "source_diff_patch": "docs/legacy-evidence/20261117/seo-worktree-3-uncommitted-20261117.patch",
+      "blocker": "3 uncommitted source edits, SEO UI active history, no parity approval"
+    }
+  ],
+  "progress_conflict": {
+    "source_generation": 2,
+    "source_status": "historical PASS",
+    "canonical_generation": 14,
+    "canonical_status": "SCOPE_VIOLATION/BLOCKED",
+    "historical_state_snapshot": ".ai/legacy-execution-snapshots/v5-20261114/AQUA_V5_STAGE_STATE.json"
+  },
+  "acceptance": {
+    "single_mainline_target": "established",
+    "full_source_merge": "incomplete",
+    "gemini_page_parity": "not_verified",
+    "rag": "HOLD",
+    "git_pushed": false,
+    "production_changed": false
+  },
+  "evidence_manifest": "docs/AQUA_SINGLE_MAINLINE_LOCAL_FILE_INVENTORY_20261117.json"
+}

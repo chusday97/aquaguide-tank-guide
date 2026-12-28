@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "stageId": "AQUA-RAG-M0-RESUME-01",
+  "authority": ".ai/ACTIVE_STAGE_CONTRACT.md",
+  "parentStatus": "FAILED",
+  "productionStatus": "BLOCKED",
+  "protectedSha256": {
+    "FROZEN.yaml": "2bd9eb69492cee76542ddd5eda26a005844098bf4ab4dacd0e97ade9c6864452",
+    ".ai/ACTIVE_STAGE_CONTRACT.md": "9ac6258c8fb844df2e08f96f2303e121a24a526cc77d14efafe4cffcce1a4226",
+    "docs/decisions/AQUA_RAG_M0_RESUME_BASELINE_STAGE_CONTRACT_2026-11-04.md": "9cd5e66f31361f42d9ce80dd1142e83dc3b819dc01c86e7b7fda5f526cdce682",
+    "docs/decisions/AQUA_N8N_V4_SCHEDULER_ADAPTER_CANARY_2026-11-06.md": "f300aa23f686b19879d920e9a4ab5441e7c5691f3a9e5ea57e9a508a9fe1fb4e",
+    "scripts/check-aqua-rag-conversation-product-baseline.mjs": "2e0c113ee47fa03a3f52e92d721836b58de6859b6c7794a1b6f73a44bcd981a2",
+    "PRODUCT.md": "774a0bc9d81f7464a0f7769699ab9fc07d7327c5fc6dc9274f055a57c36ea7b5",
+    "RULES.md": "2e5295713d66d08f92440636ef3645840b35415e84fb4c7bd0db63ab1d2f27b2",
+    "CURRENT_STATE.md": "aad0191bc1b47c4f80b8bf16bb825b3bf9cde4543dc9f58d86bc83318ffeaaeb",
+    "BACKLOG.md": "e28a07fbf906a5f5f4436e22a895a7bfca339e06e0097fb0fc524865551bfd9e",
+    "DECISIONS.md": "d3f298ea1ca01b1b987b5ba5d244629d396312a0d60136a1f0447c5d8d507cc4",
+    "ACCEPTANCE.md": "e1fb6aeb3cc73a0e6e2f16ce182e0749d3898c16178b65e20327c3ce76806364",
+    "CONSTRAINTS.yaml": "3c781182bffef23d5cc4ec8dbe37ef71a31ab88132d022efcb3da36610426827"
+  },
+  "tasks": [
+    {
+      "id": "offline-baseline",
+      "kind": "offline-baseline",
+      "objective": "Run the pinned read-only offline baseline; exit 2 is expected only with JSON status BLOCKED.",
+      "requiredChecks": [
+        "baselineJson"
+      ],
+      "proposedWritePaths": []
+    },
+    {
+      "id": "route-lab-proof",
+      "kind": "controller",
+      "objective": "Prove the exact formal UI/service/API route versus the isolated V2 Lab from current source. Reconcile historical retry budgets before any repair.",
+      "requiredChecks": [
+        "formalRoute",
+        "isolatedLab",
+        "historicalBudget"
+      ],
+      "proposedWritePaths": []
+    },
+    {
+      "id": "reviewed-fact-qwen",
+      "kind": "controller",
+      "objective": "Trace one reviewed local fact through configured Qwen 3.8 Max: retrieval, exact source fragment/model input, answer, citation trace, validation and SSE. Model/quota status needs current evidence. Remote work needs separate explicit authorization; scheduler never probes.",
+      "requiredChecks": [
+        "currentProvider",
+        "reviewedSource",
+        "modelInput",
+        "answerCitationTrace",
+        "safety"
+      ],
+      "proposedWritePaths": [
+        "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+        "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_RELEVANCE_ASSESSOR_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CITATION_SEGMENTATION_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CLAIM_VERIFIER_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_QWEN_TRACE_2026-11-04.json",
+        "docs/decisions/AQUA_RAG_STAGE_RUNNER_WRITE_ALLOWLIST_REPLAN_2026-11-04.md"
+      ]
+    },
+    {
+      "id": "knowledge-gap-provenance",
+      "kind": "controller",
+      "objective": "Repair the proven external citation namespace leak, then trace one low-risk knowledge gap through original-source fetch, trust, safe S# model input, answer, claim verification and final SSE citation.",
+      "requiredChecks": [
+        "localGap",
+        "originalSource",
+        "sourceTrust",
+        "citationNamespace",
+        "answerProvenance",
+        "safety"
+      ],
+      "proposedWritePaths": [
+        "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "scripts/test-aquarium-qa-bailian-network-provider.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_FALLBACK_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_EXTERNAL_CITATION_NAMESPACE_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FALLBACK_REGRESSION_2026-11-04.json",
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_CITATION_NAMESPACE_TRACE_2026-11-04.json",
+        "docs/decisions/AQUA_RAG_STAGE_RUNNER_WRITE_ALLOWLIST_REPLAN_2026-11-04.md"
+      ]
+    },
+    {
+      "id": "two-turn-context",
+      "kind": "controller",
+      "objective": "Use real Qwen 3.8 Max in a three-turn local V2 Lab conversation: resolve a pronoun follow-up from a user-confirmed species fact, admit the matching reviewed source, then isolate a new filter topic from stale species assumptions.",
+      "requiredChecks": [
+        "history",
+        "changedInterpretation",
+        "topicIsolation",
+        "safety"
+      ],
+      "proposedWritePaths": [
+        "scripts/test-aqua-v2-dialogue-context-live.ts",
+        "evals/aquarium-qa/AQUA_RAG_TWO_TURN_CONTEXT_TRACE_2026-11-04.json",
+        "docs/decisions/AQUA_RAG_TWO_TURN_CONTEXT_STAGE_CONTRACT_2026-11-04.md"
+      ]
+    },
+    {
+      "id": "answer-presentation",
+      "kind": "controller",
+      "objective": "Repair the proven cited-answer line-break loss at the claim-verifier segmentation boundary; preserve paragraph, heading and list structure while keeping citations attached to exact source-backed claims.",
+      "requiredChecks": [
+        "citedClaimAccepted",
+        "newlinesPreserved",
+        "citationRetention",
+        "safety"
+      ],
+      "proposedWritePaths": [
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_CITED_ANSWER_FORMAT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_CITED_ANSWER_FORMAT_TRACE_2026-11-04.json"
+      ]
+    },
+    {
+      "id": "external-search-holdout",
+      "kind": "controller",
+      "objective": "Repair the proven no-evidence disclosure and epistemic uncertainty parser failures, then re-run the diatom and unanswerable real Qwen 3.8 Max external-search holdouts with strict source provenance.",
+      "requiredChecks": [
+        "diatomSourceQuality",
+        "noEvidenceBoundary",
+        "unanswerableHonesty",
+        "provenance",
+        "safety"
+      ],
+      "proposedWritePaths": [
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-external-search-holdout-live.ts",
+        "evals/aquarium-qa/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_TRACE_2026-11-04.json",
+        "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md"
+      ]
+    },
+    {
+      "id": "scheduler-adapter-canary",
+      "kind": "controller",
+      "objective": "Infrastructure retry 5 after reloading the long-running V4 Controller with the verified ChatGPT-compatible gpt-5.6-sol run option and structured Agent-error rejection. Create only .ai/evals/SCHEDULER_ADAPTER_CANARY_RESULT.md with exactly this content: # Scheduler Adapter Canary\\n\\nWebCodex V4 execution verified.\\n Do not create or modify .ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V5.json; it is reserved for scheduler writeback. Do not modify product logic, tests, data, Git history or deployment.",
+      "requiredChecks": [
+        "v4Succeeded",
+        "singleRunId",
+        "artifactExact"
+      ],
+      "proposedWritePaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RESULT.md",
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V5.json"
+      ]
+    },
+    {
+      "id": "parent-m0-evaluation",
+      "kind": "controller",
+      "objective": "Prepare the next bounded parent stage only after the slice passes and Controller confirms its Markdown contract. Evaluate original five M0 cases, 12-topic blind set, three >=3-turn legacy/V2/bare-LLM same-model comparisons, source support and real 390+1280 browser QA. This packet cannot close parent M0.",
+      "requiredChecks": [
+        "nextStageContract",
+        "originalFive",
+        "blind12Topics",
+        "threeMultiTurnComparisons",
+        "sourceSupport",
+        "browser390",
+        "browser1280",
+        "safety"
+      ],
+      "proposedWritePaths": []
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { NavigationStack } from '../src/services/navigation/navigation-stack.service';
+import { taskRoutes } from '../src/services/navigation/task-routes';
+const stack = new NavigationStack();
+const original = taskRoutes.compatibility.with({aquariumId:'B',speciesIds:['sp_0017','sp_0436']});
+const resumed = taskRoutes.compatibility.with({aquariumId:'B',speciesIds:['sp_0017','sp_0436'],source:'tank-settings-return'});
+const editor = taskRoutes.aquarium.settingsForCompatibility('size','B',['sp_0017','sp_0436']);
+stack.record('/encyclopedia','?mode=browse');
+stack.record('/compatibility',original.split('/compatibility')[1]);
+stack.record('/aquarium',new URL(editor,'http://test.invalid').search);
+stack.record('/compatibility',resumed.split('/compatibility')[1]);
+assert.deepEqual(stack.getEntries().map(e=>e.pathname),['/encyclopedia','/compatibility'],
+ 'Settings route must not remain as a stale Back target');
+assert.equal(stack.pop(),'/encyclopedia?mode=browse');
+const blocked = new NavigationStack();
+blocked.record('/encyclopedia','?mode=browse');
+blocked.record('/compatibility',original.split('/compatibility')[1]);
+blocked.record('/aquarium',new URL(editor,'http://test.invalid').search);
+blocked.record('/compatibility','?source=tank-settings-return&tank=A&species=sp_0017');
+assert.equal(blocked.getEntries().length,4,'A mismatched tank cannot coalesce history');
+console.log('AQUA_COMPAT_SETTINGS_RETURN_NAV_STACK_PASS');

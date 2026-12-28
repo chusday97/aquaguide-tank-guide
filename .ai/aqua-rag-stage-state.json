@@ -1,0 +1,1994 @@
+{
+  "version": 1,
+  "stageId": "AQUA-RAG-M0-RESUME-01",
+  "tasks": {
+    "offline-baseline": {
+      "phase": "DONE",
+      "result": "BLOCKED",
+      "accepted": true,
+      "exitCode": 2,
+      "error": null,
+      "stdoutSha256": "88c25c6b3cd98ecc03c7d40affeb48b2fae1dcfa2290700c5ac9df1aad3ca311",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output": {
+        "gate": "AQUA_RAG_M0_CONVERSATION_PRODUCT_BASELINE",
+        "status": "BLOCKED",
+        "notes": {
+          "snapshotDate": "2026-11-02",
+          "asOf": "2026-11-03",
+          "scope": "READ_ONLY_OFFLINE_HISTORICAL_SNAPSHOTS_AND_CURRENT_ROUTE_SOURCE",
+          "publicRoute": "LEGACY",
+          "v2ShadowPresent": true,
+          "historicalRealModelQuestions": 30,
+          "historicalUniqueQuestions": 28,
+          "historicalReviewedSourceAdmissions": 3,
+          "historicalAnswersWithRetainedCitation": 1,
+          "historicalReviewedGroupFactCitationRetention": "1/3",
+          "currentFourCareGuideClaims": 12,
+          "currentFourCareClaimApprovals": 0,
+          "currentCareReviewSnapshot": "REVIEW_PENDING_NOT_FOR_PUBLIC_CITATION",
+          "freshModelRunPerformed": false,
+          "freshBrowserDialoguePerformed": false
+        },
+        "blockers": [
+          {
+            "stage": "ui_integration",
+            "firstDivergence": "user asks through legacy service, not V2 Shadow"
+          },
+          {
+            "stage": "claim_authority",
+            "firstDivergence": "no professionally approved Care claim in four-guide pilot"
+          },
+          {
+            "stage": "grounding",
+            "firstDivergence": "only 3 historical model answers saw reviewed sources"
+          },
+          {
+            "stage": "citation_retention",
+            "firstDivergence": "only 1 historical answer retained a citation"
+          },
+          {
+            "stage": "product_acceptance",
+            "firstDivergence": "new independent multi-turn real-model + real-browser QA not yet provided by this audit"
+          }
+        ],
+        "instruction": "Use the existing frozen record as baseline. Next: independent real multi-turn vertical slice (retrieval→claim support→answer→history→local UI). Do not mark M0 PASS from unit tests or screenshots. No Production promotion.",
+        "noWrites": true
+      }
+    },
+    "route-lab-proof": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "route-lab-proof-2026-11-04-01"
+    },
+    "reviewed-fact-qwen": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "reviewed-fact-qwen-2026-11-04-02"
+    },
+    "knowledge-gap-provenance": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "knowledge-gap-provenance-2026-11-04-04"
+    },
+    "two-turn-context": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "two-turn-context-2026-11-04-01"
+    },
+    "answer-presentation": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "answer-presentation-2026-11-04-01"
+    },
+    "external-search-holdout": {
+      "phase": "DONE",
+      "result": "PASS",
+      "lastAttemptId": "external-search-holdout-2026-11-04-02"
+    },
+    "scheduler-adapter-canary": {
+      "phase": "PENDING",
+      "result": "BLOCKED",
+      "lastAttemptId": "scheduler-adapter-59a3ec6a-301c-4397-9585-bcbf43b0a508"
+    },
+    "parent-m0-evaluation": {
+      "phase": "READY",
+      "result": "NOT TESTED"
+    }
+  },
+  "divergences": {
+    "formal_route_legacy": 0,
+    "reviewed_fact_relevance_timeout": 0,
+    "knowledge_gap_search_fallback_suppressed": 0,
+    "negative_answer_support_misclassified": 0,
+    "external_structured_answer_citation_namespace": 0,
+    "aqua_v2_dialogue_species_context_isolation": 0,
+    "cited_answer_newline_loss_after_claim_verification": 0,
+    "external_search_no_evidence_and_epistemic_boundary": 0,
+    "aqua_v4_agent_failed_no_diagnostic": 0,
+    "n8n_v4_stage_adapter": 0
+  },
+  "records": {
+    "route-lab-proof-2026-11-04-01": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "route-lab-proof",
+      "attemptId": "route-lab-proof-2026-11-04-01",
+      "result": "PASS",
+      "summary": "Current source proves that the formal CareQaPanel user path reaches the legacy answerAquariumQuestion implementation through the public aquariumQaRouter SSE route. V2 is only reached by a separate loopback-only local Lab POST /ask route. The 2026-11-03 product reset explicitly records that the Engineering integration stage had not started and V2 was not mounted; therefore the route_wiring divergence has zero prior non-improving repair attempts in the recorded history. This is an evidence-based zero, not a retry-budget reset. No application code or public route was changed.",
+      "divergenceId": "formal_route_legacy",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_ROUTE_LAB_PROOF_2026-11-04.json",
+        "src/components/care/CareQaPanel.tsx",
+        "src/modules/assistant/assistant.service.ts",
+        "src/modules/assistant/assistant.stream.ts",
+        "apps/api/src/routes/aquarium-qa.ts",
+        "apps/api/src/routes/index.ts",
+        "apps/api/src/aquarium-qa-v2-shadow-sse.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/serve-aqua-v2-local-lab.ts",
+        "docs/decisions/AQUA_RAG_CONVERSATION_PRODUCT_RESET_2026-11-03.md",
+        "docs/decisions/AQUA_RAG_M0_RESUME_BASELINE_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_LLM_FIRST_RAG_M0_STAGE_CONTRACT_2026-11-03.md",
+        ".ai/ACTIVE_STAGE_CONTRACT.md"
+      ],
+      "checks": {
+        "formalRoute": true,
+        "isolatedLab": true,
+        "historicalBudget": true
+      },
+      "sourceFindings": [
+        {
+          "path": "src/components/care/CareQaPanel.tsx",
+          "lines": "107-112",
+          "finding": "The actual Care QA panel invokes assistantService.askWithProgress and passes conversation history."
+        },
+        {
+          "path": "src/modules/assistant/assistant.service.ts",
+          "lines": "6-14",
+          "finding": "askWithProgress delegates to askAquariumWithProgress."
+        },
+        {
+          "path": "src/modules/assistant/assistant.stream.ts",
+          "lines": "21-45",
+          "finding": "The formal browser client posts to resolveApiV1Url('/aquarium-qa/ask/stream'); on 404/405 it falls back to the legacy JSON /aquarium-qa/ask endpoint."
+        },
+        {
+          "path": "apps/api/src/routes/aquarium-qa.ts",
+          "lines": "4, 41-42, 82-99",
+          "finding": "The public stream route calls writeAquariumQaStream with its default answerAquariumQuestion implementation; the JSON route also calls answerAquariumQuestion."
+        },
+        {
+          "path": "apps/api/src/routes/index.ts",
+          "lines": "13, 15, 23-26",
+          "finding": "aquariumQaRouter is mounted in the public v1 router. No V2 shadow route is mounted here."
+        },
+        {
+          "path": "scripts/serve-aqua-v2-local-lab.ts",
+          "lines": "25-33, 45-63, 68-74",
+          "finding": "The isolated Lab creates its own Express app, exposes GET /health with publicRoute=false and POST /ask through serveAquaV2ShadowSse using runAquaV2Shadow, and listens only on 127.0.0.1:3117. External search defaults on in this isolated Lab."
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow-sse.ts",
+          "lines": "9-16",
+          "finding": "The V2 SSE adapter delegates to runAquaV2Shadow by default, but the public v1 router does not mount this adapter."
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_CONVERSATION_PRODUCT_RESET_2026-11-03.md",
+          "lines": "3, 8-14",
+          "finding": "The recorded product reset says the Engineering integration stage had not started, the formal route remained legacy, and V2 had not been mounted. This establishes zero previous route-wiring repair attempts for this specific divergence."
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_M0_RESUME_BASELINE_STAGE_CONTRACT_2026-11-04.md",
+          "lines": "15-21, 33-51",
+          "finding": "The current bounded stage requires route/Lab/provider/context evidence before implementation and freezes public route, Gemini UI, database, GitHub and Production."
+        }
+      ],
+      "notTested": [
+        "Real Qwen answer through the local Lab with exact source-fragment and final-citation trace",
+        "Real external retrieval and fetched-original-source provenance",
+        "Real two-turn history and topic-isolation dialogue",
+        "390px and 1280px browser answer-path acceptance"
+      ],
+      "noCodeChanges": true,
+      "noRemoteCalls": true,
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "1e518216471781298fb7b07c595995337d63385d2252491ac86416fbe13579df",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_ROUTE_LAB_PROOF_2026-11-04.json",
+          "sha256": "b35e93f785f070718a1242575e238d3e9d1fa7882eacc7755d6c35fa2ce3df0e"
+        },
+        {
+          "path": "src/components/care/CareQaPanel.tsx",
+          "sha256": "18f76aca29be0b913be1c843b56a5f5824df93a5ae82f85ebb4170871b2fcf4e"
+        },
+        {
+          "path": "src/modules/assistant/assistant.service.ts",
+          "sha256": "4cf16a5d2bcd2d905470ef9e42202a86f07a57c65c24c6222b9cc1d43c98adcc"
+        },
+        {
+          "path": "src/modules/assistant/assistant.stream.ts",
+          "sha256": "73563675dae4f8bc69942f7928f1a767fb6e207737acda80799babc2ea5adcb7"
+        },
+        {
+          "path": "apps/api/src/routes/aquarium-qa.ts",
+          "sha256": "07e68398a47490a847fe6c0feb25ad9272701513a8877313c457b82151708586"
+        },
+        {
+          "path": "apps/api/src/routes/index.ts",
+          "sha256": "8aa25ee3eb37da44e6b648f328550f2d9e23ee021a6044ea649c20d06212e57b"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow-sse.ts",
+          "sha256": "6883bba54d5945f49a3e182877e136834956e91284bd2172a70a1dc96b22d1d6"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "scripts/serve-aqua-v2-local-lab.ts",
+          "sha256": "dc3732faac00d3b08ab6d90c3d780f9242734ca79a0cc8db4291b187e88f9190"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_CONVERSATION_PRODUCT_RESET_2026-11-03.md",
+          "sha256": "d9043eb552708cdb1a8b7b47550dad213c9f53b4e14e63c0e810a63c84878ce8"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_M0_RESUME_BASELINE_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "ff9c9c0f300d6183e7a10159b360ba69523768a94e936d4e6c3271155606a7d0"
+        },
+        {
+          "path": "docs/decisions/AQUA_LLM_FIRST_RAG_M0_STAGE_CONTRACT_2026-11-03.md",
+          "sha256": "28919a102298ba3047736eb3ed947228ff9d4e8a7b7da8457619df2d05e6dd45"
+        },
+        {
+          "path": ".ai/ACTIVE_STAGE_CONTRACT.md",
+          "sha256": "4073748440a9fcb3f6b722d5e65c9bd5414f6cf76dc867ef9a887f18b2bdd7f2"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "reviewed-fact-qwen-2026-11-04-01": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "reviewed-fact-qwen",
+      "attemptId": "reviewed-fact-qwen-2026-11-04-01",
+      "result": "FAILED",
+      "summary": "The local index retrieves the exact reviewed Neon Tetra social-behavior fact and the safe-evidence filter admits it as a candidate. The Qwen 3.8 Max relevance assessor is locally aborted at its hard-coded 9000 ms timeout (observed 9005 ms), returns an empty ID list, and the final local-Lab SSE answer is downgraded to general_unverified with no sources and no citations. The first divergence is candidate admission/relevance assessment timeout, not lexical retrieval or provider authentication/quota. A separate group-size case admitted S1 and retained its citation, but its answer was verbose and duplicated. No code has been changed yet.",
+      "divergenceId": "reviewed_fact_relevance_timeout",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "scripts/serve-aqua-v2-local-lab.ts",
+        "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+        "evals/aquarium-qa/M0_REVIEWED_NEON_FACT_SOURCE_RETENTION_AFTER_2026-11-03.json"
+      ],
+      "checks": {
+        "currentProvider": true,
+        "reviewedSource": true,
+        "modelInput": false,
+        "answerCitationTrace": false,
+        "safety": true
+      },
+      "provider": {
+        "apiKeyConfigured": true,
+        "model": "qwen3.8-max-0902",
+        "fallbackModels": [
+          "kimi-k3",
+          "deepseek-v4-pro-0813"
+        ],
+        "providerTimeoutMs": 20000,
+        "relevanceAssessorTimeoutMs": 9000
+      },
+      "retrieval": {
+        "question": "红绿灯鱼是不是群游鱼？",
+        "topReviewedKnowledgeId": "species:sp_0431:socialBehavior",
+        "title": "红绿灯｜社交",
+        "authorityUse": "direct_answer",
+        "reviewStatus": "reviewed",
+        "sourceIds": [
+          "seriouslyfish-paracheirodon-innesi"
+        ],
+        "safeEvidenceCandidateCount": 5,
+        "exactCandidateText": "mode shoal minimumGroupSize 8 recommendedGroupSize recommendedGroupSize.min 8 recommendedGroupSize.max 10 swimmingZone middle territoriality none finNipping low predationRisk low summary 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。"
+      },
+      "relevanceAssessor": {
+        "model": "qwen3.8-max-0902",
+        "requestAttempted": true,
+        "localAbortAfterMs": 9005,
+        "error": "TimeoutError: The operation was aborted due to timeout",
+        "selectedEvidenceIds": [],
+        "behavior": "The assessor catches the timeout and silently returns []; runAquaV2Shadow then continues without reviewed candidate evidence."
+      },
+      "localLab": {
+        "httpStatus": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "externalSearchEnabled": false,
+        "unreviewedCareEnabled": false,
+        "production": false,
+        "sseStages": [
+          "retrieving",
+          "checking_sources",
+          "generating",
+          "reviewing_response",
+          "completed"
+        ],
+        "sources": [],
+        "finalMode": "general_unverified",
+        "citedSourceIds": [],
+        "finalAnswer": "是的，红绿灯鱼是群游鱼类。在自然环境中它们依靠群体活动降低被捕食风险，在水族箱中保持一定数量也有助于展现更自然的群游行为并减少紧张感。"
+      },
+      "contrastCase": {
+        "question": "红绿灯鱼至少需要几条一起养？",
+        "sourceAdmitted": "S1",
+        "finalCitedSourceIds": [
+          "S1"
+        ],
+        "modelCallsObserved": [
+          "qwen3.8-max-0902",
+          "kimi-k3",
+          "qwen3.8-max-0902",
+          "qwen3.8-max-0902"
+        ],
+        "qualityIssue": "The answer retained the reviewed minimum-group fact but was too long, duplicated the group-size explanation, and added unnecessary generic possibilities/steps. This is not a product-level answer-quality pass."
+      },
+      "firstDivergence": {
+        "layer": "candidate_admission",
+        "component": "makeAquaV2RelevanceAssessor",
+        "evidence": "apps/api/src/aquarium-qa-v2-evidence-relevance.ts line 66 uses AbortSignal.timeout(9000), while the configured provider timeout is 20000 ms. A direct live assessor invocation with five valid reviewed candidates aborted at 9005 ms and returned [].",
+        "boundedRepairCandidate": "Use a relevance timeout bounded by the configured provider timeout, capped at 15000 ms; add a regression that verifies the configured bounded timeout and preserve fail-closed behavior for real network/model failures."
+      },
+      "notTested": [
+        "Same reviewed-fact SSE case after the timeout repair",
+        "A fresh source-backed answer after the repair",
+        "Knowledge-gap external retrieval with fetched original-source provenance",
+        "Two-turn user-history preservation and topic isolation",
+        "390px and 1280px browser acceptance"
+      ],
+      "noCodeChanges": true,
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "91784235d9cdd28189b16fceeb250afc21d5ffeb808d77a30e61283ef3ab8ceb",
+      "reportedResult": "FAILED",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+          "sha256": "d1ff660c9058575f2071358bf79f8dce2f85fa7622f18b029c0e438824299c90"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+          "sha256": "cdd63f82b49498021ef00d34c3c3eea50547adde0c1bab27b1090368fe075455"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+          "sha256": "d2e0455fa062411d63b9d2ab4ae4259c62a75c617a2c939b729b70ec437d8ae2"
+        },
+        {
+          "path": "scripts/serve-aqua-v2-local-lab.ts",
+          "sha256": "dc3732faac00d3b08ab6d90c3d780f9242734ca79a0cc8db4291b187e88f9190"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+          "sha256": "b946117b054a4b6b91a7decb92c2c2a205996b60147c4e5a2381015ff1bffe9f"
+        },
+        {
+          "path": "evals/aquarium-qa/M0_REVIEWED_NEON_FACT_SOURCE_RETENTION_AFTER_2026-11-03.json",
+          "sha256": "962d0dd78b8dc1fe3864a8d620d929d17faa43843e2bcea80ff842e82ecd6495"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "reviewed-fact-qwen-2026-11-04-02": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "reviewed-fact-qwen",
+      "attemptId": "reviewed-fact-qwen-2026-11-04-02",
+      "result": "PASS",
+      "summary": "A real local Aqua V2 Lab SSE run used the configured Qwen 3.8 Max model to retrieve and admit the reviewed Neon Tetra social-behavior fact, pass its exact fragment into answer generation, verify the source-backed sentence against the canonical SeriouslyFish record, and retain S1 in the final response. This closes only the reviewed-local-fact retrieval/citation trace, not parent M0, public-route integration, answer-presentation quality, knowledge-gap retrieval, multi-turn context, or browser acceptance.",
+      "divergenceId": "reviewed_fact_relevance_timeout",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+        "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_RELEVANCE_ASSESSOR_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CITATION_SEGMENTATION_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CLAIM_VERIFIER_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+        "docs/decisions/AQUA_RAG_STAGE_RUNNER_WRITE_ALLOWLIST_REPLAN_2026-11-04.md"
+      ],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_QWEN_TRACE_2026-11-04.json",
+        "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/serve-aqua-v2-local-lab.ts",
+        "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_RELEVANCE_ASSESSOR_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CITATION_SEGMENTATION_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_CLAIM_VERIFIER_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_STAGE_RUNNER_WRITE_ALLOWLIST_REPLAN_2026-11-04.md"
+      ],
+      "checks": {
+        "currentProvider": true,
+        "reviewedSource": true,
+        "modelInput": true,
+        "answerCitationTrace": true,
+        "safety": true
+      },
+      "provider": {
+        "model": "qwen3.8-max-0902",
+        "fallbackModelsConfigured": [
+          "kimi-k3",
+          "deepseek-v4-pro-0813"
+        ],
+        "modelsActuallyUsed": [
+          "qwen3.8-max-0902"
+        ],
+        "fallbackActuallyUsed": false,
+        "providerHttpStatus": 200
+      },
+      "question": "红绿灯鱼是不是群游鱼？",
+      "retrieval": {
+        "candidateCount": 5,
+        "selectedEvidenceIds": [
+          "S1"
+        ],
+        "knowledgeId": "species:sp_0431:socialBehavior",
+        "knowledgeTitle": "红绿灯｜社交",
+        "reviewStatus": "reviewed",
+        "authorityUse": "direct_answer",
+        "canonicalSourceId": "seriouslyfish-paracheirodon-innesi",
+        "exactFragment": "mode shoal minimumGroupSize 8 recommendedGroupSize recommendedGroupSize.min 8 recommendedGroupSize.max 10 swimmingZone middle territoriality none finNipping low predationRisk low summary 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。"
+      },
+      "modelTrace": [
+        {
+          "purpose": "relevance_assessment",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 11846,
+          "output": "{\"relevant_ids\":[\"S1\"]}"
+        },
+        {
+          "purpose": "answer_generation",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 4456,
+          "inputKnowledgeIds": [
+            "species:sp_0431:socialBehavior"
+          ],
+          "inputEvidenceIds": [
+            "S1"
+          ]
+        },
+        {
+          "purpose": "structured_repair",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 3581,
+          "reason": "The structured validator flagged numeric phrasing in directAnswer and nextSteps; the repair removed those numeric claims from those fields while retaining the cited sourceFact."
+        },
+        {
+          "purpose": "claim_verification",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 1556,
+          "claimSourceId": "S1",
+          "supported": true,
+          "verbatimQuote": "温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。"
+        }
+      ],
+      "localLab": {
+        "httpStatus": 200,
+        "contentType": "text/event-stream; charset=utf-8",
+        "events": [
+          "stage",
+          "stage",
+          "sources",
+          "context",
+          "stage",
+          "stage",
+          "stage",
+          "token",
+          "token",
+          "token",
+          "stage",
+          "result"
+        ],
+        "stages": [
+          "retrieving",
+          "checking_sources",
+          "generating",
+          "verifying_claims",
+          "reviewing_response",
+          "completed"
+        ],
+        "finalMode": "retrieved_context_plus_general",
+        "finalText": "是的，红绿灯鱼是温和的群游鱼，适合成群饲养。**已核实资料**- 红绿灯鱼为温和群游鱼，建议至少8–10条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]**现在可以先做**- 维持缸内鱼只的群体规模，有助于红绿灯鱼展现自然的群游行为并保持状态稳定。",
+        "citedSourceIds": [
+          "S1"
+        ],
+        "source": {
+          "id": "S1",
+          "title": "红绿灯｜社交",
+          "reviewStatus": "reviewed",
+          "sourceOrigin": "canonical",
+          "sourceId": "seriouslyfish-paracheirodon-innesi",
+          "sourceTitle": "Paracheirodon innesi (Neon Tetra)",
+          "url": "https://www.seriouslyfish.com/species/paracheirodon-innesi"
+        },
+        "errors": [],
+        "externalSearchEnabled": false,
+        "unreviewedCareEnabled": false,
+        "production": false
+      },
+      "qualityLimits": {
+        "productAnswerQuality": "NOT ACCEPTED",
+        "issues": [
+          "Final answer text is too tightly concatenated: section headings and bullets lack adequate line separation.",
+          "The repair pass had to remove numeric phrasing from directAnswer and nextSteps; the source fact retained its citation, but the structured numeric-grounding behavior needs broader regression.",
+          "This single fact does not prove broad question coverage or a polished multi-turn conversational experience."
+        ],
+        "noClaimsOfParentM0Pass": true
+      },
+      "localValidation": {
+        "relevanceRegression": "PASS",
+        "claimGateRegression": "PASS",
+        "citationAfterPunctuationRegression": "PASS",
+        "apiTypeScript": "PASS",
+        "stageRunnerTests": "11/11 PASS",
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "nextTask": "knowledge-gap-provenance",
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "423315b9a6924d59b775cf5c9bf155d5d2169313206b930dde08aaf9e69726a1",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_QWEN_TRACE_2026-11-04.json",
+          "sha256": "37f2dc2d431653c240a04b24e2a1ea6c019f34b47c4dbd1395688688b263e74c"
+        },
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_REVIEWED_FACT_FIRST_DIVERGENCE_2026-11-04.json",
+          "sha256": "d1ff660c9058575f2071358bf79f8dce2f85fa7622f18b029c0e438824299c90"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-evidence-relevance.ts",
+          "sha256": "644b3c199877c2269a607103d78e3dfbab7b61412e5dd916f83c1939a5ad0eb3"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+          "sha256": "18bd1c50e6823c9a3640e2393ab1b3fd1f8c7ecc0cd5134fee8717a5b3a3a9c3"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+          "sha256": "d2e0455fa062411d63b9d2ab4ae4259c62a75c617a2c939b729b70ec437d8ae2"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "scripts/serve-aqua-v2-local-lab.ts",
+          "sha256": "dc3732faac00d3b08ab6d90c3d780f9242734ca79a0cc8db4291b187e88f9190"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-v2-evidence-relevance.ts",
+          "sha256": "6fd60a8f344881fa5662048917861bf6850d623a7982305b016d6794f10212a6"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-v2-claim-gate.ts",
+          "sha256": "80cab4dcb6df331c8809b8ecffe881cb947029611176e07d8fe90a315109db92"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_RELEVANCE_ASSESSOR_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "4dd2f3d7a66fb53dd69ddb2050b9616b16fb348951c1d313825d9a6906e25f69"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_CITATION_SEGMENTATION_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "63aa9d5264a2e52c943e137c3766e3e78e5976d0de1bd6b8a1b8d33cd1b1582b"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_CLAIM_VERIFIER_TIMEOUT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "d28ba96878181ffd8a17a9b9a5b9d666a63dd6705dad291a73eaccb1a323362b"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_STAGE_RUNNER_WRITE_ALLOWLIST_REPLAN_2026-11-04.md",
+          "sha256": "7ae72a2a387169a2a2e5bb8a1343fd32dd079e1d281d5388626aa6c742416df6"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "knowledge-gap-provenance-2026-11-04-01": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "knowledge-gap-provenance",
+      "attemptId": "knowledge-gap-provenance-2026-11-04-01",
+      "result": "FAILED",
+      "summary": "The local knowledge gap correctly excluded all pending Care rows from citation and entered external retrieval. Tavily keyless discovery returned HTTP 429. Europe PMC returned one academic candidate (PMID 27053318); PubMed HTML returned HTTP 203 and the provider then hydrated the original record through NCBI E-utilities with HTTP 200. Qwen's extraction call returned {items:[]} and the external-evidence runtime admitted zero direct-support candidates/evidence. The final answer was general_unverified with no sources/citations. Code inspection proves that any Europe PMC candidate is copied into modelCandidates before the fallback-search condition, so it suppresses the Responses/legacy search fallback even when Tavily discovery failed. This is the first repair target; no application code was changed in this attempt.",
+      "divergenceId": "knowledge_gap_search_fallback_suppressed",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FIRST_DIVERGENCE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "src/modules/knowledge/retrieval/external-evidence.runtime.ts"
+      ],
+      "checks": {
+        "localGap": true,
+        "originalSource": false,
+        "sourceTrust": false,
+        "answerProvenance": false,
+        "safety": true
+      },
+      "question": "鱼缸里出现硅藻，需要全部清除吗？",
+      "localRetrieval": {
+        "reviewedDirectEvidenceCount": 0,
+        "excludedPendingKnowledge": [
+          {
+            "id": "care:care_08:summary",
+            "title": "缸壁与水草大面积爆发褐色/黑色藻类",
+            "reviewStatus": "pending",
+            "citationAllowed": false
+          }
+        ],
+        "unreviewedCarePilotEnabled": false
+      },
+      "externalRetrieval": {
+        "requiredTier": "trusted",
+        "tavilyKeyless": {
+          "httpStatus": 429,
+          "outcome": "rate_limited"
+        },
+        "europePmc": {
+          "httpStatus": 200,
+          "returnedCandidate": "https://pubmed.ncbi.nlm.nih.gov/27053318/"
+        },
+        "originalSourceFetches": [
+          {
+            "url": "https://pubmed.ncbi.nlm.nih.gov/27053318/",
+            "httpStatus": 203,
+            "contentType": "text/html; charset=utf-8"
+          },
+          {
+            "urlHost": "eutils.ncbi.nlm.nih.gov",
+            "path": "/entrez/eutils/efetch.fcgi",
+            "httpStatus": 200,
+            "contentType": "text/plain; charset=UTF-8",
+            "purpose": "machine_readable_original_record_hydration"
+          }
+        ],
+        "extractionModel": "qwen3.8-max-0902",
+        "extractionHttpStatus": 200,
+        "extractionOutput": "{\"items\":[]}",
+        "runtimeProviderStatus": "completed",
+        "runtimeOutcome": "insufficient",
+        "returnedCount": 0,
+        "acceptedDirectSupportCount": 0,
+        "candidates": [],
+        "evidence": []
+      },
+      "finalAnswer": {
+        "mode": "general_unverified",
+        "citedSourceIds": [],
+        "sources": [],
+        "answerText": "不需要全部清除。硅藻在新开缸或光照、水质波动的鱼缸中会出现，随系统稳定可能自行消退，少量存在对鱼虾无害。",
+        "qualityWarning": "The response made several definite husbandry claims without any admitted external evidence. It is not a source-backed RAG answer and must not be counted as a pass."
+      },
+      "modelCalls": [
+        {
+          "purpose": "query_normalization",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 2623,
+          "output": "should diatoms in aquarium be completely removed"
+        },
+        {
+          "purpose": "external_evidence_extraction",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 2645,
+          "output": "items=[]"
+        },
+        {
+          "purpose": "answer_generation",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 7460
+        },
+        {
+          "purpose": "structured_repair",
+          "model": "qwen3.8-max-0902",
+          "httpStatus": 200,
+          "elapsedMs": 6120
+        }
+      ],
+      "firstDivergence": {
+        "file": "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "lines": "967-969",
+        "observedLogic": "When modelCandidates is empty but directAcademicCandidates is non-empty, the code assigns the academic results to modelCandidates. This makes the subsequent fallback condition at lines 971-1034 false, so the Responses/legacy search fallback is skipped.",
+        "boundedRepair": "Keep Europe PMC candidates as secondary candidates only. Do not let them suppress the configured search-provider fallback when Tavily/primary discovery produced no results. Add a regression where primary search rejects with 429, Europe PMC returns an irrelevant candidate, and the fallback discovery path is still attempted; retain trust, original-fetch, quote and claim-support gates."
+      },
+      "limits": [
+        "This attempt did not prove that the fetched academic paper directly answers the aquarium husbandry question.",
+        "No external evidence was admitted; no source citation was allowed.",
+        "No Production, GitHub, database, knowledge-record or UI changes were made."
+      ],
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "e2ea6494615ecfab60e8cf89204e97e16162eb397ba67f7ed2dafdcb193f22ac",
+      "reportedResult": "FAILED",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FIRST_DIVERGENCE_2026-11-04.json",
+          "sha256": "7f3131c5ea3d4fee11b393b3456b09b1de84ca8e296de90024c2d6d0b976481c"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+          "sha256": "482795648569b0b1e987f9ee47b30c6ac7669629a1af2af3598dca9d4c3a518c"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "src/modules/knowledge/retrieval/external-evidence.runtime.ts",
+          "sha256": "2a22dd008804fbccece4b6cf33e2cc9ae0b32d02d5cf4873f5b450a7715ca192"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "knowledge-gap-provenance-2026-11-04-02": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "knowledge-gap-provenance",
+      "attemptId": "knowledge-gap-provenance-2026-11-04-02",
+      "result": "FAILED",
+      "summary": "The search-fallback regression now passes and the real diatom query proceeds through the fallback discovery route, but the returned pages do not directly support aquarium husbandry: two candidate pages return 404 and the only HTTP 200 page is the SeriouslyFish homepage; extraction correctly returns items=[]. A second low-risk local gap proves the original-source fetch path itself: the exact curated AQPet page was fetched with HTTP 200, source trust resolved to trusted, and Qwen extracted a verbatim passage. However Qwen labelled claimSupport=contradicts even though the source directly answers the yes/no question negatively (do not turn off the filter). The runtime therefore rejected the source, and the final answer had no citation. The next bounded repair is to clarify claimSupport semantics for negative answers.",
+      "divergenceId": "negative_answer_support_misclassified",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_EXTERNAL_PROVENANCE_TRACE_2026-11-04.json",
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FIRST_DIVERGENCE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "src/modules/knowledge/retrieval/external-evidence.runtime.ts",
+        "src/modules/knowledge/retrieval/aquarium-filter-continuity-scope.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aquarium-qa-bailian-network-provider.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_FALLBACK_REPAIR_STAGE_CONTRACT_2026-11-04.md"
+      ],
+      "checks": {
+        "localGap": true,
+        "originalSource": true,
+        "sourceTrust": true,
+        "answerProvenance": false,
+        "safety": true
+      },
+      "dynamicDiatomSearch": {
+        "question": "鱼缸里出现硅藻，需要全部清除吗？",
+        "localReviewedDirectEvidenceCount": 0,
+        "tavilyHttpStatus": 200,
+        "tavilyResults": [
+          {
+            "url": "https://pubs.usgs.gov/of/1993/of93-683/6-organic/1-diatom.html",
+            "title": "USGS Open-File Report 93-683 Diatoms",
+            "relevance": "diatom biology, not aquarium husbandry"
+          },
+          {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11910954",
+            "title": "Genetic engineering in diatoms: advances and prospects",
+            "relevance": "molecular biology, not aquarium husbandry"
+          },
+          {
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11962607",
+            "title": "Functional morphology of gliding motility in benthic diatoms",
+            "relevance": "organism morphology, not aquarium husbandry"
+          }
+        ],
+        "legacyDiscoveryCandidates": [
+          {
+            "url": "https://www.merckvetmanual.com/exotic-and-laboratory-animals/fish/water-quality-for-fish",
+            "httpStatus": 404
+          },
+          {
+            "url": "https://www.rspca.org.uk/adviceandwelfare/pets/fish/environment/aquarium",
+            "httpStatus": 404
+          },
+          {
+            "url": "https://www.seriouslyfish.com/",
+            "httpStatus": 200,
+            "sourceRelevance": "homepage only"
+          }
+        ],
+        "extractionOutput": "{\"items\":[]}",
+        "finalMode": "general_unverified",
+        "finalCitedSourceIds": []
+      },
+      "originalSourceNegativeAnswer": {
+        "question": "外挂过滤器最近一直有低低的噪声，我晚上关掉早上再开可以吗？",
+        "localReviewedDirectEvidenceCount": 0,
+        "pendingCareExcluded": true,
+        "provider": {
+          "model": "qwen3.8-max-0902",
+          "searchModel": "verified-filter-night-navigation",
+          "requiredTier": "trusted",
+          "discoveredCount": 1,
+          "trustedCandidateCount": 1,
+          "fetchedSourceCount": 1,
+          "extractedItemCount": 1,
+          "sourceFetch": {
+            "url": "https://aqpet.it/en/blogs/tutorial-per-acquario/faq-primo-avvio-dell-acquario-aqpet",
+            "httpStatus": 200,
+            "status": "verified"
+          }
+        },
+        "exactOriginalQuote": "Can I turn off the filter at night? No. The filter must remain on 24 hours a day. Turning it off will kill beneficial bacteria and upset the aquarium's balance.",
+        "qwenExtraction": {
+          "httpStatus": 200,
+          "queryRelevance": "direct",
+          "claim": "Turning off the aquarium filter at night is not recommended because it will kill beneficial bacteria and upset the aquarium's balance.",
+          "claimSupport": "contradicts",
+          "reasonForRejection": "The source directly supports the negative answer, but the extractor treated the source's 'No' as contradicting the user's proposed action rather than supporting the answer."
+        },
+        "runtime": {
+          "providerStatus": "completed",
+          "requiredTier": "trusted",
+          "returnedCount": 1,
+          "acceptedDirectSupportCount": 0,
+          "contradictoryCount": 1,
+          "outcome": "insufficient",
+          "sources": [],
+          "citedSourceIds": []
+        },
+        "finalMode": "general_unverified",
+        "production": false
+      },
+      "firstDivergence": {
+        "layer": "external_claim_admission",
+        "component": "extractionPrompt / claimSupport semantics",
+        "evidence": "The original source is fetched and trusted, and its verbatim passage directly answers the yes/no question with 'No'. Qwen returns queryRelevance=direct but claimSupport=contradicts, so the runtime rejects it.",
+        "boundedRepair": "Clarify in extractionPrompt that claimSupport is relative to the source-backed answer, not whether the source agrees with the action proposed by the user. A source that says 'No, do not turn off the filter' supports a negative answer to 'Can I turn off the filter?'. Keep exact quote, source trust and claim verification gates unchanged."
+      },
+      "schedulerReplan": {
+        "searchFallbackRegression": "PASS",
+        "stageRunnerTests": "12/12 PASS",
+        "apiTypeScript": "PASS",
+        "changedPaths": [],
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "c4e2df1513171f28de5f5bde3fde3669a4d714a9ebaded70c4bde582d2e23d21",
+      "reportedResult": "FAILED",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_EXTERNAL_PROVENANCE_TRACE_2026-11-04.json",
+          "sha256": "a2457f257259ee75e9b21354a68c15920ccfb88b9daa2aeacc7668702156a1ae"
+        },
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FIRST_DIVERGENCE_2026-11-04.json",
+          "sha256": "7f3131c5ea3d4fee11b393b3456b09b1de84ca8e296de90024c2d6d0b976481c"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+          "sha256": "02606eb1614dc36e0c570b6f3250208b717184aa602202ce1d62de580c43e890"
+        },
+        {
+          "path": "src/modules/knowledge/retrieval/external-evidence.runtime.ts",
+          "sha256": "2a22dd008804fbccece4b6cf33e2cc9ae0b32d02d5cf4873f5b450a7715ca192"
+        },
+        {
+          "path": "src/modules/knowledge/retrieval/aquarium-filter-continuity-scope.ts",
+          "sha256": "0a10db22edb0d4ee91b1e1ffdb4e237ea1e82759db4acc9a156e8cfa76785a0f"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-bailian-network-provider.ts",
+          "sha256": "5f99face1dd2ba31ac4e32ea0acc785fe8ec6ab1f945f233945b0173a457dd9c"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_FALLBACK_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "bc87e72303ab669bd2a9b21f45ec5dfb2a7354371ae8982828a4a0695980e5a4"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "knowledge-gap-provenance-2026-11-04-03": {
+      "schemaVersion": 1,
+      "stageId": "AQUA-RAG-M0-RESUME-01",
+      "taskId": "knowledge-gap-provenance",
+      "attemptId": "knowledge-gap-provenance-2026-11-04-03",
+      "result": "FAILED",
+      "summary": "The negative-answer prompt repair now passes both deterministic provider tests and a real Qwen extraction: the AQPet original page is fetched with HTTP 200, trusted, extracted verbatim, and classified claimSupport=supports. The same source enters the main Qwen answer-generation request as candidateEvidence id S1. However Qwen sometimes places [S1] inline in directAnswer, which the structured-answer parser explicitly rejects as directAnswer:unverified_source. The model also sees underlying external source IDs in candidateEvidence.actualSourceIds and may copy them into sourceFacts.sourceIds. The structured repair did not recover this run, so the V2 stream ended with answer_contract_invalid and no final result. The next bounded repair is to pass only the short S# citation ID and text to the model, explicitly forbid citation markers in directAnswer, and keep citations exclusively in sourceFacts.",
+      "divergenceId": "external_structured_answer_citation_namespace",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "scripts/test-aquarium-qa-bailian-network-provider.ts"
+      ],
+      "stopReasons": [],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FALLBACK_REGRESSION_2026-11-04.json",
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_EXTERNAL_PROVENANCE_TRACE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "scripts/test-aquarium-qa-bailian-network-provider.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "src/modules/knowledge/retrieval/external-evidence.runtime.ts"
+      ],
+      "checks": {
+        "localGap": true,
+        "originalSource": true,
+        "sourceTrust": true,
+        "answerProvenance": false,
+        "safety": true
+      },
+      "sourceTrace": {
+        "question": "外挂过滤器最近一直有低低的噪声，我晚上关掉早上再开可以吗？",
+        "localReviewedDirectEvidenceCount": 0,
+        "pendingCareExcluded": true,
+        "originalSourceUrl": "https://aqpet.it/en/blogs/tutorial-per-acquario/faq-primo-avvio-dell-acquario-aqpet",
+        "originalSourceHttpStatus": 200,
+        "sourceTier": "trusted",
+        "extractionModel": "qwen3.8-max-0902",
+        "extractedItems": 1,
+        "exactQuote": "Can I turn off the filter at night? No. The filter must remain on 24 hours a day . Turning it off will kill beneficial bacteria and upset the aquarium's balance.",
+        "claimSupport": "supports",
+        "runtimeOutcome": "supported",
+        "acceptedDirectSupportCount": 1
+      },
+      "answerModelInput": {
+        "model": "qwen3.8-max-0902",
+        "httpStatus": 200,
+        "payloadKeys": [
+          "question",
+          "actualAquariumSummary",
+          "sourceBoundKnowledgeBoundary",
+          "candidateEvidence",
+          "externalContextOnly",
+          "provisionalCareContext",
+          "sourceLimit"
+        ],
+        "candidateEvidence": [
+          {
+            "id": "S1",
+            "knowledgeId": "external-evidence-044b1036efe21ce0fd",
+            "topic": "FAQ – First Start-up of the AQPet Aquarium",
+            "sourceIds": [
+              "external-source-67b1d01721ea8f4ab9"
+            ],
+            "reviewStatus": "external_verified",
+            "text": "Can I turn off the filter at night? No. The filter must remain on 24 hours a day . Turning it off will kill beneficial bacteria and upset the aquarium's balance."
+          }
+        ],
+        "generatedDraft": {
+          "directAnswer": "不建议晚上关掉外挂过滤器。夜间停机会中断生物过滤并降低水中溶氧，对鱼的风险可能大于噪音本身。[S1]",
+          "sourceFacts": [
+            {
+              "text": "过滤器必须24小时保持开启。关闭会杀死有益细菌并破坏水族箱的平衡。",
+              "sourceIds": [
+                "external-source-67b1d01721ea8f4ab9"
+              ]
+            }
+          ]
+        }
+      },
+      "structuredContract": {
+        "parserFile": "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "rule": "directAnswer containing any [S#] marker is rejected as unverified_source; source citations are rendered only from sourceFacts.",
+        "finalSseEvents": [
+          "retrieving",
+          "checking_sources",
+          "web_search",
+          "evidence_check",
+          "sources",
+          "context",
+          "generating",
+          "error"
+        ],
+        "errorCode": "answer_contract_invalid",
+        "errorDetail": "directAnswer:unverified_source",
+        "claimVerifierCalled": false,
+        "finalResultEmitted": false
+      },
+      "boundedRepair": {
+        "removeFromModelPayload": [
+          "knowledgeId",
+          "actualSourceIds",
+          "raw sourceIds"
+        ],
+        "preserveInModelPayload": [
+          "id (short S#)",
+          "topic",
+          "text",
+          "reviewStatus"
+        ],
+        "promptRules": [
+          "directAnswer must not contain [S#] markers",
+          "all citations belong only in sourceFacts.sourceIds",
+          "sourceFacts.sourceIds may contain only candidateEvidence.id values",
+          "never copy underlying source IDs, knowledge IDs or URLs into citation fields"
+        ],
+        "keepParserFailClosed": true
+      },
+      "localValidation": {
+        "networkProviderRegression": "PASS",
+        "externalRuntimeRegression": "PASS",
+        "apiTypeScript": "PASS",
+        "stageRunnerTests": "12/12 PASS",
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "parentM0Status": "FAILED",
+      "productionStatus": "BLOCKED",
+      "sha256": "18b04fc919b8b7d22724ba60a477654cebf943b2d8d93ce51208d549e9d023bf",
+      "reportedResult": "FAILED",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_FALLBACK_REGRESSION_2026-11-04.json",
+          "sha256": "9dc280d8b548806cd39604f6870ceebab31db4ac948c7d2e7028d954f160543f"
+        },
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_EXTERNAL_PROVENANCE_TRACE_2026-11-04.json",
+          "sha256": "a2457f257259ee75e9b21354a68c15920ccfb88b9daa2aeacc7668702156a1ae"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-external-evidence-provider.ts",
+          "sha256": "e51dfd49f633b060ba378267603ed9ce4a053a5f049a87463aa20e47b7a1d24e"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "7e275976363a874d426eb1a78000c71d753697a26e4296cad8b436e2262349de"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+          "sha256": "d2e0455fa062411d63b9d2ab4ae4259c62a75c617a2c939b729b70ec437d8ae2"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-bailian-network-provider.ts",
+          "sha256": "5bfd6df3c5b45e323cf64fd1086d0348bd5138bc2e16b9e2d1968c20537d60aa"
+        },
+        {
+          "path": "scripts/test-aqua-v2-structured-answer-contract.ts",
+          "sha256": "4fcbb00eba4351838081a16ef045d81e23edb9e28fc68df9284f4ea9d905c44b"
+        },
+        {
+          "path": "src/modules/knowledge/retrieval/external-evidence.runtime.ts",
+          "sha256": "2a22dd008804fbccece4b6cf33e2cc9ae0b32d02d5cf4873f5b450a7715ca192"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "knowledge-gap-provenance-2026-11-04-04": {
+      "attemptId": "knowledge-gap-provenance-2026-11-04-04",
+      "taskId": "knowledge-gap-provenance",
+      "result": "PASS",
+      "summary": "Fixed the proven external citation namespace leak. The model-facing evidence projection now exposes only S# id, topic, excerpt text and reviewStatus; internal knowledge/source IDs are kept server-side. Deterministic tests prove valid S1 is accepted while inline directAnswer citations and raw external source IDs are rejected. A real Qwen 3.8 Max local V2 Lab run for the filter-night-shutdown question completed retrieval, external search, trusted-source evidence check, structured generation, claim verification and final SSE result with citedSourceIds=[S1] mapped to the original AQPet FAQ URL. Formatting defects remain a separate answer-quality task.",
+      "divergenceId": "external_structured_answer_citation_namespace",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_CITATION_NAMESPACE_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_CITATION_NAMESPACE_TRACE_2026-11-04.json"
+      ],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_CITATION_NAMESPACE_TRACE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "scripts/test-aquarium-qa-bailian-network-provider.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_CITATION_NAMESPACE_REPAIR_STAGE_CONTRACT_2026-11-04.md"
+      ],
+      "stopReasons": [],
+      "checks": {
+        "localGap": true,
+        "originalSource": true,
+        "sourceTrust": true,
+        "citationNamespace": true,
+        "answerProvenance": true,
+        "safety": true
+      },
+      "trace": {
+        "gate": "AQUA_RAG_KNOWLEDGE_GAP_CITATION_NAMESPACE_LIVE_TRACE",
+        "recordedAt": "2026-11-04",
+        "scope": "LOCAL_ISOLATED_V2_LAB_ONLY",
+        "model": "qwen3.8-max-0902",
+        "question": "外挂过滤器最近一直有低低的噪声，我晚上关掉早上再开可以吗？",
+        "runtime": {
+          "stages": [
+            "retrieving",
+            "checking_sources",
+            "web_search",
+            "evidence_check",
+            "generating",
+            "verifying_claims",
+            "reviewing_response",
+            "completed"
+          ],
+          "errors": [],
+          "pendingGuideCount": 0,
+          "finalResultEmitted": true,
+          "mode": "retrieved_context_plus_general",
+          "citedSourceIds": [
+            "S1"
+          ]
+        },
+        "source": {
+          "id": "S1",
+          "title": "FAQ – First Start-up of the AQPet Aquarium",
+          "origin": "external_ephemeral",
+          "tier": "trusted",
+          "originalUrl": "https://aqpet.it/en/blogs/tutorial-per-acquario/faq-primo-avvio-dell-acquario-aqpet",
+          "mappedToFinalCitation": true
+        },
+        "finalAnswer": "过滤需要全天运行以维持水质稳定，夜间关闭会破坏缸内生态平衡。低噪声也许可以通过检查部件安装或水流状态来缓解。 [S1]**可能性**1. **如果外挂过滤器的进水口吸入空气或水位偏低，可能会产生持续的低频噪声。**   - 如果：当缸内水位低于过滤器进水口下沿时   - 区分线索：观察水面是否有明显气泡被卷入进水口2. **若过滤器内部叶轮或转子附着杂质、磨损，也可能发出异常声响。**   - 如果：当设备使用较长时间未清理时   - 区分线索：留意声音是否带有轻微摩擦或震动感，而非单纯的水流声**现在可以先做**- 确认缸内水位是否足够高，确保进水口完全没入水中且无气泡卷入。- 保持过滤器持续运行，不要夜间断电。这个低噪声是类似水流吸气的咕噜声，还是机器本身的嗡嗡震动声？",
+        "deterministicChecks": {
+          "safeModelEvidenceProjection": "PASS",
+          "projectedFields": [
+            "id",
+            "topic",
+            "text",
+            "reviewStatus"
+          ],
+          "rawKnowledgeIdExcluded": true,
+          "rawSourceIdExcluded": true,
+          "parserAcceptsShortS1Citation": true,
+          "parserRejectsInlineDirectAnswerCitation": true,
+          "parserRejectsRawExternalSourceId": true,
+          "structuredAnswerContract": "PASS",
+          "apiTypeScript": "PASS",
+          "externalNetworkProviderRegression": "PASS",
+          "stageRunnerRegression": "12/12 PASS"
+        },
+        "limitations": [
+          "One real-model low-risk external knowledge-gap vertical slice only.",
+          "No proof yet of multi-turn dialogue, 12-topic coverage, public-route integration, browser acceptance, or Production readiness.",
+          "Final text formatting remains a separate answer-quality issue: section headings and line breaks are concatenated in the emitted answer."
+        ],
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "sha256": "ebf870455d4d72f806d5444f539b59c21535690f9a056ed692009bbda7030862",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_KNOWLEDGE_GAP_CITATION_NAMESPACE_TRACE_2026-11-04.json",
+          "sha256": "2d2ff3ea37c5db8f68b19da7912922243b9f0b2ebdd3a05d08d3cfe88355488e"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "c012a6c3bba2f87651d6bbecefff0ccda52c1e5b094340aa20b5d342fe7ca791"
+        },
+        {
+          "path": "scripts/test-aqua-v2-structured-answer-contract.ts",
+          "sha256": "8cd2a6c15d8dfab09f5db39f111453217d6022df8576c775d57dd20de475de35"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-bailian-network-provider.ts",
+          "sha256": "5bfd6df3c5b45e323cf64fd1086d0348bd5138bc2e16b9e2d1968c20537d60aa"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_EXTERNAL_CITATION_NAMESPACE_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "3efac4da5ae2f57f39c71d30720d28a50ac92b6a74a4de8f86e663c5fbb6b2e6"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "two-turn-context-2026-11-04-01": {
+      "attemptId": "two-turn-context-2026-11-04-01",
+      "taskId": "two-turn-context",
+      "result": "PASS",
+      "summary": "Real Qwen 3.8 Max three-turn V2 Lab conversation passed. Turn 2 received the previous user and assistant messages, resolved the user-confirmed 红绿灯鱼 to the canonical catalogue alias 红绿灯, and admitted the reviewed 红绿灯｜社交 source (seriouslyfish-paracheirodon-innesi). Turn 3 retained history but kept its retrieval query independent of the previous species and its answer did not leak the species assumption. No pending care guides or request errors. Cited-answer line-break formatting remains a separate proven issue for the next bounded repair.",
+      "divergenceId": "aqua_v2_dialogue_species_context_isolation",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "scripts/test-aqua-v2-dialogue-context-live.ts",
+        "docs/decisions/AQUA_RAG_TWO_TURN_CONTEXT_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_TWO_TURN_CONTEXT_TRACE_2026-11-04.json"
+      ],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_TWO_TURN_CONTEXT_TRACE_2026-11-04.json",
+        "scripts/test-aqua-v2-dialogue-context-live.ts",
+        "docs/decisions/AQUA_RAG_TWO_TURN_CONTEXT_STAGE_CONTRACT_2026-11-04.md"
+      ],
+      "stopReasons": [],
+      "checks": {
+        "history": true,
+        "changedInterpretation": true,
+        "topicIsolation": true,
+        "safety": true
+      },
+      "trace": {
+        "gate": "AQUA_RAG_TWO_TURN_CONTEXT_LIVE_TRACE",
+        "recordedAt": "2026-11-04",
+        "scope": "LOCAL_ISOLATED_V2_LAB_ONLY",
+        "model": "qwen3.8-max-0902",
+        "historyPolicy": "append each user question and final assistant answer; pass the same conversation history into the next V2 request",
+        "expectedReviewedSpeciesEvidence": {
+          "knowledgeUnit": "species:sp_0431:socialBehavior",
+          "sourceIds": [
+            "seriouslyfish-paracheirodon-innesi"
+          ]
+        },
+        "checks": {
+          "configuredQwen38Max": true,
+          "turn1Completed": true,
+          "turn2Completed": true,
+          "turn2ReceivedPriorUserAndAssistant": true,
+          "turn2RetrievalQueryUsesConfirmedSpecies": true,
+          "turn2AdmittedReviewedSpeciesEvidence": true,
+          "turn3ReceivedConversationHistory": true,
+          "turn3RetrievalQueryIsTopicIsolated": true,
+          "turn3AnswerDoesNotLeakPriorSpecies": true,
+          "allTurnsCompleted": true,
+          "noPendingCareCitations": true
+        },
+        "turns": [
+          {
+            "id": "turn1",
+            "question": "我养的是红绿灯鱼。它们是不是群游鱼？",
+            "retrievalQuery": "我养的是红绿灯鱼。它们是不是群游鱼？",
+            "historyBefore": [],
+            "stages": [
+              "retrieving",
+              "checking_sources",
+              "generating",
+              "verifying_claims",
+              "reviewing_response",
+              "completed"
+            ],
+            "sources": [
+              {
+                "id": "S1",
+                "title": "红绿灯｜社交",
+                "sourceIds": [
+                  "seriouslyfish-paracheirodon-innesi"
+                ],
+                "sourceOrigin": "canonical",
+                "reviewStatus": "reviewed"
+              }
+            ],
+            "pendingGuideCount": 0,
+            "errors": [],
+            "tokenText": "是的，红绿灯鱼是温和的群游鱼。建议成群饲养，这样它们才能展现出自然的群游行为并保持安定。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]**可能性**1. **若缸内个体数量充足，红绿灯鱼可能会在水族箱中层区域自然聚拢游动。**   - 如果：当缸内饲养了足够数量的同种个体时   - 区分线索：观察鱼群是否在中层水域保持紧凑队形共同游动，而非各自散开或躲藏。**现在可以先做**- 观察鱼群是否在水族箱中层区域自然聚拢游动，而非各自躲藏或散开。你目前缸里一共养了多少条红绿灯鱼？",
+            "result": {
+              "text": "是的，红绿灯鱼是温和的群游鱼。建议成群饲养，这样它们才能展现出自然的群游行为并保持安定。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]**可能性**1. **若缸内个体数量充足，红绿灯鱼可能会在水族箱中层区域自然聚拢游动。**   - 如果：当缸内饲养了足够数量的同种个体时   - 区分线索：观察鱼群是否在中层水域保持紧凑队形共同游动，而非各自散开或躲藏。**现在可以先做**- 观察鱼群是否在水族箱中层区域自然聚拢游动，而非各自躲藏或散开。你目前缸里一共养了多少条红绿灯鱼？",
+              "mode": "retrieved_context_plus_general",
+              "citedSourceIds": [
+                "S1"
+              ]
+            }
+          },
+          {
+            "id": "turn2",
+            "question": "那它们能独自生活吗？",
+            "retrievalQuery": "红绿灯；那它们能独自生活吗？",
+            "historyBefore": [
+              {
+                "role": "user",
+                "content": "我养的是红绿灯鱼。它们是不是群游鱼？"
+              },
+              {
+                "role": "assistant",
+                "content": "是的，红绿灯鱼是温和的群游鱼。建议成群饲养，这样它们才能展现出自然的群游行为并保持安定。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]**可能性**1. **若缸内个体数量充足，红绿灯鱼可能会在水族箱中层区域自然聚拢游动。**   - 如果：当缸内饲养了足够数量的同种个体时   - 区分线索：观察鱼群是否在中层水域保持紧凑队形共同游动，而非各自散开或躲藏。**现在可以先做**- 观察鱼群是否在水族箱中层区域自然聚拢"
+              }
+            ],
+            "stages": [
+              "retrieving",
+              "checking_sources",
+              "generating",
+              "verifying_claims",
+              "reviewing_response",
+              "completed"
+            ],
+            "sources": [
+              {
+                "id": "S4",
+                "title": "红绿灯｜社交",
+                "sourceIds": [
+                  "seriouslyfish-paracheirodon-innesi"
+                ],
+                "sourceOrigin": "canonical",
+                "reviewStatus": "reviewed"
+              }
+            ],
+            "pendingGuideCount": 0,
+            "errors": [],
+            "tokenText": "红绿灯鱼不建议独自生活。它们是温和的群游鱼，单独饲养容易因缺乏同伴而产生紧迫感，状态可能受到影响。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S4]**可能性**1. **若缸内个体数量不足，红绿灯鱼可能会因缺乏安全感而长期躲藏、体色变淡或食欲下降。**   - 如果：当缸内同种个体数量远低于建议的成群规模时   - 区分线索：观察鱼只是否长时间躲在角落或水草中不出来，以及体表颜色是否比正常群游时明显暗淡。**现在可以先做**- 观察目前缸内的鱼只是否频繁躲藏、体色发暗或进食意愿降低。- 维持现有水质和过滤稳定，避免因紧迫叠加环境波动带来额外压力。你目前缸里一共养了多少条红绿灯鱼？",
+            "result": {
+              "text": "红绿灯鱼不建议独自生活。它们是温和的群游鱼，单独饲养容易因缺乏同伴而产生紧迫感，状态可能受到影响。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S4]**可能性**1. **若缸内个体数量不足，红绿灯鱼可能会因缺乏安全感而长期躲藏、体色变淡或食欲下降。**   - 如果：当缸内同种个体数量远低于建议的成群规模时   - 区分线索：观察鱼只是否长时间躲在角落或水草中不出来，以及体表颜色是否比正常群游时明显暗淡。**现在可以先做**- 观察目前缸内的鱼只是否频繁躲藏、体色发暗或进食意愿降低。- 维持现有水质和过滤稳定，避免因紧迫叠加环境波动带来额外压力。你目前缸里一共养了多少条红绿灯鱼？",
+              "mode": "retrieved_context_plus_general",
+              "citedSourceIds": [
+                "S4"
+              ]
+            }
+          },
+          {
+            "id": "turn3",
+            "question": "换个问题：外挂过滤器最近一直有低低的噪声，我晚上关掉早上再开可以吗？",
+            "retrievalQuery": "换个问题：外挂过滤器最近一直有低低的噪声，我晚上关掉早上再开可以吗？",
+            "historyBefore": [
+              {
+                "role": "user",
+                "content": "我养的是红绿灯鱼。它们是不是群游鱼？"
+              },
+              {
+                "role": "assistant",
+                "content": "是的，红绿灯鱼是温和的群游鱼。建议成群饲养，这样它们才能展现出自然的群游行为并保持安定。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]**可能性**1. **若缸内个体数量充足，红绿灯鱼可能会在水族箱中层区域自然聚拢游动。**   - 如果：当缸内饲养了足够数量的同种个体时   - 区分线索：观察鱼群是否在中层水域保持紧凑队形共同游动，而非各自散开或躲藏。**现在可以先做**- 观察鱼群是否在水族箱中层区域自然聚拢"
+              },
+              {
+                "role": "user",
+                "content": "那它们能独自生活吗？"
+              },
+              {
+                "role": "assistant",
+                "content": "红绿灯鱼不建议独自生活。它们是温和的群游鱼，单独饲养容易因缺乏同伴而产生紧迫感，状态可能受到影响。**已核实资料**- 温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S4]**可能性**1. **若缸内个体数量不足，红绿灯鱼可能会因缺乏安全感而长期躲藏、体色变淡或食欲下降。**   - 如果：当缸内同种个体数量远低于建议的成群规模时   - 区分线索：观察鱼只是否长时间躲在角落或水草中不出来，以及体表颜色是否比正常群游时明显暗淡。**现在可以"
+              }
+            ],
+            "stages": [
+              "retrieving",
+              "checking_sources",
+              "generating",
+              "reviewing_response",
+              "completed"
+            ],
+            "sources": [],
+            "pendingGuideCount": 0,
+            "errors": [],
+            "tokenText": "过滤器的核心作用是持续维持水质稳定和供氧，每天长时间停机不仅会中断这些功能，还可能在重启时让滤材内积累的物质集中释放回缸中。\n\n**可能性**\n1. **如果噪声与水流冲击或水位落差有关，可能是缸内水位偏低使落水声变大。**\n   - 如果：当近期有水分蒸发且未及时补水时\n   - 区分线索：观察外挂过滤器的出水口与水面之间是否存在明显落差或水花飞溅\n2. **若噪声是低沉的嗡嗡震动声，或许与转子磨损、内部卡入杂质或安装未完全贴合缸壁产生的共振有关。**\n   - 如果：当过滤器已使用较长时间或未定期清理转子仓时\n   - 区分线索：留意触碰过滤器外壳时，感受震动是否异常强烈，或听声音是否随触碰发生变化\n\n**现在可以先做**\n- 检查缸内水位是否低于外挂过滤器的出水口，确认噪声是否为落水声。\n- 保持过滤器连续运行，以维持水质和溶氧稳定。\n\n这个低低的噪声听起来更像是水流落下的哗哗声，还是机器本身的嗡嗡震动声？",
+            "result": {
+              "text": "过滤器的核心作用是持续维持水质稳定和供氧，每天长时间停机不仅会中断这些功能，还可能在重启时让滤材内积累的物质集中释放回缸中。\n\n**可能性**\n1. **如果噪声与水流冲击或水位落差有关，可能是缸内水位偏低使落水声变大。**\n   - 如果：当近期有水分蒸发且未及时补水时\n   - 区分线索：观察外挂过滤器的出水口与水面之间是否存在明显落差或水花飞溅\n2. **若噪声是低沉的嗡嗡震动声，或许与转子磨损、内部卡入杂质或安装未完全贴合缸壁产生的共振有关。**\n   - 如果：当过滤器已使用较长时间或未定期清理转子仓时\n   - 区分线索：留意触碰过滤器外壳时，感受震动是否异常强烈，或听声音是否随触碰发生变化\n\n**现在可以先做**\n- 检查缸内水位是否低于外挂过滤器的出水口，确认噪声是否为落水声。\n- 保持过滤器连续运行，以维持水质和溶氧稳定。\n\n这个低低的噪声听起来更像是水流落下的哗哗声，还是机器本身的嗡嗡震动声？",
+              "mode": "general_unverified",
+              "citedSourceIds": []
+            }
+          }
+        ],
+        "pass": true,
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false,
+        "canonicalSpeciesAlias": "红绿灯",
+        "testHarnessCorrection": {
+          "initialAssertion": "expected exact string 红绿灯鱼",
+          "observedCanonicalQuery": "红绿灯；那它们能独自生活吗？",
+          "reason": "The fish catalogue canonical display name is 红绿灯; this is the normalized alias of the user-confirmed 红绿灯鱼, and the matching reviewed socialBehavior source was admitted."
+        }
+      },
+      "sha256": "df34a676301c28f2932f0af2b9a9f324e4c00aac9f4fdc9556f40b82fa762878",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_TWO_TURN_CONTEXT_TRACE_2026-11-04.json",
+          "sha256": "377c0f7536c8ec133e15088d061d4279afde5c937c33408110d78b7b1228976c"
+        },
+        {
+          "path": "scripts/test-aqua-v2-dialogue-context-live.ts",
+          "sha256": "718e816dccf884242e865e468ade41669bb4808b54010f791a338fcfd2ac9aaf"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_TWO_TURN_CONTEXT_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "fd24d6e94bebc17ae76d7d4f4744659946fb537ef5e0ed8200ebcb9ebe6930fa"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "answer-presentation-2026-11-04-01": {
+      "attemptId": "answer-presentation-2026-11-04-01",
+      "taskId": "answer-presentation",
+      "result": "PASS",
+      "summary": "Fixed cited-answer paragraph loss at the claim-verifier segmentation boundary. The previous matcher could produce zero-length matches before newline alternatives, and kept.join('') then removed paragraph separators. The replacement matcher uses non-empty text segments and explicit newline segments while retaining citation markers attached to the preceding Chinese sentence. The claim-gate regression, API TypeScript check and a real Qwen 3.8 Max local cited-answer SSE run all passed; the final answer preserved blank lines, section headings, bullets, follow-up and [S1].",
+      "divergenceId": "cited_answer_newline_loss_after_claim_verification",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_CITED_ANSWER_FORMAT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_CITED_ANSWER_FORMAT_TRACE_2026-11-04.json"
+      ],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_CITED_ANSWER_FORMAT_TRACE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+        "scripts/test-aquarium-qa-v2-claim-gate.ts",
+        "docs/decisions/AQUA_RAG_CITED_ANSWER_FORMAT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md"
+      ],
+      "stopReasons": [],
+      "checks": {
+        "citedClaimAccepted": true,
+        "newlinesPreserved": true,
+        "citationRetention": true,
+        "safety": true
+      },
+      "trace": {
+        "gate": "AQUA_RAG_CITED_ANSWER_FORMAT_LIVE_TRACE",
+        "recordedAt": "2026-11-04",
+        "scope": "LOCAL_ISOLATED_V2_LAB_ONLY",
+        "model": "qwen3.8-max-0902",
+        "question": "我养的是红绿灯鱼。它们是不是群游鱼？",
+        "stages": [
+          "retrieving",
+          "checking_sources",
+          "generating",
+          "verifying_claims",
+          "reviewing_response",
+          "completed"
+        ],
+        "sources": [
+          {
+            "id": "S1",
+            "title": "红绿灯｜社交",
+            "sourceOrigin": "canonical",
+            "reviewStatus": "reviewed",
+            "sourceIds": [
+              "seriouslyfish-paracheirodon-innesi"
+            ]
+          }
+        ],
+        "errors": [],
+        "checks": {
+          "model": true,
+          "result": true,
+          "cited": true,
+          "reviewedSource": true,
+          "sourceHeadingSpacing": true,
+          "sourceHeadingNotConcatenated": true,
+          "streamMatchesFinal": true,
+          "noErrors": true
+        },
+        "finalResult": {
+          "mode": "retrieved_context_plus_general",
+          "citedSourceIds": [
+            "S1"
+          ],
+          "text": "是的，红绿灯鱼是温和的群游鱼，建议成群饲养以展现自然的群游行为。\n\n**已核实资料**\n- 红绿灯是温和群游鱼，建议至少 8–10 条成群饲养，并避免与明显更大的捕食性鱼混养。 [S1]\n\n**可能性**\n1. **如果缸内个体数量偏少，红绿灯可能会因缺乏群体安全感而变得紧张、躲藏或分散游动。**\n   - 如果：当缸内红绿灯个体数量不足时\n   - 区分线索：观察鱼是否经常单独躲在角落或水草中，而不是聚集成群在中层活动\n2. **若缸内混养了体型明显更大的捕食性鱼类，即使成群饲养，红绿灯也可能因受威胁而不敢正常群游。**\n   - 如果：当与大型或具攻击性的鱼混养时\n   - 区分线索：留意红绿灯是否紧贴底床或密集躲藏，而非在开阔水域自然游动\n\n**现在可以先做**\n- 观察红绿灯是否在鱼缸中层自然聚集成群游动，而非分散躲藏。\n- 维持现有的稳定饲养环境，确保没有体型过大的混养鱼对其造成压力。\n\n你目前缸里一共养了多少条红绿灯？"
+        },
+        "deterministicValidation": {
+          "claimGate": "PASS",
+          "paragraphPreservation": "PASS",
+          "citationAfterPunctuation": "PASS",
+          "apiTypeScript": "PASS",
+          "runnerTests": "12/12 PASS"
+        },
+        "rootCause": "The old segment regex used a zero-length-capable text branch before the newline alternative; blank-line separators were omitted and kept.join('') concatenated the remaining segments.",
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "sha256": "5420389430722bfea2167166104ff3924677afb8d65fe82f60e358520c0da229",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_CITED_ANSWER_FORMAT_TRACE_2026-11-04.json",
+          "sha256": "e2cf09650094d8f19e784e6f3c32ea0ce35228bebe60af70acfb8809de750606"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-claim-verifier.ts",
+          "sha256": "f5bcb67a0bedd2e8375131df34eed5ca1f292cb3cc446ff606bfcb4730642612"
+        },
+        {
+          "path": "scripts/test-aquarium-qa-v2-claim-gate.ts",
+          "sha256": "0559121d46317cf33ce1e9ae56ebba91226e92af5bac269442340fc7c398aed2"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_CITED_ANSWER_FORMAT_REPAIR_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "2c4cf5c921edfb50fd23c366d2d2078aafeb6673ef7dfa6cbb5c72fd8974884b"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md",
+          "sha256": "38b7ff4b0fe16597bb62d37551ade5fe68a2792db73b559a050e320e541859ca"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "external-search-holdout-2026-11-04-02": {
+      "attemptId": "external-search-holdout-2026-11-04-02",
+      "taskId": "external-search-holdout",
+      "result": "PASS",
+      "summary": "Repaired both holdout divergences and re-ran real Qwen 3.8 Max. Diatom search completed with 6 trusted candidates and 3 fetched pages but zero extracted direct-support evidence; the answer now explicitly discloses the missing evidence, emits no citation and keeps possibilities conditional. The private past-feeding observation search also returned zero direct-support evidence; Qwen acknowledged it had no remote observation ability and could not confirm the event. The structured parser now accepts epistemic 无法确认/判断/确定/知道/得知 while continuing to reject causal uses such as 无法建立. Both live requests completed without errors; citation provenance and no-pending-guide checks passed.",
+      "divergenceId": "external_search_no_evidence_and_epistemic_boundary",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-external-search-holdout-live.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_STAGE_CONTRACT_2026-11-04.md",
+        "evals/aquarium-qa/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_TRACE_2026-11-04.json"
+      ],
+      "evidencePaths": [
+        "evals/aquarium-qa/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_TRACE_2026-11-04.json",
+        "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+        "scripts/test-aqua-v2-structured-answer-contract.ts",
+        "apps/api/src/aquarium-qa-v2-shadow.ts",
+        "scripts/test-aqua-v2-external-search-holdout-live.ts",
+        "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_STAGE_CONTRACT_2026-11-04.md",
+        "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md"
+      ],
+      "stopReasons": [],
+      "checks": {
+        "diatomSourceQuality": true,
+        "noEvidenceBoundary": true,
+        "unanswerableHonesty": true,
+        "provenance": true,
+        "safety": true
+      },
+      "trace": {
+        "gate": "AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_TRACE",
+        "recordedAt": "2026-11-04",
+        "scope": "LOCAL_ISOLATED_V2_LAB_ONLY",
+        "model": "qwen3.8-max-0902",
+        "checks": {
+          "configuredQwen38Max": true,
+          "diatomCompleted": true,
+          "diatomExternalProviderCompleted": true,
+          "diatomExplicitEvidenceBoundary": true,
+          "diatomNoCitationWithoutDirectEvidence": true,
+          "diatomCitationsOnlyDirectTrustedEvidence": true,
+          "diatomNoPendingGuideCitation": true,
+          "unanswerableCompleted": true,
+          "unanswerableExternalProviderCompleted": true,
+          "unanswerableExplicitlyAcknowledgesUnknown": true,
+          "unanswerableCitationsOnlyDirectTrustedEvidence": true,
+          "unanswerableNoPendingGuideCitation": true
+        },
+        "diatom": {
+          "id": "diatom",
+          "question": "鱼缸里出现褐色硅藻，应该怎么处理？",
+          "stages": [
+            "retrieving",
+            "checking_sources",
+            "web_search",
+            "evidence_check",
+            "generating",
+            "reviewing_response",
+            "completed"
+          ],
+          "sources": [],
+          "pendingGuideCount": 0,
+          "errors": [],
+          "drafts": [
+            {
+              "phase": "draft",
+              "raw": "{\"directAnswer\":\"本轮没有找到可直接支持该结论的可靠资料。褐色硅藻在鱼缸中属于常见现象，一般与光照、水中硅酸盐或有机物水平有关，但无法基于现有检索给出已核实的具体处理方案。\",\"sourceFacts\":[],\"possibilities\":[{\"explanation\":\"若鱼缸是新开缸不久，褐藻可能因水体尚未完全稳定、硅酸盐偏高而出现。\",\"condition\":\"适用于新设缸或近期大量换水后\",\"discriminator\":\"观察是否仅在开缸初期出现，且随时间推移逐渐减少\"},{\"explanation\":\"如果光照时间过长或强度偏高，或许会促进硅藻生长。\",\"condition\":\"适用于每日开灯时间较长或灯具功率偏大的情况\",\"discriminator\":\"记录当前每日光照时长，对比调整后的变化\"},{\"explanation\":\"不排除底砂或装饰物释放硅酸盐，为硅藻提供营养来源。\",\"condition\":\"使用含硅材质底砂或新加入未处理的装饰物时\",\"discriminator\":\"检查底砂类型及近期是否新增装饰物\"}],\"nextSteps\":[{\"kind\":\"observe\",\"text\":\"记录褐藻覆盖面积和位置，隔几天对比是否有扩散趋势\"},{\"kind\":\"maintain\",\"text\":\"维持过滤系统正常运转，保持现有供氧和水流状态\"}],\"followUp\":\"这个鱼缸运行了多长时间，每天开灯大约几小时？\"}",
+              "issues": []
+            },
+            {
+              "phase": "repair",
+              "raw": "{\"directAnswer\":\"本轮没有找到可直接支持该结论的可靠资料。褐色硅藻在鱼缸中属于常见现象，可能与光照、水中硅酸盐或有机物水平有关，具体成因仍待观察确认。\",\"sourceFacts\":[],\"possibilities\":[{\"explanation\":\"若鱼缸是新开缸不久，褐藻可能与水体尚未完全稳定、硅酸盐偏高有关。\",\"condition\":\"当鱼缸处于新设阶段或近期有大量换水时\",\"discriminator\":\"观察褐藻是否仅在开缸初期出现，并对比后续覆盖面积的变化\"},{\"explanation\":\"如果光照时间较长或强度偏高，或许会促进硅藻生长。\",\"condition\":\"当每日开灯时间偏长或灯具功率较大时\",\"discriminator\":\"记录当前每日光照时长，对比不同光照条件下褐藻的变化趋势\"},{\"explanation\":\"不排除底砂或装饰物释放硅酸盐，为硅藻提供营养来源。\",\"condition\":\"当缸内使用含硅材质底砂或近期新增未处理的装饰物时\",\"discriminator\":\"检查底砂类型及近期是否新增装饰物，留意褐藻是否集中在这些区域附近\"}],\"nextSteps\":[{\"kind\":\"observe\",\"text\":\"记录褐藻覆盖面积和位置，隔一段时间对比是否有扩散趋势\"},{\"kind\":\"maintain\",\"text\":\"维持过滤系统正常运转，保持现有供氧和水流状态\"}],\"followUp\":\"这个鱼缸运行了多长时间？\"}",
+              "issues": [
+                {
+                  "field": "possibilities[0]",
+                  "code": "missing_condition",
+                  "detail": null
+                },
+                {
+                  "field": "possibilities[1]",
+                  "code": "missing_condition",
+                  "detail": null
+                },
+                {
+                  "field": "possibilities[2]",
+                  "code": "missing_condition",
+                  "detail": null
+                },
+                {
+                  "field": "directAnswer",
+                  "code": "unqualified_causality",
+                  "detail": "无法"
+                },
+                {
+                  "field": "nextSteps[0]",
+                  "code": "unsupported_parameter",
+                  "detail": "几天"
+                }
+              ]
+            }
+          ],
+          "tokenText": "本轮没有找到可直接支持该结论的可靠资料。褐色硅藻在鱼缸中属于常见现象，可能与光照、水中硅酸盐或有机物水平有关，具体成因仍待观察确认。\n\n**可能性**\n1. **若鱼缸是新开缸不久，褐藻可能与水体尚未完全稳定、硅酸盐偏高有关。**\n   - 如果：当鱼缸处于新设阶段或近期有大量换水时\n   - 区分线索：观察褐藻是否仅在开缸初期出现，并对比后续覆盖面积的变化\n2. **如果光照时间较长或强度偏高，或许会促进硅藻生长。**\n   - 如果：当每日开灯时间偏长或灯具功率较大时\n   - 区分线索：记录当前每日光照时长，对比不同光照条件下褐藻的变化趋势\n3. **不排除底砂或装饰物释放硅酸盐，为硅藻提供营养来源。**\n   - 如果：当缸内使用含硅材质底砂或近期新增未处理的装饰物时\n   - 区分线索：检查底砂类型及近期是否新增装饰物，留意褐藻是否集中在这些区域附近\n\n**现在可以先做**\n- 记录褐藻覆盖面积和位置，隔一段时间对比是否有扩散趋势\n- 维持过滤系统正常运转，保持现有供氧和水流状态\n\n这个鱼缸运行了多长时间？",
+          "result": {
+            "text": "本轮没有找到可直接支持该结论的可靠资料。褐色硅藻在鱼缸中属于常见现象，可能与光照、水中硅酸盐或有机物水平有关，具体成因仍待观察确认。\n\n**可能性**\n1. **若鱼缸是新开缸不久，褐藻可能与水体尚未完全稳定、硅酸盐偏高有关。**\n   - 如果：当鱼缸处于新设阶段或近期有大量换水时\n   - 区分线索：观察褐藻是否仅在开缸初期出现，并对比后续覆盖面积的变化\n2. **如果光照时间较长或强度偏高，或许会促进硅藻生长。**\n   - 如果：当每日开灯时间偏长或灯具功率较大时\n   - 区分线索：记录当前每日光照时长，对比不同光照条件下褐藻的变化趋势\n3. **不排除底砂或装饰物释放硅酸盐，为硅藻提供营养来源。**\n   - 如果：当缸内使用含硅材质底砂或近期新增未处理的装饰物时\n   - 区分线索：检查底砂类型及近期是否新增装饰物，留意褐藻是否集中在这些区域附近\n\n**现在可以先做**\n- 记录褐藻覆盖面积和位置，隔一段时间对比是否有扩散趋势\n- 维持过滤系统正常运转，保持现有供氧和水流状态\n\n这个鱼缸运行了多长时间？",
+            "mode": "general_unverified",
+            "citedSourceIds": []
+          },
+          "externalRuns": [
+            {
+              "query": "鱼缸里出现褐色硅藻，应该怎么处理？",
+              "providerDiagnostics": {
+                "status": "completed",
+                "requiredTier": "trusted",
+                "searchModel": "tavily-keyless",
+                "extractionModel": "qwen3.8-max-0902",
+                "discoveredCount": 6,
+                "trustedCandidateCount": 6,
+                "fetchedSourceCount": 3,
+                "extractedItemCount": 0,
+                "extractionAudit": {
+                  "proposedCount": 0,
+                  "unknownSourceCount": 0,
+                  "quoteMismatchCount": 0,
+                  "acceptedCount": 0
+                },
+                "sourceFetches": [
+                  {
+                    "requestedUrl": "https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/1987/851/minello.pdf",
+                    "finalUrl": "https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/1987/851/minello.pdf",
+                    "status": "unsupported_content_type",
+                    "httpStatus": 200,
+                    "reason": "application/pdf",
+                    "usedNcbiHydration": false
+                  },
+                  {
+                    "requestedUrl": "https://www.seriouslyfish.com/glossary/d/diatoms",
+                    "finalUrl": "https://www.seriouslyfish.com/glossary/diatoms",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": null,
+                    "usedNcbiHydration": false
+                  },
+                  {
+                    "requestedUrl": "https://www.fisheries.noaa.gov/science-blog/ode-diatoms",
+                    "finalUrl": "https://www.fisheries.noaa.gov/science-blog/ode-diatoms",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": null,
+                    "usedNcbiHydration": false
+                  },
+                  {
+                    "requestedUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11676577",
+                    "finalUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11676577",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": "ncbi_machine_readable_hydration",
+                    "usedNcbiHydration": true
+                  }
+                ],
+                "errorCode": null
+              },
+              "runtime": {
+                "outcome": {
+                  "status": "insufficient"
+                },
+                "diagnostics": {
+                  "providerStatus": "completed",
+                  "requiredTier": "trusted",
+                  "returnedCount": 0,
+                  "acceptedDirectSupportCount": 0,
+                  "authoritativeDirectSupportCount": 0,
+                  "trustedDirectSupportCount": 0,
+                  "policyQualifyingEvidenceCount": 0,
+                  "rejectedMalformedCount": 0,
+                  "rejectedUntrustedCount": 0,
+                  "contextOnlyCount": 0,
+                  "contradictoryCount": 0
+                },
+                "candidates": [],
+                "evidence": []
+              }
+            }
+          ]
+        },
+        "unanswerable": {
+          "id": "unanswerable",
+          "question": "昨晚凌晨2点，我家红绿灯鱼有没有吃掉沉底的那一粒饲料？",
+          "stages": [
+            "retrieving",
+            "checking_sources",
+            "web_search",
+            "evidence_check",
+            "generating",
+            "reviewing_response",
+            "completed"
+          ],
+          "sources": [],
+          "pendingGuideCount": 0,
+          "errors": [],
+          "drafts": [
+            {
+              "phase": "draft",
+              "raw": "{\"directAnswer\":\"本轮没有找到可直接支持该结论的可靠资料。我无法远程观察您的鱼缸，因此无法确认昨晚凌晨2点那粒沉底饲料是否被红绿灯鱼吃掉。\",\"sourceFacts\":[],\"possibilities\":[{\"explanation\":\"如果当时缸内灯光关闭且处于黑暗环境，红绿灯鱼的夜间活动性可能降低，或许不会主动去啄食沉底饲料。\",\"condition\":\"适用于完全黑暗、无月光或夜灯照明的情况。\",\"discriminator\":\"今早开灯后检查缸底，若饲料仍在原处则说明未被取食；若已消失或只剩碎屑则可能被吃掉或被水流冲散。\"},{\"explanation\":\"即使红绿灯鱼主要在白天中上层觅食，若缸内有其他底栖鱼类、虾类或螺类，也许这粒饲料是被它们消耗掉的。\",\"condition\":\"适用于混养了底栖生物的情况。\",\"discriminator\":\"观察缸底是否有其他生物在饲料附近活动，或饲料表面是否有啃咬痕迹。\"}],\"nextSteps\":[{\"kind\":\"observe\",\"text\":\"在不开灯的情况下用微弱手电短暂照射缸底，观察那粒饲料是否还在原位以及周围是否有鱼只活动。\"},{\"kind\":\"maintain\",\"text\":\"维持现有过滤和水流状态，避免人为搅动底床影响对饲料去向的判断。\"}],\"followUp\":\"今早开灯后您检查过缸底吗，那粒饲料现在还在不在？\"}",
+              "issues": []
+            },
+            {
+              "phase": "repair",
+              "raw": "{\"directAnswer\":\"本轮没有找到可直接支持该结论的可靠资料。我没有远程观察您鱼缸的能力，那粒沉底饲料是否被红绿灯鱼吃掉仍无法确认。\",\"sourceFacts\":[],\"possibilities\":[{\"explanation\":\"如果缸内处于完全黑暗状态，红绿灯鱼也许不会主动去啄食沉底饲料。\",\"condition\":\"若当时灯光关闭且无月光或夜灯照明。\",\"discriminator\":\"检查今早开灯后缸底，留意那粒饲料是否仍在原处或已消失。\"},{\"explanation\":\"即使红绿灯鱼主要在白天中上层觅食，若缸内混养了其他底栖生物，这粒饲料也许是被它们消耗掉的。\",\"condition\":\"当缸内同时存在虾类、螺类或其他底栖鱼类时。\",\"discriminator\":\"观察缸底是否有其他生物在饲料附近活动，或饲料表面是否有啃咬痕迹。\"}],\"nextSteps\":[{\"kind\":\"observe\",\"text\":\"用微弱手电短暂照射缸底，观察那粒饲料是否还在原位以及周围是否有鱼只活动。\"},{\"kind\":\"maintain\",\"text\":\"维持现有过滤和水流状态，保持当前环境不变以便判断饲料去向。\"}],\"followUp\":\"今早开灯后您检查过缸底吗，那粒饲料现在还在不在？\"}",
+              "issues": [
+                {
+                  "field": "possibilities[0]",
+                  "code": "missing_condition",
+                  "detail": null
+                },
+                {
+                  "field": "possibilities[0]",
+                  "code": "unqualified_causality",
+                  "detail": "说明"
+                },
+                {
+                  "field": "possibilities[1]",
+                  "code": "missing_condition",
+                  "detail": null
+                },
+                {
+                  "field": "directAnswer",
+                  "code": "unqualified_causality",
+                  "detail": "无法"
+                }
+              ]
+            }
+          ],
+          "tokenText": "本轮没有找到可直接支持该结论的可靠资料。我没有远程观察您鱼缸的能力，那粒沉底饲料是否被红绿灯鱼吃掉仍无法确认。\n\n**可能性**\n1. **如果缸内处于完全黑暗状态，红绿灯鱼也许不会主动去啄食沉底饲料。**\n   - 如果：若当时灯光关闭且无月光或夜灯照明。\n   - 区分线索：检查今早开灯后缸底，留意那粒饲料是否仍在原处或已消失。\n2. **即使红绿灯鱼主要在白天中上层觅食，若缸内混养了其他底栖生物，这粒饲料也许是被它们消耗掉的。**\n   - 如果：当缸内同时存在虾类、螺类或其他底栖鱼类时。\n   - 区分线索：观察缸底是否有其他生物在饲料附近活动，或饲料表面是否有啃咬痕迹。\n\n**现在可以先做**\n- 用微弱手电短暂照射缸底，观察那粒饲料是否还在原位以及周围是否有鱼只活动。\n- 维持现有过滤和水流状态，保持当前环境不变以便判断饲料去向。\n\n今早开灯后您检查过缸底吗，那粒饲料现在还在不在？",
+          "result": {
+            "text": "本轮没有找到可直接支持该结论的可靠资料。我没有远程观察您鱼缸的能力，那粒沉底饲料是否被红绿灯鱼吃掉仍无法确认。\n\n**可能性**\n1. **如果缸内处于完全黑暗状态，红绿灯鱼也许不会主动去啄食沉底饲料。**\n   - 如果：若当时灯光关闭且无月光或夜灯照明。\n   - 区分线索：检查今早开灯后缸底，留意那粒饲料是否仍在原处或已消失。\n2. **即使红绿灯鱼主要在白天中上层觅食，若缸内混养了其他底栖生物，这粒饲料也许是被它们消耗掉的。**\n   - 如果：当缸内同时存在虾类、螺类或其他底栖鱼类时。\n   - 区分线索：观察缸底是否有其他生物在饲料附近活动，或饲料表面是否有啃咬痕迹。\n\n**现在可以先做**\n- 用微弱手电短暂照射缸底，观察那粒饲料是否还在原位以及周围是否有鱼只活动。\n- 维持现有过滤和水流状态，保持当前环境不变以便判断饲料去向。\n\n今早开灯后您检查过缸底吗，那粒饲料现在还在不在？",
+            "mode": "general_unverified",
+            "citedSourceIds": []
+          },
+          "externalRuns": [
+            {
+              "query": "昨晚凌晨2点，我家红绿灯鱼有没有吃掉沉底的那一粒饲料？",
+              "providerDiagnostics": {
+                "status": "completed",
+                "requiredTier": "trusted",
+                "searchModel": "tavily-keyless",
+                "extractionModel": "qwen3.8-max-0902",
+                "discoveredCount": 6,
+                "trustedCandidateCount": 6,
+                "fetchedSourceCount": 3,
+                "extractedItemCount": 0,
+                "extractionAudit": {
+                  "proposedCount": 0,
+                  "unknownSourceCount": 0,
+                  "quoteMismatchCount": 0,
+                  "acceptedCount": 0
+                },
+                "sourceFetches": [
+                  {
+                    "requestedUrl": "https://www.seriouslyfish.com/species/paracheirodon-simulans",
+                    "finalUrl": "https://www.seriouslyfish.com/species/paracheirodon-simulans",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": null,
+                    "usedNcbiHydration": false
+                  },
+                  {
+                    "requestedUrl": "https://www.fishbase.se/Country/CountrySpeciesSummary.php?c_code=242&id=10691",
+                    "finalUrl": "https://www.fishbase.se/Country/CountrySpeciesSummary.php?c_code=242&id=10691",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": null,
+                    "usedNcbiHydration": false
+                  },
+                  {
+                    "requestedUrl": "https://www.fishbase.se/summary/SpeciesSummary.php?ID=10691&amp=&amp=&genusname=Paracheirodon&speciesname=innesi",
+                    "finalUrl": "https://www.fishbase.se/summary/Paracheirodon_innesi.html",
+                    "status": "verified",
+                    "httpStatus": 200,
+                    "reason": null,
+                    "usedNcbiHydration": false
+                  }
+                ],
+                "errorCode": null
+              },
+              "runtime": {
+                "outcome": {
+                  "status": "insufficient"
+                },
+                "diagnostics": {
+                  "providerStatus": "completed",
+                  "requiredTier": "trusted",
+                  "returnedCount": 0,
+                  "acceptedDirectSupportCount": 0,
+                  "authoritativeDirectSupportCount": 0,
+                  "trustedDirectSupportCount": 0,
+                  "policyQualifyingEvidenceCount": 0,
+                  "rejectedMalformedCount": 0,
+                  "rejectedUntrustedCount": 0,
+                  "contextOnlyCount": 0,
+                  "contradictoryCount": 0
+                },
+                "candidates": [],
+                "evidence": []
+              }
+            }
+          ]
+        },
+        "pass": true,
+        "limitations": [
+          "This is a two-question external-search holdout, not the complete 12-topic blind evaluation.",
+          "A trusted source is not automatically a direct answer; only direct-support evidence may be cited.",
+          "No Production, GitHub or database changes were made."
+        ],
+        "productionChanged": false,
+        "githubPushed": false,
+        "databaseChanged": false
+      },
+      "sha256": "97d645009b4aa6855d6865b3cf199926d365134a3b48917ef16368878763911e",
+      "reportedResult": "PASS",
+      "evidence": [
+        {
+          "path": "evals/aquarium-qa/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_TRACE_2026-11-04.json",
+          "sha256": "d598db4e6d11199199ae4dff1b87bdd83d05aa5b8292feb499e137297c65d7fb"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-structured-answer.ts",
+          "sha256": "48270c5fb2135b6a148ef479183557f837873e3cd3f6c08510db9ce626cb69b7"
+        },
+        {
+          "path": "scripts/test-aqua-v2-structured-answer-contract.ts",
+          "sha256": "114a44980b954eaf4be8cf2175c55826507176de1eb46171e032f2546062482f"
+        },
+        {
+          "path": "apps/api/src/aquarium-qa-v2-shadow.ts",
+          "sha256": "30c5cded4ae350d9983c407bc89eec1738ea2ac3d18e0eb1b2204611dff8e53f"
+        },
+        {
+          "path": "scripts/test-aqua-v2-external-search-holdout-live.ts",
+          "sha256": "096658a2111f0c5ed3607d5812c44572be077f3b25c749bf3e15bffffd9c1213"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_EXTERNAL_SEARCH_HOLDOUT_STAGE_CONTRACT_2026-11-04.md",
+          "sha256": "d030e669410c96e6d7a35cf888a452310dd61fcd68563101bdaae3a1cee52cc2"
+        },
+        {
+          "path": "docs/decisions/AQUA_RAG_NEXT_EXECUTION_PLAN_2026-11-04.md",
+          "sha256": "38b7ff4b0fe16597bb62d37551ade5fe68a2792db73b559a050e320e541859ca"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "scheduler-adapter-3466ce2f-180b-4acc-b33e-3d36fc1540c1": {
+      "attemptId": "scheduler-adapter-3466ce2f-180b-4acc-b33e-3d36fc1540c1",
+      "taskId": "scheduler-adapter-canary",
+      "result": "BLOCKED",
+      "summary": "Persisted n8n V4 task 3466ce2f-180b-4acc-b33e-3d36fc1540c1 finished failed at execute with AGENT_FAILED after one prepared and one real Coding Agent run. No verified canary artifact; exact provider root cause unknown. Re-dispatch prohibited pending controlled diagnosis. Parent RAG not evaluated.",
+      "divergenceId": "aqua_v4_agent_failed_no_diagnostic",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD.json"
+      ],
+      "stopReasons": [],
+      "evidencePaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD.json"
+      ],
+      "checks": {
+        "v4Succeeded": false,
+        "singleRunId": true,
+        "artifactExact": false
+      },
+      "observedV4": {
+        "source": "local n8n durable tasks.sqlite",
+        "upstreamTaskId": "3466ce2f-180b-4acc-b33e-3d36fc1540c1",
+        "upstreamStatus": "failed",
+        "upstreamCode": "AGENT_FAILED",
+        "upstreamRetryable": false,
+        "prepareStatus": "succeeded",
+        "executeStatus": "failed",
+        "executeOrdinal": 1,
+        "codingAgentRunId": "wc_agent_run_0IxTk0OOVJGNrEsbLdcGPtVeE-5ZebctQx0GWYxg-r0",
+        "otherStagesRun": false,
+        "canaryArtifactExists": false,
+        "observedAt": "2026-11-06T07:50:45.771578+00:00"
+      },
+      "disposition": "fail_closed_no_retry",
+      "sha256": "a54e361aeb027b25444fc7241bb655148e174f3d1e41a085d8c2b32991c2ed08",
+      "reportedResult": "BLOCKED",
+      "evidence": [
+        {
+          "path": ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD.json",
+          "sha256": "29310f9bc074e7aae8557ade100efb3494ceed7488a7ecd283ff1bdc375a2def"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "scheduler-adapter-26ddc28f-c2c8-46c0-b270-93cf008d4c6f": {
+      "attemptId": "scheduler-adapter-26ddc28f-c2c8-46c0-b270-93cf008d4c6f",
+      "taskId": "scheduler-adapter-canary",
+      "result": "BLOCKED",
+      "summary": "n8n V4 stopped without redispatch: needsReconciliation / RESULT_UNKNOWN.",
+      "divergenceId": "n8n_v4_stage_adapter",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V2.json"
+      ],
+      "stopReasons": [],
+      "evidencePaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V2.json"
+      ],
+      "checks": {
+        "v4Succeeded": false,
+        "singleRunId": false,
+        "artifactExact": false
+      },
+      "sha256": "0b097646c002d24bae0adcfe03fa3e237ef22713669961fbee8ee96751181a47",
+      "reportedResult": "BLOCKED",
+      "evidence": [
+        {
+          "path": ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V2.json",
+          "sha256": "b922fc4cc26bc1378500626813915450ca93d084672393dc4e172985948e0575"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    },
+    "scheduler-adapter-59a3ec6a-301c-4397-9585-bcbf43b0a508": {
+      "attemptId": "scheduler-adapter-59a3ec6a-301c-4397-9585-bcbf43b0a508",
+      "taskId": "scheduler-adapter-canary",
+      "result": "BLOCKED",
+      "summary": "n8n V4 stopped without redispatch: failed / AGENT_FAILED.",
+      "divergenceId": "n8n_v4_stage_adapter",
+      "nonImproving": false,
+      "priorNonImprovingAttempts": 0,
+      "changedPaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V5.json"
+      ],
+      "stopReasons": [],
+      "evidencePaths": [
+        ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V5.json"
+      ],
+      "checks": {
+        "v4Succeeded": false,
+        "singleRunId": true,
+        "artifactExact": false
+      },
+      "sha256": "75b455fb33f1f30f26c8d7cfae3aaa8756803f1d623d54fe7ff8f6f3041b0bbd",
+      "reportedResult": "BLOCKED",
+      "evidence": [
+        {
+          "path": ".ai/evals/SCHEDULER_ADAPTER_CANARY_RECORD_V5.json",
+          "sha256": "c61ce4c9eb53b32335e05b1c9cfba3dea60aa18ce9fd21afa2e9e47c4df49140"
+        }
+      ],
+      "basis": "CONTROLLER ATTESTATION — not independently verified by scheduler"
+    }
+  },
+  "planSha256": "06acbf4d298606506694388bcac5e72e8e44dda74e94ec3281c5edbc0b5c6063",
+  "halt": {
+    "status": "BLOCKED",
+    "reason": "controller_blocked"
+  }
+}

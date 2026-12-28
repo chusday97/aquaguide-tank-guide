@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {latestCareGuides} from '../src/data/latestCareGuideCatalog';
+import {careTopicsData} from '../src/data/careTopicsData';
+import {getCareFollowUpAction,getCareActionEvidence} from '../src/data/careEvidence';
+import {buildCanonicalAquariumRetrievalIndex} from '../src/modules/knowledge/retrieval/retrieval.index';
+const guide=latestCareGuides.find(g=>g.id==='care_18');
+const topic=careTopicsData.find(t=>t.id==='care_18');
+const snapshot=JSON.parse(fs.readFileSync('src/data/careGuidesMaster34.snapshot.json','utf8')).guides.find((g:{id:string})=>g.id==='care_18');
+assert.ok(guide&&topic&&snapshot);
+assert.match(guide.steps[0].how,/隔板|独立|隔离缸/);
+assert.match(guide.steps[0].howEn,/divider|separate|isolation tank/i);
+assert.match(guide.steps[1].how,/鱼种|混养/);
+assert.match(guide.steps[1].howEn,/species|compatib/i);
+assert.match(guide.steps[2].how,/视线|遮挡|躲避/);
+assert.match(guide.steps[2].howEn,/sight|barrier|hiding|shelter/i);
+assert.match(guide.steps[2].how,/持续|仍然/);
+assert.match(guide.steps[2].howEn,/persists|continues|recurs/i);
+const all=[guide.condition,guide.conditionEn,guide.avoid,guide.avoidEn,...guide.steps.flatMap(s=>[s.title,s.titleEn,s.how,s.howEn,s.why,s.whyEn])].join(' ');
+assert.doesNotMatch(all,/立即把受伤弱小鱼捞进隔离盒|带孔透明漂浮盒中，单独投喂优质饲料|feed it high-protein food|彻底打乱鱼缸|全部挪换|rearrange every piece|完全瓦解|completely resets|增设2-3个|2 to 3 hollow ceramic tubes/i,'never universalize nursery box, all decor, fixed hide counts or guaranteed territorial reset');
+for(const key of ['title','condition','avoid'] as const)assert.equal(guide[key],snapshot[key]);
+for(let i=0;i<3;i++)for(const key of ['title','how','why'] as const)assert.equal(guide.steps[i][key],snapshot.steps[i][key]);
+const originalHashes=['d5dbfb4f678df5c74021227b92f7414c724cd0e675b2d54c50c5152131a5aa35','6928316e7783370ae0787feb2f968856fc10bf01218d67e92c7caf92ff849a7d','c2ddbc978a1a6916b9484a698bb8f07500dc35a492e76d35d20c6c441f8369e0'];
+for(let i=0;i<3;i++)assert.equal(createHash('sha256').update(fs.readFileSync('public'+guide.steps[i].imageUrl)).digest('hex'),originalHashes[i]);
+assert.equal(createHash('sha256').update(fs.readFileSync('public'+guide.coverUrl)).digest('hex'),'45dece0a50a707b9dfb0312a73aa8cabeee60dc4c1ab876f57583821fd1607e8');
+const actions=getCareActionEvidence(topic).filter(a=>a.kind==='immediate');
+assert.equal(actions.length,3);for(const a of actions)assert.equal(a.reviewStatus,'draft');
+for(const en of [false,true]){
+ const follow=getCareFollowUpAction(topic,en);
+ assert.match(follow,en?/chasing|biting|injur/i:/追咬|攻击|伤口/);
+ assert.match(follow,en?/compatib|species|separat/i:/混养|鱼种|分开/);
+ assert.doesNotMatch(follow,/24 hours|24 小时|high-protein|高蛋白/i);
+}
+const docs=buildCanonicalAquariumRetrievalIndex().filter(d=>d.id.startsWith('care:care_18:'));
+assert.ok(docs.length>=4);for(const d of docs){assert.doesNotMatch(d.content,/全部挪换|彻底瓦解|2 to 3 hollow ceramic tubes|high-protein food/i);assert.notEqual(d.metadata.reviewStatus,'reviewed')}
+const page=fs.readFileSync('src/pages/CareEncyclopedia.tsx','utf8');
+assert.match(page,/topic\.id === 'care_18'/);
+assert.match(page,/\!\(topic\.id === 'care_18' && boundedActiveGuideStep < 2\)/);
+console.log('CARE18_FIGHTING_SOURCE=PASS: source/snapshot/RAG, conditional species compatibility and injury response, 3 draft actions, 4 original JPGs immutable');

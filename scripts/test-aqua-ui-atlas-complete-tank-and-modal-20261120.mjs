@@ -1,0 +1,100 @@
+/** Chrome-only user flow: atlas settings layered above sticky toolbar,
+ * card -> chosen tank -> missing info -> exact tank editor; visible editor entry.
+ * Two local seeded tanks; no Production writes/stocking/publishing.
+ */
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const width=Number(process.env.AQUA_UI_VIEWPORT||390);
+assert.ok([390,1440].includes(width));
+const base=process.env.AQUA_UI_BASE||'http://127.0.0.1:3000';
+const A={id:'tank-A',name:'回归 A 缸',fishes:[],dimensions:{length:'100',width:'45',height:'45'},waterType:'Freshwater',targetTemperature:'25'};
+const B={id:'tank-B',name:'回归 B 缸',fishes:[]};
+const seed={version:1,currentAquariumId:'tank-A',aquariums:[A,B],wishlist:[],dismissedRecommendations:[],diagnosisRecords:[],compatibilityRecords:[],deceasedRecords:[],feedingRecords:[],observationRecords:[],riskReminderState:{},onboarding:{version:1,status:'completed',goal:'browse_species',viewedSpecies:true,aquariumConfigured:true,taskCardDismissed:true},updatedAt:'2026-11-20T00:00:00Z'};
+const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox']});
+const start=Date.now(),errors=[];
+try{
+ const context=await browser.newContext({viewport:{width,height:width===390?844:900},locale:'zh-CN',reducedMotion:'reduce'});
+ await context.addInitScript(initial=>{
+  Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'2g'}});
+  if(!localStorage.getItem('aquarium_app_state_v1'))localStorage.setItem('aquarium_app_state_v1',JSON.stringify(initial));
+  localStorage.setItem('aquaguide_locale','zh-CN');
+ },seed);
+ const page=await context.newPage();
+ page.setDefaultTimeout(18000);
+ page.on('pageerror',e=>errors.push(e.message));
+ const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('aquarium_app_state_v1')||'{}'));
+ const go=path=>page.goto(base+path,{waitUntil:'domcontentloaded',timeout:35000});
+ await go('/encyclopedia?mode=browse&focus=sp_0143');
+ const toolbar=page.locator('#atlas-toolbar');
+ await toolbar.waitFor({state:'visible',timeout:38000});
+ const settings=page.locator('button[aria-label="设置"][title="设置"]:visible').first();
+ await settings.waitFor({state:'visible',timeout:15000});
+ await settings.click();
+ const atlasDialog=page.getByRole('dialog',{name:'图鉴与视图设置'});
+ await atlasDialog.waitFor({state:'visible',timeout:13000});
+ const layers=await page.evaluate(()=>{
+  const bar=document.querySelector('#atlas-toolbar');
+  const overlay=document.querySelector('[role="dialog"][aria-label="图鉴与视图设置"]');
+  const rect=bar?.getBoundingClientRect();
+  const x=rect?rect.left+Math.min(rect.width/2,125):450;
+  const y=rect?rect.top+Math.min(rect.height/2,60):200;
+  const hit=document.elementFromPoint(x,y);
+  return{barZ:bar?Number(getComputedStyle(bar).zIndex):null,modalZ:overlay?Number(getComputedStyle(overlay).zIndex):null,toolbarHit:Boolean(hit?.closest('#atlas-toolbar'))};
+ });
+ assert.ok(layers.modalZ>layers.barZ,'Atlas modal must cover sticky toolbar, not hide under it');
+ assert.equal(layers.toolbarHit,false,'The overlay must intercept toolbar pointer interaction');
+ await atlasDialog.getByRole('button',{name:'完成'}).click();
+ await atlasDialog.waitFor({state:'hidden'});
+ console.log('AQUA_ATLAS_SETTINGS_MODAL_STACK_PASS',JSON.stringify({width,layers,elapsedMs:Date.now()-start}));
+ const cover=page.locator('[data-focused-cover-species="sp_0143"]');
+ await cover.waitFor({state:'visible',timeout:40000});
+ await cover.locator('button[data-species-card-image-area]').first().click();
+ const fishDialog=page.getByRole('dialog').first();
+ await fishDialog.waitFor({state:'visible',timeout:20000});
+ await fishDialog.getByRole('button',{name:'入缸',exact:true}).click();
+ const confirm=page.getByRole('dialog').last();
+ await confirm.waitFor({state:'visible',timeout:20000});
+ await confirm.getByRole('button',{name:/回归 B 缸/}).click();
+ const complete=confirm.getByRole('button',{name:'去完善鱼缸'});
+ await complete.waitFor({state:'visible',timeout:15000});
+ const forbidden=confirm.getByRole('button',{name:'请先完善鱼缸资料'});
+ assert.equal(await forbidden.isDisabled(),true,'Missing measurements must not allow stocking');
+ await complete.click();
+ await page.waitForURL(/\/aquarium\?tank=tank-B#settings-parameters$/,{timeout:23000});
+ const editor=page.getByRole('dialog').filter({has:page.getByText('鱼缸设置',{exact:true})}).last();
+ await editor.waitFor({state:'visible',timeout:28000});
+ assert.match(await editor.innerText(),/鱼缸设置/);
+ assert.match(await editor.innerText(),/水质|目标温度|温度/u);
+ assert.deepEqual((await read()).aquariums.find(a=>a.id==='tank-A').dimensions,A.dimensions);
+ assert.equal((await read()).aquariums.find(a=>a.id==='tank-B').fishes.length,0);
+ console.log('AQUA_ATLAS_COMPLETE_EXACT_TANK_EDITOR_PASS',JSON.stringify({width,route:page.url().replace(base,''),editorOpen:true,target:'tank-B',elapsedMs:Date.now()-start}));
+ await editor.getByRole('button',{name:'25°C',exact:true}).click();
+ await editor.getByRole('button',{name:'保存设置'}).click({noWaitAfter:true});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aquarium_app_state_v1')||'{}').aquariums?.find(a=>a.id==='tank-B')?.targetTemperature==='25',null,{timeout:30000});
+ await editor.waitFor({state:'hidden',timeout:30000});
+ const direct=page.locator('[data-action-id="aquarium.edit-tank-details"]:visible').first();
+ await direct.waitFor({state:'visible',timeout:25000});
+ assert.match((await direct.innerText()),/编辑鱼缸资料/);
+ await direct.click();
+ const reopened=page.getByRole('dialog').filter({has:page.getByText('鱼缸设置',{exact:true})}).last();
+ await reopened.waitFor({state:'visible',timeout:18000});
+ assert.match(await reopened.innerText(),/水质|参数/u);
+ await reopened.getByRole('button',{name:/60×30×35/}).click();
+ await reopened.getByRole('button',{name:'保存设置'}).click({noWaitAfter:true});
+ await page.waitForFunction(()=>{
+   const current=JSON.parse(localStorage.getItem('aquarium_app_state_v1')||'{}');
+   const dims=current.aquariums?.find(a=>a.id==='tank-B')?.dimensions;
+   return dims?.length==='60'&&dims?.width==='30'&&dims?.height==='35';
+ },null,{timeout:30000});
+ await page.reload({waitUntil:'domcontentloaded',timeout:30000});
+ const result=await read();
+ assert.deepEqual(result.aquariums.find(a=>a.id==='tank-B').dimensions,{length:'60',width:'30',height:'35'});
+ assert.equal(result.aquariums.find(a=>a.id==='tank-B').targetTemperature,'25');
+ assert.equal(result.aquariums.find(a=>a.id==='tank-A').targetTemperature,'25');
+ assert.deepEqual(errors,[], 'no uncaught React errors');
+ assert.deepEqual(result.aquariums.find(a=>a.id==='tank-A').dimensions,A.dimensions);
+ assert.equal(result.aquariums.find(a=>a.id==='tank-A').fishes.length,0);
+ assert.equal(result.aquariums.find(a=>a.id==='tank-B').fishes.length,0);
+ console.log('AQUA_VISIBLE_TANK_EDITOR_ENTRY_SAVE_RELOAD_PASS',JSON.stringify({width,initialMissing:true,target:'tank-B',savedDimensions:result.aquariums.find(a=>a.id==='tank-B').dimensions,savedTemperature:'25°C',reloaded:true,AUnchanged:true,noFishAdded:true,errors,elapsedMs:Date.now()-start}));
+ await context.close();
+}finally{await browser.close()}

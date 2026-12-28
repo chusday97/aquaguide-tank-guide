@@ -1,0 +1,38 @@
+{
+  "status": "BLOCKED_ENGINEERING_AGENT",
+  "source": "host_observation_record_not_cryptographic",
+  "runId": "wc_agent_run_KfgsO1Q3030qwO-kUWTFOqQ2GWgq4lPdr9rEUCTIu2o",
+  "providerId": "codex",
+  "agentState": "failed",
+  "agentError": "prompt_error",
+  "qaTechnicalPass": true,
+  "qaRealBrowserPass": true,
+  "productQualityAcceptance": "NOT_TESTED",
+  "currentGate": "G3_GROUNDED_GENERATION",
+  "currentG3": "BLOCKED",
+  "parentStatus": "FAILED",
+  "productionStatus": "BLOCKED",
+  "nextRole": "Product",
+  "noAutomaticRetryOrPromotion": true,
+  "authorityFingerprint": "de29aa24365ed84cf2a2ef390b11a55c29d1716c1b735ba5ef582f43fa7ca19b",
+  "reason": "CODING_AGENT_NOT_COMPLETED",
+  "observedAcP": {
+    "recordType": "WebCodex_ACP_observed_terminal_v1",
+    "source": "WebCodex observe_coding_agent runtime response; operator-authored local record, not cryptographic attestation",
+    "authorityFingerprint": "de29aa24365ed84cf2a2ef390b11a55c29d1716c1b735ba5ef582f43fa7ca19b",
+    "run_id": "wc_agent_run_KfgsO1Q3030qwO-kUWTFOqQ2GWgq4lPdr9rEUCTIu2o",
+    "project": "agent:webcodex-all-bridge-runner-20260915:aquaguide-admin-content-v0",
+    "provider_id": "codex",
+    "state": "failed",
+    "execution_state": "completed",
+    "terminal": {
+      "stop_reason": null,
+      "error_code": "prompt_error",
+      "message": "ACP provider rejected the request: usage limit",
+      "completed_at": 1794592100
+    },
+    "actionsPerformedByAgent": 0,
+    "implementationProof": "FAILED; no Codex engineering changes observed from this agent run"
+  },
+  "qaEvidenceFingerprint": "247330d3a8a6240bc2b575b48e227bce80ddb30adef22befef0b3e20d45b3acd"
+}

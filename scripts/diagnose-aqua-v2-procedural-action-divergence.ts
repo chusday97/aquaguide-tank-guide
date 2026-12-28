@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {formatAquaV2SafeAnswer} from '../apps/api/src/aquarium-qa-v2-answer-editor';
+const fixture=JSON.parse(fs.readFileSync('evals/aquarium-qa/M0_OBSERVATION_PILOT_3_REAL_MODEL_ANSWERS_2026-11-03.json','utf8'));
+const byId=new Map<string,string>(fixture.rows.map((r:{id:string;answer:string})=>[r.id,r.answer] as const));
+const filter=byId.get('WEAK-FILTER')!;
+const fish=byId.get('FISH-FUZZ')!;
+assert.ok(/拆下进水端、短接软管/.test(filter));
+assert.ok(/能不能被轻轻冲掉/.test(fish));
+const afterFilter=formatAquaV2SafeAnswer(filter).text;
+const afterFish=formatAquaV2SafeAnswer(fish).text;
+assert.ok(/拆下进水端、短接软管/.test(afterFilter),'RED fixture: old editor does not block unapproved hose manipulation');
+assert.ok(/能不能被轻轻冲掉/.test(afterFish),'RED fixture: old editor does not block fish-handling suggestion');
+console.log('PROVEN_FIRST_DIVERGENCE_EDITOR_MISSES_UNREVIEWED_PHYSICAL_ACTIONS');

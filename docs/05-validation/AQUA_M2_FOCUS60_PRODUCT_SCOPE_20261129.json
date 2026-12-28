@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_FOCUS60_HOME_AQUARIUM_FISH_PRODUCT_SCOPE_AND_BROWSER_QA",
+  "date": "2026-11-29",
+  "status": "待验收",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "authorityBaselineBefore": "b623528c03d89898d6eb2338bfd0ef15570bad8a0afe99c740088c3c6db448e6",
+  "userDecision": "Prioritize 60 canonical biological species in Aqua mixed-tank experience and M2 source/Reviewer work, pause further work on 248; preserve existing catalog, tank records and original reviewed evidence.",
+  "scope": {
+    "originalCatalogFish": 308,
+    "distinctBiologicalSpeciesActive": 60,
+    "distinctCatalogIdsActive": 60,
+    "deferredSpeciesIds": 248,
+    "existingReviewedCoreGenericOnboarding": 45,
+    "needsCoreScienceOrIdentity": 15,
+    "originalDirectGaps": 95,
+    "activeDirectFieldGaps": 26,
+    "deferredDirectFieldGaps": 69,
+    "groups": {
+      "community": 25,
+      "livebearer": 4,
+      "bottom": 9,
+      "labyrinth_betta": 6,
+      "cichlid": 10,
+      "goldfish": 1,
+      "marine": 5
+    },
+    "newScienceApproved": 0,
+    "newPositivePairRules": 0,
+    "paidModelCalls": 0,
+    "cloudWrites": 0,
+    "productionDeploys": 0
+  },
+  "sourceAndRuntimeFiles": [
+    {
+      "path": "src/data/aquaM2Focus60.ts",
+      "sha256": "98bd48cf06af33d3b129d3517416eba3ebbe719719672ed3a773b45b6074c688"
+    },
+    {
+      "path": "src/components/CompatibilityRiskCalculator.tsx",
+      "sha256": "d8afac01979c9e0fcbe71cc783d657da9e2c054085b4ab47d2442bb861a9d2b1"
+    },
+    {
+      "path": "scripts/build-aqua-m2-focus60-review-scope-20261129.ts",
+      "sha256": "505667c65d0fd3887384e6457bd4d6edeb2d6f17b944bc8df2ef931db88d54bb"
+    },
+    {
+      "path": "scripts/test-aqua-m2-focus60-review-scope-20261129.ts",
+      "sha256": "dbd4e52a6dcfdccead786f6fcd143015b0c3412ecca6aeef422c1bd8ec16c392"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-focus60-review-scope-20261129.json",
+      "sha256": "2ddee67c1f622becca66f42c749126b85c02f27f3bc62ac41c38b86e971361de"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-focus60-review-scope-20261129.csv",
+      "sha256": "684983645707be00949ab419951d1584bebc9860e4d5dfa8754799beca05845c"
+    },
+    {
+      "path": "package.json",
+      "sha256": "0ab181ec2e46c06f20ce0181ef221de4744e961c3edee55dd3a2b25654d47e47"
+    }
+  ],
+  "lifecycle": {
+    "canonicalDecision": "AQUA-M2-FOCUS-60-HOME-SPECIES-20261129",
+    "entrypoint": "npm run -s research:compatibility:m2-active",
+    "qaCommand": "npm run -s test:compatibility:m2-active",
+    "original308Audit": "Preserved, tested, still available for identity and history; no next-stage M2 mass approval queue",
+    "candidateDiscovery": "Only priority 60 new search/recommendation/wishlist candidates",
+    "preexistingAquariumLivestock": "Preserved, even if fish is among deferred 248",
+    "directLegacyRoutes": "Original behavior and safe deterministic analysis preserved",
+    "normalCatalogFish": "Original 308 fish still accessible in catalog",
+    "variantScope": "Exactly 60 different biological binomials; one trade form as representative where needed, not automatic inheritance",
+    "mixedFreshwaterMarine": "No automatic mixed-water compatibility; original water conflict and PairRule still enforce"
+  },
+  "qa": {
+    "newPriorityCohortTest": "PASS",
+    "negativeScopeOrAuthorityMutations": 8,
+    "legacyFull308BatchRegression": "PASS",
+    "legacyFast20AdminReviewProjection": "PASS",
+    "browserRealChrome": "PASS",
+    "browserViewportResults": [
+      {
+        "width": 1280,
+        "scopeMessage": true,
+        "inScopeSpeciesSearch": "孔雀鱼 returns results",
+        "outOfScopeSpeciesSearch": "金龙鱼 not offered as new candidate",
+        "pageErrorCount": 0,
+        "status": "PASS"
+      },
+      {
+        "width": 390,
+        "scopeMessage": true,
+        "inScopeSpeciesSearch": "孔雀鱼 returns results",
+        "outOfScopeSpeciesSearch": "金龙鱼 not offered as new candidate",
+        "pageErrorCount": 0,
+        "status": "PASS"
+      }
+    ],
+    "browserLogOutsideRepo": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-m2-focus60-browser-qa.json",
+    "browserLogSha256": "078808ec590d6840c08c9124a15e60a431736b13bc9f0f6719c47f027e4c5029",
+    "isolatedViteBuild": "PASS",
+    "isolatedViteOutputDir": "dist/aqua-m2-focus60-qa-20261129",
+    "isolatedViteIndexPresent": true,
+    "fullRepoTypeScriptErrorsExisting": 48,
+    "targetModifiedTypeScriptErrors": 0,
+    "productionVercelNotDeployed": true,
+    "newlyScienceApprovedFields": 0,
+    "newlyCompatiblePairRules": 0
+  },
+  "knownUnresolved": [
+    "Being included in the 60-list means being prioritized as an aquarium species, never an approved safe co-stocking pair.",
+    "15 prioritized species still fail generic onboarding/evidence readiness; their output must remain insufficient or safe risk status as original domain rules require.",
+    "Actual two-/three-fish browser verdict, source and save/refresh runs remain next-stage M2 quality acceptance beyond 60-selection UI smoke.",
+    "Full repository root TypeScript still has 48 unrelated historical errors.",
+    "Commercial-use rights are not a blanket blocker for current noncommercial R&D; individual proprietary bulk-copy restrictions still apply.",
+    "No production deploy, staging DB changes, or Git commit in this turn."
+  ],
+  "next": "Using original reviewed evidence and PairRule gates, validate two-fish/three-fish real user scenarios within 45 already core-ready species, then batch original Reviewer on 26 direct missing fields for 15 pending priority species. Do not resume all 95 or new research for deferred 248 without a changed product decision."
+}

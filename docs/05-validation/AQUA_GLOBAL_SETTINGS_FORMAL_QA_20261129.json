@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_SETTINGS_SINGLE_SIDEBAR_FORMAL_SOURCE_QA",
+  "date": "2026-11-29",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "baselineBeforeSha256": "e679fa7218d3a6a45ee0e471eac2ed4b6f46b8c14ac4237b214f95fe1f25fd07",
+  "lifecycleStatus": "待验收",
+  "implementation": "FORMAL_LOCAL_SOURCE_APPLIED",
+  "sourceSha256": {
+    "src/App.tsx": "24d8e67fe66e9b876c4d6a8ea97909c59de607335da05ba91ea8ad1c71e87f50",
+    "src/components/common/GlobalSettingsProvider.tsx": "53c36e5882d846f858e2a8b885d3ec66c6fead4bd2c2257572e61337faffb0f0",
+    "src/pages/Settings.tsx": "b3f8aa65616a0040dcdb12742538c38769849af561541f2f74d1f9c2706fec18"
+  },
+  "implementationScope": [
+    "DesktopSidebar 设置 invokes existing GlobalSettingsProvider right drawer rather than /settings navigation",
+    "More settings/feedback stays inside same existing drawer with reused feedback and onboarding logic",
+    "Provider nesting corrected so feedback can access WorkspaceNavigationProvider",
+    "Unsaved feedback on close/back/Escape is guarded by existing ConfirmDialog",
+    "Direct legacy /settings route retained; no feature duplicated in more drawer"
+  ],
+  "testEvidence": {
+    "exact_file_bytes_equal_previously_tested_patch": "PASS 3/3",
+    "post_edit_authority_task_scope": "PASS three exact UI paths",
+    "formal_real_browser": "PASS 5/5",
+    "real_browser_cases": [
+      {
+        "route": "/encyclopedia",
+        "viewport": "1280x900",
+        "status": "PASS"
+      },
+      {
+        "route": "/encyclopedia",
+        "viewport": "390x844",
+        "status": "PASS"
+      },
+      {
+        "route": "/care",
+        "viewport": "1280x900",
+        "status": "PASS"
+      },
+      {
+        "route": "/collection",
+        "viewport": "1280x900",
+        "status": "PASS"
+      },
+      {
+        "route": "/settings",
+        "viewport": "desktop direct legacy",
+        "status": "PASS"
+      }
+    ],
+    "feedback_pending_discard_cancel": "PASS on mobile and desktop",
+    "root_background_transform_restored": "PASS all four drawer cases",
+    "runtime_errors": "0 in tested routes",
+    "TypeScript_total_errors": 48,
+    "TypeScript_edited_file_errors": 0,
+    "complete_project_build": "NOT_RUN; existing 48 unrelated TS errors remain",
+    "externalBrowserLog": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-six-sha-controlled-acceptance-before-seal/formal-settings-browser-qa.json",
+    "externalSourceBackups": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-six-sha-controlled-acceptance-before-seal/"
+  },
+  "unresolved": [
+    "Wishlist action aria-label does not yet match action semantics; separate patch held",
+    "Other existing TypeScript errors still prevent full root tsc PASS",
+    "Science/rights field reviews and M2 missing 95 fields remain separate and unapproved"
+  ],
+  "writes": {
+    "productionDb": 0,
+    "remoteDeployment": 0,
+    "modelCalls": 0,
+    "gitCommits": 0
+  }
+}

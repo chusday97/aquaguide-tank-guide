@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_95_PROFESSIONAL_SOURCE_SCOPE_V2_QA",
+  "date": "2026-11-29",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "priorBaselineSha256": "9e39dc4c83d5bf271f11858522bc77c8721783d40df05682944d09dc84c0232d",
+  "status": "待验收",
+  "published": false,
+  "files": [
+    {
+      "path": "scripts/aqua-m2-95-professional-source-scope-v2-20261129.mjs",
+      "sha256": "30fbe9b524f12000f3917008cda81c18306d8c1361072ee960ce4671a747ef39"
+    },
+    {
+      "path": "scripts/test-aqua-m2-95-professional-source-scope-v2-20261129.mjs",
+      "sha256": "b756264fe0add3ef4a04f8543404b0a12b89ed45573b0d0459948ddf9ddcaf7e"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-95-professional-source-scope-v2-20261129.json",
+      "sha256": "da7bd285f8db7724f9499277430a9b4e22786d79034a9c06faf71fbeff1154d0"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-95-professional-source-scope-v2-20261129.csv",
+      "sha256": "322b7827505fc332632ab3b82c9f01b7cec382f4b706f64b2642e8da182ebe95"
+    }
+  ],
+  "execution": {
+    "preflightBefore": "PASS",
+    "original95BatchRegression": "PASS",
+    "new95ProfessionalScopeGenerator": "PASS",
+    "new95ProfessionalScopeTest": "PASS",
+    "negativeMutationsRejected": 6,
+    "formalFieldApprovals": 0,
+    "newPendingReviewFieldsAddedThisPass": 0,
+    "remainingUnreadyDirectFieldGaps": 95,
+    "uniqueSpeciesIds": 39,
+    "uniqueScientificNames": 36,
+    "duplicateNameIdentityGroups": 3,
+    "duplicateGroupFieldSlots": 14,
+    "crossSpeciesIdentityMerges": 0,
+    "professionalSourceScreens": 8,
+    "newCommercialHusbandryRecordMatchesVerified": 0,
+    "existingWebsiteClaimCandidates": 2,
+    "historicNoncommercialSourceClues": 7,
+    "existingOriginalReviewerReadyObservation": 1,
+    "distinct95FieldsWithTheseSourceClues": 8,
+    "modelCalls": 0,
+    "cloudWrites": 0
+  },
+  "licenseScope": {
+    "fishtraits": "Registry CC BY; no verified exact records for the 39 local target species, ecology not home stocking thresholds",
+    "fishesOfAustralia": "Site text default CC BY 3.0 Australia with exceptions; three exact marine pages inspected, none supports requested predation or water/tank fields",
+    "aquaLife": "Public terms restrict use to personal, noncommercial temporary viewing",
+    "aquaridex": "Terms forbid automatic copying at scale",
+    "trophish": "Article CC BY-NC-ND; dataset rights not independently verified, plus trophic observations are not aquarium predation safety",
+    "aquareap": "No verified commercial data-reuse licence; hold",
+    "aquariumCompass": "Public downloadable data but commercial redistribution terms not confirmed; hold",
+    "itis": "CC0 name authority only, not care values"
+  },
+  "constraints": [
+    "No automatic positive PairRule or new field approval.",
+    "Noncommercial FishBase/BMELF evidence does not become commercial use rights.",
+    "Do not join duplicated scientific names into one Catalog species record.",
+    "Original sp_0458 independent Reviewer remains separately tracked; no paid dispatch."
+  ],
+  "next": "Obtain verifiable commercial reuse and field-level exact evidence in bulk for uncovered 87 gaps, then send eligible statements through existing Reviewer and Field Authority; prioritize high-coverage, consistent data; do not divert into one-study-per-fish research."
+}

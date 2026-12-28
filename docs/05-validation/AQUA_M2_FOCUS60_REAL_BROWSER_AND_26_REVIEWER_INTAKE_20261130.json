@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_FOCUS60_REAL_TWO_THREE_BROWSER_26_ORIGINAL_REVIEWER_INTAKE",
+  "date": "2026-11-30",
+  "status": "待验收",
+  "canonicalWorkspace": "/Users/chuchu/aquaguide-admin-content-v0",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "baselineBeforeSha256": "643e51c774722f64dbd6b7d43ccca9b8025a64b0baec234a319d2d7e8d945682",
+  "focusScope": {
+    "activeFishSpecies": 60,
+    "deferredFishSpecies": 248,
+    "existingCoreReadyFish": 45,
+    "identityOrCoreFieldPendingFish": 15,
+    "priorityDirectUnreadyFieldSlots": 26,
+    "deferredDirectUnreadyFieldSlots": 69
+  },
+  "realBrowser": {
+    "environment": "Local Vite + installed Google Chrome / Playwright, isolated storage and fresh contexts, localhost only, not Production",
+    "desktop": {
+      "viewport": [
+        1280,
+        900
+      ],
+      "baseTankSpeciesId": "sp_0443",
+      "baseTankQuantity": 6,
+      "twoSpecies": [
+        "sp_0443",
+        "sp_0436"
+      ],
+      "twoSpeciesDecision": "insufficient_data",
+      "publisherLinksTwoFish": 6,
+      "thirdSpeciesId": "sp_0432",
+      "threeSpeciesDecision": "insufficient_data",
+      "publisherLinksThreeFish": 9,
+      "threeFishSpecificEvidenceDisplayed": true,
+      "wishlistAddedSpecies": [
+        "sp_0436",
+        "sp_0432"
+      ],
+      "wishlistPersistedAfterReload": true,
+      "originalTankStockingUnchanged": true,
+      "addedFishToTank": 0,
+      "pass": true
+    },
+    "mobile": {
+      "viewport": [
+        390,
+        844
+      ],
+      "initialTankSpeciesId": "sp_0443",
+      "newFocusPendingFishId": "sp_0470",
+      "decision": "insufficient_data",
+      "sourceDisclosureVisible": true,
+      "wishlistPersistedAfterReload": true,
+      "originalTankStockingUnchanged": true,
+      "addedFishToTank": 0,
+      "pass": true
+    },
+    "admin": {
+      "viewports": [
+        1280,
+        390
+      ],
+      "defaultFocus60DirectRows": 26,
+      "allHistoricalDirectRows": 95,
+      "priorHistoricalPriorityRows": 20,
+      "originalNoReviewRows": 61,
+      "originalUnknownRows": 25,
+      "originalDraftRows": 9,
+      "glassCatfishNotInCurrentFocus": true,
+      "oldGlassCatfishPublisherSourceAccessibleInHistory": true,
+      "newApprovalButtons": 0,
+      "mobileHorizontalOverflow": false,
+      "runtimeJsErrors": 0,
+      "pass": true
+    },
+    "historicalNote": "Original 2026-11-17 browser test expected sp_0021 mini-parrot as a current new candidate. That fish is now outside current 60; a new focus-aware test replaced the current acceptance, while historical original test remains untouched."
+  },
+  "scientificQueue": {
+    "original95Preserved": true,
+    "priorityFields": 26,
+    "distinctFieldGapFish": 14,
+    "additionalCoreOrIdentityPendingFishWithoutTheseDirectGaps": 1,
+    "lanes": {
+      "no_review": 14,
+      "reviewed_unknown": 7,
+      "draft": 5
+    },
+    "fields": {
+      "ph": 2,
+      "predation": 7,
+      "social_behavior": 8,
+      "territoriality": 9
+    },
+    "existingSourceClues": 7,
+    "requiresProfessionalStructuredSourceMatching": 19,
+    "exactAquariumSiteSourcesInPriorEvidence": 2,
+    "nowScientificallyApproved": 0,
+    "nowGrantedPairRules": 0,
+    "originalReviewerReused": true,
+    "paidModelRequests": 0,
+    "cloudDatabaseWrites": 0,
+    "artifactJson": "evaluation/product/aqua-m2-focus60-26-original-reviewer-intake-20261130.json",
+    "artifactCsv": "evaluation/product/aqua-m2-focus60-26-original-reviewer-intake-20261130.csv"
+  },
+  "tests": {
+    "focus60CandidateScope": "PASS 60/248",
+    "original30895Audit": "PASS",
+    "newReviewerIntakeCountAndRightsTests": "PASS",
+    "negativeOriginalReviewerInputMutations": 6,
+    "historical20AdminBrowserTwoViewports": "PASS",
+    "current26AdminBrowserTwoViewports": "PASS",
+    "realTwoThreeBrowserWithSourcesAndPersistence": "PASS",
+    "fullIsolatedViteBuild": "PASS",
+    "viteOutDir": "dist/aqua-m2-focus60-qa-20261130",
+    "targetTypeScriptErrors": 0,
+    "fullRepoHistoricalTypeScriptErrors": 48
+  },
+  "modifiedOrGeneratedFiles": [
+    {
+      "path": "scripts/test-aqua-m2-focus60-two-three-real-browser-20261130.mjs",
+      "sha256": "644bfe16afa3dc3cc1b26fa811db1f46454eab185f3fa17147c501cc21de4870"
+    },
+    {
+      "path": "src/pages/CompatibilityAdmin.tsx",
+      "sha256": "9d60cef76320a47b02099f43dd263fd19c5471e01a3a45f35fd962e6571c3096"
+    },
+    {
+      "path": "scripts/test-aqua-m2-focus60-review-admin-browser-20261130.mjs",
+      "sha256": "d73a3ca91fdeea8e69890242033a898d0072c4b2db86390fde496125b9ca4bd2"
+    },
+    {
+      "path": "scripts/test-aqua-m2-fast-review-20-browser-20261128.mts",
+      "sha256": "60f1b3271b6086bf11afd9cc3183bec034b503e8c6d478119c4d6c19be4ebfb8"
+    },
+    {
+      "path": "scripts/build-aqua-m2-focus60-26-original-reviewer-intake-20261130.ts",
+      "sha256": "fc5d1899077d4ee6aa8f9e17b367dcdf0d0a3e98633f0bf37a5e7fd138a475e1"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-focus60-26-original-reviewer-intake-20261130.json",
+      "sha256": "57710e49f7c699297a88593b2cb8f9e9ca4b38fb32966d1671ee80b0b72f68e8"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-focus60-26-original-reviewer-intake-20261130.csv",
+      "sha256": "27ae4be011e87bb951a18a2949fc46015b5d35b2c03c2097841b8d146bde1011"
+    },
+    {
+      "path": "scripts/test-aqua-m2-focus60-26-original-reviewer-intake-20261130.ts",
+      "sha256": "02bb2cbc3bfa040454e01f8eeecf23088c56e8b6bc3881009c31bbd437d74329"
+    }
+  ],
+  "safety": {
+    "noScienceAutoApproval": true,
+    "noPositivePairProofFaked": true,
+    "noAquariumStockingWrites": true,
+    "preservedOriginalFishCatalog308": true,
+    "preservedHistorical30895SourceData": true,
+    "preservedStored248Species": true,
+    "noCloudModelOrSupabaseWrite": true,
+    "noVercelDeploy": true,
+    "noncommercialRightsStillScopeBound": true
+  },
+  "next": "Prioritize previously source-bearing 7 slots for exact publisher/context/rights verification in one original Reviewer batch only after science conditions are met; bulk-match 19 exact no-source slots from professional structured datasets in a single joining pass. In parallel keep 45 existing core-ready two/three-fish verdict/reload regression. Only independent science plus Field Authority can create a new approved field, then measure actual user verdict changes."
+}

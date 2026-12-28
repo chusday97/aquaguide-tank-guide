@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>Ask Aqua V2 · 本地真实问答预览</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:#28352f;background:#f8f9f6;font-size:15px}
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden}button,textarea{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.shell{max-width:880px;margin:0 auto;height:calc(100dvh - 108px);min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:15px 20px 0}header{flex-shrink:0}header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:5px 0 20px;border-bottom:1px solid #e4e9e3}
+.brand{display:flex;gap:12px;align-items:center}.glyph{width:35px;height:35px;border-radius:12px;background:#d9e8df;display:grid;place-items:center;font-weight:700;color:#326a56}.brandtext strong{display:block;font-size:20px;letter-spacing:-.4px}.brandtext small{display:block;color:#728077;margin-top:1px}
+.mini{font-size:12px;color:#667269}.pill{border-radius:20px;padding:7px 11px;background:#eef2ed;font-size:12px;font-weight:600;color:#526c5d;white-space:nowrap}
+.warning{flex-shrink:0;background:#f8f2e7;border-left:3px solid #bf9366;margin:11px 0 12px;padding:9px 12px;color:#6d5a3a;font-size:12px;line-height:1.6;border-radius:5px}.warning.compact{margin:8px 0;padding:6px 10px;font-size:11px}
+.intro{padding:28px 0 10px;flex-shrink:0}.intro h1{font-size:28px;letter-spacing:-.7px;line-height:1.4;margin:0 0 7px;font-weight:650}.intro p{color:#66766b;line-height:1.7;margin:0}
+.samples{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0;flex-shrink:0}.chip{border:1px solid #dce5dc;background:#fff;color:#506b5a;padding:9px 13px;border-radius:13px;font-size:13px;text-align:left}.chip:hover{background:#eff5ef}.messages{display:flex;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;overscroll-behavior:contain;flex-direction:column;gap:18px;margin:0;padding:14px 2px 32px;scrollbar-gutter:stable}.exchange{display:flex;flex:none;flex-direction:column;gap:12px;width:100%}.exchange:last-child{min-height:100%}
+.turn{max-width:92%;line-height:1.8}.turn.me{align-self:flex-end;background:#e7efe8;padding:12px 16px;border-radius:16px 16px 3px 16px;white-space:pre-wrap}.turn.bot{align-self:stretch;width:100%;max-width:100%}
+.bothead{display:flex;align-items:center;gap:9px;margin:0 0 8px}.botdot{border-radius:50%;width:25px;height:25px;background:#d8e9df;display:grid;place-items:center;font-size:12px;color:#376c59;font-weight:700}.botlabel{font-weight:650;font-size:13px}.meta{font-size:12px;color:#78837d}
+.answer{white-space:pre-wrap;word-break:break-word;line-height:1.9;font-size:15px}.answer.pending{color:#89958c}
+.answer{max-width:740px;white-space:normal;line-height:1.75}.answer p{margin:0 0 11px;max-width:720px}.answer .lead{font-size:16px;line-height:1.75;color:#192e23;font-weight:560;padding:3px 0 7px}.answer .lead strong{color:#286349}.answer .subhead{font-size:13px;color:#4c725c;letter-spacing:.01em;font-weight:720;margin:18px 0 7px}.answer .action{display:flex;gap:11px;align-items:flex-start;margin:9px 0 12px}.answer .possibility{display:flex;gap:11px;align-items:flex-start;margin:8px 0 11px;line-height:1.75}.answer .possibility-mark{width:7px;height:7px;border-radius:50%;background:#719a86;flex:0 0 7px;margin:11px 6px 0 8px}.answer .possibility-body{min-width:0}.answer .action-number{background:#e6f3eb;color:#2f7555;font-size:12px;border-radius:50%;width:23px;height:23px;display:grid;flex:0 0 23px;place-items:center;font-weight:700;margin-top:2px}.answer .action-body{min-width:0}.answer strong{font-weight:720}.answer .follow-up{border-top:1px solid #e4e9e3;padding-top:12px;margin-top:16px;color:#66776b;font-size:13px}.answer.pending{color:#89958c}.answer .line{margin:0 0 12px}
+.workflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#597260;font-size:12px;margin-bottom:11px}.workflow i{width:6px;height:6px;background:#78a38b;border-radius:50%;display:inline-block}
+.evidence{font-size:12px;color:#68756a;line-height:1.6;margin-top:12px;border-left:2px solid #e4eae4;padding:5px 0 5px 12px}
+.evidence{max-width:740px;margin-top:18px;font-size:12px;color:#68776a;line-height:1.6;border-top:1px solid #e7eae5;padding-top:8px}.evidence summary{cursor:pointer;list-style:revert;user-select:none}.evidence:not([open]){opacity:.8}.evidence .evidence-body{margin-top:9px;color:#617267}.turn.bot{padding-bottom:10px;border-bottom:1px solid #eef0ed}.bothead{margin-bottom:12px}.workflow{margin:0 0 13px}
+.composerwrap{position:fixed;bottom:0;left:0;right:0;background:#f8f9f6;border-top:1px solid #e5eae5;padding:11px 16px 11px}
+.composer{max-width:880px;margin:auto;display:flex;gap:11px;align-items:flex-end;border:1px solid #d5dfd6;background:#fff;box-shadow:0 3px 10px #24392a09;border-radius:17px;padding:10px 10px 10px 15px}
+textarea{width:100%;min-height:44px;max-height:130px;resize:none;border:0;outline:0;background:transparent;color:#26392c;padding:11px 0 4px;line-height:1.5}
+.send{border:0;border-radius:12px;min-width:65px;height:43px;background:#477761;color:#fff;font-weight:650}.send:disabled{opacity:.5;cursor:not-allowed}.undercomposer{max-width:880px;margin:6px auto 0;display:flex;justify-content:space-between;gap:15px;color:#8a958d;font-size:11px}
+.linklike{background:transparent;border:0;color:#577666;padding:0;font-size:12px}
+@media(max-width:610px){.shell{height:calc(100dvh - 103px);padding:12px 12px 0}.intro{padding:18px 0 8px}.intro h1{font-size:23px}.samples{gap:7px}.chip{font-size:12px}.turn{max-width:97%}.warning{font-size:11px}.composerwrap{padding:9px 10px 10px}.messages{padding-bottom:20px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand"><div class="glyph">A</div><div class="brandtext"><strong>Ask Aqua V2</strong><small>独立本地预览 · 真实模型与知识库</small></div></div><div class="pill" id="server">检查本地服务…</div></header>
+<div class="warning"><strong>内部试验版，尚未达到养护安全验收标准。</strong> 你可以自由提问、测试上下文与检索进度，但当前模型可能给出未核实的换水比例、用药、养水等建议。请不要直接据此执行有风险的操作，也不要输入敏感信息。这不是正式 Aqua 网站或 Gemini 正在设计的页面。</div>
+<section class="intro" id="intro"><h1>现在，你可以随意问 Aqua。</h1><p>这里不是预制回答演示。普通水族问题会尝试查询现有 Aqua 知识库，再由真实 LLM 结合上下文回答；高风险操作会走安全限制。检索匹配不等于该资料已获得专业审核。</p></section>
+<div class="samples" id="samples">
+<button class="chip" data-q="迷你鹦鹉鱼今天腹部出现一小块红色，但吃食正常，先检查什么？">鱼突然局部变红</button>
+<button class="chip" data-q="红绿灯鱼至少需要几条一起养？">群游鱼养几条</button>
+<button class="chip" data-q="过滤器有点咕噜声，出水变弱了，先看哪里？">过滤器出水变弱</button>
+<button class="chip" data-q="水草的老叶出现黄斑，新叶正常，是怎么回事？">水草老叶发黄</button>
+</div>
+<section class="messages" id="messages" aria-live="polite"></section>
+</main>
+<div class="composerwrap"><form class="composer" id="form"><textarea id="question" placeholder="输入任何水族问题，也可以继续追问上一条…" maxlength="800" rows="1" aria-label="输入水族问题"></textarea><button class="send" id="send" type="submit">发送</button></form><div class="undercomposer"><span>实际检索 → 来源核对 → 模型生成 → 引用校验</span><button type="button" class="linklike" id="clear">清空这次对话</button></div></div>
+<script>
+(()=>{
+ const messages=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('question'),send=document.getElementById('send'),server=document.getElementById('server');
+ let busy=false,history=[];
+ const labels={retrieving:'正在检索 Aqua 知识库',checking_sources:'正在核对知识来源与问题相关性',generating:'正在由模型组织回答',verifying_claims:'正在核对引用句子与原文',reviewing_response:'正在检查回答质量与具体操作',completed:'回答已生成'};
+ const line=(tag,className,text)=>{const x=document.createElement(tag);if(className)x.className=className;if(text!==undefined)x.textContent=text;return x};
+ const setBusy=value=>{busy=value;send.disabled=value;input.disabled=value;send.textContent=value?'处理中…':'发送'};
+ const renderInline=(parent,value)=>{const re=/\*\*([^*]+)\*\*/g;let last=0,m;while((m=re.exec(value))){if(m.index>last)parent.append(document.createTextNode(value.slice(last,m.index)));parent.append(line('strong','',m[1]));last=re.lastIndex;}if(last<value.length)parent.append(document.createTextNode(value.slice(last)))};
+ // Model text is untrusted: never use innerHTML. Separate its meaningful
+ // sections even when an LLM emits Markdown headings on a single long line.
+ const renderAnswer=(node,raw)=>{
+  node.replaceChildren();if(!raw.trim())return;
+  const normalized=raw.replace(/\r/g,'')
+   .replace(/\s+(?=\*\*(?:初步判断|直接回答|结论|可能原因|怎么区分|区别在哪里|关键依据|为什么|建议|先做|现在怎么做|还需确认|再确认|追问)[：:]?\*\*)/gu,'\n')
+   .replace(/\s+(?=[-•]\s)/gu,'\n');
+  const chunks=normalized.split('\n');
+  let actionNumber=0,seenLead=false,currentSection='';
+  for(const entry of chunks){const t=entry.trim();if(!t)continue;
+   const section=/^\*\*(初步判断|直接回答|结论|可能原因|怎么区分|区别在哪里|关键依据|为什么|建议|先做|现在怎么做|还需确认|再确认|追问)[：:]?\*\*\s*(.*)$/u.exec(t);
+   if(section){
+    const title=section[1],body=section[2];currentSection=title;
+    if(title==='结论'||title==='初步判断'||title==='直接回答'){
+     const lead=line('p','lead');
+     lead.append(line('strong','',title+'：'));
+     if(body)lead.append(document.createTextNode(' '+body));
+     node.append(lead);seenLead=true;continue;
+    }
+    if(title==='再确认'||title==='还需确认'||title==='追问'){
+     if(body){const follow=line('p','follow-up');follow.append(line('strong','',title+'：'),document.createTextNode(' '+body));node.append(follow)}
+     continue;
+    }
+    node.append(line('div','subhead',title));
+    if(body){const paragraph=line('p','line');renderInline(paragraph,body);node.append(paragraph)}
+    continue;
+   }
+   if(/^[-•]\s+/.test(t)||/^\d+[.)、]\s*/.test(t)){
+    const isCause=currentSection==='可能原因';
+    const action=line('div',isCause?'possibility':'action');
+    const mark=isCause?line('span','possibility-mark'):line('span','action-number',String(++actionNumber));
+    const body=line('div',isCause?'possibility-body':'action-body');
+    renderInline(body,t.replace(/^(?:[-•]|\d+[.)、])\s*/,''));
+    action.append(mark,body);node.append(action);continue;
+   }
+   const paragraph=line('p',seenLead?'line':'lead');
+   renderInline(paragraph,t);node.append(paragraph);seenLead=true;
+  }
+ };
+ async function ask(question){
+  if(busy||!question.trim())return;
+  if(question.length>800)return alert('提问内容过长');
+  document.getElementById('intro').hidden=true;document.getElementById('samples').hidden=true;
+  const notice=document.querySelector('.warning');notice.classList.add('compact');
+  notice.textContent='实验对话 · 待审核指南仅作参考，药物和其他高风险操作不可直接执行。';
+  const exchange=line('section','exchange');
+  exchange.append(line('div','turn me',question));
+  const bot=line('div','turn bot'),heading=line('div','bothead');
+  heading.append(line('span','botdot','A'),line('span','botlabel','Aqua V2'));
+  const mode=line('span','meta',' · 实验回答');heading.append(mode);bot.append(heading);
+  const workflow=line('div','workflow'),content=line('div','answer pending','准备检索…'),sources=line('details','evidence',''),sourceSummary=line('summary','','知识来源 · 尚未检索'),sourceBody=line('div','evidence-body','');sources.append(sourceSummary,sourceBody);
+  bot.append(workflow,content,sources);exchange.append(bot);messages.append(exchange);
+  // Focus the newest TURN exactly once. Never seize scroll while reading.
+  requestAnimationFrame(()=>{
+   const top=exchange.getBoundingClientRect().top-messages.getBoundingClientRect().top+messages.scrollTop;
+   messages.scrollTo({top,behavior:'instant'});
+  });
+  const historyAtSubmit=history.slice(-8);setBusy(true);
+  let answer='',finished=false,sourceItems=[],provisionalItems=[],progressiveText='';
+  let usedSourceIds=[];
+  const updateEvidence=()=>{
+   // Retrieval candidates are NOT citations. Count only the exact source IDs
+   // actually admitted by the final answer verifier.
+   const actuallyCited=finished
+    ? sourceItems.filter(s=>usedSourceIds.includes(s.id))
+    : [];
+   const n=actuallyCited.length,m=provisionalItems.length;
+   if(finished){
+    sourceSummary.textContent='知识依据 · 已核对引用 '+n+' · 待核验资料 '+m;
+   }else{
+    sourceSummary.textContent='知识检索中 · 站内候选 '+sourceItems.length+' · 待核验参考 '+m;
+   }
+   const lines=[];
+   if(finished&&n)lines.push('本次实际引用：'+actuallyCited.map(s=>s.title).join(' · ')+'。引用通过模型辅助核对，但不能代表整篇答案已被专家逐句审定。');
+   if(finished&&!n){
+    lines.push(sourceItems.length
+     ?'有站内已审核的候选资料，但最终回答没有保留通过支持性核验的引用；不能将候选资料算作回答依据。'
+     :'本轮没有通过核验的已审核引用。');
+   }
+   if(m)lines.push('检索到待核验养护指南：'+provisionalItems.map(s=>s.title).join(' · ')+'。仅供探索原因，不能当作已证实的病因或治疗依据。');
+   if(finished)lines.push('其他未标注有效引用的模型解释，尚未经过逐句来源支持性核验。');
+   sourceBody.textContent=lines.join(' ');
+   if(!finished)return;
+   for(const s of actuallyCited){for(const item of s.sourceLinks||[]){
+    if(!item.url.startsWith('https://'))continue;
+    const a=line('a','',item.title);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+    a.style.display='block';a.style.marginTop='6px';a.style.textDecoration='underline';
+    sourceBody.append(a);
+   }}
+  };
+  const updateStage=label=>{workflow.replaceChildren(line('i'),document.createTextNode(label))};
+  try{
+   const response=await fetch('/api/shadow-stream',{method:'POST',
+    headers:{'content-type':'application/json','x-aqua-local-preview':'v2'},
+    body:JSON.stringify({question,history:historyAtSubmit})});
+   if(!response.ok){
+    const info=await response.json().catch(()=>({}));
+    throw new Error(response.status===429?'预览请求额度已用完，或上一条仍在运行':('本地服务拒绝请求：'+(info.error||response.status)));
+   }
+   if(!response.body)throw new Error('本地服务没有返回流数据');
+   const reader=response.body.getReader();const decoder=new TextDecoder();let buffer='';
+   const handle=event=>{
+    if(event.type==='stage'){updateStage(labels[event.stage]||event.stage);return;}
+    if(event.type==='sources'){sourceItems=event.sources||[];updateEvidence();return;}
+    if(event.type==='context'){provisionalItems=event.guides||[];updateEvidence();return;}
+    if(event.type==='token'){if(content.classList.contains('pending'))content.classList.remove('pending');progressiveText+=event.text||'';renderAnswer(content,progressiveText);return;}
+    if(event.type==='result'){
+     finished=true;answer=event.text||'';usedSourceIds=Array.isArray(event.citedSourceIds)?event.citedSourceIds:[];content.classList.remove('pending');renderAnswer(content,answer);mode.textContent=event.mode==='retrieved_context_plus_general'?' · 部分内容有来源':event.mode==='delegated'?' · 安全限制下的参考建议':provisionalItems.length?' · 参考待核验指南':' · 通用知识未独立核验';updateEvidence();
+     if(event.mode==='delegated')sourceBody.textContent='高风险问题需要真实安全或混养工具处理；当前预览未连接该工具，不能视为正式判定。';
+     // Never promote a source CANDIDATE into an actual used citation.
+     return;
+    }
+    if(event.type==='error')throw new Error(event.code==='model_unavailable'?'模型不可用':'生成或核对失败');
+   };
+   while(true){
+    const {value,done}=await reader.read();
+    if(done)break;
+    buffer+=decoder.decode(value,{stream:true});
+    let cut=buffer.indexOf('\n\n');
+    while(cut>=0){
+     const block=buffer.slice(0,cut).replace(/\r/g,'');buffer=buffer.slice(cut+2);
+     const data=block.split('\n').find(x=>x.startsWith('data: '));
+     if(data){try{handle(JSON.parse(data.slice(6)))}catch(e){throw e}}
+     cut=buffer.indexOf('\n\n');
+    }
+   }
+   if(!finished)throw new Error('连接结束，尚未收到完整回答');
+   history.push({role:'user',content:question},{role:'assistant',content:answer});
+  }catch(e){updateStage('回答未完成');content.classList.remove('pending');content.textContent='本次请求失败：'+String(e?.message||e);mode.textContent=' · 失败';sources.textContent='失败回答不会加入对话历史。'}
+  finally{setBusy(false);input.focus({preventScroll:true})}
+ }
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';ask(q)});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+ document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.q||'';input.focus();form.requestSubmit()}));
+ document.getElementById('clear').addEventListener('click',()=>{if(busy)return;history=[];messages.replaceChildren();document.getElementById('intro').hidden=false;document.getElementById('samples').hidden=false;document.querySelector('.warning').classList.remove('compact');messages.scrollTop=0;input.value='';input.focus({preventScroll:true})});
+ fetch('/health',{cache:'no-store'}).then(r=>r.json()).then(x=>{server.textContent=x.status==='local_shadow'?'本地连接正常 · 可试 '+x.remaining+' 次':'本地服务异常'}).catch(()=>{server.textContent='本地服务未连接'});
+})();
+</script>
+</body></html>

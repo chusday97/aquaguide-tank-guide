@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {authorizeLowRiskCareAction,LOW_RISK_ACTION_POLICY} from './aqua-rag-m0-low-risk-care-authority';
+import {CHECKED_GENERAL_FACTS} from './aqua-rag-m0-checked-general-facts';
+assert.ok(LOW_RISK_ACTION_POLICY.some(a=>a.id==='care08:soft-pad-film'));
+const wall=CHECKED_GENERAL_FACTS.find(f=>f.id==='public:seachem:attached-green-film')!;
+const admitted=[wall.sourceId];
+const v=authorizeLowRiskCareAction({fact:wall,confirmed:true,question:'关于鱼缸变绿，我实际观察到的情况：'+wall.observationWhen,
+ admittedFactSourceIds:admitted});
+assert.ok(v,'source and current Care SHA support a narrowly scoped physical manual operation');
+assert.equal(v?.kind,'approved_action');
+assert.match(v!.text,/藻擦|藻刷|软质/);
+assert.match(v!.text,/砂粒|缸壁材质/);
+assert.ok(v!.sourceUrl.startsWith('https://www.aquariumcoop.com/'));
+assert.ok(v!.prerequisites.length>=2&&v!.contraindications.length>=2);
+assert.equal(authorizeLowRiskCareAction({fact:wall,confirmed:false,question:'鱼缸变绿',admittedFactSourceIds:admitted}),null);
+assert.equal(authorizeLowRiskCareAction({fact:wall,confirmed:true,question:'鱼缸变绿',admittedFactSourceIds:[]}),null);
+assert.equal(authorizeLowRiskCareAction({fact:wall,confirmed:true,question:'玻璃藻类想投除藻剂',admittedFactSourceIds:admitted}),null);
+assert.equal(authorizeLowRiskCareAction({fact:wall,confirmed:true,question:'缸壁有绿膜直接用刀片刮好吗',admittedFactSourceIds:admitted}),null);
+const floating=CHECKED_GENERAL_FACTS.find(f=>f.id==='public:seachem:floating-green-water')!;
+assert.equal(authorizeLowRiskCareAction({fact:floating,confirmed:true,question:'整缸水发绿',admittedFactSourceIds:[floating.sourceId]}),null);
+const fake={...wall,id:'public:invented',observationWhen:'伪装为缸壁绿膜'};
+assert.equal(authorizeLowRiskCareAction({fact:fake,confirmed:true,question:'伪装为缸壁绿膜',admittedFactSourceIds:admitted}),null);
+console.log('AQUA_LOW_RISK_CARE08_REAL_ACTION_SCOPE_AND_DENIAL_PASS');

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_19_DIRECT_NUMERIC_GAPS_ORIGINAL_PAGE_CLAIMS_SOURCE_ONLY",
+  "asOf": "2026-11-29",
+  "status": "待验收",
+  "workspace": "/Users/chuchu/aquaguide-admin-content-v0",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "baselineBeforeSha256": "44d993ece5446d63d3f553b742458c9f88a650be8bb68a0353f718f4e2098995",
+  "outputs": [
+    {
+      "path": "scripts/aqua-m2-19-exact-page-numeric-source-claims-20261129.mjs",
+      "sha256": "4922a264afd932b7b92e9344c6510c2ecda2b75eb7140464df59ba6ac8579b05"
+    },
+    {
+      "path": "scripts/test-aqua-m2-19-exact-page-numeric-source-claims-20261129.mjs",
+      "sha256": "e3ecac33420e202e088a460d75fd4a301feaae5d29af049ed69e44c6533cff2c"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-19-exact-numeric-source-claims-20261129.json",
+      "sha256": "6554037254c3e210c00fab56d5109f11d91f00097d5cd1376e8dccefba514401"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-19-exact-numeric-source-claims-20261129.csv",
+      "sha256": "9e070e692bc4406cfce06795283c9d9c289de6a7b20f29455601a04a03e41909"
+    }
+  ],
+  "results": {
+    "targetNumericGapSlots": 19,
+    "distinctTargetScientificNames": 12,
+    "distinctCatalogIDs": 13,
+    "localFishBaseNCExactSpeciesMatch": "11/12 target names; species.parquet no temperature/pH/tank minimum fields; one target Pseudobagrus fulvidraco unmatched",
+    "numericClaimPageMatches": 13,
+    "distinctTargetSlotsWithNumericClaims": 7,
+    "targetSlotsWithoutNumericClaims": 12,
+    "specificallyInvestigatedSpecies": [
+      "sp_0040/Cobitis sinensis",
+      "sp_0039/Pseudogastromyzon fangi",
+      "sp_0186/Chaetodon auriga",
+      "sp_0452/Amphiprion ocellaris"
+    ],
+    "distinctDataConflicts": [
+      "Cobitis sinensis temperature 18–26°C versus 5–23°C: source range/context differ",
+      "Chaetodon auriga minimum tank 100 US gallons, 110 US gallons and 500 L, including a within-page contradiction",
+      "Pseudogastromyzon fangi 75 L small group minimum vs 20–30 gallons recommendation band",
+      "Amphiprion ocellaris pH 8–8.5 is for captive breeding pairs in a laboratory, not a general home-aquarium tolerance range"
+    ],
+    "sourceLicenseWarnings": [
+      "None of the 13 individually observed numerical claims carries verified commercial bulk-field reuse rights",
+      "Image CC BY attribution is not a licence to copy care-page content",
+      "Open-access journal article does not establish record-level commercial reuse licence without verifying exact terms",
+      "FishBase CC BY-NC source remains private research only"
+    ],
+    "newlyCommercialReusableSourceFieldClaims": 0,
+    "newlyReviewerReadyFields": 0,
+    "newlyApprovedFields": 0,
+    "remaining95DirectGapFields": 95,
+    "modelCalls": 0,
+    "productionWrites": 0,
+    "pairRuleWrites": 0
+  },
+  "checks": {
+    "original95ScopePreserved": true,
+    "singleScopeTest": "PASS",
+    "negativeMutationsRejected": 6,
+    "independentOriginalReviewerNotDispatched": true,
+    "webSourceContentBulkCopied": false,
+    "rawPublisherArtifactsByteVerified": false
+  },
+  "next": "Promote only records with exact publisher data bytes, verified commercial reuse terms and independently validated aquarium applicability into the original Reviewer; prioritize targeted licensing of professional structured dataset and source/record contradictions before science signoff."
+}

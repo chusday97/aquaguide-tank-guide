@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="color-scheme" content="light">
+ <title>问 Aqua · 本地 V2 对话验收</title>
+ <link rel="stylesheet" href="/lab.css">
+ <script type="module" src="/lab.mjs"></script>
+</head>
+<body>
+ <main class="chat-shell" data-aqua-v2-local-lab>
+  <header class="topbar">
+   <div><div class="eyebrow">AQUA · 本地独立验收</div><h1>问 Aqua <span>V2</span></h1></div>
+   <button id="reset" type="button" class="subtle-button" title="清空本页对话">新对话</button>
+  </header>
+  <div class="dev-notice" role="note">实验路径：真实知识检索与模型请求 · <strong>尚未上线</strong>。未经核验的推断不代表养护结论。</div>
+  <section id="conversation" class="conversation" aria-label="对话记录">
+   <div class="empty" id="empty">
+    <p class="intro">可以直接说你遇到的问题。</p>
+    <p>我会结合当前对话与已有水族知识回答。来源未审核的内容会明确区分，不伪造引用。</p>
+   </div>
+  </section>
+  <footer class="composer">
+   <div id="status" role="status" aria-live="polite" class="status" hidden></div>
+   <form id="ask-form" autocomplete="off">
+    <label class="visually-hidden" for="question">输入鱼缸问题</label>
+    <textarea id="question" maxlength="800" rows="2" placeholder="例如：迷你鹦鹉鱼为什么不产卵？" required></textarea>
+    <button id="send" type="submit">发送 <span aria-hidden="true">↗</span></button>
+    <button id="cancel" type="button" hidden aria-label="取消当前回答">取消</button>
+   </form>
+   <div class="footnote">先给可用答案，再说明依据与不确定性。Enter 发送 · Shift+Enter 换行</div>
+  </footer>
+ </main>
+</body>
+</html>

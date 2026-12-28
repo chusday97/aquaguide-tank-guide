@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-11",
+  "scope": "Aqua local-only bounded professional review batch",
+  "scientificSignoffsCompleted": 0,
+  "actionPermissionsGranted": 0,
+  "fullCareExpertApprovedPermissions": 0,
+  "narrowLowRiskProgrammaticFragmentsGranted": 2,
+  "reviewNotes": "All five full Care guide actions remain pending professional signoff; only 2 narrower, independently source-backed low-risk fragments are programmatically admitted under explicit product tier policy. This never implies professional science signoff, commercial reuse permission, or blanket execution of any full guide.",
+  "candidates": [
+    {
+      "id": "review:care02:inspect_new_plants",
+      "careUnitId": "care:care_02:immediate:1",
+      "careActionSha256": "89b1ef2dfdfc37f9ca4a2c7b75439b1d9197788a326f3e5d1fc2b3dd143342ec",
+      "kind": "low_intervention_plants",
+      "riskTier": "low",
+      "actionEvidenceSufficiency": "sufficient_only_for_manual_removal_of_visible_snails_or_eggs",
+      "narrowPermission": "care02:manual-hitchhiker-removal",
+      "narrowPolicyStatus": "local_low_risk_programmatic_allowed_not_professionally_signed",
+      "wholeCareProcedureStatus": "HOLD",
+      "condition": "新水草尚未入主缸，存在可见夹带生物或腐烂叶",
+      "reviewRequestedFor": "在合适容器中检查水草叶背和根部、必要时轻柔去除可见附着物",
+      "prerequisites": [
+        "确认具体水草种类和耐受性",
+        "不得把运输水倒入主缸"
+      ],
+      "contraindications": [
+        "未核对品种即使用化学药浴",
+        "易碎叶片受到机械损伤"
+      ],
+      "sourceFactId": null,
+      "originalPageSha256": null,
+      "sourceScope": "original_source_not_yet_verified_for_procedure",
+      "claimValidation": "missing_exact_original_support",
+      "recheck": "复检叶背、根茎与容器底部是否出现新卵团或生物",
+      "stop": "出现植物组织明显损伤或未知化学残留时停止",
+      "expertName": null,
+      "expertCredentialVerified": false,
+      "reviewerSignature": null,
+      "rightsCleared": false,
+      "status": "pending_independent_professional_review"
+    },
+    {
+      "id": "review:care07:light_control",
+      "careUnitId": "care:care_07:immediate:2",
+      "careActionSha256": "ac54da80518296dcd205442ed71f506f090cddcbcfb528591cfc2c0dffe24692",
+      "kind": "environmental_correction",
+      "riskTier": "medium",
+      "actionEvidenceSufficiency": "partial_general_causation_not_specific_light_adjustment",
+      "narrowPermission": null,
+      "narrowPolicyStatus": "HOLD",
+      "wholeCareProcedureStatus": "HOLD",
+      "condition": "确认为悬浮绿水，且光照记录显示可能的过度直射或过长照明",
+      "reviewRequestedFor": "按鱼种和水草需求审查渐进光照调整方案、避免密封遮光",
+      "prerequisites": [
+        "区分悬浮绿水与缸壁附着藻",
+        "记录当前灯时长、直射阳光和鱼只呼吸情况"
+      ],
+      "contraindications": [
+        "未经核实就全缸封闭遮光",
+        "以固定停灯天数代替适用性判断"
+      ],
+      "sourceFactId": "public:aqueon:light-nutrients-algae",
+      "originalPageSha256": "cf7aabf3230465367c11b6da41d4e4c5627928ec349dc7a03deaf1b489435add",
+      "sourceScope": "general_contributing_factor_only_not_intervention_proof",
+      "claimValidation": "partial_action_not_proven",
+      "recheck": "记录水色、鱼只呼吸和水草状态变化",
+      "stop": "鱼只呼吸异常或水质快速恶化时停止自行调灯并升级处理",
+      "expertName": null,
+      "expertCredentialVerified": false,
+      "reviewerSignature": null,
+      "rightsCleared": false,
+      "status": "pending_independent_professional_review"
+    },
+    {
+      "id": "review:care08:film_cleaning",
+      "careUnitId": "care:care_08:immediate:1",
+      "careActionSha256": "746bcdacb1deca28806e71b2b59eb3a12cab8a34d06287805187192123c03bda",
+      "kind": "aquarium_wall_care",
+      "riskTier": "medium_for_general_scraping_low_for_source_bound_soft_pad",
+      "actionEvidenceSufficiency": "sufficient_only_for_compatible_soft_pad_without_grit",
+      "narrowPermission": "care08:soft-pad-film",
+      "narrowPolicyStatus": "local_low_risk_programmatic_allowed_not_professionally_signed",
+      "wholeCareProcedureStatus": "HOLD",
+      "condition": "水清澈且薄膜仅附着缸壁，经核对材质为玻璃或亚克力",
+      "reviewRequestedFor": "按玻璃/亚克力材质差异审核温和清除附着藻膜的工具与步骤",
+      "prerequisites": [
+        "确认缸壁材质及工具说明",
+        "排除砂粒夹入刮片与周围鱼只受伤风险"
+      ],
+      "contraindications": [
+        "不区分亚克力和玻璃使用刮片",
+        "在易夹砂的边缘强力刮擦"
+      ],
+      "sourceFactId": "public:seachem:attached-green-film",
+      "originalPageSha256": "09d6c5f31a24f5dd62ce7dd29d41f88203db5d088c171f184c36b72373cbb226",
+      "sourceScope": "attached_green_algae_appearance_only_not_scraper_support",
+      "claimValidation": "intervention_source_missing",
+      "recheck": "复查缸壁划痕、藻膜扩散和鱼只异常",
+      "stop": "出现划痕、砂粒夹入或鱼只惊扰时停止",
+      "expertName": null,
+      "expertCredentialVerified": false,
+      "reviewerSignature": null,
+      "rightsCleared": false,
+      "status": "pending_independent_professional_review"
+    },
+    {
+      "id": "review:care19:filter_media_maintenance",
+      "careUnitId": "care:care_19:immediate:2",
+      "careActionSha256": "b0c37e017f4132db41784f69354c62a1b6c4aef12ca779ae90c22348516fb7af",
+      "kind": "powered_filter_maintenance",
+      "riskTier": "high_due_to_wet_electrical_equipment",
+      "actionEvidenceSufficiency": "only_debris_flow_relationship_not_safe_disassembly",
+      "narrowPermission": null,
+      "narrowPolicyStatus": "HOLD",
+      "wholeCareProcedureStatus": "HOLD",
+      "condition": "确认特定过滤桶型号、过滤介质属性及独立安全断电条件",
+      "reviewRequestedFor": "区分机械预滤与兼任生物过滤介质的维护，按具体设备与专业审核流程处理",
+      "prerequisites": [
+        "确认型号和厂商安全维护方法",
+        "确认独立断电与干燥操作条件",
+        "确定滤材承担机械还是生物过滤"
+      ],
+      "contraindications": [
+        "带电拆装过滤器或触碰进水插座",
+        "将生物滤材与机械滤材统用一种强洗方法",
+        "一次性强洗或更换全部生物滤材"
+      ],
+      "sourceFactId": "public:aquariumcoop:filter-efficiency-debris",
+      "originalPageSha256": "3fa69b1e08508880fd2c76cd01e0e25620119c12f248703448fc9d36eefa5001",
+      "sourceScope": "debris_flow_relation_only_not_media_cleaning_support",
+      "claimValidation": "intervention_source_and_model_specific_scope_missing",
+      "recheck": "维护后核对出水、鱼只呼吸及必要时的氨/亚硝酸盐",
+      "stop": "存在漏电、进水、电器损坏或鱼只持续异常则停止并联系合格专业人员",
+      "expertName": null,
+      "expertCredentialVerified": false,
+      "reviewerSignature": null,
+      "rightsCleared": false,
+      "status": "pending_independent_professional_review"
+    },
+    {
+      "id": "review:care09:breathing_emergency",
+      "careUnitId": "care:care_09:immediate:3",
+      "careActionSha256": "27c0d349f10c1371eb455d45718cc3bb734c4127ed1b337c5d5d40dd06e7fcb2",
+      "kind": "animal_emergency",
+      "riskTier": "high_urgent_independent_safety_rail",
+      "actionEvidenceSufficiency": "separate_urgent_source_rule_not_reviewed_Care09_procedure",
+      "narrowPermission": null,
+      "narrowPolicyStatus": "HOLD_in_ordinary_care;_urgent_safety_path_separate",
+      "wholeCareProcedureStatus": "HOLD",
+      "condition": "出现持续浮头或急促呼吸，需区分水质异常和供氧不足",
+      "reviewRequestedFor": "审查独立紧急观察/供氧/检测措施与个体升级兽医的条件，不自动批准固定换水比例",
+      "prerequisites": [
+        "确认设备干燥且无漏电风险",
+        "观测鱼只呼吸和现有设备状态",
+        "对药物和换水比例继续独立限制"
+      ],
+      "contraindications": [
+        "单凭浮头直接诊断病因",
+        "未核对新水水质就建议固定换水比例",
+        "水边带电拆装设备"
+      ],
+      "sourceFactId": null,
+      "originalPageSha256": null,
+      "sourceScope": "existing_emergency_source_excerpt_path_not_professional_care_review",
+      "claimValidation": "professional_and_rights_review_missing",
+      "recheck": "观察呼吸和游姿，必要时复测氨、亚硝酸盐及温度",
+      "stop": "持续呼吸困难、失衡或鱼只接连死亡时寻求水生动物兽医",
+      "expertName": null,
+      "expertCredentialVerified": false,
+      "reviewerSignature": null,
+      "rightsCleared": false,
+      "status": "pending_independent_professional_review"
+    }
+  ]
+}

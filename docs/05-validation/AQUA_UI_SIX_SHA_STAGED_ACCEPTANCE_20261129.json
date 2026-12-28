@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_UI_SIX_SHA_STAGED_AUTHORITY_ACCEPTANCE",
+  "date": "2026-11-29",
+  "task": "Exactly scoped intake of six existing unregistered user-interface changes; no science, runtime DB, PairRule, or deployment authorization.",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "beforeBaselineSha256": "18a67c4cfca715336e4e6b24b1f28d148100d9cc64c8cecd5ae8fbce2f018b23",
+  "status": "待验收",
+  "published": false,
+  "paths": [
+    {
+      "path": "src/index.css",
+      "sha256": "afd64146b5d23a7226b8560fbbd496af158966aa53567fd05adbe8b4d7fc9909",
+      "scope": "global serif typography rule",
+      "previousRegisteredSha256": "e79c3e1088da8c5fee6fd2b9dbc49e4c0d3857b3d51c79c0acf2652684bebbde"
+    },
+    {
+      "path": "src/pages/CareEncyclopedia.tsx",
+      "sha256": "cf4249f3324adeb98ae10c0d96901cd16d3f64a9f6dd833c0e1dac1453072a20",
+      "scope": "global settings entry point",
+      "previousRegisteredSha256": "6908d2aa5620f844595cad3f6fde579f643bce6fa93c5ee27503aeda7393ccaf"
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "7dc9990adb43d66ee74e1892c6820a91ef8dbfd95191dfacd950d1669c42a27c",
+      "scope": "global provider mount; legacy left sidebar mismatch still pending"
+    },
+    {
+      "path": "src/components/common/GlobalSettingsProvider.tsx",
+      "sha256": "ed0af8ac11e3e962f18d2f014c17f8045eb3124b81ec11348dc5b918eac4433e",
+      "scope": "global settings right side drawer"
+    },
+    {
+      "path": "src/pages/CollectionHub.tsx",
+      "sha256": "b16f7276bc89ff01633dce0366537647461c6f66915fab97f58aa5ce3bed8c9b",
+      "scope": "collection page global settings entry"
+    },
+    {
+      "path": "src/pages/Encyclopedia.tsx",
+      "sha256": "7e34b70daa5e076cfecf5b44ce6f8ca5224b6ae72ec1df7e0c4dfd1a83a8fb53",
+      "scope": "atlas header settings, search, wishlist feedback"
+    }
+  ],
+  "qa": {
+    "browser": "system Google Chrome headless, isolated Vite on 127.0.0.1:3017, no deployed code changes",
+    "cases": [
+      {
+        "path": "/encyclopedia",
+        "viewport": 1280,
+        "result": "PASS page-settings drawer and typography"
+      },
+      {
+        "path": "/encyclopedia",
+        "viewport": 390,
+        "result": "PASS page-settings drawer and typography"
+      },
+      {
+        "path": "/care",
+        "viewport": 1280,
+        "result": "PASS page-settings drawer and typography"
+      },
+      {
+        "path": "/collection",
+        "viewport": 1280,
+        "result": "PASS page-settings drawer and typography"
+      }
+    ],
+    "knownFailures": [
+      "Desktop left sidebar Settings navigates /settings; separately tested 3-file un-applied patch exists",
+      "Wishlist action aria-label still uses toast outcome instead of action",
+      "Full project TypeScript remains red on unrelated existing ~48 errors"
+    ],
+    "externalQa": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-six-sha-controlled-acceptance-before-seal/browser-qa.json",
+    "externalRecoveryArchive": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-six-sha-controlled-acceptance-before-seal",
+    "externalSourceBackupManifestSha256": "ab767e40fd6da29b5d24b4bd7b82aed4447881a0c6551a7477361bb5bb73292e"
+  },
+  "authority": {
+    "preflightBefore": "BLOCK six paths",
+    "taskScope": "PASS_TASK_SCOPE six exact paths",
+    "scienceSignoff": "NOT_GRANTED",
+    "rightsSignoff": "NOT_GRANTED",
+    "productionApproval": "NOT_GRANTED"
+  },
+  "nextExecution": "After formal preflight PASS, apply separately tested three-file settings patch with revision-fenced edits; complete browser and build QA; register next exact change with original Authority."
+}

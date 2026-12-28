@@ -1,0 +1,25 @@
+/** Local six-module secondary-page smoke. Real Chrome clicks, no real records
+ * modified, and each failed route is recorded as FAIL not silently skipped.
+ * P0 B-tank save/reload acceptance is separate and more demanding. */
+import { chromium } from 'playwright';
+const viewportWidth=Number(process.env.AQUA_UI_VIEWPORT||390);
+const viewportHeight=viewportWidth===390?844:900;
+const url=process.env.AQUA_UI_BASE||'http://127.0.0.1:3000';
+const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--no-sandbox']});
+const cases=[];
+const context=await browser.newContext({viewport:{width:viewportWidth,height:viewportHeight},locale:'zh-CN',reducedMotion:'reduce'});
+const fixture={version:1,currentAquariumId:'tank-A',aquariums:[{id:'tank-A',name:'本地 A 缸',fishes:[],dimensions:{length:'100',width:'45',height:'45'},waterType:'Freshwater',targetTemperature:'25'},{id:'tank-B',name:'本地 B 缸',fishes:[],waterType:'Freshwater',targetTemperature:'24'}],wishlist:[],dismissedRecommendations:[],diagnosisRecords:[],compatibilityRecords:[],deceasedRecords:[],feedingRecords:[],observationRecords:[],riskReminderState:{},onboarding:{version:1,status:'completed',goal:'build_tank',viewedSpecies:true,aquariumConfigured:true,taskCardDismissed:true},updatedAt:'2026-11-20T00:00:00Z'};
+await context.addInitScript(state=>{if(!localStorage.getItem('aquarium_app_state_v1'))localStorage.setItem('aquarium_app_state_v1',JSON.stringify(state));localStorage.setItem('aquaguide_locale','zh-CN');Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'2g'}})},fixture);
+const page=await context.newPage();page.setDefaultTimeout(16000);
+const jsErrors=[];page.on('pageerror',e=>jsErrors.push(e.message));
+const run=async(name,path,verify)=>{const start=Date.now();try{await page.goto(url+path,{waitUntil:'domcontentloaded',timeout:26000});await verify();const diagnostic=await page.evaluate(()=>sessionStorage.getItem('aquaguide_ui_failures_session'));if(diagnostic)throw Error('UI error boundary '+diagnostic.slice(-175));cases.push({name,result:'PASS',elapsedMs:Date.now()-start,url:new URL(page.url()).pathname});console.log('MODULE',name,'PASS',Date.now()-start)}catch(e){const message=String(e?.message||e).slice(0,250);cases.push({name,result:'FAIL',elapsedMs:Date.now()-start,message});console.log('MODULE',name,'FAIL',message)}};
+try{
+ await run('species_atlas','/encyclopedia?mode=browse',async()=>{const button=page.locator('button[aria-label="搜索"]:visible').first();await button.waitFor({state:'visible',timeout:64000});await button.click();await page.locator('#atlas-toolbar input[role=combobox]').waitFor({state:'visible'});});
+ await run('global_search','/search?q=孔雀鱼',async()=>{const list=page.locator('button[id^="search-species-"]');await list.first().waitFor({state:'visible',timeout:55000});await list.first().click();await page.waitForURL(/\/encyclopedia\?mode=browse&focus=/,{timeout:20000});});
+ await run('canonical_compatibility','/compatibility?tank=tank-B&species=sp_0017,sp_0436',async()=>{if(viewportWidth===390){const tab=page.getByRole('button',{name:/2\. 混养诊断报告/}).first();await tab.waitFor({state:'visible',timeout:54000});await tab.click();}await page.locator('[data-ui-block="compatibility-first-verdict"]:visible').waitFor({timeout:16000});const cta=page.locator('[data-action-id="compatibility.complete-tank-details"]');await cta.waitFor({state:'visible',timeout:16000});if(viewportWidth===390){const back=page.locator('[data-action-id="compatibility.back"]');if((await back.innerText()).trim())throw Error('back button has visible text');}});
+ await run('aquarium_editor','/aquarium?tank=tank-B#settings-size',async()=>{const editor=page.getByRole('dialog').first();await editor.waitFor({state:'visible',timeout:64000});if(!(await editor.innerText()).includes('长 (cm)'))throw Error('dimension form absent');const cancel=editor.getByRole('button',{name:'取消'});await cancel.click();await editor.waitFor({state:'hidden',timeout:12000});});
+ await run('care_detail','/care',async()=>{if(viewportWidth===390){await page.getByRole('button',{name:/养护指南库/}).click();}const card=page.locator('button[id^="care-article-"]:visible').first();await card.waitFor({state:'visible',timeout:64000});await card.click();const dialog=page.getByRole('dialog');await dialog.first().waitFor({state:'visible',timeout:14000});await page.keyboard.press('Escape');await dialog.first().waitFor({state:'hidden',timeout:14000});});
+ await run('collection_shelf','/collection',async()=>{const shelf=page.locator('[data-collection-shelf="wishlist"]');await shelf.waitFor({state:'visible',timeout:64000});const toAtlas=shelf.locator('button').filter({hasText:/图鉴|物种/}).first();if(await toAtlas.count()){await toAtlas.click();await page.waitForURL(/\/encyclopedia/,{timeout:18000})}});
+ console.log('AQUA_SIX_MODULE_CLICK_QA',JSON.stringify({viewportWidth,cases,jsErrors}));
+}finally{await context.close();await browser.close()}
+if(cases.some(c=>c.result==='FAIL')||jsErrors.length)process.exitCode=1;

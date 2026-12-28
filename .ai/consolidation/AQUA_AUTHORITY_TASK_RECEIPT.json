@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "kind": "derived_non_authoritative_receipt",
+  "root": "/Users/chuchu/aquaguide-admin-content-v0",
+  "branch": "main",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "dirtyPaths": 4426,
+  "dirtyBaselineSha256": "38102645ed0d1412bb5a66189010567031169691bb3ec32193b70b6177efa7fd",
+  "activeAuthority": "docs/PROJECT_FILE_AUTHORITY_INDEX.md -> root Authority",
+  "activeProductP0": "混养 M1→M2（最近交付P0-2已本地验收；Safari Preview待验收）",
+  "independentBlocks": [
+    "RAG G3/M0 BLOCKED",
+    "Production BLOCKED"
+  ],
+  "status": "待验收",
+  "blocker": "Owner registration accepted; technical release acceptance and protected Preview pending",
+  "changeScope": "Exact owner maintenance only; 1 paths; only registrar baseline row updated",
+  "validationEvidence": "evals/aquarium-qa/household-reference-batch-9-84bdcbcd-production-base-owner-evidence-20261223.json",
+  "nextExecution": "Review exact candidate differences and original protected Preview release gate",
+  "published": false,
+  "ownerForwardRecovery": {
+    "kind": "EXACT_OWNER_MAP_PROTECTED_MAINTENANCE_V1",
+    "oldProtectedSha256": "74178d02a0d367bfd3157e1f50a41991c9eaa7976e828b4f4fffc336296d46a1",
+    "newProtectedSha256": "d31cf48898765f6222932cbf942d30173d60b9e75fbe13a67e474beac2cd1ecf",
+    "ownerMapSha256": "f9fb05560969f7b7aa6291ff2375157636f5005e96d0bb31e0baaef53fc37600",
+    "exactOwnerPaths": [
+      {
+        "path": "src/modules/knowledge/knowledgeSources.ts",
+        "owner": "T3",
+        "maintenance": false,
+        "sha256": "624944f8540bb1027868d1ad9a4df8f983227d82eaa840273132770c9eb2fd78"
+      }
+    ],
+    "candidateCommit": "84bdcbcdf738e568cf7daf20b5afc709f6f42d2d",
+    "candidateEvidenceSha256": "ff917dedd085c01a111d15f1f0a140902e83c81a92197fec807c0aad90e8c03b",
+    "otherDirtySealed": false,
+    "comparisonBase": "d08ecd9e99bff0687fe03b309cc4c50d9b09e21e",
+    "acceptedProductionDeltaCount": 25,
+    "acceptedProductionDeltaSHA256": "e51340b1929643814d656ba6a419fe356cf28a6825b33f73d69bb32ce690274f",
+    "technicalReleaseAccepted": false,
+    "externalRecoveryDirectory": "/Users/chuchu/.codex/recovery/aquaguide/rag-84bdcbcd-owner-W7FkFw",
+    "scientificApproval": false,
+    "productionRelease": false
+  }
+}

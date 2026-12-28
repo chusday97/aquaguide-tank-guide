@@ -1,0 +1,54 @@
+*{box-sizing:border-box}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#233b38;background:#f4f7f6;font-synthesis:none}
+body{margin:0}
+button,textarea{font:inherit}
+button{cursor:pointer}
+.chat-shell{width:min(100%,960px);height:100dvh;min-height:400px;margin:0 auto;display:flex;flex-direction:column;background:#fff}
+.topbar{height:76px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 26px;border-bottom:1px solid #e7ece9}
+.eyebrow{font-size:10px;letter-spacing:.13em;color:#64867a;font-weight:700}
+h1{font-size:22px;line-height:1.3;font-weight:720;letter-spacing:-.02em;margin:5px 0 0}
+h1 span{font-size:12px;vertical-align:middle;font-weight:650;color:#5b8272;background:#e8f2ed;border-radius:5px;padding:2px 6px}
+.subtle-button{border:0;background:#f2f6f4;color:#426b5b;border-radius:9px;padding:10px 13px;font-weight:600;font-size:12px}
+.subtle-button:hover{background:#e4f0e8}
+.dev-notice{flex:none;background:#fafaf5;color:#667b70;font-size:11px;line-height:1.6;padding:9px 26px;border-bottom:1px solid #eef0e7}
+.dev-notice strong{color:#8f6841}
+.conversation{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px clamp(16px,5.5%,65px) 35px;display:flex;flex-direction:column;gap:25px;scrollbar-color:#d1ded8 transparent}
+.empty{margin:auto 0;text-align:center;color:#6a8078;font-size:14px;line-height:1.85;padding:28px 0}
+.empty .intro{font-size:23px;line-height:1.35;color:#2d4d43;font-weight:700;margin-bottom:11px}
+.turn{display:flex;flex-direction:column;gap:12px;max-width:100%}
+.user-msg{align-self:flex-end;max-width:min(86%,670px);background:#eaf3ee;border-radius:16px 16px 4px 16px;padding:12px 17px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{align-self:stretch;min-width:0}
+.speaker{font-size:11px;color:#638478;font-weight:720;letter-spacing:.04em;margin-bottom:9px}
+.answer-text{color:#233d35;line-height:1.85;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer-text strong{font-weight:730;color:#234f3c}
+.answer-text:empty::before{content:"正在准备回答…";color:#99a9a2}
+.source-section{margin-top:12px;padding-top:10px;border-top:1px solid #e8ece9}
+.source-heading{font-size:11px;color:#7c8a83;font-weight:650;margin-bottom:8px}
+.source-link{display:block;color:#3c7160;font-size:12px;line-height:1.6;padding:4px 0;text-decoration:none}
+.source-link:hover{text-decoration:underline}
+.source-note{font-size:11px;color:#8a8375;line-height:1.65}
+.copy{padding:5px 9px;margin-top:6px;border:0;border-radius:6px;background:#f4f7f5;color:#5f7e70;font-size:11px}
+.status{font-size:12px;padding:0 0 9px;color:#53806d;min-height:20px}
+.status.error{color:#a44b42}
+.composer{flex:none;padding:15px clamp(16px,5.5%,65px) max(14px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6ece8}
+#ask-form{display:flex;align-items:flex-end;gap:10px;padding:8px;border:1px solid #cadbd1;border-radius:15px;background:#fcfefd;box-shadow:0 1px 3px #315e470d}
+#ask-form:focus-within{border-color:#88b4a0}
+textarea{flex:1;min-width:0;resize:none;min-height:46px;max-height:170px;border:0;outline:0;padding:12px 11px 8px;background:transparent;color:#20382f;font-size:14px;line-height:1.6}
+textarea::placeholder{color:#9aa9a2}
+#send{flex:none;border:0;border-radius:10px;background:#396b57;color:white;padding:13px 16px;font-size:13px;font-weight:700}
+#send[disabled]{opacity:.45;cursor:not-allowed}
+#cancel{flex:none;border:1px solid #d9e5df;border-radius:10px;background:#f3f7f5;color:#3e6a58;padding:13px 12px;font-size:12px;font-weight:650}
+#cancel[hidden]{display:none}
+.footnote{font-size:10px;line-height:1.6;color:#93a29a;margin:8px 3px 0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:600px){
+ .topbar{height:67px;padding:10px 18px}
+ .dev-notice{padding:8px 18px;font-size:10px}
+ .conversation{gap:20px;padding:19px 17px 24px}
+ .user-msg{max-width:93%;font-size:14px;padding:11px 14px}
+ .answer-text{font-size:14px;line-height:1.8}
+ .composer{padding:11px 12px max(12px,env(safe-area-inset-bottom))}
+ #ask-form{gap:6px}
+ #send{padding:13px}
+ .footnote{font-size:9px}
+}

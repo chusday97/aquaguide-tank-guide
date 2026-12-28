@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_NONCOMMERCIAL_PHASE_LICENSING_CORRECTION_SOURCE_INTAKE",
+  "date": "2026-11-29",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "beforeBaselineSha256": "a721cec298c4eb513a6602e34dfc93bec85be73144f702444e502f7501110a8d",
+  "status": "待验收",
+  "decision": "Reuse existing Nov 18 CC-BY-NC noncommercial authorization. Fix task execution/reporting route rather than rewrite license policy.",
+  "currentProductUse": "NONCOMMERCIAL_R_AND_D",
+  "futureCommercialRelease": "NOT_AUTHORIZED_BY_THIS_SOURCE",
+  "rightsScope": "FishBase fb/v24.07 CC-BY-NC 4.0 original dataset only, with FishBase attribution/version/backlink. Original BMELF government report underlying rights remain independently held.",
+  "scope": "Existing original reviewer, 7 verified historical social_behavior source items, no new Reviewer and no final field approval",
+  "artifactFiles": [
+    {
+      "path": "evaluation/product/aqua-m2-noncommercial-bmelf7-original-reviewer-batch-20261129.json",
+      "sha256": "df6d125817e2fc602ecffc0d5044f2d56ddbac508cb44c27e6800d4e81cf9b89"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-noncommercial-bmelf7-verified-source-passages-20261129.json",
+      "sha256": "2b5c2b393495c28e8be2e90af5f37e642c32178938585d2e619e25d17873a6cc"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-noncommercial-bmelf7-source-stage-20261129.json",
+      "sha256": "d489d17a18263b3bdc0a24bfe622699963794b2e743a5cb09ee5f326d83d37dd"
+    }
+  ],
+  "verification": {
+    "existingOriginalReviewerVerifyOnly": "PASS 7/7",
+    "independentOriginalParquetSpecCodeGenusSpeciesPassage": "PASS 7/7 via read-only DuckDB",
+    "sourceOriginalSha256": "571c60b0b47cf50ca28d49b01b6abc17ab0506d8233e7d703b2c87e3ff41fb3c",
+    "sourceOriginalReviewerChecksParquetRowValuesInternally": false,
+    "sourceItemsEligibleForNoncommercialIndependentScienceReview": 7,
+    "alreadyExistingSourceTasksNotFreshScienceApprovals": true,
+    "scienceModelInvocations": 0,
+    "scienceFinalSignoff": 0,
+    "fieldAuthorityApproval": 0,
+    "positivePairRules": 0,
+    "cloudWrites": 0,
+    "remaining95DirectUnready": 95
+  },
+  "limitations": [
+    "Source identity match to FishBase snapshot is not final accepted taxon bridge for historic German references",
+    "Historical group behavior is NOT current recommended minimum group size or tank length",
+    "Some 7 duplicate existing private Supabase staging candidates; do not count 7 as new approved or newly discovered",
+    "Independent commercial licensing issue only when planning commercial use; copyright of unrelated proprietary care sites unchanged"
+  ],
+  "next": "Use the original Reviewer with explicit finite inference authorization if needed, then human/independent science applicability and rights review before Field Authority. Do not block noncommercial R&D solely for lack of commercial rights."
+}

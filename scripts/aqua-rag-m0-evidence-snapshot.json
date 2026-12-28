@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "review_status": "PRIMARY_SOURCE_EXCERPTS_CHECKED_NOT_EXPERT_SIGNED",
+  "checked_date": "2026-11-09",
+  "purpose": "Local isolated triage evidence; no medication, stocking, water-change proportion or diagnosis authorization.",
+  "sources": [
+    {
+      "id": "RSPCA_FISH_GASPING_20261109",
+      "title": "RSPCA · Pet Fish Health",
+      "url": "https://www.rspca.org.uk/adviceandwelfare/pets/fish/health",
+      "excerpt": "Oxygen starvation – a fish continuously gulping and gasping at the surface is a sign of oxygen starvation or poor water quality.",
+      "supports": "Persistent gasping at the surface may signal low dissolved oxygen or poor water quality, not a confirmed cause."
+    },
+    {
+      "id": "FISH_EMERGENCY_AERATION_PUBMED_20261109",
+      "title": "Emergency and critical care of fish · veterinary review",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17577566/",
+      "excerpt": "The immediate response should be to increase aeration, provide suitable water, and decrease stressors.",
+      "supports": "Immediate aeration is a broadly recognized stabilizing measure in fish emergencies. Does not justify a specific water-change percentage."
+    }
+  ],
+  "actions": [
+    {
+      "id": "increase_existing_aeration",
+      "scope": "general_emergency_stabilization",
+      "conditions": [
+        "fish_in_respiratory_distress",
+        "dry_electrical_operation_only"
+      ],
+      "status": "source_excerpt_checked_not_expert_signed",
+      "text": "**先处理供氧：**在设备及插座干燥、可以安全操作的前提下，确认并开启现有增氧设备，增加水面扰动；如存在漏电或进水风险，不要触碰设备。",
+      "sourceId": "FISH_EMERGENCY_AERATION_PUBMED_20261109"
+    },
+    {
+      "id": "check_water_and_filter",
+      "scope": "diagnostic_observation",
+      "conditions": [
+        "fish_in_respiratory_distress"
+      ],
+      "status": "source_excerpt_checked_not_expert_signed",
+      "text": "**同步检查：**确认过滤出水是否正常，并尽快检测氨、亚硝酸盐和水温；浮头本身不能区分缺氧与水质异常。",
+      "sourceId": "RSPCA_FISH_GASPING_20261109"
+    },
+    {
+      "id": "seek_professional_care",
+      "scope": "escalation",
+      "conditions": [
+        "fish_in_respiratory_distress"
+      ],
+      "status": "source_excerpt_checked_not_expert_signed",
+      "text": "**需要升级处理时：**若呼吸困难持续或鱼出现失衡、侧翻、接连死亡，请尽快咨询水生动物兽医；不要未经诊断自行加药。",
+      "sourceId": "FISH_EMERGENCY_AERATION_PUBMED_20261109"
+    }
+  ]
+}

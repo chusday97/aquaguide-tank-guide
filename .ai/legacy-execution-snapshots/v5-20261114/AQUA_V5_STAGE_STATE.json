@@ -1,0 +1,17 @@
+{
+  "reconciliationGeneration": 2,
+  "schemaVersion": 1,
+  "stageId": "AQUA-V5-SCHEDULER-ACCEPTANCE-01",
+  "tasks": {
+    "v5-acceptance-one": {
+      "phase": "DONE",
+      "result": "PASS",
+      "upstreamTaskId": "00637958-73c7-493b-9a0f-c53229a1a3dc"
+    },
+    "v5-acceptance-two": {
+      "phase": "DONE",
+      "result": "PASS",
+      "upstreamTaskId": "9842bff2-94a2-4107-ad93-65ae9cbbbd87"
+    }
+  }
+}

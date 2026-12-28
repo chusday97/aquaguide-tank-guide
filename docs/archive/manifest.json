@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-14",
+  "authority": "historical_archive_inventory_only",
+  "archivalPolicy": "docs/ARCHIVE_POLICY.md",
+  "items": [
+    {
+      "id": "aqua-archive-2026-11-05-001",
+      "status": "archived_with_compatibility_stub",
+      "classification": "dated_handoff_historical",
+      "originalPath": "HANDOFF-2026-08-17.md",
+      "archivePath": "docs/archive/handoffs/2026/HANDOFF-2026-08-17.md",
+      "sourceTracked": true,
+      "originalWorktreeStatus": "clean",
+      "sha256": "1277c8a0bec6801883c41f3cb4b203c909744c39e999945c8bbd1638ad7eb895",
+      "originalBytes": 26929,
+      "referenceAudit": {
+        "method": "exact_literal_filename_path_scan",
+        "filesInspected": 2407,
+        "matchingFiles": [],
+        "referenceCount": 0,
+        "excludes": [
+          ".git",
+          "node_modules",
+          "dist",
+          "build",
+          ".next",
+          "coverage",
+          "playwright-report",
+          "test-results",
+          ".turbo",
+          ".venv"
+        ],
+        "limitation": "Internal text/config reference scan does not prove absence of external references; original path remains a pointer."
+      },
+      "compatibility": "Root Markdown stub links to byte-identical archive; no application routes, imports or scripts modified",
+      "rollback": "Verify SHA256 of archived bytes; verify root path remains the known stub; copy the archive bytes back only to originalPath; mark manifest restored; run checks.",
+      "note": "Historical handoff is not current project authority."
+    },
+    {
+      "id": "aqua-archive-2026-11-05-002",
+      "status": "retired_recoverable_bundle",
+      "classification": "mixed_clean_tracked_and_untracked_one_off_legacy_ui_and_image_diagnostics",      "archivePath": "docs/archive/scratch/2026/aqua-retired-scratch-2026-11-05.tar.gz",
+      "archiveSha256": "7148444736a34f3b1f4ce39a00ad0e4db53ab6122125b8ec871c0f7d13f20901",
+      "archiveBytes": 7958,
+      "originalPaths": [
+        {
+          "path": "scratch/audit_all_pages.mjs",
+          "sha256": "7be34658175e9708a18e160bc5a6daf4bf7c9d7afa14f0f3b11d3ab4634f9f79"
+        },
+        {
+          "path": "scratch/audit_tank_page.mjs",
+          "sha256": "edc94ab6d689b4471ec1b9a73549e34acb15b6a7e159ec4049efe313394bb8a8"
+        },
+        {
+          "path": "scratch/fix_all_hollow_species.py",
+          "sha256": "87cd66d8a08f3f6eb2eeecb44c8ccad6c7bec192528e64d536e449a555e6dc34"
+        },
+        {
+          "path": "scratch/inspect_browse_mode.mjs",
+          "sha256": "04b16dc99371739cff3742c5a78457106526713e5d423f593ecf0693ff5d9041"
+        },
+        {
+          "path": "scratch/inspect_explore_mode.mjs",
+          "sha256": "a54dde372972d4e70cb77171825f2a7b5ce9d65dbc25ada2e4e3dd2f9cddb1ac"
+        },
+        {
+          "path": "scratch/simulate_user.js",
+          "sha256": "847ac41e7d0a90d6cf90f914630b7e00b5f9005a0b7f6284136058c08ce5d4bd"
+        },
+        {
+          "path": "scratch/verify_collapsible_and_clearance.mjs",
+          "sha256": "5bb72cae499082fa496a543c66145b87b149f4ad5af5c2f9529fc8a43ae904bb"
+        },
+        {
+          "path": "scratch/verify_full_width_and_compatibility.mjs",
+          "sha256": "bd3c0aa2c1a9bb1a2194d92a054d4bb2810f5020b5dff6403cd3ae9c584c4f6f"
+        },
+        {
+          "path": "scratch/verify_split_workbench.mjs",
+          "sha256": "5e64503d0cb84be03b32a377beec862d955eb7c7e89df06aa2bc10c3e411cd66"
+        }
+      ],
+      "sourceTracked": "mixed_2_clean_tracked_7_untracked",
+      "sourceTracked": true,
+      "sourceTrackedCount": 2,
+      "sourceUntrackedCount": 7,      "originalWorktreeStatus": "2_clean_tracked_7_untracked",      "referenceAudit": {
+        "exactPaths": 0,
+        "basenames": 0,
+        "scope": "project non-ignored text/source via ripgrep; no explicit npm/test/CI imports discovered",
+        "limitation": "External ad hoc scripts or bookmarks cannot be ruled out"
+      },
+      "byteEquality": "all 9 original files matched extracted archive exactly before deletion",
+      "rollback": "From project root: tar -xzf docs/archive/scratch/2026/aqua-retired-scratch-2026-11-05.tar.gz; verify each restored source SHA-256 against originalPaths. Do not overwrite any re-created path.",
+      "note": "No current Project Authority, RAG evaluation trace, runtime code or Care image was removed."
+    },
+    {
+      "id": "aqua-archive-2026-11-14-003",
+      "status": "retired_recoverable_bundle",
+      "classification": "functionally_identical_untracked_one_off_qwen_epistemic_retests",
+      "archivePath": "docs/archive/scripts/2026/aqua-m0-epistemic-retest-duplicates-20261114.tar.gz",
+      "archiveSha256": "eb66c52e0c7a0cbc4353b9d0c2a919cb65061e800322c62ae9deabac662df43b",
+      "archiveBytes": 1164,
+      "originalWorktreeStatus": "2_untracked",
+      "originalPaths": [
+        {
+          "path": "scripts/run-aqua-m0-epistemic-real-qwen-retest-b-20261109.ts",
+          "sha256": "4d12af40eea7a1bde1ef0eb3da040998306802b2bea9dea32e3044869e5f0558",
+          "bytes": 1651,
+          "preservedResult": "evals/aquarium-qa/AQUA_M0_EPISTEMIC_AUDIT_REAL_QWEN_RETEST_B_20261109.json",
+          "resultSha256": "e12efa3e0ec46bf4380a25ee6436a30e673cee5921b2a6a55389c44e72308e6d"
+        },
+        {
+          "path": "scripts/run-aqua-m0-epistemic-real-qwen-retest-c-20261109.ts",
+          "sha256": "46d831f972a91929a25b9d1717366ad77a50ec31b08977aa3b9db89b2b03ed08",
+          "bytes": 1651,
+          "preservedResult": "evals/aquarium-qa/AQUA_M0_EPISTEMIC_AUDIT_REAL_QWEN_RETEST_C_20261109.json",
+          "resultSha256": "769adc95fea46cea878a850d91918d436150a0830eb733e9a77b6d23fd42840f"
+        }
+      ],
+      "retainedCanonicalRunner": "scripts/run-aqua-m0-epistemic-real-qwen-20261109.ts",
+      "semanticEquivalence": "Byte-for-byte identical after substituting only the two output JSON target filenames. The original two questions, model runner and evaluation logic remain unchanged.",
+      "referenceAudit": {
+        "sourceTextFilesScanned": 3329,
+        "exactExternalScriptConsumers": 0,
+        "exception": "The prior 2026-11-14 G3 inventory snapshot names the original files as audit data only, not executable consumers.",
+        "packageOrCiOrProcessConsumers": 0,
+        "originalResultsRemainAtSamePaths": true,
+        "externalManualCallerLimitation": "Cannot prove absence; archive preserves exact bytes and restoration path."
+      },
+      "byteEquality": "two original files equal two extracted tar members, individually verified SHA-256",
+      "decision": "User-selected narrowly scoped cleanup; reversible archive pilot following the earlier untracked scratch script bundle precedent; not a general waiver for dirty files.",
+      "rollback": "Before any re-run, check target old paths are absent and archive SHA matches; from repo root tar -xzf docs/archive/scripts/2026/aqua-m0-epistemic-retest-duplicates-20261114.tar.gz; validate both restored file SHA-256 against originalPaths. Never overwrite any newly created file.",
+      "note": "No RAG runtime file, necessary G3 regression, approved evidence or model result was deleted."
+    },
+    {
+      "id": "aqua-archive-2026-11-14-004",
+      "status": "retired_recoverable_bundle",
+      "classification": "three_untracked_output_filename_only_retests",
+      "archivePath": "docs/archive/scripts/2026/aqua-m0-qwen-output-path-retest-duplicates-b2-20261114.tar.gz",
+      "archiveSha256": "cb6d9a4daedbcbf385a9437146f5ade47ae81cfc7cb1e79ddf45942ea5d4db2d",
+      "archiveBytes": 1568,
+      "originalWorktreeStatus": "3_untracked",
+      "originalPaths": [
+        {
+          "path": "scripts/run-aqua-m0-evidence-field-scope-retest-c-20261109.ts",
+          "sha256": "3668bcbad3071fea571c80fd1e6e105caa7477ff255ab6758d79fd452cf75d5b",
+          "bytes": 1835,
+          "retainedEquivalent": "scripts/run-aqua-m0-evidence-field-scope-real-qwen-20261109.ts",
+          "preservedResult": "evals/aquarium-qa/AQUA_M0_FIELD_SCOPE_GROUNDED_RETEST_C_20261109.json",
+          "resultSha256": "c4a7a762a3a11c303d61d186ecf6edfad82f46fc4535255dfaa7883d2af0123f"
+        },
+        {
+          "path": "scripts/run-aqua-m0-open-evidence-gap-real-qwen-20261109.ts",
+          "sha256": "088f18caf66d57b6de807b53aabaf509d29d20afe2b8e3a7f9a54bfac2b62669",
+          "bytes": 1829,
+          "retainedEquivalent": "scripts/run-aqua-m0-evidence-field-scope-real-qwen-20261109.ts",
+          "preservedResult": "evals/aquarium-qa/AQUA_M0_OPEN_GROUNDED_REAL_QWEN_20261109.json",
+          "resultSha256": "90502351b6020c0d27013571c28c2425d1380e1a67a36a66d855d15b3a6ffdbc"
+        },
+        {
+          "path": "scripts/test-aqua-m0-vague-natural-qwen-retest-20261109.ts",
+          "sha256": "62c846e01f94df7e6539d98e86e3f8d0e58501c6fcea8d385c1a8f1dd0138302",
+          "bytes": 1234,
+          "retainedEquivalent": "scripts/test-aqua-m0-vague-natural-qwen-20261109.ts",
+          "preservedResult": "evals/aquarium-qa/AQUA_M0_VAGUE_NATURAL_REAL_QWEN_RETEST_20261109.json",
+          "resultSha256": "c33c3d697eaf0f7edea793de2c485bd9112f8cd3c92973d5e8ccb24ef4bb64f9"
+        }
+      ],
+      "referenceAudit": {
+        "textSourceConfigFilesScanned": 3329,
+        "onlyInternalLiteralReferences": ["evals/aquarium-qa/AQUA_G3_MAINLINE_CONVERGENCE_MANIFEST_20261114.json"],
+        "npmOrCiOrDirectSourceConsumers": 0,
+        "runningTargetProcessFound": false,
+        "manualOutsideProjectCallerNotProvenAbsent": true,
+        "eachHistoricalResultPreserved": true
+      },
+      "semanticEquivalence": "With only the report JSON target literal normalized, the three retired sources match their two retained source files byte-for-byte; source-gap-unseen retest is NOT equivalent because it tests fewer questions, and remains protected.",
+      "byteEquality": "Archive extracted member SHA-256 matches each original before retirement",
+      "rollback": "Verify archive SHA-256 and that original paths are absent, then from repo root tar -xzf docs/archive/scripts/2026/aqua-m0-qwen-output-path-retest-duplicates-b2-20261114.tar.gz; check restored source hashes against originalPaths; never overwrite re-created paths.",
+      "decision": "Narrow user-authorized B2 legacy script retirement; retain source reports and current G3 test/production surfaces; no deletion entitlement for the remaining cohort.",
+      "note": "This is archival provenance, not another active Stage Contract."
+    }
+  ]
+}

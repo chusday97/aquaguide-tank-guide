@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {latestCareGuides} from '../src/data/latestCareGuideCatalog';
+import {careTopicsData} from '../src/data/careTopicsData';
+import {getCareFollowUpAction,getCareActionEvidence} from '../src/data/careEvidence';
+import {buildCanonicalAquariumRetrievalIndex} from '../src/modules/knowledge/retrieval/retrieval.index';
+const guide=latestCareGuides.find(g=>g.id==='care_20');
+const topic=careTopicsData.find(t=>t.id==='care_20');
+const snapshot=JSON.parse(fs.readFileSync('src/data/careGuidesMaster34.snapshot.json','utf8')).guides.find((g:{id:string})=>g.id==='care_20');
+assert.ok(guide&&topic&&snapshot);
+assert.match(guide.steps[0].how,/水质|过滤|水温/);
+assert.match(guide.steps[0].howEn,/water|filter|temperature/i);
+assert.match(guide.steps[1].how,/照料|代喂|自动喂食/);
+assert.match(guide.steps[1].howEn,/sitter|caregiver|feeder/i);
+assert.match(guide.steps[2].how,/定时|光照/);
+assert.match(guide.steps[2].howEn,/timer|lighting/i);
+assert.match(guide.steps[2].how,/供电|供氧|设备/);
+const body=[guide.condition,guide.conditionEn,guide.avoid,guide.avoidEn,...guide.steps.flatMap(s=>[s.title,s.titleEn,s.how,s.howEn,s.why,s.whyEn])].join(' ');
+assert.doesNotMatch(body,/48小时给鱼缸彻底大扫除|健康成鱼饿7-10天完全无性命之忧|fast for 7 to 10 days safely|for 5 hours daily|灾难性绿藻/i);
+for(const key of ['title','condition','avoid'] as const)assert.equal(guide[key],snapshot[key]);
+for(let i=0;i<3;i++)for(const key of ['title','how','why'] as const)assert.equal(guide.steps[i][key],snapshot.steps[i][key]);
+const hashes=['08df6c64243e05c7be53240f92dfe538c05a8b7259096e96fdec87dbc245b1c4','e3b38ad8c1bb7d67eb1424ca6fb85fb447cf9900fa41b32495c07e659421727b','ecf0b62df4e70ed99c4687441b0ee955e48e1347132ef24707f9648cc44883da'];
+for(let i=0;i<3;i++)assert.equal(createHash('sha256').update(fs.readFileSync('public'+guide.steps[i].imageUrl)).digest('hex'),hashes[i]);
+assert.equal(createHash('sha256').update(fs.readFileSync('public'+guide.coverUrl)).digest('hex'),'8751ef0b51f92c645bc6e7c52ec3e3e8eb82c6b9a8c61329d57dcbacf7d21561');
+const acts=getCareActionEvidence(topic).filter(a=>a.kind==='immediate');assert.equal(acts.length,3);for(const a of acts)assert.equal(a.reviewStatus,'draft');
+assert.equal(topic.avoid.length,2,'new holiday safety language must not silently split a third candidate action');
+const allBindings=Object.keys((await import('../src/data/careActionEvidenceBindings.generated')).careActionEvidenceBindings);
+assert.equal(allBindings.length,203,'preserve 203-action binding baseline, avoid incidental semicolon splits');
+assert.ok(allBindings.includes('care_20:avoid:2'));
+assert.ok(!allBindings.includes('care_20:avoid:3'));
+for(const en of [false,true]){
+ const follow=getCareFollowUpAction(topic,en);
+ assert.match(follow,en?/equipment|filter|power/i:/设备|过滤|供电/);
+ assert.match(follow,en?/feeding|feeder|caregiver/i:/投喂|喂食|照料/);
+ assert.doesNotMatch(follow,/all adults.*10 days|所有成鱼.*10天|5 hours|5小时/i);
+}
+const docs=buildCanonicalAquariumRetrievalIndex().filter(d=>d.id.startsWith('care:care_20:'));
+assert.ok(docs.length>=4);for(const d of docs){assert.doesNotMatch(d.content,/换掉30%|定时开灯5小时|健康成鱼饿7-10天完全无性命之忧|5 hours per day/i);assert.notEqual(d.metadata.reviewStatus,'reviewed')}
+const ui=fs.readFileSync('src/pages/CareEncyclopedia.tsx','utf8');
+assert.match(ui,/topic\.id === 'care_20'/);
+assert.match(ui,/\!\(topic\.id === 'care_20' && \(boundedActiveGuideStep === 0 \|\| boundedActiveGuideStep === 2\)\)/);
+console.log('CARE20_VACATION_SOURCE=PASS: source/snapshot/RAG conditional timing/feeding/light, 3 draft actions, all 4 watercolor SHA pinned');

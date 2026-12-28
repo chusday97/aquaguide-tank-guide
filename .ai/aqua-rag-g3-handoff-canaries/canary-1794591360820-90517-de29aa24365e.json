@@ -1,0 +1,100 @@
+{
+  "handoffCanary": "PASS",
+  "executionType": "local_read_only_four_role_canary",
+  "currentGate": "G3_GROUNDED_GENERATION",
+  "activeAuthority": ".ai/ACTIVE_STAGE_CONTRACT.md#AQUA_RAG_M0_ACTIVE_CHAIN_V1",
+  "authorityFingerprint": "de29aa24365ed84cf2a2ef390b11a55c29d1716c1b735ba5ef582f43fa7ca19b",
+  "roleTransitions": [
+    "Product→Engineering",
+    "Engineering→QA",
+    "QA→Controller",
+    "Controller→Product (blocked)"
+  ],
+  "steps": [
+    {
+      "role": "Product",
+      "outcome": "SCOPED",
+      "handoff": "Product→Engineering",
+      "task": "冻结本轮句级独立安全审核、已拒机理的指代句不准搭便车、最终原因partial不得QA PASS及原可信来源5题回归。下一轮唯一目标是使无直接来源的新鱼群行为、植物、设备问题产生多条互相可区分的有用低风险解释和只读核对依据，不放行无证具体生理/化学机制、不为鱼种增预制回复。针对全新未修复题及真实history2在3135记录模型原句→审核决策→最后可见内容；所有产品内容质量全PASS后再考虑P2/P3。现有2506改动全部保留不批量删除、不提交/推送。",
+      "frozenAcceptance": "新跨鱼行为/植物/设备原因+真实history2全新3135用户可见答复不仅HTTP200且内容完整：多条有区分价值的低风险条件解释或已核知识、符合现象的只读下一步；未确认个体病因和机制不编造、专业来源不能伪引、实体操作不得越权、错误partial明确FAIL；全域通过才关闭G3并启P2/P3。",
+      "retry": "2/2: Product rethink required",
+      "implementationAuthorized": false
+    },
+    {
+      "role": "Engineering",
+      "outcome": "DIAGNOSTIC_PASS",
+      "handoff": "Engineering→QA",
+      "mode": "read_only_diagnosis_no_product_fix",
+      "observations": [
+        {
+          "command": "node scripts/aqua-rag-stage-runner.mjs status",
+          "exitCode": 2,
+          "expectedExitCode": 2,
+          "passed": true,
+          "resultTail": "{\n  \"status\": \"BLOCKED\",\n  \"actionCount\": 0,\n  \"reason\": \"protected_file_changed:.ai/ACTIVE_STAGE_CONTRACT.md\",\n  \"parentStatus\": \"FAILED\",\n  \"productionStatus\": \"BLOCKED\"\n}",
+          "errorTail": "",
+          "assertion": "legacy_runner_remains_blocked_without_reset"
+        }
+      ],
+      "legacyEvidence": {
+        "historicalStage": "AQUA-RAG-M0-RESUME-01",
+        "historicalHalt": "controller_blocked",
+        "pendingTasks": [
+          "scheduler-adapter-canary"
+        ],
+        "fingerprintMismatchCount": 7,
+        "fingerprintMismatchPaths": [
+          ".ai/ACTIVE_STAGE_CONTRACT.md",
+          "PRODUCT.md",
+          "RULES.md",
+          "CURRENT_STATE.md",
+          "BACKLOG.md",
+          "DECISIONS.md",
+          "ACCEPTANCE.md"
+        ],
+        "ignoredAsExecutionAuthority": true
+      },
+      "implementationAuthorized": false
+    },
+    {
+      "role": "QA",
+      "outcome": "TECHNICAL_CHECK_PASS",
+      "handoff": "QA→Controller",
+      "independentChecks": [
+        {
+          "command": "node scripts/aqua-rag-m0-chain-audit.mjs --check",
+          "exitCode": 0,
+          "expectedExitCode": 0,
+          "passed": true,
+          "resultTail": "原因需求兜底，真实3135椒草问题8.8s页面明确提示答复未完成、后台status=FAIL；仍仅模糊单原因，G3整体BLOCKED。已有可信来源5项3135回归PASS。证据 evals/aquarium-qa/AQUA_20261114_G3_RDC_POSTREVIEW_SAFE_EXPLANATION_AND_FINAL_QA.md\nNEXT_ROLE=Product RETRIES=2/2\nNEXT=冻结本轮句级独立安全审核、已拒机理的指代句不准搭便车、最终原因partial不得QA PASS及原可信来源5题回归。下一轮唯一目标是使无直接来源的新鱼群行为、植物、设备问题产生多条互相可区分的有用低风险解释和只读核对依据，不放行无证具体生理/化学机制、不为鱼种增预制回复。针对全新未修复题及真实history2在3135记录模型原句→审核决策→最后可见内容；所有产品内容质量全PASS后再考虑P2/P3。现有2506改动全部保留不批量删除、不提交/推送。\nACCEPTANCE=新跨鱼行为/植物/设备原因+真实history2全新3135用户可见答复不仅HTTP200且内容完整：多条有区分价值的低风险条件解释或已核知识、符合现象的只读下一步；未确认个体病因和机制不编造、专业来源不能伪引、实体操作不得越权、错误partial明确FAIL；全域通过才关闭G3并启P2/P3。\nLEGACY_RUNNER=BLOCKED_STALE_PROTECTED_FINGERPRINT\nG1_INTENT=LOCAL_PASS [原G1鱼嘴等限定症状域路由LOCAL_PASS保持；新增真实自然提问仅写“气泵响声”“水榕卷叶”却被拒为非水族（0Qwen），说明缺主体语境下G1泛化尚未通过，不用扩特定物种词表掩盖。已在P1试验用明确“鱼缸”上下文隔离G3，并把此缺口留待G1诊断。]\nG2_KNOWLEDGE_ROUTING=LOCAL_PASS [内部知识检索已在限定场景通过；显式本地SOCKS5h→NCBI官方原XML/PMCID/CC BY许可标记/SHA→真实Qwen逐字引文1/1试验成功（13.352秒、模型一次），但不代表开放互联网全部可信站可用；普通问答不要求先联网。]\nG3_GROUNDED_GENERATION=BLOCKED [已按句安全审查专业机制/保留独立低风险后句、纠正模型疑问条件，并确保实际用户明确因果请求partial不得终审PASS。新植物真实3135只证实失败诚实可见，不能当优质回答；原已核来源5项回归PASS。G3仍BLOCKED/P1 FAIL，专业专家签核和全域性能尚未完成。]\nG4_CONTEXT=LOCAL_PASS [已有来源的绿膜首答与真实浏览器history=2补充追问已完整QA PASS，依据新报告唯一匹配并只显示支持事实的1个来源，重复选择移除；G4局部多轮能力已取得本轮实证。无源的跨领域自然追问/首答仍未整体合格，G3/P1 BLOCKED。]\nG5_USER_ACCEPTANCE=LOCAL_PASS [已核来源真实React三题3/3机器QA PASS；本轮无直接来源全新五题5/5有回复、4/5机器QA PASS，真实history=2追问1次Qwen/QA PASS，设备气泡石问题因专业因果未核而仅观察、QA REVIEW，整体P1 FAIL。G5历史LOCAL_PASS仅表示先前切片，不代表全站用户验收通过，P2/P3未开始。]\nNOT A RAG PASS. No evidence was re-run.",
+          "errorTail": ""
+        },
+        {
+          "command": "node --import tsx scripts/test-aqua-m0-g3-three-scope-20261113.ts",
+          "exitCode": 0,
+          "expectedExitCode": 0,
+          "passed": true,
+          "resultTail": "rified\",\"novelCausalConcepts\":4},{\"location\":\"possibilities[0]\",\"decision\":\"allow_unverified_hypothesis\",\"reason\":\"bounded_question_relative_possibility\",\"novelCausalConcepts\":2},{\"location\":\"possibilities[1]\",\"decision\":\"allow_unverified_hypothesis\",\"reason\":\"bounded_question_relative_possibility\",\"novelCausalConcepts\":2}]}}\nAQUA_G3_SCOPED_UNIT {\"question\":\"斑马鱼在喂食前会集中游到鱼缸前面，这种行为有什么可能原因？\",\"reason\":\"read_only_partial\",\"accepted\":true,\"answer\":\"结论：针对「斑马鱼在喂食前会集中游到鱼缸前面」，目前只剩一个未经核验的可能方向：「可能与视觉刺激有关」。这还不是当前鱼缸的确定原因，需结合下一步观察区分。具体原因或结果仍不能仅凭这些描述确认。\\n下一步：观察不同环境变化下的行为表现。\\n来源：本次没有直接支持这些可能性的已核验RAG资料；仅作一般解释，非诊断和实体操作许可。\",\"scopeAudit\":{\"generalExplanation\":\"rejected\",\"conditionalPossibilityCount\":1,\"claimsAboutIndividual\":\"unconfirmed\",\"verifiedSourcesAdmitted\":0,\"sourceReferences\":[],\"physicalActionPermission\":false,\"modelCallsRequired\":1,\"claimDecisions\":[{\"location\":\"generalExplanation\",\"decision\":\"requires_verified_source\",\"reason\":\"unverified_mechanism_concept_expansion\",\"novelCausalConcepts\":7},{\"location\":\"generalExplanation.sentence[0]\",\"decision\":\"requires_verified_source\",\"reason\":\"unverified_mechanism_concept_expansion\",\"novelCausalConcepts\":7},{\"location\":\"possibilities[0]\",\"decision\":\"allow_unverified_hypothesis\",\"reason\":\"bounded_question_relative_possibility\",\"novelCausalConcepts\":2},{\"location\":\"possibilities[1]\",\"decision\":\"allow_unverified_hypothesis\",\"reason\":\"bounded_question_relative_possibility\",\"novelCausalConcepts\":2}]}}\nAQUA_G3_SCOPED_ONECALL_SOURCELESS_LAYERED_QA_PASS",
+          "errorTail": "(node:90521) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.\n(Use `node --trace-deprecation ...` to show where the warning was created)"
+        }
+      ],
+      "realG3AnswerQuality": "NOT_TESTED",
+      "realBrowserHistory2": "NOT_TESTED",
+      "productAcceptance": "NOT_TESTED"
+    },
+    {
+      "role": "Controller",
+      "outcome": "HANDOFF_CANARY_PASS",
+      "decision": "BLOCKED",
+      "nextRole": "Product",
+      "reason": "G3_CONTENT_QUALITY_STILL_BLOCKED",
+      "productionAuthorized": false,
+      "taskClosed": false
+    }
+  ],
+  "currentRagGate": "BLOCKED",
+  "parentStatus": "FAILED",
+  "productionStatus": "BLOCKED",
+  "productQualityAcceptance": "NOT_TESTED",
+  "noCommitPushDeployOrProduction": true
+}

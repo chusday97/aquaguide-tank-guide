@@ -1,0 +1,107 @@
+import { spawnSync } from 'node:child_process';
+
+const gates = [
+  ['Knowledge Completion Matrix', 'npm', ['run', 'test:knowledge-completion-matrix']],
+  ['Knowledge Completion Batch 50', 'npm', ['run', 'test:knowledge-completion-batch-50']],
+  ['Knowledge Completion Batch 51', 'npm', ['run', 'test:knowledge-completion-batch-51']],
+  ['Knowledge Completion Batch 52', 'npm', ['run', 'test:knowledge-completion-batch-52']],
+  ['Knowledge Completion Batch 53', 'npm', ['run', 'test:knowledge-completion-batch-53']],
+  ['Knowledge Completion Batch 54', 'npm', ['run', 'test:knowledge-completion-batch-54']],
+  ['Knowledge Completion Batch 55', 'npm', ['run', 'test:knowledge-completion-batch-55']],
+  ['Knowledge Completion Batch 56', 'npm', ['run', 'test:knowledge-completion-batch-56']],
+  ['Knowledge Completion Batch 57', 'npm', ['run', 'test:knowledge-completion-batch-57']],
+  ['Knowledge Completion Batch 58', 'npm', ['run', 'test:knowledge-completion-batch-58']],
+  ['Knowledge Completion Batch 59', 'npm', ['run', 'test:knowledge-completion-batch-59']],
+  ['Knowledge Completion Batch 60', 'npm', ['run', 'test:knowledge-completion-batch-60']],
+  ['Knowledge Completion Batch 61', 'npm', ['run', 'test:knowledge-completion-batch-61']],
+  ['Knowledge Completion Batch 62', 'npm', ['run', 'test:knowledge-completion-batch-62']],
+  ['Knowledge Completion Batch 63', 'npm', ['run', 'test:knowledge-completion-batch-63']],
+  ['Knowledge Completion Batch 64', 'npm', ['run', 'test:knowledge-completion-batch-64']],
+  ['Knowledge Completion Batch 65', 'npm', ['run', 'test:knowledge-completion-batch-65']],
+  ['Knowledge Completion Batch 66', 'npm', ['run', 'test:knowledge-completion-batch-66']],
+  ['Knowledge Completion Batch 67', 'npm', ['run', 'test:knowledge-completion-batch-67']],
+  ['Knowledge Completion Batch 68', 'npm', ['run', 'test:knowledge-completion-batch-68']],
+  ['Knowledge Completion Batch 69', 'npm', ['run', 'test:knowledge-completion-batch-69']],
+  ['Knowledge Completion Batch 70', 'npm', ['run', 'test:knowledge-completion-batch-70']],
+  ['Knowledge Completion Batch 71', 'npm', ['run', 'test:knowledge-completion-batch-71']],
+  ['Knowledge Completion Batch 72', 'npm', ['run', 'test:knowledge-completion-batch-72']],
+  ['Knowledge Completion Batch 73', 'npm', ['run', 'test:knowledge-completion-batch-73']],
+  ['Knowledge Completion Batch 74', 'npm', ['run', 'test:knowledge-completion-batch-74']],
+  ['Knowledge Completion Batch 75', 'npm', ['run', 'test:knowledge-completion-batch-75']],
+  ['Knowledge Completion Batch 76', 'npm', ['run', 'test:knowledge-completion-batch-76']],
+  ['Knowledge Completion Batch 77', 'npm', ['run', 'test:knowledge-completion-batch-77']],
+  ['Knowledge Completion Batch 78', 'npm', ['run', 'test:knowledge-completion-batch-78']],
+  ['Knowledge Completion Batch 79', 'npm', ['run', 'test:knowledge-completion-batch-79']],
+  ['Knowledge Completion Batch 80', 'npm', ['run', 'test:knowledge-completion-batch-80']],
+  ['Knowledge Completion Batch 81', 'npm', ['run', 'test:knowledge-completion-batch-81']],
+  ['Knowledge Completion Batch 82', 'npm', ['run', 'test:knowledge-completion-batch-82']],
+  ['Knowledge Completion Batch 83', 'npm', ['run', 'test:knowledge-completion-batch-83']],
+  ['Knowledge Completion Batch 84', 'npm', ['run', 'test:knowledge-completion-batch-84']],
+  ['Knowledge Completion Batch 85', 'npm', ['run', 'test:knowledge-completion-batch-85']],
+  ['Knowledge Completion Batch 86', 'npm', ['run', 'test:knowledge-completion-batch-86']],
+  ['Knowledge Completion Batch 87', 'npm', ['run', 'test:knowledge-completion-batch-87']],
+  ['Feeding Fallback Life-Type Priority', 'npm', ['run', 'test:feeding-fallback-life-type-priority']],
+  ['Reviewed Knowledge Fallback Boundary', 'npm', ['run', 'test:reviewed-knowledge-fallback-boundary']],
+  ['Source Family Research Strategy', 'npm', ['run', 'test:source-family-research-strategy']],
+  ['Feeding Evidence Display Boundary', 'npm', ['run', 'test:feeding-evidence-display-boundary']],
+  ['Species Page Source Completeness', 'npm', ['run', 'test:species-page-source-completeness']],
+  ['Catalog Life-Type Consistency', 'npm', ['run', 'test:catalog-life-type-consistency']],
+  ['Species Data Quality Dual-Layer Audit', 'npm', ['run', 'test:species-data-quality-audit']],
+  ['Species Knowledge Core Contract', 'npm', ['run', 'test:species-knowledge']],
+  ['Species Swimming-Zone Provenance', 'npm', ['run', 'test:species-swimming-zone-presentation']],
+  ['Species Authority Debt Queue', 'npm', ['run', 'test:knowledge-authority-debt-queue']],
+  ['Species Knowledge Catalog Field Projection', 'npm', ['run', 'test:species-knowledge-catalog-field-projection']],
+  ['Cross-System Authority Consistency', 'npm', ['run', 'test:cross-system-authority-consistency']],
+  ['Care Cycle Authority', 'npm', ['run', 'test:care-cycle-authority']],
+  ['Temperature Authority Resolution', 'npm', ['run', 'test:temperature-authority-resolution']],
+  ['Compatibility Regression', 'npm', ['run', 'test:compatibility-regression-gate']],
+  ['Compatibility Release Badcases', 'npm', ['run', 'test:compatibility-release-badcases']],
+  ['Compatibility Real User Pressure', 'npm', ['run', 'test:compatibility-real-user-pressure']],
+  ['Compatibility Decision Coverage', 'npm', ['run', 'test:compatibility-decision-coverage']],
+  ['Compatibility Multispecies Aggregation', 'npm', ['run', 'test:compatibility-multispecies-aggregation']],
+  ['Compatibility Identity Review Queue', 'node', ['--import', 'tsx', 'scripts/test-compatibility-identity-review-queue.ts']],
+  ['Identity Review Terminal Adjudications', 'npm', ['run', 'test:identity-review-adjudications']],
+  ['Compatibility Identity Bulk Supersession', 'npm', ['run', 'test:compatibility-identity-bulk-supersession']],
+  ['Care Timeline', 'npm', ['run', 'test:care-timeline']],
+  ['Care Reminder Completion', 'node', ['--import', 'tsx', 'scripts/test-care-reminder-completion.ts']],
+  ['Care Checklist Resume', 'npm', ['run', 'test:care-checklist-resume']],
+  ['My Aquarium Canonical Compatibility', 'npm', ['run', 'test:my-aquarium-canonical-compatibility']],
+  ['Care Canonical Catalog', 'npm', ['run', 'test:care-canonical-catalog']],
+  ['Care Guide Template Classifier', 'npm', ['run', 'test:care-guide-template-classifier']],
+  ['Care Interaction Coverage', 'npm', ['run', 'test:care-interaction-coverage']],
+  ['Care Execution Evidence Gate', 'npm', ['run', 'test:care-execution-evidence-gate']],
+  ['Diagnosis Follow-up Loop', 'npm', ['run', 'test:diagnosis-follow-up-loop']],
+  ['Collection Home Model', 'node', ['--import', 'tsx', 'scripts/test-collection-home.ts']],
+  ['Collection Overview Repository Boundary', 'npm', ['run', 'test:collection-overview-boundary']],
+  ['Repository Boundary', 'npm', ['run', 'test:repository-boundary']],
+  ['Feedback Rate Limit', 'npm', ['run', 'test:feedback-rate-limit']],
+  ['Feedback Email Delivery Contract', 'npm', ['run', 'test:feedback-email']],
+  ['Non-UI Code Closure', 'npm', ['run', 'check:non-ui-code-closure']],
+  ['Vision Provider Fallback', 'npm', ['run', 'test:vision-provider-fallback']],
+  ['Vision Benchmark Contract', 'npm', ['run', 'test:vision-benchmark-contract']],
+  ['Vision Benchmark Source Pool', 'npm', ['run', 'test:vision-benchmark-source-pool']],
+  ['Vision Benchmark Review Queue', 'npm', ['run', 'test:vision-benchmark-review-queue']],
+  ['Documentation Authority', 'npm', ['run', 'test:docs-authority']],
+  ['API Typecheck', 'npm', ['run', 'check:api']],
+  ['Git Diff Check', 'git', ['diff', '--check']],
+];
+
+for (const [label, command, args] of gates) {
+  process.stdout.write(`\n=== ${label} ===\n`);
+  const result = spawnSync(command, args, {
+    cwd: process.cwd(),
+    env: process.env,
+    encoding: 'utf8',
+    stdio: 'inherit',
+  });
+  if (result.error) {
+    console.error(`[backend-core-release-gate] ${label}: failed to start`, result.error);
+    process.exit(1);
+  }
+  if (result.status !== 0) {
+    console.error(`[backend-core-release-gate] ${label}: FAIL (${result.status})`);
+    process.exit(result.status || 1);
+  }
+}
+
+console.log('\nBACKEND_CORE_RELEASE_GATE=PASS');

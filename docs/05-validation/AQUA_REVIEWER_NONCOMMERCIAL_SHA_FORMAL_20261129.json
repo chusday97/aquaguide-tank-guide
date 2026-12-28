@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_REVIEWER_NONCOMMERCIAL_SOURCE_BYTES_INTEGRITY",
+  "date": "2026-11-29",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "priorBaselineSha256": "fbd11919781ff054368d1a3c47a158f8e9efcf8fe158f30f6e78e90a748a239a",
+  "status": "待验收",
+  "sourceFile": "scripts/run-aqua-m2-independent-field-review.ts",
+  "sourceSha256": "110bcaa752088e4af42edd2cf5449d1834d729c2d4041e0e32ef219ff8ace4a2",
+  "beforeSha256": "c577c85c4136df7ef560e7b6879c09e6e46fc102387d31a3733c9176525dff9d",
+  "externalRecovery": "/Users/chuchu/Aqua-Recovery/2026-11-29-aqua-six-sha-controlled-acceptance-before-seal/reviewer_before_integrity_patch/",
+  "changes": [
+    "For noncommercial publisher artifacts, validate exact scientific name, acceptable license label and HTTPS evidence, verified original text flag and no final science/rights approval.",
+    "Require canonical source artifact inside Aqua root or protected Aqua-Recovery, size bounds, and actual SHA-256 bytes equality.",
+    "Require PDF signature and passage on cited page; require Parquet PAR1 signature and explicitly mark row-level contents as NOT verified by this runner.",
+    "Commercial CC BY original publisher PDF verification preserved unchanged."
+  ],
+  "tests": {
+    "taskScope": "PASS",
+    "noncommercialBMELF7": "PASS 7/7 source file bytes verified",
+    "commercialGlassCatfish": "PASS 1/1 original publisher PDF",
+    "negativeCases": [
+      "forged source SHA blocked",
+      "wrong scientific name blocked",
+      "unverified licence URI blocked",
+      "path escape blocked"
+    ],
+    "negativeCasesPassed": 4,
+    "originalExistingReviewerBatch": "PASS",
+    "originalPublisherProofNegative": "PASS",
+    "original95FieldReviewScope": "PASS",
+    "modelCalls": 0,
+    "modelLedgerWrites": 0,
+    "formalFieldApprovals": 0,
+    "positivePairRules": 0,
+    "productionWrites": 0,
+    "tscEditedSourceErrors": 0,
+    "tscOtherErrors": 48
+  },
+  "limitations": [
+    "Parquet species rows require independent original exact-record audit; original runner only certifies file bytes integrity.",
+    "1998 BMELF grouping advice and FishBase CC BY-NC material have not been approved for modern commercial product use.",
+    "Separate science reviewer final rights reviewer and Field Authority approvals not granted.",
+    "The 95 direct field gaps remain formally unready; do not infer positive compatibility."
+  ],
+  "nextExecution": "Restore normal M2 existing-Reviewer field science and licensing workflow. Only authorized one-way bounded billable calls; await science and rights signoffs before any CatalogFieldReviews publication or PairRules."
+}

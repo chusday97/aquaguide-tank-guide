@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "AQUA_M2_NONCOMMERCIAL_1998_ORIGINAL_REVIEWER_LIVE_FIRST_TWO_ATTEMPT_AND_STRICT_SCHEMA_FIX",
+  "date": "2026-11-29",
+  "status": "待验收",
+  "head": "500e60f9f84b5a9591f9e24e3c7267028fd05f5a",
+  "baselineSha256Before": "6ff4f3fa4437fe67f00e8f4033fd830faca15c3a19afa655a668dedc7b0c138c",
+  "useMode": "NONCOMMERCIAL_R_AND_D",
+  "model": "ollama-local/qwen3.5:9b",
+  "apiTarget": "http://127.0.0.1:11434/api/chat",
+  "cloudModelRequests": 0,
+  "possiblyBilledModelRequests": 0,
+  "localModelRequests": 1,
+  "automaticRetries": 0,
+  "configuredWork": [
+    {
+      "speciesId": "sp_0134",
+      "scientificName": "Iriatherina werneri",
+      "field": "social_behavior",
+      "status": "ATTEMPTED_ONCE_INVALID_OUTPUT_NO_RETRY"
+    },
+    {
+      "speciesId": "sp_0472",
+      "scientificName": "Thayeria boehlkei",
+      "field": "social_behavior",
+      "status": "NOT_SENT_STOP_AFTER_FIRST_INVALID"
+    }
+  ],
+  "sourceSafety": {
+    "existing7HistoricalSourceRowsAlreadyVerified": true,
+    "selected2ExactSourcesVerified": true,
+    "batchReuseMode": "noncommercial",
+    "sourceLicense": "FishBase fb/v24.07 CC-BY-NC 4.0",
+    "historicBMELFStillNotModernMinimum": true,
+    "thirdPartyOriginalRightsNotSigned": true
+  },
+  "liveModelObservation": {
+    "taskId": "aqua-m2-noncommercial-bmelf1998:sp_0134/social_behavior",
+    "rawSourceSupport": "insufficient",
+    "subjectSupported": false,
+    "lifeStageVerified": false,
+    "scientificMeaning": "Original FishBase passage records historic aquarium group/space recommendation, not independent modern empirical natural schooling behavior or universal minimum group size.",
+    "receiptStatus": "REVIEW_RESULT_UNKNOWN_OR_INVALID_NO_RETRY",
+    "errorCode": "AQUA_M2_REVIEWER_SOURCE_CONTRACT_FAILED",
+    "contractDefects": [
+      "sourceVerbatimSpan collapses original double space to single space",
+      "required canPublishField:false omitted",
+      "required canPublishPositivePair:false omitted"
+    ],
+    "mustNotClaimContractPass": true,
+    "ledgerRetryAllowed": false,
+    "rawModelReceiptPath": "evaluation/product/aqua-m2-independent-review-receipts/26485a67f14e3173b87e01dc3b5be19d06317006e3bc684f442f1ccb9e9ff8a8.json",
+    "rawModelReceiptSha256": "ae3af3c27ec59456ff05c88ecad383a1eaa4600148f50456d681b669433e168c",
+    "ledgerPath": "evaluation/product/aqua-m2-independent-field-review-attempts.json",
+    "ledgerSha256After": "c5d9abf19bf6e747745c22ceee10477b6cb6c84394e030d21487ff795bbcb2ae",
+    "historicalLedgerEntriesPreserved": 2,
+    "totalLedgerEntriesAfter": 3
+  },
+  "modifiedCode": [
+    {
+      "path": "scripts/run-aqua-m2-independent-field-review.ts",
+      "sha256": "b6f3647470ea39350712debda95c9453e4abd988c7538aac1f33f00568e9ee6e",
+      "changes": "Original local Ollama uses JSON Schema with required explicit boolean permissions; canonical quote validation extracted."
+    },
+    {
+      "path": "scripts/aqua-m2-independent-reviewer-contract.ts",
+      "sha256": "208f2ace296a716c4d084f467f65c15e891881dd0ba1206d07e85caa5d57418c",
+      "changes": "Allow only whitespace normalization for source span matching, never change digits, units, punctuation; require false permissions and full response fields."
+    },
+    {
+      "path": "scripts/test-aqua-m2-independent-reviewer-contract-20261129.ts",
+      "sha256": "ee27dc5561b763afc871a5b9e6463004ba3ee997329e887900629fdae543f0ef",
+      "changes": "Run no-model tests against actual persisted invalid receipt; ten negative mutation cases plus source hyphen removal refusal."
+    }
+  ],
+  "sourceInputs": [
+    {
+      "path": "evaluation/product/aqua-m2-noncommercial-bmelf2-ollama-batch-20261129.json",
+      "sha256": "a77b4ddb65df16f2daf4b471d4c58b80cf5a66b2df12b969ea57e8a169052b52"
+    },
+    {
+      "path": "evaluation/product/aqua-m2-noncommercial-bmelf2-ollama-verified-sources-20261129.json",
+      "sha256": "a9bd4e46beafc983ab1f4374fc0c9822c6ad00e0730472b568cf75d782256055"
+    }
+  ],
+  "tests": {
+    "strictTaskScope": "PASS",
+    "liveModel": "ONE_CALL_COMPLETED_AND_INVALID_RECEIPT_PRESERVED",
+    "realLocalModelAvailability": "PASS",
+    "newOutputSchemaUnitTests": "PASS",
+    "negativeMutationsRejected": 11,
+    "original308SpeciesReviewerPrecheck": "PASS",
+    "originalOriginalPdfNegativePrecheck": "PASS",
+    "original95FieldReviewerScope": "PASS",
+    "sourceVerifyOnly": "PASS 2/2",
+    "typescriptModifiedFileErrors": 0,
+    "typescriptOtherExistingErrors": 48,
+    "jsonSchemaLiveModelConformanceAfterChange": "NOT_TESTED_NO_RETRY",
+    "fieldAuthorityApprovals": 0,
+    "positivePairRuleWrites": 0,
+    "productionDbWrites": 0,
+    "paidRequests": 0
+  },
+  "next": "Do not resend sp_0134 or silently send sp_0472. Prioritize noncommercial, current aquarium-care sources with independent appropriate science over re-reviewing historical 1998 minimum group claims. Any later finite science model attempts must check original ledger and be separately scoped. Existing science Field Authority and product browser acceptance still pending."
+}
