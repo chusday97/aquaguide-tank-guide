@@ -62,8 +62,12 @@ const secondaryCategoryOrder: Record<string, string[]> = {
   hardscape: [],
 };
 
+const FRESHWATER_LOOKALIKE_REGEX =
+  /古代蝴蝶鱼|Pantodon|蝴蝶鲤|拟腹吸鳅|爬岩鳅|吸鳅|Pseudogastromyzon|Beaufortia|Sewellia|枝牙虾虎|韧虾虎|吻虾虎|Rhinogobius|Stiphodon|Sicyopterus/i;
+
 const isMarineFishText = (text: string) => (
-  /小丑|倒吊|蓝魔鬼|雀鲷|蝶鱼|炮弹|狮子鱼|红利|泗水玫瑰|五彩青蛙|虾虎|Pseudochromis|Amphiprion|Zebrasoma|Paracanthurus|Chaetodon|Chrysiptera|Pterois|Lutjanus|Pterapogon|Xanthichthys|Centropyge|Pomacanthus|Synchiropus|Gobiodon/i.test(text)
+  !FRESHWATER_LOOKALIKE_REGEX.test(text)
+  && /小丑|倒吊|蓝魔鬼|雀鲷|蝶鱼|炮弹|狮子鱼|红利|泗水玫瑰|五彩青蛙|虾虎|Pseudochromis|Amphiprion|Zebrasoma|Paracanthurus|Chaetodon|Chrysiptera|Pterois|Lutjanus|Pterapogon|Xanthichthys|Centropyge|Pomacanthus|Synchiropus|Gobiodon/i.test(text)
 );
 
 const parseTemperatureRange = (temperature?: string) => {
@@ -202,8 +206,8 @@ export const getSecondaryCategory = (fish: Fish) => {
 
 export const isSaltwaterSpecies = (fish: Fish) => {
   const lifeType = getLifeType(fish);
-  const text = `${fish.name} ${fish.scientificName} ${fish.category} ${fish.description}`;
-  return fish.category === '海水鱼' || lifeType === 'coral' || /海水/.test(fish.name) || (lifeType === 'fish' && isMarineFishText(text));
+  const identityText = `${fish.name} ${fish.scientificName} ${fish.category}`;
+  return fish.category === '海水鱼' || lifeType === 'coral' || /海水/.test(fish.name) || (lifeType === 'fish' && isMarineFishText(identityText));
 };
 
 export const getCareTaxonomyPath = (fish: Fish) => ({
@@ -241,8 +245,11 @@ export const matchesTemperamentFilter = (fish: Fish, temperamentFilter: string) 
 );
 
 export const getToolFunctions = (fish: Fish) => {
-  const identity = `${fish.name} ${fish.scientificName} ${fish.category}`;
+  const nameAndSci = `${fish.name} ${fish.scientificName}`;
+  const identity = `${nameAndSci} ${fish.category}`;
   const lifeType = getLifeType(fish);
+  const isCory = /鼠鱼|Corydoras/i.test(nameAndSci);
+  const isNonScavengerInvert = /苏拉威西|Caridina dennerli|恶魔蟹|吸血鬼蟹|Geosesarma|蟹|crab/i.test(nameAndSci);
   if (lifeType === 'coral' || lifeType === 'reptile' || lifeType === 'fish') {
     if (!/飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Corydoras|鼠鱼/i.test(identity)) {
       return [];
@@ -250,10 +257,10 @@ export const getToolFunctions = (fish: Fish) => {
   }
   const tags: string[] = [];
 
-  if (/除藻|藻虾|飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Amano|大和藻虾|角螺|斑马螺|鲍螺|Neritina|Clithon|Vittina/i.test(identity)) {
+  if (!isCory && /除藻|藻虾|飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Amano|大和藻虾|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina/i.test(nameAndSci)) {
     tags.push('除藻');
   }
-  if (lifeType === 'invertebrate' || /鼠鱼|Corydoras/i.test(identity)) {
+  if ((lifeType === 'invertebrate' && !isNonScavengerInvert) || isCory) {
     tags.push('清残饵');
   }
   if (/控螺|杀手螺|食螺|Anentome/i.test(identity)) {
@@ -362,16 +369,28 @@ export const getSpeciesFilterTags = (fish: Fish) => {
   const temperatureBand = getTemperatureBand(fish);
   const isPlant = lifeType === 'plant';
   const isHardscape = lifeType === 'hardscape';
+  const isReptileOrAmphibian = lifeType === 'reptile';
   const isOrnamentalFish = lifeType === 'fish';
+  const isPlantedTankInvert =
+    lifeType === 'invertebrate'
+    && !saltwater
+    && !/蟹|crab|Geosesarma|苏拉威西|Caridina dennerli/i.test(`${fish.name} ${fish.scientificName}`);
   const housing = getSpeciesHousingAuthority(fish);
   const canonicalHousingTag = housing.communityCategory === '需观察' ? null : housing.communityCategory;
   const grassTankSuitable = !saltwater && !isHardscape && (
-    isPlant || (isOrnamentalFish && fish.temperament === 'Peaceful' && fish.size !== 'Large')
+    isPlant
+    || isPlantedTankInvert
+    || (isOrnamentalFish && fish.temperament === 'Peaceful' && fish.size !== 'Large')
   );
+  const isBeginnerFriendly =
+    fish.difficulty === 'Easy'
+    && !isHardscape
+    && !isReptileOrAmphibian;
+  const isCoolWaterShrimp = /水晶虾|Caridina logemanni|Caridina cantonensis/i.test(`${fish.name} ${fish.scientificName}`);
 
   const functionTags = uniqueValues(override?.functionTags || [
-    fish.difficulty === 'Easy' ? '新手好养' : null,
-    fish.difficulty === 'Easy' ? '新手入门' : null,
+    isBeginnerFriendly ? '新手好养' : null,
+    isBeginnerFriendly ? '新手入门' : null,
     fish.difficulty === 'Easy' ? '简单' : null,
     fish.difficulty === 'Medium' ? '中等' : null,
     fish.difficulty === 'Hard' ? '困难' : null,
@@ -393,7 +412,7 @@ export const getSpeciesFilterTags = (fish: Fish) => {
     !saltwater && temperatureBand === '广温' ? '淡水广温' : null,
     grassTankSuitable ? '草缸' : null,
     (lifeType === 'fish' || lifeType === 'invertebrate') && isSmallTankFriendlySpecies(fish) ? '小缸' : null,
-    temperatureBand === '热带' ? '需加热' : '不需加热',
+    isHardscape ? null : (temperatureBand === '热带' && !isCoolWaterShrimp ? '需加热' : '不需加热'),
   ]);
 
   return {
