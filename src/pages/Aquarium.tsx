@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Aquarium, AquariumFish, Fish, type LifeStage, type SpeciesAdditionIntent } from '../types';
+import { Aquarium, AquariumFish, type AquariumFishCareStatus, Fish, type LifeStage, type MemorialCauseCode, type SpeciesAdditionIntent } from '../types';
 import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
 import i18n from '../i18n';
 import { getLocalizedAquariumName, englishTranslations } from '../i18n/localizeData';
@@ -111,6 +111,11 @@ import { classifyTankSpaceTier } from '../services/aquarium/tank-space-standard.
 import { TankSmartCareSummaryCard } from '../components/aquarium/TankSmartCareSummaryCard';
 import { CareJournalOverview } from '../components/aquarium/CareJournalOverview';
 import { SpeciesSplitTankDialog } from '../components/aquarium/SpeciesSplitTankDialog';
+import {
+  CARE_STATUS_META,
+  LivestockQuickActionSheet,
+  type LivestockQuickSheetMode,
+} from '../components/aquarium/LivestockQuickActionSheet';
 import { InlineTankRiskCard } from '../components/aquarium/InlineTankRiskCard';
 import { PERSONALIZED_FEEDBACK_SOURCE } from '../services/aquarium/personalized-care-feedback.service';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../services/aquarium/clean-profile.service';
@@ -160,6 +165,7 @@ import {
   createSpeciesBatch,
   getAquariumBatchCareSignal,
   getSpeciesBatchContextLabel,
+  normalizeSpeciesBatches,
   withNormalizedSpeciesBatches,
   type SpeciesBatchCareSignal,
 } from '../services/aquarium/species-batches.service';
@@ -2581,6 +2587,192 @@ export default function AquariumManager() {
     open: false,
     speciesId: null,
   });
+  const [livestockQuickSheet, setLivestockQuickSheet] = useState<{
+    open: boolean;
+    speciesId: string | null;
+    mode: LivestockQuickSheetMode;
+  }>({
+    open: false,
+    speciesId: null,
+    mode: 'change',
+  });
+
+  const resolveFishCareStatus = (
+    rows: AquariumFish[],
+    isNewResident: boolean,
+  ): AquariumFishCareStatus => {
+    const explicit = rows.find((r) => r.careStatus)?.careStatus;
+    if (explicit) return explicit;
+    if (rows.some((r) => r.acclimationWatch) && isNewResident) return 'acclimation';
+    return 'healthy';
+  };
+
+  const handleQuickSetCareStatus = async (speciesId: string, status: AquariumFishCareStatus) => {
+    if (!activeAquarium) return;
+    const todayIso = format(new Date(), 'yyyy-MM-dd');
+    const nextAquarium: Aquarium = {
+      ...activeAquarium,
+      fishes: activeAquarium.fishes.map((row) =>
+        row.fishId === speciesId
+          ? {
+              ...row,
+              careStatus: status,
+              acclimationWatch: status === 'acclimation' ? true : (status === 'healthy' ? false : row.acclimationWatch),
+              ...(status === 'acclimation' ? { entryDate: todayIso } : {}),
+            }
+          : row
+      ),
+    };
+    saveAquariums(aquariums.map((aq) => (aq.id === activeAquarium.id ? nextAquarium : aq)));
+    void getCurrentAquaGuideRepository()
+      .then((repo) => repo.saveAquarium(nextAquarium))
+      .catch(() => {});
+    const meta = CARE_STATUS_META[status];
+    const species = fishData.find((f) => f.id === speciesId);
+    const labelName = species ? getSpeciesNameLocalized(species, isEn) : speciesId;
+    void persistCareTimelineEvent({
+      aquariumId: activeAquarium.id,
+      eventType: 'observation',
+      title: isEn ? `Status: ${labelName}` : `状态标记：${labelName}`,
+      label: isEn ? meta.en : meta.zh,
+      payload: {
+        outcome: 'care_status_updated',
+        speciesId,
+        careStatus: status,
+      },
+      occurredAt: new Date().toISOString(),
+      sourceType: PERSONALIZED_FEEDBACK_SOURCE,
+      sourceId: crypto.randomUUID(),
+      isInferred: false,
+    }).catch(() => {});
+    showToast(isEn ? `${labelName} marked ${meta.en}` : `已将「${labelName}」标记为${meta.zh}`);
+  };
+
+  const handleQuickAddOne = async (speciesId: string) => {
+    if (!activeAquarium) return;
+    const idx = activeAquarium.fishes.findIndex((r) => r.fishId === speciesId);
+    if (idx < 0) return;
+    const targetRow = activeAquarium.fishes[idx];
+    const updatedRow: AquariumFish = {
+      ...targetRow,
+      quantity: (targetRow.quantity || 1) + 1,
+      entryDate: targetRow.entryDate || format(new Date(), 'yyyy-MM-dd'),
+    };
+    const nextFishes = activeAquarium.fishes.map((row, i) => (i === idx ? updatedRow : row));
+    const nextAquarium: Aquarium = { ...activeAquarium, fishes: nextFishes };
+    saveAquariums(aquariums.map((aq) => (aq.id === activeAquarium.id ? nextAquarium : aq)));
+    void getCurrentAquaGuideRepository()
+      .then((repo) => repo.saveAquarium(nextAquarium))
+      .catch(() => {});
+    const species = fishData.find((f) => f.id === speciesId);
+    const labelName = species ? getSpeciesNameLocalized(species, isEn) : speciesId;
+    void persistCareTimelineEvent({
+      aquariumId: activeAquarium.id,
+      eventType: 'observation',
+      title: isEn ? `Added 1 ${labelName}` : `补入生物：${labelName}`,
+      label: '+1',
+      payload: {
+        outcome: 'quick_add_one',
+        speciesId,
+      },
+      occurredAt: new Date().toISOString(),
+      sourceType: PERSONALIZED_FEEDBACK_SOURCE,
+      sourceId: crypto.randomUUID(),
+      isInferred: false,
+    }).catch(() => {});
+    showToast(isEn ? `Added 1 ${labelName}` : `已补入 1 尾「${labelName}」`);
+  };
+
+  const handleQuickRecordDeath = async (
+    speciesId: string,
+    input: { count: number; causeCodes: MemorialCauseCode[]; reason?: string },
+  ) => {
+    if (!activeAquarium) return;
+    const repo = await getCurrentAquaGuideRepository();
+    const todayIso = format(new Date(), 'yyyy-MM-dd');
+    let latestTank = activeAquarium;
+    for (let i = 0; i < input.count; i += 1) {
+      const targetRow = latestTank.fishes.find((r) => r.fishId === speciesId && (r.quantity || 0) > 0);
+      if (!targetRow) {
+        throw new Error(isEn ? 'Remaining quantity is insufficient.' : '当前在养数量不足，请刷新后重试。');
+      }
+      const batches = normalizeSpeciesBatches(targetRow).filter((b) => b.quantity > 0);
+      const targetBatch = batches[0];
+      if (!targetBatch) {
+        throw new Error(isEn ? 'No active batch found for this species.' : '未找到可扣减的批次，请在管理名册中操作。');
+      }
+      const result = await repo.saveLivestockMemorial({
+        aquariumId: activeAquarium.id,
+        aquariumFishId: targetRow.id,
+        batchId: targetBatch.id,
+        speciesCatalogKey: speciesId,
+        date: todayIso,
+        causeCodes: input.causeCodes.length ? input.causeCodes : undefined,
+        reason: input.reason,
+        operationId: crypto.randomUUID(),
+      });
+      latestTank = result.aquarium;
+    }
+    saveAquariums(aquariums.map((aq) => (aq.id === latestTank.id ? latestTank : aq)));
+    const species = fishData.find((f) => f.id === speciesId);
+    const labelName = species ? getSpeciesNameLocalized(species, isEn) : speciesId;
+    showToast(
+      isEn
+        ? `Logged ${input.count} ${labelName} to Memorial Book`
+        : `已记录「${labelName}」死亡 ${input.count} 尾，并同步写入纪念册`
+    );
+  };
+
+  const handleQuickAdjustQty = async (speciesId: string, nextQty: number) => {
+    if (!activeAquarium) return;
+    const safeQty = Math.max(0, Math.round(nextQty));
+    let nextFishes: AquariumFish[];
+    if (safeQty === 0) {
+      nextFishes = activeAquarium.fishes.filter((r) => r.fishId !== speciesId);
+    } else {
+      const currentRows = activeAquarium.fishes.filter((r) => r.fishId === speciesId);
+      const currentTotal = currentRows.reduce((n, r) => n + (r.quantity || 1), 0);
+      if (safeQty < currentTotal) {
+        let remaining = currentTotal - safeQty;
+        nextFishes = [];
+        for (const row of activeAquarium.fishes) {
+          if (row.fishId !== speciesId || remaining <= 0) {
+            nextFishes.push(row);
+            continue;
+          }
+          const rq = row.quantity || 1;
+          if (rq <= remaining) {
+            remaining -= rq;
+          } else {
+            nextFishes.push({ ...row, quantity: rq - remaining, batches: undefined });
+            remaining = 0;
+          }
+        }
+      } else {
+        const diff = safeQty - currentTotal;
+        let added = false;
+        nextFishes = activeAquarium.fishes.map((row) => {
+          if (row.fishId === speciesId && !added) {
+            added = true;
+            return { ...row, quantity: (row.quantity || 1) + diff, batches: undefined };
+          }
+          return row;
+        });
+      }
+    }
+    const nextAquarium: Aquarium = { ...activeAquarium, fishes: nextFishes };
+    saveAquariums(aquariums.map((aq) => (aq.id === activeAquarium.id ? nextAquarium : aq)));
+    void getCurrentAquaGuideRepository()
+      .then((repo) => repo.saveAquarium(nextAquarium))
+      .catch(() => {});
+    const species = fishData.find((f) => f.id === speciesId);
+    const labelName = species ? getSpeciesNameLocalized(species, isEn) : speciesId;
+    showToast(
+      safeQty === 0
+        ? (isEn ? `Removed ${labelName} (no memorial logged)` : `已移除「${labelName}」（未写入纪念册）`)
+        : (isEn ? `Updated ${labelName} count to ×${safeQty}` : `已修正「${labelName}」数量为 ×${safeQty}`)
+    );
+  };
 
   const deductSpeciesFromAquarium = (tank: Aquarium, speciesId: string, qtyToMove: number) => {
     let remainingToDeduct = qtyToMove;
@@ -7005,6 +7197,8 @@ export default function AquariumManager() {
                   const qty = rows.reduce((n, f) => n + (f.quantity || 1), 0);
                   const smart = tankSmartCare?.speciesGuidesById[id];
                   const firstRow = rows[0];
+                  const careStatus = resolveFishCareStatus(rows, Boolean(smart?.isNewResident));
+                  const statusMeta = CARE_STATUS_META[careStatus];
                   return (
                     <div
                       key={id}
@@ -7021,25 +7215,51 @@ export default function AquariumManager() {
                           else setIsTankArchiveExpanded(true);
                         }
                       }}
-                      className="group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[22px] bg-white p-3.5 text-left shadow-[0_6px_22px_rgba(30,63,75,0.05)] ring-1 ring-[#1E3F4B]/[0.06] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(30,63,75,0.09)] cursor-pointer"
+                      className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[22px] bg-white p-3 text-left shadow-[0_6px_22px_rgba(30,63,75,0.05)] ring-1 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(30,63,75,0.09)] cursor-pointer ${statusMeta.cardRingClass}`}
                     >
-                      {/* Top Gallery Specimen Stage (matches /encyclopedia card!) */}
-                      <div className="relative flex h-24 sm:h-28 w-full items-center justify-center">
-                        <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-full bg-[#F4F7F8] px-2 py-0.5 text-[10.5px] font-medium text-[#1E3F4B] tabular-nums">
-                          {smart?.isNewResident ? `第${smart.daysInTank}天 · ` : ''}×{qty}
-                        </span>
+                      {/* Top quick-action bar: status pill + clickable quantity pill */}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'status' });
+                          }}
+                          className={`inline-flex !h-6.5 !min-h-0 max-w-[62%] items-center gap-1 rounded-full px-2 text-[11px] font-bold ring-1 transition active:scale-95 cursor-pointer ${statusMeta.pillClass}`}
+                          aria-label={isEn ? 'Update care status' : '标记生物状态'}
+                        >
+                          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`} />
+                          <span className="truncate">{isEn ? statusMeta.en : statusMeta.zh}</span>
+                          <ChevronDown className="h-3 w-3 shrink-0 opacity-70" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'change' });
+                          }}
+                          className="inline-flex !h-6.5 !min-h-0 shrink-0 items-center gap-1 rounded-full bg-[#F4F7F8] px-2 text-[11.5px] font-extrabold text-[#1E3F4B] ring-1 ring-[#1E3F4B]/12 tabular-nums transition hover:bg-[#E6EFF2] active:scale-95 cursor-pointer"
+                          aria-label={isEn ? 'Adjust quantity or log change' : '调整数量或记录变动'}
+                        >
+                          <span>×{qty}</span>
+                          <span className="text-[10px] font-bold text-[#0E7490]">±</span>
+                        </button>
+                      </div>
+
+                      {/* Specimen stage */}
+                      <div className="relative mt-1 flex h-20 sm:h-24 w-full items-center justify-center">
                         {fish && (
                           <img
                             src={getSpeciesDisplayImage(fish)}
                             alt={fish.name}
                             loading="lazy"
-                            className="h-20 sm:h-24 w-full object-contain px-2 transition-transform duration-300 group-hover:scale-[1.04]"
+                            className="h-18 sm:h-22 w-full object-contain px-1.5 transition-transform duration-300 group-hover:scale-[1.04]"
                           />
                         )}
                       </div>
 
-                      {/* Middle Typography & Clean Badges */}
-                      <div className="mt-2 min-w-0">
+                      {/* Typography & concise badges */}
+                      <div className="mt-1.5 min-w-0">
                         <p className="truncate font-serif text-[14px] font-bold text-[#1E3F4B]">
                           {fish ? getSpeciesNameLocalized(fish, isEn) : id}
                         </p>
@@ -7048,7 +7268,7 @@ export default function AquariumManager() {
                             {fish.scientificName}
                           </p>
                         )}
-                        <div className="mt-2 flex flex-wrap items-center gap-1 text-[10px]">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]">
                           {fish && (() => {
                             const clean = getCleanSpeciesProfile(fish, Boolean(isEn));
                             return (
@@ -7065,19 +7285,19 @@ export default function AquariumManager() {
                         </div>
                       </div>
 
-                      {/* Subtle Encyclopedia-style Bottom Footer with Split-Tank Action */}
+                      {/* Clear footer actions: Log change (add / loss / move / fix) & Profile */}
                       <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#1E3F4B]/[0.06] pt-2.5 text-[11px]">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSplitTankTarget({ open: true, speciesId: id });
+                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'change' });
                           }}
-                          className="inline-flex !h-6 !min-h-0 items-center gap-1 rounded-full bg-[#F2F7FA] px-2 font-semibold text-[#0E7490] transition-colors hover:bg-[#E2EFF4] hover:text-[#162A33] cursor-pointer"
+                          className="inline-flex !h-7 !min-h-0 items-center gap-1 rounded-full bg-[#0E7490] px-2.5 text-[11.5px] font-bold text-white shadow-sm transition hover:bg-[#0B5F75] active:scale-95 cursor-pointer"
                         >
-                          <span>⇄ {isEn ? 'Split' : '分缸'}</span>
+                          <span>{isEn ? 'Log change' : '记变动'}</span>
                         </button>
-                        <span className="font-medium text-[#0369A1] group-hover:text-[#1E3F4B] transition-colors">
+                        <span className="font-semibold text-[#0369A1] group-hover:text-[#1E3F4B] transition-colors">
                           {isEn ? 'Profile ›' : '看档案 ›'}
                         </span>
                       </div>
@@ -7928,6 +8148,34 @@ export default function AquariumManager() {
           onTransferToNewTank={handleTransferSpeciesToNewTank}
         />
       )}
+
+      {activeAquarium && livestockQuickSheet.open && livestockQuickSheet.speciesId && (() => {
+        const sid = livestockQuickSheet.speciesId;
+        const species = fishData.find((f) => f.id === sid);
+        const rows = activeAquarium.fishes.filter((r) => r.fishId === sid);
+        const qty = rows.reduce((n, r) => n + (r.quantity || 1), 0);
+        const smart = tankSmartCare?.speciesGuidesById[sid];
+        const status = resolveFishCareStatus(rows, Boolean(smart?.isNewResident));
+        return (
+          <LivestockQuickActionSheet
+            open={livestockQuickSheet.open}
+            initialMode={livestockQuickSheet.mode}
+            speciesId={sid}
+            speciesName={species ? getSpeciesNameLocalized(species, isEn) : sid}
+            speciesScientificName={species?.scientificName}
+            speciesImage={species ? getSpeciesDisplayImage(species) : undefined}
+            currentStatus={status}
+            currentQty={qty}
+            isEn={Boolean(isEn)}
+            onClose={() => setLivestockQuickSheet((prev) => ({ ...prev, open: false }))}
+            onSelectStatus={(nextStatus) => handleQuickSetCareStatus(sid, nextStatus)}
+            onQuickAddOne={() => handleQuickAddOne(sid)}
+            onOpenTransfer={() => setSplitTankTarget({ open: true, speciesId: sid })}
+            onRecordDeath={(input) => handleQuickRecordDeath(sid, input)}
+            onAdjustQty={(nextQty) => handleQuickAdjustQty(sid, nextQty)}
+          />
+        );
+      })()}
 
     </div>
   );

@@ -38,6 +38,8 @@ export interface Fish {
   isCustom?: boolean;
 }
 
+export type AquariumFishCareStatus = 'healthy' | 'acclimation' | 'watch' | 'isolated';
+
 export interface AquariumFish {
   id: string;
   fishId: string;
@@ -47,6 +49,8 @@ export interface AquariumFish {
   batches?: AquariumSpeciesBatch[];
   /** Only show 7-day new-arrival acclimation reminders when explicitly opted in by the user. */
   acclimationWatch?: boolean;
+  /** Quick care status displayed directly on the livestock card outside. */
+  careStatus?: AquariumFishCareStatus;
 }
 
 export type LifeStage = 'unknown' | 'fry' | 'juvenile' | 'subadult' | 'adult';
