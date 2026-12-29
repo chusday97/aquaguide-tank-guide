@@ -5,6 +5,7 @@ import { ArrowUp, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import type { Aquarium } from '../../types';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
+import { deriveTankSmartCareOverview } from '../../services/aquarium/tank-smart-care.service';
 import { CareQaPanel } from './CareQaPanel';
 import { AquaMascotAvatar } from './AquaMascotAvatar';
 import { CompatibilityPairIcon } from '../compatibility/CompatibilityPairIcon';
@@ -390,20 +391,18 @@ export function GlobalAquaAssistant() {
         ? `${sp.name}×${qty}（${specs.join('，')}）`
         : `${sp.name}×${qty}`;
     });
-    const tempRanges = stockedProfiles
-      .map((row) => row.clean.tempRange)
-      .filter((r): r is NonNullable<typeof r> => Boolean(r));
-    const sharedTempText =
-      tempRanges.length > 0 && Math.max(...tempRanges.map((r) => r.min)) <= Math.min(...tempRanges.map((r) => r.max))
-        ? `${Math.max(...tempRanges.map((r) => r.min))}–${Math.min(...tempRanges.map((r) => r.max))}°C`
-        : '';
+    const smartCare = deriveTankSmartCareOverview(tank, fishData);
+    const sharedTempText = smartCare.commonTempRange
+      ? `${smartCare.commonTempRange.min}–${smartCare.commonTempRange.max}°C`
+      : '';
+    const tempNoteText = smartCare.targetTempWarningZh || smartCare.tempAdviceZh;
 
     const speciesText = speciesNames.length > 0 ? speciesNames.join('、') : '暂未入缸生物';
     const sizeText =
       volumeL > 0
         ? `实际有效水体约${volumeL}L${l > 0 ? `（缸长${l}cm）` : ''}`
         : '未填尺寸';
-    const richSummary = `${tank.name}（${waterLabel}，${sizeText}，当前水温${tempVal}，${filterVal}，${heaterVal}，${oxygenVal}；缸内生物及核实参数：${speciesText}${sharedTempText ? `；整缸共同适温区间：${sharedTempText}` : ''}）`;
+    const richSummary = `${tank.name}（${waterLabel}，${sizeText}，当前水温${tempVal}，${filterVal}，${heaterVal}，${oxygenVal}；缸内生物及核实参数：${speciesText}${sharedTempText ? `；整缸共同适温区间：${sharedTempText}` : ''}；温区结论：${tempNoteText}；喂食分层：${smartCare.feedingStrategyZh}）`;
     const prompt = isEn
       ? `Please diagnose my current aquarium "${tank.name}" (${waterLabel}, ${sizeText}, ${tempVal}, ${filterVal}, ${heaterVal}, ${oxygenVal}; livestock: ${speciesText}). Check water/temperature fit, stocking load, compatibility risks, and give the top 3 actionable maintenance steps.`
       : `请帮我全面诊断一下我现在的鱼缸「${tank.name}」：${waterLabel}，${sizeText}，水温${tempVal}，${filterVal}、${heaterVal}、${oxygenVal}；当前缸内生物：${speciesText}${sharedTempText ? `（共同适温${sharedTempText}）` : ''}。请按大白话帮我排查：1）水温和设备是否合适；2）密度与空间压力；3）混养风险和最优先要调整的养护动作。`;

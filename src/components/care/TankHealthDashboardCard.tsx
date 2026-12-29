@@ -3,6 +3,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { Aquarium, Fish } from '../../types';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
+import { evaluateTankTemperatureState } from '../../services/aquarium/tank-smart-care.service';
 import { evaluateTankStockingLoad } from '../../services/aquarium/tank-space-standard.service';
 import { getLocalDayKey } from '../../services/diagnosis/diagnosis-records.service';
 import {
@@ -89,28 +90,27 @@ export function TankHealthDashboardCard({
     const isOverloaded = spaceLoad?.status === 'overloaded';
     const isNearFull = spaceLoad?.status === 'near_full';
 
-    // 3. Temperature overlap calculation (using interactive previewTemp)
+    // 3. Canonical 4-state temperature evaluation (shared with tank-smart-care & RAG)
     const tempEntries = entries.filter(
       (e): e is StockEntry & { tempMin: number; tempMax: number } =>
         e.tempMin !== null && e.tempMax !== null,
     );
-    const overlapMin = tempEntries.length > 0 ? Math.max(...tempEntries.map((e) => e.tempMin)) : 22;
-    const overlapMax = tempEntries.length > 0 ? Math.min(...tempEntries.map((e) => e.tempMax)) : 26;
-    const hasTempOverlap = tempEntries.length === 0 || overlapMin <= overlapMax;
-    const suggestedTemp = hasTempOverlap
-      ? Math.round((overlapMin + overlapMax) / 2)
-      : null;
-
     const currentTemp = previewTemp;
+    const tempEval = evaluateTankTemperatureState(
+      tempEntries.map((e) => ({ min: e.tempMin, max: e.tempMax })),
+      currentTemp,
+    );
+    const overlapMin = tempEval.overlapMin ?? 22;
+    const overlapMax = tempEval.overlapMax ?? 26;
+    const hasTempOverlap = tempEval.mode !== 'no_overlap';
+    const suggestedTemp = tempEval.suggestedTempC;
+
     const outOfTempEntries = tempEntries.filter(
       (e) => currentTemp < e.tempMin || currentTemp > e.tempMax,
     );
     const hasTempIssue = tempEntries.length > 0 && (outOfTempEntries.length > 0 || !hasTempOverlap);
 
-    const tempDirection = (() => {
-      if (outOfTempEntries.length === 0) return 'ok' as const;
-      return currentTemp > outOfTempEntries[0].tempMax ? ('high' as const) : ('low' as const);
-    })();
+    const tempDirection = tempEval.direction;
 
     // 4. Canonical compatibility engine evaluation (deduped by rule.code so duplicate warnings collapse!)
     const nonTempBlocking: TankCompatibilityRule[] = [];
@@ -163,9 +163,11 @@ export function TankHealthDashboardCard({
       equipmentWarnings.push(isEn ? 'No heater for warm-water fish' : '喜温鱼缺加热棒');
     }
 
-    const lonelySchoolers = entries.filter(
-      (e) => SCHOOLING_REGEX.test(e.fish.name) && e.quantity < 5,
-    );
+    const lonelySchoolers = entries.filter((e) => {
+      const reviewedMin = getCleanSpeciesProfile(e.fish, isEn).minimumGroupSize;
+      if (reviewedMin !== null) return e.quantity < reviewedMin;
+      return SCHOOLING_REGEX.test(e.fish.name) && e.quantity < 5;
+    });
 
     let waterChangeNote = isEn ? 'No log' : '暂未记录换水';
     if (aquarium.lastWaterChangeDate) {
@@ -225,20 +227,31 @@ export function TankHealthDashboardCard({
     } else if (outOfTempEntries.length > 0 && suggestedTemp !== null) {
       const affectedNames = outOfTempEntries.map((e) => e.fish.name).join('、');
       const isWarm = tempDirection === 'high';
+      const targetTemp = tempEval.isNarrowOverlap
+        ? (tempEval.transitionTempC ?? suggestedTemp)
+        : suggestedTemp;
       adviceItems.push({
         id: 'temp-adjust',
         tone: 'high',
         badge: isEn ? 'Priority' : '优先',
-        title: isEn ? `Adjust water temp to ${suggestedTemp}°C` : `把水温调到 ${suggestedTemp}°C`,
-        copy: isEn
-          ? `${affectedNames} ${outOfTempEntries.length > 1 ? 'are' : 'is'} outside comfort range at ${currentTemp}°C. Shift ~1°C per day so all ${entries.length} species stay comfortable without separating.`
-          : `${affectedNames}不在当前 ${currentTemp}°C 的舒适范围内。每天微调约 1°C 即可同时照顾 ${entries.length} 种鱼，不用分缸。`,
+        title: tempEval.isNarrowOverlap
+          ? (isEn
+              ? `Bridge to ${targetTemp}°C first, then plan separate tanks`
+              : `先缓调至 ${targetTemp}°C 过渡，长期建议分缸`)
+          : (isEn ? `Adjust water temp to ${targetTemp}°C` : `把水温调到 ${targetTemp}°C`),
+        copy: tempEval.isNarrowOverlap
+          ? (isEn
+              ? `${affectedNames} ${outOfTempEntries.length > 1 ? 'are' : 'is'} outside comfort range at ${currentTemp}°C, and the shared ${overlapMin}–${overlapMax}°C window is very narrow. Step by 1–2°C/day toward ${targetTemp}°C short-term and consider splitting.`
+              : `${affectedNames}不在当前 ${currentTemp}°C 的舒适区内，且冷/热带鱼共同窗口仅 ${overlapMin}–${overlapMax}°C。短期请每天慢调 1–2°C 先过渡到 ${targetTemp}°C，长期更建议分缸。`)
+          : (isEn
+              ? `${affectedNames} ${outOfTempEntries.length > 1 ? 'are' : 'is'} outside comfort range at ${currentTemp}°C. Shift ~1–2°C per day so all ${entries.length} species stay comfortable.`
+              : `${affectedNames}不在当前 ${currentTemp}°C 的舒适范围内。建议每天慢调 1–2°C，避免温差应激。`),
         askLabel: isEn
           ? `Ask Aqua how to ${isWarm ? 'cool' : 'warm'} safely`
           : `问 Aqua 怎么安全${isWarm ? '降温' : '升温'}`,
         askPrompt: isEn
-          ? `How do I safely adjust "${aquarium.name}" from ${currentTemp}°C to ${suggestedTemp}°C?`
-          : `怎么安全把「${aquarium.name}」从 ${currentTemp}°C 调到 ${suggestedTemp}°C？`,
+          ? `How do I safely adjust "${aquarium.name}" from ${currentTemp}°C to ${targetTemp}°C?`
+          : `怎么安全把「${aquarium.name}」从 ${currentTemp}°C 缓调到 ${targetTemp}°C？`,
       });
     }
 
@@ -334,12 +347,34 @@ export function TankHealthDashboardCard({
         : '当前生物没有共同舒适水温区间，单一温度无法兼顾所有成员。';
     } else if (outOfTempEntries.length > 0 && suggestedTemp !== null) {
       const affectedNames = outOfTempEntries.map((e) => e.fish.name).join('、');
-      heroTitle = isEn
-        ? `Adjust temp to ${suggestedTemp}°C to fit all ${entries.length} species`
-        : `把水温调到 ${suggestedTemp}°C，${entries.length} 种鱼都能兼顾`;
-      heroDesc = isEn
-        ? `Current ${currentTemp}°C is ${tempDirection === 'high' ? 'above' : 'below'} comfort range for ${affectedNames}. No need to separate fish.`
-        : `当前 ${currentTemp}°C ${tempDirection === 'high' ? '超出' : '低于'} ${affectedNames} 的舒适区间，不必急着分缸，微调水温即可化解冲突。`;
+      const overlapSpan = tempEval.overlapSpan ?? (overlapMax - overlapMin);
+      const isNarrowOverlap = tempEval.isNarrowOverlap;
+      const transitionTemp = tempEval.transitionTempC ?? suggestedTemp;
+      const tempDelta = tempEval.tempDelta ?? Math.abs(currentTemp - transitionTemp);
+      const isLargeShift = tempEval.isLargeShift;
+
+      if (isNarrowOverlap) {
+        heroTitle = isEn
+          ? `Very narrow shared window (${overlapMin}–${overlapMax}°C); splitting is safer long-term`
+          : `共同温区极窄（${overlapMin}–${overlapMax}°C），长期建议按冷暖分缸`;
+        heroDesc = isEn
+          ? `Current ${currentTemp}°C is ${tempDirection === 'high' ? 'above' : 'below'} ${affectedNames}'s range. Step ${tempDirection === 'high' ? 'down' : 'up'} gradually by 1–2°C/day to ${transitionTemp}°C as a short-term bridge, then separate cool- and warm-water fish.`
+          : `当前 ${currentTemp}°C ${tempDirection === 'high' ? '超出' : '低于'} ${affectedNames} 的舒适区，但冷/热带鱼共同窗口仅 ${overlapSpan}°C、容错很低；短期可每天慢${tempDirection === 'high' ? '降' : '升'} 1–2°C 先过渡到 ${transitionTemp}°C，长期更建议分缸。`;
+      } else if (isLargeShift) {
+        heroTitle = isEn
+          ? `Gradually shift temp to ${suggestedTemp}°C over several days`
+          : `分几天将水温缓慢调到 ${suggestedTemp}°C`;
+        heroDesc = isEn
+          ? `Current ${currentTemp}°C is ${tempDelta}°C off for ${affectedNames}. Adjust no more than 1–2°C per day to avoid temperature shock.`
+          : `当前 ${currentTemp}°C ${tempDirection === 'high' ? '超出' : '低于'} ${affectedNames} 的舒适区间（相差 ${tempDelta}°C），请每天慢调 1–2°C，避免温差应激。`;
+      } else {
+        heroTitle = isEn
+          ? `Adjust temp to ${suggestedTemp}°C to fit all ${entries.length} species`
+          : `把水温微调到 ${suggestedTemp}°C，${entries.length} 种鱼都能兼顾`;
+        heroDesc = isEn
+          ? `Current ${currentTemp}°C is ${tempDirection === 'high' ? 'above' : 'below'} comfort range for ${affectedNames}. A small adjustment resolves this without splitting.`
+          : `当前 ${currentTemp}°C ${tempDirection === 'high' ? '超出' : '低于'} ${affectedNames} 的舒适区间，不必急着分缸，微调水温即可化解冲突。`;
+      }
     } else if (equipmentWarnings.length > 0) {
       heroTitle = isEn ? `Add ${equipmentWarnings[0].toLowerCase()}` : `先补齐「${equipmentWarnings[0]}」`;
       heroDesc = isEn

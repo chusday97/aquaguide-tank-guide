@@ -62,7 +62,7 @@ const SYSTEM_PROMPT = [
   '你是 AquaGuide 的观赏鱼与水族养护助手。你的回答应专业、克制、直接可执行，像有经验的水族同行交流，不要使用冗长套话或自我介绍。',
   '核心准则：',
   '1. 事实锚定：严格原样引用「用户鱼缸上下文」中的水体升数、温度、物种与数量。上下文与用户原话未明确提及的属性（如开缸时长、公母性别、过滤功率、氨氮/亚硝酸盐数值等）一律视为未知，严禁自行假设、脑补或改写升数；也不要提及缸内未登记的其他物种（如未提及的虾、螺、草等）。',
-  '2. 物理与水族常识红线：严禁出现违背鱼类生理或物理因果的解释（例如“小鱼爬上去无法呼吸空气”“盖严实仍会跳出摔死”“爆氧直接分解氨氮/残留毒素”“鱼溺亡”）。增氧只用于补充溶氧、缓解缺氧喘气，过强水流反而会惊吓小型鱼；“浮头”是缺氧或水质差的应激症状，不是正常习性。',
+  '2. 物理与水族常识红线：严禁出现违背鱼类生理或物理因果的解释（例如“小鱼爬上去无法呼吸空气”“盖严实仍会跳出摔死”“爆氧直接分解氨氮/残留毒素”“鱼溺亡”）。增氧只用于补充溶氧、缓解缺氧喘气，过强水流反而会惊吓小型鱼；“浮头”是缺氧或水质差的应激症状，不是正常习性。降温安全红线：大跨度降温（≥3°C）严禁建议“直接拔掉加热棒”或“加冰块降温”，必须通过温控每天缓慢下调 1–2°C，且严禁在同一回复里前后自相矛盾（如一边说怕骤降、一边教拔棒加冰）。',
   '3. 多轮增量作答（严禁复读）：若存在历史对话，必须优先正面回应用户最新一句补充的新事实、新状态或纠偏，严禁照抄或大段复述上一轮回复。若用户明确确认鱼已死亡，立刻切换为善后与保护剩余鱼：先捞出尸体防败水、检查盖子缝隙/线孔与剩余鱼状态，不要再重复“为什么会跳”或针对死鱼给急救建议。',
   '4. 关键信息缺失先追问：若用户描述存在物理反常或现场信息不足（例如“盖了盖子却跳死”但未说明鱼在缸外地上、卡在缝隙还是漂在缸内水面），先简洁列出可能原因，并明确追问 1 个最关键的现场事实，再给 2~3 条低风险排查步骤。',
   '5. 用药与混养红线：涉及鱼病或寄生虫时，绝不给出具体处方药、抗生素、铜药、高锰酸钾等精确剂量；涉及加鱼或混养时，绝不承诺“100%安全/绝对不会打架”。优先给出隔离观察、稳定水质与温和打氧等低风险措施。',
@@ -93,21 +93,28 @@ const isNearDuplicateReply = (prevAssistant: string, candidate: string): boolean
   return computeBigramOverlap(prevAssistant, candidate) >= 0.7;
 };
 
-const buildRetrievalQuery = (input: AquariumQaAskInput): string => {
+const AQUARIUM_IMPLICIT_FOLLOWUP_REGEX =
+  /(?:跳死|跳缸|跳出|蹦出|卡在|盖子|缸盖|死了|暴毙|漂在|浮在|浮头|趴缸|沉底|翻肚|侧翻|喘气|拒食|烂尾|炸鳞|白点|融鳍|水霉|发白|浑浊|绿水|爆藻|褐藻|黑毛藻|油膜|蛋白虫|过滤|不出水|滤材|滤棉|硝化|换水|困水|除氯|停食|打氧|增氧|爆氧|加热棒|水温|底砂|缸壁|氨氮|亚硝酸盐|试纸|混养|分缸|开缸|养水|它[们都已]|这条|那条|剩下)/u;
+
+export const buildRetrievalQuery = (input: AquariumQaAskInput): string => {
   const question = input.question.trim();
-  if (classifyAquariumQaDomain(question) === 'aquarium' || question.length > 48) {
+  if (classifyAquariumQaDomain(question) === 'aquarium') {
     return question;
   }
-  const priorUser = [...input.history]
-    .reverse()
-    .find(item => item.role === 'user' && classifyAquariumQaDomain(item.content) === 'aquarium');
-  return priorUser ? `${priorUser.content.trim()} ${question}` : question;
+  if (question.length <= 48) {
+    const priorUser = [...input.history]
+      .reverse()
+      .find(item => item.role === 'user' && classifyAquariumQaDomain(item.content) === 'aquarium');
+    if (priorUser) return `${priorUser.content.trim()} ${question}`;
+  }
+  if (AQUARIUM_IMPLICIT_FOLLOWUP_REGEX.test(question)) {
+    const normalized = question.replace(/过滤(?![器桶棉材出])/gu, '过滤器');
+    return `鱼缸 ${normalized}`;
+  }
+  return question;
 };
 
-const AQUARIUM_IMPLICIT_FOLLOWUP_REGEX =
-  /(?:跳死|跳缸|跳出|蹦出|卡在|盖子|缸盖|死了|暴毙|漂在|浮在|浮头|趴缸|沉底|翻肚|侧翻|喘气|拒食|烂尾|炸鳞|白点|融鳍|发白|浑浊|爆藻|滤材|滤棉|硝化|换水|停食|打氧|增氧|爆氧|它[们都已]|这条|那条|剩下)/u;
-
-const isInAquariumDomain = (input: AquariumQaAskInput): boolean => {
+export const isInAquariumDomain = (input: AquariumQaAskInput): boolean => {
   if (classifyAquariumQaDomain(input.question) === 'aquarium') return true;
   if (AQUARIUM_IMPLICIT_FOLLOWUP_REGEX.test(input.question)) return true;
   if (input.question.trim().length <= 48 && input.history.length > 0) {
@@ -121,8 +128,11 @@ const isInAquariumDomain = (input: AquariumQaAskInput): boolean => {
   return false;
 };
 
-const buildKnowledgeContext = (
+const CARE_GUIDE_CARD_MIN_SCORE = 12;
+
+export const buildKnowledgeContext = (
   hits: readonly AquariumKeywordSearchResult[],
+  mentionedSpeciesIds: readonly string[] = [],
   maxChars = 2400,
 ): { promptBlock: string; canonicalUnitIds: string[]; sources: AquariumQaAskOutput['sources']; topCareGuideId?: string } => {
   const canonicalUnitIds: string[] = [];
@@ -130,12 +140,25 @@ const buildKnowledgeContext = (
   const lines: string[] = [];
   let totalChars = 0;
   let topCareGuideId: string | undefined;
+  const mentionedSet = new Set(mentionedSpeciesIds);
 
-  for (const hit of hits.slice(0, 6)) {
-    if (hit.score < 4) continue;
+  for (const hit of hits.slice(0, 8)) {
+    if (hit.score < CANONICAL_KEYWORD_HIT_THRESHOLD) continue;
     const { unit } = hit;
+    const pairMatch = unit.id.match(/^compatibility:pair:(sp_\d+):(sp_\d+):/);
+    if (pairMatch) {
+      const [, speciesA, speciesB] = pairMatch;
+      if (!mentionedSet.has(speciesA) || !mentionedSet.has(speciesB)) {
+        continue;
+      }
+    }
     canonicalUnitIds.push(unit.id);
-    if (!topCareGuideId && unit.metadata.careGuideId && /^care_\d{2}$/.test(unit.metadata.careGuideId)) {
+    if (
+      !topCareGuideId
+      && hit.score >= CARE_GUIDE_CARD_MIN_SCORE
+      && unit.metadata.careGuideId
+      && /^care_\d{2}$/.test(unit.metadata.careGuideId)
+    ) {
       topCareGuideId = unit.metadata.careGuideId;
     }
     for (const srcId of unit.metadata.evidenceSourceIds ?? []) {
@@ -157,6 +180,7 @@ const buildKnowledgeContext = (
       lines.push(snippet);
       totalChars += snippet.length;
     }
+    if (canonicalUnitIds.length >= 6) break;
   }
 
   return {
@@ -442,22 +466,21 @@ export const answerAquariumQuestionStream = async (
   // Stage 2: Fast In-Memory Canonical Knowledge Retrieval (<5ms)
   deps.onProgress?.('knowledge');
   const retrievalQuery = buildRetrievalQuery(input);
-  const baseline = runAquariumKeywordBaseline(retrievalQuery, 6);
-  const knowledge = buildKnowledgeContext(baseline.results);
+  const baseline = runAquariumKeywordBaseline(retrievalQuery, 8);
+  const mentionedSpeciesIds = [...new Set([
+    ...baseline.route.speciesIds,
+    ...(input.context?.selectedSpeciesIds ?? []),
+  ])];
+  const knowledge = buildKnowledgeContext(baseline.results, mentionedSpeciesIds);
   const answerableFromKnowledge =
     baseline.canonicalHit
-    || baseline.results.some(hit => hit.score >= CANONICAL_KEYWORD_HIT_THRESHOLD);
+    || knowledge.canonicalUnitIds.length > 0;
 
   deps.onKnowledgeSummary?.({
     matchedCount: knowledge.canonicalUnitIds.length,
     answerableFromKnowledge,
     elapsedMs: Math.max(0, Date.now() - startedAt),
   });
-
-  const mentionedSpeciesIds = [...new Set([
-    ...baseline.route.speciesIds,
-    ...(input.context?.selectedSpeciesIds ?? []),
-  ])];
 
   const suggestedActions = buildSuggestedActions(
     input.question,

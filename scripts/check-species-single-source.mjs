@@ -36,3 +36,33 @@ if (violations.length > 0) {
 }
 
 console.log(`✅ P1 single-source check passed (0 unauthorized UI direct reads; ${hits.length} allowlisted).`);
+
+// Layer 4 Anti-Regression Gate: forbid free-text `.description` classification & duplicate temp parsers
+// in core species/fit/recommendation/smart-care rule engines.
+const GUARDED_RULE_FILES = [
+  'src/services/aquarium/clean-profile.service.ts',
+  'src/services/aquarium/tank-smart-care.service.ts',
+  'src/modules/recommendation/recommendation.service.ts',
+  'src/lib/speciesFitEngine.ts',
+];
+const descRegexHits = execSync(
+  `grep -nE "(fish|canonical|canonicalPredator)\\.description" ${GUARDED_RULE_FILES.join(' ')} || true`,
+  { encoding: 'utf8' }
+).trim();
+if (descRegexHits) {
+  console.error('❌ Layer 4 rule-engine check failed! Free-text `.description` reads found in guarded rule engines:');
+  console.error(descRegexHits);
+  process.exit(1);
+}
+
+const dupTempParserHits = execSync(
+  `grep -rnE "const parseTemp(erature)?Range\\s*=" src/services src/modules src/lib --include='*.ts' || true`,
+  { encoding: 'utf8' }
+).trim();
+if (dupTempParserHits) {
+  console.error('❌ Layer 4 rule-engine check failed! Duplicate temperature range parser found outside clean-profile.service.ts:');
+  console.error(dupTempParserHits);
+  process.exit(1);
+}
+
+console.log('✅ Layer 4 rule-engine check passed (0 description-regex classifiers, 0 duplicate temp parsers).');

@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "verify:ui-logic": "node scripts/check-species-single-source.mjs && node --import tsx scripts/test-clean-profile.ts && node --import tsx scripts/test-p2-structured-risks.ts && node scripts/test-p3-rag-registry.mjs && tsc --noEmit",
+    "verify:ui-logic": "node scripts/check-species-single-source.mjs && node --import tsx scripts/test-clean-profile.ts && node --import tsx scripts/test-p2-structured-risks.ts && node --import tsx scripts/test-tank-smart-care.ts && node --import tsx scripts/test-encyclopedia-filter-accuracy.ts && node --import tsx scripts/test-amphibian-care-references.ts && node --import tsx scripts/test-species-care-invariants.ts && node --import tsx scripts/test-rag-retrieval-hygiene.ts && node scripts/test-p3-rag-registry.mjs && tsc --noEmit",
     "eval:rag:p3": "node scripts/run-p3-rag-eval.mjs",
     "runner:status": "node scripts/aqua-rag-stage-runner.mjs status",
     "runner:dry-run": "node scripts/aqua-rag-stage-runner.mjs dry-run",

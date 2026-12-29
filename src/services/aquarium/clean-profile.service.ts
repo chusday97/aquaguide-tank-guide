@@ -1,7 +1,18 @@
 import type { Aquarium, Fish } from '../../types';
 import { runtimeFishData } from '../../data/runtimeContentCatalog';
+import { getRuntimeReviewedCompatibilityProfile } from '../../data/runtimeCompatibilityRegistry';
+import { getReviewedSpeciesKnowledgeForFish } from '../../modules/knowledge/speciesKnowledge';
+import { resolveSpeciesFeedingPresentation } from '../../modules/knowledge/speciesFeedingPresentation';
+import { isAquaticPlantSpecies, isHardscapeSpecies } from '../../lib/speciesClassification';
 
 export type CleanWaterLayer = 'top' | 'mid' | 'bottom';
+
+export type CleanFeedingRole =
+  | 'bottom_sinking'
+  | 'algae_herbivore'
+  | 'standard_upper_mid'
+  | 'amphibian_reptile'
+  | 'non_living';
 
 export type CleanRange = { min: number; max: number };
 
@@ -20,6 +31,7 @@ export type CleanSpeciesProfile = {
   phRange: CleanRange | null;
   phText: string | null;
   minTankLiters: number | null;
+  minTankLengthCm: number | null;
   tankSizeText: string | null;
   adultLengthText: string | null;
   temperamentKey: 'peaceful' | 'territorial' | 'aggressive';
@@ -29,6 +41,8 @@ export type CleanSpeciesProfile = {
   difficultyLabel: string;
   waterLayer: CleanWaterLayer;
   waterLayerLabel: string;
+  feedingRole: CleanFeedingRole;
+  minimumGroupSize: number | null;
   isTurtle: boolean;
   inheritedFromBaseName?: string;
 };
@@ -105,7 +119,11 @@ export function parseCleanTankSize(raw?: string | null): CleanTankSizeInfo | nul
   const footprint = text.match(/缸底[^；。]*?≥\s*(\d+)\s*[×xX]\s*(\d+)\s*cm/i);
   if (footprint) {
     const label = `缸底≥${footprint[1]}×${footprint[2]}cm`;
-    return { liters: null, footprintText: label, text: label };
+    return {
+      liters: null,
+      footprintText: label,
+      text: label,
+    };
   }
 
   const literMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:L\b|升)/i);
@@ -124,6 +142,24 @@ export function parseCleanTankSize(raw?: string | null): CleanTankSizeInfo | nul
   return { liters: null, footprintText: null, text };
 }
 
+export function parseCleanTankLengthCm(raw?: string | null): number | null {
+  if (!raw) return null;
+  const text = raw.trim();
+  if (!text) return null;
+  const footprint = text.match(/缸底[^；。]*?≥\s*(\d+)\s*[×xX]\s*(\d+)\s*cm/i);
+  if (footprint) {
+    const maxDim = Math.max(Number(footprint[1]), Number(footprint[2]));
+    return Number.isFinite(maxDim) && maxDim > 0 ? maxDim : null;
+  }
+  const lengthMatch = text.match(/(?:缸长|长)\s*(?:≥|>=|至少|不低于)?\s*(\d+(?:\.\d+)?)\s*cm/i)
+    || text.match(/(\d+(?:\.\d+)?)\s*[×xX]\s*\d+(?:\.\d+)?\s*cm/i);
+  if (lengthMatch) {
+    const cm = Math.round(Number(lengthMatch[1]));
+    return Number.isFinite(cm) && cm > 0 ? cm : null;
+  }
+  return null;
+}
+
 export function formatCleanAdultLength(raw?: string | null): string | null {
   if (!raw) return null;
   const m = raw.match(/(\d+(?:\.\d+)?)(?:\s*[–—\-~～]\s*(\d+(?:\.\d+)?))?\s*cm/i);
@@ -132,15 +168,79 @@ export function formatCleanAdultLength(raw?: string | null): string | null {
   return `${fmt(m[1])}${m[2] ? `–${fmt(m[2])}` : ''} cm`;
 }
 
+const BENTHIC_IDENTITY_REGEX =
+  /龟|turtle|虾|shrimp|螺|snail|蟹|crab|螯虾|鼠鱼|异型|胡子|清道夫|青苔鼠|金苔鼠|吸鳅|爬岩鳅|花鳅|蛇鱼|沙鳅|恐龙鱼|黄颡鱼|底栖|corydoras|ancistrus|otocinclus|pleco|pangio|botia|chromobotia|sewellia|beaufortia|pseudogastromyzon|polypterus|erpetoichthys|hypostomus|pterygoplichthys|gyrinocheilus|crossocheilus|synodontis|loach|neocaridina|caridina|neritina|clithon/i;
+
+const TOP_WATER_IDENTITY_REGEX =
+  /龙鱼|红龙|银龙|金龙|星点龙|古代蝴蝶鱼|scleropages|osteoglossum|pantodon|孔雀|guppy|斑马|danio|斗鱼|betta|曼龙|丽丽|gourami|玛丽|molly|剑尾|swordtail|米奇|青鳉|稻田|鳉|白云金丝|燕子美人|马口鱼|tanichthys|pseudomugil|zacco|opsariichthys|epiplatys/i;
+
+const AMPHIBIAN_REPTILE_REGEX =
+  /龟|蛙|蝾螈|六角恐龙|axolotl|turtle|frog|newt|ambystoma|cynops|ceratophrys|两栖|爬宠/i;
+
+const ALGAE_HERBIVORE_IDENTITY_REGEX =
+  /飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|飞凤|倒吊|角螺|斑马螺|洋葱螺|鲍螺|otocinclus|ancistrus|crossocheilus|gyrinocheilus|semaprochilodus|zebrasoma|paracanthurus|neritina|clithon|vittina/i;
+
+/**
+ * Infer water layer strictly from structured feedingLayer and canonical species identity
+ * (name, scientificName, category). NEVER scans free-form description text so mid/top fish
+ * mentioning "shrimp" as prey are never misclassified as bottom-dwellers.
+ */
 export function inferCleanWaterLayer(fish: Fish): CleanWaterLayer {
-  const hay = `${fish.name || ''} ${fish.category || ''} ${fish.feedingProfile?.feedingLayer || ''} ${fish.description || ''}`.toLowerCase();
-  if (/龟|turtle|虾|shrimp|螺|snail|鼠|cory|清道夫|异型|pleco|鳅|loach|底栖|蟹|crab|螯虾|bottom/.test(hay)) {
+  const nameAndSci = `${fish.name || ''} ${fish.scientificName || ''}`;
+  const cat = String(fish.category || '');
+  // Top-water identity takes precedence before generic feedingLayer strings
+  if (TOP_WATER_IDENTITY_REGEX.test(nameAndSci)) return 'top';
+  if (cat === '虾螺蟹' || cat === '龟类' || BENTHIC_IDENTITY_REGEX.test(nameAndSci)) {
     return 'bottom';
   }
-  if (/孔雀|guppy|斑马|danio|斗鱼|betta|曼龙|丽丽|gourami|玛丽|molly|剑尾|swordtail|米奇|青鳉|稻田|top|surface/.test(hay)) {
-    return 'top';
-  }
+
+  const explicitLayer = String(fish.feedingProfile?.feedingLayer || '').trim().toLowerCase();
+  if (/^(?:bottom|底层|底栖|仅底层)$/.test(explicitLayer)) return 'bottom';
+  if (/^(?:top|surface|上层|水面|中上层)$/.test(explicitLayer)) return 'top';
+  if (/^(?:mid|middle|中层|中下层|中底层|全水层)$/.test(explicitLayer)) return 'mid';
+
   return 'mid';
+}
+
+export function inferCleanFeedingRole(fish: Fish): CleanFeedingRole {
+  if (isAquaticPlantSpecies(fish) || isHardscapeSpecies(fish)) return 'non_living';
+  const nameAndSci = `${fish.name || ''} ${fish.scientificName || ''}`;
+  const cat = String(fish.category || '');
+  if (cat === '两栖/爬宠' || cat === '龟类' || AMPHIBIAN_REPTILE_REGEX.test(nameAndSci)) {
+    return 'amphibian_reptile';
+  }
+  if (cat === '珊瑚/海水无脊椎') return 'non_living';
+
+  const feeding = resolveSpeciesFeedingPresentation(fish);
+  const isInvert = cat === '虾螺蟹' || /虾|螺|蟹|neocaridina|caridina|neritina|clithon|pomacea|anentome/i.test(nameAndSci);
+  if (isInvert && !/恶魔蟹|吸血鬼蟹|geosesarma/i.test(nameAndSci)) {
+    return 'bottom_sinking';
+  }
+  if (BENTHIC_IDENTITY_REGEX.test(nameAndSci) && !TOP_WATER_IDENTITY_REGEX.test(nameAndSci)) {
+    return 'bottom_sinking';
+  }
+  if (
+    (feeding?.feedingType && /草食|素食|植食|藻食|herbivor/i.test(feeding.feedingType))
+    || ALGAE_HERBIVORE_IDENTITY_REGEX.test(nameAndSci)
+  ) {
+    return 'algae_herbivore';
+  }
+  return 'standard_upper_mid';
+}
+
+export function resolveCleanMinimumGroupSize(fish: Fish): number | null {
+  const own =
+    getReviewedSpeciesKnowledgeForFish(fish)?.socialBehavior?.minimumGroupSize
+    ?? getRuntimeReviewedCompatibilityProfile(fish.id)?.minimumGroupSize;
+  if (Number.isSafeInteger(own) && Number(own) > 1) return Number(own);
+  const parent = findBaseSpecies(fish);
+  if (parent) {
+    const inherited =
+      getReviewedSpeciesKnowledgeForFish(parent)?.socialBehavior?.minimumGroupSize
+      ?? getRuntimeReviewedCompatibilityProfile(parent.id)?.minimumGroupSize;
+    if (Number.isSafeInteger(inherited) && Number(inherited) > 1) return Number(inherited);
+  }
+  return null;
 }
 
 /**
@@ -245,6 +345,14 @@ export function getCleanSpeciesProfile(fish: Fish, isEn = false): CleanSpeciesPr
         ? '底层'
         : '中层';
 
+  const feedingRole = inferCleanFeedingRole(fish);
+  const minimumGroupSize = resolveCleanMinimumGroupSize(fish);
+  const explicitMinLength = (fish as Fish & { minLengthCm?: unknown }).minLengthCm;
+  const minTankLengthCm =
+    typeof explicitMinLength === 'number' && Number.isFinite(explicitMinLength) && explicitMinLength > 0
+      ? explicitMinLength
+      : parseCleanTankLengthCm(fish.tankSize) ?? (parent ? parseCleanTankLengthCm(parent.tankSize) : null);
+
   const isTurtle = /龟|turtle/i.test(`${fish.name || ''} ${fish.category || ''}`);
 
   return {
@@ -256,6 +364,7 @@ export function getCleanSpeciesProfile(fish: Fish, isEn = false): CleanSpeciesPr
     phRange,
     phText,
     minTankLiters: tankInfo?.liters ?? null,
+    minTankLengthCm,
     tankSizeText: tankInfo?.text ?? null,
     adultLengthText,
     temperamentKey,
@@ -265,6 +374,8 @@ export function getCleanSpeciesProfile(fish: Fish, isEn = false): CleanSpeciesPr
     difficultyLabel,
     waterLayer,
     waterLayerLabel,
+    feedingRole,
+    minimumGroupSize,
     isTurtle,
     inheritedFromBaseName: parent?.name,
   };

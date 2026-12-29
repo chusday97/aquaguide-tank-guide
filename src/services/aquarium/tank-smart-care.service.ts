@@ -1,12 +1,112 @@
 import type { Aquarium, Fish } from '../../types';
-import { getRuntimeReviewedCompatibilityProfile } from '../../data/runtimeCompatibilityRegistry';
-import { getReviewedSpeciesKnowledgeForFish } from '../../modules/knowledge/speciesKnowledge';
-import { resolveSpeciesFeedingPresentation } from '../../modules/knowledge/speciesFeedingPresentation';
+import { getCleanSpeciesProfile, type CleanRange } from './clean-profile.service';
 import { normalizeSpeciesBatches } from './species-batches.service';
 import {
   evaluateTankStockingLoad,
   type TankStockingLoadSummary,
 } from './tank-space-standard.service';
+
+export type TankTemperatureMode =
+  | 'no_data'
+  | 'no_overlap'
+  | 'narrow_bridge'
+  | 'adjustable_shift'
+  | 'comfortable';
+
+export type TankTemperatureEvaluation = {
+  mode: TankTemperatureMode;
+  speciesWithTempCount: number;
+  overlapMin: number | null;
+  overlapMax: number | null;
+  overlapSpan: number | null;
+  isNarrowOverlap: boolean;
+  currentTempC: number | null;
+  suggestedTempC: number | null;
+  transitionTempC: number | null;
+  tempDelta: number | null;
+  isLargeShift: boolean;
+  direction: 'high' | 'low' | 'ok';
+};
+
+/**
+ * Canonical 4-state tank temperature evaluator shared by Smart Care Board,
+ * Tank Health Dashboard Card, and Aqua RAG context injection.
+ */
+export function evaluateTankTemperatureState(
+  ranges: readonly CleanRange[],
+  currentTempC: number | null,
+): TankTemperatureEvaluation {
+  if (ranges.length === 0) {
+    return {
+      mode: 'no_data',
+      speciesWithTempCount: 0,
+      overlapMin: null,
+      overlapMax: null,
+      overlapSpan: null,
+      isNarrowOverlap: false,
+      currentTempC,
+      suggestedTempC: null,
+      transitionTempC: null,
+      tempDelta: null,
+      isLargeShift: false,
+      direction: 'ok',
+    };
+  }
+  const overlapMin = Math.max(...ranges.map((r) => r.min));
+  const overlapMax = Math.min(...ranges.map((r) => r.max));
+  if (ranges.length >= 2 && overlapMin > overlapMax) {
+    return {
+      mode: 'no_overlap',
+      speciesWithTempCount: ranges.length,
+      overlapMin: null,
+      overlapMax: null,
+      overlapSpan: null,
+      isNarrowOverlap: false,
+      currentTempC,
+      suggestedTempC: null,
+      transitionTempC: null,
+      tempDelta: null,
+      isLargeShift: false,
+      direction: 'ok',
+    };
+  }
+  const overlapSpan = overlapMax - overlapMin;
+  const isNarrowOverlap = ranges.length >= 2 && overlapSpan <= 2;
+  const suggestedTempC = Math.round((overlapMin + overlapMax) / 2);
+  const hasCurrent = currentTempC !== null && Number.isFinite(currentTempC);
+  const direction: 'high' | 'low' | 'ok' = !hasCurrent
+    ? 'ok'
+    : currentTempC! > overlapMax
+      ? 'high'
+      : currentTempC! < overlapMin
+        ? 'low'
+        : 'ok';
+  const transitionTempC = isNarrowOverlap
+    ? (direction === 'high' ? overlapMax : direction === 'low' ? overlapMin : suggestedTempC)
+    : suggestedTempC;
+  const tempDelta = hasCurrent ? Math.abs(currentTempC! - transitionTempC) : null;
+  const isLargeShift = tempDelta !== null && tempDelta >= 3;
+  const mode: TankTemperatureMode = isNarrowOverlap
+    ? 'narrow_bridge'
+    : direction !== 'ok'
+      ? 'adjustable_shift'
+      : 'comfortable';
+
+  return {
+    mode,
+    speciesWithTempCount: ranges.length,
+    overlapMin,
+    overlapMax,
+    overlapSpan,
+    isNarrowOverlap,
+    currentTempC: hasCurrent ? currentTempC : null,
+    suggestedTempC,
+    transitionTempC,
+    tempDelta,
+    isLargeShift,
+    direction,
+  };
+}
 
 export type SmartCareGuideLink = {
   guideId: string;
@@ -47,6 +147,7 @@ export type SpeciesSmartCareSummary = {
 
 export type TankSmartCareOverview = {
   stockedSpeciesCount: number;
+  tempState: TankTemperatureEvaluation;
   commonTempRange: { min: number; max: number } | null;
   hasTempConflict: boolean;
   tempAdviceZh: string;
@@ -64,36 +165,9 @@ export type TankSmartCareOverview = {
 
 const DAY_MS = 86_400_000;
 
-const parseTempRange = (raw?: string): { min: number; max: number } | null => {
-  if (!raw) return null;
-  const nums = raw.match(/\d+(?:\.\d+)?/g)?.map(Number).filter(n => Number.isFinite(n) && n >= 4 && n <= 40);
-  if (!nums || nums.length === 0) return null;
-  if (nums.length === 1) return { min: nums[0], max: nums[0] };
-  const min = Math.min(nums[0], nums[1]);
-  const max = Math.max(nums[0], nums[1]);
-  return { min, max };
-};
-
-const isBottomFeeder = (fish: Fish, feedingText: string): boolean => {
-  const hay = `${fish.name} ${fish.scientificName || ''} ${fish.category || ''} ${feedingText}`.toLowerCase();
-  return /鼠鱼|鼠|底栖|异型|胡子|清道夫|鳅|虾|螺|沉底|底食|corydoras|ancistrus|loach|shrimp|bottom/.test(hay);
-};
-
-const isHerbivoreOrAlgae = (fish: Fish, feedingText: string): boolean => {
-  const hay = `${fish.name} ${fish.scientificName || ''} ${fish.category || ''} ${feedingText}`.toLowerCase();
-  return /除藻|青苔|藻片|植物性|素食|胡子|螺|小精灵|otocinclus|algae|herbivor|vegetable/.test(hay);
-};
-
 const isSurfaceOrAggressive = (fish: Fish): boolean => {
   const hay = `${fish.name} ${fish.scientificName || ''} ${fish.temperament || ''}`.toLowerCase();
   return /斗鱼|曼龙|丽丽|领地|凶猛|半攻击|betta|gourami|cichlid|aggressive|territorial/.test(hay);
-};
-
-const resolveMinGroupSize = (fish: Fish): number | null => {
-  const knowledgeMin = getReviewedSpeciesKnowledgeForFish(fish)?.socialBehavior?.minimumGroupSize;
-  const profileMin = getRuntimeReviewedCompatibilityProfile(fish.id)?.minimumGroupSize;
-  const val = knowledgeMin ?? profileMin;
-  return Number.isSafeInteger(val) && Number(val) > 1 ? Number(val) : null;
 };
 
 export const deriveTankSmartCareOverview = (
@@ -132,9 +206,7 @@ export const deriveTankSmartCareOverview = (
     });
   }
 
-  let overlapMin = -Infinity;
-  let overlapMax = Infinity;
-  let tempCount = 0;
+  const tempRanges: CleanRange[] = [];
 
   let hasBottom = false;
   let hasHerbivore = false;
@@ -146,21 +218,19 @@ export const deriveTankSmartCareOverview = (
   const speciesGuidesById: Record<string, SpeciesSmartCareSummary> = {};
 
   for (const { fish, quantity, newestEntryMs, hasFry, acclimationWatch } of grouped.values()) {
-    const temp = parseTempRange(fish.waterTemperature);
+    const cleanProfile = getCleanSpeciesProfile(fish, false);
+    const temp = cleanProfile.hasTemp ? cleanProfile.tempRange : null;
     if (temp) {
-      tempCount += 1;
-      overlapMin = Math.max(overlapMin, temp.min);
-      overlapMax = Math.min(overlapMax, temp.max);
+      tempRanges.push(temp);
     }
 
-    const feeding = resolveSpeciesFeedingPresentation(fish);
-    const feedingText = `${feeding?.recommendedFoods || ''} ${feeding?.feedingType || ''}`;
-    const bottom = isBottomFeeder(fish, feedingText);
-    const herb = isHerbivoreOrAlgae(fish, feedingText);
+    const bottom = cleanProfile.feedingRole === 'bottom_sinking';
+    const herb = cleanProfile.feedingRole === 'algae_herbivore';
+    const isAmphibianOrReptile = cleanProfile.feedingRole === 'amphibian_reptile';
     const territorial = isSurfaceOrAggressive(fish);
 
     if (bottom) hasBottom = true;
-    else hasUpperMid = true;
+    else if (!isAmphibianOrReptile && cleanProfile.feedingRole !== 'non_living') hasUpperMid = true;
     if (herb) hasHerbivore = true;
 
     const daysInTank = newestEntryMs != null ? Math.max(1, Math.floor((nowMs - newestEntryMs) / DAY_MS) + 1) : undefined;
@@ -182,7 +252,7 @@ export const deriveTankSmartCareOverview = (
       });
     }
 
-    const minGroup = resolveMinGroupSize(fish);
+    const minGroup = cleanProfile.minimumGroupSize;
     if (minGroup && quantity < minGroup) {
       groupNudges.push({
         speciesId: fish.id,
@@ -254,14 +324,25 @@ export const deriveTankSmartCareOverview = (
     speciesGuidesById[fish.id] = summary;
   }
 
-  const hasTempConflict = tempCount >= 2 && overlapMin > overlapMax;
-  const commonTempRange = tempCount > 0 && !hasTempConflict ? { min: overlapMin, max: overlapMax } : null;
+  const parsedTarget = aquarium.targetTemperature ? Number(aquarium.targetTemperature) : NaN;
+  const tempState = evaluateTankTemperatureState(
+    tempRanges,
+    Number.isFinite(parsedTarget) ? parsedTarget : null,
+  );
+  const hasTempConflict = tempState.mode === 'no_overlap';
+  const commonTempRange =
+    tempState.overlapMin !== null && tempState.overlapMax !== null
+      ? { min: tempState.overlapMin, max: tempState.overlapMax }
+      : null;
 
   let tempAdviceZh = '暂无温度区间记录，换水时注意新旧水温差不超过 1–2°C。';
   let tempAdviceEn = 'No temperature range recorded; keep water-change temp within 1–2°C.';
-  if (hasTempConflict) {
+  if (tempState.mode === 'no_overlap') {
     tempAdviceZh = '缸内物种适温区间没有交集，建议核对耐温范围并考虑分缸饲养。';
     tempAdviceEn = 'Stocked species have non-overlapping temperature ranges; review or separate them.';
+  } else if (commonTempRange && tempState.isNarrowOverlap) {
+    tempAdviceZh = `共同温区极窄（仅 ${commonTempRange.min}–${commonTempRange.max}°C），冷/热带鱼同缸容错很低，长期建议按温区分缸。`;
+    tempAdviceEn = `Very narrow shared window (${commonTempRange.min}–${commonTempRange.max}°C); separating cool- and warm-water species is safer long-term.`;
   } else if (commonTempRange) {
     tempAdviceZh = `共同舒适水温 ${commonTempRange.min}–${commonTempRange.max}°C，日常保持恒温最稳妥。`;
     tempAdviceEn = `Shared comfort range: ${commonTempRange.min}–${commonTempRange.max}°C; keep it steady.`;
@@ -269,11 +350,17 @@ export const deriveTankSmartCareOverview = (
 
   let targetTempWarningZh: string | undefined;
   let targetTempWarningEn: string | undefined;
-  const parsedTarget = aquarium.targetTemperature ? Number(aquarium.targetTemperature) : NaN;
-  if (commonTempRange && Number.isFinite(parsedTarget)) {
-    if (parsedTarget < commonTempRange.min || parsedTarget > commonTempRange.max) {
-      targetTempWarningZh = `当前设定 ${parsedTarget}°C 超出共同区间（${commonTempRange.min}–${commonTempRange.max}°C），建议微调。`;
-      targetTempWarningEn = `Target ${parsedTarget}°C is outside the shared ${commonTempRange.min}–${commonTempRange.max}°C range.`;
+  if (commonTempRange && tempState.currentTempC !== null && tempState.direction !== 'ok') {
+    const boundary = tempState.transitionTempC ?? commonTempRange.max;
+    if (tempState.isNarrowOverlap) {
+      targetTempWarningZh = `当前设定 ${tempState.currentTempC}°C 超出极窄共同区（${commonTempRange.min}–${commonTempRange.max}°C）；短期可每天慢调 1–2°C 先过渡到 ${boundary}°C，长期建议分缸。`;
+      targetTempWarningEn = `Target ${tempState.currentTempC}°C is outside the narrow ${commonTempRange.min}–${commonTempRange.max}°C overlap; adjust by 1–2°C/day toward ${boundary}°C short-term and consider splitting.`;
+    } else if (tempState.isLargeShift) {
+      targetTempWarningZh = `当前设定 ${tempState.currentTempC}°C 偏离共同区间（${commonTempRange.min}–${commonTempRange.max}°C）较大，建议每天慢调 1–2°C 避免温差应激。`;
+      targetTempWarningEn = `Target ${tempState.currentTempC}°C is ${tempState.tempDelta}°C outside ${commonTempRange.min}–${commonTempRange.max}°C; shift gradually by 1–2°C/day.`;
+    } else {
+      targetTempWarningZh = `当前设定 ${tempState.currentTempC}°C 超出共同区间（${commonTempRange.min}–${commonTempRange.max}°C），建议微调。`;
+      targetTempWarningEn = `Target ${tempState.currentTempC}°C is outside the shared ${commonTempRange.min}–${commonTempRange.max}°C range.`;
     }
   }
 
@@ -292,6 +379,7 @@ export const deriveTankSmartCareOverview = (
 
   return {
     stockedSpeciesCount: grouped.size,
+    tempState,
     commonTempRange,
     hasTempConflict,
     tempAdviceZh,

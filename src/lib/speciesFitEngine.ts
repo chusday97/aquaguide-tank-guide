@@ -10,6 +10,7 @@ import { getCatalogCanonicalIdentity } from '../data/catalogCanonicalIdentity';
 import { getCatalogIdentityBoundary } from '../data/catalogIdentityBoundaries';
 import { resolveKnowledgeSources } from '../modules/knowledge/knowledgeSources';import { getCanonicalRuntimeFish } from '../data/runtimeRuleContent';
 import { getReviewedTemperatureAuthorityResolution } from '../data/reviewedEnvironmentConflictResolutions';
+import { parseCleanTankSize } from '../services/aquarium/clean-profile.service';
 
 export type SpeciesFitStatus = 'suitable' | 'adjustable' | 'unsuitable' | 'unknown';
 
@@ -36,14 +37,12 @@ type SpeciesWaterType = 'freshwater' | 'saltwater' | 'brackish' | 'unknown';
 
 const textOf = (species: Fish) => {
   const canonical = getCanonicalRuntimeFish(species) || species;
-  // Non-feeding fit heuristics must not consume diet/feeding copy. Free-form feeding
-  // text can contain words such as "marine", "high oxygen" or measurements that are
-  // evidence about food/culture context rather than water type, tank length or equipment.
+  // Fit heuristics must only read structured identity/housing fields, never free-form description
+  // or diet copy where prey names (e.g. "shrimp") or caution notes can cause false matches.
   return [
     canonical.name,
     canonical.scientificName,
     canonical.category,
-    canonical.description,
     canonical.housingMode,
     canonical.housingReason,
   ].filter(Boolean).join(' ');
@@ -55,7 +54,6 @@ const identityTextOf = (species: Fish) => {
     canonical.name,
     canonical.scientificName,
     canonical.category,
-    canonical.description,
     canonical.housingMode,
     canonical.housingReason,
   ].filter(Boolean).join(' ');
@@ -102,6 +100,8 @@ const getAquariumLengthCm = (aquarium?: Aquarium | null) => {
 
 const getSpeciesMinVolumeLiters = (species: Fish) => {
   species = getCanonicalRuntimeFish(species) || species;
+  const cleanLiters = parseCleanTankSize(species.tankSize)?.liters;
+  if (cleanLiters !== null && cleanLiters !== undefined) return cleanLiters;
   const raw = String(species.tankSize || '').replace(/－/g, '-').replace(/~|～|至|到/g, '-');
   // Extract only values attached to volume units so dimensions like "180×60 cm"
   // inside parentheses are never misread as 60 L.
@@ -235,8 +235,8 @@ const getCompatibilityRisk = (species: Fish, currentLivestock: Array<{ species?:
     const reviewed = getReviewedCompatibilityProfileForFish(item.species);
     if (reviewed) return reviewedProfileTargetsSpecies(item.species, species);
     const canonicalPredator = getCanonicalRuntimeFish(item.species) || item.species;
-    const predatorIdentity = `${canonicalPredator.name} ${canonicalPredator.category} ${canonicalPredator.description}`;
-    return selectedIsSmall && /掠食鱼|肉食鱼|龙鱼|雷龙|地图(?:鱼)?|雀鳝|魟|鳗|捕食|吞食/i.test(predatorIdentity);
+    const predatorIdentity = `${canonicalPredator.name} ${canonicalPredator.scientificName || ''} ${canonicalPredator.category}`;
+    return selectedIsSmall && /掠食鱼|肉食鱼|龙鱼|雷龙|地图(?:鱼)?|雀鳝|魟|鳗/i.test(predatorIdentity);
   });
   if (predator) {
     return {

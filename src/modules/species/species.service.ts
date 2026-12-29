@@ -6,6 +6,7 @@ import { speciesDetailInputSchema, speciesListInputSchema, SpeciesDetailOutput, 
 import { getSpeciesHousingAuthority } from '../knowledge/speciesHousingAuthority';
 import { getCanonicalRuntimeFish } from '../../data/runtimeRuleContent';
 import { isSmallTankFriendlySpecies } from '../../services/aquarium/tank-space-standard.service';
+import { parseCleanTempRange } from '../../services/aquarium/clean-profile.service';
 
 const secondaryCategoryOrder: Record<string, string[]> = {
   freshwaterFish: [
@@ -70,16 +71,8 @@ const isMarineFishText = (text: string) => (
   && /小丑|倒吊|蓝魔鬼|雀鲷|蝶鱼|炮弹|狮子鱼|红利|泗水玫瑰|五彩青蛙|虾虎|Pseudochromis|Amphiprion|Zebrasoma|Paracanthurus|Chaetodon|Chrysiptera|Pterois|Lutjanus|Pterapogon|Xanthichthys|Centropyge|Pomacanthus|Synchiropus|Gobiodon/i.test(text)
 );
 
-const parseTemperatureRange = (temperature?: string) => {
-  const matches = temperature?.match(/(\d+(?:\.\d+)?)/g);
-  if (!matches || matches.length === 0) return null;
-  const values = matches.map(Number).filter(Number.isFinite);
-  if (values.length === 0) return null;
-  return { min: Math.min(...values), max: Math.max(...values) };
-};
-
 export const getTemperatureBand = (fish: Fish) => {
-  const range = parseTemperatureRange(fish.waterTemperature);
+  const range = parseCleanTempRange(fish.waterTemperature);
   if (!range) return '广温';
   if (range.max <= 24 && range.min <= 20) return '冷水';
   if (range.min >= 22 || (range.min >= 20 && range.max >= 25)) return '热带';

@@ -1,5 +1,6 @@
 import { loggerService } from '../../services/logger/logger.service';
 import type { Aquarium, Fish } from '../../types';
+import { inferCleanWaterLayer, resolveCleanMinimumGroupSize } from '../../services/aquarium/clean-profile.service';
 import { getLifeType, getToolFunctions } from '../species/species.service';
 import {
   AquariumProfile,
@@ -143,19 +144,20 @@ const isLivestockSpecies = (fish: Fish) => {
 };
 
 const getWaterLayer = (fish: Fish) => {
-  const text = `${fish.name} ${fish.category} ${fish.description || ''}`;
-  if (/底层|底栖|鼠|鳅|清残|底砂/.test(text)) return 'bottom';
-  if (/上层|鳉|孔雀|玛丽|浮水/.test(text)) return 'top';
-  if (/水草|草/.test(text)) return 'plant';
-  if (/珊瑚|海葵/.test(text)) return 'reef';
-  return 'middle';
+  const lifeType = getLifeType(fish);
+  if (lifeType === 'plant') return 'plant';
+  if (lifeType === 'coral') return 'reef';
+  const layer = inferCleanWaterLayer(fish);
+  return layer === 'mid' ? 'middle' : layer;
 };
 
 const getMinimumGroupQuantity = (fish: Fish) => {
-  const text = `${fish.name} ${fish.category} ${fish.housingMode} ${fish.description}`;
-  if (/灯|群游|斑马|红鼻|宝莲|红绿|鼠/.test(text)) return 6;
-  if (/虾/.test(text)) return 5;
-  if (/螺|斗鱼|短鲷|鳌虾/.test(text)) return 1;
+  const reviewedMin = resolveCleanMinimumGroupSize(fish);
+  if (reviewedMin) return reviewedMin;
+  const identity = `${fish.name} ${fish.scientificName || ''} ${fish.category}`;
+  if (/螺|斗鱼|短鲷|鳌虾|角蛙|蝾螈|龟/.test(identity)) return 1;
+  if (/灯|斑马|红鼻|宝莲|红绿|白云金丝|鼠鱼/.test(identity)) return 6;
+  if (/虾/.test(identity)) return 5;
   return 1;
 };
 
