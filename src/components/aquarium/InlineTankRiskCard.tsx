@@ -1,5 +1,8 @@
+import { useState } from 'react';
+import { ChevronUp, HelpCircle } from 'lucide-react';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
+import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import type {
   AquariumCompatibilityRiskItem,
   StructuredRiskAction,
@@ -104,14 +107,23 @@ function renderStructuredRiskView(
         actionLabel: isEn ? '⇄ Split' : '⇄ 分缸',
         dotColor: 'bg-[#D9483B]',
       };
-    case 'temperature':
+    case 'temperature': {
+      const rangeText =
+        m?.current != null && m?.min != null && m?.max != null
+          ? (isEn
+              ? `${m.current}°C is outside ${m.min}–${m.max}°C`
+              : `当前 ${m.current}°C，超出共同舒适区 ${m.min}–${m.max}°C`)
+          : (isEn
+              ? 'Current temp is outside a species comfort range'
+              : '部分鱼适温不同，建议调到共同范围');
       return {
         title: item.title,
-        fixLine: conciseDetail,
+        fixLine: rangeText,
         actionKind: item.recommendedAction,
         actionLabel: isEn ? 'Temp' : '调水温',
         dotColor: item.severity === 'danger' ? 'bg-[#D9483B]' : 'bg-amber-500',
       };
+    }
     case 'ph_water':
       return {
         title: isEn ? item.title : '水质 pH 区间略窄',
@@ -166,6 +178,7 @@ export function InlineTankRiskCard({
   onOpenSizeSettings,
   onAskAqua,
 }: Props) {
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const actionableRisks = risks.filter((r) => r.severity !== 'info');
   if (actionableRisks.length === 0) return null;
 
@@ -230,38 +243,124 @@ export function InlineTankRiskCard({
                 ? 'bg-[#E9F3F5] text-[#0E7490] hover:bg-[#DCECEF]'
                 : 'bg-white text-[#162A33] ring-1 ring-[#162A33]/[0.14] hover:bg-[#F5F8FA]';
 
+        const rowKey = `${item.riskType}-${item.title}-${idx}`;
+        const isExpanded = expandedKey === rowKey;
+        const subjectProfiles = (item.subjects ?? [])
+          .map((s) => {
+            const sp = fishData.find((f) => f.id === s.id);
+            const clean = sp ? getCleanSpeciesProfile(sp, isEn) : null;
+            return {
+              id: s.id,
+              name: s.name || sp?.name || '',
+              tempText: clean?.hasTemp ? clean.tempText : '',
+              phText: clean?.phText || '',
+            };
+          })
+          .filter((s) => Boolean(s.name));
+        const subjectNames = subjectProfiles.map((s) => s.name).join('、');
+        const showPerSpeciesSpecs =
+          (item.riskType === 'temperature' && subjectProfiles.some((s) => s.tempText))
+          || (item.riskType === 'ph_water' && subjectProfiles.some((s) => s.phText));
+        const detailAlreadyVisible =
+          item.detail.replace(/。$/u, '').trim() === view.fixLine.replace(/…$/u, '').trim();
+
         return (
           <div
-            key={`${item.riskType}-${item.title}-${idx}`}
+            key={rowKey}
             data-risk-type={item.riskType}
-            className="flex items-center justify-between gap-3 px-3.5 py-3"
+            className="px-3.5 py-3"
           >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              {thumb && (
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F7F8] p-1">
-                  <img src={thumb} alt={subject?.name || ''} className="h-full w-full object-contain" loading="lazy" />
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${view.dotColor}`} aria-hidden="true" />
-                  <p className="truncate text-[13px] font-bold text-[#142730]">
-                    {view.title}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                {thumb && (
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F7F8] p-1">
+                    <img src={thumb} alt={subject?.name || ''} className="h-full w-full object-contain" loading="lazy" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${view.dotColor}`} aria-hidden="true" />
+                    <p className="truncate text-[13px] font-bold text-[#142730]">
+                      {view.title}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedKey(isExpanded ? null : rowKey)}
+                      aria-expanded={isExpanded}
+                      className="inline-flex !h-5 !min-h-0 shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[10.5px] font-medium text-[#6C828C] transition hover:bg-[#F1F5F7] hover:text-[#162A33] cursor-pointer"
+                    >
+                      {isExpanded ? (
+                        <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <HelpCircle className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      <span>{isExpanded ? (isEn ? 'Hide' : '收起') : (isEn ? 'Why' : '原因')}</span>
+                    </button>
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-[#647B86]">
+                    {view.fixLine}
                   </p>
                 </div>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-[#647B86]">
-                  {view.fixLine}
-                </p>
               </div>
+
+              <button
+                type="button"
+                onClick={handleAction}
+                className={`inline-flex !h-8 !min-h-0 shrink-0 items-center justify-center rounded-[10px] px-3 text-[12px] font-semibold whitespace-nowrap transition active:scale-[0.97] cursor-pointer ${buttonClass}`}
+              >
+                {view.actionLabel}
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAction}
-              className={`inline-flex !h-8 !min-h-0 shrink-0 items-center justify-center rounded-[10px] px-3 text-[12px] font-semibold whitespace-nowrap transition active:scale-[0.97] cursor-pointer ${buttonClass}`}
-            >
-              {view.actionLabel}
-            </button>
+            {isExpanded && (
+              <div className="mt-2.5 space-y-1.5 rounded-xl bg-[#F5F8FA] px-3 py-2.5 text-[11.5px] leading-relaxed text-[#415963] ring-1 ring-[#162A33]/[0.06]">
+                {showPerSpeciesSpecs ? (
+                  <div className="space-y-1">
+                    {subjectProfiles.map((s) => {
+                      const spec = item.riskType === 'temperature' ? s.tempText : s.phText;
+                      if (!spec) return null;
+                      return (
+                        <div key={s.id} className="flex items-center justify-between gap-2 tabular-nums">
+                          <span className="font-medium text-[#142730]">{s.name}</span>
+                          <span className="text-[#566F7A]">
+                            {item.riskType === 'temperature'
+                              ? (isEn ? `Ideal ${spec}` : `适温 ${spec}`)
+                              : spec}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  !detailAlreadyVisible && <p>{item.detail}</p>
+                )}
+                {!showPerSpeciesSpecs && subjectNames && (
+                  <p className="text-[11px] text-[#647B86]">
+                    {isEn ? `Affected: ${subjectNames}` : `涉及生物：${subjectNames}`}
+                  </p>
+                )}
+                {item.riskType === 'temperature' && (
+                  <p className="text-[11px] text-[#647B86]">
+                    {isEn
+                      ? 'Adjust gradually toward the overlap range, or split tanks if needs diverge.'
+                      : '建议把水温缓慢调到两者重合区，相差太大可考虑分缸。'}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskAqua(
+                      isEn
+                        ? `My tank shows "${item.title}": ${item.detail}. Why does this happen and what is the simplest home-friendly way to handle it?`
+                        : `我的鱼缸提示「${item.title}」（${item.detail}），为什么会这样、家庭养鱼最稳妥的处理办法是什么？`,
+                    )
+                  }
+                  className="inline-flex !h-auto !min-h-0 items-center text-[11px] font-semibold text-[#0E7490] hover:underline cursor-pointer"
+                >
+                  {isEn ? 'Ask Aqua for details ›' : '问 Aqua 详细了解 ›'}
+                </button>
+              </div>
+            )}
           </div>
         );
       })}
