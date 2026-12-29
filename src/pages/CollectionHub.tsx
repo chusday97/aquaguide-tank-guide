@@ -25,7 +25,6 @@ import type { Fish, MemorialCauseCode } from '../types';
 import { SmartBackButton } from '../components/common/SmartBackButton';
 import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
 import { PageShell } from '../components/layout/PageShell';
-import { BackToTopButton } from '../components/common/BackToTopButton';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { careTopicsData } from '../data/careTopicsData';
 import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
@@ -1707,7 +1706,6 @@ export default function CollectionHub() {
       </ResponsiveSideDrawer>
 
       </div>
-      <BackToTopButton threshold={180} />
       {/* ─── 从下拉起 80% 弹窗：登记离世物种 (生命纪念) ─── */}
       <ResponsiveSideDrawer
         isOpen={isRecordMemorialModalOpen}

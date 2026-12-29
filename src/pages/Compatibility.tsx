@@ -8,7 +8,6 @@ import { fishData } from '../data/fishData';
 import { SmartBackButton } from '../components/common/SmartBackButton';
 import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
 import { PageShell } from '../components/layout/PageShell';
-import { BackToTopButton } from '../components/common/BackToTopButton';
 import { CompatibilityRiskCalculator } from '../components/CompatibilityRiskCalculator';
 import { cn } from '@/lib/utils';
 import { getCurrentAquaGuideRepository } from '../services/repository/repository-provider';
@@ -272,7 +271,6 @@ export default function Compatibility() {
           onBrowseSpecies={id => navigate(taskRoutes.encyclopedia.species(id, 'compatibility-alternative'))}
         />}
       </section>
-      <BackToTopButton threshold={180} />
     </PageShell>
   );
 }

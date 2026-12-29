@@ -37,7 +37,6 @@ import { getCareVisualSources } from '../lib/careVisual';
 import { AdaptiveDetailContent } from '../components/common/AdaptiveDetailContent';
 import { StandardSubpageHeader } from '../components/common/StandardSubpageHeader';
 import { PageShell } from '../components/layout/PageShell';
-import { BackToTopButton } from '../components/common/BackToTopButton';
 import { subscribeToFavorites, type CareFavoriteMap } from '../services/favorites/favorites.service';
 import { loadCurrentFavorites } from '../services/collection/collection.service';
 import {
@@ -3513,7 +3512,6 @@ export default function CareEncyclopedia() {
         </div>
       </Draggable80Sheet>
       </div>
-      <BackToTopButton threshold={180} />
     </PageShell>
   );
 }

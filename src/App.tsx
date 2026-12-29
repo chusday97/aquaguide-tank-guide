@@ -43,7 +43,6 @@ import { GlobalStickySubBarProvider } from './components/layout/GlobalStickySubB
 import i18n from './i18n';
 import { taskRoutes } from './services/navigation/task-routes';
 import { activateInteractivePreview, isInteractivePreviewActive, isInteractivePreviewSession } from './services/preview/preview-session.service';
-import { BackToTopButton } from './components/common/BackToTopButton';
 
 const loadAquarium = () => import('./pages/Aquarium');
 const loadEncyclopedia = () => import('./pages/Encyclopedia');
@@ -857,7 +856,6 @@ function DesktopAppShell({
           </main>
         </div>
       </div>
-      <BackToTopButton />
     </div>
   );
 }
@@ -876,7 +874,6 @@ function MobileAppShell() {
           </div>
         </main>
       </div>
-      <BackToTopButton />
       <BottomNavigation />
     </div>
   );

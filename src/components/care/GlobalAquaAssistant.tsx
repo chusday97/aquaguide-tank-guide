@@ -65,39 +65,13 @@ export function GlobalAquaAssistant() {
 
   // Floating side-dock & standalone back-to-top states
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [isDockIdle, setIsDockIdle] = useState(false);
   const [isDockScrolling, setIsDockScrolling] = useState(false);
-  const [isDockCollapsed, setIsDockCollapsed] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.localStorage.getItem('aquaguide:side-dock-collapsed') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const idleTimerRef = useRef<number | null>(null);
+  const [isDockCollapsed, setIsDockCollapsed] = useState(false);
   const scrollScaleTimerRef = useRef<number | null>(null);
 
-  const wakeDock = useCallback(() => {
-    setIsDockIdle(false);
-    if (idleTimerRef.current != null) window.clearTimeout(idleTimerRef.current);
-    idleTimerRef.current = window.setTimeout(() => {
-      setIsDockIdle(true);
-    }, 2500);
-  }, []);
-
   const toggleDockCollapsed = useCallback(() => {
-    setIsDockCollapsed((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('aquaguide:side-dock-collapsed', next ? '1' : '0');
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-    wakeDock();
-  }, [wakeDock]);
+    setIsDockCollapsed((prev) => !prev);
+  }, []);
 
   useEffect(() => {
     const readScrollTop = () => {
@@ -114,11 +88,9 @@ export function GlobalAquaAssistant() {
       scrollScaleTimerRef.current = window.setTimeout(() => {
         setIsDockScrolling(false);
       }, 180);
-      wakeDock();
     };
 
     setShowBackToTop(readScrollTop() > 160);
-    wakeDock();
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
@@ -126,10 +98,9 @@ export function GlobalAquaAssistant() {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('scroll', handleScroll, true);
-      if (idleTimerRef.current != null) window.clearTimeout(idleTimerRef.current);
       if (scrollScaleTimerRef.current != null) window.clearTimeout(scrollScaleTimerRef.current);
     };
-  }, [location.pathname, wakeDock]);
+  }, [location.pathname]);
 
   const handleBackToTop = useCallback(() => {
     const desktopScroller = document.querySelector<HTMLElement>('.desktop-workspace-scroll');
@@ -139,8 +110,7 @@ export function GlobalAquaAssistant() {
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    wakeDock();
-  }, [wakeDock]);
+  }, []);
 
   // Compatibility calculator state (kept in sync with Compatibility page selection storage)
   const [aquariums, setAquariums] = useState<Aquarium[]>([]);
@@ -463,35 +433,26 @@ export function GlobalAquaAssistant() {
       <button
         type="button"
         onClick={handleBackToTop}
-        onPointerEnter={wakeDock}
-        onPointerDown={wakeDock}
         aria-label={isEn ? 'Back to top' : '回到顶部'}
         title={isEn ? 'Back to top' : '回到顶部'}
-        className={`fixed bottom-[82px] left-4 md:bottom-6 md:left-6 z-[65] flex h-10 w-10 items-center justify-center rounded-full border border-[#162A33]/12 bg-white/90 text-[#162A33] shadow-[0_8px_22px_-8px_rgba(22,42,51,0.24),0_2px_5px_rgba(22,42,51,0.08)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:opacity-100 active:scale-90 cursor-pointer ${
+        className={`fixed bottom-[82px] left-4 md:bottom-6 md:left-6 z-[65] flex h-10 w-10 items-center justify-center rounded-full border border-[#162A33]/12 bg-white/95 text-[#162A33] shadow-[0_8px_22px_-8px_rgba(22,42,51,0.24),0_2px_5px_rgba(22,42,51,0.08)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white active:scale-90 cursor-pointer ${
           hideDock || !showBackToTop
             ? 'scale-75 translate-y-2 opacity-0 pointer-events-none'
-            : isDockIdle
-              ? 'scale-100 translate-y-0 opacity-35'
-              : 'scale-100 translate-y-0 opacity-100'
+            : 'scale-100 translate-y-0 opacity-100'
         }`}
       >
         <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.4} />
       </button>
 
-      {/* Collapsible, Idle-Fading Right-Edge Tool Dock: 混养测算 + 问 Aqua */}
+      {/* Collapsible Right-Edge Tool Dock: 混养测算 + 问 Aqua (expanded & full opacity by default) */}
       <aside
         aria-label={isEn ? 'Quick tools' : '快捷工具侧边栏'}
-        onPointerEnter={wakeDock}
-        onPointerDown={wakeDock}
-        onFocusCapture={wakeDock}
         className={`fixed bottom-[82px] md:bottom-6 z-[70] flex flex-col items-end transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-bottom-right ${
           isDockCollapsed ? 'right-0' : 'right-3 md:right-5'
         } ${
           hideDock
             ? 'scale-75 opacity-0 pointer-events-none translate-y-2'
-            : isDockIdle
-              ? 'opacity-35 hover:opacity-100'
-              : 'opacity-100'
+            : 'opacity-100'
         }`}
       >
         <div
