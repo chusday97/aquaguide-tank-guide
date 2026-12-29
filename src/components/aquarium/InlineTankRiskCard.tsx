@@ -16,6 +16,8 @@ type Props = {
   risks: AquariumCompatibilityRiskItem[];
   isEn: boolean;
   tankVolumeLiters?: number;
+  currentTemperature?: number;
+  recommendedTempRange?: { min: number; max: number } | null;
   stockedSpeciesNames?: string[];
   onSplitSpecies: (speciesId?: string | null) => void;
   onAddBuddies: (speciesId?: string | null) => void;
@@ -48,6 +50,8 @@ function renderStructuredRiskView(
   isEn: boolean,
   hasMergedSchoolingHint = false,
   tankVolumeLiters?: number,
+  currentTemperature?: number,
+  recommendedTempRange?: { min: number; max: number } | null,
 ): {
   title: string;
   fixLine: string;
@@ -156,19 +160,35 @@ function renderStructuredRiskView(
         dotColor: 'bg-[#D9483B]',
       };
     case 'temperature': {
+      const cur = m?.current ?? currentTemperature;
+      const minT = m?.min ?? recommendedTempRange?.min;
+      const maxT = m?.max ?? recommendedTempRange?.max;
+      const fmtTemp = (v: number) => Number(v.toFixed(1)).toString();
       const rangeText =
-        m?.current != null && m?.min != null && m?.max != null
-          ? (isEn
-              ? `${m.current}°C is outside ${m.min}–${m.max}°C`
-              : `当前 ${m.current}°C，超出共同舒适区 ${m.min}–${m.max}°C`)
-          : (isEn
-              ? 'Current temp is outside a species comfort range'
-              : '部分鱼适温不同，建议调到共同范围');
+        cur != null && minT != null && maxT != null
+          ? cur > maxT
+            ? (isEn
+                ? `${fmtTemp(cur)}°C is ${fmtTemp(cur - maxT)}°C high — lower toward ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`
+                : `当前 ${fmtTemp(cur)}°C 偏高 ${fmtTemp(cur - maxT)}°C，建议逐步调至 ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`)
+            : cur < minT
+              ? (isEn
+                  ? `${fmtTemp(cur)}°C is ${fmtTemp(minT - cur)}°C low — raise toward ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`
+                  : `当前 ${fmtTemp(cur)}°C 偏低 ${fmtTemp(minT - cur)}°C，建议逐步调至 ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`)
+              : (isEn
+                  ? `Keep temp steady at ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`
+                  : `建议将水温稳在 ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`)
+          : minT != null && maxT != null
+            ? (isEn
+                ? `Target shared range: ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`
+                : `建议逐步调至共同适温 ${fmtTemp(minT)}–${fmtTemp(maxT)}°C`)
+            : conciseDetail || (isEn
+                ? 'Current temp is outside a species comfort range'
+                : '部分鱼适温不同，建议调到共同范围');
       return {
         title: item.title,
         fixLine: rangeText,
         actionKind: item.recommendedAction,
-        actionLabel: isEn ? 'Temp' : '调水温',
+        actionLabel: isEn ? 'Adjust temp' : '调水温',
         dotColor: item.severity === 'danger' ? 'bg-[#D9483B]' : 'bg-amber-500',
       };
     }
@@ -221,6 +241,8 @@ export function InlineTankRiskCard({
   risks,
   isEn,
   tankVolumeLiters,
+  currentTemperature,
+  recommendedTempRange,
   onSplitSpecies,
   onAddBuddies,
   onOpenTempSettings,
@@ -263,7 +285,14 @@ export function InlineTankRiskCard({
         const hasMergedSchoolingHint =
           (item.riskType === 'tank_length' || item.riskType === 'tank_volume')
           && Boolean(subject?.id && schoolingSpeciesIds.has(subject.id));
-        const view = renderStructuredRiskView(item, isEn, hasMergedSchoolingHint, tankVolumeLiters);
+        const view = renderStructuredRiskView(
+          item,
+          isEn,
+          hasMergedSchoolingHint,
+          tankVolumeLiters,
+          currentTemperature,
+          recommendedTempRange,
+        );
 
         const handleAction = () => {
           if (view.actionKind === 'split_tank') {

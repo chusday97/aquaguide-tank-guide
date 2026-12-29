@@ -2765,6 +2765,20 @@ export default function CareEncyclopedia() {
               {careTopicsData.length}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsCareFavoritesDrawerOpen(true)}
+            aria-label={isEn ? 'Care Saved' : '养护收藏'}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#F2F7FA] px-3 text-[12px] font-medium text-[#162A33] hover:bg-[#E6F1F7] active:scale-95 transition-all cursor-pointer"
+          >
+            <Heart className={`h-3.5 w-3.5 ${favoriteCount > 0 ? 'fill-rose-500 text-rose-500' : 'text-[#35505B]'}`} />
+            <span>{isEn ? 'Saved' : '收藏'}</span>
+            {favoriteCount > 0 && (
+              <span className="text-[11px] font-medium text-[#6B828C] tabular-nums">
+                {favoriteCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Row 2: 移动端模式分段控制器（随标题一起吸顶） */}
@@ -3662,7 +3676,9 @@ function CareCardChecklistItem({
 
 function CareArticleCard({
   topic,
+  favorite,
   onClick,
+  onToggleFavorite,
 }: {
   topic: CareTopic;
   favorite: boolean;
@@ -3673,7 +3689,28 @@ function CareArticleCard({
   const household = getHouseholdCareGuide(topic.id);
   const excerpt = (household ? (isEn ? household.cardExcerptEn : household.cardExcerpt) : topic.summary).trim();
   return (
-    <article className="group h-full">
+    <article className="group relative h-full">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleFavorite(e.currentTarget);
+        }}
+        aria-label={
+          favorite
+            ? (isEn ? `Remove ${getDisplayTitle(topic)} from Care Saved` : `取消收藏《${getDisplayTitle(topic)}》`)
+            : (isEn ? `Save ${getDisplayTitle(topic)}` : `收藏《${getDisplayTitle(topic)}》`)
+        }
+        aria-pressed={favorite}
+        className={cn(
+          'absolute top-2.5 right-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md shadow-[0_2px_10px_rgba(15,44,54,0.12)] transition-all active:scale-90 cursor-pointer',
+          favorite
+            ? 'bg-white/95 text-rose-500'
+            : 'bg-white/85 text-[#35505B] hover:bg-white hover:text-rose-500'
+        )}
+      >
+        <Heart className={cn('h-4 w-4 transition-transform', favorite && 'fill-rose-500 text-rose-500 scale-105')} />
+      </button>
       <button
         id={`care-article-${topic.id}`}
         type="button"
@@ -5050,24 +5087,41 @@ export function CareArticleDetail({
               {careGuide.title}
             </h2>
           </div>
-          {onCloseModal ? (
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={onCloseModal}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
-              aria-label={isEn ? 'Close' : '关闭'}
+              onClick={(e) => onToggleFavorite(e.currentTarget)}
+              aria-label={favorite ? (isEn ? 'Remove from Care Saved' : '取消收藏') : (isEn ? 'Save Guide' : '收藏这篇指南')}
+              aria-pressed={favorite}
+              className={cn(
+                'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-all active:scale-95 cursor-pointer',
+                favorite
+                  ? 'bg-rose-50 text-rose-600 hover:bg-rose-100'
+                  : 'bg-[#F2F7FA] text-[#35505B] hover:bg-[#E6F1F7] hover:text-[#162A33]'
+              )}
             >
-              <X className="h-4 w-4" />
+              <Heart className={cn('h-3.5 w-3.5', favorite && 'fill-rose-500 text-rose-500')} />
+              <span>{favorite ? (isEn ? 'Saved' : '已收藏') : (isEn ? 'Save' : '收藏')}</span>
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="shrink-0 rounded-full bg-neutral-100 px-3.5 py-1.5 text-[12px] font-bold text-neutral-700 hover:bg-neutral-200 transition-colors cursor-pointer"
-            >
-              {isEn ? 'Back' : '← 返回'}
-            </button>
-          )}
+            {onCloseModal ? (
+              <button
+                type="button"
+                onClick={onCloseModal}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-neutral-900 transition-colors cursor-pointer"
+                aria-label={isEn ? 'Close' : '关闭'}
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="shrink-0 rounded-full bg-neutral-100 px-3.5 py-1.5 text-[12px] font-bold text-neutral-700 hover:bg-neutral-200 transition-colors cursor-pointer"
+              >
+                {isEn ? 'Back' : '← 返回'}
+              </button>
+            )}
+          </div>
         </div>
         {stepsToDisplay.length > 0 && (
           <div

@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, Languages, MessageSquareText, Settings, Type } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Check, ChevronLeft, ChevronRight, Languages, MessageSquareText, RotateCcw, Type } from 'lucide-react';
 import { ResponsiveSideDrawer } from './ResponsiveSideDrawer';
 import SettingsPage from '../../pages/Settings';
 import { setLocale, type SupportedLocale } from '../../i18n';
+import { restartOnboarding } from '../../services/onboarding/onboarding.service';
 import { cn } from '@/lib/utils';
 
 export type GlobalFontScale = 'standard' | 'large' | 'xlarge';
@@ -47,7 +48,10 @@ const applyGlobalTypography = (fontScale: GlobalFontScale, fontStyle: GlobalFont
   const root = document.documentElement;
   root.dataset.fontScale = fontScale;
   root.dataset.fontStyle = fontStyle;
-  root.style.fontSize = fontScale === 'xlarge' ? '118%' : fontScale === 'large' ? '109%' : '';
+  // Do NOT scale root font-size (%): in Tailwind it inflates all rem paddings,
+  // gaps, heights, and rounded corners, squeezing images & cards smaller on mobile.
+  // Font-only scaling is handled cleanly via data-font-scale rules in index.css.
+  root.style.fontSize = '';
 };
 
 const GlobalSettingsContext = createContext<GlobalSettingsContextValue | null>(null);
@@ -55,6 +59,7 @@ const GlobalSettingsContext = createContext<GlobalSettingsContextValue | null>(n
 export function GlobalSettingsProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const isEn = Boolean(i18n.language?.startsWith('en'));
   const currentLocale: SupportedLocale = isEn ? 'en' : 'zh-CN';
 
@@ -73,17 +78,28 @@ export function GlobalSettingsProvider({ children }: { children: ReactNode }) {
     }
   }, [fontScale, fontStyle]);
 
-  const openSettings = useCallback(() => { setSettingsView('general'); setIsOpen(true); }, []);
-  const completeClose = useCallback(() => { setIsOpen(false); setSettingsView('general'); }, []);
+  const openSettings = useCallback(() => {
+    setSettingsView('general');
+    setIsOpen(true);
+  }, []);
+  const completeClose = useCallback(() => {
+    setIsOpen(false);
+    setSettingsView('general');
+  }, []);
   const registerDrawerClose = useCallback((request: ((action: () => void) => void) | null) => {
     closeGuardRef.current = request;
   }, []);
-  const requestAction = useCallback((action: () => void) => {
-    if (settingsView === 'more' && closeGuardRef.current) closeGuardRef.current(action);
-    else action();
-  }, [settingsView]);
+  const requestAction = useCallback(
+    (action: () => void) => {
+      if (settingsView === 'more' && closeGuardRef.current) closeGuardRef.current(action);
+      else action();
+    },
+    [settingsView],
+  );
   const closeSettings = useCallback(() => requestAction(completeClose), [requestAction, completeClose]);
-  useEffect(() => { completeClose(); }, [location.pathname, completeClose]);
+  useEffect(() => {
+    completeClose();
+  }, [location.pathname, completeClose]);
   const setFontScale = useCallback((scale: GlobalFontScale) => setFontScaleState(scale), []);
   const setFontStyle = useCallback((style: GlobalFontStyle) => setFontStyleState(style), []);
 
@@ -92,153 +108,269 @@ export function GlobalSettingsProvider({ children }: { children: ReactNode }) {
     [isOpen, openSettings, closeSettings, fontScale, setFontScale, fontStyle, setFontStyle],
   );
 
+  const scaleLabel =
+    fontScale === 'xlarge'
+      ? (isEn ? 'XL' : '超大')
+      : fontScale === 'large'
+        ? (isEn ? 'Large' : '大号')
+        : (isEn ? 'Standard' : '标准');
+  const styleLabel =
+    fontStyle === 'serif'
+      ? (isEn ? 'Serif' : '衬线体')
+      : (isEn ? 'Sans' : '无衬线');
+
+  const previewTitleClass = 'text-[17px]';
+  const previewDescClass = 'text-[12.5px]';
+
   return (
     <GlobalSettingsContext.Provider value={value}>
       {children}
       <ResponsiveSideDrawer
         isOpen={isOpen}
         onClose={closeSettings}
-        title={settingsView === 'more' ? (isEn ? 'More settings & feedback' : '更多设置与意见反馈') : (isEn ? 'Global Settings' : '系统全局设置')}
-        subtitle={settingsView === 'more' ? undefined : (isEn ? 'Language, typography, and app-wide preferences' : '语言、字体与全站显示偏好')}
+        title={settingsView === 'more' ? (isEn ? 'Feedback' : '意见反馈') : (isEn ? 'Settings' : '设置')}
+        subtitle={settingsView === 'more' ? undefined : (isEn ? 'Language, typography & preferences' : '语言、字体与显示偏好')}
       >
         {settingsView === 'more' ? (
-          <div className="space-y-3">
-            <button type="button" onClick={() => requestAction(() => setSettingsView('general'))}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
-              <ChevronLeft className="h-4 w-4" /> {isEn ? 'Back to global settings' : '返回全局设置'}
+          <div className="space-y-3 pb-4">
+            <button
+              type="button"
+              onClick={() => requestAction(() => setSettingsView('general'))}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold text-[#4A6570] transition hover:bg-[#0F2C36]/[0.05] hover:text-[#0F2C36]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              {isEn ? 'Back to settings' : '返回设置'}
             </button>
             <SettingsPage embedded registerDrawerClose={registerDrawerClose} />
           </div>
         ) : (
-        <div className="divide-y divide-[#162A33]/[0.06] pb-6 text-xs text-[#415963]">
-          {/* Language */}
-          <div className="space-y-3 py-4 first:pt-1">
-            <div className="flex items-center justify-between text-[13px] font-medium text-[#162A33]">
-              <span className="flex items-center gap-2">
-                <Languages className="h-4 w-4 text-[#6B828C]" />
-                {isEn ? 'Interface Language' : '界面语言'}
-              </span>
-              <span className="text-[11px] font-normal text-[#8FA3AC]">{isEn ? 'English' : '简体中文'}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => void setLocale('zh-CN')}
-                className={cn(
-                  'flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-[12px] font-medium transition-all active:scale-95',
-                  currentLocale === 'zh-CN'
-                    ? 'bg-[#162A33] text-white'
-                    : 'bg-[#F2F7FA] text-[#35505B] hover:bg-[#E6F1F7]',
-                )}
+          <div className="space-y-5 pb-6 pt-1 text-[#0F2C36]">
+            {/* Unmistakable Typography Specimen Preview Frame */}
+            <div className="relative overflow-hidden rounded-[20px] border-[1.5px] border-dashed border-[#0C7489]/25 bg-[#F2F7F8]/75 px-4 py-3.5">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute -bottom-3 right-3 text-[64px] font-semibold leading-none tracking-tight text-[#0C7489]/[0.07]"
+                style={
+                  fontStyle === 'serif'
+                    ? { fontFamily: '"Songti SC", "Noto Serif SC", "STSong", Georgia, serif' }
+                    : undefined
+                }
               >
-                简体中文
-                {currentLocale === 'zh-CN' && <Check className="h-3.5 w-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => void setLocale('en')}
-                className={cn(
-                  'flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 text-[12px] font-medium transition-all active:scale-95',
-                  currentLocale === 'en'
-                    ? 'bg-[#162A33] text-white'
-                    : 'bg-[#F2F7FA] text-[#35505B] hover:bg-[#E6F1F7]',
-                )}
+                Aa
+              </span>
+              <div className="relative mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wide text-[#0C7489]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0C7489]" />
+                  {isEn ? 'Font & Size Preview' : '字体与字号示例'}
+                </span>
+                <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#4A6570] tabular-nums ring-1 ring-[#0F2C36]/[0.06]">
+                  {scaleLabel} · {styleLabel}
+                </span>
+              </div>
+              <div
+                className="relative"
+                style={
+                  fontStyle === 'serif'
+                    ? { fontFamily: '"Songti SC", "Noto Serif SC", "STSong", Georgia, serif' }
+                    : undefined
+                }
               >
-                English
-                {currentLocale === 'en' && <Check className="h-3.5 w-3.5" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Font Size */}
-          <div className="space-y-3 py-4">
-            <div className="flex items-center justify-between text-[13px] font-medium text-[#162A33]">
-              <span className="flex items-center gap-2">
-                <Type className="h-4 w-4 text-[#6B828C]" />
-                {isEn ? 'Global Font Size' : '全局字体大小'}
-              </span>
-              <span className="text-[11px] font-normal text-[#8FA3AC]">
-                {fontScale === 'xlarge' ? (isEn ? 'Extra Large' : '超大') : fontScale === 'large' ? (isEn ? 'Large' : '大号') : (isEn ? 'Standard' : '标准')}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {([
-                { id: 'standard', label: isEn ? 'Standard' : '标准' },
-                { id: 'large', label: isEn ? 'Large' : '大号' },
-                { id: 'xlarge', label: isEn ? 'XL' : '超大' },
-              ] as const).map(opt => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFontScale(opt.id)}
-                  className={cn(
-                    'cursor-pointer rounded-full py-2 text-center text-[12px] font-medium transition-all active:scale-95',
-                    fontScale === opt.id
-                      ? 'bg-[#162A33] text-white'
-                      : 'bg-[#F2F7FA] text-[#35505B] hover:bg-[#E6F1F7]',
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <p className="text-[11.5px] leading-relaxed text-[#7B929C]">
-              {isEn ? 'Preview: Clear water, calm fish, effortless reading.' : '预览：水质清澈、鱼群悠游，全站文字同步缩放。'}
-            </p>
-          </div>
-
-          {/* Font Style */}
-          <div className="space-y-3 py-4">
-            <div className="flex items-center justify-between text-[13px] font-medium text-[#162A33]">
-              <span>{isEn ? 'Global Font Style' : '全局字体风格'}</span>
-              <span className="text-[11px] font-normal text-[#8FA3AC]">
-                {fontStyle === 'serif' ? (isEn ? 'Editorial Serif' : '书卷衬线体') : (isEn ? 'Modern Sans' : '现代无衬线')}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {([
-                { id: 'sans', label: isEn ? 'Modern Sans' : '现代无衬线', sample: 'Aa 清晰利落' },
-                { id: 'serif', label: isEn ? 'Editorial Serif' : '书卷衬线体', sample: 'Aa 典雅耐读' },
-              ] as const).map(opt => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFontStyle(opt.id)}
-                  className={cn(
-                    'flex cursor-pointer flex-col items-start rounded-2xl px-3.5 py-2.5 text-left transition-all active:scale-95',
-                    fontStyle === opt.id
-                      ? 'bg-[#EAF3F8] text-[#162A33] ring-1 ring-[#0EA5E9]/40'
-                      : 'bg-[#F4F8FA] text-[#415963] hover:bg-[#EAF3F8]/70',
-                  )}
-                >
-                  <span className="text-[12.5px] font-medium">{opt.label}</span>
-                  <span
-                    className="mt-0.5 text-[11px] text-[#6B828C]"
-                    style={opt.id === 'serif' ? { fontFamily: '"Songti SC", "Noto Serif SC", Georgia, serif' } : undefined}
-                  >
-                    {opt.sample}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* More & Feedback */}
-          <button
-            type="button"
-            onClick={() => setSettingsView('more')}
-            className="flex w-full cursor-pointer items-center justify-between py-4 text-left transition-opacity hover:opacity-75"
-          >
-            <div className="flex items-center gap-2.5">
-              <MessageSquareText className="h-4 w-4 text-[#6B828C]" />
-              <div>
-                <div className="text-[13px] font-medium text-[#162A33]">{isEn ? 'More & Feedback' : '更多设置与意见反馈'}</div>
-                <div className="mt-0.5 text-[11px] text-[#8FA3AC]">{isEn ? 'Replay onboarding or send feedback' : '重播新手引导、提交使用建议'}</div>
+                <p className={cn('font-bold leading-snug tracking-tight text-[#0F2C36] transition-all', previewTitleClass)}>
+                  {isEn ? 'Clear water, calm fish' : '水质清澈，鱼群悠游'}
+                </p>
+                <p className={cn('mt-1 max-w-[88%] leading-relaxed text-[#4A6570] transition-all', previewDescClass)}>
+                  {isEn
+                    ? 'Toggle language, size, or font below to see how reading text updates.'
+                    : '调整下方语言、字号或字体，这里会实时同步变化。'}
+                </p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#96AAB3]" />
-          </button>
-        </div>
+
+            {/* Preferences Group */}
+            <div className="space-y-2">
+              <div className="px-1.5 text-[11px] font-bold tracking-wider text-[#7F96A0]">
+                {isEn ? 'PREFERENCES' : '偏好设置'}
+              </div>
+              <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(15,44,54,0.03),0_10px_28px_-16px_rgba(15,44,54,0.12)] divide-y divide-[#0F2C36]/[0.06]">
+                {/* Language */}
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#0C7489]">
+                      <Languages className="h-4 w-4" />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-[#0F2C36]">
+                      {isEn ? 'Language' : '界面语言'}
+                    </span>
+                  </div>
+                  <div className="inline-flex shrink-0 rounded-[11px] bg-[#0F2C36]/[0.055] p-[3px] gap-0.5">
+                    {([
+                      { id: 'zh-CN', label: '中文' },
+                      { id: 'en', label: 'EN' },
+                    ] as const).map(opt => {
+                      const active = currentLocale === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => void setLocale(opt.id)}
+                          className={cn(
+                            'cursor-pointer rounded-[8px] px-3 py-1.5 text-[12px] font-semibold transition-all',
+                            active
+                              ? 'bg-white text-[#0F2C36] shadow-[0_2px_6px_rgba(15,44,54,0.10)]'
+                              : 'text-[#526B75] hover:text-[#0F2C36]',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Font Size */}
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#EFF3F5] text-[#4A6570]">
+                      <Type className="h-4 w-4" />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-[#0F2C36]">
+                      {isEn ? 'Text size' : '字体大小'}
+                    </span>
+                  </div>
+                  <div className="inline-flex shrink-0 rounded-[11px] bg-[#0F2C36]/[0.055] p-[3px] gap-0.5">
+                    {([
+                      { id: 'standard', label: isEn ? 'Std' : '标准' },
+                      { id: 'large', label: isEn ? 'Lg' : '大号' },
+                      { id: 'xlarge', label: isEn ? 'XL' : '超大' },
+                    ] as const).map(opt => {
+                      const active = fontScale === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setFontScale(opt.id)}
+                          className={cn(
+                            'cursor-pointer rounded-[8px] px-2.5 py-1.5 text-[12px] font-semibold transition-all',
+                            active
+                              ? 'bg-white text-[#0F2C36] shadow-[0_2px_6px_rgba(15,44,54,0.10)]'
+                              : 'text-[#526B75] hover:text-[#0F2C36]',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Typography Cards */}
+            <div className="space-y-2">
+              <div className="px-1.5 text-[11px] font-bold tracking-wider text-[#7F96A0]">
+                {isEn ? 'TYPOGRAPHY' : '字体风格'}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {([
+                  { id: 'sans', label: isEn ? 'Modern Sans' : '无衬线', desc: isEn ? 'Crisp & clean' : '现代 · 清晰利落' },
+                  { id: 'serif', label: isEn ? 'Editorial Serif' : '衬线体', desc: isEn ? 'Warm & classic' : '典雅 · 书卷耐读' },
+                ] as const).map(opt => {
+                  const active = fontStyle === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setFontStyle(opt.id)}
+                      style={
+                        opt.id === 'serif'
+                          ? { fontFamily: '"Songti SC", "Noto Serif SC", "STSong", Georgia, serif' }
+                          : undefined
+                      }
+                      className={cn(
+                        'relative flex cursor-pointer flex-col items-start rounded-[20px] p-3.5 text-left transition-all active:scale-[0.98]',
+                        active
+                          ? 'bg-gradient-to-br from-white to-[#F1F9FA] shadow-[0_0_0_2px_#0C7489,0_12px_24px_-14px_rgba(12,116,137,0.28)]'
+                          : 'bg-white shadow-[0_1px_2px_rgba(15,44,54,0.03),0_10px_28px_-16px_rgba(15,44,54,0.12)] hover:bg-[#FAFDFD]',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'absolute right-3 top-3 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#0C7489] text-white transition-all',
+                          active ? 'scale-100 opacity-100' : 'scale-75 opacity-0',
+                        )}
+                      >
+                        <Check className="h-2.5 w-2.5" strokeWidth={3.2} />
+                      </span>
+                      <span
+                        className={cn(
+                          'mb-2 text-[26px] font-semibold leading-none tracking-tight',
+                          active ? 'text-[#0C7489]' : 'text-[#0F2C36]',
+                        )}
+                      >
+                        Aa
+                      </span>
+                      <span className="text-[13px] font-bold text-[#0F2C36]">{opt.label}</span>
+                      <span className="mt-0.5 text-[11px] text-[#7F96A0]">{opt.desc}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* More Group (Real existing actions only: Replay Onboarding + Feedback) */}
+            <div className="space-y-2">
+              <div className="px-1.5 text-[11px] font-bold tracking-wider text-[#7F96A0]">
+                {isEn ? 'MORE' : '更多'}
+              </div>
+              <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_1px_2px_rgba(15,44,54,0.03),0_10px_28px_-16px_rgba(15,44,54,0.12)] divide-y divide-[#0F2C36]/[0.06]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    restartOnboarding();
+                    completeClose();
+                    navigate('/welcome');
+                  }}
+                  className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition hover:bg-[#0C7489]/[0.03]"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#0C7489]">
+                      <RotateCcw className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#0F2C36]">
+                        {isEn ? 'Replay onboarding' : '重播新手引导'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[#7F96A0]">
+                        {isEn ? 'Revisit the first-time guide' : '重新选择首次使用引导'}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#8FA3AC]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSettingsView('more')}
+                  className="flex w-full cursor-pointer items-center justify-between px-4 py-3.5 text-left transition hover:bg-[#0C7489]/[0.03]"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#0C7489]">
+                      <MessageSquareText className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-semibold text-[#0F2C36]">
+                        {isEn ? 'Feedback' : '意见反馈'}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[#7F96A0]">
+                        {isEn ? 'Suggestions, bugs or data fixes' : '建议、问题或内容纠错'}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#8FA3AC]" />
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </ResponsiveSideDrawer>
     </GlobalSettingsContext.Provider>

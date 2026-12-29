@@ -445,7 +445,7 @@ export function TankSmartCareSummaryCard({
                   }}
                   className="shrink-0 font-semibold text-[#0E7490] hover:text-[#162A33] cursor-pointer"
                 >
-                  {showTempTray ? (isEn ? 'Close' : '收起') : (isEn ? 'Adjust ›' : '校温 ›')}
+                  {showTempTray ? (isEn ? 'Close' : '收起') : (isEn ? 'Adjust ›' : '调水温 ›')}
                 </button>
               )}
             </div>

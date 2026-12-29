@@ -7089,6 +7089,11 @@ export default function AquariumManager() {
                     risks={tankRiskItems}
                     isEn={Boolean(isEn)}
                     tankVolumeLiters={tankVolumeLiters}
+                    currentTemperature={(() => {
+                      const n = Number.parseFloat(String(activeAquarium.targetTemperature ?? ''));
+                      return Number.isFinite(n) ? n : undefined;
+                    })()}
+                    recommendedTempRange={tankSmartCare?.commonTempRange ?? null}
                     stockedSpeciesNames={Array.from(
                       new Set(
                         activeAquarium.fishes
