@@ -11,6 +11,9 @@ import { getLifeType } from '../src/modules/species/species.service';
 import { getBestPhase2AuthorityField } from '../src/modules/knowledge/phase2AuthorityRegistry';
 import { resolveSpeciesFeedingPresentation } from '../src/modules/knowledge/speciesFeedingPresentation';
 import { applySpeciesKnowledgeCatalogFieldProjection } from '../src/modules/knowledge/speciesKnowledgeCatalogFieldProjection';
+import { getPriorityAquaticCareProfile } from '../src/data/catalogPriorityAquaticCareReferences';
+import { getHouseholdSourceOnlyBatchReference } from '../src/data/catalogHouseholdSourceOnlyBatchReferences';
+import { getAmphibianCareReference } from '../src/data/catalogAmphibianCareReferences';
 
 type FieldStatus = 'reviewed_supported' | 'reviewed_unknown' | 'inherited_reviewed' | 'not_applicable' | 'needs_research' | 'template_only';
 type KnowledgeField = 'feeding' | 'environment' | 'space' | 'social' | 'care';
@@ -271,7 +274,21 @@ const terminalHolds = rows
   }));
 
 const counts = Object.fromEntries(fields.map(field => [field, Object.fromEntries((['reviewed_supported', 'reviewed_unknown', 'inherited_reviewed', 'not_applicable', 'needs_research', 'template_only'] as FieldStatus[]).map(status => [status, rows.filter(row => row.field_status[field] === status).length]))]));
-const matrix = { catalog_object_count: rows.length, fields, rows, status_counts: counts, source_conflicts: reviewedSourceConflicts, backlog_size: backlog.length, terminal_hold_count: terminalHolds.length, backlog_scope: 'Top 40 actionable research candidates only; do-not-repeat evidence/identity holds are tracked separately and do not consume active research capacity.', generation_policy: 'deterministic_source_controlled_artifact' };
+const livingCatalog = fishData.filter(fish => getLifeType(fish) !== 'hardscape');
+const sourceBackedCareCounts = {
+  living_species_total: livingCatalog.length,
+  priority_aquatic_care_count: livingCatalog.filter(fish => Boolean(getPriorityAquaticCareProfile(fish))).length,
+  household_source_only_count: livingCatalog.filter(fish => Boolean(getHouseholdSourceOnlyBatchReference(fish.id))).length,
+  amphibian_care_count: livingCatalog.filter(fish => Boolean(getAmphibianCareReference(fish))).length,
+  covered_living_total: livingCatalog.filter(
+    fish => Boolean(
+      getPriorityAquaticCareProfile(fish)
+      || getHouseholdSourceOnlyBatchReference(fish.id)
+      || getAmphibianCareReference(fish),
+    ),
+  ).length,
+};
+const matrix = { catalog_object_count: rows.length, fields, rows, status_counts: counts, source_backed_care_reference_coverage: sourceBackedCareCounts, source_conflicts: reviewedSourceConflicts, backlog_size: backlog.length, terminal_hold_count: terminalHolds.length, backlog_scope: 'Top 40 actionable research candidates only; do-not-repeat evidence/identity holds are tracked separately and do not consume active research capacity.', generation_policy: 'deterministic_source_controlled_artifact' };
 writeFileSync(`${outputDir}/species_knowledge_completion_matrix.json`, `${JSON.stringify(matrix, null, 2)}\n`);
 const csvEscape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
 const csvHeader = ['species_id', 'common_name', 'scientific_name', 'life_type', 'category', ...fields.flatMap(field => fields.includes(field) ? [`${field}_status`] : []), 'gap_fields', 'commonness_proxy', 'risk_proxy', 'priority_score'];

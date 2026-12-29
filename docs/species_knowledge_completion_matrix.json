@@ -2276,8 +2276,8 @@
     },
     {
       "species_id": "sp_0047",
-      "common_name": "长臀鮠",
-      "scientific_name": "Pseudobagrus fulvidraco",
+      "common_name": "黄颡鱼（昂刺鱼）",
+      "scientific_name": "Tachysurus fulvidraco",
       "life_type": "fish",
       "category": "鱼类",
       "applicable_fields": [
@@ -7451,24 +7451,24 @@
       "reviewed_unknown_resolutions": [
         {
           "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "social",
@@ -7479,19 +7479,19 @@
         },
         {
           "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         }
       ],
       "direct_species_knowledge": true,
       "inherited_species_knowledge": false,
       "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
+      "inherited_compatibility_profile": false,
       "commonness_proxy": "catalog_only",
       "risk_proxy": "elevated",
-      "priority_score": 7,
+      "priority_score": 3,
       "source_conflicts": [],
       "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence."
     },
@@ -7526,24 +7526,24 @@
       "reviewed_unknown_resolutions": [
         {
           "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "social",
@@ -7554,19 +7554,19 @@
         },
         {
           "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         }
       ],
       "direct_species_knowledge": true,
       "inherited_species_knowledge": false,
       "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
+      "inherited_compatibility_profile": false,
       "commonness_proxy": "catalog_only",
       "risk_proxy": "elevated",
-      "priority_score": 7,
+      "priority_score": 3,
       "source_conflicts": [],
       "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence."
     },
@@ -11916,24 +11916,24 @@
       "reviewed_unknown_resolutions": [
         {
           "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         },
         {
           "field": "social",
@@ -11944,19 +11944,19 @@
         },
         {
           "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         }
       ],
       "direct_species_knowledge": true,
       "inherited_species_knowledge": false,
       "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
+      "inherited_compatibility_profile": false,
       "commonness_proxy": "catalog_only",
       "risk_proxy": "elevated",
-      "priority_score": 7,
+      "priority_score": 3,
       "source_conflicts": [],
       "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence."
     },
@@ -26585,7 +26585,7 @@
     },
     {
       "species_id": "sp_0467",
-      "common_name": "黑尾大勾",
+      "common_name": "黑扯旗",
       "scientific_name": "Hyphessobrycon megalopterus",
       "life_type": "fish",
       "category": "灯科鱼",
@@ -27686,6 +27686,13 @@
       "template_only": 0
     }
   },
+  "source_backed_care_reference_coverage": {
+    "living_species_total": 475,
+    "priority_aquatic_care_count": 80,
+    "household_source_only_count": 291,
+    "amphibian_care_count": 3,
+    "covered_living_total": 374
+  },
   "source_conflicts": [
     {
       "species_id": "sp_0451",
@@ -27713,7 +27720,7 @@
     }
   ],
   "backlog_size": 40,
-  "terminal_hold_count": 97,
+  "terminal_hold_count": 100,
   "backlog_scope": "Top 40 actionable research candidates only; do-not-repeat evidence/identity holds are tracked separately and do not consume active research capacity.",
   "generation_policy": "deterministic_source_controlled_artifact"
 }
