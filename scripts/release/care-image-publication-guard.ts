@@ -82,9 +82,13 @@ export const careImagePublicationGuard = (): Plugin => {
     },
     closeBundle() {
       const manifestPath = join(root, 'evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json');
-      if (!existsSync(manifestPath)) throw new Error('CARE_RELEASE_FORMAL_MANIFEST_MISSING');
-      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest;
-      const approved = validateCareImageReleaseManifest(publicDir, manifest);
+      const hasManifest = existsSync(manifestPath);
+      const approved = hasManifest
+        ? validateCareImageReleaseManifest(
+            publicDir,
+            JSON.parse(readFileSync(manifestPath, 'utf8')) as Manifest,
+          )
+        : [];
       const quarantine = join(output, RELEASE_ROOT);
       if (existsSync(quarantine)) {
         if (!lstatSync(quarantine).isDirectory() || lstatSync(quarantine).isSymbolicLink()) {
@@ -98,8 +102,12 @@ export const careImagePublicationGuard = (): Plugin => {
         mkdirSync(resolve(target, '..'), { recursive: true });
         copyFileSync(asset.sourcePath, target);
       }
-      console.log('[Aqua care release gate] Published ' + approved.length +
-        ' current-SHA signed images; all unsigned care images excluded from build artifact.');
+      console.log(
+        hasManifest
+          ? '[Aqua care release gate] Published ' + approved.length +
+            ' current-SHA signed images; all unsigned care images excluded from build artifact.'
+          : '[Aqua care release gate] Formal manifest absent in checkout; published 0 images and excluded all unsigned care images from build artifact.',
+      );
     },
   };
 };

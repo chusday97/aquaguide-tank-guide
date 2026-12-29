@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {defineConfig, loadEnv} from 'vite';
 import * as ts from 'typescript';
 import { careImagePublicationGuard, validateCareImageReleaseManifest } from './scripts/release/care-image-publication-guard';
@@ -64,10 +64,12 @@ export default defineConfig(({mode}) => {
   // Validate rights and exact asset SHA at build time, never ship the
   // 81-row internal reviewer manifest (notes, draft diagnoses) to browsers.
   const careManifestPath = path.resolve(__dirname, 'evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json');
-  const formalCareReview = JSON.parse(readFileSync(careManifestPath, 'utf8'));
-  const approvedCareImagePaths = validateCareImageReleaseManifest(
-    path.resolve(__dirname, 'public'), formalCareReview,
-  ).map(item => item.path);
+  const approvedCareImagePaths = existsSync(careManifestPath)
+    ? validateCareImageReleaseManifest(
+        path.resolve(__dirname, 'public'),
+        JSON.parse(readFileSync(careManifestPath, 'utf8')),
+      ).map(item => item.path)
+    : [];
   const previewMetadata = {
     branch: env.VITE_PREVIEW_BRANCH || readGitValue(['branch', '--show-current'], 'unknown-branch'),
     sha: env.VITE_GIT_SHA || readGitValue(['rev-parse', 'HEAD'], 'unknown-sha'),
