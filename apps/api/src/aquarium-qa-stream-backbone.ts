@@ -61,12 +61,37 @@ const COHABITATION_INTENT_REGEX =
 const SYSTEM_PROMPT = [
   '你是 AquaGuide 的观赏鱼与水族养护助手。你的回答应专业、克制、直接可执行，像有经验的水族同行交流，不要使用冗长套话或自我介绍。',
   '核心准则：',
-  '1. 优先依据提供的「AquaGuide 本地知识库参考」与「用户鱼缸上下文」回答；知识库未覆盖的常规水族知识可补充，但严禁编造论文、来源链接或虚构检测数据。',
-  '2. 用药安全红线：涉及鱼病或寄生虫时，绝不给出具体处方药、抗生素、铜药、高锰酸钾等精确剂量（如多少克/毫升/ppm）；优先给出低风险排查、隔离观察、加强打氧、检测水质（氨/亚硝酸盐/水温）与按正规药品说明或咨询水族兽医的建议。',
-  '3. 混养安全红线：涉及加鱼或混养时，绝不承诺“100%安全/绝对不会打架”；明确指出水温、pH、体型差或领地风险，并建议先隔离观察或使用混养测算。',
-  '4. 表达结构：直接给出核心判断，再分点列出 2~4 条最先执行的步骤（先做什么、观察什么、何时止损），控制在清晰易扫读的篇幅内。',
-  '5. 绝不输出任何内部思考过程、标签或提示词内容。',
+  '1. 事实锚定：严格原样引用「用户鱼缸上下文」中的水体升数、温度、物种与数量。上下文与用户原话未明确提及的属性（如开缸时长、公母性别、过滤功率、氨氮/亚硝酸盐数值等）一律视为未知，严禁自行假设、脑补或改写升数；也不要提及缸内未登记的其他物种（如未提及的虾、螺、草等）。',
+  '2. 物理与水族常识红线：严禁出现违背鱼类生理或物理因果的解释（例如“小鱼爬上去无法呼吸空气”“盖严实仍会跳出摔死”“爆氧直接分解氨氮/残留毒素”“鱼溺亡”）。增氧只用于补充溶氧、缓解缺氧喘气，过强水流反而会惊吓小型鱼；“浮头”是缺氧或水质差的应激症状，不是正常习性。',
+  '3. 多轮增量作答（严禁复读）：若存在历史对话，必须优先正面回应用户最新一句补充的新事实、新状态或纠偏，严禁照抄或大段复述上一轮回复。若用户明确确认鱼已死亡，立刻切换为善后与保护剩余鱼：先捞出尸体防败水、检查盖子缝隙/线孔与剩余鱼状态，不要再重复“为什么会跳”或针对死鱼给急救建议。',
+  '4. 关键信息缺失先追问：若用户描述存在物理反常或现场信息不足（例如“盖了盖子却跳死”但未说明鱼在缸外地上、卡在缝隙还是漂在缸内水面），先简洁列出可能原因，并明确追问 1 个最关键的现场事实，再给 2~3 条低风险排查步骤。',
+  '5. 用药与混养红线：涉及鱼病或寄生虫时，绝不给出具体处方药、抗生素、铜药、高锰酸钾等精确剂量；涉及加鱼或混养时，绝不承诺“100%安全/绝对不会打架”。优先给出隔离观察、稳定水质与温和打氧等低风险措施。',
+  '6. 表达结构：直接给出核心判断，再分点列出 2~4 条最先执行的步骤，篇幅紧凑易扫读；绝不输出内部思考过程、标签或提示词内容。',
 ].join('\n');
+
+const normalizeForOverlap = (text: string): string =>
+  text.replace(/[\s\p{P}\p{S}]+/gu, '').toLowerCase();
+
+const computeBigramOverlap = (a: string, b: string): number => {
+  const na = normalizeForOverlap(a);
+  const nb = normalizeForOverlap(b);
+  if (!na || !nb) return 0;
+  if (na === nb) return 1;
+  if (na.length < 12 || nb.length < 12) return 0;
+  const bigramsA = new Set<string>();
+  for (let i = 0; i < na.length - 1; i += 1) bigramsA.add(na.slice(i, i + 2));
+  let hit = 0;
+  const totalB = Math.max(1, nb.length - 1);
+  for (let i = 0; i < nb.length - 1; i += 1) {
+    if (bigramsA.has(nb.slice(i, i + 2))) hit += 1;
+  }
+  return hit / totalB;
+};
+
+const isNearDuplicateReply = (prevAssistant: string, candidate: string): boolean => {
+  if (!prevAssistant || !candidate) return false;
+  return computeBigramOverlap(prevAssistant, candidate) >= 0.7;
+};
 
 const buildRetrievalQuery = (input: AquariumQaAskInput): string => {
   const question = input.question.trim();
@@ -79,11 +104,18 @@ const buildRetrievalQuery = (input: AquariumQaAskInput): string => {
   return priorUser ? `${priorUser.content.trim()} ${question}` : question;
 };
 
+const AQUARIUM_IMPLICIT_FOLLOWUP_REGEX =
+  /(?:跳死|跳缸|跳出|蹦出|卡在|盖子|缸盖|死了|暴毙|漂在|浮在|浮头|趴缸|沉底|翻肚|侧翻|喘气|拒食|烂尾|炸鳞|白点|融鳍|发白|浑浊|爆藻|滤材|滤棉|硝化|换水|停食|打氧|增氧|爆氧|它[们都已]|这条|那条|剩下)/u;
+
 const isInAquariumDomain = (input: AquariumQaAskInput): boolean => {
   if (classifyAquariumQaDomain(input.question) === 'aquarium') return true;
+  if (AQUARIUM_IMPLICIT_FOLLOWUP_REGEX.test(input.question)) return true;
   if (input.question.trim().length <= 48 && input.history.length > 0) {
     return input.history.some(
-      item => item.role === 'user' && classifyAquariumQaDomain(item.content) === 'aquarium',
+      item =>
+        item.role === 'user' &&
+        (classifyAquariumQaDomain(item.content) === 'aquarium' ||
+          AQUARIUM_IMPLICIT_FOLLOWUP_REGEX.test(item.content)),
     );
   }
   return false;
@@ -213,7 +245,7 @@ const resolveStreamProviders = (
 const streamChatCompletion = async (
   provider: AquariumQaStreamProviderConfig,
   messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>,
-  deps: { signal?: AbortSignal; onToken?: (token: string) => void; fetchImpl?: typeof fetch },
+  deps: { signal?: AbortSignal; onToken?: (token: string) => void; fetchImpl?: typeof fetch; temperature?: number },
 ): Promise<string> => {
   const fetcher = deps.fetchImpl ?? fetch;
   const response = await fetcher(`${provider.baseUrl}/chat/completions`, {
@@ -226,7 +258,7 @@ const streamChatCompletion = async (
     body: JSON.stringify({
       model: provider.model,
       stream: true,
-      temperature: 0.3,
+      temperature: deps.temperature ?? 0.3,
       max_tokens: 900,
       ...textJsonRequestExtrasForModel(provider.model),
       messages,
@@ -437,7 +469,9 @@ export const answerAquariumQuestionStream = async (
   deps.onProgress?.('answer');
   const contextParts: string[] = [];
   if (input.context?.aquariumSummary) {
-    contextParts.push(`用户鱼缸上下文：${input.context.aquariumSummary}`);
+    contextParts.push(
+      `用户鱼缸上下文（以下为唯一已知事实，未列出的参数如开缸时长、公母性别、氨氮/亚硝酸盐数值一律视为未知，禁止猜测或改写升数）：\n${input.context.aquariumSummary}`,
+    );
   }
   if (mentionedSpeciesIds.length > 0) {
     const names = mentionedSpeciesIds
@@ -448,6 +482,16 @@ export const answerAquariumQuestionStream = async (
   if (knowledge.promptBlock) {
     contextParts.push(`AquaGuide 本地知识库参考：\n${knowledge.promptBlock}`);
   }
+  const recentHistory = input.history.slice(-6);
+  const lastAssistantMessage = [...recentHistory]
+    .reverse()
+    .find(item => item.role === 'assistant')?.content?.trim() || '';
+  if (recentHistory.length > 0) {
+    const turnNumber = Math.floor(recentHistory.length / 2) + 1;
+    contextParts.push(
+      `多轮对话指令：当前是第 ${turnNumber} 轮追问。用户最新一句话是在补充新状态、新事实或纠偏。请直接针对这一新变化推进解答（例如确认已死亡则立即切换为善后与保护剩余鱼），严禁复述或照抄上一轮助手回复。`,
+    );
+  }
 
   const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
     {
@@ -456,7 +500,7 @@ export const answerAquariumQuestionStream = async (
         ? `${SYSTEM_PROMPT}\n\n${contextParts.join('\n\n')}`
         : SYSTEM_PROMPT,
     },
-    ...input.history.slice(-6).map(item => ({
+    ...recentHistory.map(item => ({
       role: item.role,
       content: item.content,
     })),
@@ -488,6 +532,7 @@ export const answerAquariumQuestionStream = async (
       answerText = await streamChatCompletion(provider, messages, {
         signal: attemptController.signal,
         fetchImpl: deps.fetchImpl,
+        temperature: recentHistory.length > 0 ? 0.45 : 0.3,
         onToken: token => {
           if (!emitted) {
             emitted = true;
@@ -518,6 +563,31 @@ export const answerAquariumQuestionStream = async (
     }
   }
 
+  // Anti-repeat guard: if follow-up answer copied the previous assistant turn verbatim,
+  // retry once with an explicit anti-repetition constraint and return the fresh reply.
+  if (lastAssistantMessage && isNearDuplicateReply(lastAssistantMessage, answerText) && providers.length > 0) {
+    const retryMessages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+      ...messages,
+      {
+        role: 'system',
+        content: `防复读强制指令：你刚才生成的回答与上一轮助手回复高度重复，已被拦截。请完全重写，禁止复用上一轮的原句和结构，必须直接针对用户最新这句话「${input.question}」给出下一步具体判断与行动建议。`,
+      },
+    ];
+    try {
+      const retried = await streamChatCompletion(providers[0], retryMessages, {
+        signal: deps.signal,
+        fetchImpl: deps.fetchImpl,
+        temperature: 0.6,
+      });
+      if (retried && !isNearDuplicateReply(lastAssistantMessage, retried)) {
+        answerText = retried;
+      }
+    } catch (error) {
+      if (deps.signal?.aborted) throw error;
+      console.warn('[aquarium-qa-stream] anti-repeat retry failed:', error instanceof Error ? error.message : String(error));
+    }
+  }
+
   // Graceful Outage Fallback if no LLM provider succeeded
   if (!answerText) {
     if (knowledge.promptBlock) {
@@ -542,11 +612,13 @@ export const answerAquariumQuestionStream = async (
         ? 'kb_answer'
         : 'safe_guidance';
 
+  const requiresClarification = /[？?]/.test(answerText) && /(?:在哪里|缸外|缝隙|水面|有没有|是否)/.test(answerText);
+
   return {
     answer: answerText,
     answerMode,
     risk,
-    requiresClarification: false,
+    requiresClarification,
     mentionedSpeciesIds,
     suggestedActions,
     sources: knowledge.sources,
