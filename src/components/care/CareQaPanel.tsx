@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, BookOpen, MessageCircle, ShieldAlert, RotateCcw, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon, Stethoscope } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookOpen, Droplets, Leaf, MessageCircle, ShieldAlert, RotateCcw, Shuffle, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon, Stethoscope, Thermometer, Utensils } from 'lucide-react';
 import { assistantService } from '../../modules/assistant/assistant.service';
 import type { AssistantAskOutput } from '../../modules/assistant/assistant.schema';
 import {parseAquaClarification,shouldProbeAquaClarification,withAquaSelectedObservation,type AquaClarification} from '../../modules/assistant/assistant.clarification';
@@ -12,6 +12,7 @@ import { CareQaDisambiguationCard, CareQaInlineSpeciesCard, CareQaInlineGuideCar
 import { CareQaAttachedSpeciesChips, CareQaSpeciesReferencePicker } from './CareQaSpeciesReferencePicker';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
+import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import type { Aquarium, Fish } from '../../types';
 import { TankHealthDashboardCard } from './TankHealthDashboardCard';
 import { careTopicsData } from '../../data/careTopicsData';
@@ -473,49 +474,70 @@ export function CareQaPanel({
   };
 
   const [promptBatch, setPromptBatch] = useState(() => Math.floor(Math.random() * 2));
-  const scenarioPool = [
+  const scenarioPool: Array<{
+    iconKey: 'droplets' | 'alert' | 'stethoscope' | 'leaf' | 'thermometer' | 'utensils' | 'shuffle' | 'change';
+    title: string;
+    prompt: string;
+  }> = [
     {
-      icon: '💧',
+      iconKey: 'droplets',
       title: isEn ? 'Cloudy Water' : '水质发白起雾',
       prompt: isEn ? 'Water turned cloudy and milky. Should I change water or wait?' : '鱼缸水发白雾蒙蒙的，该换水还是静养？',
     },
     {
-      icon: '⚠️',
+      iconKey: 'alert',
       title: isEn ? 'Fish Gasping' : '鱼群浮头喘气',
       prompt: isEn ? 'Fish keep gasping at the water surface. What should I do right now?' : '鱼一直在水面大口喘气，现在怎么急救？',
     },
     {
-      icon: '🩺',
+      iconKey: 'stethoscope',
       title: isEn ? 'White Spots' : '白点病·蹭缸',
       prompt: isEn ? 'Fish has tiny white spots and rubs on rocks. How to handle safely?' : '鱼身上长了小白点还爱蹭缸，怎么安全处理？',
     },
     {
-      icon: '🌿',
+      iconKey: 'leaf',
       title: isEn ? 'Algae Control' : '黑毛藻·除藻',
       prompt: isEn ? 'Algae growing on plants and driftwood. How to clean without hurting fish?' : '水草和沉木长满黑毛藻，怎么在不伤鱼的情况下除藻？',
     },
     {
-      icon: '🌡️',
+      iconKey: 'thermometer',
       title: isEn ? 'Heater & Temp' : '水温与加热棒',
       prompt: isEn ? 'Do tropical fish need a heater in winter and what temperature is safest?' : '冬天养热带鱼一定要加热棒吗？定多少度最稳？',
     },
     {
-      icon: '🍽️',
+      iconKey: 'utensils',
       title: isEn ? 'Feeding Guide' : '一天喂几次',
       prompt: isEn ? 'How often should I feed my fish so they stay healthy without fouling water?' : '观赏鱼一天喂几次、喂多少才不会把水弄浑？',
     },
     {
-      icon: '🤝',
+      iconKey: 'shuffle',
       title: isEn ? 'Tank Mates' : '混养避坑',
       prompt: isEn ? 'Which peaceful fish are easiest to keep together for beginners?' : '新手最推荐哪几种性格温和、不容易打架的鱼混养？',
     },
     {
-      icon: '🫧',
+      iconKey: 'change',
       title: isEn ? 'Water Change' : '换水频率',
       prompt: isEn ? 'How often and how much water should I change each week?' : '平时多久换一次水、每次换多少最安全？',
     },
   ];
   const visibleScenarios = scenarioPool.slice((promptBatch % 2) * 4, (promptBatch % 2) * 4 + 4);
+  const renderScenarioIcon = (key: typeof scenarioPool[number]['iconKey']) => {
+    const cls = 'h-4 w-4 text-[#0F6E85]';
+    switch (key) {
+      case 'droplets': return <Droplets className={cls} />;
+      case 'alert': return <ShieldAlert className={cls} />;
+      case 'stethoscope': return <Stethoscope className={cls} />;
+      case 'leaf': return <Leaf className={cls} />;
+      case 'thermometer': return <Thermometer className={cls} />;
+      case 'utensils': return <Utensils className={cls} />;
+      case 'shuffle': return <Shuffle className={cls} />;
+      case 'change': return <RotateCcw className={cls} />;
+    }
+  };
+  const welcomeTankSpecies = (tankDiagnosis?.speciesIds || [])
+    .map(id => fishData.find(f => f.id === id))
+    .filter((f): f is Fish => Boolean(f))
+    .slice(0, 3);
 
   return (
     <section data-care-qa-panel data-care-qa-expanded={loading||Boolean(result)||Boolean(error)} className="flex h-full min-h-0 min-w-0 flex-col gap-2 p-3 sm:p-4 bg-[#FAF9F6]" aria-label={isEn ? 'Ask Aqua about care' : '向 Aqua 提问养护问题'}>
@@ -566,14 +588,8 @@ export function CareQaPanel({
       
       {/* Empty State Welcome Guidance */}
       {conversation.length === 0 && !loading && !showTankDashboard && (
-        <div className="my-auto py-1 sm:py-3 space-y-3 sm:space-y-4 text-center max-w-md mx-auto">
-          <p className="text-[12px] sm:text-[13px] text-slate-600 leading-relaxed px-3">
-            {isEn
-              ? 'Ask anything about fish behavior, water quality, or tank setup. Aqua gives clear, practical advice.'
-              : '直接提问鱼类、水草、水质或设备问题，点下方常见场景也能立刻排查。'}
-          </p>
-
-          {/* One-Click Current Tank Diagnosis Hero Shortcut */}
+        <div className="my-auto py-1 sm:py-3 space-y-3.5 sm:space-y-4 max-w-md mx-auto w-full px-0.5">
+          {/* One-Click Current Tank Diagnosis Hero Card (Airy Specimen Showcase) */}
           {tankDiagnosis ? (
             <button
               type="button"
@@ -591,46 +607,95 @@ export function CareQaPanel({
                   tankDiagnosis.speciesIds
                 );
               }}
-              className="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#1E3F4B] px-4 py-3 text-left text-white shadow-[0_8px_22px_rgba(30,63,75,0.18)] hover:bg-[#163039] active:scale-[0.99] transition-all cursor-pointer"
+              className="group relative w-full overflow-hidden rounded-[22px] bg-white p-4 sm:p-5 text-left ring-1 ring-[#16343F]/[0.07] shadow-[0_10px_28px_rgba(22,52,63,0.06)] hover:shadow-[0_14px_34px_rgba(22,52,63,0.09)] active:scale-[0.99] transition-all cursor-pointer"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/14">
-                  <Stethoscope className="h-4 w-4 text-[#7DD3FC]" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-[12.5px] font-extrabold tracking-tight truncate">
-                    {isEn ? `Diagnose "${tankDiagnosis.tankName}"` : `一键诊断「${tankDiagnosis.tankName}」`}
+              <div className="pointer-events-none absolute -top-12 -right-10 h-36 w-36 rounded-full bg-[#38BDF8]/12 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-10 left-8 h-28 w-28 rounded-full bg-[#0F6E85]/8 blur-2xl" />
+
+              <div className="relative flex items-center justify-between gap-3">
+                <div className="min-w-0 space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ECF4F6] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0F6E85]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0F6E85]" />
+                    <span>{isEn ? 'Linked Tank' : '已关联鱼缸'}</span>
                   </div>
-                  <div className="text-[10.5px] text-white/75 truncate">
+                  <div className="font-serif text-[19px] sm:text-[21px] font-semibold tracking-tight text-[#16343F] truncate">
+                    {tankDiagnosis.tankName}
+                  </div>
+                  <div className="text-[11.5px] text-slate-500 truncate">
                     {isEn
-                      ? `${tankDiagnosis.summaryLine} · Water, load & mix check`
-                      : `${tankDiagnosis.summaryLine} · 查水温/设备/密度/混养`}
+                      ? `${tankDiagnosis.summaryLine} · Tap for live check`
+                      : `${tankDiagnosis.summaryLine} · 水温/设备/混养实况体检`}
                   </div>
                 </div>
+
+                {welcomeTankSpecies.length > 0 && (
+                  <div className="flex shrink-0 items-center -space-x-4 pr-0.5">
+                    {welcomeTankSpecies.map((fish, idx) => (
+                      <div
+                        key={fish.id}
+                        className="relative h-12 w-12 sm:h-14 sm:w-14 flex items-center justify-center rounded-2xl bg-[#F4F8F9]/85 ring-1 ring-white shadow-xs transition-transform group-hover:scale-105"
+                        style={{ zIndex: 3 - idx }}
+                      >
+                        <img
+                          src={getSpeciesDisplayImage(fish)}
+                          alt={fish.name}
+                          className="h-10 w-10 sm:h-12 sm:w-12 object-contain drop-shadow-[0_4px_8px_rgba(22,52,63,0.14)]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-white/80" />
+
+              <div className="relative mt-4 flex items-center justify-between pt-3 border-t border-[#16343F]/[0.06]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0F6E85]">
+                  <Stethoscope className="h-3.5 w-3.5" />
+                  <span>{isEn ? 'Run Tank Diagnosis' : '诊断本缸'}</span>
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#16343F] text-white transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
             </button>
           ) : (
             <button
               type="button"
               data-action-id="care-qa.go-create-tank"
               onClick={onOpenAquarium}
-              className="w-full flex items-center justify-between gap-3 rounded-2xl border border-[#1E3F4B]/15 bg-white px-4 py-2.5 text-left text-[#1E3F4B] hover:bg-[#F4F7F8] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between gap-3 rounded-[20px] bg-white px-4 py-3.5 text-left text-[#16343F] ring-1 ring-[#16343F]/[0.08] shadow-[0_6px_18px_rgba(22,52,63,0.04)] hover:bg-[#F7FAFB] transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Stethoscope className="h-4 w-4 shrink-0 text-[#1E3F4B]" />
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ECF4F6] text-[#0F6E85]">
+                  <Stethoscope className="h-4 w-4" />
+                </span>
                 <div className="min-w-0">
-                  <div className="text-[12px] font-bold truncate">
-                    {isEn ? 'Set up a tank for 1-click diagnosis' : '先建一个鱼缸，即可开启一键诊断'}
+                  <div className="text-[13px] font-semibold truncate">
+                    {isEn ? 'Set up a tank for 1-click diagnosis' : '先建一个鱼缸，即可开启实况体检'}
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {isEn ? 'Link species & gear for tailored advice' : '自动关联在养生物与设备参数'}
                   </div>
                 </div>
               </div>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
             </button>
           )}
 
-          {/* Quick Scenario Cards (2x2 Borderless Soft Bento, rotating pool) */}
-          <div className="space-y-2 pt-0.5">
+          {/* Quick Scenario Cards (2x2 Airy Grid with Linear Icons) */}
+          <div className="space-y-2.5 pt-0.5">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[11.5px] font-semibold text-slate-500">
+                {isEn ? 'Common Scenarios' : '常见排查场景'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPromptBatch(prev => prev + 1)}
+                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-slate-400 hover:bg-white/80 hover:text-slate-600 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {isEn ? 'Shuffle' : '换一批'}
+              </button>
+            </div>
             <div className="grid grid-cols-2 gap-2.5 text-left">
               {visibleScenarios.map(item => (
                 <button
@@ -639,29 +704,21 @@ export function CareQaPanel({
                   onClick={() => {
                     void submitQuestion(item.prompt);
                   }}
-                  className="group flex flex-col justify-between rounded-2xl bg-white/90 p-3 hover:bg-white hover:shadow-[0_4px_16px_rgba(30,63,75,0.08)] transition-all text-left shadow-[0_2px_10px_rgba(30,63,75,0.04)] cursor-pointer"
+                  className="group flex flex-col justify-between rounded-[18px] bg-white p-3.5 ring-1 ring-[#16343F]/[0.06] hover:ring-[#0F6E85]/25 hover:shadow-[0_6px_18px_rgba(22,52,63,0.06)] transition-all text-left cursor-pointer"
                 >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-sm sm:text-base">{item.icon}</span>
-                    <span className="text-[11.5px] sm:text-xs font-extrabold text-slate-800 group-hover:text-slate-900 transition-colors truncate">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#ECF4F6] transition-colors group-hover:bg-[#DFEEF1]">
+                      {renderScenarioIcon(item.iconKey)}
+                    </span>
+                    <span className="text-[12px] font-bold text-[#16343F] truncate">
                       {item.title}
                     </span>
                   </div>
-                  <p className="text-[10.5px] sm:text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                  <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
                     {item.prompt}
                   </p>
                 </button>
               ))}
-            </div>
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setPromptBatch(prev => prev + 1)}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium text-slate-400 hover:bg-white/70 hover:text-slate-600 transition-colors cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" />
-                {isEn ? 'More ideas' : '换一批问题'}
-              </button>
             </div>
           </div>
         </div>
@@ -1041,7 +1098,7 @@ export function CareQaPanel({
           </div>
 
           {/* 4. 聊天流中的思考状态与实时无框流式输出 */}
-          <div className="flex items-start gap-2.5 pr-1 pt-1">
+          <div className="flex items-start gap-2.5 pl-1.5 pr-1 pt-1">
             <AquaMascotAvatar size={32} variant="circle" thinking={true} className="mt-0.5" />
             <div className="flex-1 min-w-0 space-y-2.5 text-left">
               <CareQaExecutionTimeline
@@ -1270,7 +1327,7 @@ export function CareQaPanel({
                   <FishIcon className="h-3.5 w-3.5" />
                   <span>{attachedSpecies.length > 0 ? `${attachedSpecies.length}` : (isEn ? 'Fish' : '引用鱼')}</span>
                 </button>
-                {tankDiagnosis && (
+                {tankDiagnosis && (conversation.length > 0 || showTankDashboard) && (
                   <button
                     type="button"
                     data-action-id="care-qa.diagnose-tank-bar"

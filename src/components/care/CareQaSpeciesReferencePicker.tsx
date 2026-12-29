@@ -94,7 +94,7 @@ export function CareQaSpeciesReferencePicker({
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'all' | 'tank'>('all');
+  const [tab, setTab] = useState<'all' | 'tank'>(() => (tankSpeciesIds.length > 0 ? 'tank' : 'all'));
 
   const tankSpecies = useMemo(
     () => tankSpeciesIds.map(id => fishData.find(f => f.id === id)).filter((f): f is Fish => Boolean(f)),
@@ -128,7 +128,7 @@ export function CareQaSpeciesReferencePicker({
   return (
     <div
       data-ui-block="care-qa-species-reference-picker"
-      className="absolute bottom-[calc(100%+8px)] inset-x-3 z-40 overflow-hidden rounded-[22px] bg-white shadow-[0_14px_42px_rgba(30,63,75,0.18)] ring-1 ring-slate-200/70"
+      className="absolute bottom-[calc(100%+10px)] inset-x-3 z-40 overflow-hidden rounded-[24px] bg-white shadow-[0_18px_48px_rgba(22,46,55,0.20)] ring-1 ring-[#1E3F4B]/10"
     >
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
         <span className="text-[13px] font-extrabold text-[#1E3F4B]">
@@ -152,7 +152,7 @@ export function CareQaSpeciesReferencePicker({
             autoFocus
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={isEn ? 'Search fish name...' : '搜鱼名，如 彩色天使鱼、孔雀鱼、红绿灯...'}
+            placeholder={isEn ? 'Search fish or scientific name…' : '搜鱼名或学名…'}
             className="w-full rounded-xl bg-[#F5F5F3] py-2 pl-8.5 pr-8 text-[13px] text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:ring-2 focus:ring-[#1E3F4B]/20"
           />
           {query && (
@@ -170,21 +170,21 @@ export function CareQaSpeciesReferencePicker({
           <div className="flex items-center gap-4 text-[12.5px]">
             <button
               type="button"
-              onClick={() => setTab('all')}
-              className={`pb-1 font-bold border-b-2 cursor-pointer ${
-                tab === 'all' ? 'border-[#1E3F4B] text-[#1E3F4B]' : 'border-transparent text-slate-400'
-              }`}
-            >
-              {isEn ? 'All Species' : '全部图鉴'}
-            </button>
-            <button
-              type="button"
               onClick={() => setTab('tank')}
-              className={`pb-1 font-bold border-b-2 cursor-pointer ${
-                tab === 'tank' ? 'border-[#1E3F4B] text-[#1E3F4B]' : 'border-transparent text-slate-400'
+              className={`pb-1 font-bold border-b-2 cursor-pointer transition-colors ${
+                tab === 'tank' ? 'border-[#1E3F4B] text-[#1E3F4B]' : 'border-transparent text-slate-400 hover:text-slate-600'
               }`}
             >
               {isEn ? `My Tank (${tankSpecies.length})` : `我的鱼缸 (${tankSpecies.length})`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('all')}
+              className={`pb-1 font-bold border-b-2 cursor-pointer transition-colors ${
+                tab === 'all' ? 'border-[#1E3F4B] text-[#1E3F4B]' : 'border-transparent text-slate-400 hover:text-slate-600'
+              }`}
+            >
+              {isEn ? 'All Species' : '全部图鉴'}
             </button>
           </div>
         )}
@@ -215,7 +215,14 @@ export function CareQaSpeciesReferencePicker({
                     referrerPolicy="no-referrer"
                   />
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-bold text-[#1A2B32] truncate">{fish.name}</div>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-[13.5px] font-bold text-[#1A2B32] truncate">{fish.name}</span>
+                      {tankSpeciesIds.includes(fish.id) && (
+                        <span className="shrink-0 rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">
+                          {isEn ? 'In tank' : '本缸'}
+                        </span>
+                      )}
+                    </div>
                     <div className="text-[11.5px] text-slate-500 truncate">
                       {(() => {
                         const clean = getCleanSpeciesProfile(fish, isEn);

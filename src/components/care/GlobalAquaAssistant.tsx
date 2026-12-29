@@ -356,7 +356,11 @@ export function GlobalAquaAssistant() {
         } | null,
       };
     }
-    const ids = (tank.fishes || []).map((f) => f.fishId);
+    const qtyByFishId = new Map<string, number>();
+    for (const item of tank.fishes || []) {
+      qtyByFishId.set(item.fishId, (qtyByFishId.get(item.fishId) || 0) + (item.quantity || 1));
+    }
+    const ids = Array.from(qtyByFishId.keys());
     const cleanMetrics = getCleanTankMetrics(tank);
     const volumeL = cleanMetrics.effectiveLiters;
     const l = cleanMetrics.lengthCm || 0;
@@ -365,13 +369,13 @@ export function GlobalAquaAssistant() {
     const filterVal = tank.equipment?.filter || '未设过滤';
     const heaterVal = tank.equipment?.heater ? '有加热棒' : '无加热棒';
     const oxygenVal = tank.equipment?.oxygen ? '有增氧' : '无增氧';
-    const stockedProfiles = (tank.fishes || [])
-      .map((item) => {
-        const sp = fishData.find((f) => f.id === item.fishId);
+    const stockedProfiles = ids
+      .map((fishId) => {
+        const sp = fishData.find((f) => f.id === fishId);
         if (!sp) return null;
         return {
           sp,
-          qty: item.quantity || 1,
+          qty: qtyByFishId.get(fishId) || 1,
           clean: getCleanSpeciesProfile(sp, isEn),
         };
       })
@@ -559,8 +563,19 @@ export function GlobalAquaAssistant() {
                   <h2 className="text-[15px] font-bold tracking-tight text-slate-900">
                     {isEn ? 'Aqua Care Advisor' : 'Aqua 养鱼顾问'}
                   </h2>
-                  <p className="text-[11px] text-slate-500">
-                    {isEn ? 'Practical fishkeeping help anywhere' : '全站随时呼出 · 大白话养鱼解答'}
+                  <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    {tankDiagnosis ? (
+                      <>
+                        <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+                        <span className="truncate max-w-[230px]">
+                          {isEn
+                            ? `Linked: ${tankDiagnosis.tankName} · ${tankDiagnosis.summaryLine}`
+                            : `${tankDiagnosis.tankName} · ${tankDiagnosis.summaryLine}`}
+                        </span>
+                      </>
+                    ) : (
+                      <span>{isEn ? 'Practical fishkeeping help anywhere' : '全站随时呼出 · 结合档案解答'}</span>
+                    )}
                   </p>
                 </div>
               </div>

@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { Aquarium, Fish } from '../../types';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
 import { evaluateTankStockingLoad } from '../../services/aquarium/tank-space-standard.service';
-import { getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../../lib/speciesVisual';
 import { getLocalDayKey } from '../../services/diagnosis/diagnosis-records.service';
+import {
+  evaluateTankCompatibility,
+  type TankCompatibilityRule,
+} from '../../services/compatibility/compatibility.service';
 
 export interface TankHealthDashboardProps {
   aquarium: Aquarium;
@@ -18,31 +21,30 @@ export interface TankHealthDashboardProps {
 type StockEntry = {
   fish: Fish;
   quantity: number;
+  tempMin: number | null;
+  tempMax: number | null;
 };
 
-type ConflictSummary = {
-  safeGroup: StockEntry[];
-  riskyGroup: StockEntry[];
-  badgeText: string;
-  headline: string;
-  subline: string;
-  ctaLabel: string;
+type AdviceItem = {
+  id: string;
+  tone: 'high' | 'mid' | 'ok';
+  badge: string;
+  title: string;
+  copy: string;
+  askLabel?: string;
+  askPrompt?: string;
 };
 
 const TURTLE_OR_PREDATOR_REGEX = /龟|鳖|蟹|螯虾|龙虾|鳄|雷龙|地图|罗汉|鹦鹉|招财|银龙|红龙|虎鱼|狗头|潜水艇|斗鱼/;
 const SCHOOLING_REGEX = /红绿灯|宝莲灯|蓝眼灯|三角灯|红鼻剪刀|黑莲灯|樱桃灯|斑马|白云金丝|鼠鱼|熊猫鼠|咖啡鼠|金苔鼠|灯鱼/;
 
 function isPredatorOrTurtle(fish: Fish): boolean {
-  const text = `${fish.name} ${fish.category || ''} ${fish.housingReason || ''}`;
+  const text = `${fish.name} ${fish.category || ''}`;
   return (
     TURTLE_OR_PREDATOR_REGEX.test(text) ||
     fish.housingMode === '建议单养' ||
     getCleanSpeciesProfile(fish).temperamentKey === 'aggressive'
   );
-}
-
-function isSmallPeacefulFish(fish: Fish): boolean {
-  return !isPredatorOrTurtle(fish) && getCleanSpeciesProfile(fish).temperamentKey === 'peaceful';
 }
 
 export function TankHealthDashboardCard({
@@ -52,6 +54,13 @@ export function TankHealthDashboardCard({
   onOpenAquarium,
   onOpenSpecies,
 }: TankHealthDashboardProps) {
+  const baseTemp = Number(aquarium.targetTemperature) || 0;
+  const [previewTemp, setPreviewTemp] = useState<number>(baseTemp || 24);
+
+  useEffect(() => {
+    setPreviewTemp(Number(aquarium.targetTemperature) || 24);
+  }, [aquarium.id, aquarium.targetTemperature]);
+
   const report = useMemo(() => {
     // 1. Aggregate stocked species
     const qtyMap = new Map<string, number>();
@@ -61,453 +70,665 @@ export function TankHealthDashboardCard({
     const entries: StockEntry[] = [];
     qtyMap.forEach((quantity, fishId) => {
       const fish = fishData.find((f) => f.id === fishId);
-      if (fish) entries.push({ fish, quantity });
+      if (!fish) return;
+      const r = getCleanSpeciesProfile(fish).tempRange;
+      entries.push({
+        fish,
+        quantity,
+        tempMin: r ? r.min : null,
+        tempMax: r ? r.max : null,
+      });
     });
 
     const totalCount = entries.reduce((sum, e) => sum + e.quantity, 0);
 
-    // 2. Unified effective water volume & real stocking load (matches /aquarium Care page)
+    // 2. Unified volume & stocking load
     const cleanMetrics = getCleanTankMetrics(aquarium);
     const volumeL = cleanMetrics.effectiveLiters;
     const spaceLoad = evaluateTankStockingLoad(aquarium, fishData);
-    const isCrowded = spaceLoad?.status === 'overloaded' || spaceLoad?.status === 'near_full';
+    const isOverloaded = spaceLoad?.status === 'overloaded';
+    const isNearFull = spaceLoad?.status === 'near_full';
 
-    // 3. Detect high-risk conflicts (e.g. turtle/predator + peaceful small fish)
-    const riskyEntries = entries.filter((e) => isPredatorOrTurtle(e.fish));
-    const safeEntries = entries.filter((e) => !isPredatorOrTurtle(e.fish));
-    const hasMixedConflict =
-      riskyEntries.length > 0 && (safeEntries.length > 0 || riskyEntries.length > 1);
+    // 3. Temperature overlap calculation (using interactive previewTemp)
+    const tempEntries = entries.filter(
+      (e): e is StockEntry & { tempMin: number; tempMax: number } =>
+        e.tempMin !== null && e.tempMax !== null,
+    );
+    const overlapMin = tempEntries.length > 0 ? Math.max(...tempEntries.map((e) => e.tempMin)) : 22;
+    const overlapMax = tempEntries.length > 0 ? Math.min(...tempEntries.map((e) => e.tempMax)) : 26;
+    const hasTempOverlap = tempEntries.length === 0 || overlapMin <= overlapMax;
+    const suggestedTemp = hasTempOverlap
+      ? Math.round((overlapMin + overlapMax) / 2)
+      : null;
 
-    let conflict: ConflictSummary | null = null;
-    if (hasMixedConflict) {
-      const primaryRisk = riskyEntries[0].fish;
-      const isTurtle = /龟|鳖/.test(`${primaryRisk.name} ${primaryRisk.category}`);
-      const badgeText = isEn
-        ? isTurtle ? 'Predation risk' : 'Aggression risk'
-        : isTurtle ? '捕食风险' : '追咬风险';
-      const headline = isEn
-        ? `${primaryRisk.name} puts tankmates at risk`
-        : `${primaryRisk.name}${isTurtle ? '咬鱼' : '混养冲突'}是头号高危项`;
-      const subline = isEn
-        ? `Separating ${primaryRisk.name} lifts your tank score immediately.`
-        : `给${primaryRisk.name}单独分缸后，整缸健康分可大幅提升`;
-      conflict = {
-        safeGroup: safeEntries.length > 0 ? safeEntries : [riskyEntries[1]].filter(Boolean),
-        riskyGroup: safeEntries.length > 0 ? riskyEntries : [riskyEntries[0]],
-        badgeText,
-        headline,
-        subline,
-        ctaLabel: isEn ? `Separate ${primaryRisk.name} in My Tank` : `去鱼缸为${primaryRisk.name}分缸`,
-      };
-    }
+    const currentTemp = previewTemp;
+    const outOfTempEntries = tempEntries.filter(
+      (e) => currentTemp < e.tempMin || currentTemp > e.tempMax,
+    );
+    const hasTempIssue = tempEntries.length > 0 && (outOfTempEntries.length > 0 || !hasTempOverlap);
 
-    // 4. Temperature comfort window intersection (via unified clean-profile)
-    const currentTemp = Number(aquarium.targetTemperature) || 0;
-    const tempRanges = entries
-      .map((e) => {
-        const r = getCleanSpeciesProfile(e.fish).tempRange;
-        return r ? ([r.min, r.max] as [number, number]) : null;
-      })
-      .filter((r): r is [number, number] => Boolean(r));
+    const tempDirection = (() => {
+      if (outOfTempEntries.length === 0) return 'ok' as const;
+      return currentTemp > outOfTempEntries[0].tempMax ? ('high' as const) : ('low' as const);
+    })();
 
-    const safeMin = tempRanges.length > 0 ? Math.max(...tempRanges.map((r) => r[0])) : 22;
-    const safeMax = tempRanges.length > 0 ? Math.min(...tempRanges.map((r) => r[1])) : 26;
-    const validOverlap = safeMin <= safeMax;
-    const comfortMin = validOverlap ? safeMin : 22;
-    const comfortMax = validOverlap ? safeMax : 25;
+    // 4. Canonical compatibility engine evaluation (deduped by rule.code so duplicate warnings collapse!)
+    const nonTempBlocking: TankCompatibilityRule[] = [];
+    const nonTempWarnings: TankCompatibilityRule[] = [];
+    const seenCodes = new Set<string>();
+    const isTempRule = (code: string) => /temp|temperature/i.test(code);
+    const collect = (bucket: TankCompatibilityRule[], rule: TankCompatibilityRule) => {
+      if (isTempRule(rule.code)) return;
+      if (seenCodes.has(rule.code)) return;
+      seenCodes.add(rule.code);
+      bucket.push(rule);
+    };
 
-    let tempStatus: 'ok' | 'edge_high' | 'edge_low' | 'out_high' | 'out_low' | 'unset' = 'unset';
-    let tempHint = isEn ? 'Temperature not set' : '暂未设置目标水温';
-    if (currentTemp > 0) {
-      if (currentTemp > comfortMax) {
-        tempStatus = 'out_high';
-        tempHint = isEn ? `Current ${currentTemp}°C · Too warm` : `当前 ${currentTemp}°C · 偏高`;
-      } else if (currentTemp < comfortMin) {
-        tempStatus = 'out_low';
-        tempHint = isEn ? `Current ${currentTemp}°C · Too cool` : `当前 ${currentTemp}°C · 偏低`;
-      } else if (currentTemp >= comfortMax && comfortMax - comfortMin >= 2) {
-        tempStatus = 'edge_high';
-        tempHint = isEn ? `Current ${currentTemp}°C · At upper limit` : `当前 ${currentTemp}°C · 踩上限`;
-      } else if (currentTemp <= comfortMin && comfortMax - comfortMin >= 2) {
-        tempStatus = 'edge_low';
-        tempHint = isEn ? `Current ${currentTemp}°C · At lower limit` : `当前 ${currentTemp}°C · 踩下限`;
-      } else {
-        tempStatus = 'ok';
-        tempHint = isEn ? `Current ${currentTemp}°C · Ideal` : `当前 ${currentTemp}°C · 舒适`;
+    if (entries.length >= 2) {
+      const residents = entries.map((e) => ({
+        species: e.fish,
+        record: { quantity: e.quantity },
+      }));
+      for (let i = 0; i < residents.length; i += 1) {
+        const res = evaluateTankCompatibility({
+          tank: aquarium,
+          scope: 'tank',
+          intent: 'record_existing',
+          existingSpecies: residents.filter((_, idx) => idx !== i),
+          candidateSpecies: residents[i].species,
+          candidateQuantity: residents[i].record.quantity,
+        });
+        for (const r of res.blockingRules) collect(nonTempBlocking, r);
+        for (const r of res.warningRules) collect(nonTempWarnings, r);
       }
     }
 
-    // 5. Schooling check
+    // Fallback check for clear turtle / predator mix only if engine had no non-temp blocking rules
+    const riskyEntries = entries.filter((e) => isPredatorOrTurtle(e.fish));
+    const safeEntries = entries.filter((e) => !isPredatorOrTurtle(e.fish));
+    const hasBehaviorConflict =
+      nonTempBlocking.length > 0 ||
+      (riskyEntries.length > 0 && (safeEntries.length > 0 || riskyEntries.length > 1));
+
+    // 5. Equipment & water change check
+    const filterLabel = (aquarium.equipment?.filter || '').trim();
+    const hasFilter = Boolean(filterLabel) && !/无|未设置|没有|none/i.test(filterLabel);
+    const hasHeater = Boolean(aquarium.equipment?.heater);
+    const needsHeater = hasTempOverlap && tempEntries.length > 0 && overlapMin >= 22;
+    const equipmentWarnings: string[] = [];
+    if (totalCount > 0 && !hasFilter) {
+      equipmentWarnings.push(isEn ? 'Missing filter' : '缺过滤设备');
+    }
+    if (totalCount > 0 && needsHeater && !hasHeater) {
+      equipmentWarnings.push(isEn ? 'No heater for warm-water fish' : '喜温鱼缺加热棒');
+    }
+
     const lonelySchoolers = entries.filter(
       (e) => SCHOOLING_REGEX.test(e.fish.name) && e.quantity < 5,
     );
 
-    // 6. Water change status
-    let waterChangeNote = isEn ? 'No water change logged' : '暂未记录换水';
-    let waterChangeGood = false;
+    let waterChangeNote = isEn ? 'No log' : '暂未记录换水';
     if (aquarium.lastWaterChangeDate) {
       const last = new Date(aquarium.lastWaterChangeDate);
       if (Number.isFinite(last.getTime())) {
         const now = new Date();
         if (getLocalDayKey(last) === getLocalDayKey(now)) {
           waterChangeNote = isEn ? 'Changed today' : '今日已换水';
-          waterChangeGood = true;
         } else {
           const days = Math.max(1, Math.floor((now.getTime() - last.getTime()) / 86_400_000));
-          waterChangeNote = isEn ? `Changed ${days}d ago` : `${days}天前换水`;
-          waterChangeGood = days <= 10;
+          waterChangeNote = isEn ? `${days}d ago` : `${days} 天前换水`;
         }
       }
     }
 
-    // 7. Unified space assessment (matches evaluateTankStockingLoad on /aquarium)
-    const spaceNote =
+    // 6. Clean, human-readable deduplicated advice list
+    const adviceItems: AdviceItem[] = [];
+
+    if (hasBehaviorConflict) {
+      const primary = nonTempBlocking[0];
+      const riskFish = riskyEntries[0]?.fish;
+      adviceItems.push({
+        id: 'compat-block',
+        tone: 'high',
+        badge: isEn ? 'Priority' : '优先',
+        title: primary
+          ? primary.title
+          : riskFish
+            ? (isEn ? `Separate ${riskFish.name}` : `建议将${riskFish.name}分缸`)
+            : (isEn ? 'Resolve tankmate conflict' : '优先处理混养冲突'),
+        copy: primary
+          ? primary.evidence.replace(/候选物种/g, '缸内物种')
+          : isEn
+            ? 'Keeping aggressive or predatory species with peaceful tankmates carries ongoing injury risk.'
+            : '攻击性或捕食性较强的生物与温和鱼同缸容易发生追咬或受伤，建议尽快分缸。',
+        askLabel: isEn ? 'Ask Aqua how to separate safely' : '问 Aqua 怎么安排分缸',
+        askPrompt: isEn
+          ? `How should I separate conflicting species in "${aquarium.name}"?`
+          : `「${aquarium.name}」有混养冲突，怎么安排分缸最稳妥？`,
+      });
+    }
+
+    if (!hasTempOverlap && tempEntries.length >= 2) {
+      adviceItems.push({
+        id: 'temp-conflict',
+        tone: 'high',
+        badge: isEn ? 'Priority' : '优先',
+        title: isEn ? 'Incompatible temperature needs' : '缸内生物适温无交集',
+        copy: isEn
+          ? 'These species cannot share a single comfortable temperature. Consider grouping them into separate tanks.'
+          : '当前鱼种的适温区间没有交集，单一水温无法同时照顾，建议按冷暖分开饲养。',
+        askLabel: isEn ? 'Ask Aqua how to split by temperature' : '问 Aqua 怎么按水温分缸',
+        askPrompt: isEn
+          ? `Which fish in "${aquarium.name}" have conflicting temperature ranges?`
+          : `「${aquarium.name}」哪些鱼适温冲突，怎么分缸最稳？`,
+      });
+    } else if (outOfTempEntries.length > 0 && suggestedTemp !== null) {
+      const affectedNames = outOfTempEntries.map((e) => e.fish.name).join('、');
+      const isWarm = tempDirection === 'high';
+      adviceItems.push({
+        id: 'temp-adjust',
+        tone: 'high',
+        badge: isEn ? 'Priority' : '优先',
+        title: isEn ? `Adjust water temp to ${suggestedTemp}°C` : `把水温调到 ${suggestedTemp}°C`,
+        copy: isEn
+          ? `${affectedNames} ${outOfTempEntries.length > 1 ? 'are' : 'is'} outside comfort range at ${currentTemp}°C. Shift ~1°C per day so all ${entries.length} species stay comfortable without separating.`
+          : `${affectedNames}不在当前 ${currentTemp}°C 的舒适范围内。每天微调约 1°C 即可同时照顾 ${entries.length} 种鱼，不用分缸。`,
+        askLabel: isEn
+          ? `Ask Aqua how to ${isWarm ? 'cool' : 'warm'} safely`
+          : `问 Aqua 怎么安全${isWarm ? '降温' : '升温'}`,
+        askPrompt: isEn
+          ? `How do I safely adjust "${aquarium.name}" from ${currentTemp}°C to ${suggestedTemp}°C?`
+          : `怎么安全把「${aquarium.name}」从 ${currentTemp}°C 调到 ${suggestedTemp}°C？`,
+      });
+    }
+
+    if (equipmentWarnings.length > 0) {
+      adviceItems.push({
+        id: 'equipment',
+        tone: 'high',
+        badge: isEn ? 'Priority' : '优先',
+        title: isEn ? `Basic gear: ${equipmentWarnings[0]}` : `补齐基础设备：${equipmentWarnings[0]}`,
+        copy: isEn
+          ? `Adding ${equipmentWarnings.join(' and ')} helps keep water quality and temperature steady.`
+          : `当前配置提示${equipmentWarnings.join('、')}，完善后能明显降低水质波动与应激风险。`,
+        askLabel: isEn ? 'Ask Aqua for gear recommendations' : '问 Aqua 配什么规格合适',
+        askPrompt: isEn
+          ? `What filter or heater fits a ${volumeL > 0 ? `${volumeL}L ` : ''}tank?`
+          : `${volumeL > 0 ? `${volumeL}L 缸` : '我这口缸'}该配什么过滤或加热棒？`,
+      });
+    }
+
+    // Add concise non-temp engine warnings (deduped)
+    const lengthWarn = nonTempWarnings.find((w) => /length|size|volume|space/i.test(w.code));
+    if (lengthWarn || isOverloaded || isNearFull) {
+      adviceItems.push({
+        id: 'space',
+        tone: isOverloaded ? 'high' : 'mid',
+        badge: isOverloaded ? (isEn ? 'Priority' : '优先') : (isEn ? 'Watch' : '留意'),
+        title: isOverloaded
+          ? (isEn ? 'Tank stocking is crowded' : '缸内密度偏高')
+          : (isEn ? 'Avoid adding many more fish' : '暂缓大幅加鱼'),
+        copy: isEn
+          ? `${volumeL > 0 ? `${volumeL}L` : 'Current tank'} is slightly tight for horizontal swimming; keep current ${totalCount} livestock steady or add slowly.`
+          : `${volumeL > 0 ? `${volumeL}L ` : ''}缸体横向活动空间略紧，现有 ${totalCount} 条生物够用，后续如需补鱼建议少量分批。`,
+      });
+    }
+
+    if (lonelySchoolers.length > 0 && adviceItems.length < 3) {
+      const target = lonelySchoolers[0];
+      adviceItems.push({
+        id: 'schooling',
+        tone: 'mid',
+        badge: isEn ? 'Watch' : '留意',
+        title: isEn ? `${target.fish.name} prefers a small group` : `${target.fish.name}数量偏少`,
+        copy: isEn
+          ? `Only ${target.quantity} recorded. Schooling fish feel calmer in groups of 5+ when tank space allows.`
+          : `目前仅记录 ${target.quantity} 条，群游鱼在空间允许下凑到 5 条以上会更有安全感。`,
+      });
+    }
+
+    // All good fallback row
+    if (adviceItems.length === 0) {
+      adviceItems.push({
+        id: 'all-good',
+        tone: 'ok',
+        badge: isEn ? 'Healthy' : '正常',
+        title:
+          tempEntries.length > 0
+            ? (isEn ? `Keep temperature at ${currentTemp}°C` : `保持 ${currentTemp}°C 即可`)
+            : (isEn ? 'Tank setup looks balanced' : '当前配置与混养状态良好'),
+        copy:
+          entries.length === 0
+            ? (isEn ? 'Empty tank is ready. Add species to get tailored advice.' : '当前为空缸，加入鱼种后会自动生成针对性体检建议。')
+            : (isEn
+                ? `All ${entries.length} species fit well together. Keep water changes consistent (${waterChangeNote}).`
+                : `缸内 ${entries.length} 种生物当前适配良好，保持规律换水（${waterChangeNote}）并留意新鱼检疫即可。`),
+      });
+    }
+
+    // 7. Verdict Hero copy (truthful, never recommends separating when temp is the real fix!)
+    const priorityCount = adviceItems.filter((i) => i.tone === 'high').length;
+    let heroTone: 'warn' | 'ok' = priorityCount > 0 ? 'warn' : 'ok';
+    let heroBadge =
+      priorityCount > 0
+        ? (isEn ? `${priorityCount} priority fix${priorityCount > 1 ? 'es' : ''}` : `优先调整 ${priorityCount} 项`)
+        : (isEn ? 'Well balanced' : '整体适配良好');
+    let heroTitle = '';
+    let heroDesc = '';
+
+    if (entries.length === 0) {
+      heroTone = 'ok';
+      heroBadge = isEn ? 'Ready' : '空缸就绪';
+      heroTitle = isEn ? 'Empty tank ready for setup' : '空缸准备就绪，可以开始挑鱼';
+      heroDesc = isEn
+        ? 'Confirm tank size and target temperature, then pick compatible species.'
+        : '确认好缸体尺寸与目标水温后，就可以挑选适配的鱼种入缸。';
+    } else if (hasBehaviorConflict) {
+      const top = adviceItems[0];
+      heroTitle = top.title;
+      heroDesc = top.copy;
+    } else if (!hasTempOverlap && tempEntries.length >= 2) {
+      heroTitle = isEn ? 'Separate cold- and warm-water species' : '缸内生物适温无交集，建议按冷暖分缸';
+      heroDesc = isEn
+        ? 'No single water temperature keeps every species in this tank comfortable.'
+        : '当前生物没有共同舒适水温区间，单一温度无法兼顾所有成员。';
+    } else if (outOfTempEntries.length > 0 && suggestedTemp !== null) {
+      const affectedNames = outOfTempEntries.map((e) => e.fish.name).join('、');
+      heroTitle = isEn
+        ? `Adjust temp to ${suggestedTemp}°C to fit all ${entries.length} species`
+        : `把水温调到 ${suggestedTemp}°C，${entries.length} 种鱼都能兼顾`;
+      heroDesc = isEn
+        ? `Current ${currentTemp}°C is ${tempDirection === 'high' ? 'above' : 'below'} comfort range for ${affectedNames}. No need to separate fish.`
+        : `当前 ${currentTemp}°C ${tempDirection === 'high' ? '超出' : '低于'} ${affectedNames} 的舒适区间，不必急着分缸，微调水温即可化解冲突。`;
+    } else if (equipmentWarnings.length > 0) {
+      heroTitle = isEn ? `Add ${equipmentWarnings[0].toLowerCase()}` : `先补齐「${equipmentWarnings[0]}」`;
+      heroDesc = isEn
+        ? 'Livestock compatibility looks fine; stabilizing basic equipment comes first.'
+        : '缸内生物相处基本稳定，先补齐基础设备更能保证长期健康。';
+    } else {
+      heroTitle = isEn
+        ? `${currentTemp}°C suits all ${entries.length} species well`
+        : `${currentTemp}°C 刚刚好，${entries.length} 种鱼都能安心共处`;
+      heroDesc = isEn
+        ? `Temperature stays within the shared ${overlapMin}–${overlapMax}°C window. ${waterChangeNote}.`
+        : `当前水温落在 ${overlapMin}–${overlapMax}°C 共同舒适区内，无需分缸；${waterChangeNote}。`;
+    }
+
+    const tempKpiVal =
+      tempEntries.length === 0
+        ? (baseTemp > 0 ? `${currentTemp}°C` : isEn ? 'Unset' : '未设置')
+        : hasTempIssue
+          ? `${currentTemp}°C ${tempDirection === 'high' ? (isEn ? 'High' : '偏高') : (isEn ? 'Low' : '偏低')}`
+          : `${currentTemp}°C ${isEn ? 'Ideal' : '舒适'}`;
+
+    const spaceKpiVal =
       volumeL > 0
-        ? totalCount === 0
-          ? isEn ? `${volumeL}L empty tank` : `${volumeL}L 空缸待入鱼`
-          : spaceLoad?.status === 'overloaded'
-            ? isEn ? `${volumeL}L · Crowded` : `${volumeL}L 密度偏高`
-            : spaceLoad?.status === 'near_full'
-              ? isEn ? `${volumeL}L · Near limit` : `${volumeL}L 空间偏紧`
-              : isEn ? `${volumeL}L · Spacious` : `${volumeL}L 空间充裕`
-        : isEn ? 'Tank size unset' : '未填鱼缸尺寸';
+        ? isOverloaded
+          ? `${volumeL}L ${isEn ? 'Tight' : '偏挤'}`
+          : isNearFull
+            ? `${volumeL}L ${isEn ? 'Snug' : '偏紧'}`
+            : `${volumeL}L ${isEn ? 'Good' : '充裕'}`
+        : (isEn ? 'Unset' : '未填尺寸');
 
-    // 8. Honest health score (0-100)
-    let score = 96;
-    if (conflict) score -= 28;
-    if (spaceLoad?.status === 'overloaded') score -= 12;
-    else if (spaceLoad?.status === 'near_full') score -= 6;
-    if (tempStatus === 'out_high' || tempStatus === 'out_low') score -= 14;
-    else if (tempStatus === 'edge_high' || tempStatus === 'edge_low') score -= 6;
-    if (lonelySchoolers.length > 0) score -= 5;
-    if (volumeL === 0) score -= 5;
-    if (!waterChangeGood && totalCount > 0) score -= 4;
-    score = Math.max(28, Math.min(98, score));
-
-    const projectedScore = conflict ? Math.min(96, score + 28) : score;
-    const scoreTone: 'red' | 'amber' | 'green' =
-      score < 60 ? 'red' : score < 82 ? 'amber' : 'green';
-    const scoreTag =
-      scoreTone === 'red'
-        ? (isEn ? 'Urgent' : '需尽快处理')
-        : scoreTone === 'amber'
-          ? (isEn ? 'Attention' : '需微调')
-          : (isEn ? 'Healthy' : '状态良好');
-
-    const headline = conflict
-      ? conflict.headline
-      : entries.length === 0
-        ? (isEn ? 'Empty tank ready for setup' : '空缸准备就绪，可以开始挑鱼')
-        : tempStatus === 'out_high' || tempStatus === 'out_low'
-          ? (isEn ? 'Adjust water temperature first' : '优先微调当前水温')
-          : lonelySchoolers.length > 0
-            ? (isEn ? `${lonelySchoolers[0].fish.name} prefers a small group` : `整体稳定，${lonelySchoolers[0].fish.name}偏孤单`)
-            : (isEn ? 'Your tank balance looks great' : '整缸配置与混养状态良好');
-
-    const subline = conflict
-      ? (isEn
-          ? `Separating ${conflict.riskyGroup[0].fish.name} lifts score to ${projectedScore}`
-          : `给${conflict.riskyGroup[0].fish.name}分缸后，整缸健康分可升至 ${projectedScore} 分`)
-      : entries.length === 0
-        ? (isEn ? 'Set tank size and temp, then explore compatible beginner fish.' : '确认尺寸与水温后，就可以挑选适配的新手鱼入缸。')
-        : (isEn ? `${volumeL > 0 ? `${volumeL}L · ` : ''}${totalCount} livestock · ${waterChangeNote}` : `${spaceNote} · ${waterChangeNote}`);
-
-    // 9. Dynamic natural follow-up chips (these trigger real focused AI answers)
-    const followUps: string[] = [];
-    if (conflict) {
-      const riskName = conflict.riskyGroup[0].fish.name;
-      followUps.push(
-        isEn ? `How do I set up a separate tank for ${riskName}?` : `${riskName}单独开缸要准备什么？`,
-      );
-    }
-    if (tempStatus === 'edge_high' || tempStatus === 'out_high') {
-      const target = Math.max(comfortMin, comfortMax - 1);
-      followUps.push(
-        isEn ? `How do I safely lower temp to ${target}°C?` : `怎么安全把水温降到 ${target}°C？`,
-      );
-    }
-    if (lonelySchoolers.length > 0) {
-      const name = lonelySchoolers[0].fish.name;
-      followUps.push(
-        isCrowded
-          ? (isEn
-              ? `${name} needs buddies but ${volumeL}L is tight — what should I do?`
-              : `${name}缺同伴但 ${volumeL > 0 ? `${volumeL}L缸` : '这口缸'}偏挤，怎么调整？`)
-          : (isEn
-              ? `How many ${name} fit comfortably in ${volumeL || 35}L?`
-              : `${volumeL > 0 ? `${volumeL}L缸` : '我这口缸'}补几条${name}合适？`),
-      );
-    }
-    if (followUps.length < 2) {
-      followUps.push(
-        isEn ? `What weekly maintenance routine fits ${aquarium.name}?` : `「${aquarium.name}」每周怎么换水喂食最省心？`,
-      );
-    }
+    const ctaLabel =
+      entries.length > 0 && hasTempOverlap && outOfTempEntries.length > 0 && suggestedTemp !== null
+        ? (isEn ? `Set tank temp to ${suggestedTemp}°C` : `去鱼缸将水温设为 ${suggestedTemp}°C`)
+        : hasBehaviorConflict
+          ? (isEn ? 'Manage tankmates in My Tank' : '去鱼缸调整分缸')
+          : (isEn ? `Open "${aquarium.name}"` : `去「${aquarium.name}」查看配置`);
 
     return {
       entries,
+      tempEntries,
       totalCount,
       volumeL,
-      conflict,
+      overlapMin,
+      overlapMax,
+      hasTempOverlap,
+      suggestedTemp,
       currentTemp,
-      comfortMin,
-      comfortMax,
-      tempStatus,
-      tempHint,
-      lonelySchoolers,
-      waterChangeNote,
-      waterChangeGood,
-      spaceNote,
-      score,
-      scoreTone,
-      scoreTag,
-      headline,
-      subline,
-      followUps: followUps.slice(0, 3),
+      outOfTempEntries,
+      hasTempIssue,
+      adviceItems: adviceItems.slice(0, 3),
+      heroTone,
+      heroBadge,
+      heroTitle,
+      heroDesc,
+      tempKpiVal,
+      tempKpiTone: hasTempIssue ? 'warn' : 'good',
+      spaceKpiVal,
+      spaceKpiTone: isOverloaded ? 'warn' : isNearFull ? 'caution' : 'good',
+      memberKpiVal: hasBehaviorConflict
+        ? (isEn ? `${entries.length} species · Check` : `${entries.length} 种 · 有冲突`)
+        : (isEn ? `${entries.length} species · Calm` : `${entries.length} 种 · 温和`),
+      memberKpiTone: hasBehaviorConflict ? 'warn' : 'good',
+      ctaLabel,
     };
-  }, [aquarium, isEn]);
+  }, [aquarium, isEn, previewTemp]);
 
-  // Ruler coordinates (scale 18°C to 30°C)
-  const scaleMin = 18;
-  const scaleMax = 30;
-  const clampPct = (val: number) => Math.max(0, Math.min(100, ((val - scaleMin) / (scaleMax - scaleMin)) * 100));
-  const safeLeftPct = clampPct(report.comfortMin);
-  const safeWidthPct = Math.max(8, clampPct(report.comfortMax) - safeLeftPct);
-  const pinPct = report.currentTemp > 0 ? clampPct(report.currentTemp) : null;
+  // Dynamic chart scale covering all species ranges + previewTemp
+  const scaleMin = useMemo(() => {
+    const mins = report.tempEntries.map((e) => e.tempMin);
+    const rawMin = mins.length > 0 ? Math.min(...mins, report.currentTemp) : 18;
+    return Math.min(18, Math.floor(rawMin / 2) * 2);
+  }, [report.tempEntries, report.currentTemp]);
 
-  const ringCircumference = 2 * Math.PI * 30;
-  const ringDash = (report.score / 100) * ringCircumference;
-  const ringColor =
-    report.scoreTone === 'red' ? '#EF4444' : report.scoreTone === 'amber' ? '#F59E0B' : '#10B981';
+  const scaleMax = useMemo(() => {
+    const maxs = report.tempEntries.map((e) => e.tempMax);
+    const rawMax = maxs.length > 0 ? Math.max(...maxs, report.currentTemp) : 30;
+    return Math.max(30, Math.ceil(rawMax / 2) * 2);
+  }, [report.tempEntries, report.currentTemp]);
+
+  const toPct = (v: number) =>
+    Math.max(0, Math.min(100, ((v - scaleMin) / Math.max(1, scaleMax - scaleMin)) * 100));
+
+  const targetLinePct = toPct(report.currentTemp);
+  const overlapLeftPct = toPct(report.overlapMin);
+  const overlapWidthPct = Math.max(0, toPct(report.overlapMax) - overlapLeftPct);
+  const midTickA = Math.round(scaleMin + (scaleMax - scaleMin) / 3);
+  const midTickB = Math.round(scaleMin + ((scaleMax - scaleMin) * 2) / 3);
 
   return (
-    <div
-      data-testid="tank-health-dashboard-card"
-      className="w-full rounded-[24px] bg-gradient-to-b from-[#FFFFFF] via-[#FAFDFE] to-[#F4F8FA] p-4 ring-1 ring-[#162A33]/[0.07] shadow-[0_12px_32px_-16px_rgba(22,42,51,0.14)]"
-    >
-      {/* 1. Score Ring + Primary Verdict */}
-      <div className="flex items-center gap-3.5">
-        <div className="relative h-[72px] w-[72px] shrink-0">
-          <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-            <circle cx="36" cy="36" r="30" fill="none" stroke="#E8F0F3" strokeWidth="4.5" />
-            <circle
-              cx="36"
-              cy="36"
-              r="30"
-              fill="none"
-              stroke={ringColor}
-              strokeWidth="4.5"
-              strokeLinecap="round"
-              strokeDasharray={`${ringDash} ${ringCircumference}`}
-              transform="rotate(-90 36 36)"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[24px] font-extralight leading-none tracking-tight text-[#162A33] tabular-nums">
-              {report.score}
-            </span>
-            <span
-              className="mt-1 text-[9.5px] font-semibold leading-none"
-              style={{ color: ringColor }}
-            >
-              {report.scoreTag}
-            </span>
-          </div>
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-serif text-[15.5px] font-bold leading-snug text-[#162A33]">
-            {report.headline}
-          </h3>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B828C]">
-            {report.subline}
-          </p>
-        </div>
-      </div>
-
-      {/* 2. Visual Species Relationship Graph */}
-      {report.entries.length > 0 && (
-        <div className="mt-4 border-t border-[#162A33]/[0.06] pt-3.5">
-          <div className="mb-2.5 flex items-center justify-between text-[11px]">
-            <span className="font-medium text-[#7B929C]">
-              {isEn ? 'Tankmate relationship' : '缸内生物关系图'}
-            </span>
-            <span className={report.conflict ? 'font-semibold text-rose-600' : 'font-medium text-emerald-600'}>
-              {report.conflict
-                ? (isEn ? '1 high-risk conflict' : '1 处高危冲突')
-                : (isEn ? 'Compatible group' : '相处融洽')}
-            </span>
-          </div>
-
-          {report.conflict ? (
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#0EA5E9]/18 bg-[#F4F9FC] px-2.5 py-2">
-                {report.conflict.safeGroup.slice(0, 3).map(({ fish, quantity }) => (
-                  <button
-                    key={fish.id}
-                    type="button"
-                    onClick={() => onOpenSpecies?.(fish.id)}
-                    className="flex flex-col items-center gap-1 text-center transition hover:opacity-80 cursor-pointer"
-                  >
-                    <img
-                      src={getSpeciesVisualSources(fish).thumbnail}
-                      alt={fish.name}
-                      className={`h-6 w-8 rounded-md object-contain ${getSpeciesImageSurfaceClass(fish)} ${getSpeciesImageClass(fish)}`}
-                    />
-                    <span className="max-w-[60px] truncate text-[10px] font-medium text-[#35505B]">
-                      {fish.name} ×{quantity}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex min-w-[68px] flex-1 flex-col items-center gap-1">
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 whitespace-nowrap">
-                  ⚡ {report.conflict.badgeText}
-                </span>
-                <div className="w-full border-t-[1.5px] border-dashed border-rose-400" />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 px-2.5 py-2">
-                {report.conflict.riskyGroup.slice(0, 2).map(({ fish, quantity }) => (
-                  <button
-                    key={fish.id}
-                    type="button"
-                    onClick={() => onOpenSpecies?.(fish.id)}
-                    className="flex flex-col items-center gap-1 text-center transition hover:opacity-80 cursor-pointer"
-                  >
-                    <img
-                      src={getSpeciesVisualSources(fish).thumbnail}
-                      alt={fish.name}
-                      className={`h-6 w-8 rounded-md object-contain ${getSpeciesImageSurfaceClass(fish)} ${getSpeciesImageClass(fish)}`}
-                    />
-                    <span className="max-w-[60px] truncate text-[10px] font-semibold text-rose-800">
-                      {fish.name} ×{quantity}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#0EA5E9]/15 bg-[#F4F9FC] px-3 py-2">
-              {report.entries.slice(0, 5).map(({ fish, quantity }) => (
-                <button
-                  key={fish.id}
-                  type="button"
-                  onClick={() => onOpenSpecies?.(fish.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-2 py-1 text-[11px] font-medium text-[#162A33] shadow-2xs transition hover:opacity-80 cursor-pointer"
-                >
-                  <img
-                    src={getSpeciesVisualSources(fish).thumbnail}
-                    alt={fish.name}
-                    className={`h-4 w-5 rounded object-contain ${getSpeciesImageSurfaceClass(fish)} ${getSpeciesImageClass(fish)}`}
-                  />
-                  <span>{fish.name}</span>
-                  <span className="text-[10px] text-[#7B929C] tabular-nums">×{quantity}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 3. Visual Temperature Comfort Ruler */}
-      <div className="mt-4 border-t border-[#162A33]/[0.06] pt-3.5">
-        <div className="mb-2 flex items-center justify-between text-[11px]">
-          <span className="font-medium text-[#7B929C]">
-            {isEn ? 'Temperature comfort zone' : '水温舒适区标尺'}
-          </span>
-          <span
-            className={
-              report.tempStatus === 'out_high' || report.tempStatus === 'out_low'
-                ? 'font-semibold text-rose-600'
-                : report.tempStatus === 'edge_high' || report.tempStatus === 'edge_low'
-                  ? 'font-semibold text-amber-600'
-                  : 'font-medium text-[#0369A1]'
-            }
-          >
-            {report.tempHint}
-          </span>
-        </div>
-
-        <div className="relative my-3 h-2 rounded-full bg-[#E6EFF3]">
-          <div
-            className="absolute bottom-0 top-0 rounded-full bg-gradient-to-r from-[#7DD3FC] to-[#0EA5E9]"
-            style={{ left: `${safeLeftPct}%`, width: `${safeWidthPct}%` }}
-          />
-          {pinPct !== null && (
-            <div
-              className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm"
-              style={{
-                left: `${pinPct}%`,
-                backgroundColor:
-                  report.tempStatus === 'out_high' || report.tempStatus === 'out_low'
-                    ? '#EF4444'
-                    : report.tempStatus === 'edge_high' || report.tempStatus === 'edge_low'
-                      ? '#F59E0B'
-                      : '#0369A1',
-              }}
-              title={`${report.currentTemp}°C`}
-            />
-          )}
-        </div>
-
-        <div className="flex items-center justify-between text-[10px] text-[#7B929C] tabular-nums">
-          <span>{scaleMin}°C</span>
-          <span className="font-medium text-[#0369A1]">
-            {isEn ? `Ideal ${report.comfortMin}–${report.comfortMax}°C` : `共同舒适 ${report.comfortMin}–${report.comfortMax}°C`}
-          </span>
-          <span>{scaleMax}°C</span>
-        </div>
-      </div>
-
-      {/* 4. Compact Space, Water Change & Schooling Strip */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#162A33]/[0.06] pt-3 text-[11px]">
-        <span className="text-[#415963]">
-          <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 align-middle" />
-          {report.spaceNote} · {report.waterChangeNote}
-        </span>
-        {report.lonelySchoolers.length > 0 && (
-          <span className="font-medium text-amber-600">
-            {isEn
-              ? `${report.lonelySchoolers[0].fish.name} needs companions`
-              : `${report.lonelySchoolers[0].fish.name}仅 ${report.lonelySchoolers[0].quantity} 条 · 偏孤单`}
-          </span>
-        )}
-      </div>
-
-      {/* 5. Primary Action Button */}
-      {report.conflict && (
-        <button
-          type="button"
-          onClick={onOpenAquarium}
-          className="mt-3.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#162A33] px-4 text-[12px] font-semibold text-white transition hover:bg-[#1E3F4B] active:scale-[0.98] cursor-pointer"
+    <div data-testid="tank-health-dashboard-card" className="w-full space-y-4">
+      {/* 1. Editorial Verdict Hero */}
+      <div
+        className={`relative overflow-hidden rounded-[22px] border border-[#16343F]/[0.08] bg-gradient-to-br from-white to-[#F7FBFC] p-4 sm:p-5 shadow-[0_8px_26px_-14px_rgba(22,52,63,0.10)]`}
+      >
+        <div
+          className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full blur-2xl"
+          style={{
+            background:
+              report.heroTone === 'ok'
+                ? 'rgba(29, 127, 95, 0.12)'
+                : 'rgba(200, 75, 62, 0.10)',
+          }}
+        />
+        <div
+          className={`relative inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide ${
+            report.heroTone === 'ok' ? 'text-[#1D7F5F]' : 'text-[#C84B3E]'
+          }`}
         >
-          <span>{report.conflict.ctaLabel}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
-      )}
+          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          <span>{report.heroBadge}</span>
+        </div>
 
-      {/* 6. Natural Follow-up Chips */}
-      {report.followUps.length > 0 && (
-        <div className="mt-3.5 border-t border-[#162A33]/[0.06] pt-3">
-          <div className="mb-2 flex items-center gap-1 text-[10.5px] text-[#8FA3AC]">
-            <Sparkles className="h-3 w-3 text-[#0EA5E9]" />
-            <span>{isEn ? 'Ask Aqua next:' : '想继续了解？点一下直接问 Aqua：'}</span>
+        <h3 className="relative mt-2 font-serif text-[19px] sm:text-[21px] font-bold leading-snug tracking-tight text-[#16343F]">
+          {report.heroTitle}
+        </h3>
+        <p className="relative mt-1.5 text-[12.5px] leading-relaxed text-[#4A636D]">
+          {report.heroDesc}
+        </p>
+
+        <div className="relative mt-4 grid grid-cols-3 gap-2 border-t border-[#16343F]/[0.06] pt-3.5">
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-medium text-[#8397A0]">
+              {isEn ? 'Target temp' : '目标水温'}
+            </div>
+            <div
+              className={`mt-0.5 truncate text-[13px] font-bold tabular-nums ${
+                report.tempKpiTone === 'warn' ? 'text-[#C84B3E]' : 'text-[#1D7F5F]'
+              }`}
+            >
+              {report.tempKpiVal}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {report.followUps.slice(0, 2).map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => onAskFollowUp(q)}
-                className="!h-auto !min-h-0 rounded-lg bg-[#F3F7F9] px-2.5 py-1 text-[11.5px] leading-snug font-medium text-[#3D5863] ring-1 ring-[#162A33]/[0.07] transition-colors hover:bg-[#E5EFF3] active:scale-[0.98] cursor-pointer"
-              >
-                {q}
-              </button>
-            ))}
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-medium text-[#8397A0]">
+              {isEn ? 'Tank volume' : '有效水体'}
+            </div>
+            <div
+              className={`mt-0.5 truncate text-[13px] font-bold tabular-nums ${
+                report.spaceKpiTone === 'warn'
+                  ? 'text-[#C84B3E]'
+                  : report.spaceKpiTone === 'caution'
+                    ? 'text-[#B4690E]'
+                    : 'text-[#1D7F5F]'
+              }`}
+            >
+              {report.spaceKpiVal}
+            </div>
+          </div>
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-medium text-[#8397A0]">
+              {isEn ? 'Tankmates' : '缸内成员'}
+            </div>
+            <div
+              className={`mt-0.5 truncate text-[13px] font-bold ${
+                report.memberKpiTone === 'warn' ? 'text-[#C84B3E]' : 'text-[#1D7F5F]'
+              }`}
+            >
+              {report.memberKpiVal}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Interactive Temperature Overlap Chart */}
+      {report.tempEntries.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between px-0.5">
+            <span className="text-[13px] font-bold text-[#16343F]">
+              {isEn ? 'Temperature overlap' : '水温适配重叠图'}
+            </span>
+            <span className="text-[11px] text-[#8397A0]">
+              {isEn ? 'Tap − / + to preview' : '点 − / + 试调目标水温'}
+            </span>
+          </div>
+
+          <div className="rounded-[20px] border border-[#16343F]/[0.08] bg-white p-4">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2 min-w-0">
+                <span className="text-[24px] font-light tracking-tight text-[#16343F] tabular-nums leading-none">
+                  {report.currentTemp}°C
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap ${
+                    report.hasTempIssue
+                      ? 'bg-[#FDF2F1] text-[#C84B3E]'
+                      : 'bg-[#EDF7F3] text-[#1D7F5F]'
+                  }`}
+                >
+                  {!report.hasTempOverlap
+                    ? (isEn ? 'No overlap' : '区间无交集')
+                    : report.outOfTempEntries.length > 0
+                      ? (isEn
+                          ? `${report.outOfTempEntries.length} out of range`
+                          : `超出 ${report.outOfTempEntries.length} 种鱼范围`)
+                      : (isEn ? 'All comfortable' : `${report.tempEntries.length} 种鱼均舒适`)}
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label={isEn ? 'Lower temperature' : '降温'}
+                  onClick={() => setPreviewTemp((t) => Math.max(scaleMin, t - 1))}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#16343F]/10 bg-[#F6F8F9] text-[14px] font-semibold text-[#16343F] hover:bg-[#ECF4F6] cursor-pointer"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  aria-label={isEn ? 'Raise temperature' : '升温'}
+                  onClick={() => setPreviewTemp((t) => Math.min(scaleMax, t + 1))}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#16343F]/10 bg-[#F6F8F9] text-[14px] font-semibold text-[#16343F] hover:bg-[#ECF4F6] cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="relative pt-4 pb-1">
+              {/* Background overlay container aligned with bar column */}
+              <div className="pointer-events-none absolute inset-y-0 left-[82px] right-[52px]">
+                {report.hasTempOverlap && overlapWidthPct > 0 && (
+                  <div
+                    className="absolute top-2 bottom-5 rounded-md border-x border-dashed border-[#0F6E85]/30 bg-gradient-to-b from-[#0F6E85]/10 to-[#0F6E85]/[0.03]"
+                    style={{ left: `${overlapLeftPct}%`, width: `${overlapWidthPct}%` }}
+                  >
+                    <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9.5px] font-bold text-[#0F6E85]">
+                      {isEn ? 'Shared zone' : '共同舒适区'}
+                    </span>
+                  </div>
+                )}
+                <div
+                  className="absolute top-2 bottom-5 w-[2px] -translate-x-1/2 rounded-full transition-all duration-200"
+                  style={{
+                    left: `${targetLinePct}%`,
+                    backgroundColor: report.hasTempIssue ? '#C84B3E' : '#1D7F5F',
+                  }}
+                >
+                  <span
+                    className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full ring-2 ring-white"
+                    style={{
+                      backgroundColor: report.hasTempIssue ? '#C84B3E' : '#1D7F5F',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="relative z-10 space-y-2.5">
+                {report.tempEntries.map((entry) => {
+                  const outside =
+                    report.currentTemp < entry.tempMin || report.currentTemp > entry.tempMax;
+                  const left = toPct(entry.tempMin);
+                  const width = Math.max(4, toPct(entry.tempMax) - left);
+                  return (
+                    <div
+                      key={entry.fish.id}
+                      className="grid grid-cols-[72px_1fr_42px] items-center gap-2.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenSpecies?.(entry.fish.id)}
+                        className="truncate text-left text-[11.5px] font-semibold text-[#16343F] hover:text-[#0F6E85] cursor-pointer"
+                        title={entry.fish.name}
+                      >
+                        {entry.fish.name}
+                      </button>
+                      <div className="relative h-2 rounded-full bg-[#EDF2F4]">
+                        <div
+                          className={`absolute inset-y-0 rounded-full ${
+                            outside
+                              ? 'bg-gradient-to-r from-[#F1B3AC] to-[#C84B3E]'
+                              : 'bg-gradient-to-r from-[#9AD1DE] to-[#0F6E85]'
+                          }`}
+                          style={{ left: `${left}%`, width: `${width}%` }}
+                        />
+                      </div>
+                      <span className="text-right text-[10.5px] text-[#8397A0] tabular-nums whitespace-nowrap">
+                        {entry.tempMin}–{entry.tempMax}°C
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-2 grid grid-cols-[72px_1fr_42px] gap-2.5">
+                <span />
+                <div className="flex justify-between text-[10px] text-[#8397A0] tabular-nums">
+                  <span>{scaleMin}°C</span>
+                  <span>{midTickA}°C</span>
+                  <span>{midTickB}°C</span>
+                  <span>{scaleMax}°C</span>
+                </div>
+                <span />
+              </div>
+            </div>
+
+            {report.hasTempOverlap && report.suggestedTemp !== null && (
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-dashed border-[#16343F]/10 pt-2.5 text-[11.5px] text-[#4A636D]">
+                <span>
+                  {isEn ? 'Shared range: ' : '共同舒适区：'}
+                  <strong className="font-semibold text-[#16343F] tabular-nums">
+                    {report.overlapMin}–{report.overlapMax}°C
+                  </strong>
+                </span>
+                {report.outOfTempEntries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTemp(report.suggestedTemp!)}
+                    className="rounded-full bg-[#ECF4F6] px-2.5 py-1 text-[11px] font-bold text-[#0F6E85] hover:bg-[#DFEEF1] cursor-pointer"
+                  >
+                    {isEn ? `Try ${report.suggestedTemp}°C` : `设为建议值 ${report.suggestedTemp}°C`}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
+
+      {/* 3. Full-Width Editorial Action List (Zero Nested Boxes) */}
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between px-0.5">
+          <span className="text-[13px] font-bold text-[#16343F]">
+            {isEn ? 'Recommended steps' : '建议先处理'}
+          </span>
+          <span className="text-[11px] text-[#8397A0] tabular-nums">
+            {isEn ? `${report.adviceItems.length} item${report.adviceItems.length > 1 ? 's' : ''}` : `${report.adviceItems.length} 项`}
+          </span>
+        </div>
+
+        <div className="overflow-hidden rounded-[20px] border border-[#16343F]/[0.08] bg-white divide-y divide-[#16343F]/[0.05]">
+          {report.adviceItems.map((item) => (
+            <div key={item.id} className="px-4 py-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`h-[7px] w-[7px] shrink-0 rounded-full ${
+                      item.tone === 'high'
+                        ? 'bg-[#C84B3E]'
+                        : item.tone === 'mid'
+                          ? 'bg-[#B4690E]'
+                          : 'bg-[#1D7F5F]'
+                    }`}
+                  />
+                  <span className="truncate text-[13.5px] font-bold text-[#16343F]">
+                    {item.title}
+                  </span>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                    item.tone === 'high'
+                      ? 'bg-[#FDF2F1] text-[#C84B3E]'
+                      : item.tone === 'mid'
+                        ? 'bg-[#FEF7EB] text-[#B4690E]'
+                        : 'bg-[#EDF7F3] text-[#1D7F5F]'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              </div>
+
+              <p className="text-[12.5px] leading-relaxed text-[#4A636D]">
+                {item.copy}
+              </p>
+
+              {item.askLabel && item.askPrompt && (
+                <button
+                  type="button"
+                  onClick={() => onAskFollowUp(item.askPrompt!)}
+                  className="inline-flex items-center gap-0.5 pt-0.5 text-[12px] font-semibold text-[#0F6E85] hover:underline cursor-pointer"
+                >
+                  <span>{item.askLabel}</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. Primary Action Button */}
+      <button
+        type="button"
+        onClick={onOpenAquarium}
+        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#16343F] px-4 text-[13px] font-bold text-white transition hover:bg-[#1E4250] active:scale-[0.985] cursor-pointer"
+      >
+        <span>{report.ctaLabel}</span>
+        <ArrowRight className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 }
