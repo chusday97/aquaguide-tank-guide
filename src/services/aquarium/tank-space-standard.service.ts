@@ -88,9 +88,72 @@ export const classifyTankSpaceTier = (volumeLiters: number | null | undefined): 
 };
 
 const GOLDFISH_OR_HEAVY_WASTE_RE = /金鱼|锦鲤|草金|兰寿|狮头|琉金|蝶尾|goldfish|koi/i;
+const HEAVY_METABOLISM_RE = /清道夫|异型|地图|罗汉|鹦鹉|龙鱼|雷龙|神仙|七彩|龟|六角恐龙|蝾螈|pleco|oscar|arowana|channa|discus|angelfish|turtle|axolotl/i;
 const HIGH_BIOLOAD_RE = /金鱼|锦鲤|鹦鹉|清道夫|异型|地图|罗汉|龙鱼|雷龙|龟|六角恐龙|蝾螈|goldfish|koi|pleco|oscar|turtle|axolotl/i;
 const LOW_BIOLOAD_INVERT_RE = /虾|螺|蟹|水母|珊瑚|海葵|shrimp|snail|crab|neocaridina|caridina|neritina/i;
+const FAST_SMALL_SWIMMER_RE = /斑马鱼|红鼻剪刀|红鼻|Danio rerio|Hemigrammus bleheri|Hemigrammus rhodostomus/i;
 const FAST_LARGE_SWIMMER_RE = /一眉道人|倒吊|鲨|龙鱼|锦鲤|锦鲫|雷龙|地图|七彩|神仙|tang|arowana|channa|discus|angelfish/i;
+const SLIM_SMALL_SCHOOLER_RE = /红绿灯|宝莲灯|白云金丝|樱桃灯|柠檬灯|红莲灯|琥珀灯|蓝眼灯|绿莲灯|黑莲灯|帝王灯|斑马鱼|红鼻|灯科|Tanichthys|Paracheirodon|Hyphessobrycon|Danio|Hemigrammus|Puntius titteya/i;
+
+export type SpeciesSwimTier = 'calm_nano' | 'small_schooler' | 'fast_swimmer' | 'large_or_heavy';
+
+export type SpeciesSwimSpaceProfile = {
+  tier: SpeciesSwimTier;
+  homeMinLengthCm: number;
+  homeMinVolumeLiters: number;
+};
+
+/**
+ * Dimension A — Bioload weight (L per cm of adult body length) under home filtration.
+ * Decouples metabolic waste from linear body length:
+ * - Goldfish/koi: 4.0 L/cm (RSPCA)
+ * - Heavy-waste cichlids/plecos/predators: 3.0 L/cm
+ * - Slim low-bioload small schooling fish (tetras/white clouds/danios): 0.65 L/cm
+ * - Regular community fish (guppies/platies/corys/bettas): 0.9 L/cm
+ */
+export const getSpeciesBioloadLitersPerCm = (fish: Fish): number => {
+  const text = `${fish.name} ${fish.scientificName || ''} ${fish.category || ''}`;
+  if (GOLDFISH_OR_HEAVY_WASTE_RE.test(text)) return 4;
+  if (HEAVY_METABOLISM_RE.test(text) || fish.size === 'Large') return 3;
+  if (fish.size === 'Small' && SLIM_SMALL_SCHOOLER_RE.test(text)) return 0.65;
+  return 0.9;
+};
+
+/**
+ * Dimension B — Horizontal swim-space tier (independent from metabolic bioload).
+ * Fast horizontal sprinters (zebra danio, rummy-nose tetra) require >=60cm even though they are small.
+ */
+export const getSpeciesSwimSpaceProfile = (fish: Fish): SpeciesSwimSpaceProfile => {
+  const text = `${fish.name} ${fish.scientificName || ''} ${fish.category || ''}`;
+  if (HIGH_BIOLOAD_RE.test(text) || FAST_LARGE_SWIMMER_RE.test(text) || fish.size !== 'Small') {
+    const rev = getCompatibilitySpeciesOverview(fish).reviewedTank;
+    return {
+      tier: 'large_or_heavy',
+      homeMinLengthCm: rev?.minLengthCm ?? 60,
+      homeMinVolumeLiters: rev?.minVolumeLiters ?? 60,
+    };
+  }
+  if (FAST_SMALL_SWIMMER_RE.test(text)) {
+    return { tier: 'fast_swimmer', homeMinLengthCm: 60, homeMinVolumeLiters: 45 };
+  }
+  if (SLIM_SMALL_SCHOOLER_RE.test(text) || fish.category === '灯科鱼') {
+    return { tier: 'small_schooler', homeMinLengthCm: 40, homeMinVolumeLiters: 25 };
+  }
+  return { tier: 'calm_nano', homeMinLengthCm: 30, homeMinVolumeLiters: 15 };
+};
+
+export const isWithinHomeSmallTankComfort = (
+  fish: Fish,
+  tankVolumeLiters?: number | null,
+  tankLengthCm?: number | null,
+): boolean => {
+  const profile = getSpeciesSwimSpaceProfile(fish);
+  if (profile.tier === 'large_or_heavy' || profile.tier === 'fast_swimmer') return false;
+  const volOk = tankVolumeLiters != null && tankVolumeLiters >= profile.homeMinVolumeLiters;
+  const lenOk = tankLengthCm != null && tankLengthCm >= profile.homeMinLengthCm;
+  if (tankVolumeLiters != null && tankLengthCm != null) return volOk && lenOk;
+  return volOk || lenOk;
+};
 
 const resolveAquariumDimensions = (aquarium: Aquarium): { volumeLiters: number | null; lengthCm: number | null } => {
   const metrics = getCleanTankMetrics(aquarium);
@@ -196,6 +259,7 @@ export const evaluateTankStockingLoad = (
   let homeReferenceLiters = 0;
   let rspcaReferenceLiters = 0;
   const unmeasuredSpeciesNames: string[] = [];
+  let hasUnmeasuredGoldfish = false;
 
   let strictestMinVolumeLiters: number | null = null;
   let strictestMinVolumeSpecies: string | null = null;
@@ -230,6 +294,9 @@ export const evaluateTankStockingLoad = (
       if (!unmeasuredSpeciesNames.includes(fish.name)) {
         unmeasuredSpeciesNames.push(fish.name);
       }
+      if (GOLDFISH_OR_HEAVY_WASTE_RE.test(text)) {
+        hasUnmeasuredGoldfish = true;
+      }
       continue;
     }
 
@@ -238,9 +305,10 @@ export const evaluateTankStockingLoad = (
     measuredFishCount += qty;
 
     const isGoldfishType = GOLDFISH_OR_HEAVY_WASTE_RE.test(text);
-    // Domestic filtered heuristic: ~1 L/cm (comfort) for regular fish; RSPCA 4 L/cm for goldfish
-    homeReferenceLiters += speciesTotalCm * (isGoldfishType ? 4 : 1);
-    // RSPCA UK public guideline: 1.5 L/cm tropical, 4 L/cm goldfish
+    const litersPerCm = getSpeciesBioloadLitersPerCm(fish);
+    // Dimension A: Tiered home metabolic bioload under filtration (0.65 / 0.9 / 3 / 4 L/cm)
+    homeReferenceLiters += speciesTotalCm * litersPerCm;
+    // RSPCA UK conservative welfare reference: 1.5 L/cm tropical, 4 L/cm goldfish
     rspcaReferenceLiters += speciesTotalCm * (isGoldfishType ? 4 : 1.5);
   }
 
@@ -249,11 +317,11 @@ export const evaluateTankStockingLoad = (
   rspcaReferenceLiters = Math.round(rspcaReferenceLiters);
 
   const methodologyNoteZh = totalAdultLengthCm > 0 && volumeLiters != null && volumeLiters > 0
-    ? `已计入成体总长 ${totalAdultLengthCm} cm ÷ 当前 ${volumeLiters} L（按家用有过滤约 1L/cm 经验估算，不替代水质实测）。`
-    : '按已收录物种成体体长与当前水体综合估算，不替代真实水质检测。';
+    ? `已计入成体总长 ${totalAdultLengthCm} cm，按鱼种代谢分档（细长小鱼 0.65 / 常规鱼 0.9 / 重污鱼 3–4 L/cm）估算家用参考水体约 ${homeReferenceLiters}L（当前 ${volumeLiters}L；欧美宽松福利参考约 ${rspcaReferenceLiters}L，不替代水质实测）。`
+    : '按物种代谢分档与当前水体综合估算，不替代真实水质检测。';
   const methodologyNoteEn = totalAdultLengthCm > 0 && volumeLiters != null && volumeLiters > 0
-    ? `${totalAdultLengthCm} cm total adult length ÷ ${volumeLiters} L (home filtered ~1 L/cm heuristic; does not replace water testing).`
-    : 'Estimated from sourced adult length and tank volume; does not replace water testing.';
+    ? `${totalAdultLengthCm} cm total adult length; tiered home bioload estimate ~${homeReferenceLiters}L vs ${volumeLiters}L tank (conservative welfare reference ~${rspcaReferenceLiters}L; does not replace water testing).`
+    : 'Estimated from tiered species bioload and tank volume; does not replace water testing.';
 
   if (volumeLiters == null || volumeLiters <= 0) {
     return {
@@ -282,6 +350,36 @@ export const evaluateTankStockingLoad = (
   }
 
   if (totalAdultLengthCm <= 0) {
+    if (hasUnmeasuredGoldfish) {
+      const smallTankForGoldfish = volumeLiters < 60;
+      return {
+        volumeLiters,
+        lengthCm,
+        tier,
+        hasFilter,
+        totalAdultLengthCm: 0,
+        measuredFishCount: 0,
+        unmeasuredSpeciesNames,
+        strictestMinVolumeLiters,
+        strictestMinVolumeSpecies,
+        strictestMinLengthCm,
+        strictestMinLengthSpecies,
+        homeReferenceLiters: 0,
+        rspcaReferenceLiters: 0,
+        loadPercent: null,
+        status: smallTankForGoldfish ? 'overloaded' : 'near_full',
+        statusLabelZh: smallTankForGoldfish ? '重污预警' : '高排泄提醒',
+        statusLabelEn: smallTankForGoldfish ? 'Heavy-waste warning' : 'High-waste species',
+        hintZh: smallTankForGoldfish
+          ? '金鱼/锦鲤排泄量大，当前小缸负载偏高，建议 ≥60L 以上大水体并配强过滤（体长数据暂缺，不强行估百分比）。'
+          : '金鱼/锦鲤排泄量大，请保持强过滤与规律换水（体长数据暂缺，不强行估百分比）。',
+        hintEn: smallTankForGoldfish
+          ? 'Goldfish/koi produce heavy waste; a small tank under 60L carries high bioload risk—use ≥60L with strong filtration.'
+          : 'Goldfish/koi produce heavy waste; maintain strong filtration and regular water changes.',
+        methodologyNoteZh,
+        methodologyNoteEn,
+      };
+    }
     return {
       volumeLiters,
       lengthCm,
@@ -330,15 +428,15 @@ export const evaluateTankStockingLoad = (
     statusLabelZh = '密度偏高';
     statusLabelEn = 'High density';
     hintZh = hasFilter
-      ? '按成体总长估算已超出家用 1L/cm 参考线，建议暂停加鱼、关注氨氮与换水节奏。'
-      : '无过滤下按成体总长估算密度偏高，建议加装过滤或减少尾数。';
-    hintEn = 'Exceeds the 1 L/cm home reference; pause adding fish and watch water parameters.';
+      ? '按分档代谢负载估算已超出家用舒适参考线，建议暂停加鱼、关注氨氮与换水节奏。'
+      : '无过滤下按分档代谢负载估算密度偏高，建议加装过滤或减少尾数。';
+    hintEn = 'Exceeds the tiered home bioload reference; pause adding fish and watch water parameters.';
   } else if (loadPercent >= 90) {
     status = 'near_full';
     statusLabelZh = '接近参考上限';
     statusLabelEn = 'Near reference limit';
-    hintZh = '接近家用 1L/cm 参考上限，建议维持现有尾数并保持规律换水。';
-    hintEn = 'Near the 1 L/cm reference limit; maintain current stocking and routine water changes.';
+    hintZh = '接近家用分档代谢参考上限，建议维持现有尾数并保持规律换水。';
+    hintEn = 'Near the tiered home bioload reference limit; maintain current stocking and routine water changes.';
   } else if (loadPercent >= 60) {
     status = 'comfortable';
     statusLabelZh = '适中参考';

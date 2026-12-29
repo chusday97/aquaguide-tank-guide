@@ -3,6 +3,10 @@ import { ChevronUp, HelpCircle } from 'lucide-react';
 import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getSpeciesDisplayImage } from '../../lib/speciesVisual';
 import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
+import {
+  getSpeciesSwimSpaceProfile,
+  isWithinHomeSmallTankComfort,
+} from '../../services/aquarium/tank-space-standard.service';
 import type {
   AquariumCompatibilityRiskItem,
   StructuredRiskAction,
@@ -20,10 +24,30 @@ type Props = {
   onAskAqua: (prompt: string) => void;
 };
 
+function resolveSmallTankComfort(
+  speciesId: string | undefined,
+  tankVolumeLiters?: number,
+  tankLengthCm?: number,
+): { isSoftAdvisory: boolean; isFastSwimmer: boolean } {
+  if (!speciesId) return { isSoftAdvisory: false, isFastSwimmer: false };
+  const sp = fishData.find((f) => f.id === speciesId);
+  if (!sp) return { isSoftAdvisory: false, isFastSwimmer: false };
+  const swim = getSpeciesSwimSpaceProfile(sp);
+  if (swim.tier === 'fast_swimmer') {
+    return { isSoftAdvisory: false, isFastSwimmer: true };
+  }
+  const clean = getCleanSpeciesProfile(sp, false);
+  const isSoftAdvisory =
+    clean.temperamentKey === 'peaceful'
+    && isWithinHomeSmallTankComfort(sp, tankVolumeLiters, tankLengthCm);
+  return { isSoftAdvisory, isFastSwimmer: false };
+}
+
 function renderStructuredRiskView(
   item: AquariumCompatibilityRiskItem,
   isEn: boolean,
   hasMergedSchoolingHint = false,
+  tankVolumeLiters?: number,
 ): {
   title: string;
   fixLine: string;
@@ -33,49 +57,73 @@ function renderStructuredRiskView(
   buttonStyle?: 'danger' | 'advisory' | 'teal' | 'outline';
 } {
   const fishName = item.subjects?.[0]?.name || '';
+  const primaryId = item.subjects?.[0]?.id;
   const m = item.metrics;
   const firstSentence = item.detail.split('。')[0]?.trim() || item.detail;
   const conciseDetail = firstSentence.length > 32 ? `${firstSentence.slice(0, 31)}…` : firstSentence;
+  const tankLengthCm = m?.unit === 'cm' ? m.current : undefined;
+  const effectiveVol = tankVolumeLiters ?? (m?.unit === 'L' ? m.current : undefined);
+  const { isSoftAdvisory: isSoftSmallTankAdvisory, isFastSwimmer } = resolveSmallTankComfort(
+    primaryId,
+    effectiveVol,
+    tankLengthCm,
+  );
 
   switch (item.riskType) {
     case 'tank_length': {
       const suffix =
         m?.current != null && m?.required != null
-          ? `（${m.current}cm < 建议 ${m.required}cm）`
+          ? `（${m.current}cm < 文献建议 ${m.required}cm）`
           : '';
       return {
-        title: isEn ? item.title : `缸长略紧${suffix}`,
+        title: isEn ? item.title : (isFastSwimmer ? `高速鱼游不开${suffix}` : `缸长偏紧凑${suffix}`),
         fixLine: isEn
-          ? hasMergedSchoolingHint
-            ? `Not a hard blocker; upgrade ${fishName || 'this species'}'s tank first before adding buddies.`
-            : `Not a hard blocker; keep stocking light and consider a longer tank when convenient.`
-          : hasMergedSchoolingHint
-            ? '非绝对不能养；建议优先扩缸或分缸，升级后再补同伴'
-            : '非绝对不能养；可控制尾数、留足游动区，有条件优先扩缸',
-        actionKind: item.recommendedAction,
-        actionLabel: isEn ? '⇄ Split' : '⇄ 分缸',
+          ? isFastSwimmer
+            ? `Fast horizontal swimmer—needs at least 60cm length; consider a longer tank.`
+            : isSoftSmallTankAdvisory
+              ? `Home small tank is workable; literature prefers ${m?.required ?? 60}cm for wider swimming—keep stocking light.`
+              : hasMergedSchoolingHint
+                ? `Upgrade ${fishName || 'this species'}'s tank first before adding buddies.`
+                : `Keep stocking light and consider a longer tank when convenient.`
+          : isFastSwimmer
+            ? `游速快、喜冲刺，建议 ≥60cm 长缸；当前缸长容易游不开`
+            : isSoftSmallTankAdvisory
+              ? `文献推荐 ${m?.required ?? 60}cm 更舒展；当前小缸可养，控好尾数与过滤即可`
+              : hasMergedSchoolingHint
+                ? '空间偏紧；建议优先扩缸或分缸，升级后再补同伴'
+                : '建议控制尾数、留足游动区，有条件优先扩缸',
+        actionKind: isSoftSmallTankAdvisory ? 'ask_aqua' : item.recommendedAction,
+        actionLabel: isSoftSmallTankAdvisory
+          ? (isEn ? 'Ask Aqua' : '问 Aqua')
+          : (isEn ? '⇄ Split' : '⇄ 分缸'),
         dotColor: 'bg-amber-500',
-        buttonStyle: 'advisory',
+        buttonStyle: isSoftSmallTankAdvisory ? 'outline' : 'advisory',
       };
     }
     case 'tank_volume': {
       const suffix =
         m?.current != null && m?.required != null
-          ? `（${m.current}L < 建议 ${m.required}L）`
+          ? `（${m.current}L < 文献建议 ${m.required}L）`
           : '';
       return {
-        title: isEn ? item.title : `水体略紧${suffix}`,
+        title: isEn ? item.title : `水体偏紧凑${suffix}`,
         fixLine: isEn
-          ? hasMergedSchoolingHint
-            ? `Not a hard blocker; boost filtration and upgrade tank size before adding buddies.`
-            : `Not a hard blocker; keep stocking light with steady filtration and water changes.`
-          : hasMergedSchoolingHint
-            ? '非绝对不能养；建议加强过滤并控制尾数，扩缸后再补同伴'
-            : '非绝对不能养；可加强过滤、勤换水并控制尾数',
-        actionKind: item.recommendedAction,
-        actionLabel: isEn ? '⇄ Split' : '⇄ 分缸',
+          ? isSoftSmallTankAdvisory
+            ? `Home small tank is workable with steady filtration; literature prefers ${m?.required ?? 54}L for extra headroom.`
+            : hasMergedSchoolingHint
+              ? `Boost filtration and upgrade tank size before adding buddies.`
+              : `Keep stocking light with steady filtration and water changes.`
+          : isSoftSmallTankAdvisory
+            ? `文献推荐 ${m?.required ?? 54}L 更宽松；当前小缸可养，稳住过滤和换水即可`
+            : hasMergedSchoolingHint
+              ? '空间偏紧；建议加强过滤并控制尾数，扩缸后再补同伴'
+              : '建议加强过滤、勤换水并控制尾数',
+        actionKind: isSoftSmallTankAdvisory ? 'ask_aqua' : item.recommendedAction,
+        actionLabel: isSoftSmallTankAdvisory
+          ? (isEn ? 'Ask Aqua' : '问 Aqua')
+          : (isEn ? '⇄ Split' : '⇄ 分缸'),
         dotColor: 'bg-amber-500',
-        buttonStyle: 'advisory',
+        buttonStyle: isSoftSmallTankAdvisory ? 'outline' : 'advisory',
       };
     }
     case 'schooling_group': {
@@ -172,6 +220,7 @@ function renderStructuredRiskView(
 export function InlineTankRiskCard({
   risks,
   isEn,
+  tankVolumeLiters,
   onSplitSpecies,
   onAddBuddies,
   onOpenTempSettings,
@@ -214,7 +263,7 @@ export function InlineTankRiskCard({
         const hasMergedSchoolingHint =
           (item.riskType === 'tank_length' || item.riskType === 'tank_volume')
           && Boolean(subject?.id && schoolingSpeciesIds.has(subject.id));
-        const view = renderStructuredRiskView(item, isEn, hasMergedSchoolingHint);
+        const view = renderStructuredRiskView(item, isEn, hasMergedSchoolingHint, tankVolumeLiters);
 
         const handleAction = () => {
           if (view.actionKind === 'split_tank') {
