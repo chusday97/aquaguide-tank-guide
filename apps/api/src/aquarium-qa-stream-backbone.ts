@@ -6,6 +6,7 @@ import {
   runAquariumKeywordBaseline,
   type AquariumKeywordSearchResult,
 } from '../../../src/modules/knowledge/retrieval/retrieval.baseline';
+import { runAquariumHybridRetrieval } from '../../../src/modules/knowledge/retrieval/retrieval.vector';
 import { textJsonRequestExtrasForModel } from './ai/provider';
 import { aquariumQaAskInputSchema, type AquariumQaAskInput, type AquariumQaAskOutput } from './aquarium-qa-contract';
 import { guardAndRepairAquariumQaAnswer } from './aquarium-qa-output-guard';
@@ -491,6 +492,10 @@ export const answerAquariumQuestionStream = async (
 
   const retrievalQuery = buildRetrievalQuery(effectiveInput);
   const baseline = runAquariumKeywordBaseline(retrievalQuery, 8);
+  const enableHybridVector = process.env.AQUA_ENABLE_HYBRID_VECTOR === '1';
+  const retrievalResults = enableHybridVector
+    ? (await runAquariumHybridRetrieval(retrievalQuery, { topK: 8, timeoutMs: 1800 })).results
+    : baseline.results;
   const mentionedSpeciesIds = [...new Set([
     ...baseline.route.speciesIds,
     ...(isolatedContext.effectiveSpeciesIds ?? []),
@@ -526,7 +531,7 @@ export const answerAquariumQuestionStream = async (
       })
     : null;
 
-  const knowledge = buildKnowledgeContext(baseline.results, mentionedSpeciesIds);
+  const knowledge = buildKnowledgeContext(retrievalResults, mentionedSpeciesIds);
   const answerableFromKnowledge =
     baseline.canonicalHit
     || knowledge.canonicalUnitIds.length > 0;

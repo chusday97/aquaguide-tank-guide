@@ -46,6 +46,7 @@ function extractAnswerFromSse(rawText) {
     const rawData = dataLines.join('\n');
     try {
       const parsed = JSON.parse(rawData);
+      if (eventName === 'token' && typeof parsed?.text === 'string') tokenText += parsed.text;
       if (typeof parsed?.token === 'string') tokenText += parsed.token;
       if (typeof parsed?.delta === 'string') tokenText += parsed.delta;
       if (typeof parsed?.answer === 'string' && parsed.answer) finalAnswer = parsed.answer;

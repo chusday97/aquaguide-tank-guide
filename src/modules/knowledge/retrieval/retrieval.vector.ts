@@ -53,18 +53,22 @@ const getUnitMap = (): Map<string, AquariumRetrievalUnit> => {
 export const loadPrecomputedVectors = (): Map<string, Float32Array> | null => {
   if (loadedVectors) return loadedVectors;
   try {
-    const cachePath = path.resolve(process.cwd(), '.cache/canonical_embeddings_qwen3_0.6b.json');
+    const configuredPath = process.env.AQUA_VECTOR_CACHE_PATH?.trim();
+    const cachePath = configuredPath
+      ? path.resolve(configuredPath)
+      : path.resolve(process.cwd(), '.cache/canonical_embeddings_qwen3_0.6b.json');
     if (!fs.existsSync(cachePath)) {
       return null;
     }
     const raw = fs.readFileSync(cachePath, 'utf8');
     const data = JSON.parse(raw) as {
-      model: string;
-      total: number;
-      dim: number;
+      model?: string;
+      total?: number;
+      dim?: number;
       vectors: Array<{ id: string; vector: number[] }>;
     };
-    if (data.model !== AQUA_LOCAL_EMBED_MODEL || !Array.isArray(data.vectors)) {
+    const expectedModel = process.env.AQUA_EMBED_MODEL?.trim() || AQUA_LOCAL_EMBED_MODEL;
+    if ((data.model && data.model !== expectedModel && data.model !== AQUA_LOCAL_EMBED_MODEL) || !Array.isArray(data.vectors)) {
       return null;
     }
     const map = new Map<string, Float32Array>();
@@ -95,6 +99,38 @@ export const cosineSimilarity = (a: Float32Array | number[], b: Float32Array | n
   }
   if (normA <= 0 || normB <= 0) return 0;
   return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+};
+
+export const embedQueryWithOpenAiCompatible = async (
+  query: string,
+  options: { timeoutMs?: number; baseUrl?: string; apiKey?: string; model?: string } = {},
+): Promise<Float32Array | null> => {
+  const apiKey = (options.apiKey ?? process.env.AQUA_EMBED_API_KEY ?? process.env.AI_API_KEY ?? '').trim();
+  const baseUrl = (options.baseUrl ?? process.env.AQUA_EMBED_BASE_URL ?? process.env.AI_BASE_URL ?? '').trim().replace(/\/$/, '');
+  const model = (options.model ?? process.env.AQUA_EMBED_MODEL ?? 'text-embedding-v3').trim();
+  if (!apiKey || !baseUrl || !model) return null;
+  const timeoutMs = options.timeoutMs ?? 2500;
+  try {
+    const response = await fetch(`${baseUrl}/embeddings`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        input: query.trim(),
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!response.ok) return null;
+    const json = (await response.json()) as { data?: Array<{ embedding?: number[] }> };
+    const embedding = json.data?.[0]?.embedding;
+    if (!Array.isArray(embedding) || embedding.length === 0) return null;
+    return new Float32Array(embedding);
+  } catch {
+    return null;
+  }
 };
 
 export const embedQueryWithOllama = async (
@@ -188,9 +224,18 @@ export const runAquariumHybridRetrieval = async (
     Math.max(topK, topK * 3),
   );
 
-  const queryVector = await embedQueryWithOllama(query, {
-    timeoutMs: options.timeoutMs ?? 2000,
-  });
+  const preferred = (process.env.AQUA_EMBED_PROVIDER || '').trim().toLowerCase();
+  let queryVector: Float32Array | null = null;
+  if (preferred === 'openai' || (preferred !== 'ollama' && (process.env.AQUA_EMBED_API_KEY || process.env.AI_API_KEY))) {
+    queryVector = await embedQueryWithOpenAiCompatible(query, {
+      timeoutMs: options.timeoutMs ?? 2000,
+    });
+  }
+  if (!queryVector && preferred !== 'openai') {
+    queryVector = await embedQueryWithOllama(query, {
+      timeoutMs: options.timeoutMs ?? 2000,
+    });
+  }
 
   if (!queryVector) {
     return {
