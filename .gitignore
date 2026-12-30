@@ -35,6 +35,11 @@ test-results/
 
 # Non-source evaluation artifacts, legacy evidence & scratch outputs (kept locally)
 evals/
+!/evals/
+/evals/*
+!/evals/visual-audit/
+/evals/visual-audit/*
+!/evals/visual-audit/CARE_IMAGE_APPROVAL_MANIFEST_2026-11-03.json
 evaluation/product/
 docs/legacy-evidence/
 scratch/
