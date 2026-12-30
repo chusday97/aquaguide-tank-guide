@@ -59,4 +59,14 @@ assert.equal(otoTags.includes('除藻'), true, '小精灵 must remain tagged 除
 assert.equal(otoTags.includes('清洁工具'), true, '小精灵 must remain tagged 清洁工具');
 assert.equal(otoTags.includes('工具生物'), false, 'Duplicate 工具生物 tag must not be emitted');
 
-console.log('✅ test-encyclopedia-filter-accuracy: all 5 filter logic fixes verified.');
+// 6. Large or Aggressive species must not be tagged 新手好养
+for (const nonBeginner of ['银龙鱼', '地图鱼', '非洲王子', '红宝石鱼', '虎皮鱼', '黄颡鱼（昂刺鱼）']) {
+  const f = byName(nonBeginner);
+  assert.equal(getSpeciesFilterTags(f).functionTags.includes('新手好养'), false, `${nonBeginner} must not be tagged 新手好养`);
+}
+for (const trueBeginner of ['红绿灯', '孔雀鱼', '斑马鱼']) {
+  const f = byName(trueBeginner);
+  assert.equal(getSpeciesFilterTags(f).functionTags.includes('新手好养'), true, `${trueBeginner} must remain tagged 新手好养`);
+}
+
+console.log('✅ test-encyclopedia-filter-accuracy: all 6 filter logic fixes verified.');

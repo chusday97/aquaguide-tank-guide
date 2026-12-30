@@ -387,7 +387,9 @@ export const getSpeciesFilterTags = (fish: Fish) => {
   const isBeginnerFriendly =
     fish.difficulty === 'Easy'
     && !isHardscape
-    && !isReptileOrAmphibian;
+    && !isReptileOrAmphibian
+    && fish.size !== 'Large'
+    && fish.temperament !== 'Aggressive';
   const isCoolWaterShrimp = /水晶虾|Caridina logemanni|Caridina cantonensis/i.test(`${fish.name} ${fish.scientificName}`);
 
   const functionTags = uniqueValues(override?.functionTags || [
