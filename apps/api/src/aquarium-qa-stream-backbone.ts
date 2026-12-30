@@ -7,7 +7,14 @@ import {
   type AquariumKeywordSearchResult,
 } from '../../../src/modules/knowledge/retrieval/retrieval.baseline';
 import { textJsonRequestExtrasForModel } from './ai/provider';
-import { aquariumQaAskInputSchema, type AquariumQaAskInput, type AquariumQaAskOutput } from './aquarium-qa-answer-service';
+import { aquariumQaAskInputSchema, type AquariumQaAskInput, type AquariumQaAskOutput } from './aquarium-qa-contract';
+import { guardAndRepairAquariumQaAnswer } from './aquarium-qa-output-guard';
+import { resolveEffectiveAquariumContext } from '../../../src/modules/assistant/tank-context-isolation';
+import {
+  deriveUnifiedAquariumDecision,
+  getSpeciesEvidenceTier,
+} from '../../../src/services/decision/unified-aquarium-decision.service';
+import type { Aquarium } from '../../../src/types';
 import { isAquariumFilterElectricalDanger } from './aquarium-filter-no-flow-guidance';
 import { isAquariumHeaterElectricalDanger } from './aquarium-heater-overheat-guidance';
 import { apiConfig } from './config';
@@ -94,7 +101,7 @@ const isNearDuplicateReply = (prevAssistant: string, candidate: string): boolean
 };
 
 const AQUARIUM_IMPLICIT_FOLLOWUP_REGEX =
-  /(?:跳死|跳缸|跳出|蹦出|卡在|盖子|缸盖|死了|暴毙|漂在|浮在|浮头|趴缸|沉底|翻肚|侧翻|喘气|拒食|烂尾|炸鳞|白点|融鳍|水霉|发白|浑浊|绿水|爆藻|褐藻|黑毛藻|油膜|蛋白虫|过滤|不出水|滤材|滤棉|硝化|换水|困水|除氯|停食|打氧|增氧|爆氧|加热棒|水温|底砂|缸壁|氨氮|亚硝酸盐|试纸|混养|分缸|开缸|养水|它[们都已]|这条|那条|剩下)/u;
+  /(?:跳死|跳缸|跳出|蹦出|卡在|盖子|缸盖|死了|暴毙|幼鱼|鱼苗|成鱼|鱼体|鱼鳞|鱼鳃|鱼鳍|鳃|鳞片|喂.{0,4}鱼|喂食|饿死|漂在|浮在|浮头|趴缸|沉底|翻肚|侧翻|喘气|拒食|烂尾|炸鳞|白点|融鳍|水霉|发白|浑浊|绿水|爆藻|褐藻|黑毛藻|油膜|蛋白虫|水草|莫斯|过滤|不出水|滤材|滤棉|硝化|换水|困水|除氯|停食|打氧|增氧|爆氧|加热棒|水温|底砂|缸壁|氨氮|亚硝酸盐|试纸|混养|分缸|开缸|养水|它[们都已]|这条|那条|剩下)/u;
 
 export const buildRetrievalQuery = (input: AquariumQaAskInput): string => {
   const question = input.question.trim();
@@ -463,14 +470,62 @@ export const answerAquariumQuestionStream = async (
     };
   }
 
-  // Stage 2: Fast In-Memory Canonical Knowledge Retrieval (<5ms)
+  // Stage 2: Server-side Context Isolation + Fast In-Memory Canonical Knowledge Retrieval (<5ms)
   deps.onProgress?.('knowledge');
-  const retrievalQuery = buildRetrievalQuery(input);
+  const isolatedContext = resolveEffectiveAquariumContext({
+    question: input.question,
+    aquariumSummary: input.context?.aquariumSummary,
+    selectedSpeciesIds: input.context?.selectedSpeciesIds,
+    speciesCatalog: fishData,
+  });
+  const effectiveInput: AquariumQaAskInput = isolatedContext.detached
+    ? {
+        ...input,
+        history: [],
+        context: {
+          aquariumSummary: isolatedContext.effectiveSummary,
+          selectedSpeciesIds: isolatedContext.effectiveSpeciesIds,
+        },
+      }
+    : input;
+
+  const retrievalQuery = buildRetrievalQuery(effectiveInput);
   const baseline = runAquariumKeywordBaseline(retrievalQuery, 8);
   const mentionedSpeciesIds = [...new Set([
     ...baseline.route.speciesIds,
-    ...(input.context?.selectedSpeciesIds ?? []),
+    ...(isolatedContext.effectiveSpeciesIds ?? []),
   ])];
+  const mentionedSpecies = mentionedSpeciesIds
+    .map(id => fishData.find(f => f.id === id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+  const hasUnverifiedSpecies = mentionedSpecies.some(f => getSpeciesEvidenceTier(f) === 'baseline_unverified');
+
+  // Compute deterministic tank/cohabitation decision when >=2 species are involved
+  const syntheticTankForDecision: Aquarium | null = mentionedSpecies.length >= 2
+    ? {
+        id: 'qa-synthetic',
+        name: '当前讨论组合',
+        waterType: mentionedSpecies.some(s => String(s.category || '').includes('海')) ? 'Saltwater' : 'Freshwater',
+        targetTemperature: (() => {
+          const summaryMatch = isolatedContext.effectiveSummary.match(/当前水温\s*(\d+(?:\.\d+)?)\s*°?\s*[Cc度]/);
+          return summaryMatch ? summaryMatch[1] : '';
+        })(),
+        equipment: { heater: false },
+        fishes: mentionedSpecies.map((s, idx) => ({
+          id: `qa-fish-${idx}`,
+          fishId: s.id,
+          quantity: 1,
+          entryDate: '',
+        })),
+      }
+    : null;
+  const unifiedDecision = syntheticTankForDecision
+    ? deriveUnifiedAquariumDecision({
+        aquarium: syntheticTankForDecision,
+        speciesCatalog: fishData,
+      })
+    : null;
+
   const knowledge = buildKnowledgeContext(baseline.results, mentionedSpeciesIds);
   const answerableFromKnowledge =
     baseline.canonicalHit
@@ -483,7 +538,7 @@ export const answerAquariumQuestionStream = async (
   });
 
   const suggestedActions = buildSuggestedActions(
-    input.question,
+    effectiveInput.question,
     mentionedSpeciesIds,
     knowledge.topCareGuideId,
   );
@@ -491,10 +546,13 @@ export const answerAquariumQuestionStream = async (
   // Stage 3: Single-Pass Streaming Generation
   deps.onProgress?.('answer');
   const contextParts: string[] = [];
-  if (input.context?.aquariumSummary) {
+  if (isolatedContext.effectiveSummary) {
     contextParts.push(
-      `用户鱼缸上下文（以下为唯一已知事实，未列出的参数如开缸时长、公母性别、氨氮/亚硝酸盐数值一律视为未知，禁止猜测或改写升数）：\n${input.context.aquariumSummary}`,
+      `用户鱼缸上下文（以下为唯一已知事实，未列出的参数如开缸时长、公母性别、氨氮/亚硝酸盐数值一律视为未知，禁止猜测或改写升数）：\n${isolatedContext.effectiveSummary}`,
     );
+  }
+  if (unifiedDecision) {
+    contextParts.push(unifiedDecision.promptAnchorBlock);
   }
   if (mentionedSpeciesIds.length > 0) {
     const names = mentionedSpeciesIds
@@ -505,7 +563,7 @@ export const answerAquariumQuestionStream = async (
   if (knowledge.promptBlock) {
     contextParts.push(`AquaGuide 本地知识库参考：\n${knowledge.promptBlock}`);
   }
-  const recentHistory = input.history.slice(-6);
+  const recentHistory = effectiveInput.history.slice(-6);
   const lastAssistantMessage = [...recentHistory]
     .reverse()
     .find(item => item.role === 'assistant')?.content?.trim() || '';
@@ -535,8 +593,13 @@ export const answerAquariumQuestionStream = async (
 
   const providers = resolveStreamProviders(deps.providers);
   let answerText = '';
+  const softDeadlineAt = startedAt + 24_000;
 
   for (let i = 0; i < providers.length; i += 1) {
+    const remainingBudgetMs = softDeadlineAt - Date.now();
+    if (remainingBudgetMs < 2_500) {
+      break;
+    }
     const provider = providers[i];
     const hasFallback = i < providers.length - 1;
     let emitted = false;
@@ -544,12 +607,13 @@ export const answerAquariumQuestionStream = async (
     const attemptController = new AbortController();
     const onParentAbort = () => attemptController.abort(deps.signal?.reason);
     deps.signal?.addEventListener('abort', onParentAbort, { once: true });
-    // If a fallback provider exists, cap primary first-token wait so backup still has budget
-    let firstTokenTimer: ReturnType<typeof setTimeout> | undefined = hasFallback
-      ? setTimeout(() => {
-          if (!emitted) attemptController.abort(new Error('STREAM_PROVIDER_FIRST_TOKEN_TIMEOUT'));
-        }, 12_000)
-      : undefined;
+    // Cap per-provider first-token wait so backup providers & soft-deadline fallback still have budget
+    const firstTokenCapMs = hasFallback
+      ? Math.min(9_000, remainingBudgetMs - 1_500)
+      : Math.max(2_000, remainingBudgetMs);
+    let firstTokenTimer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+      if (!emitted) attemptController.abort(new Error('STREAM_PROVIDER_FIRST_TOKEN_TIMEOUT'));
+    }, Math.max(1_500, firstTokenCapMs));
 
     try {
       answerText = await streamChatCompletion(provider, messages, {
@@ -621,8 +685,18 @@ export const answerAquariumQuestionStream = async (
     deps.onToken?.(answerText);
   }
 
-  // Red-Line #3: Lightweight Post-Stream Medication Dosing Safety Check (<1ms)
-  if (DOSING_REDLINE_REGEX.test(answerText) && !answerText.includes('安全提示：')) {
+  // Red-Line #3: Deterministic Post-Generation Output Guard (<2ms)
+  // Enforces cooling safety, medication dosing neutrality, compatibility authority,
+  // unverified species disclosure, warm-tip dedup, and dangling-tail cleanup.
+  const guarded = guardAndRepairAquariumQaAnswer({
+    question: input.question,
+    answer: answerText,
+    decision: unifiedDecision,
+    hasUnverifiedSpecies,
+  });
+  if (guarded.repaired) {
+    answerText = guarded.answer;
+  } else if (DOSING_REDLINE_REGEX.test(answerText) && !answerText.includes('安全提示：')) {
     answerText += MEDICATION_REDLINE_NOTE;
     deps.onToken?.(MEDICATION_REDLINE_NOTE);
   }

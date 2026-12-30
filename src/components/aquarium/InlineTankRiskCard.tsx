@@ -410,7 +410,7 @@ export function InlineTankRiskCard({
                     })}
                   </div>
                 ) : (
-                  !detailAlreadyVisible && <p>{item.detail}</p>
+                  !detailAlreadyVisible && <p>{item.whyDetail || item.detail}</p>
                 )}
                 {!showPerSpeciesSpecs && subjectNames && (
                   <p className="text-[11px] text-[#647B86]">

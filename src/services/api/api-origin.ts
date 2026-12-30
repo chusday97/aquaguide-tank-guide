@@ -13,9 +13,10 @@ const runtimeApiBaseUrl = (context: ApiOriginContext) => {
   return env?.VITE_API_BASE_URL?.trim() || '';
 };
 
-const runtimeHostname = () => (
-  typeof window !== 'undefined' ? window.location.hostname : ''
-);
+const runtimeHostname = () => {
+  const win = (globalThis as { window?: { location?: { hostname?: string } } }).window;
+  return win?.location?.hostname || '';
+};
 
 const normalizeBaseUrl = (value: string) => value.trim().replace(/\/+$/, '');
 

@@ -15,7 +15,7 @@ const parseSnapshot = (value: unknown): GitRuntimeAuthoritySnapshot | null => {
 
 export const loadGitRuntimeAuthoritySnapshot = async (fresh = false) => {
   if (fresh || !cached) {
-    cached = fetch(`/runtime-authority.json${fresh ? `?v=${Date.now()}` : ''}`, { cache: fresh ? 'no-store' : 'default' })
+    cached = fetch(`/runtime-authority.json${fresh ? `?v=${Date.now()}` : ''}`, { cache: fresh ? 'no-store' : 'default' } as RequestInit)
       .then(async response => response.ok ? parseSnapshot(await response.json()) : null)
       .catch(() => null);
   }

@@ -42,6 +42,8 @@ console.log(`✅ P1 single-source check passed (0 unauthorized UI direct reads; 
 const GUARDED_RULE_FILES = [
   'src/services/aquarium/clean-profile.service.ts',
   'src/services/aquarium/tank-smart-care.service.ts',
+  'src/services/decision/unified-aquarium-decision.service.ts',
+  'src/components/care/TankHealthDashboardCard.tsx',
   'src/modules/recommendation/recommendation.service.ts',
   'src/lib/speciesFitEngine.ts',
 ];
@@ -66,3 +68,13 @@ if (dupTempParserHits) {
 }
 
 console.log('✅ Layer 4 rule-engine check passed (0 description-regex classifiers, 0 duplicate temp parsers).');
+
+const legacyUiRegexHits = execSync(
+  `grep -nE "TURTLE_OR_PREDATOR_REGEX|SCHOOLING_REGEX" src/components/care/TankHealthDashboardCard.tsx || true`,
+  { encoding: 'utf8' }
+).trim();
+if (legacyUiRegexHits) {
+  console.error('❌ Layer 4 rule-engine check failed! Legacy species regex found in TankHealthDashboardCard.tsx:');
+  console.error(legacyUiRegexHits);
+  process.exit(1);
+}

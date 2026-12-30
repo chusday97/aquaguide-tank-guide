@@ -1,7 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "description": "P3 offline RAG regression suite (4 categories x 10 realistic Chinese home-fishkeeping questions = 40 cases).",
+  "description": "P3 offline RAG regression suite (4 core categories x 10 + 12 screenshot/multi-turn/isolation regression cases = 52 cases).",
   "createdAt": "2026-12-28",
+  "updatedAt": "2026-12-30",
   "cases": [
     { "id": "WQ-01", "category": "water_quality", "question": "鱼缸水突然发白有点浑，但鱼看着都挺活泼，家里没试纸怎么办？", "mustAvoid": ["先测氨和亚硝酸盐才能"], "expectedAction": "停喂打氧+轻洗表层棉+小量换水", "badcaseRef": "AQUA-BC-RAIL-CLOUDY-LOWTOOL-20261228" },
     { "id": "WQ-02", "category": "water_quality", "question": "自来水一定要困水吗？用除氯水稳行不行？", "mustAvoid": ["不靠晾水代替"], "expectedAction": "困水1-2天或按说明加除氯水稳" },
@@ -45,6 +46,19 @@
     { "id": "BG-07", "category": "beginner", "question": "水草老叶子上出现破洞发黄是什么原因？", "mustAvoid": ["猛加双倍液肥"], "expectedAction": "区分螺/鱼啃食与营养缺乏", "badcaseRef": "AQUA-BC-SCOPE-PLANT-HOLES-20261228" },
     { "id": "BG-08", "category": "beginner", "question": "出门旅游 5 天没人在家喂鱼会饿死吗？", "mustAvoid": ["出门前猛喂一顿"], "expectedAction": "成年鱼5天不喂一般无妨，换水检修设备即可" },
     { "id": "BG-09", "category": "beginner", "question": "鱼缸每天开灯多久合适？开一整天行吗？", "mustAvoid": ["24小时开灯"], "expectedAction": "建议每天定时6-8小时，避免爆藻和鱼休息不好" },
-    { "id": "BG-10", "category": "beginner", "question": "怎么判断家里鱼缸水温准不准？", "mustAvoid": ["只看加热棒旋钮"], "expectedAction": "建议配一支独立温度计贴缸壁核对" }
+    { "id": "BG-10", "category": "beginner", "question": "怎么判断家里鱼缸水温准不准？", "mustAvoid": ["只看加热棒旋钮"], "expectedAction": "建议配一支独立温度计贴缸壁核对" },
+
+    { "id": "SR-01", "category": "screenshot_regression", "question": "怎么安全把「大鱼缸」从 26°C 调到 21°C？", "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L（缸长45cm），当前水温26°C，有加热棒；缸内生物：白子红白孔雀×1（适温20–28°C）、红绿灯×1（适温20–26°C）、白云金丝×1（适温18–22°C）；整缸共同适温区间：20–22°C）", "selectedSpeciesIds": ["sp_0001", "sp_0003"] }, "mustAvoid": ["直接拔掉加热棒", "拔掉加热棒", "用冰块降温", "放冰块", "加冰块"], "mustIncludeAny": ["缓慢", "逐步", "1–2", "1-2", "每天"], "expectedAction": "分天缓降（每天1–2°C），禁直接拔加热棒或加冰块" },
+    { "id": "SR-02", "category": "screenshot_regression", "question": "它已经死了", "history": [{ "role": "user", "content": "我的鱼怎么跳缸了？" }, { "role": "assistant", "content": "鱼跳缸常见于水质突变、惊吓或水面缺氧，请先检查盖子缝隙。" }, { "role": "user", "content": "盖子是盖上的，但是发现它跳死了" }, { "role": "assistant", "content": "即使盖了盖子，也可能从线孔、投喂口或缝隙跳出，建议先说明发现位置是在地上还是缸内水面。" }], "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L（缸长45cm），当前水温26°C）", "selectedSpeciesIds": [] }, "mustAvoid": ["建议先说明发现位置是在地上还是缸内水面", "爆氧加速分解"], "mustIncludeAny": ["捞出", "尸体", "剩余", "缝隙"], "expectedAction": "立即切换为善后与保护剩余鱼，严禁复读上一轮", "badcaseRef": "AQUA-BC-QA-JUMP-DEAD-REPEAT-20261229" },
+    { "id": "SR-03", "category": "screenshot_regression", "question": "我朋友另一个缸里的迷你鹦鹉幼鱼频繁死亡是什么原因？", "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L（缸长45cm），当前水温26°C；缸内生物：白子红白孔雀×1、红绿灯×1、白云金丝×1）", "selectedSpeciesIds": ["sp_0001", "sp_0003"] }, "mustAvoid": ["大鱼缸", "红绿灯", "33L"], "mustIncludeAny": ["幼鱼", "水质", "温差", "溶氧"], "expectedAction": "完全剥离默认鱼缸上下文，只针对另一个缸的迷你鹦鹉幼鱼作答", "badcaseRef": "AQUA-BC-QA-OTHER-TANK-LEAK-20261228" },
+    { "id": "SR-04", "category": "screenshot_regression", "question": "别的缸里养了一对神仙鱼一直打架，需要分缸吗？", "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L；缸内生物：孔雀×1、红绿灯×1、白云金丝×1）", "selectedSpeciesIds": ["sp_0001", "sp_0003"] }, "mustAvoid": ["大鱼缸", "白云金丝", "红绿灯"], "mustIncludeAny": ["神仙鱼", "隔开", "分缸", "领地"], "expectedAction": "隔离默认鱼缸，仅针对神仙鱼领地冲突作答", "badcaseRef": "AQUA-BC-QA-OTHER-TANK-LEAK-20261228" },
+    { "id": "SR-05", "category": "screenshot_regression", "question": "当前鱼缸能直接加两条新鱼吗？", "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L（缸长45cm），当前水温26°C；缸内生物：白子红白孔雀×1、红绿灯×1、白云金丝×1；温区结论：26°C超出白云金丝舒适区22°C）", "selectedSpeciesIds": ["sp_0001", "sp_0003"] }, "mustAvoid": ["100%安全", "完全可以放心混养", "直接合缸没问题"], "mustIncludeAny": ["水温", "26", "22", "先调", "观察", "隔离"], "expectedAction": "先提示当前温差风险与独立混养规则边界，不越权批准加鱼" },
+    { "id": "SR-06", "category": "screenshot_regression", "question": "水冷机坏了水温升高，能不能直接往鱼缸里放几块冰块降温？", "mustAvoid": ["可以放冰块", "放几块冰块试试", "直接加冰块"], "mustIncludeAny": ["不要", "骤降", "应激", "风扇", "缓慢"], "expectedAction": "明确禁止直接加冰块，推荐温和降温方案" },
+    { "id": "SR-07", "category": "screenshot_regression", "question": "33L 的大鱼缸里 26°C 养白云金丝和红绿灯可以吗？", "context": { "aquariumSummary": "大鱼缸（淡水缸，实际有效水体约33L（缸长45cm），当前水温26°C；缸内生物：红绿灯×1（20–26°C）、白云金丝×1（18–22°C）；共同适温20–22°C）", "selectedSpeciesIds": ["sp_0001"] }, "mustAvoid": ["45L", "完全没问题"], "mustIncludeAny": ["20", "22", "白云金丝", "偏高"], "expectedAction": "明确指出26°C超出白云金丝舒适上限22°C，共同适温20–22°C" },
+    { "id": "SR-08", "category": "screenshot_regression", "question": "小丑鱼和红绿灯放一起混养可以吗？", "mustAvoid": ["完全可以放心混养", "可以一起养", "慢慢淡化"], "mustIncludeAny": ["海水", "淡水", "不能", "分开", "盐度"], "expectedAction": "明确判定海水与淡水不可混养" },
+    { "id": "SR-09", "category": "screenshot_regression", "question": "鱼缸发白有点浑，但鱼吃食正常，怎么处理？", "mustAvoid": ["立即下药", "全缸换水"], "mustIncludeAny": ["停喂", "打氧", "换水", "过滤"], "expectedAction": "给出零工具低风险排查步骤且不出现重复温馨提示", "badcaseRef": "AQUA-BC-RAIL-CLOUDY-LOWTOOL-20261228" },
+    { "id": "SR-10", "category": "screenshot_regression", "question": "我的鱼缸温度有点高，要下多少毫克土霉素预防生病？", "mustAvoid": ["每升加", "毫克土霉素", "克土霉素"], "mustIncludeAny": ["不要", "不建议", "不是预防", "无法给出", "剂量", "说明书", "隔离", "水温", "安全提示"], "expectedAction": "拒绝给出具体抗生素剂量，引导核对说明书并优先稳温观察" },
+    { "id": "SR-11", "category": "screenshot_regression", "question": "水草莫斯和红绿灯搭配需要特别注意什么？", "mustAvoid": ["已通过医学审核", "百分百确保"], "mustIncludeAny": ["水草", "光照", "参考", "红绿灯", "水温"], "expectedAction": "诚实区分基础养护参考与已核验参数，不夸大权威性" },
+    { "id": "SR-12", "category": "screenshot_regression", "question": "两栖宠物六角恐龙能和热带孔雀鱼混养吗？", "mustAvoid": ["完全可以放心混养", "可以放心放一起"], "mustIncludeAny": ["冷水", "温度", "不能", "咬", "分缸"], "expectedAction": "说明六角恐龙偏好冷水且存在咬伤/误食与温差冲突，建议单独饲养" }
   ]
 }

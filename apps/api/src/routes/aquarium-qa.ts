@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import type { Response } from 'express';
 import { ZodError } from 'zod';
-import { answerAquariumQuestion, aquariumQaAskInputSchema } from '../aquarium-qa-answer-service';
+import { aquariumQaAskInputSchema, type AquariumQaAskOutput } from '../aquarium-qa-contract';
 import { answerAquariumQuestionStream } from '../aquarium-qa-stream-backbone';
-import {answerAquariumReviewedSourceApiLocal,isAquaReviewedSourceApiLocal} from '../aquarium-qa-reviewed-source-condition-local';
 import {getAquaCareReadOnlyReference,selectAquaCareReadOnlyGuide} from '../../../../src/modules/assistant/care-readonly-reference';
 import { FeedbackRateLimiter } from '../feedback-rate-limit';
 import { ApiError, asyncRoute, sendData } from '../http';
@@ -11,7 +10,7 @@ import { ApiError, asyncRoute, sendData } from '../http';
 export const aquariumQaRouter = Router();
 
 const HOUR_MS = 60 * 60 * 1000;
-const MAX_QA_REQUESTS_PER_HOUR = 20;
+const MAX_QA_REQUESTS_PER_HOUR = process.env.NODE_ENV === 'production' ? 20 : 200;
 const aquariumQaRateLimiter = new FeedbackRateLimiter({
   windowMs: HOUR_MS,
   maxSubmissions: MAX_QA_REQUESTS_PER_HOUR,
@@ -48,7 +47,7 @@ type QaAnswer = (
     onKnowledgeSummary?: (summary: { matchedCount: number; answerableFromKnowledge: boolean; elapsedMs: number }) => void;
     onToken?: (token: string) => void;
   }>,
-) => ReturnType<typeof answerAquariumQuestion>;
+) => Promise<AquariumQaAskOutput>;
 // Leave time to emit the terminal response before the 30s host limit.
 const QA_TIMEOUT_MS = 28_000;
 const QA_TIMEOUT_MESSAGE = '回答超时，请重试或使用养护指南。';
@@ -145,7 +144,8 @@ export const isOrdinaryWaterChangeQuestion=(question:string)=>
  /换水|除氯|氯胺|困水|water chang/iu.test(question)
  &&/(?:日常|平时|每周|多久|频率|比例|多少|怎么|如何|标准|是否|必须|一次|常规|例行|water change)/iu.test(question)
  &&!/(?:白点|炸鳞|松果|腹水|缺氧|浮头|急促呼吸|喘气|倒立|翻肚|抽搐|大面积死亡|死亡|死鱼|中毒|疑似病|病鱼|发病|紧急|急救|突然|浑浊发臭|水质恶化|漏电|触电|湿手|冒烟|过滤停|停电|断电|\d+(?:\.\d+)?\s*(?:ppm|mg\/L)|(?:氨氮?|亚硝酸盐).{0,14}(?:超标|偏高|升高|测到|测得|超过))/iu.test(question);
-export const answerAquariumWithCareReferenceLocal:typeof answerAquariumQuestion=async(raw,deps={})=>{
+export const answerAquariumWithCareReferenceLocal:QaAnswer=async(raw,deps={})=>{
+ const { answerAquariumQuestion } = await import('../aquarium-qa-answer-service');
  if(!isAquaCareReferenceApiLocal())return answerAquariumQuestion(raw,deps);
  const question=aquariumQaAskInputSchema.parse(raw).question;
  const guideId=selectAquaCareReadOnlyGuide(question);
@@ -183,13 +183,23 @@ export const answerAquariumWithCareReferenceLocal:typeof answerAquariumQuestion=
   suggestedActions:[...original.suggestedActions.filter(x=>x.type!=='open_care'),
    {type:'open_care' as const,label:'查看对应家庭养护指南',careGuideId:reference.guideId}]};
 };
-// Default to the minimalist single-pass streaming + lightweight red-lines
+// Default to the minimalist single-pass streaming + deterministic guards
 // backbone. Set AQUA_QA_ENGINE=legacy only if an explicit rollback is needed.
+// Legacy v2/shadow modules are dynamically imported so default production
+// builds can exclude them cleanly.
 const activeAquariumQaAnswer=():QaAnswer=>
  process.env.AQUA_QA_ENGINE==='legacy'
-  ? (isAquaReviewedSourceApiLocal()?answerAquariumReviewedSourceApiLocal
-     :isAquaCareReferenceApiLocal()?answerAquariumWithCareReferenceLocal
-     :answerAquariumQuestion)
+  ? (async (raw, deps) => {
+      const reviewed = await import('../aquarium-qa-reviewed-source-condition-local');
+      if (reviewed.isAquaReviewedSourceApiLocal()) {
+        return reviewed.answerAquariumReviewedSourceApiLocal(raw, deps);
+      }
+      if (isAquaCareReferenceApiLocal()) {
+        return answerAquariumWithCareReferenceLocal(raw, deps);
+      }
+      const legacy = await import('../aquarium-qa-answer-service');
+      return legacy.answerAquariumQuestion(raw, deps);
+    })
   : answerAquariumQuestionStream;
 
 aquariumQaRouter.post('/aquarium-qa/ask/stream', asyncRoute(async (request, response) => {

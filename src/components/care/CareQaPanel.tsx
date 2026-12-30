@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, BookOpen, Droplets, Leaf, MessageCircle, ShieldAlert, RotateCcw, Shuffle, Sparkles, Loader2, CheckCircle2, Info, Fish as FishIcon, Stethoscope, Thermometer, Utensils } from 'lucide-react';
 import { assistantService } from '../../modules/assistant/assistant.service';
 import type { AssistantAskOutput } from '../../modules/assistant/assistant.schema';
+import { resolveEffectiveAquariumContext } from '../../modules/assistant/tank-context-isolation';
 import {parseAquaClarification,shouldProbeAquaClarification,withAquaSelectedObservation,type AquaClarification} from '../../modules/assistant/assistant.clarification';
 import { QA_PROGRESS_LABELS, type QaProgressStage, type QaKnowledgeSummary } from '../../modules/assistant/assistant.stream';
 import { CareAnswerView, CareAnswerActions } from './CareAnswerView';
@@ -216,39 +217,19 @@ export function CareQaPanel({
     const controller=new AbortController();
     abortRef.current=controller;
 
-    // Context isolation: when user explicitly asks about another tank ("别的缸/另一个缸")
-    // or asks solely about a species NOT in their default tank (e.g. "迷你鹦鹉幼鱼频繁死亡"),
-    // do NOT leak the default aquarium summary, default species IDs, or prior tank history.
-    const explicitOtherTank = /别的缸|另一个缸|另外一?个?缸|其他缸|朋友的?缸|不是这个缸|不是我的?缸|another tank|other tank/i.test(value);
-    const mentionsMixingWithCurrentTank = /混养|放一起|合缸|加进|放进|我这个缸|这口缸|主缸/i.test(value);
-    const currentTankFishObjs = selectedSpeciesIds
-      .map((id) => fishData.find((f) => f.id === id))
-      .filter((f): f is Fish => Boolean(f));
-    const mentionsCurrentTankFish = currentTankFishObjs.some(
-      (f) => value.includes(f.name) || (f.name.length >= 2 && value.includes(f.name.replace(/鱼$/, '')))
-    );
-    const mentionedOutsideFish =
-      referencedSpeciesIds.some((id) => !selectedSpeciesIds.includes(id)) ||
-      fishData.some(
-        (f) =>
-          !selectedSpeciesIds.includes(f.id) &&
-          f.name.length >= 2 &&
-          value.includes(f.name)
-      );
-    const detachDefaultTankContext =
-      explicitOtherTank ||
-      (mentionedOutsideFish && !mentionsCurrentTankFish && !mentionsMixingWithCurrentTank);
-
-    const effectiveSpeciesIds = detachDefaultTankContext
-      ? Array.from(new Set(referencedSpeciesIds)).slice(0, 20)
-      : Array.from(new Set([...referencedSpeciesIds, ...selectedSpeciesIds])).slice(0, 20);
-    const effectiveSummary = detachDefaultTankContext
-      ? [extraContext, '注意：用户当前询问的是独立的另一个鱼缸/物种，与软件内已登记的默认鱼缸无关，请勿提及默认鱼缸的容积或原有鱼只。']
-          .filter(Boolean)
-          .join('；')
-          .slice(0, 1200)
-      : [aquariumSummary, extraContext].filter(Boolean).join('；').slice(0, 1200);
-    const effectiveHistory = detachDefaultTankContext ? [] : getCareQaRequestHistory(conversation);
+    // Shared client+server context isolation: when user asks about another tank
+    // or solely about species NOT in their default tank, detach default tank context.
+    const isolated = resolveEffectiveAquariumContext({
+      question: value,
+      aquariumSummary,
+      selectedSpeciesIds,
+      referencedSpeciesIds,
+      speciesCatalog: fishData,
+      extraContext,
+    });
+    const effectiveSpeciesIds = isolated.effectiveSpeciesIds;
+    const effectiveSummary = isolated.effectiveSummary;
+    const effectiveHistory = isolated.detached ? [] : getCareQaRequestHistory(conversation);
 
     try {
       const response = await assistantService.askWithProgress({

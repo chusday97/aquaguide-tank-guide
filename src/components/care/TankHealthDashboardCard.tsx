@@ -5,6 +5,7 @@ import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile, getCleanTankMetrics } from '../../services/aquarium/clean-profile.service';
 import { evaluateTankTemperatureState } from '../../services/aquarium/tank-smart-care.service';
 import { evaluateTankStockingLoad } from '../../services/aquarium/tank-space-standard.service';
+import { deriveUnifiedAquariumDecision } from '../../services/decision/unified-aquarium-decision.service';
 import { getLocalDayKey } from '../../services/diagnosis/diagnosis-records.service';
 import {
   evaluateTankCompatibility,
@@ -36,13 +37,8 @@ type AdviceItem = {
   askPrompt?: string;
 };
 
-const TURTLE_OR_PREDATOR_REGEX = /龟|鳖|蟹|螯虾|龙虾|鳄|雷龙|地图|罗汉|鹦鹉|招财|银龙|红龙|虎鱼|狗头|潜水艇|斗鱼/;
-const SCHOOLING_REGEX = /红绿灯|宝莲灯|蓝眼灯|三角灯|红鼻剪刀|黑莲灯|樱桃灯|斑马|白云金丝|鼠鱼|熊猫鼠|咖啡鼠|金苔鼠|灯鱼/;
-
-function isPredatorOrTurtle(fish: Fish): boolean {
-  const text = `${fish.name} ${fish.category || ''}`;
+function isPredatorOrAggressive(fish: Fish): boolean {
   return (
-    TURTLE_OR_PREDATOR_REGEX.test(text) ||
     fish.housingMode === '建议单养' ||
     getCleanSpeciesProfile(fish).temperamentKey === 'aggressive'
   );
@@ -143,10 +139,17 @@ export function TankHealthDashboardCard({
       }
     }
 
-    // Fallback check for clear turtle / predator mix only if engine had no non-temp blocking rules
-    const riskyEntries = entries.filter((e) => isPredatorOrTurtle(e.fish));
-    const safeEntries = entries.filter((e) => !isPredatorOrTurtle(e.fish));
+    const unifiedDecision = deriveUnifiedAquariumDecision({
+      aquarium,
+      speciesCatalog: fishData,
+      previewTempC: currentTemp,
+    });
+
+    // Fallback check for clear aggressive/single-housing mix only if engine had no non-temp blocking rules
+    const riskyEntries = entries.filter((e) => isPredatorOrAggressive(e.fish));
+    const safeEntries = entries.filter((e) => !isPredatorOrAggressive(e.fish));
     const hasBehaviorConflict =
+      unifiedDecision.hasBehaviorConflict ||
       nonTempBlocking.length > 0 ||
       (riskyEntries.length > 0 && (safeEntries.length > 0 || riskyEntries.length > 1));
 
@@ -165,8 +168,7 @@ export function TankHealthDashboardCard({
 
     const lonelySchoolers = entries.filter((e) => {
       const reviewedMin = getCleanSpeciesProfile(e.fish, isEn).minimumGroupSize;
-      if (reviewedMin !== null) return e.quantity < reviewedMin;
-      return SCHOOLING_REGEX.test(e.fish.name) && e.quantity < 5;
+      return reviewedMin !== null && e.quantity < reviewedMin;
     });
 
     let waterChangeNote = isEn ? 'No log' : '暂未记录换水';
@@ -433,10 +435,13 @@ export function TankHealthDashboardCard({
       tempKpiTone: hasTempIssue ? 'warn' : 'good',
       spaceKpiVal,
       spaceKpiTone: isOverloaded ? 'warn' : isNearFull ? 'caution' : 'good',
-      memberKpiVal: hasBehaviorConflict
-        ? (isEn ? `${entries.length} species · Check` : `${entries.length} 种 · 有冲突`)
-        : (isEn ? `${entries.length} species · Calm` : `${entries.length} 种 · 温和`),
-      memberKpiTone: hasBehaviorConflict ? 'warn' : 'good',
+      memberKpiVal:
+        hasBehaviorConflict
+          ? (isEn ? `${entries.length} species · Conflict` : `${entries.length} 种 · 有冲突`)
+          : hasTempIssue
+            ? (isEn ? `${entries.length} species · Temp off` : `${entries.length} 种 · 温区待调`)
+            : (isEn ? `${entries.length} species · ${unifiedDecision.relationshipBadgeEn}` : `${entries.length} 种 · ${unifiedDecision.relationshipBadgeZh}`),
+      memberKpiTone: hasBehaviorConflict || hasTempIssue ? 'warn' : 'good',
       ctaLabel,
     };
   }, [aquarium, isEn, previewTemp]);

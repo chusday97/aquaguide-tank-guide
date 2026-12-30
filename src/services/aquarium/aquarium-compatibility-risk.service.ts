@@ -8,6 +8,7 @@ import {
   getCompatibilityRuleFamily,
 } from '../compatibility/compatibility-action.service';
 import { deriveCurrentTankState } from './tank-state-evidence.service';
+import { sanitizeUserFacingRuleText } from '../decision/unified-aquarium-decision.service';
 
 export type AquariumCompatibilityRiskGroup =
   | '容量风险'
@@ -60,6 +61,7 @@ export type AquariumCompatibilityRiskItem = {
   riskType: StructuredTankRiskType;
   recommendedAction: StructuredRiskAction;
   metrics?: StructuredRiskMetrics;
+  whyDetail?: string;
 };
 
 export function classifyCompatibilityRule(
@@ -268,14 +270,15 @@ export const buildAquariumCompatibilityRiskItems = (
     ].filter((step): step is string => Boolean(step));
 
     const subjects = subjectsForRule(decision, rule);
-    const detail = rule.evidence || action.primaryReason;
+    const detail = sanitizeUserFacingRuleText(rule.evidence || action.primaryReason);
     const structured = classifyCompatibilityRule(rule.code, detail, subjects);
 
     return {
       group: decision.status === 'insufficient_data' ? '信息不足' : groupForRule(rule.code),
       severity,
-      title: rule.title || action.headline,
+      title: sanitizeUserFacingRuleText(rule.title || action.headline),
       detail,
+      whyDetail: detail,
       nextStep: action.immediateAction,
       subjects,
       actionSteps: Array.from(new Set(actions)),

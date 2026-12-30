@@ -17,11 +17,17 @@ const entries = lines.map((line, idx) => {
 });
 assert.ok(entries.length >= 16, `Expected at least 16 backfilled badcases, got ${entries.length}`);
 
-// 2. Validate 40-case P3 RAG regression suite
+// 2. Validate 52-case P3 RAG regression suite
 const suite = JSON.parse(fs.readFileSync('evaluation/rag/p3-regression-cases.json', 'utf8'));
-assert.equal(suite.cases.length, 40, 'Regression suite must have exactly 40 cases');
+assert.equal(suite.cases.length, 52, 'Regression suite must have exactly 52 cases');
 
-const counts = { water_quality: 0, disease_symptom: 0, compatibility: 0, beginner: 0 };
+const counts = {
+  water_quality: 0,
+  disease_symptom: 0,
+  compatibility: 0,
+  beginner: 0,
+  screenshot_regression: 0,
+};
 const qSet = new Set();
 for (const c of suite.cases) {
   assert.ok(c.id && c.question && c.expectedAction, `Invalid case ${c.id}`);
@@ -38,6 +44,7 @@ assert.deepEqual(counts, {
   disease_symptom: 10,
   compatibility: 10,
   beginner: 10,
+  screenshot_regression: 12,
 });
 
-console.log(`✅ test-p3-rag-registry: ${entries.length} badcases & 40 regression cases (10×4 categories) validated.`);
+console.log(`✅ test-p3-rag-registry: ${entries.length} badcases & 52 regression cases (40 core + 12 screenshot/multi-turn/isolation) validated.`);

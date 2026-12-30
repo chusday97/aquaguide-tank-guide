@@ -35,6 +35,7 @@ import { getCompatibilitySpeciesOverview } from '../../services/compatibility/co
 import { buildBeginnerSpeciesSummary } from '../../modules/knowledge/speciesBeginnerSummary';
 import { SpeciesSpecBar } from './SpeciesSpecBar';
 import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
+import { getSpeciesEvidenceInfo } from '../../services/decision/unified-aquarium-decision.service';
 import { buildSpeciesKnowledgeProfile } from '../../modules/knowledge/speciesKnowledge';
 import {
   formatUserFacingFeedingText,
@@ -1213,6 +1214,26 @@ export function UnifiedSpeciesDetailDialog({
                         );
                       })}
                     </section>
+                  );
+                })()}
+
+                {/* 证据层级诚实标识（仅针对无机构来源活体或待审商业品系） */}
+                {(() => {
+                  const evidence = getSpeciesEvidenceInfo(fish);
+                  if (evidence.tier !== 'baseline_unverified' && evidence.tier !== 'trade_identity_hold') {
+                    return null;
+                  }
+                  const note = isEn ? evidence.noteEn : evidence.noteZh;
+                  if (!note) return null;
+                  return (
+                    <div
+                      data-testid="species-evidence-tier-note"
+                      data-evidence-tier={evidence.tier}
+                      className="flex items-start gap-2 rounded-[12px] border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-[11.5px] leading-relaxed text-amber-900"
+                    >
+                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+                      <span>{note}</span>
+                    </div>
                   );
                 })()}
 

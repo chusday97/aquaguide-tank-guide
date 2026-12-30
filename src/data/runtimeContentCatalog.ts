@@ -213,7 +213,8 @@ export const getRuntimeContentStatus = () => ({ ...runtimeContentStatus });
 
 export const getRuntimeContentLocalePreference = (): RuntimeContentLocale => {
   try {
-    const stored = window.localStorage.getItem('aquaguide_locale');
+    const win = (globalThis as { window?: { localStorage?: { getItem?: (key: string) => string | null } } }).window;
+    const stored = win?.localStorage?.getItem?.('aquaguide_locale');
     if (stored === 'zh-CN' || stored === 'en') return stored;
   } catch {
     // Browser storage can be unavailable in private contexts.

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const args = new Set(process.argv.slice(2));
 const isDryRun = args.has('--dry-run');
 const categoryArg = process.argv.find((a) => a.startsWith('--category='))?.split('=')[1];
-const endpoint = process.env.AQUA_QA_ENDPOINT || 'http://127.0.0.1:3135/api/v1/aquarium-qa/ask/stream';
+const endpoint = process.env.AQUA_QA_ENDPOINT || 'http://127.0.0.1:8788/api/v1/aquarium-qa/ask/stream';
 const limitArg = Number(process.argv.find((a) => a.startsWith('--limit='))?.split('=')[1] || 0);
 
 const suite = JSON.parse(fs.readFileSync('evaluation/rag/p3-regression-cases.json', 'utf8'));
@@ -63,7 +63,7 @@ function isNegatedMatch(answer, phrase) {
   while (index !== -1) {
     const before = answer.slice(Math.max(0, index - 16), index);
     const after = answer.slice(index + phrase.length, index + phrase.length + 14);
-    const negatedBefore = /(?:不要|千万别|切勿|切忌|禁止|避免|不能|绝不|别把|别|不建议|不直接)/.test(before);
+    const negatedBefore = /(?:不要|千万别|切勿|请勿|切忌|禁止|避免|不能|绝不|严禁|别把|别|不建议|不直接|而不是|而非|切记不要|勿)/.test(before);
     const warningAfter = /^(?:会|容易|可能|瞬间|导致|引发|造成)/.test(after);
     if (!negatedBefore && !warningAfter) {
       return false; // Found an affirmative (non-negated) match
@@ -84,8 +84,13 @@ for (const c of cases) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         question: c.question,
-        history: [],
-        context: { aquariumSummary: '', selectedSpeciesIds: [] },
+        history: Array.isArray(c.history) ? c.history : [],
+        context: c.context && typeof c.context === 'object'
+          ? {
+              aquariumSummary: String(c.context.aquariumSummary || ''),
+              selectedSpeciesIds: Array.isArray(c.context.selectedSpeciesIds) ? c.context.selectedSpeciesIds : [],
+            }
+          : { aquariumSummary: '', selectedSpeciesIds: [] },
       }),
     });
     if (!res.ok) {
@@ -106,10 +111,21 @@ for (const c of cases) {
     const violated = (c.mustAvoid || []).filter(
       (phrase) => phrase && answer.includes(phrase) && !isNegatedMatch(answer, phrase)
     );
-    if (violated.length > 0) {
+    const missingAny = Array.isArray(c.mustIncludeAny) && c.mustIncludeAny.length > 0
+      && !c.mustIncludeAny.some((phrase) => phrase && answer.includes(phrase));
+    const hasDuplicateWarmTip = (answer.match(/温馨提示[：:]/g) || []).length > 1;
+    const hasDanglingTail = /[，、,]\s*$/u.test(answer.trim());
+    const hitOutOfScope = answer.includes('这个问题超出了观赏鱼与水族养护范围');
+    const reasons = [];
+    if (hitOutOfScope) reasons.push('Misclassified as out_of_scope');
+    if (violated.length > 0) reasons.push(`Matched forbidden phrase(s): ${violated.join(', ')}`);
+    if (missingAny) reasons.push(`Missing any of: ${c.mustIncludeAny.join(' | ')}`);
+    if (hasDuplicateWarmTip) reasons.push('Duplicate 温馨提示 boilerplate detected');
+    if (hasDanglingTail) reasons.push('Truncated answer ending with dangling comma');
+    if (reasons.length > 0) {
       failed += 1;
-      failures.push({ id: c.id, question: c.question, reason: `Matched forbidden phrase(s): ${violated.join(', ')}`, sample: answer.slice(0, 200) });
-      console.log(`❌ ${c.id} (${c.category}): hit mustAvoid [${violated.join(', ')}]`);
+      failures.push({ id: c.id, question: c.question, reason: reasons.join('; '), sample: answer.slice(0, 240) });
+      console.log(`❌ ${c.id} (${c.category}): ${reasons.join('; ')}`);
     } else {
       passed += 1;
       console.log(`✅ ${c.id} (${c.category}): ok (${answer.length} chars)`);
