@@ -18,7 +18,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "New fish may arrive after a short local trip or long transport, with different water temperatures and chemistry. Long sealed transport can accumulate ammonia and carbon dioxide; opening the bag may raise the toxic ammonia fraction. Prepare a cycled, species-appropriate quarantine tank and choose acclimation according to the transport water and the fish, not one fixed bag-mixing recipe.",
     "avoid": "不要把未经隔离、未核验混养关系的新鱼直接加入已有鱼群或未建立硝化系统的缸；不要把运输袋水倒入养鱼缸，也不要让长途运输鱼在已开袋污水里长时间等待。",
     "avoidEn": "Do not place unquarantined or unassessed fish among established tankmates or into an uncycled aquarium; do not pour transport bag water into the receiving tank or leave long-shipped fish waiting in opened, potentially ammonia-rich bag water.",
-    "imageUrl": "/care-guides-handdrawn/01_new_fish_acclimation.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/01_new_fish_acclimatization_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/01_new_fish_acclimatization_cover.jpg",
     "steps": [
       {
@@ -63,7 +63,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "New aquatic plants can carry snails, egg masses, small hitchhiking organisms, plant fragments, or other unwanted material into an established aquarium. Plant tolerance to chemical treatments varies, so inspection, rinsing, and separate observation should come before any generic disinfection dip.",
     "avoid": "不要按水体“浅粉色”估算高锰酸钾或其它强氧化剂浓度，也不要把同一种化学浸泡方案泛化到所有沉水草、莫丝或椒草。",
     "avoidEn": "Do not estimate potassium permanganate or other strong oxidizer concentration by water color, and do not generalize one chemical dip to all submerged plants, mosses, or Cryptocoryne-type plants.",
-    "imageUrl": "/care-guides-handdrawn/02_plant_disinfection.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/02_plant_dip_disinfection_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/02_plant_dip_disinfection_cover.jpg",
     "steps": [
       {
@@ -108,7 +108,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "A new aquarium can look crystal clear even when its biological filter has not matured. Ammonia and nitrite from nitrogenous waste can accumulate and harm fish. Readiness must be assessed from monitored ammonia, nitrite and nitrate trends, not clear water or a fixed number of days.",
     "avoid": "不要因为水变透明或已经过了固定天数就入鱼；无鱼养水时氨或亚硝酸盐未稳定为零前不要放鱼，不要停过滤或过度清洗生物滤材来代替检测，已放鱼且水质异常时需要另按有鱼缸的应急水质方案评估换水。",
     "avoidEn": "Do not add fish solely because the water looks clear or a fixed number of days have passed. During fishless cycling, do not add fish before ammonia and nitrite have stabilized at undetectable levels, and do not stop filtration or overclean biological media instead of testing, but if fish are already present with abnormal readings, assess water changes under a separate fish-in water-quality emergency protocol.",
-    "imageUrl": "/care-guides-handdrawn/03_new_tank_cycling.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/03_tank_cycling_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/03_tank_cycling_cover.jpg",
     "steps": [
       {
@@ -288,7 +288,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Sudden green, cloudy water may reflect suspended green-algae growth, but appearance alone cannot identify the organism or establish safe water chemistry. Observe fish for gasping or rapid breathing, check filtration and aeration, and test ammonia, nitrite, pH and temperature. When possible, record nitrate, phosphate, direct sunlight, lighting duration, feeding and recent maintenance changes.",
     "avoid": "不要未经核对水草、鱼种和供氧条件就把全缸密闭遮光固定三四天，也不要统一把气泵调到最大，不可裸露照射或直视 UV-C 灯管，UV 整机能否浸没及如何断电维护应按具体型号的防水和安装说明判断，不以固定30%换水代替氨、亚硝酸盐与原水检测",
     "avoidEn": "Do not wrap every aquarium airtight for a fixed three- or four-day blackout or run air pumps at maximum regardless of fish and plants. Never expose or stare at a UV-C lamp; only a particular model's safety rating and manual can establish whether its complete enclosed unit is submersible or inline and how it must be disconnected for maintenance. Do not substitute an arbitrary 30% water change for checking ammonia, nitrite, and replacement-water quality.",
-    "imageUrl": "/care-guides-handdrawn/07_green_water_fix.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/07_green_water_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/07_green_water_cover.jpg",
     "steps": [
       {
@@ -464,7 +464,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Ragged, split, whitish, or progressively eroding fin margins are a fin-damage/fin-rot pattern, not proof of bacterial infection. Aggression, sharp decor, handling injury, poor water quality, and other stressors can cause or worsen fin damage; Aeromonas, Pseudomonas, and other bacterial disease can also produce fin or tail hemorrhage and necrosis and may require culture-based confirmation.",
     "avoid": "不要把所有破鳍都当成细菌感染，也不要使用成分、浓度不明确的“黄粉/杀菌水”按颜色估药或在未确认病因前直接进行固定时长药浴。",
     "avoidEn": "Do not assume every damaged fin is bacterial. Do not dose an unidentified 'yellow powder' or antiseptic by water color, and do not start a fixed-duration antimicrobial bath before the cause and treatment product are defined.",
-    "imageUrl": "/care-guides-handdrawn/11_fin_rot_treatment.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/11_fin_rot_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/11_fin_rot_cover.jpg",
     "steps": [
       {
@@ -509,7 +509,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Belly-up floating, rolling on the bottom, inability to ascend or descend normally, and persistent loss of orientation are serious abnormal-swimming and buoyancy signs. Appearance alone does not diagnose a single 'swim bladder disorder' and should not be assumed to result from overfeeding, constipation, or cold water. Environmental toxicity, gas supersaturation, gas-bladder or other internal abnormalities, species-specific aerophagia or feeding problems, and neurologic or other disease can produce similar signs.",
     "avoid": "不要把翻肚或沉底直接等同便秘或失鳔病；不要把固定浅水厘米数、统一28°C、固定72小时停食或豌豆泥当作所有鱼的默认处理。",
     "avoidEn": "Do not equate belly-up floating or bottom rolling with constipation or a single swim-bladder diagnosis; do not use a fixed shallow-water depth, universal 28°C warming, a fixed 72-hour fast, or pea mash as default treatment for every fish.",
-    "imageUrl": "/care-guides-handdrawn/12_swim_bladder_care.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/12_swim_bladder_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/12_swim_bladder_cover.jpg",
     "steps": [
       {
@@ -554,7 +554,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Pineconing scales with abdominal swelling is a serious systemic sign, but appearance alone does not prove a single bacterial infection or kidney failure. Systemic bacterial disease such as Aeromonas infection can cause dropsy/pineconing, and the cause should be narrowed with water-quality review, other clinical signs, and laboratory testing when needed.",
     "avoid": "切勿把炸鳞直接当作某一种细菌感染；切勿自行使用固定剂量泻盐、统一升温方案或经验性广谱药浴。",
     "avoidEn": "Do not treat pineconing as proof of one bacterial disease. Do not default to a fixed Epsom-salt dose, a universal temperature increase, or an empirical broad-spectrum bath without diagnostic support.",
-    "imageUrl": "/care-guides-handdrawn/13_dropsy_pinecone.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/13_dropsy_pinecone_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/13_dropsy_pinecone_cover.jpg",
     "steps": [
       {
@@ -599,7 +599,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Cloudiness, a whitish haze, swelling, or protrusion is an eye abnormality rather than proof of bacterial corneal infection. Trauma, infection, ocular parasites, lens opacity, and gas supersaturation can produce similar appearances, so laterality, lesion location, and accompanying signs should be assessed first.",
     "avoid": "不要反复捞鱼、摩擦或按压眼球；不要仅凭蒙眼/凸眼外观直接涂抗生素眼膏，也不要在未确认病因前把所有眼病都按细菌感染处理。",
     "avoidEn": "Do not repeatedly net, rub, or press the eye. Do not apply antibiotic eye ointment solely because the eye looks cloudy or protruding, and do not assume every eye disorder is bacterial before the cause is narrowed.",
-    "imageUrl": "/care-guides-handdrawn/14_cloudy_popeye.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/14_cloudy_eye_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/14_cloudy_eye_cover.jpg",
     "steps": [
       {
@@ -644,7 +644,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Repeated flashing, rubbing the body or opercula on objects, or sudden body flicking indicates skin or gill irritation, but the behavior alone does not diagnose anchor worms, flukes, or another external parasite. Ammonia or nitrite, pH or temperature problems, other environmental irritation, ich, monogeneans, and other skin or gill disease can produce similar signs; triage should consider whether one or multiple fish are affected, respiration, external findings, and measured water conditions.",
     "avoid": "不要仅凭擦身就确诊寄生虫，也不要自行用镊子拔除不明体表附着物；不要在未确认病原和产品适用范围前全缸下杀虫药，虾螺等无脊椎动物是否兼容必须看具体产品标签。",
     "avoidEn": "Do not diagnose parasites from flashing alone or pull unidentified attached material from the fish with tweezers; do not dose a whole-tank antiparasitic before the cause and product scope are confirmed, and check the specific product label for invertebrate compatibility.",
-    "imageUrl": "/care-guides-handdrawn/15_fluke_parasite.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/15_flukes_scratch_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/15_flukes_scratch_cover.jpg",
     "steps": [
       {
@@ -689,7 +689,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "A fuller abdomen, darker gravid spot, or hiding in livebearing species such as guppies, mollies and swordtails may indicate pregnancy, but appearance or hiding alone cannot confirm imminent birth. Marked rapid breathing, weakness or imbalance warrants checking chasing, oxygen and water quality instead of attributing distress to labor.",
     "avoid": "不要因为肚子变大就立即把母鱼捞入狭小繁殖盒，避免反复捞鱼或长期限制母鱼活动；保护鱼苗时应先检查水质、躲藏和空间，不要把鱼苗放进未经稳定循环或供氧不足的育苗容器",
     "avoidEn": "Do not automatically net every gravid female into a cramped breeder box or repeatedly chase and confine her, and never treat fry separation as an excuse to ignore water quality, gentle filtration, space or species-specific needs.",
-    "imageUrl": "/care-guides-handdrawn/16_pregnant_fish_care.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/16_guppy_birth_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/16_guppy_birth_cover.jpg",
     "steps": [
       {
@@ -734,7 +734,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "First-feeding timing depends on the species and developmental stage. Livebearer fry such as guppies are generally free-swimming at birth, whereas newly hatched egg-layer larvae may still rely on a yolk sac before they can seek food. Identify the species, check yolk-sac absorption, free swimming, mouth size and nursery conditions; do not use day two after birth or hatching as a universal feeding rule.",
     "avoid": "不要把熟蛋黄水当作所有鱼苗必用的开口饲料；也不要未经确认鱼苗能吞食就投入大颗粒成鱼饲料或过量饵料，以免残饵污染育苗水体。",
     "avoidEn": "Do not use boiled egg-yolk slurry as a universal first food for every fry species or offer particles too large for their mouths; avoid excess feeding that fouls nursery water.",
-    "imageUrl": "/care-guides-handdrawn/17_fry_feeding_care.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/17_fry_feeding_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/17_fry_feeding_cover.jpg",
     "steps": [
       {
@@ -863,7 +863,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "A trip requires reliable power, filtration, aeration, temperature and appropriate feeding; duration, species and caretaker availability determine the plan.",
     "avoid": "不要临行前突然大清洗或一律换水三分之一、清洗生化滤材；不要多喂补偿，也不要默认所有鱼能断食7–10天，更不要直接使用没测试的喂食器或固定每天5小时灯光。",
     "avoidEn": "Avoid sudden deep cleaning, a universal one-third water change or disturbing biofilter media. Do not overfeed, assume all species can fast for seven to ten days, use an untested feeder or set a universal five-hour light period.",
-    "imageUrl": "/care-guides-handdrawn/20_holiday_vacation_care.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/20_holiday_care_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/20_holiday_care_cover.jpg",
     "steps": [
       {
@@ -953,7 +953,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Persistently clamped fins, bottom sitting, hiding, reduced activity, or anorexia are clear signs of distress or illness, but they do not by themselves diagnose chilling or thermal shock. Water-quality deterioration, hypoxia, temperature problems, parasites, infections, and other disease processes can produce similar signs; triage should consider the species, whether one or multiple fish are affected, breathing and external findings, and measured water conditions.",
     "avoid": "不要因为夹鳍趴底就统一升温或固定换水比例；不要机械规定所有鱼强制停食；不要在原因未明时盲目使用抗生素、驱虫药或其他猛药，也不要强行喂食。",
     "avoidEn": "Do not respond to clamped fins and bottom sitting with universal warming or a fixed water-change percentage; do not impose a universal forced fast; do not use antibiotics, antiparasitic drugs, or other aggressive treatments while the cause is unclear, and do not force-feed.",
-    "imageUrl": "/care-guides-handdrawn/22_clamped_fins_bottom_sitting.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/22_clamped_fins_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/22_clamped_fins_cover.jpg",
     "steps": [
       {
@@ -998,7 +998,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Gray-white cotton-like material on the skin, fins, eyes, or gills can be consistent with Saprolegnia, especially after trauma, suboptimal temperature, or sanitation problems. However, bacterial disease such as columnaris can also produce cotton-like surface exudates, so appearance alone should not be treated as a confirmed fungal diagnosis.",
     "avoid": "不要用镊子、棉签或擦拭方式强行剥离棉絮样病灶；不要按水体颜色估算甲基蓝、碘伏或其他化学药物，也不要把统一升温当作所有鱼的水霉治疗方案。",
     "avoidEn": "Do not pull, swab, or scrape cotton-like lesions off by force. Do not dose methylene blue, povidone-iodine, or other chemicals by water color, and do not use a universal temperature increase as a treatment for every fish.",
-    "imageUrl": "/care-guides-handdrawn/23_cotton_wool_fungus.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/23_cotton_wool_fungus_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/23_cotton_wool_fungus_cover.jpg",
     "steps": [
       {
@@ -1043,7 +1043,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "White or translucent stringy mucus-like feces can occur together with reduced appetite, weight loss, or poor condition in some intestinal parasitic, protistan, or other gastrointestinal disorders, but fecal appearance alone does not diagnose enteritis, internal parasites, or Spironucleus. Species, number affected, body condition, husbandry, and water quality should be reviewed, with wet-mount or other professional gastrointestinal diagnostics used when signs persist.",
     "avoid": "不要仅凭白色细丝便直接诊断肠炎、内寄或六鞭毛虫；不要把固定停食天数、统一28°C、大蒜汁、人用抗生素或驱虫药当作所有白便的默认方案。",
     "avoidEn": "Do not diagnose enteritis, internal parasites, or Spironucleus from white stringy feces alone; do not use a fixed fasting period, universal 28°C target, garlic juice, human antibiotics, or antiparasitic drugs as a default regimen for every case.",
-    "imageUrl": "/care-guides-handdrawn/24_white_stringy_poop.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/24_white_stringy_poop_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/24_white_stringy_poop_cover.jpg",
     "steps": [
       {
@@ -1082,7 +1082,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Sudden darting, collisions or jumping can arise from fright, aggression, poor water quality, low oxygen or tank openings; behavior alone does not diagnose a neurological disorder. If a fish is out of water, promptly and gently return it to suitable aerated aquarium water; do not net a fish that remains inside merely to perform a rescue routine. Observe breathing, swimming, injuries, tankmates, water conditions and equipment.",
     "avoid": "不要让跳缸鱼长时间暴露于空气中，不要用干燥粗糙的手、纸巾摩擦或紧握鱼体，也不要把鱼按在强力过滤出水口强制冲鳃。鱼已在缸内时避免不必要的反复抓捞，出现持续呼吸困难或失衡应寻求专业帮助。",
     "avoidEn": "Do not prolong air exposure, rub or squeeze a fish with dry hands or tissue, or hold it against a forceful filter outlet to drive water over the gills. Avoid repeated unnecessary handling of a fish already in water; seek professional help for persistent abnormal breathing or balance loss.",
-    "imageUrl": "/care-guides-handdrawn/25_fish_jumping_panic.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/25_fish_jumping_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/25_fish_jumping_cover.jpg",
     "steps": [
       {
@@ -1127,7 +1127,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Pale or mucus-coated gills with rapid breathing can occur with columnaris or bacterial gill disease, but also with hypoxia, nitrite toxicity, parasites, or mechanical injury. Appearance alone does not confirm Flavobacterium; gill wet mounts, culture, or veterinary examination are needed to narrow the cause.",
     "avoid": "未确认病因前不要自行做呋喃西林、聚维酮碘或其它抗生素药浴；不要用手或棉签擦拭受损鳃丝。",
     "avoidEn": "Do not improvise nitrofurazone, povidone-iodine, or other antibiotic baths before the cause is confirmed; never rub or swab damaged gill filaments.",
-    "imageUrl": "/care-guides-handdrawn/26_bacterial_gill_rot.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/26_bacterial_gill_rot_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/26_bacterial_gill_rot_cover.jpg",
     "steps": [
       {
@@ -1172,7 +1172,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Exophthalmia, hemorrhage, or corneal cloudiness are signs rather than one disease. Causes can include trauma, local or systemic infection, ocular parasites, and gas bubble disease from dissolved-gas supersaturation; a bulging eye alone does not prove bacterial infection.",
     "avoid": "不要挤压或擦拭外突眼球；不要把泻盐或广谱抗菌药当作所有凸眼的默认治疗；未确认病因前不要自行连续药浴。",
     "avoidEn": "Do not squeeze or swab a protruding eye; do not treat Epsom salt or broad-spectrum antimicrobials as a default cure for every case; do not start repeated medicated baths before the cause is narrowed.",
-    "imageUrl": "/care-guides-handdrawn/27_popeye_disease.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/27_popeye_disease_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/27_popeye_disease_cover.jpg",
     "steps": [
       {
@@ -1217,7 +1217,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Stationary wobbling, S-shaped body swaying, convulsive swimming, or inability to move forward are abnormal swimming signs rather than a diagnosis of a single 'shimmies' disease. Temperature or other water-quality shifts, hypoxia, ammonia or other environmental toxicity, severe pH or hardness mismatch, and infectious, neurologic, or other disease can produce similar signs. Triage should start with the actual species, whether one or multiple fish are affected, breathing and external findings, and measured water conditions.",
     "avoid": "不要因为“摇摆”就统一加盐、升到26–28°C或追求固定pH；不要在原因未明时直接用抗生素、驱虫药或强碱快速改水。",
     "avoidEn": "Do not respond to wobbling with universal salt, a 26–28°C target, or one fixed pH; do not use antibiotics, antiparasitic drugs, or rapid alkaline correction while the cause is unclear.",
-    "imageUrl": "/care-guides-handdrawn/28_the_shimmies.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/28_the_shimmies_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/28_the_shimmies_cover.jpg",
     "steps": [
       {
@@ -1262,7 +1262,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Rapid spinning, tail-chasing, tumbling, or loss of balance is an abnormal swimming sign, not a diagnosis. Whirling disease, ammonia toxicity, and vestibular injury cannot be diagnosed from swimming behavior alone. Elevated ammonia and other water-quality problems may contribute to disorientation; record the species, onset, affected fish, breathing, and appetite, and check ammonia, nitrite, pH, temperature, and aeration when possible. Seek an aquatic veterinarian or fish-health laboratory if symptoms persist, worsen, or affect multiple fish.",
     "avoid": "切勿将打转病鱼与凶猛鱼类混养以防被啄食；切勿下敌百虫等神经毒性杀虫猛药以免加速死亡。",
     "avoidEn": "Never house a whirling fish with aggressive tankmates that will attack it; never dose neurotoxic organophosphate pesticides.",
-    "imageUrl": "/care-guides-handdrawn/29_whirling_disease.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/29_whirling_disease_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/29_whirling_disease_cover.jpg",
     "steps": [
       {
@@ -1307,7 +1307,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Head-down tail-up posture, persistent drifting or tilting, or continuous paddling to maintain position are abnormal swimming or buoyancy signs, not a diagnosis of constipation compressing the swim bladder. Environmental problems such as gas supersaturation, gas-bladder or other internal abnormalities, species-specific feeding or aerophagia, and neurologic or other disease can produce similar signs. Triage should consider species, whether one or multiple fish are affected, respiration and external findings, body condition, appetite, recent feeding, and equipment changes.",
     "avoid": "不要把倒立直接等同便秘或鱼鳔病；不要把固定多日停食、统一升温、豌豆泥或手动掰正鱼身当作所有鱼的默认处理。",
     "avoidEn": "Do not equate head-down posture with constipation or a swim-bladder diagnosis; do not use a fixed multi-day fast, universal warming, pea feeding, or manual body repositioning as a default treatment for every fish.",
-    "imageUrl": "/care-guides-handdrawn/30_head_down_hovering.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/30_head_down_hovering_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/30_head_down_hovering_cover.jpg",
     "steps": [
       {
@@ -1352,7 +1352,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Clamped needle-like tails and weakness in fry are a concerning symptom pattern, not a diagnosis that can be made from appearance alone. Ammonia or nitrite stress, hypoxia, temperature instability, crowding, and parasites can all produce group weakness or fin clamping; suspected monogeneans such as Gyrodactylus should be confirmed with skin or gill wet mounts rather than treated by a fixed salinity assumption.",
     "avoid": "不要把幼鱼夹尾直接等同三代虫或水霉；不要用固定盐度、统一高温或强水流作为所有幼鱼的默认处理。",
     "avoidEn": "Do not equate clamped fry tails with Gyrodactylus or water mold; do not use a fixed salinity, universal high temperature, or strong current as a default treatment for all fry.",
-    "imageUrl": "/care-guides-handdrawn/31_needle_tail_in_fry.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/31_needle_tail_in_fry_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/31_needle_tail_in_fry_cover.jpg",
     "steps": [
       {
@@ -1397,7 +1397,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "Progressive loss of body and dorsal muscle with a sunken abdomen is a severe wasting syndrome, not proof of 'internal parasites.' Internal flagellates, intestinal helminths, chronic mycobacterial disease, inadequate nutrition, and other chronic disorders can look similar, so appetite, feces, tank-level patterns, and appropriate microscopic or laboratory testing should be used to narrow the cause.",
     "avoid": "切勿仅凭白色拉丝便或消瘦外观自行按固定比例配制驱虫药饵；切勿用大量高脂高蛋白食物强行催肥或让严重虚弱的鱼在强水流中挣扎。",
     "avoidEn": "Do not diagnose internal parasites from white stringy feces or wasting alone and then mix a fixed-ratio medicated feed; do not force-feed large amounts of rich food or keep severely weakened fish in turbulent flow.",
-    "imageUrl": "/care-guides-handdrawn/32_wasting_disease_knifeback.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/32_wasting_disease_knifeback_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/32_wasting_disease_knifeback_cover.jpg",
     "steps": [
       {
@@ -1442,7 +1442,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "A heavily pregnant guppy, molly, or other livebearer may hide, breathe rapidly, or appear unwell near parturition. Belly shape, gravid-spot color, or several hours without fry does not by itself confirm dystocia; first treat this as a periparturient warning pattern and check water quality, oxygenation, temperature stability, and social stress.",
     "avoid": "切勿挤压腹部或用棉签等方式强行催产；切勿用骤变温度、固定比例换水或反复捞动来“催产”，也不要让公鱼持续追逐。",
     "avoidEn": "Do not squeeze the abdomen or attempt mechanical delivery; do not use abrupt temperature shifts, fixed-percentage water changes, or repeated netting to force labor, and do not allow persistent male chasing.",
-    "imageUrl": "/care-guides-handdrawn/33_pregnant_fish_dystocia.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/33_pregnant_fish_dystocia_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/33_pregnant_fish_dystocia_cover.jpg",
     "steps": [
       {
@@ -1487,7 +1487,7 @@ export const latestCareGuides: LatestCareGuide[] = [
     "conditionEn": "A fish may show a sideways curved spine or arched back and have difficulty swimming. Developmental, genetic, nutritional, injury-related, and other health problems are possible. Vitamin C deficiency is one documented nutritional cause in fish, but the specific cause cannot be diagnosed from appearance alone. Record the species, onset, whether the change has been present since youth, and whether other fish are affected. Seek an aquatic veterinarian or fish-health laboratory if the change is new, worsening, or accompanied by loss of appetite or impaired swimming.",
     "avoid": "不要自行在带电水体中测试电器，也不要仅凭体态猜测缺乏某种营养而添加额外补充剂或药物；如怀疑设备损坏，请远离潮湿电器并由专业人员检查。",
     "avoidEn": "Do not probe energized equipment in aquarium water or add supplements or medication solely because the spine looks curved. If equipment appears damaged, avoid contact with wet electrical devices and seek qualified assistance.",
-    "imageUrl": "/care-guides-handdrawn/34_spine_deformity_scoliosis.jpg",
+    "imageUrl": "/care-guides-handdrawn/covers/34_spine_deformity_scoliosis_cover.jpg",
     "coverUrl": "/care-guides-handdrawn/covers/34_spine_deformity_scoliosis_cover.jpg",
     "steps": [
       {
