@@ -69,7 +69,7 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
 
   const handleOpenCare = (topicId: string) => {
     onClose();
-    navigateToRoute(`/care/${encodeURIComponent(topicId)}`);
+    navigateToRoute(`/care?topic=${encodeURIComponent(topicId)}`);
   };
 
   const handleAskAqua = () => {
@@ -91,7 +91,8 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
           <Search className="h-4 w-4 shrink-0 text-[#7B929C]" />
           <input
             ref={inputRef}
-            type="search"
+            type="text"
+            inputMode="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isEn ? 'Search fish, shrimp, or care issues…' : '搜鱼名、虾螺、白点病或换水…'}

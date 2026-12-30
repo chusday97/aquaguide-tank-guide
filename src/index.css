@@ -76,9 +76,13 @@ body.modal-open .aquaguide-app {
   overflow-wrap: anywhere;
 }
 
-/* 水族册经典人文典雅字阶：正文及通用控件采用清晰无衬线，特写与典藏标题采用 Songti / Noto Serif */
+/* 水族册经典人文典雅字阶：正文及通用控件采用清晰无衬线，所有页面与板块标题统一采用 Songti / Noto Serif */
 .aquaguide-app {
   font-family: var(--aquaguide-font-sans);
+}
+
+.aquaguide-app :is(h1, h2, h3):not(.font-mono):not([data-font-sans]) {
+  font-family: var(--font-serif);
 }
 
 .aquaguide-app .font-serif,
@@ -94,6 +98,14 @@ button.font-serif {
 
 .aquaguide-app :is(button, input, textarea, select):not(.font-serif) {
   font-family: var(--aquaguide-font-sans);
+}
+
+/* Hide browser-native clear button on search inputs (including portaled drawers/modals) */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .aquaguide-app .latin,

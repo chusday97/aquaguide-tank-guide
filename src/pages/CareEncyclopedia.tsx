@@ -2222,7 +2222,11 @@ export default function CareEncyclopedia() {
   const location = useLocation();
   const routeTopicId = routeTopicParam ? careSeoCatalogKeyFromPathParam(routeTopicParam) : undefined;
   const canonicalLocale: SeoSupportedLocale | null = isCanonicalTopicRoute
-    ? location.pathname.startsWith('/zh/care/') ? 'zh-CN' : 'en'
+    ? location.pathname.startsWith('/zh/care/')
+      ? 'zh-CN'
+      : location.pathname.endsWith('.html')
+        ? 'en'
+        : null
     : null;
   const { captureContext, navigateToRoute, navigateToSection, restoreContext } = useWorkspaceNavigation();
   const { showToast } = useToast();
@@ -3059,7 +3063,7 @@ export default function CareEncyclopedia() {
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1E2B2F]/8 text-[#1E2B2F] mb-3">
                 <Search className="h-5 w-5" />
               </span>
-              <h3 className="font-sans text-base font-extrabold text-[#1E2B2F]">
+              <h3 className="font-serif text-base font-bold text-[#1E2B2F]">
                 {isEn ? 'No matching guides found' : '未找到相关养护指南'}
               </h3>
               <p className="mt-1 max-w-xs text-xs text-[#7A868B] leading-relaxed">

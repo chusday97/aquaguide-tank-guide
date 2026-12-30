@@ -113,8 +113,8 @@ export const StandardSubpageHeader: React.FC<StandardSubpageHeaderProps> = ({
             )}
           </div>
 
-          {/* H1 现代精炼大标题 */}
-          <h1 className="font-sans text-[24px] sm:text-[28px] md:text-[34px] font-extrabold tracking-tight text-slate-900 leading-snug">
+          {/* H1 典雅衬线大标题 */}
+          <h1 className="font-serif text-[24px] sm:text-[28px] md:text-[34px] font-bold tracking-tight text-slate-900 leading-snug">
             {title}
           </h1>
 

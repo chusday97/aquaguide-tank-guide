@@ -887,7 +887,7 @@ export default function CollectionHub() {
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6F8] text-[#1E3F4B] shadow-2xs mb-3">
                 <Heart className="h-6 w-6" />
               </span>
-              <h2 className="font-sans text-[18px] font-extrabold text-slate-900 tracking-tight">
+              <h2 className="font-serif text-[18px] font-bold text-slate-900 tracking-tight">
                 {isEn ? 'No Saved Species Yet' : '还没有种草生物'}
               </h2>
               <p className="mx-auto mt-1.5 max-w-sm text-[12px] font-medium leading-relaxed text-slate-500">

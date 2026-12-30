@@ -67,7 +67,7 @@ export function GlobalFavoritesModal({ isOpen, onClose }: GlobalFavoritesModalPr
 
   const handleOpenCare = (topicId: string) => {
     onClose();
-    navigateToRoute(`/care/${encodeURIComponent(topicId)}`);
+    navigateToRoute(`/care?topic=${encodeURIComponent(topicId)}`);
   };
 
   return (
