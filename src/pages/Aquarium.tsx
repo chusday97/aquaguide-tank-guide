@@ -7222,33 +7222,31 @@ export default function AquariumManager() {
                       }}
                       className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[22px] bg-white p-3 text-left shadow-[0_6px_22px_rgba(30,63,75,0.05)] ring-1 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(30,63,75,0.09)] cursor-pointer ${statusMeta.cardRingClass}`}
                     >
-                      {/* Top quick-action bar: status pill + clickable quantity pill */}
+                      {/* Top bar: static status & quantity badges + single manage menu button (Scheme C) */}
                       <div className="flex items-center justify-between gap-1.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'status' });
-                          }}
-                          className={`inline-flex !h-6.5 !min-h-0 max-w-[62%] items-center gap-1 rounded-full px-2 text-[11px] font-bold ring-1 transition active:scale-95 cursor-pointer ${statusMeta.pillClass}`}
-                          aria-label={isEn ? 'Update care status' : '标记生物状态'}
+                        <span
+                          className={`inline-flex !h-6.5 !min-h-0 max-w-[54%] items-center gap-1 rounded-full px-2 text-[11px] font-bold ${statusMeta.pillClass}`}
                         >
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusMeta.dotClass}`} />
                           <span className="truncate">{isEn ? statusMeta.en : statusMeta.zh}</span>
-                          <ChevronDown className="h-3 w-3 shrink-0 opacity-70" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'change' });
-                          }}
-                          className="inline-flex !h-6.5 !min-h-0 shrink-0 items-center gap-1 rounded-full bg-[#F4F7F8] px-2 text-[11.5px] font-extrabold text-[#1E3F4B] ring-1 ring-[#1E3F4B]/12 tabular-nums transition hover:bg-[#E6EFF2] active:scale-95 cursor-pointer"
-                          aria-label={isEn ? 'Adjust quantity or log change' : '调整数量或记录变动'}
-                        >
-                          <span>×{qty}</span>
-                          <span className="text-[10px] font-bold text-[#0E7490]">±</span>
-                        </button>
+                        </span>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <span className="inline-flex !h-6.5 !min-h-0 items-center rounded-full bg-[#F4F7F8] px-2 text-[11.5px] font-extrabold text-[#1E3F4B] tabular-nums">
+                            ×{qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLivestockQuickSheet({ open: true, speciesId: id, mode: 'change' });
+                            }}
+                            className="inline-flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full border border-[#1E3F4B]/12 bg-white text-[#526D74] transition hover:border-[#0C7489] hover:text-[#0C7489] active:scale-95 cursor-pointer"
+                            aria-label={isEn ? 'Manage status and quantity' : '管理状态与数量'}
+                            title={isEn ? 'Manage status and quantity' : '管理状态与数量'}
+                          >
+                            <span className="text-[14px] font-bold leading-none -mt-px" aria-hidden="true">⋯</span>
+                          </button>
+                        </div>
                       </div>
 
                       {/* Specimen stage */}
@@ -7288,23 +7286,6 @@ export default function AquariumManager() {
                             );
                           })()}
                         </div>
-                      </div>
-
-                      {/* Clear footer actions: Log change (add / loss / move / fix) & Profile */}
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#1E3F4B]/[0.06] pt-2.5 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLivestockQuickSheet({ open: true, speciesId: id, mode: 'change' });
-                          }}
-                          className="inline-flex !h-7 !min-h-0 items-center gap-1 rounded-full bg-[#0E7490] px-2.5 text-[11.5px] font-bold text-white shadow-sm transition hover:bg-[#0B5F75] active:scale-95 cursor-pointer"
-                        >
-                          <span>{isEn ? 'Log change' : '记变动'}</span>
-                        </button>
-                        <span className="font-semibold text-[#0369A1] group-hover:text-[#1E3F4B] transition-colors">
-                          {isEn ? 'Profile ›' : '看档案 ›'}
-                        </span>
                       </div>
                     </div>
                   );

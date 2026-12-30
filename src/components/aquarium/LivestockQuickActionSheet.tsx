@@ -321,6 +321,29 @@ export function LivestockQuickActionSheet({
             <div className="space-y-2.5">
               <button
                 type="button"
+                onClick={() => setMode('status')}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#1E3F4B]/12 bg-white px-4 py-3.5 text-left transition hover:bg-[#F7FAFB] cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F2F7F8]">
+                    <span className={`h-3 w-3 rounded-full ${CARE_STATUS_META[currentStatus].dotClass}`} />
+                  </span>
+                  <div>
+                    <p className="text-[14px] font-bold text-[#1E3F4B]">
+                      {isEn ? 'Update health status' : '标记健康状态'}
+                    </p>
+                    <p className="text-[11.5px] text-[#526D74]">
+                      {isEn
+                        ? `Current: ${CARE_STATUS_META[currentStatus].en}`
+                        : `当前：${CARE_STATUS_META[currentStatus].zh}`}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[#8FA4AB]" />
+              </button>
+
+              <button
+                type="button"
                 disabled={isSubmitting}
                 onClick={async () => {
                   setIsSubmitting(true);
