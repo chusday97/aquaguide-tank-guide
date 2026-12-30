@@ -28,6 +28,7 @@ import { PageShell } from '../components/layout/PageShell';
 import { ResilientImage } from '../components/common/ResilientImage';
 import { careTopicsData } from '../data/careTopicsData';
 import { runtimeFishData as fishData } from '../data/runtimeContentCatalog';
+import { matchesSpeciesSearchQuery, rankSpeciesSearchMatch } from '../modules/species/species.service';
 import { getCleanSpeciesProfile } from '../services/aquarium/clean-profile.service';
 import { getCareVisualSources } from '../lib/careVisual';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
@@ -1510,7 +1511,12 @@ export default function CollectionHub() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
             {fishData
-              .filter(f => !exploreSearchTerm.trim() || f.name.toLowerCase().includes(exploreSearchTerm.toLowerCase()) || (f.scientificName && f.scientificName.toLowerCase().includes(exploreSearchTerm.toLowerCase())))
+              .filter(f => !exploreSearchTerm.trim() || matchesSpeciesSearchQuery(f, exploreSearchTerm))
+              .sort((a, b) => (
+                exploreSearchTerm.trim()
+                  ? rankSpeciesSearchMatch(a, exploreSearchTerm) - rankSpeciesSearchMatch(b, exploreSearchTerm)
+                  : 0
+              ))
               .slice(0, 16)
               .map(fish => {
                 const isFavorited = wishlistIds.includes(fish.id);

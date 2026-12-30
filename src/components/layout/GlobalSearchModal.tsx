@@ -9,7 +9,7 @@ import { runtimeFishData as fishData } from '../../data/runtimeContentCatalog';
 import { getCleanSpeciesProfile } from '../../services/aquarium/clean-profile.service';
 import { runtimeCareTopicsData } from '../../data/runtimeContentCatalog';
 import { getSpeciesVisualSources, getSpeciesImageClass, getSpeciesImageSurfaceClass } from '../../lib/speciesVisual';
-import { getCommonSpeciesSearchAliases } from '../../lib/speciesSearchAliases';
+import { matchesSpeciesSearchQuery, rankSpeciesSearchMatch } from '../../modules/species/species.service';
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -39,11 +39,8 @@ export function GlobalSearchModal({ isOpen, onClose }: GlobalSearchModalProps) {
   const matchedSpecies = useMemo(() => {
     if (!trimmed) return [];
     return fishData
-      .filter((fish) => {
-        const aliases = getCommonSpeciesSearchAliases(fish).join(' ').toLowerCase();
-        const hay = `${fish.name} ${fish.scientificName || ''} ${fish.category || ''} ${aliases}`.toLowerCase();
-        return hay.includes(trimmed);
-      })
+      .filter((fish) => matchesSpeciesSearchQuery(fish, trimmed))
+      .sort((a, b) => rankSpeciesSearchMatch(a, trimmed) - rankSpeciesSearchMatch(b, trimmed))
       .slice(0, 8);
   }, [trimmed]);
 

@@ -355,54 +355,56 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
             </div>
           ) : (
             /* STAGE 1: ZERO-BOX ORGANIC SEARCH + INLINE SELECTED REVIEW */
-            <div className="space-y-4">
-              {/* Clear Mode Toggle: Record Existing vs Plan */}
-              {setAdditionIntent && (
-                <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F2F6F7] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setAdditionIntent('record_existing')}
-                    className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
-                      additionIntent === 'record_existing'
-                        ? 'bg-[#162A33] text-white shadow-xs'
-                        : 'text-[#536A74] hover:text-[#162A33]'
-                    }`}
-                  >
-                    {isEn ? 'Record in Tank' : '记录已入缸'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdditionIntent('planned_addition')}
-                    className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
-                      additionIntent === 'planned_addition'
-                        ? 'bg-[#162A33] text-white shadow-xs'
-                        : 'text-[#536A74] hover:text-[#162A33]'
-                    }`}
-                  >
-                    {isEn ? 'Plan & Check' : '规划想养'}
-                  </button>
-                </div>
-              )}
-
-              {/* Hairline Search Input */}
-              <div className="flex items-center gap-2 border-b border-[#162A33]/14 pb-2">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[#92A6B0]" />
-                <input
-                  type="text"
-                  value={fishSearchTerm}
-                  onChange={(e) => setFishSearchTerm(e.target.value)}
-                  placeholder={isEn ? 'Search fish, shrimp, snail or scientific name…' : '搜索鱼、虾、螺或拉丁学名…'}
-                  className="w-full min-w-0 bg-transparent text-[12.5px] text-[#162A33] placeholder:text-[#92A6B0] outline-none"
-                />
-                {fishSearchTerm && (
-                  <button
-                    type="button"
-                    onClick={() => setFishSearchTerm('')}
-                    className="!h-auto !min-h-0 shrink-0 whitespace-nowrap text-[11.5px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
-                  >
-                    {isEn ? 'Clear' : '清除'}
-                  </button>
+            <div className="space-y-3">
+              {/* Sticky Mode Toggle + Search Input so scrolling never clips them */}
+              <div className="sticky top-0 z-10 -mx-1 space-y-3 bg-white/95 px-1 pt-0.5 pb-2 backdrop-blur-sm">
+                {setAdditionIntent && (
+                  <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F2F6F7] p-1">
+                    <button
+                      type="button"
+                      onClick={() => setAdditionIntent('record_existing')}
+                      className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                        additionIntent === 'record_existing'
+                          ? 'bg-[#162A33] text-white shadow-xs'
+                          : 'text-[#536A74] hover:text-[#162A33]'
+                      }`}
+                    >
+                      {isEn ? 'Record in Tank' : '记录已入缸'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdditionIntent('planned_addition')}
+                      className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                        additionIntent === 'planned_addition'
+                          ? 'bg-[#162A33] text-white shadow-xs'
+                          : 'text-[#536A74] hover:text-[#162A33]'
+                      }`}
+                    >
+                      {isEn ? 'Plan & Check' : '规划想养'}
+                    </button>
+                  </div>
                 )}
+
+                {/* Hairline Search Input */}
+                <div className="flex items-center gap-2 border-b border-[#162A33]/14 pb-2">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-[#92A6B0]" />
+                  <input
+                    type="text"
+                    value={fishSearchTerm}
+                    onChange={(e) => setFishSearchTerm(e.target.value)}
+                    placeholder={isEn ? 'Search fish, shrimp, snail or scientific name…' : '搜索鱼、虾、螺或拉丁学名…'}
+                    className="w-full min-w-0 bg-transparent text-[12.5px] text-[#162A33] placeholder:text-[#92A6B0] outline-none"
+                  />
+                  {fishSearchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setFishSearchTerm('')}
+                      className="!h-auto !min-h-0 shrink-0 whitespace-nowrap text-[11.5px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
+                    >
+                      {isEn ? 'Clear' : '清除'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Result Count + Scroll Hint */}

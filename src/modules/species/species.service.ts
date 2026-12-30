@@ -1,6 +1,7 @@
 import { fishData } from '../../data/fishData';
 import { SPECIES_TOOL_ROLES } from '../../data/speciesToolRoles';
 import { isAquaticPlantSpecies, isHardscapeSpecies } from '../../lib/speciesClassification';
+import { getCommonSpeciesSearchAliases } from '../../lib/speciesSearchAliases';
 import { loggerService } from '../../services/logger/logger.service';
 import { Aquarium, Fish, SpeciesToolRole } from '../../types';
 import { speciesDetailInputSchema, speciesListInputSchema, SpeciesDetailOutput, SpeciesListOutput } from './species.schema';
@@ -239,6 +240,58 @@ export const matchesSizeFilter = (fish: Fish, sizeFilter: string) => (
 export const matchesTemperamentFilter = (fish: Fish, temperamentFilter: string) => (
   temperamentFilter === 'All' || fish.temperament === temperamentFilter
 );
+
+const SPECIES_SEARCH_ALIASES: Record<string, string[]> = {
+  '灯鱼': ['灯科鱼', '灯科', '加拉辛', '红绿灯', '宝莲灯', '红莲灯', 'tetra'],
+  '灯科': ['灯科鱼', 'tetra'],
+  'tetra': ['灯科鱼', '灯科'],
+  '鼠鱼': ['鼠鱼', 'corydoras'],
+  'cory': ['鼠鱼', 'corydoras'],
+  '米虾': ['米虾', '黑壳虾', '极火虾', 'neocaridina'],
+  '工具鱼': ['除藻', '清残饵', '控螺', '翻砂'],
+  '工具虾': ['除藻', '清残饵'],
+  '清洁': ['除藻', '清残饵', '控螺', '翻砂'],
+  '苹果螺': ['苹果螺', '神秘螺', 'pomacea'],
+  '神秘螺': ['苹果螺', '神秘螺', 'pomacea'],
+  '阴性草': ['阴性附生草', '莫斯', '水榕', '椒草'],
+  '前景': ['前景草'],
+  '莫斯': ['莫斯/苔藓', 'moss'],
+};
+
+const expandSpeciesSearchTerms = (rawQuery: string): string[] => {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return [];
+  return Array.from(new Set([q, ...(SPECIES_SEARCH_ALIASES[q] || [])]));
+};
+
+export const matchesSpeciesSearchQuery = (fish: Fish, rawQuery: string): boolean => {
+  const terms = expandSpeciesSearchTerms(rawQuery);
+  if (terms.length === 0) return true;
+  const aliases = getCommonSpeciesSearchAliases(fish).join(' ').toLowerCase();
+  const hay = [
+    fish.name,
+    fish.scientificName || '',
+    fish.category || '',
+    getSecondaryCategory(fish),
+    getToolFunctions(fish).join(' '),
+    aliases,
+  ].join(' ').toLowerCase();
+  return terms.some(term => hay.includes(term));
+};
+
+export const rankSpeciesSearchMatch = (fish: Fish, rawQuery: string): number => {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return 0;
+  const nameLower = (fish.name || '').toLowerCase();
+  const sciLower = (fish.scientificName || '').toLowerCase();
+  const secondaryLower = getSecondaryCategory(fish).toLowerCase();
+  if (nameLower === q) return 0;
+  if (sciLower === q) return 1;
+  if (nameLower.startsWith(q)) return 2;
+  if (nameLower.includes(q)) return 3;
+  if (secondaryLower.includes(q)) return 4;
+  return 5;
+};
 
 export const getToolFunctions = (fish: Fish): SpeciesToolRole[] => {
   // 1. Prefer explicit structured roles on the record or the curated catalog map.

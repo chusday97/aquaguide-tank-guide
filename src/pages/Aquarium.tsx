@@ -28,7 +28,7 @@ import {
 } from '../lib/aiClient';
 import { isAquaticPlantSpecies, isHardscapeSpecies } from '../lib/speciesClassification';
 import { getSpeciesDisplayImage, getSpeciesImageClass, getSpeciesImageSurfaceClass, getSpeciesVisualSources } from '../lib/speciesVisual';
-import { getLifeType, getToolFunctions, isSpeciesCompatibleWithWaterType } from '../modules/species/species.service';
+import { getLifeType, getSecondaryCategory, getToolFunctions, isSpeciesCompatibleWithWaterType, matchesSpeciesSearchQuery, rankSpeciesSearchMatch } from '../modules/species/species.service';
 import { getSpeciesHousingAuthority } from '../modules/knowledge/speciesHousingAuthority';
 import type { DiscoveryDeckState, RecommendationCandidate, RecommendationMode, SimulationResult, SmartRecommendationOutput } from '../modules/recommendation/recommendation.schema';
 import { runtimeCareTopicsData as careTopicsData } from '../data/runtimeContentCatalog';
@@ -4783,18 +4783,13 @@ export default function AquariumManager() {
     .map(value => fishData.find(fish => fish.id === value || fish.name === value)?.image)
     .filter(Boolean) as string[];
 
-  // Search logic for Add Fish
+  // Search logic for Add Fish (shared unified matcher across names, categories, secondary groups, tool roles & aliases)
   const searchQuery = fishSearchTerm.trim().toLowerCase();
   const searchResults = searchQuery
     ? fishData
       .filter(f => !isAquaticPlantSpecies(f) && !isHardscapeSpecies(f))
-      .filter(f => f.name.toLowerCase().includes(searchQuery) || f.scientificName.toLowerCase().includes(searchQuery))
-      .sort((a, b) => {
-        const rank = (f: Fish) => f.name.toLowerCase() === searchQuery ? 0
-          : f.scientificName.toLowerCase() === searchQuery ? 1
-            : f.name.toLowerCase().startsWith(searchQuery) ? 2 : 3;
-        return rank(a) - rank(b);
-      })
+      .filter(f => matchesSpeciesSearchQuery(f, searchQuery))
+      .sort((a, b) => rankSpeciesSearchMatch(a, searchQuery) - rankSpeciesSearchMatch(b, searchQuery))
       .slice(0, 24)
     : [];
 
@@ -5358,10 +5353,11 @@ export default function AquariumManager() {
       const current = settingsForm.plants || [];
       const rawPlant = plantSearch.trim();
       const q = rawPlant.toLowerCase();
-      const filteredPlants = availablePlantOptions.filter(plant => {
-        if (!q) return true;
-        return `${plant.name} ${plant.scientificName || ''}`.toLowerCase().includes(q);
-      });
+      const filteredPlants = q
+        ? availablePlantOptions
+          .filter(plant => matchesSpeciesSearchQuery(plant, q))
+          .sort((a, b) => rankSpeciesSearchMatch(a, q) - rankSpeciesSearchMatch(b, q))
+        : availablePlantOptions;
       const hasExactPlantMatch = rawPlant
         ? availablePlantOptions.some(p => p.name.toLowerCase() === q || p.id.toLowerCase() === q)
           || current.some(val => val.toLowerCase() === q)
