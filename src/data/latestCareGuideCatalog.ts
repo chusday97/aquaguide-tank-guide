@@ -1138,7 +1138,7 @@ export const latestCareGuides: LatestCareGuide[] = [
         "howEn": "Move fish with obvious respiratory distress to a stable, temperature-matched hospital tank, maintain strong surface agitation and aeration, and minimize repeated netting or gill handling.",
         "why": "鳃部受损时最直接的风险是气体交换能力下降；先稳定供氧属于支持性处理，不需要预设病原。",
         "whyEn": "Damaged gills reduce gas exchange, so stabilizing oxygen is immediate supportive care without assuming a specific pathogen.",
-        "imageUrl": "/care-guides-handdrawn/26_bacterial_gill_rot_step_1_1x1.jpg"
+        "imageUrl": "/care-guides-handdrawn/26_bacterial_gill_rot_step_3_1x1.jpg"
       },
       {
         "step": 2,
@@ -1158,7 +1158,7 @@ export const latestCareGuides: LatestCareGuide[] = [
         "howEn": "If wet mount, culture, or veterinary examination supports bacterial gill disease or columnaris, or lesions continue to spread or deaths occur, use aquatic-veterinary guidance and pathogen-, susceptibility-, and species-appropriate labeling rather than an improvised treatment recipe.",
         "why": "柱状病治疗取决于病程、鱼种和药物适用范围；权威资料强调先确认病原并针对治疗，而不是把一种短时药浴当成所有观赏鱼的通用方案。",
         "whyEn": "Columnaris treatment depends on disease stage, species, and labeled drug use; authoritative guidance supports diagnosis and targeted therapy rather than one universal short bath for all ornamental fish.",
-        "imageUrl": "/care-guides-handdrawn/26_bacterial_gill_rot_step_3_1x1.jpg"
+        "imageUrl": "/care-guides-handdrawn/26_bacterial_gill_rot_step_1_1x1.jpg"
       }
     ]
   },
