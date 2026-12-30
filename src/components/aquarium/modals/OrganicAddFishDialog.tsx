@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, Loader2, Check, Plus } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search, Loader2, Check, Plus, RefreshCw, Sparkles } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +29,7 @@ export interface OrganicAddFishDialogProps {
   resetAddFishAssessmentState: () => void;
   fishSearchTerm: string;
   addFishList: any[];
+  inspirationPool?: any[];
   selectedAddFishItems: any[];
   toggleSelectedAddFish: (fish: any) => void;
   getSpeciesNameLocalized: (fish: any, isEn: boolean) => string;
@@ -68,6 +69,7 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
     resetAddFishAssessmentState,
     fishSearchTerm,
     addFishList,
+    inspirationPool = [],
     selectedAddFishItems,
     toggleSelectedAddFish,
     getSpeciesNameLocalized,
@@ -90,6 +92,33 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
     handleRiskOverrideAdd,
     onRequestAddSpecies,
   } = props;
+
+  const [inspirationSeed, setInspirationSeed] = useState(1);
+
+  // Rotate inspiration species every time the drawer opens
+  useEffect(() => {
+    if (isAddFishOpen) {
+      setInspirationSeed(prev => prev + 1);
+    }
+  }, [isAddFishOpen]);
+
+  const inspirationItems = useMemo(() => {
+    const ownedIds = new Set((activeAquarium?.fishes || []).map((f: any) => f.fishId));
+    const pool = (inspirationPool || []).filter((f: any) => f && f.id && !ownedIds.has(f.id));
+    if (pool.length === 0) return [];
+    // Seeded pseudo-random shuffle so every open / refresh shows a different batch
+    const list = [...pool];
+    let s = (inspirationSeed * 2654435761) >>> 0;
+    const rand = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 0xffffffff;
+    };
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list.slice(0, 4);
+  }, [inspirationPool, activeAquarium?.fishes, inspirationSeed]);
 
   if (!activeAquarium) return null;
 
@@ -394,7 +423,13 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
 
               {/* Open-Air Species List with peeking row & soft bottom fade cue */}
               <div className="relative">
-                <div className="max-h-[218px] overflow-y-scroll overflow-x-hidden pr-1.5 pb-6 divide-y divide-[#162A33]/[0.07] visible-scroll">
+                <div
+                  className={`${
+                    selectedAddFishDetails.length === 0 && fishSearchTerm.trim()
+                      ? 'max-h-[360px]'
+                      : 'max-h-[218px]'
+                  } overflow-y-scroll overflow-x-hidden pr-1.5 pb-6 divide-y divide-[#162A33]/[0.07] visible-scroll`}
+                >
                 {addFishList && addFishList.length > 0 ? (
                   addFishList.map((fish: any) => {
                     const isSelected = selectedAddFishItems.some((item: any) => item.fishId === fish.id);
@@ -491,6 +526,92 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                   />
                 )}
               </div>
+
+              {/* Inspiration Panel: fills empty space when browsing (rotates every open!) */}
+              {selectedAddFishDetails.length === 0 && !fishSearchTerm.trim() && inspirationItems.length > 0 && (
+                <div className="border-t border-[#162A33]/[0.08] pt-3.5">
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-[#0C7489]" />
+                      <span className="text-[12px] font-semibold text-[#162A33]">
+                        {isEn ? 'Tank Inspiration' : '灵感到缸 · 每次打开换新'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setInspirationSeed(prev => prev + 1)}
+                      className="inline-flex !h-auto !min-h-0 items-center gap-1 rounded-full bg-[#F2F6F7] px-2.5 py-1 text-[11px] font-medium text-[#536A74] hover:bg-[#E5ECEF] hover:text-[#162A33] transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>{isEn ? 'Shuffle' : '换一批'}</span>
+                    </button>
+                  </div>
+
+                  {/* Quick search inspiration keywords */}
+                  <div className="mb-2.5 flex flex-wrap gap-1.5">
+                    {(isEn
+                      ? ['Tetra', 'Cory', 'Shrimp', 'Guppy']
+                      : ['灯鱼', '鼠鱼', '虾', '孔雀']
+                    ).map(kw => (
+                      <button
+                        key={kw}
+                        type="button"
+                        onClick={() => setFishSearchTerm(kw)}
+                        className="!h-auto !min-h-0 rounded-full border border-[#162A33]/10 bg-white px-2.5 py-1 text-[11px] font-medium text-[#536A74] hover:border-[#0C7489] hover:text-[#0C7489] transition-colors cursor-pointer"
+                      >
+                        {kw}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Rotating 2×2 fresh species cards */}
+                  <div className="grid grid-cols-2 gap-2">
+                    {inspirationItems.map((fish: any) => {
+                      const isSelected = selectedAddFishItems.some((it: any) => it.fishId === fish.id);
+                      const imgSrc = fish.imageUrl || fish.image || '';
+                      return (
+                        <div
+                          key={fish.id}
+                          className="flex items-center justify-between gap-2 rounded-2xl border border-[#162A33]/[0.08] bg-[#FAFBFB] px-2.5 py-2 transition hover:border-[#0C7489]/35"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openGlobalSpeciesDetail(fish.id)}
+                            className="flex !h-auto !min-h-0 min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+                          >
+                            {imgSrc ? (
+                              <img
+                                src={imgSrc}
+                                alt={fish.name}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="h-7 w-9 shrink-0 object-contain"
+                              />
+                            ) : (
+                              <span className="h-7 w-9 shrink-0" />
+                            )}
+                            <span className="truncate text-[12px] font-medium text-[#162A33]">
+                              {getSpeciesNameLocalized(fish, isEn)}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleSelectedAddFish(fish)}
+                            aria-label={isSelected ? (isEn ? 'Deselect' : '取消选择') : (isEn ? 'Select' : '加入')}
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] transition cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#162A33] text-white'
+                                : 'bg-white text-[#0C7489] ring-1 ring-[#0C7489]/30 hover:bg-[#0C7489] hover:text-white'
+                            }`}
+                          >
+                            {isSelected ? '✓' : '+'}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Compact Selected Specimens Confirmation (Zero 3-layer boxes, sleek inline stage!) */}
               {selectedAddFishDetails.length > 0 && (

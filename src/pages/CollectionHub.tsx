@@ -913,10 +913,10 @@ export default function CollectionHub() {
               <div className="h-12 w-12 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mb-3">
                 <BookOpenCheck className="h-6 w-6 stroke-[1.5]" />
               </div>
-              <div className="text-[14px] font-bold text-slate-800">
+              <h2 className="font-serif text-[18px] font-bold text-slate-900 tracking-tight">
                 {isEn ? 'No saved care guides yet' : '暂无收藏养护指南'}
-              </div>
-              <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-sm text-[12px] font-medium leading-relaxed text-slate-500">
                 {isEn
                   ? 'Save helpful disease diagnosis and water care guides from the Care Encyclopedia to read anytime.'
                   : '浏览养护百科时收藏关键调理与病理指南，在此快速回查。'}
@@ -924,7 +924,7 @@ export default function CollectionHub() {
               <button
                 type="button"
                 onClick={() => navigate('/care')}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1E3F4B] text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-[#1E3F4B]/90 transition-all cursor-pointer"
+                className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#1E3F4B] px-5 text-[12px] font-bold text-white shadow-xs hover:bg-[#2A5B6C] transition-colors cursor-pointer"
               >
                 <BookOpenCheck className="h-3.5 w-3.5" />
                 <span>{isEn ? 'Explore Care Encyclopedia' : '前往养护百科'}</span>
@@ -999,10 +999,10 @@ export default function CollectionHub() {
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-500 mb-3 text-xl">
                 🕯️
               </span>
-              <div className="text-[14px] font-bold text-slate-800">
+              <h2 className="font-serif text-[18px] font-bold text-slate-900 tracking-tight">
                 {isEn ? 'No memorial records yet' : '暂无离世纪念记录'}
-              </div>
-              <p className="text-[11.5px] text-slate-400 mt-1 max-w-sm">
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-sm text-[12px] font-medium leading-relaxed text-slate-500">
                 {isEn
                   ? 'Records of departed fish and their keeping history will be preserved here peacefully.'
                   : '游鱼沉静，岁月有光。记录物种生老病死，为曾陪伴的生灵保留一份温存记忆。'}
@@ -1013,7 +1013,7 @@ export default function CollectionHub() {
                   setMemorialTargetFish(historySpecies[0] || fishData[0]);
                   setIsRecordMemorialModalOpen(true);
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-stone-800 text-white px-5 py-2 text-xs font-bold shadow-xs hover:bg-stone-900 transition-all cursor-pointer"
+                className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#1E3F4B] px-5 text-[12px] font-bold text-white shadow-xs hover:bg-[#2A5B6C] transition-colors cursor-pointer"
               >
                 <span>🕯️</span>
                 <span>{isEn ? 'Record First Departure' : '立即登记物种离世'}</span>

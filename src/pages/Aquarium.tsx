@@ -4795,7 +4795,7 @@ export default function AquariumManager() {
             : f.name.toLowerCase().startsWith(searchQuery) ? 2 : 3;
         return rank(a) - rank(b);
       })
-      .slice(0, 8)
+      .slice(0, 24)
     : [];
 
   const recommendedFishes = recommendations.slice(0, 6);
@@ -7948,6 +7948,7 @@ export default function AquariumManager() {
         resetAddFishAssessmentState={resetAddFishAssessmentState}
         fishSearchTerm={fishSearchTerm}
         addFishList={addFishList}
+        inspirationPool={addFishCandidatePool}
         selectedAddFishItems={selectedAddFishItems}
         toggleSelectedAddFish={toggleSelectedAddFish}
         getSpeciesNameLocalized={getSpeciesNameLocalized}
