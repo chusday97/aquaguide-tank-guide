@@ -372,7 +372,7 @@ export const householdCareGuidesBatchA: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '换入晾好/除氯且接近缸温的新水，稳住呼吸',
         titleEn: 'Test water now and change water according to findings',
-        how: '按需换水：用除氯、温差不超过 1～2°C 的新水先换掉 1/3，水发臭浑浊严重可隔半天再换一次；持续打氧观察：换完水继续打氧，看鱼是不是慢慢沉回中下层、呼吸变缓；有试纸可顺手测：测一下氨、亚硝酸盐、pH和温度排查源头。',
+        how: '按需换水：用除氯、温差不超过 1～2°C 的新水先换掉 1/3，水发臭浑浊严重可隔半天再换一次；持续打氧观察：换完水继续打氧，看鱼是不是慢慢沉回中下层、呼吸变缓；有试纸可顺手测：测一下氨、亚硝酸盐、pH和温度排查源头，若仍持续急喘浮头及时求助。',
         howEn: 'Test immediately: check ammonia, nitrite, pH and temperature; Change as needed: use conditioned, compatible water and adjust the amount to contamination, not a fixed maximum of one quarter; Retest promptly: continue aeration and seek urgent help for severe or unresolved distress.',
         why: '小量同温新水能稀释刺鳃的脏东西，又不至于让鱼再受温差惊吓。',
         whyEn: 'A partial temp-matched change dilutes gill-irritating waste without shocking your fish.',

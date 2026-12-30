@@ -328,7 +328,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '根据鱼种调整喂法，持续异常求助',
         titleEn: 'Adjust feeding by species and seek help for ongoing signs',
-        how: '核对习性：先看该鱼种本身是否爱头朝下悬停；调整吃法：能正常进食时把浮粮换成泡软沉底粮，减少水面吞气，同时保持柔和打氧和洁净换水。',
+        how: '核对习性：先看该鱼种本身是否爱头朝下悬停；调整吃法：能正常进食时把浮粮换成泡软沉底粮，减少水面吞气，同时保持柔和打氧；持续求助：若仍持续倒立、腹胀或游动吃力，拍短视频并带水质情况向靠谱鱼店或水生兽医求助。',
         howEn: 'Check behavior: distinguish abnormal tilt from the species\' normal posture; Feed appropriately: use suitable sinking feed only if the fish can eat normally and the species benefits; avoid fixed fasting for fry or weak fish; Seek help: contact a qualified aquatic professional for persistent imbalance, swelling or breathing changes.',
         why: '浮力问题病因多，改变喂法不等同治疗。',
         whyEn: 'Buoyancy problems have many causes; changing food is not a cure.',
