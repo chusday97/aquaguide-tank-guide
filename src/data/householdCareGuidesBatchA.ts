@@ -11,7 +11,7 @@ export const householdCareGuidesBatchA: HouseholdCareGuideCopy[] = [
     summaryEn: 'Never dump bag water into your tank. Dim lights, float the sealed bag to match temperature, acclimate gently by trip length, and net the fish in while discarding bag water.',
     avoid: '别连袋带水直接倒进主缸，别把长途发臭的袋水继续兑水拖延，也别刚下缸就开强光急着喂食。',
     avoidEn: 'Never dump bag water into your tank, prolong mixing in foul long-shipped bag water, or turn on bright lights and feed right away.',
-    observation: '入缸头 3～7 天每天看看呼吸、游姿和抢食情况；前 24～48 小时少开灯别急着喂。如果持续喘气或侧翻，及时拍视频向靠谱水族店或资深鱼友求助。',
+    observation: '入缸头 3～7 天每天看看呼吸、游姿和抢食情况；前 24～48 小时少开灯别急着喂。如果持续喘气或侧翻，优先加强打氧、排查温差并小量换水观察。',
     observationEn: 'Watch breathing, posture, and appetite for the first 3–7 days; keep lights dim for 24–48h. Seek help with a clear video if gasping or rolling persists.',
     steps: [
       {
@@ -137,7 +137,7 @@ export const householdCareGuidesBatchA: HouseholdCareGuideCopy[] = [
     summaryEn: 'Milky or smelly water usually points to leftover food, sluggish filtration, or a temporary bacteria swing. Pause feeding, keep aeration strong, rinse surface floss in old tank water, and change a small portion gently.',
     avoid: '别因水白就停过滤、洗净全部生化滤材或乱倒澄清剂。普通维护别盲目大换水；若检测显示严重污染，应根据水质和鱼状态及时纠正。',
     avoidEn: 'Do not stop filtration, strip all bio media or add clarifiers blindly. Avoid large changes without reason during routine care; correct serious contamination promptly according to water tests and fish condition.',
-    observation: '处理后持续观察水色、气味和呼吸；若鱼浮头、侧翻或多鱼异常，立即加强供氧并向靠谱水族店或资深鱼友求助，不等两三天。',
+    observation: '处理后持续观察水色、气味和呼吸；若鱼浮头、侧翻或多鱼异常，立即持续打氧并再小量换 1/4 晾好/除氯的近温新水，同时排查过滤是否堵塞停转。',
     observationEn: 'Monitor water appearance, smell, and breathing. If fish gasp, roll sideways, or several are affected, increase aeration and ask a trusted local fish store or experienced keeper immediately; do not wait days.',
     steps: [
       {
@@ -343,11 +343,11 @@ export const householdCareGuidesBatchA: HouseholdCareGuideCopy[] = [
     titleEn: 'Emergency Steps When Fish Gasp at the Surface',
     cardExcerpt: '鱼浮头喘气立刻加强打氧、排查过滤和换水，严重时马上求助。',
     cardExcerptEn: 'Boost aeration immediately, check the filter, do a gentle matched water change, and seek help if severe.',
-    summary: '多鱼异常浮头喘气常见于缺氧、过滤停转或水质变坏。立刻加强打氧并小量换入提前晾好/除氯且接近缸温的新水；持续喘气或侧翻应尽快求助。',
+    summary: '多鱼异常浮头喘气常见于缺氧、过滤停转或水质变坏。立刻加强打氧并小量换入提前晾好/除氯且接近缸温的新水，同时检查过滤出水与水温是否异常。',
     summaryEn: 'Abnormal gasping in several fish may reflect low oxygen, ammonia, nitrite, or other problems. Increase aeration and test immediately, correct water quality with safe replacement water, and seek urgent help for persistent gasping or rolling.',
     avoid: '鱼浮头喘气时绝对不能再喂食，也别没弄清原因就急着乱倒鱼药，以免进一步刺激鱼鳃加重缺氧。',
     avoidEn: 'Never feed gasping fish, and avoid dumping in random medications that can irritate gills and lower oxygen even further.',
-    observation: '处理时连续观察呼吸和游姿；若鱼侧翻、不能正常游动或持续喘气，立即拍视频咨询靠谱水族店或资深鱼友，别干等着拖延。',
+    observation: '处理时连续观察呼吸频率与水面位置；若打氧换水半小时后仍持续喘气或侧翻，再检查是否刚加过新水未除氯或有设备故障。',
     observationEn: 'Monitor breathing and swimming continuously. If fish roll, cannot swim normally, or continue gasping, ask a trusted local fish store or experienced keeper right away rather than waiting.',
     steps: [
       {

@@ -112,7 +112,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Never leave relentless chasing unchecked or return an injured fish without fixing the cause. Avoid keeping larger fish in a tiny floating box long-term.',
     observation:
-      '每天检查伤口、呼吸和隔板两侧行为；伤口扩散、呼吸异常或无法游动时及时求助。未确认混养条件合适前不重新合缸。',
+      '每天检查伤口、呼吸和隔板两侧行为：若伤口边缘干净、鱼能正常游动，保持洁净换水即可；未调整好缸体和躲避物前不要重新合缸。',
     observationEn:
       'Check wounds, breathing and behavior daily across the breeder box; ask a trusted local fish store or experienced keeper for spreading injury or breathing problems. Do not reunite fish until compatibility is sorted out.',
     steps: [
@@ -246,7 +246,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     cardExcerpt: '突然打转失衡先保打氧、防撞伤并查温度过滤，严重立即求助。',
     cardExcerptEn: 'For sudden spinning, keep aeration strong, prevent injury and check heater/filter; ask for help if severe.',
     summary:
-      '突然持续打转或翻滚失衡可能是紧急异常。先维持打氧、避免撞伤并排查温度和过滤，持续或严重失衡及时求助。',
+      '突然持续打转或翻滚失衡属于紧急异常：立刻调弱水流防撞伤、持续打氧，并排查温度计是否骤降、过滤是否停转或刚换过水。',
     summaryEn:
       'Sudden persistent spinning or rolling can be urgent. Keep aeration strong, prevent injury and check temperature and filter first; ask for help promptly if it continues.',
     avoid:
@@ -280,7 +280,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '严重或持续打转立即求助',
         titleEn: 'Seek urgent help for severe or persistent spinning',
-        how: '安全隔离：只有怕撞伤或被欺负时才轻放进缸内隔离盒；避免试药：不自行加盐或药，也不把停喂当治疗；立即求助：持续翻滚、不能正常游动或呼吸异常时咨询靠谱水族店或资深鱼友。',
+        how: '安全隔离：怕撞伤或被欺负时轻放进缸内隔离盒；稳住基础：调暗灯光、柔和打氧、检查温差并换 1/4 晾好/除氯近温新水，不盲目加盐或下猛药。',
         howEn: 'Separate safely: move into an in-tank breeder box only if it prevents injury; Avoid trial treatment: do not guess medications or salt; Seek help: share clear video with a trusted local fish store or experienced keeper for persistent rolling or breathing trouble.',
         why: '持续失衡可能需要紧急诊断，不应为观察视频或试药耽误。',
         whyEn: 'Persistent loss of balance may need urgent diagnosis; recording or trying treatment should not delay help.',
@@ -291,7 +291,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     id: 'care_30',
     title: '鱼头朝下悬停、浮力异常',
     titleEn: 'Head-Down Hovering & Balance Issues',
-    cardExcerpt: '核对是否饭后出现与鱼种习性，先查水质，持续异常及时求助。',
+    cardExcerpt: '先确认是否饭后出现与鱼种习性，排查水质温差，改喂泡软沉底粮观察。',
     cardExcerptEn: 'Check timing and normal species posture first; seek help for persistent abnormal swimming.',
     summary:
       '鱼老是头朝下、尾巴往上浮，或者要一直拼命划水才能稳住身体，先看看是不是饭后吞气，同时排查水质、温度和打氧有没有出问题。',
@@ -302,7 +302,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Never push the fish upright by hand, jump the heater suddenly, or dose random meds. Avoid dry floating flakes right away if it gulps air.',
     observation:
-      '观察头朝下是否为鱼种正常习性、是否饭后出现以及能否自主恢复；持续异常、腹胀、无法正常游动或呼吸困难及时求助，严重时立即处理。',
+      '观察头朝下是否为鱼种正常习性（如铅笔鱼）、是否只在饭后出现以及能否自主恢复；若伴随腹胀或喘气，按失衡护理先稳水减流并调成泡软沉底粮。',
     observationEn:
       'Determine whether head-down posture is normal for the species, occurs after feeding, or resolves voluntarily. Seek prompt help for persistent abnormal posture, swelling, inability to swim or respiratory distress, urgently if severe.',
     steps: [
@@ -328,7 +328,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
         step: 3,
         title: '根据鱼种调整喂法，持续异常求助',
         titleEn: 'Adjust feeding by species and seek help for ongoing signs',
-        how: '核对习性：先确认头朝下是否为该鱼种正常姿态；合理喂食：仅在鱼能正常摄食且适合时调整到沉水饲料，鱼苗及虚弱鱼别盲目硬饿；及时求助：持续失衡、腹胀或呼吸异常时咨询靠谱水族店或资深鱼友。',
+        how: '核对习性：先看该鱼种本身是否爱头朝下悬停；调整吃法：能正常进食时把浮粮换成泡软沉底粮，减少水面吞气，同时保持柔和打氧和洁净换水。',
         howEn: 'Check behavior: distinguish abnormal tilt from the species\' normal posture; Feed appropriately: use suitable sinking feed only if the fish can eat normally and the species benefits; avoid fixed fasting for fry or weak fish; Seek help: contact a qualified aquatic professional for persistent imbalance, swelling or breathing changes.',
         why: '浮力问题病因多，改变喂法不等同治疗。',
         whyEn: 'Buoyancy problems have many causes; changing food is not a cure.',
@@ -350,7 +350,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not dump in salt, spike the temperature, or blast fry with strong currents. Sudden swings often make weak fry decline even faster.',
     observation:
-      '每天记录鱼苗摄食、尾鳍与受影响数量；持续衰弱、多鱼快速恶化或死亡时尽快拍清视频咨询靠谱水族店或资深鱼友。',
+      '每天记录鱼苗摄食、尾鳍是否展开与受影响数量；小苗对温差和水质波动最敏感，稳住水温、勤做极小量近温换水并加强温和打氧最管用。',
     observationEn:
       'Track fry intake, fin posture and affected numbers daily; share clear video with a trusted local fish store or experienced keeper for ongoing weakness or losses.',
     steps: [
@@ -446,7 +446,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Never squeeze a pregnant female’s belly, never use cold or hot water shocks to force birth, and stop netting or moving her repeatedly.',
     observation:
-      '记录呼吸、游姿、腹胀变化及是否有鱼苗；腹胀加重、炸鳞、拒食、侧翻或喘气时及时咨询靠谱水族店或资深鱼友，别把所有肚子鼓都当成快生了。',
+      '记录呼吸、游姿、腹胀变化及是否有鱼苗；注意分辨「俯视鳞片贴身（多为怀孕/吃撑）」与「鳞片翘起（炸鳞急症）」，切勿挤压母鱼腹部。',
     observationEn:
       'Record breathing, swimming, swelling and any fry; seek qualified aquatic veterinary help for worsening swelling, raised scales, refusal to eat, rolling or gasping. Not every swollen abdomen indicates pregnancy.',
     steps: [
@@ -494,7 +494,7 @@ export const householdCareGuidesBatchC: HouseholdCareGuideCopy[] = [
     avoidEn:
       'Do not add random meds or supplements just because the back curves. Never touch wet damaged cords in water—unplug power safely first.',
     observation:
-      '用同角度照片记录弯曲进展及进食情况；新出现或持续加重、不能摄食、游动困难或多鱼异常时及时拍清视频咨询靠谱水族店或资深鱼友。',
+      '每周用同角度照片记录弯曲是否继续加重以及能否抢到食；若只是先天轻微弯曲且吃喝正常，留出缓流区和易吃的细粮即可安稳饲养。',
     observationEn:
       'Compare photos and feeding ability; seek qualified aquatic veterinary help for new or progressive curvature, inability to eat, swimming difficulty or several affected fish.',
     steps: [
