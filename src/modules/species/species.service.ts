@@ -250,7 +250,16 @@ export const getToolFunctions = (fish: Fish) => {
   }
   const tags: string[] = [];
 
-  if (!isCory && /除藻|藻虾|飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Amano|大和藻虾|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina/i.test(nameAndSci)) {
+  // Exclude carnivorous, omnivorous, or wood-eating fancy L-number plecos (e.g. L014/L102/L134/L190/L191/L240)
+  // that are commonly sold as "异型" but do NOT reliably graze aquarium algae.
+  const isNonAlgaeFancyPleco =
+    /L014|L102|L134|L190|L191|L240|黄金达摩|黑斑马|雪球|美洲豹|黑白双星|蓝眼异型|金线绿皮|Peckoltia|Hypancistrus|Leporacanthicus|Scobinancistrus|Panaque|Baryancistrus/i.test(nameAndSci);
+
+  if (
+    !isCory
+    && !isNonAlgaeFancyPleco
+    && /除藻|藻虾|飞狐|小精灵|胡子|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Amano|大和藻虾|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina/i.test(nameAndSci)
+  ) {
     tags.push('除藻');
   }
   if ((lifeType === 'invertebrate' && !isNonScavengerInvert) || isCory) {
@@ -392,7 +401,6 @@ export const getSpeciesFilterTags = (fish: Fish) => {
     tools.includes('清残饵') ? '清残饵' : null,
     (lifeType === 'fish' || lifeType === 'invertebrate') && isSmallTankFriendlySpecies(fish) ? '小缸适合' : null,
     isOrnamentalFish ? '观赏鱼' : null,
-    cleaningTools.length > 0 ? '工具生物' : null,
     grassTankSuitable ? '适合草缸' : null,
     isPlant || isHardscape ? '水草造景' : null,
     canonicalHousingTag,

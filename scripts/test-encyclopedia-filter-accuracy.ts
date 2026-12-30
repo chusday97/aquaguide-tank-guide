@@ -47,4 +47,16 @@ const rock = byName('青龙石');
 assert.equal(getSpeciesFilterTags(rock).environmentTags.includes('需加热'), false, '青龙石 must not carry 需加热');
 assert.equal(getSpeciesFilterTags(rock).environmentTags.includes('不需加热'), false, '青龙石 must not carry 不需加热');
 
-console.log('✅ test-encyclopedia-filter-accuracy: all 4 filter logic fixes verified.');
+// 5. Carnivorous/wood-eating fancy L-number plecos must not be tagged 除藻,
+//    and duplicate 工具生物 chip must not be emitted alongside 清洁工具
+for (const nonAlgaePleco of ['黑斑马异型 (L134)', '金线绿皮异型 (L190)', '雪球异型 (L102)', '黑白双星异型 (L240)', '黄金美洲豹异型 (L014)', '黄金达摩 (改良)']) {
+  const f = byName(nonAlgaePleco);
+  assert.equal(getSpeciesFilterTags(f).functionTags.includes('除藻'), false, `${nonAlgaePleco} must not be tagged 除藻`);
+}
+const oto = byName('小精灵');
+const otoTags = getSpeciesFilterTags(oto).functionTags;
+assert.equal(otoTags.includes('除藻'), true, '小精灵 must remain tagged 除藻');
+assert.equal(otoTags.includes('清洁工具'), true, '小精灵 must remain tagged 清洁工具');
+assert.equal(otoTags.includes('工具生物'), false, 'Duplicate 工具生物 tag must not be emitted');
+
+console.log('✅ test-encyclopedia-filter-accuracy: all 5 filter logic fixes verified.');
