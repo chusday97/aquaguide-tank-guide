@@ -1996,255 +1996,6 @@
     },
     {
       "rank": 25,
-      "species_id": "sp_0147",
-      "common_name": "蓝宝鹦鹉鱼",
-      "scientific_name": "Amatitlania nigrofasciata var. Blue",
-      "life_type": "fish",
-      "category": "慈鲷/斗鱼",
-      "applicable_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "field_status": {
-        "feeding": "reviewed_unknown",
-        "environment": "reviewed_unknown",
-        "space": "reviewed_unknown",
-        "social": "reviewed_unknown",
-        "care": "reviewed_unknown"
-      },
-      "gap_fields": [],
-      "reviewed_unknown_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "reviewed_unknown_resolutions": [
-        {
-          "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "social",
-          "mode": "do_not_repeat_ordinary_research",
-          "reason": "explicit_evidence_ceiling",
-          "code": "variant_social_not_established",
-          "note": "Amatitlania nigrofasciata Blue variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review explicitly does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
-        },
-        {
-          "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        }
-      ],
-      "direct_species_knowledge": true,
-      "inherited_species_knowledge": false,
-      "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
-      "commonness_proxy": "catalog_only",
-      "risk_proxy": "elevated",
-      "priority_score": 7,
-      "source_conflicts": [],
-      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
-      "research_reason": [
-        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "environment:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "space:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "social:reviewed_unknown(do_not_repeat_ordinary_research;explicit_evidence_ceiling:variant_social_not_established)",
-        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
-      ]
-    },
-    {
-      "rank": 26,
-      "species_id": "sp_0148",
-      "common_name": "雪玉鹦鹉鱼",
-      "scientific_name": "Amatitlania nigrofasciata var. White",
-      "life_type": "fish",
-      "category": "慈鲷/斗鱼",
-      "applicable_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "field_status": {
-        "feeding": "reviewed_unknown",
-        "environment": "reviewed_unknown",
-        "space": "reviewed_unknown",
-        "social": "reviewed_unknown",
-        "care": "reviewed_unknown"
-      },
-      "gap_fields": [],
-      "reviewed_unknown_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "reviewed_unknown_resolutions": [
-        {
-          "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "social",
-          "mode": "do_not_repeat_ordinary_research",
-          "reason": "explicit_evidence_ceiling",
-          "code": "variant_social_not_established",
-          "note": "Amatitlania nigrofasciata White variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review explicitly does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
-        },
-        {
-          "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        }
-      ],
-      "direct_species_knowledge": true,
-      "inherited_species_knowledge": false,
-      "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
-      "commonness_proxy": "catalog_only",
-      "risk_proxy": "elevated",
-      "priority_score": 7,
-      "source_conflicts": [],
-      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
-      "research_reason": [
-        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "environment:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "space:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "social:reviewed_unknown(do_not_repeat_ordinary_research;explicit_evidence_ceiling:variant_social_not_established)",
-        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
-      ]
-    },
-    {
-      "rank": 27,
-      "species_id": "sp_0222",
-      "common_name": "蓝宝鹦鹉 (球形)",
-      "scientific_name": "Amatitlania nigrofasciata var. Jellybean",
-      "life_type": "fish",
-      "category": "慈鲷/斗鱼",
-      "applicable_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "field_status": {
-        "feeding": "reviewed_unknown",
-        "environment": "reviewed_unknown",
-        "space": "reviewed_unknown",
-        "social": "reviewed_unknown",
-        "care": "reviewed_unknown"
-      },
-      "gap_fields": [],
-      "reviewed_unknown_fields": [
-        "feeding",
-        "environment",
-        "space",
-        "social",
-        "care"
-      ],
-      "reviewed_unknown_resolutions": [
-        {
-          "field": "feeding",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "environment",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "space",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        },
-        {
-          "field": "social",
-          "mode": "do_not_repeat_ordinary_research",
-          "reason": "explicit_evidence_ceiling",
-          "code": "variant_social_not_established",
-          "note": "Amatitlania nigrofasciata Jellybean variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
-        },
-        {
-          "field": "care",
-          "mode": "targeted_source_expansion",
-          "reason": "reviewed_unknown_no_explicit_ceiling",
-          "code": null,
-          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
-        }
-      ],
-      "direct_species_knowledge": true,
-      "inherited_species_knowledge": false,
-      "direct_compatibility_profile": false,
-      "inherited_compatibility_profile": true,
-      "commonness_proxy": "catalog_only",
-      "risk_proxy": "elevated",
-      "priority_score": 7,
-      "source_conflicts": [],
-      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
-      "research_reason": [
-        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "environment:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "space:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
-        "social:reviewed_unknown(do_not_repeat_ordinary_research;explicit_evidence_ceiling:variant_social_not_established)",
-        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
-      ]
-    },
-    {
-      "rank": 28,
       "species_id": "sp_0223",
       "common_name": "红眼白子雷龙",
       "scientific_name": "Channa asiatica var. Albino",
@@ -2327,7 +2078,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 26,
       "species_id": "sp_0259",
       "common_name": "半月斗鱼 (蓝蝴蝶)",
       "scientific_name": "Betta splendens var. Halfmoon",
@@ -2410,7 +2161,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 27,
       "species_id": "sp_0260",
       "common_name": "狮王斗鱼 (红黑)",
       "scientific_name": "Betta splendens var. Crowntail",
@@ -2493,7 +2244,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 28,
       "species_id": "sp_0261",
       "common_name": "大耳半月斗鱼",
       "scientific_name": "Betta splendens var. Dumbo Halfmoon",
@@ -2576,7 +2327,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 29,
       "species_id": "sp_0262",
       "common_name": "将军斗鱼 (蓝龙)",
       "scientific_name": "Betta splendens var. Dragon",
@@ -2659,7 +2410,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 30,
       "species_id": "sp_0389",
       "common_name": "白金半月斗鱼",
       "scientific_name": "Betta splendens var. Platinum",
@@ -2742,7 +2493,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 31,
       "species_id": "sp_0390",
       "common_name": "红白狮头斗鱼",
       "scientific_name": "Betta splendens var. Kohaku Crown",
@@ -2825,7 +2576,7 @@
       ]
     },
     {
-      "rank": 35,
+      "rank": 32,
       "species_id": "sp_0391",
       "common_name": "蓝龙将军斗鱼",
       "scientific_name": "Betta splendens var. Blue Dragon",
@@ -2908,7 +2659,7 @@
       ]
     },
     {
-      "rank": 36,
+      "rank": 33,
       "species_id": "sp_0201",
       "common_name": "黑白双星异型 (L240)",
       "scientific_name": "Leporacanthicus cf. galaxias",
@@ -2973,7 +2724,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 34,
       "species_id": "sp_0034",
       "common_name": "兔螺",
       "scientific_name": "Tylomelania sp.",
@@ -3056,7 +2807,7 @@
       ]
     },
     {
-      "rank": 38,
+      "rank": 35,
       "species_id": "sp_0036",
       "common_name": "豹点螺",
       "scientific_name": "Neritina turrita var.",
@@ -3139,7 +2890,7 @@
       ]
     },
     {
-      "rank": 39,
+      "rank": 36,
       "species_id": "sp_0065",
       "common_name": "蝶尾金鱼",
       "scientific_name": "Carassius auratus var.",
@@ -3195,7 +2946,7 @@
       ]
     },
     {
-      "rank": 40,
+      "rank": 37,
       "species_id": "sp_0069",
       "common_name": "红白锦鲤",
       "scientific_name": "Cyprinus carpio var.",
@@ -3247,6 +2998,201 @@
       "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
       "research_reason": [
         "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
+      ]
+    },
+    {
+      "rank": 38,
+      "species_id": "sp_0070",
+      "common_name": "蝴蝶鲤",
+      "scientific_name": "Cyprinus carpio var. Longfin",
+      "life_type": "fish",
+      "category": "鱼类",
+      "applicable_fields": [
+        "feeding",
+        "environment",
+        "space",
+        "social",
+        "care"
+      ],
+      "field_status": {
+        "feeding": "reviewed_unknown",
+        "environment": "reviewed_supported",
+        "space": "reviewed_supported",
+        "social": "reviewed_supported",
+        "care": "reviewed_unknown"
+      },
+      "gap_fields": [],
+      "reviewed_unknown_fields": [
+        "feeding",
+        "care"
+      ],
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "care",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        }
+      ],
+      "direct_species_knowledge": true,
+      "inherited_species_knowledge": false,
+      "direct_compatibility_profile": true,
+      "inherited_compatibility_profile": false,
+      "commonness_proxy": "catalog_only",
+      "risk_proxy": "elevated",
+      "priority_score": 5,
+      "source_conflicts": [],
+      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
+      "research_reason": [
+        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
+      ]
+    },
+    {
+      "rank": 39,
+      "species_id": "sp_0173",
+      "common_name": "黄金河虎",
+      "scientific_name": "Salminus brasiliensis var.",
+      "life_type": "fish",
+      "category": "灯科鱼",
+      "applicable_fields": [
+        "feeding",
+        "environment",
+        "space",
+        "social",
+        "care"
+      ],
+      "field_status": {
+        "feeding": "reviewed_unknown",
+        "environment": "reviewed_supported",
+        "space": "reviewed_supported",
+        "social": "reviewed_supported",
+        "care": "reviewed_unknown"
+      },
+      "gap_fields": [],
+      "reviewed_unknown_fields": [
+        "feeding",
+        "care"
+      ],
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "care",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        }
+      ],
+      "direct_species_knowledge": true,
+      "inherited_species_knowledge": false,
+      "direct_compatibility_profile": true,
+      "inherited_compatibility_profile": false,
+      "commonness_proxy": "catalog_only",
+      "risk_proxy": "elevated",
+      "priority_score": 5,
+      "source_conflicts": [],
+      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
+      "research_reason": [
+        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
+      ]
+    },
+    {
+      "rank": 40,
+      "species_id": "sp_0249",
+      "common_name": "红眼金苹果螺",
+      "scientific_name": "Pomacea bridgesii var. Gold",
+      "life_type": "invertebrate",
+      "category": "虾螺蟹",
+      "applicable_fields": [
+        "feeding",
+        "environment",
+        "space",
+        "social",
+        "care"
+      ],
+      "field_status": {
+        "feeding": "reviewed_unknown",
+        "environment": "reviewed_unknown",
+        "space": "reviewed_unknown",
+        "social": "reviewed_unknown",
+        "care": "reviewed_unknown"
+      },
+      "gap_fields": [],
+      "reviewed_unknown_fields": [
+        "feeding",
+        "environment",
+        "space",
+        "social",
+        "care"
+      ],
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "environment",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "space",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "social",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        },
+        {
+          "field": "care",
+          "mode": "targeted_source_expansion",
+          "reason": "reviewed_unknown_no_explicit_ceiling",
+          "code": null,
+          "note": "The reviewed source used so far does not establish this field, but no evidence ceiling is recorded. Expand to a different field-specific authority (for example husbandry, ecology, behavior, feeding, or care literature) instead of repeating the same source class; do not infer a positive fact from legacy/template data."
+        }
+      ],
+      "direct_species_knowledge": true,
+      "inherited_species_knowledge": false,
+      "direct_compatibility_profile": false,
+      "inherited_compatibility_profile": false,
+      "commonness_proxy": "catalog_only",
+      "risk_proxy": "standard",
+      "priority_score": 5,
+      "source_conflicts": [],
+      "evidence_boundary": "No legacy fishData prose, template text, or base-species inheritance is treated as species-specific reviewed evidence.",
+      "research_reason": [
+        "feeding:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "environment:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "space:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
+        "social:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)",
         "care:reviewed_unknown(targeted_source_expansion;reviewed_unknown_no_explicit_ceiling)"
       ]
     }
@@ -3565,6 +3511,92 @@
           "reason": "catalog_identity_boundary",
           "code": "trade_name_taxon_ambiguous",
           "note": "“巴基斯坦鼠/Yoyo loach”是贸易层名称。Reviewed husbandry authority 明确指出 B. almorhae sensu stricto 未必进入过观赏贸易，市场个体还可能来自 B. lohachata、Kosi/Teesta 未定种或杂交来源；因此当前 catalog object 不能安全提升为单一 taxon Compatibility authority。"
+        }
+      ],
+      "hold_reason": "All remaining unknown fields are blocked by an explicit evidence ceiling or catalog identity boundary. Ordinary repeated research should not consume active backlog capacity."
+    },
+    {
+      "species_id": "sp_0147",
+      "common_name": "蓝宝鹦鹉鱼",
+      "scientific_name": "Amatitlania nigrofasciata var. Blue",
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "environment",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "space",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "social",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "explicit_evidence_ceiling",
+          "code": "variant_social_not_established",
+          "note": "Amatitlania nigrofasciata Blue variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review explicitly does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
+        },
+        {
+          "field": "care",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        }
+      ],
+      "hold_reason": "All remaining unknown fields are blocked by an explicit evidence ceiling or catalog identity boundary. Ordinary repeated research should not consume active backlog capacity."
+    },
+    {
+      "species_id": "sp_0148",
+      "common_name": "雪玉鹦鹉鱼",
+      "scientific_name": "Amatitlania nigrofasciata var. White",
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "environment",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "space",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "social",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "explicit_evidence_ceiling",
+          "code": "variant_social_not_established",
+          "note": "Amatitlania nigrofasciata White variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review explicitly does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
+        },
+        {
+          "field": "care",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         }
       ],
       "hold_reason": "All remaining unknown fields are blocked by an explicit evidence ceiling or catalog identity boundary. Ordinary repeated research should not consume active backlog capacity."
@@ -3995,6 +4027,49 @@
           "reason": "catalog_identity_boundary",
           "code": "catalog_variant_identity_unresolved",
           "note": "Mikrogeophagus ramirezi 母种和部分已审阅色系可用，但本轮没有找到能独立确认“Platinum Balloon”这一精确对象的 reviewed 变体来源；Balloon 体型也不能按普通色系处理。"
+        }
+      ],
+      "hold_reason": "All remaining unknown fields are blocked by an explicit evidence ceiling or catalog identity boundary. Ordinary repeated research should not consume active backlog capacity."
+    },
+    {
+      "species_id": "sp_0222",
+      "common_name": "蓝宝鹦鹉 (球形)",
+      "scientific_name": "Amatitlania nigrofasciata var. Jellybean",
+      "reviewed_unknown_resolutions": [
+        {
+          "field": "feeding",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "environment",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "space",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
+        },
+        {
+          "field": "social",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "explicit_evidence_ceiling",
+          "code": "variant_social_not_established",
+          "note": "Amatitlania nigrofasciata Jellybean variant review is already reviewed for this catalog object, but environment, space and social behavior remain reviewed_unknown and the review does not promote base-species inheritance. No reviewed bridge establishes a variant-specific household social mode, so positive Compatibility remains fail-closed."
+        },
+        {
+          "field": "care",
+          "mode": "do_not_repeat_ordinary_research",
+          "reason": "catalog_identity_boundary",
+          "code": "commercial_hybrid_identity_unresolved",
+          "note": "Commercial mini-parrot trade strain identity has not been independently verified. The existing mini-parrot commercial-lineage hold is conservatively applied; no specific biological parentage, fact inheritance or science approval is asserted."
         }
       ],
       "hold_reason": "All remaining unknown fields are blocked by an explicit evidence ceiling or catalog identity boundary. Ordinary repeated research should not consume active backlog capacity."
