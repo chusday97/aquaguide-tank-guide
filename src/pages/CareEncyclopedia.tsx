@@ -2944,11 +2944,11 @@ export default function CareEncyclopedia() {
             <div className="flex flex-wrap items-center gap-1.5 mb-4">
               {[
                 { label: isEn ? 'Gasping' : '浮头喘气', query: '浮头', urgent: true },
-                { label: isEn ? 'Upside down' : '鱼翻肚了', query: '失鳔', urgent: true },
-                { label: isEn ? 'Cloudy water' : '水浑发白', query: '水浑', urgent: false },
+                { label: isEn ? 'Upside down' : '鱼翻肚了', query: '翻肚', urgent: true },
+                { label: isEn ? 'Cloudy water' : '水浑发白', query: '变浑', urgent: false },
                 { label: isEn ? 'White spots' : '身上白点', query: '白点', urgent: false },
                 { label: isEn ? 'New fish' : '刚买过水', query: '过水', urgent: false },
-                { label: isEn ? 'Not eating' : '不吃东西', query: '拒食', urgent: false },
+                { label: isEn ? 'Not eating' : '不吃东西', query: '不爱吃食', urgent: false },
               ].map(chip => (
                 <button
                   key={chip.query}
