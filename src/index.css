@@ -2989,6 +2989,26 @@ select {
   transform-origin: bottom center;
 }
 
+/* Always-visible subtle vertical scrollbar for modal species pickers */
+.visible-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 44, 54, 0.28) rgba(15, 44, 54, 0.05);
+}
+.visible-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.visible-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 44, 54, 0.05);
+  border-radius: 999px;
+}
+.visible-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 44, 54, 0.28);
+  border-radius: 999px;
+}
+.visible-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(12, 116, 137, 0.45);
+}
+
 /* Copilot Slide-over Drawer transitions */
 .care-copilot-drawer-backdrop {
   background: rgba(18, 30, 26, 0.36);

@@ -17,6 +17,7 @@ export interface OrganicAddFishDialogProps {
   isAddFishOpen: boolean;
   setIsAddFishOpen: (open: boolean) => void;
   additionIntent: SpeciesAdditionIntent;
+  setAdditionIntent?: (intent: SpeciesAdditionIntent) => void;
   isEn: boolean;
   t: (key: string) => string;
   activeAquarium: any;
@@ -49,6 +50,7 @@ export interface OrganicAddFishDialogProps {
   isRiskOverrideConfirmOpen: boolean;
   setIsRiskOverrideConfirmOpen: (open: boolean) => void;
   handleRiskOverrideAdd: () => Promise<void>;
+  onRequestAddSpecies?: (keyword: string) => void;
 }
 
 export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props) => {
@@ -56,6 +58,7 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
     isAddFishOpen,
     setIsAddFishOpen,
     additionIntent,
+    setAdditionIntent,
     isEn,
     activeAquarium,
     setFishSearchTerm,
@@ -85,6 +88,7 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
     isRiskOverrideConfirmOpen,
     setIsRiskOverrideConfirmOpen,
     handleRiskOverrideAdd,
+    onRequestAddSpecies,
   } = props;
 
   if (!activeAquarium) return null;
@@ -323,6 +327,34 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
           ) : (
             /* STAGE 1: ZERO-BOX ORGANIC SEARCH + INLINE SELECTED REVIEW */
             <div className="space-y-4">
+              {/* Clear Mode Toggle: Record Existing vs Plan */}
+              {setAdditionIntent && (
+                <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F2F6F7] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setAdditionIntent('record_existing')}
+                    className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                      additionIntent === 'record_existing'
+                        ? 'bg-[#162A33] text-white shadow-xs'
+                        : 'text-[#536A74] hover:text-[#162A33]'
+                    }`}
+                  >
+                    {isEn ? 'Record in Tank' : '记录已入缸'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdditionIntent('planned_addition')}
+                    className={`!h-7 !min-h-0 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                      additionIntent === 'planned_addition'
+                        ? 'bg-[#162A33] text-white shadow-xs'
+                        : 'text-[#536A74] hover:text-[#162A33]'
+                    }`}
+                  >
+                    {isEn ? 'Plan & Check' : '规划想养'}
+                  </button>
+                </div>
+              )}
+
               {/* Hairline Search Input */}
               <div className="flex items-center gap-2 border-b border-[#162A33]/14 pb-2">
                 <Search className="h-3.5 w-3.5 shrink-0 text-[#92A6B0]" />
@@ -344,8 +376,25 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                 )}
               </div>
 
-              {/* Open-Air Species List (Zero nested boxes, zero horizontal scroll!) */}
-              <div className="max-h-[280px] overflow-y-auto overflow-x-hidden divide-y divide-[#162A33]/[0.07] app-scrollbar">
+              {/* Result Count + Scroll Hint */}
+              {addFishList && addFishList.length > 0 && (
+                <div className="flex items-center justify-between text-[11px] text-[#7A8F97]">
+                  <span>
+                    {fishSearchTerm.trim()
+                      ? (isEn ? `${addFishList.length} matches` : `找到 ${addFishList.length} 个匹配物种`)
+                      : (isEn ? `${addFishList.length} species` : `共 ${addFishList.length} 个物种`)}
+                  </span>
+                  {addFishList.length > 3 && (
+                    <span className="text-[#0C7489]/80 font-medium">
+                      {isEn ? 'Scroll for more ↓' : '上下滑动查看更多 ↓'}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Open-Air Species List with peeking row & soft bottom fade cue */}
+              <div className="relative">
+                <div className="max-h-[218px] overflow-y-scroll overflow-x-hidden pr-1.5 pb-6 divide-y divide-[#162A33]/[0.07] visible-scroll">
                 {addFishList && addFishList.length > 0 ? (
                   addFishList.map((fish: any) => {
                     const isSelected = selectedAddFishItems.some((item: any) => item.fishId === fish.id);
@@ -409,9 +458,37 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                     );
                   })
                 ) : (
-                  <div className="py-10 text-center text-[12px] text-[#92A6B0]">
-                    {isEn ? 'No matching species found.' : '未找到匹配的物种，试试换个关键词。'}
+                  <div className="px-2 py-8 text-center">
+                    <p className="text-[12.5px] font-medium text-[#162A33]">
+                      {isEn ? 'No matching species found' : '未找到匹配的物种'}
+                    </p>
+                    <p className="mx-auto mt-1.5 max-w-[260px] text-[11.5px] leading-relaxed text-[#7A8F97]">
+                      {isEn
+                        ? 'For cultivars or aliases, try removing color/size modifiers or searching the Latin name.'
+                        : '若为改良品系或俗名，可尝试去掉修饰词（如颜色、体型词）或搜索拉丁学名。'}
+                    </p>
+                    {fishSearchTerm.trim() && onRequestAddSpecies && (
+                      <button
+                        type="button"
+                        onClick={() => onRequestAddSpecies(fishSearchTerm.trim())}
+                        className="mt-3.5 inline-flex !h-8 !min-h-0 items-center gap-1.5 rounded-full bg-[#EBF5F7] px-4 text-[12px] font-semibold text-[#0C7489] transition hover:bg-[#DCECEF] active:scale-95 cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>
+                          {isEn
+                            ? `Request to add "${fishSearchTerm.trim()}"`
+                            : `申请收录「${fishSearchTerm.trim()}」`}
+                        </span>
+                      </button>
+                    )}
                   </div>
+                )}
+                </div>
+                {addFishList && addFishList.length > 3 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t from-white via-white/85 to-transparent"
+                  />
                 )}
               </div>
 
@@ -420,7 +497,9 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                 <div className="border-t border-[#162A33]/[0.08] pt-3.5">
                   <div className="mb-2 flex items-baseline justify-between">
                     <span className="text-[10.5px] text-[#92A6B0]">
-                      {isEn ? `Selected (${selectedAddFishDetails.length})` : `已选 ${selectedAddFishDetails.length} 种 · 核对数量与阶段`}
+                      {isEn
+                        ? `Selected (${selectedAddFishDetails.length} rows)`
+                        : `已选 ${selectedAddFishDetails.length} 项 · 核对数量与阶段`}
                     </span>
                     <button
                       type="button"
@@ -431,30 +510,73 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                     </button>
                   </div>
 
-                  <div className="divide-y divide-[#162A33]/[0.06]">
-                    {selectedAddFishDetails.map((entry: any) => {
+                  <div className="max-h-[220px] overflow-y-scroll overflow-x-hidden pr-1.5 divide-y divide-[#162A33]/[0.06] visible-scroll">
+                    {selectedAddFishDetails.map((entry: any, rowIndex: number) => {
                       const item = entry?.item ?? entry;
                       const fish = entry?.fish;
                       if (!item || !fish) return null;
                       const stage = item.lifeStage || 'unknown';
+                      const usedStages = new Set(
+                        selectedAddFishItems
+                          .filter((it: any) => it.fishId === item.fishId)
+                          .map((it: any) => it.lifeStage || 'unknown')
+                      );
+                      const stageOrder: LifeStage[] = ['adult', 'juvenile', 'subadult', 'unknown'];
+                      const nextUnusedStage = stageOrder.find(s => !usedStages.has(s));
+                      const updateRow = (patch: Partial<{ quantity: number; lifeStage: LifeStage }>) => {
+                        resetAddFishAssessmentState();
+                        setSelectedAddFishItems((prev: any[]) =>
+                          prev.map((it: any, idx: number) =>
+                            idx === rowIndex
+                              ? { ...it, ...patch, quantity: Math.max(1, patch.quantity ?? it.quantity) }
+                              : it
+                          )
+                        );
+                      };
+                      const removeRow = () => {
+                        resetAddFishAssessmentState();
+                        setSelectedAddFishItems((prev: any[]) => prev.filter((_: any, idx: number) => idx !== rowIndex));
+                      };
+                      const addStageRow = () => {
+                        if (!nextUnusedStage) return;
+                        resetAddFishAssessmentState();
+                        setSelectedAddFishItems((prev: any[]) => {
+                          const next = [...prev];
+                          next.splice(rowIndex + 1, 0, {
+                            fishId: item.fishId,
+                            quantity: 1,
+                            entryDate: item.entryDate,
+                            lifeStage: nextUnusedStage,
+                          });
+                          return next;
+                        });
+                      };
                       return (
-                        <div key={item.fishId} className="flex items-center justify-between gap-2 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => openGlobalSpeciesDetail(fish.id)}
-                            className="!h-auto !min-h-0 min-w-0 truncate text-left text-[12.5px] font-medium text-[#162A33] hover:text-[#0369A1] transition-colors cursor-pointer"
-                          >
-                            {getSpeciesNameLocalized(fish, isEn)}
-                          </button>
-                          <div className="flex shrink-0 items-center gap-3.5">
+                        <div key={`${item.fishId}-${rowIndex}`} className="flex items-center justify-between gap-2 py-2.5">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openGlobalSpeciesDetail(fish.id)}
+                              className="!h-auto !min-h-0 min-w-0 truncate text-left text-[12.5px] font-medium text-[#162A33] hover:text-[#0369A1] transition-colors cursor-pointer"
+                            >
+                              {getSpeciesNameLocalized(fish, isEn)}
+                            </button>
+                            {nextUnusedStage && (
+                              <button
+                                type="button"
+                                onClick={addStageRow}
+                                title={isEn ? 'Add another life stage for this species' : '为同物种新增其他阶段'}
+                                className="!h-auto !min-h-0 shrink-0 rounded-full bg-[#EBF5F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#0C7489] hover:bg-[#DCECEF] transition-colors cursor-pointer"
+                              >
+                                {isEn ? '+Stage' : '+阶段'}
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2.5">
                             <select
-                              aria-label="成长阶段"
+                              aria-label={isEn ? 'Life stage' : '成长阶段'}
                               value={stage}
-                              onChange={(e) =>
-                                updateSelectedAddFishItem(item.fishId, {
-                                  lifeStage: e.target.value as LifeStage,
-                                })
-                              }
+                              onChange={(e) => updateRow({ lifeStage: e.target.value as LifeStage })}
                               className="cursor-pointer bg-transparent text-[11.5px] text-[#0369A1] outline-none border-b border-dashed border-[#0369A1]/35 pb-0.5"
                             >
                               <option value="unknown">{isEn ? 'Stage: Unset' : '阶段未设'}</option>
@@ -463,13 +585,13 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                               <option value="adult">{isEn ? 'Adult' : '成体'}</option>
                             </select>
 
-                            <div className="inline-flex items-center gap-2.5 text-[12.5px] tabular-nums text-[#162A33]">
+                            <div className="inline-flex items-center gap-2 text-[12.5px] tabular-nums text-[#162A33]">
                               <button
                                 type="button"
                                 onClick={() =>
                                   item.quantity <= 1
-                                    ? toggleSelectedAddFish(fish)
-                                    : updateSelectedAddFishItem(item.fishId, { quantity: item.quantity - 1 })
+                                    ? removeRow()
+                                    : updateRow({ quantity: item.quantity - 1 })
                                 }
                                 className="!h-5 !w-5 !min-h-0 text-[14px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
                               >
@@ -478,9 +600,7 @@ export const OrganicAddFishDialog: React.FC<OrganicAddFishDialogProps> = (props)
                               <span className="min-w-[16px] text-center">{item.quantity}</span>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  updateSelectedAddFishItem(item.fishId, { quantity: item.quantity + 1 })
-                                }
+                                onClick={() => updateRow({ quantity: item.quantity + 1 })}
                                 className="!h-5 !w-5 !min-h-0 text-[14px] text-[#92A6B0] hover:text-[#162A33] cursor-pointer"
                               >
                                 +

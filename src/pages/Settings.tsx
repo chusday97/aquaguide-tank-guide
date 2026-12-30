@@ -29,8 +29,13 @@ export default function SettingsPage({
   const { registerNavigationGuard } = useWorkspaceNavigation();
   const navigate = useNavigate();
   const { isPhoneLayout } = useLayoutMode();
-  const [feedbackCategory, setFeedbackCategory] = useState<'suggestion' | 'problem' | 'content' | 'other'>('suggestion');
-  const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [feedbackCategory, setFeedbackCategory] = useState<'suggestion' | 'problem' | 'content' | 'other'>(() => {
+    const raw = new URLSearchParams(window.location.search).get('category');
+    return raw === 'content' || raw === 'problem' || raw === 'other' ? raw : 'suggestion';
+  });
+  const [feedbackMessage, setFeedbackMessage] = useState(() => (
+    new URLSearchParams(window.location.search).get('prefill') || ''
+  ));
   const [feedbackStatus, setFeedbackStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [feedbackError, setFeedbackError] = useState('');
   const feedbackInputRef = useRef<HTMLTextAreaElement | null>(null);

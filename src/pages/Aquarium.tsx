@@ -3353,7 +3353,6 @@ export default function AquariumManager() {
   const handleContinueAddFish = () => {
     addFishOperationIdRef.current = `livestock-add:${crypto.randomUUID()}`;
     setAddFishSuccess(null);
-    setFishSearchTerm('');
     setAddFishDatePicker(null);
     resetAddFishAssessmentState();
   };
@@ -5357,11 +5356,17 @@ export default function AquariumManager() {
 
     if (panel === 'plants') {
       const current = settingsForm.plants || [];
-      const q = plantSearch.trim().toLowerCase();
+      const rawPlant = plantSearch.trim();
+      const q = rawPlant.toLowerCase();
       const filteredPlants = availablePlantOptions.filter(plant => {
         if (!q) return true;
         return `${plant.name} ${plant.scientificName || ''}`.toLowerCase().includes(q);
       });
+      const hasExactPlantMatch = rawPlant
+        ? availablePlantOptions.some(p => p.name.toLowerCase() === q || p.id.toLowerCase() === q)
+          || current.some(val => val.toLowerCase() === q)
+        : true;
+      const canAddCustomPlant = Boolean(rawPlant) && !hasExactPlantMatch;
       const shownPlants = q || isPlantListExpanded ? filteredPlants : filteredPlants.slice(0, 8);
       return (
         <div className="space-y-3 py-1">
@@ -5401,6 +5406,27 @@ export default function AquariumManager() {
               </button>
             )}
           </div>
+
+          {canAddCustomPlant && (
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsForm({
+                  ...settingsForm,
+                  plants: [...current, rawPlant],
+                });
+                setPlantSearch('');
+              }}
+              className="flex !h-auto !min-h-0 w-full items-center justify-between gap-2 rounded-xl border border-dashed border-[#0C7489]/35 bg-[#F2F7F8]/80 px-3 py-2 text-left text-[12px] font-medium text-[#0C7489] transition hover:bg-[#EBF5F7] cursor-pointer"
+            >
+              <span className="truncate">
+                {isEn ? `+ Add custom plant "${rawPlant}"` : `＋ 添加未收录水草「${rawPlant}」`}
+              </span>
+              <span className="shrink-0 text-[10.5px] opacity-75">
+                {isEn ? 'Custom' : '自定义'}
+              </span>
+            </button>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 divide-y divide-[#162A33]/[0.06]">
             {shownPlants.map(plant => {
@@ -7907,6 +7933,10 @@ export default function AquariumManager() {
         isAddFishOpen={isAddFishOpen}
         setIsAddFishOpen={setIsAddFishOpen}
         additionIntent={additionIntent}
+        setAdditionIntent={(nextIntent) => {
+          setAdditionIntent(nextIntent);
+          resetAddFishAssessmentState();
+        }}
         isEn={isEn}
         t={t}
         activeAquarium={activeAquarium}
@@ -7943,6 +7973,13 @@ export default function AquariumManager() {
         isRiskOverrideConfirmOpen={isRiskOverrideConfirmOpen}
         setIsRiskOverrideConfirmOpen={setIsRiskOverrideConfirmOpen}
         handleRiskOverrideAdd={handleRiskOverrideAdd}
+        onRequestAddSpecies={(keyword) => {
+          setIsAddFishOpen(false);
+          const prefill = isEn
+            ? `Please consider adding this species/variant to AquaGuide: ${keyword}`
+            : `希望收录这个未找到的物种或改良品系：${keyword}（如了解学名或别名也可补充在这里）`;
+          routeNavigate(`/settings?category=content&prefill=${encodeURIComponent(prefill)}`);
+        }}
       />
 
       <TankCopilotDialog
@@ -8095,7 +8132,7 @@ export default function AquariumManager() {
             }}
             onAddToTank={(nextFish) => {
               closeAquariumSpeciesDetail(false);
-              openSpeciesAddition('planned_addition', nextFish.id);
+              openSpeciesAddition('record_existing', nextFish.id);
             }}
             onAddToCalculator={(nextFish) => {
               const nextIds = sceneCompatibilityIds.includes(nextFish.id)
