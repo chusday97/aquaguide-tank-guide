@@ -440,7 +440,7 @@ export const latestCareGuides: LatestCareGuide[] = [
         "howEn": "Only if the fish species and aquarium plants can tolerate it, maintain sodium chloride at 4–5 g/L for 7–10 days; do not use this regimen when tolerance is uncertain.",
         "why": "UF/IFAS 资料指出3–5 ppt盐度可抑制游动期幼虫，并可减轻受损体表的渗透调节压力。",
         "whyEn": "UF/IFAS notes that 3–5 ppt salinity is poorly tolerated by free-swimming theronts and can reduce osmoregulatory stress from damaged external tissues.",
-        "imageUrl": "/care-guides-handdrawn/10_ich_white_spot_step_2_1x1.jpg"
+        "imageUrl": "/care-guides-handdrawn/10_ich_white_spot_step_3_1x1.jpg"
       },
       {
         "step": 3,
@@ -450,7 +450,7 @@ export const latestCareGuides: LatestCareGuide[] = [
         "howEn": "Every other day, siphon organic debris and sediment from the bottom. Refill with temperature-matched, dechlorinated water as needed, and keep discarded water and debris away from other aquaria.",
         "why": "白点虫的虫囊会黏附在有机残渣和缸内表面；清理残渣能在游动幼虫释放前减少环境中的虫囊数量。",
         "whyEn": "Ich tomont cysts can adhere to organic debris and tank surfaces; removing debris reduces cysts before infective theronts emerge.",
-        "imageUrl": "/care-guides-handdrawn/10_ich_white_spot_step_3_1x1.jpg"
+        "imageUrl": "/care-guides-handdrawn/10_ich_white_spot_step_2_1x1.jpg"
       }
     ]
   },
