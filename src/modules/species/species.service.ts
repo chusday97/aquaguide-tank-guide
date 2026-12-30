@@ -424,7 +424,7 @@ export const getSpeciesFilterTags = (fish: Fish) => {
       fish.difficulty === 'Medium' ? '中等' : null,
       fish.difficulty === 'Hard' ? '困难' : null,
     ]),
-    housingTags: uniqueValues([canonicalHousingTag, housing.label]),
+    housingTags: uniqueValues([housing.communityCategory, housing.label]),
     searchKeywords: uniqueValues([
       fish.name,
       fish.scientificName,

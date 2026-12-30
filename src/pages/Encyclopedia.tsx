@@ -632,7 +632,7 @@ const emptyActiveFilters: ActiveFilters = {
 const functionFilterOptions = ['全部', '新手好养', '清洁工具', '除藻', '清残饵', '观赏鱼', '适合草缸', '小缸适合'];
 const environmentFilterOptions = ['全部', '淡水', '海水', '草缸', '小缸', '需加热', '不需加热'];
 const difficultyFilterOptions = ['全部', '简单', '中等', '困难'];
-const housingFilterOptions = ['全部', '适合混养', '谨慎混养', '建议单养'];
+const housingFilterOptions = ['全部', '适合混养', '谨慎混养', '建议单养', '需观察'];
 // Quick filters are candidate priorities, not hardcoded visible buttons.
 // Only show options that match the actual atlas. Tank-fit needs a tank.
 const primaryFunctionFilterCandidateOrder = [
