@@ -1,5 +1,7 @@
 import type { CatalogWaterType } from '../packages/contracts/src';
 
+export type SpeciesToolRole = '除藻' | '清残饵' | '控螺' | '翻砂' | '造景维护';
+
 export interface Fish {
   id: string;
   name: string;
@@ -7,6 +9,8 @@ export interface Fish {
   category: string;
   /** Explicit catalog field; absent legacy records remain unknown. */
   waterType?: CatalogWaterType;
+  /** Explicit structured functional roles; overrides heuristic name matching. */
+  toolRoles?: SpeciesToolRole[];
   image: string;
   difficulty: 'Easy' | 'Medium' | 'Hard';
   waterTemperature: string;

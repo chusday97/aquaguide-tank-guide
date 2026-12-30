@@ -1,7 +1,8 @@
 import { fishData } from '../../data/fishData';
+import { SPECIES_TOOL_ROLES } from '../../data/speciesToolRoles';
 import { isAquaticPlantSpecies, isHardscapeSpecies } from '../../lib/speciesClassification';
 import { loggerService } from '../../services/logger/logger.service';
-import { Aquarium, Fish } from '../../types';
+import { Aquarium, Fish, SpeciesToolRole } from '../../types';
 import { speciesDetailInputSchema, speciesListInputSchema, SpeciesDetailOutput, SpeciesListOutput } from './species.schema';
 import { getSpeciesHousingAuthority } from '../knowledge/speciesHousingAuthority';
 import { getCanonicalRuntimeFish } from '../../data/runtimeRuleContent';
@@ -120,7 +121,7 @@ export const getLifeType = (fish: Fish) => {
 };
 
 export const getSecondaryCategory = (fish: Fish) => {
-  const text = `${fish.name} ${fish.scientificName} ${fish.description}`;
+  const text = `${fish.name} ${fish.scientificName}`;
   const lifeType = getLifeType(fish);
 
   if (lifeType === 'fish') {
@@ -145,7 +146,7 @@ export const getSecondaryCategory = (fish: Fish) => {
     if (/短鲷|波子|荷兰凤凰|阿卡西|Apistogramma|Mikrogeophagus/i.test(text)) return '短鲷';
     if (/慈鲷|鹦鹉鱼|蓝王子|地图鱼|菠萝鱼|火口|地魔|关刀|凤凰|Hemichromis|Andinoacara|Chindongo|Cichlasoma|Amatitlania|Heros|Astronotus|Thorichthys|Pelvicachromis|Geophagus|Labidochromis|Maylandia|Sciaenochromis|Nimbochromis|Neolamprologus|Altolamprologus/i.test(text)) return '慈鲷';
     if (/鼠鱼|咖啡鼠|熊猫鼠|月光鼠|精灵鼠|Corydoras/i.test(text)) return '鼠鱼';
-    if (/异型|胡子|L\\d+|Otocinclus|Ancistrus|Panaque|Peckoltia|Hypancistrus|Pterygoplichthys|Leporacanthicus|Scobinancistrus|Parancistrus/i.test(text)) return '异型鱼';
+    if (/异型|胡子|L\d+|Otocinclus|Ancistrus|Panaque|Peckoltia|Hypancistrus|Pterygoplichthys|Leporacanthicus|Scobinancistrus|Parancistrus/i.test(text)) return '异型鱼';
     if (/清道夫|青苔鼠|金苔鼠|Gyrinocheilus|Hypostomus/i.test(text)) return '清道夫/青苔鼠';
     if (/鳅|蛇鱼|Pangio|Botia|Cobitis|Sewellia|Beaufortia|Pseudogastromyzon|Mastacembelus|Chromobotia/i.test(text)) return '鳅类/吸鳅';
     if (/金鱼|龙睛|兰寿|泰狮|蝶尾|狮头|虎头|Carassius auratus/i.test(text)) return '金鱼';
@@ -158,10 +159,11 @@ export const getSecondaryCategory = (fish: Fish) => {
 
   if (lifeType === 'invertebrate') {
     if (/海水|清洁虾|医生虾|性感虾|薄荷虾|寄居蟹|Lysmata|\bThor\b|Paguristes/i.test(text)) return '海水清洁生物';
-    if (/杀手螺|控螺|Anentome/i.test(text)) return '控螺生物';
-    if (/翻砂|海星|海参|Astropecten/i.test(text)) return '翻砂生物';
-    if (/除藻|藻虾|大和|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina|Caridina multidentata/i.test(text)) return '除藻生物';
-    if (/残饵|米虾|水晶虾|黑壳虾|Neocaridina|Caridina|虾/i.test(text)) return '清残饵生物';
+    const roles = getToolFunctions(fish);
+    if (roles.includes('控螺')) return '控螺生物';
+    if (roles.includes('翻砂')) return '翻砂生物';
+    if (roles.includes('除藻')) return '除藻生物';
+    if (roles.includes('清残饵')) return '清残饵生物';
     if (/蟹|crab|Geosesarma/i.test(text)) return '观赏蟹';
     if (/螺|snail|Pomacea|Tylomelania|Neritina|Clithon|Vittina/i.test(text)) return '观赏螺';
     return '观赏虾';
@@ -180,6 +182,7 @@ export const getSecondaryCategory = (fish: Fish) => {
     if (/鹿角|SPS|Acropora/i.test(text)) return 'SPS硬骨珊瑚';
     if (/气泡|火炬|蛙卵|尼罗河|八字脑|糖果脑|炮仗花|太阳花|LPS|Plerogyra|Euphyllia|Catalaphyllia|Trachyphyllia|Micromussa|Tubastraea/i.test(text)) return 'LPS硬骨珊瑚';
     if (/皮革|草皮|丁香|千手|Sarcophyton|Pachyclavularia|Clavularia|Xenia/i.test(text)) return '软体珊瑚';
+    if (getToolFunctions(fish).includes('翻砂')) return '翻砂生物';
     return '海水滤食生物';
   }
 
@@ -237,42 +240,46 @@ export const matchesTemperamentFilter = (fish: Fish, temperamentFilter: string) 
   temperamentFilter === 'All' || fish.temperament === temperamentFilter
 );
 
-export const getToolFunctions = (fish: Fish) => {
-  const nameAndSci = `${fish.name} ${fish.scientificName}`;
-  const identity = `${nameAndSci} ${fish.category}`;
+export const getToolFunctions = (fish: Fish): SpeciesToolRole[] => {
+  // 1. Prefer explicit structured roles on the record or the curated catalog map.
+  if (Array.isArray(fish.toolRoles)) {
+    return Array.from(new Set(fish.toolRoles));
+  }
+  if (Object.prototype.hasOwnProperty.call(SPECIES_TOOL_ROLES, fish.id)) {
+    return Array.from(new Set(SPECIES_TOOL_ROLES[fish.id]));
+  }
+
+  // 2. Structural fallback for plants/hardscape and custom/unlisted entries.
   const lifeType = getLifeType(fish);
+  if (lifeType === 'plant' || lifeType === 'hardscape') {
+    return ['造景维护'];
+  }
+  if (lifeType === 'coral' || lifeType === 'reptile') {
+    return [];
+  }
+
+  const nameAndSci = `${fish.name} ${fish.scientificName}`;
   const isCory = /鼠鱼|Corydoras/i.test(nameAndSci);
   const isNonScavengerInvert = /苏拉威西|Caridina dennerli|恶魔蟹|吸血鬼蟹|Geosesarma|蟹|crab/i.test(nameAndSci);
-  if (lifeType === 'coral' || lifeType === 'reptile' || lifeType === 'fish') {
-    if (!/飞狐|小精灵|胡子|异型|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Corydoras|鼠鱼/i.test(identity)) {
-      return [];
-    }
-  }
-  const tags: string[] = [];
-
-  // Exclude carnivorous, omnivorous, or wood-eating fancy L-number plecos (e.g. L014/L102/L134/L190/L191/L240)
-  // that are commonly sold as "异型" but do NOT reliably graze aquarium algae.
   const isNonAlgaeFancyPleco =
     /L014|L102|L134|L190|L191|L240|黄金达摩|黑斑马|雪球|美洲豹|黑白双星|蓝眼异型|金线绿皮|Peckoltia|Hypancistrus|Leporacanthicus|Scobinancistrus|Panaque|Baryancistrus/i.test(nameAndSci);
+  const tags: SpeciesToolRole[] = [];
 
   if (
     !isCory
     && !isNonAlgaeFancyPleco
-    && /除藻|藻虾|飞狐|小精灵|胡子|清道夫|青苔鼠|金苔鼠|Otocinclus|Ancistrus|Crossocheilus|Gyrinocheilus|Amano|大和藻虾|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina/i.test(nameAndSci)
+    && /除藻|藻虾|黑壳虾|飞狐|小精灵|胡子|清道夫|青苔鼠|金苔鼠|\bOtocinclus\b|\bAncistrus\b|\bCrossocheilus\b|\bGyrinocheilus\b|\bPterygoplichthys\b|\bZebrasoma\b|Amano|大和藻虾|角螺|斑马螺|洋葱螺|鲍螺|Neritina|Clithon|Vittina/i.test(nameAndSci)
   ) {
     tags.push('除藻');
   }
   if ((lifeType === 'invertebrate' && !isNonScavengerInvert) || isCory) {
     tags.push('清残饵');
   }
-  if (/控螺|杀手螺|食螺|Anentome/i.test(identity)) {
+  if (/控螺|杀手螺|食螺|Anentome/i.test(nameAndSci)) {
     tags.push('控螺');
   }
-  if (/翻砂|海参|钻沙|Astropecten/i.test(identity)) {
+  if (/翻砂|海参|钻沙|Astropecten/i.test(nameAndSci)) {
     tags.push('翻砂');
-  }
-  if (lifeType === 'plant' || lifeType === 'hardscape') {
-    tags.push('造景维护');
   }
 
   return Array.from(new Set(tags));
