@@ -3403,7 +3403,6 @@ export default function AquariumManager() {
         ? (isEn ? "Recalled today's water change record" : '已撤回今日换水记录')
         : (isEn ? `Logged water change: ${format(new Date(), 'yyyy-MM-dd HH:mm')}` : `已记录今日换水！可在日历查看`);
       setTankActionMessage(successMsg);
-      showToast(successMsg, 'success');
       return true;
     } catch {
       const message = isEn ? 'Could not save the water-change record. Try again.' : '换水记录没有保存成功，请重试。';
@@ -3686,7 +3685,6 @@ export default function AquariumManager() {
       setIsSmartSimulationSaving(false);
     }
     setTankActionMessage(Boolean(i18n.language?.startsWith('en')) ? `Added ${species.name} x${smartAddQuantity}, recommend to observe for 3-7 days.` : `已加入 ${species.name} x${smartAddQuantity}，建议观察 3-7 天。`);
-    showToast(Boolean(i18n.language?.startsWith('en')) ? `Added ${species.name} x${smartAddQuantity}` : `已加入 ${species.name} x${smartAddQuantity}`, 'success');
     setSmartSimulation(null);
     setSmartCandidateScopeIds(null);
     setIsSmartRecommendOpen(false);
@@ -6177,7 +6175,6 @@ export default function AquariumManager() {
             ? (isEn ? `Recorded feeding: ${format(new Date(), 'HH:mm')}` : `已记录今日喂食（${format(new Date(), 'HH:mm')}）`)
             : (isEn ? 'Undid feeding record' : '已撤回今日喂食记录');
           setTankActionMessage(msg);
-          showToast(msg, 'success');
         } catch {
           showToast(isEn ? 'Feeding record could not be saved.' : '喂食记录没有保存成功。', 'error');
         }

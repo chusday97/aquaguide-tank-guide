@@ -11,7 +11,7 @@ export function AquaMascotAvatar({
   thinking?: boolean;
   className?: string;
 }) {
-  const radiusClass = variant === 'circle' ? 'rounded-full' : 'rounded-2xl';
+  const radiusClass = variant === 'circle' ? 'rounded-full' : 'rounded-[25%]';
   const style: CSSProperties = { width: size, height: size };
 
   return (
@@ -29,7 +29,7 @@ export function AquaMascotAvatar({
         viewBox="0 0 64 64"
         width={size}
         height={size}
-        className={`block ${radiusClass} shadow-[0_2px_8px_rgba(30,63,75,0.16)]`}
+        className={`block ${radiusClass}`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >

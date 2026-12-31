@@ -342,7 +342,7 @@ function DesktopSidebar() {
         onClick={() => navigateToRoute('/aquarium')}
         title="AquaGuide"
         aria-label="AquaGuide 首页"
-        className="shrink-0 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[25%] transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3F4B]/35 cursor-pointer"
       >
         <AquaMascotAvatar size={36} variant="rounded" className="shadow-[0_8px_18px_-4px_rgba(22,42,51,0.28)]" />
       </button>
