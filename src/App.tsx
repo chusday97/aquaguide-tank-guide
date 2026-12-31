@@ -46,6 +46,7 @@ import { activateInteractivePreview, isInteractivePreviewActive, isInteractivePr
 
 const loadAquarium = () => import('./pages/Aquarium');
 const loadEncyclopedia = () => import('./pages/Encyclopedia');
+const loadExplore = () => import('./pages/Explore');
 const loadCompatibility = () => import('./pages/Compatibility');
 const loadCare = () => import('./pages/CareEncyclopedia');
 const loadCollection = () => import('./pages/Collection');
@@ -68,6 +69,7 @@ const loadCarePreview = () => import('./pages/CareGuidePreviewShowcase').then(m 
 
 const AquariumManager = lazyWithRecovery(loadAquarium, 'aquarium');
 const Encyclopedia = lazyWithRecovery(loadEncyclopedia, 'encyclopedia');
+const ExplorePage = lazyWithRecovery(loadExplore, 'explore');
 const Compatibility = lazyWithRecovery(loadCompatibility, 'compatibility');
 const CareEncyclopedia = lazyWithRecovery(loadCare, 'care');
 const Collection = lazyWithRecovery(loadCollection, 'collection-module');
@@ -93,6 +95,8 @@ const preloadRoute = (path: string) => {
     ? loadAquarium
     : path === '/encyclopedia'
       ? loadEncyclopedia
+    : path === '/explore'
+      ? loadExplore
       : path === '/compatibility'
         ? loadCompatibility
       : path === '/settings'
@@ -790,6 +794,7 @@ function WorkspaceRoutes() {
           <Route path="/" element={<Navigate to={shouldStartOnboarding() ? '/welcome' : '/aquarium'} replace />} />
           <Route path="/login" element={<Navigate to="/aquarium" replace />} />
           <Route path="/encyclopedia" element={page(<EncyclopediaEntry />, 'encyclopedia')} />
+          <Route path="/explore" element={page(<ExplorePage />, 'explore')} />
           <Route path="/compatibility" element={<CompatibilityRedirect />} />
           <Route path="/identify" element={<Navigate to="/encyclopedia" replace />} />
           <Route path="/search" element={<Navigate to="/encyclopedia" replace />} />

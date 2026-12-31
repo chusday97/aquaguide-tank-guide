@@ -33,7 +33,7 @@ import { getCommonSpeciesSearchAliases } from '../lib/speciesSearchAliases';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, X, Heart, HeartOff, Skull, CheckCircle2, Plus, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, AlertTriangle, Info, MoreHorizontal, BookOpen, Sparkles, ArrowUpDown, Scale, Check, ArrowLeftRight, Settings, ArrowLeft } from 'lucide-react';
+import { Search, X, Heart, HeartOff, Skull, CheckCircle2, Plus, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, SlidersHorizontal, AlertTriangle, Info, MoreHorizontal, BookOpen, Sparkles, Compass, ArrowUpDown, Scale, Check, ArrowLeftRight, Settings, ArrowLeft } from 'lucide-react';
 import { CompatibilityRiskCalculator } from '../components/CompatibilityRiskCalculator';
 import { openGlobalCompatibilityModal } from '../components/care/GlobalAquaAssistant';
 import { VisualCompatibilityModal } from '../components/compatibility/VisualCompatibilityModal';
@@ -2171,6 +2171,14 @@ export default function Encyclopedia() {
                     {allFishes.length + publicIdentitySpecies.length}
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/explore')}
+                  className="inline-flex h-7 items-center gap-1 rounded-full bg-[#1E3F4B] px-2.5 text-[11.5px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#162A33] active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                >
+                  <Compass className="h-3 w-3" />
+                  <span>{isEn ? 'Explore' : '漫游探索'}</span>
+                </button>
               </div>
             )}
             {/* Clean borderless search + 2-row micro-chip filters */}
@@ -2246,6 +2254,14 @@ export default function Encyclopedia() {
                 </div>
 
                 <div id="atlas-results" className="hidden md:flex items-center gap-1.5 shrink-0 ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/explore')}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#1E3F4B] px-3 text-[12px] font-semibold text-white shadow-2xs transition-colors hover:bg-[#162A33] active:scale-[0.98] cursor-pointer whitespace-nowrap mr-1"
+                  >
+                    <Compass className="h-3.5 w-3.5" />
+                    <span>{isEn ? 'Explore' : '漫游探索'}</span>
+                  </button>
                   <span className="text-[12px] font-bold text-slate-500 whitespace-nowrap">
                     {filteredFishes.length > 0 ? (
                       <>
